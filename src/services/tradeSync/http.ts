@@ -21,7 +21,6 @@ export function tradeSyncApiErrorCode(value: unknown): string | null {
 
 export type BrokerProviderUnavailableReason = 'disabled' | 'tier';
 
-
 export function brokerProviderUnavailableReason(
   error: unknown,
   options: {

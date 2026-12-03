@@ -1,5 +1,3 @@
-
-
 export const TRADE_LOG_MINI_HEADER_STYLES = `
 
 

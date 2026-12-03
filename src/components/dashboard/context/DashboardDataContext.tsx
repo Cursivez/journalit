@@ -1,5 +1,3 @@
-
-
 import React, {
   createContext,
   use,
@@ -22,13 +20,11 @@ import type JournalitPlugin from '../../../main';
 import type { SettingsChangedPayload } from '../../../services/events/types';
 import { createDashboardFilters } from '../../../settings/viewFiltersDefaults';
 
-
 interface MetricValue {
   label: string;
   value: number;
   type: 'pnl' | 'percentage' | 'ratio' | 'number';
 }
-
 
 interface DashboardSnapshot {
   data: DashboardData;
@@ -36,18 +32,13 @@ interface DashboardSnapshot {
 }
 
 export interface DashboardDataContextValue {
-  
-  
   dashboardSnapshot: DashboardSnapshot | null;
   dashboardData: DashboardData | null;
-  
   dataFilters: FilterState | null;
   error: Error | null;
 
-  
   filters: FilterState;
 
-  
   refreshData: () => Promise<void>;
   forceRefreshData: () => Promise<void>;
   getMetricData: (metricId: string) => MetricValue[];
@@ -68,12 +59,10 @@ interface DashboardDataSourceOptions {
   app: App;
   tradeService: TradeService;
   filters: FilterState;
-  defaultRiskAmount?: number; 
-  plugin?: JournalitPlugin; 
+  defaultRiskAmount?: number;
+  plugin?: JournalitPlugin;
   isActive?: boolean;
-  
   enabled?: boolean;
-  
   authoritativeFirstLoad?: boolean;
 }
 
@@ -81,9 +70,7 @@ interface DashboardDataProviderProps extends DashboardDataSourceOptions {
   children: ReactNode;
 }
 
-
 const DEFAULT_CACHE_DURATION = 5000;
-
 
 export const isDashboardSettingsChange = (
   payload: SettingsChangedPayload | undefined
@@ -91,7 +78,6 @@ export const isDashboardSettingsChange = (
   payload?.section === 'trade' ||
   payload?.section === 'general' ||
   payload?.section === 'copyTradeAdjustments';
-
 
 const withResolvedRecentPeriod = (
   filters: FilterState,
@@ -314,7 +300,6 @@ const getDashboardWidgetData = (
   }
 };
 
-
 function useDashboardDataInvalidation(
   invalidate: () => void,
   filtersRef: React.RefObject<FilterState>
@@ -327,17 +312,14 @@ function useDashboardDataInvalidation(
     }
   });
   useEventBus('account:changed', invalidate);
-  
   useEventBus('market-bias:changed', () => {
     if (filtersRef.current.marketBias.length > 0) invalidate();
   });
-  
   useEventBus('folder-path:changed', invalidate);
   useEventBus('settings:changed', (payload) => {
     if (isDashboardSettingsChange(payload)) invalidate();
   });
 }
-
 
 function useDashboardDataSource({
   app,
@@ -350,8 +332,6 @@ function useDashboardDataSource({
   authoritativeFirstLoad = true,
 }: DashboardDataSourceOptions): DashboardDataContextValue {
   const isActive = isViewActive && enabled;
-  
-  
   const [state, dispatchState] = useReducer(
     (current: DashboardDataState, update: Partial<DashboardDataState>) => {
       const next = { ...current, ...update };
@@ -373,12 +353,10 @@ function useDashboardDataSource({
   const dashboardData = dashboardSnapshot?.data ?? null;
   const dataFilters = dashboardSnapshot?.filters ?? null;
 
-  
   const fetchingRef = useRef(false);
   const pendingForceRefreshRef = useRef(false);
   const activeRefreshPromiseRef = useRef<Promise<void> | null>(null);
   const dataReadyRef = useRef(false);
-  
   const authoritativeLoadPendingRef = useRef(false);
   const filtersRef = useRef(filters);
   const previousFiltersRef = useRef(filters);
@@ -391,8 +369,6 @@ function useDashboardDataSource({
     isActiveRef.current = isActive;
   }, [isActive]);
 
-  
-  
   const generationRef = useRef(0);
   React.useEffect(() => {
     if (enabled) return;
@@ -402,12 +378,10 @@ function useDashboardDataSource({
     dispatchState({ snapshot: null, error: null });
   }, [enabled]);
 
-  
   React.useEffect(() => {
     filtersRef.current = filters;
   }, [filters]);
 
-  
   const isCacheValid = useCallback(
     (maxAge: number = DEFAULT_CACHE_DURATION) => {
       return Date.now() - completedFetchRef.current.timestamp < maxAge;
@@ -415,11 +389,8 @@ function useDashboardDataSource({
     []
   );
 
-  
   const refreshData = useCallback(
     async (forceRefresh: boolean = false) => {
-      
-      
       if (fetchingRef.current) {
         pendingForceRefreshRef.current ||=
           forceRefresh ||
@@ -435,13 +406,11 @@ function useDashboardDataSource({
         let shouldForceRefresh = forceRefresh;
 
         do {
-          
           const filtersChanged = haveDashboardFiltersChanged(
             previousFiltersRef.current,
             filtersRef.current
           );
 
-          
           if (
             !shouldForceRefresh &&
             !filtersChanged &&
@@ -451,7 +420,6 @@ function useDashboardDataSource({
             return;
           }
 
-          
           previousFiltersRef.current = filtersRef.current;
 
           fetchingRef.current = true;
@@ -459,8 +427,6 @@ function useDashboardDataSource({
           const fetchFilters = filtersRef.current;
           const freshTradeQuery = authoritativeLoadPendingRef.current;
           const generation = generationRef.current;
-          
-          
           let discarded = false;
           try {
             const data = await fetchDashboardData(
@@ -537,14 +503,9 @@ function useDashboardDataSource({
     [dashboardData]
   );
 
-  
   React.useEffect(() => {
-    
-    
-    
     if (!isActive) return;
 
-    
     const timeoutId = window.setTimeout(() => {
       void refreshDataRef.current();
     }, 100);
@@ -552,9 +513,6 @@ function useDashboardDataSource({
     return () => window.clearTimeout(timeoutId);
   }, [filters, isActive]);
 
-  
-  
-  
   const handleDataInvalidation = useCallback(() => {
     if (isActiveRef.current) {
       void refreshData(true);
@@ -589,7 +547,6 @@ function useDashboardDataSource({
     wasActiveRef.current = isActive;
   }, [isActive, refreshData]);
 
-  
   return useMemo<DashboardDataContextValue>(
     () => ({
       dashboardSnapshot,
@@ -627,12 +584,10 @@ export const DashboardDataProvider: React.FC<DashboardDataProviderProps> = ({
   );
 };
 
-
 const DashboardCompareDataContext =
   createContext<DashboardDataContextValue | null>(null);
 
 const NOT_COMPARING_FILTERS = createDashboardFilters();
-
 
 export const DashboardCompareDataProvider: React.FC<
   Omit<DashboardDataProviderProps, 'filters'> & { filters: FilterState | null }
@@ -653,10 +608,8 @@ export const DashboardCompareDataProvider: React.FC<
   );
 };
 
-
 export const useDashboardCompareData = (): DashboardDataContextValue | null =>
   use(DashboardCompareDataContext);
-
 
 export const useDashboardData = () => {
   const context = use(DashboardDataContext);

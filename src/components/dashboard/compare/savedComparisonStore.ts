@@ -1,5 +1,3 @@
-
-
 import type JournalitPlugin from '../../../main';
 import { eventBus } from '../../../services/events/EventBus';
 import type { SavedDashboardComparison } from './dashboardComparison';
@@ -13,7 +11,6 @@ export function readSavedComparisons(
 ): SavedDashboardComparison[] {
   return plugin.settings.dashboard?.savedComparisons ?? [];
 }
-
 
 export async function persistSavedComparisons(
   plugin: SettingsHost,

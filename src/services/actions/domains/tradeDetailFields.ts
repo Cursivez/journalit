@@ -13,13 +13,10 @@ import type { TradeData } from '../../trade/TradeService';
 import { ActionPlanError } from '../ActionErrors';
 import type { ActionInput } from '../ActionTypes';
 
-
-
 type WireSet = NonNullable<ActionInput<'trade.update'>['set']>;
 type WireOption = NonNullable<ActionInput<'trade.create'>['option']>;
 type WireIdealExits = NonNullable<ActionInput<'trade.update'>['ideal_exits']>;
 type WireDividends = NonNullable<ActionInput<'trade.update'>['dividends']>;
-
 
 export type DetailFields = Pick<
   WireSet,
@@ -36,7 +33,6 @@ export type DetailFields = Pick<
   | 'mfe_price'
   | 'unrealized_price_snapshot'
 >;
-
 
 const SPEC_FIELDS = {
   dollar_per_point: { key: 'dollarPerPoint', assetType: 'futures' },
@@ -62,7 +58,6 @@ export const SPEC_FIELD_NAMES: readonly SpecField[] = [
   'leverage_ratio',
 ];
 
-
 const NUMBER_FIELDS = [
   ['rebate', 'rebate'],
   ['mae', 'mae'],
@@ -70,7 +65,6 @@ const NUMBER_FIELDS = [
   ['mae_price', 'maePrice'],
   ['mfe_price', 'mfePrice'],
 ] as const;
-
 
 const ASSET_TYPE_FIELDS: Readonly<Record<string, readonly string[]>> = {
   stock: ['exchange', 'dividends'],
@@ -95,7 +89,6 @@ const FOREX_CONVERSION_KEYS = [
   'forexPnlConversionRateSource',
 ] as const;
 
-
 export function clearTradeFields(next: TradeData, ...keys: string[]): void {
   for (const key of keys) delete next[key];
   next.clearUnsetFields = [
@@ -103,11 +96,9 @@ export function clearTradeFields(next: TradeData, ...keys: string[]): void {
   ];
 }
 
-
 export function exchangeKey(assetType: string | undefined): string {
   return assetType === 'crypto' ? 'cryptoExchange' : 'exchange';
 }
-
 
 function optionExpirationDate(value: string, field: string): Date {
   const date = /^\d{4}-\d{2}-\d{2}$/.test(value)
@@ -116,7 +107,6 @@ function optionExpirationDate(value: string, field: string): Date {
   if (!date) throw new ActionPlanError('invalid_request', field);
   return date;
 }
-
 
 export function applyOption(
   next: TradeData,
@@ -133,7 +123,6 @@ export function applyOption(
   next.contractSize =
     option.contract_size ?? currentContractSize ?? DEFAULT_OPTION_CONTRACT_SIZE;
 }
-
 
 export function checkDetailFields(
   fields: DetailFields & Pick<WireSet, 'commission'>,
@@ -166,7 +155,6 @@ export function checkDetailFields(
   ) {
     throw new ActionPlanError('invalid_request', `${prefix}rebate`);
   }
-  
   for (const field of [
     'pip_size',
     'forex_conversion_rate',
@@ -199,7 +187,6 @@ export function checkDetailFields(
   }
 }
 
-
 function contractDefault(
   defaults: InstrumentContractFields,
   key: SpecKey
@@ -207,7 +194,6 @@ function contractDefault(
   const values: Partial<Record<SpecKey, number>> = defaults;
   return values[key];
 }
-
 
 export function applyDetailFields(
   next: TradeData,
@@ -259,7 +245,6 @@ export function applyDetailFields(
     if (fields.fx_rate === null) {
       clearTradeFields(next, 'fxRate', 'fxRateBaseCurrency');
     } else {
-      
       if (!next.currency || next.currency === context.globalCurrency) {
         throw new ActionPlanError('invalid_request', `${prefix}fx_rate`);
       }
@@ -281,7 +266,6 @@ export function applyDetailFields(
   }
 }
 
-
 export function changeAssetType(next: TradeData, assetType: string): void {
   const kept = new Set(ASSET_TYPE_FIELDS[assetType] ?? []);
   const dropped = (ASSET_TYPE_FIELDS[next.assetType ?? ''] ?? []).filter(
@@ -290,7 +274,6 @@ export function changeAssetType(next: TradeData, assetType: string): void {
   if (dropped.length > 0) clearTradeFields(next, ...dropped);
   next.assetType = assetType;
 }
-
 
 export function resetContractSpecs(
   next: TradeData,
@@ -312,7 +295,6 @@ export function resetContractSpecs(
   }
 }
 
-
 export function idealExitsFromWire(
   list: WireIdealExits
 ): IdealExitTransaction[] {
@@ -322,7 +304,6 @@ export function idealExitsFromWire(
     ...(exit.size === undefined ? {} : { size: exit.size }),
   }));
 }
-
 
 export function checkDividendsAllowed(
   assetType: string | undefined,
@@ -343,7 +324,6 @@ export function checkDividendsAllowed(
   }
 }
 
-
 export function dividendsFromWire(
   list: WireDividends,
   field: string
@@ -357,7 +337,6 @@ export function dividendsFromWire(
   }));
 }
 
-
 export type ForexConversion =
   | { readonly kind: 'clear' }
   | { readonly kind: 'keep' }
@@ -370,11 +349,8 @@ export type ForexConversion =
       readonly source: 'automatic' | 'manual';
     };
 
-
 export interface ForexRateLookup {
-  
   quoteCurrency(instrument: string): string | null;
-  
   getRates(
     baseCurrency: string
   ): Promise<{ rates: Record<string, number>; rateDate: string } | null>;
@@ -383,7 +359,6 @@ export interface ForexRateLookup {
 function positive(value: unknown): value is number {
   return typeof value === 'number' && Number.isFinite(value) && value > 0;
 }
-
 
 export async function resolveForexConversion(input: {
   trade: TradeData;
@@ -431,8 +406,6 @@ export async function resolveForexConversion(input: {
   const rates = await input.lookup.getRates(baseCurrency).catch(() => null);
   const quotePerBase = rates?.rates[quoteCurrency];
   if (!rates || !positive(quotePerBase)) {
-    
-    
     const priced =
       positive(trade.lotSize) ||
       (positive(trade.pipValue) && positive(trade.pipSize));
@@ -448,7 +421,6 @@ export async function resolveForexConversion(input: {
     source: 'automatic',
   };
 }
-
 
 export function applyForexConversion(
   next: TradeData,
@@ -472,7 +444,6 @@ export function applyForexConversion(
       }
   }
 }
-
 
 export function makeResultOnly(
   next: TradeData,

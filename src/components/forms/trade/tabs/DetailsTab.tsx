@@ -1,9 +1,15 @@
 
 
 import React from 'react';
-import { TradeFormData, TradeFormErrors, TradeFormValue } from '../types';
+import {
+  TradeFormData,
+  TradeFormErrors,
+  TradeFormValue,
+  type TradeImageUrlResult,
+} from '../types';
 import { CommonFields } from '../fields/CommonFields';
 import { MetadataFields } from '../fields/MetadataFields';
+import { PlanLinkField } from '../fields/PlanLinkField';
 import { TradeFormLayoutSettings } from '../../../../settings/types';
 import { getEditAwareVisibleOrderedTradeFormLayoutItems } from '../tradeFormLayoutConfig';
 
@@ -17,9 +23,12 @@ interface DetailsTabProps {
   availableTags: string[];
   onAddImage: (file: File) => Promise<string>;
   onDeleteImage: (imagePath: string) => Promise<void>;
+  onAddImageUrl: (url: string) => Promise<TradeImageUrlResult>;
+  onAppendImages: (paths: string[]) => void;
   layout: TradeFormLayoutSettings;
   isEditMode: boolean;
   active: boolean;
+  showPlanField: boolean;
 }
 
 export const DetailsTab: React.FC<DetailsTabProps> = ({
@@ -32,9 +41,12 @@ export const DetailsTab: React.FC<DetailsTabProps> = ({
   availableTags,
   onAddImage,
   onDeleteImage,
+  onAddImageUrl,
+  onAppendImages,
   layout,
   isEditMode,
   active,
+  showPlanField,
 }) => {
   const commonFieldOrder = getEditAwareVisibleOrderedTradeFormLayoutItems(
     layout,
@@ -44,7 +56,9 @@ export const DetailsTab: React.FC<DetailsTabProps> = ({
   );
   const detailFieldOrder = getEditAwareVisibleOrderedTradeFormLayoutItems(
     layout,
-    ['setup', 'mistake', 'tags', 'thesis', 'rating', 'attachments'],
+    data.isPlannedTrade
+      ? ['setup', 'tags', 'attachments']
+      : ['setup', 'mistake', 'tags', 'thesis', 'rating', 'attachments'],
     data,
     isEditMode
   );
@@ -62,6 +76,8 @@ export const DetailsTab: React.FC<DetailsTabProps> = ({
             availableTags={availableTags}
             onAddImage={onAddImage}
             onDeleteImage={onDeleteImage}
+            onAddImageUrl={onAddImageUrl}
+            onAppendImages={onAppendImages}
             sourcePath={data.filePath || ''}
             active={active}
           />
@@ -94,6 +110,11 @@ export const DetailsTab: React.FC<DetailsTabProps> = ({
 
   return (
     <div className="trade-form-details-tab">
+      {showPlanField && (
+        <div className="trade-form-details-block trade-form-details-block--plan">
+          <PlanLinkField data={data} onChange={onChange} />
+        </div>
+      )}
       {detailFieldOrder.map(renderDetailFieldGroup)}
     </div>
   );

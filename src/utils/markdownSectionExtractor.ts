@@ -88,7 +88,6 @@ export function extractMarkdownSectionsByHeading(
   return sections;
 }
 
-
 export function partitionMarkdownSectionsByHeading(
   content: string,
   headings: string[]
@@ -97,7 +96,6 @@ export function partitionMarkdownSectionsByHeading(
   if (wantedHeadings.size === 0) return [];
 
   const sections: Array<ExtractedMarkdownSection & { lines: string[] }> = [];
-  
   const open: Array<{ level: number; section: number | null }> = [];
   const ownerOf = (): number | null => {
     for (let i = open.length - 1; i >= 0; i--) {

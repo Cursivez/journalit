@@ -1,5 +1,3 @@
-
-
 import type JournalitPlugin from '../../main';
 import { logger } from '../../utils/logger';
 import { ApiClient } from '../backend/ApiClient';
@@ -17,6 +15,8 @@ import {
 } from './TradeProjectionOwnership';
 import { isRestoreTradeProjectionGeneration } from './TradeProjectionGeneration';
 import { TradeProjectionRestoreService } from './TradeProjectionRestoreService';
+import { projectedTradesByBackendId } from './TradeProjectionWriter';
+import type { TradeData } from '../trade/TradeService';
 import type {
   BrokerSyncAccountBinding,
   BrokerSyncDiagnostics,
@@ -66,7 +66,6 @@ export class TradeProjectionRestoreRunner {
     return this.restoreAccounts(operation);
   }
 
-  
   async runForRemappedAccounts(
     accountBindings: BrokerSyncAccountBinding[],
     operation?: BrokerProjectionOperationContext
@@ -152,15 +151,13 @@ export class TradeProjectionRestoreRunner {
         projectionAccounts.push({ account, binding });
         continue;
       }
-      
-      
-      
       if (
-        (account.pendingCount > 0 ||
-          account.failedCount > 0 ||
-          account.needsRewriteCount > 0 ||
-          account.staleCount > 0) &&
         account.mapping
+          ? account.pendingCount > 0 ||
+            account.failedCount > 0 ||
+            account.needsRewriteCount > 0 ||
+            account.staleCount > 0
+          : account.failedCount > 0
       ) {
         projectionAccounts.push({ account });
       }
@@ -182,8 +179,6 @@ export class TradeProjectionRestoreRunner {
       string,
       BrokerClientOperationContext
     >();
-    
-    
     const projectionOperations = new Map<
       BrokerSyncProviderId,
       BrokerProjectionOperationContext
@@ -204,8 +199,6 @@ export class TradeProjectionRestoreRunner {
       projectionOperations.set(provider, created.value);
       return created.value;
     };
-    
-    
     const recordMappingMissing = async (canonicalAccountId: string) => {
       if (!operation) return;
       const binding = connectionIdByCanonicalAccountId.get(canonicalAccountId);
@@ -238,55 +231,53 @@ export class TradeProjectionRestoreRunner {
         localAccount
       );
     }
-    
-    
-    for (const { account, binding } of projectionAccounts) {
-      if (shouldStop()) return emptyTradeProjectionSyncResult();
-      const mappedCatalogAccountById = account.mapping?.localAccountId
-        ? catalogById.get(account.mapping.localAccountId)
-        : undefined;
-      const localAccountName =
-        mappedCatalogAccountById?.name ?? account.mapping?.localAccountName;
-      if (!localAccountName) {
-        await recordMappingMissing(account.accountId);
-        continue;
-      }
-      const loadedProjections = await this.loadAccountProjections(
-        vaultId,
-        account.accountId,
-        shouldStop
-      );
-      const projections = binding
-        ? loadedProjections
-        : 
-          
-          loadedProjections.filter((projection) =>
-            isRestoreTradeProjectionGeneration(projection.projectionGeneration)
+    const localAccountExists = (name: string) =>
+      catalog?.length
+        ? catalogByName.has(name.trim().toLocaleLowerCase())
+        : Object.keys(this.plugin.settings.account?.accountMetadata ?? {}).some(
+            (metadataName) =>
+              metadataName.trim().toLocaleLowerCase() ===
+              name.trim().toLocaleLowerCase()
           );
-      if (projections.length === 0) continue;
+    let localTradesByBackendId: Promise<Map<string, TradeData[]>> | undefined;
+    const strandedImportOnlyProjections = (projections: TradeProjection[]) =>
+      this.strandedImportOnlyProjections(projections, () => {
+        localTradesByBackendId ??= projectedTradesByBackendId(this.plugin);
+        return localTradesByBackendId;
+      });
+    const restoreInto = async ({
+      account,
+      binding,
+      mappedCatalogAccountById,
+      localAccountName,
+      projections,
+    }: {
+      account: TradeProjectionAccountInventoryItem;
+      binding?: BrokerSyncAccountBinding;
+      mappedCatalogAccountById?: NonNullable<typeof catalog>[number];
+      localAccountName: string;
+      projections: TradeProjection[];
+    }) => {
+      if (projections.length === 0) return;
       const mappedCatalogAccount = catalog?.length
         ? (mappedCatalogAccountById ??
           catalogByName.get(localAccountName.trim().toLocaleLowerCase()))
         : undefined;
       const mappingStillExists = catalog?.length
         ? Boolean(mappedCatalogAccount)
-        : Object.keys(this.plugin.settings.account?.accountMetadata ?? {}).some(
-            (name) =>
-              name.trim().toLocaleLowerCase() ===
-              localAccountName.trim().toLocaleLowerCase()
-          );
+        : localAccountExists(localAccountName);
       if (!mappingStillExists) {
         logger.warn(
           'Trade projection skipped because its local account mapping is stale; remap it in Trade Sync settings.'
         );
         failedCount += projections.length;
         await recordMappingMissing(account.accountId);
-        continue;
+        return;
       }
       const clientOperation = binding
         ? await projectionOperationFor(binding.provider)
         : undefined;
-      if (shouldStop()) return emptyTradeProjectionSyncResult();
+      if (shouldStop()) return;
       const result = await this.restoreService.restoreProjections({
         accountName: mappedCatalogAccount?.name ?? localAccountName,
         brokerLabel: account.broker,
@@ -301,6 +292,67 @@ export class TradeProjectionRestoreRunner {
       pendingCount += result.pendingCount;
       ackFailedCount += result.ackFailedCount;
       importedTrades.push(...result.importedTrades);
+    };
+    for (const { account, binding } of projectionAccounts) {
+      if (shouldStop()) return emptyTradeProjectionSyncResult();
+      const mappedCatalogAccountById = account.mapping?.localAccountId
+        ? catalogById.get(account.mapping.localAccountId)
+        : undefined;
+      const localAccountName =
+        mappedCatalogAccountById?.name ?? account.mapping?.localAccountName;
+      if (!localAccountName && binding) {
+        await recordMappingMissing(account.accountId);
+        continue;
+      }
+      const loadedProjections = await this.loadAccountProjections(
+        vaultId,
+        account.accountId,
+        shouldStop
+      );
+      if (binding && localAccountName) {
+        await restoreInto({
+          account,
+          binding,
+          mappedCatalogAccountById,
+          localAccountName,
+          projections: loadedProjections,
+        });
+      } else if (localAccountName) {
+        const stranded = await strandedImportOnlyProjections(loadedProjections);
+        await restoreInto({
+          account,
+          mappedCatalogAccountById,
+          localAccountName,
+          projections: [
+            ...loadedProjections.filter((projection) =>
+              isRestoreTradeProjectionGeneration(
+                projection.projectionGeneration
+              )
+            ),
+            ...stranded.map(({ projection }) => projection),
+          ],
+        });
+      } else {
+        const stranded = await strandedImportOnlyProjections(loadedProjections);
+        const projectionsByNoteAccount = new Map<string, TradeProjection[]>();
+        for (const { projection, noteAccountName } of stranded) {
+          if (!noteAccountName || !localAccountExists(noteAccountName)) {
+            continue;
+          }
+          const group = projectionsByNoteAccount.get(noteAccountName) ?? [];
+          group.push(projection);
+          projectionsByNoteAccount.set(noteAccountName, group);
+        }
+        for (const [noteAccountName, projections] of projectionsByNoteAccount) {
+          if (shouldStop()) return emptyTradeProjectionSyncResult();
+          await restoreInto({
+            account,
+            localAccountName: noteAccountName,
+            projections,
+          });
+        }
+      }
+      if (shouldStop()) return emptyTradeProjectionSyncResult();
     }
     return {
       accountCount: projectionAccounts.length,
@@ -312,7 +364,6 @@ export class TradeProjectionRestoreRunner {
     };
   }
 
-  
   private async loadAccountBindings(): Promise<
     Map<string, BrokerSyncAccountBinding>
   > {
@@ -351,6 +402,38 @@ export class TradeProjectionRestoreRunner {
       'trade projection owner bootstrap'
     );
     return getTradeProjectionOwnerId(this.plugin);
+  }
+
+  private async strandedImportOnlyProjections(
+    projections: TradeProjection[],
+    loadLocalTradesByBackendId: () => Promise<Map<string, TradeData[]>>
+  ): Promise<Array<{ projection: TradeProjection; noteAccountName?: string }>> {
+    const candidates = projections.filter(
+      (projection) =>
+        projection.projectionStatus === 'failed' &&
+        !isRestoreTradeProjectionGeneration(projection.projectionGeneration)
+    );
+    if (candidates.length === 0) return [];
+    const localTradesByBackendId = await loadLocalTradesByBackendId();
+    return candidates.flatMap((projection) => {
+      const [localTrade, ...duplicates] =
+        localTradesByBackendId.get(projection.id) ?? [];
+      if (
+        duplicates.length > 0 ||
+        localTrade?.canonicalTradeVersion !== projection.version
+      ) {
+        return [];
+      }
+      const [noteAccountName, ...otherAccounts] = localTrade.account ?? [];
+      return [
+        {
+          projection,
+          ...(noteAccountName && otherAccounts.length === 0
+            ? { noteAccountName }
+            : {}),
+        },
+      ];
+    });
   }
 
   private async loadAccountProjections(

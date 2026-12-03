@@ -27,6 +27,7 @@ import {
   type GraphIndex,
   type GraphLinkRebuildResult,
 } from './graphTypes';
+import { processFrontmatter } from '../../utils/frontmatterWrite';
 
 const GRAPH_AFFECTING_TRADE_SETTING_SOURCES = new Set([
   'week-start',
@@ -200,7 +201,6 @@ export class GraphLinkService {
     this.scheduleRebuild();
   }
 
-  
   public rebuildAll(): Promise<GraphLinkRebuildResult> {
     if (this.contextSwitching) return Promise.resolve(this.cancelledResult());
     return this.enqueue(() => this.rebuildAllNow());
@@ -502,7 +502,7 @@ export class GraphLinkService {
       let sourceChangedDuringWrite = false;
       let frontmatterAfterWrite: Record<string, unknown> | undefined;
       try {
-        await this.app.fileManager.processFrontMatter(file, (current) => {
+        await processFrontmatter(this.app, file, (current) => {
           if (!isRecord(current)) return;
           sourceChangedDuringWrite = this.generatedWrites.sourceChanged(
             file.path,

@@ -1,5 +1,3 @@
-
-
 import type JournalitPlugin from '../../../main';
 import type {
   GoalConfig,
@@ -13,7 +11,7 @@ import {
   isTradeOpenInDashboard,
 } from '../../dashboard/utils/dataUtils';
 import { calculateCoreTradeMetrics } from '../../../services/analytics/metrics';
-import { classifyPnLWithBreakEvenSettings } from '../../../utils/breakEvenRange';
+import { classifyTradePnL } from '../../../utils/breakEvenRange';
 import { analyzeDrawdown } from '../../../utils/drawdownAnalytics';
 import {
   getEffectivePnL,
@@ -35,17 +33,13 @@ import {
   resolveRecentPeriodWindow,
 } from '../../shared/filters/recentPeriod';
 
-
 export const DEFAULT_GOAL_SESSION_COUNT = 20;
-
 
 export const defaultGoalDirection = (type: GoalType): GoalDirection =>
   type === 'maxDrawdown' ? 'atMost' : 'atLeast';
 
-
 export const goalDirectionOf = (config: GoalConfig): GoalDirection =>
   config.direction ?? 'atLeast';
-
 
 export const parseGoalSessionCount = (raw: string): number | undefined => {
   const value = Number(raw);
@@ -63,7 +57,6 @@ const CALENDAR_PERIODS: readonly GoalPeriod[] = [
   'sessions',
 ];
 
-
 export const goalPeriodsFor = (type: GoalType): readonly GoalPeriod[] =>
   type === 'tradesJournaled'
     ? [...CALENDAR_PERIODS, 'lifetime']
@@ -75,7 +68,6 @@ export interface GoalPeriodContext {
   now: Date;
 }
 
-
 export function goalPeriodTrades(
   trades: readonly Trade[],
   config: Pick<GoalConfig, 'period' | 'sessionCount'>,
@@ -84,11 +76,6 @@ export function goalPeriodTrades(
   if (config.period === 'lifetime') return [...trades];
   const basis = getAnalyticsDateBasis(plugin.settings);
   if (config.period === 'sessions') {
-    
-    
-    
-    
-    
     const dashboardAccess = dashboardRecentPeriodAccess(basis, plugin);
     const access: typeof dashboardAccess = {
       ...dashboardAccess,
@@ -125,15 +112,13 @@ export function goalPeriodTrades(
   });
 }
 
-type BreakEvenSettings = Parameters<typeof classifyPnLWithBreakEvenSettings>[1];
+type BreakEvenSettings = Parameters<typeof classifyTradePnL>[1];
 
 export interface GoalMetricContext {
   breakEvenSettings: BreakEvenSettings;
   analyticsDateBasis: 'entry' | 'exit';
-  
   rRiskAmount?: number;
 }
-
 
 export function goalMetricValue(
   type: GoalType,
@@ -164,10 +149,11 @@ export function goalMetricValue(
   for (const trade of contributing) {
     const pnl = getEffectivePnL(trade);
     netPnLValues.push(pnl);
-    const outcome = classifyPnLWithBreakEvenSettings(
+    const outcome = classifyTradePnL(
       pnl,
       context.breakEvenSettings,
-      trade.breakEvenAccountCurrentBalance
+      trade.breakEvenAccountCurrentBalance,
+      trade
     );
     if (outcome === 'win') winningNetPnL.push(pnl);
     else if (outcome === 'loss') losingNetPnL.push(pnl);
@@ -192,21 +178,16 @@ export function goalMetricValue(
 }
 
 export interface GoalStanding {
-  
   percentage: number;
-  
   isComplete: boolean;
-  
   exceeded: boolean;
 }
-
 
 export function goalStanding(
   current: number,
   target: number,
   direction: GoalDirection
 ): GoalStanding {
-  
   const percentage = Math.max(0, Math.min((current / target) * 100, 100));
   return direction === 'atMost'
     ? { percentage, isComplete: false, exceeded: current > target }

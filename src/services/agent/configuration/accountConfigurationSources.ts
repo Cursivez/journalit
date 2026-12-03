@@ -6,10 +6,8 @@ import type { AccountConfigurationSource } from './accountConfiguration';
 interface AccountSourceDependencies {
   getAccountCatalog(): Promise<AccountCatalogEntry[]>;
   getAccountMetadata(): Readonly<Record<string, AccountMetadata>> | undefined;
-  
   getAccountMapping(): Readonly<Record<string, string>> | undefined;
   getOrCreateAccountId(name: string): Promise<string | null>;
-  
   listTradeAccountReferences(signal: AbortSignal): Promise<
     readonly {
       readonly path: string;
@@ -20,18 +18,14 @@ interface AccountSourceDependencies {
 
 export interface AccountSources {
   readonly sources: readonly AccountConfigurationSource[];
-  
   accountIdFor(name: string): string | undefined;
-  
   byId(accountId: string): AccountConfigurationSource | undefined;
-  
   tradePathsFor(accountId: string): readonly string[];
 }
 
 function throwIfAborted(signal: AbortSignal): void {
   if (signal.aborted) throw signal.reason;
 }
-
 
 export async function readAccountSources(
   deps: AccountSourceDependencies,
@@ -49,8 +43,6 @@ export async function readAccountSources(
     )
   );
   const idsByLookupKey = new Map<string, string>();
-  
-  
   for (const entry of catalog) {
     const id = await deps.getOrCreateAccountId(entry.name);
     throwIfAborted(signal);

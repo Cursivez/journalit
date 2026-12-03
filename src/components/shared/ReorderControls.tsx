@@ -1,5 +1,3 @@
-
-
 import React from 'react';
 import { t } from '../../lang/helpers';
 import { Button } from '../ui/Button';
@@ -25,8 +23,8 @@ export const ReorderControls: React.FC<ReorderControlsProps> = ({
 }) => (
   <div className={`journalit-reorder-controls ${className}`.trim()}>
     <Button
-      variant="outline"
-      size="sm"
+      variant="secondary"
+      size="small"
       onClick={onMoveUp}
       disabled={!canMoveUp}
       aria-label={`${t('button.move-up')}: ${label}`}
@@ -35,8 +33,8 @@ export const ReorderControls: React.FC<ReorderControlsProps> = ({
       ↑
     </Button>
     <Button
-      variant="outline"
-      size="sm"
+      variant="secondary"
+      size="small"
       onClick={onMoveDown}
       disabled={!canMoveDown}
       aria-label={`${t('button.move-down')}: ${label}`}

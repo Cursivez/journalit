@@ -1,4 +1,3 @@
-
 export const MOTION_CARD_STYLES = `
   
   .journalit-trade-share-modes {
@@ -22,6 +21,7 @@ export const MOTION_CARD_STYLES = `
     gap: var(--size-4-3);
     min-height: 0;
     overflow-y: auto;
+    scrollbar-gutter: stable;
   }
 
   .journalit-motion-card-settings .journalit-review-share-sections {
@@ -34,9 +34,46 @@ export const MOTION_CARD_STYLES = `
     gap: var(--size-4-2);
   }
 
-  @container (max-width: 560px) {
+  @container (max-width: 720px) {
+    .journalit-review-share-layout.journalit-motion-card-layout {
+      display: flex;
+      flex-direction: column;
+      gap: var(--size-4-3);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scrollbar-gutter: stable;
+    }
+
+    .journalit-motion-card-layout > .journalit-review-share-preview {
+      flex: none;
+      overflow: visible;
+    }
+
+    .journalit-motion-card-layout > .journalit-review-share-controls {
+      flex: none;
+    }
+
     .journalit-motion-card-settings {
-      max-height: 38vh;
+      flex: none;
+      overflow: visible;
+    }
+
+    .journalit-motion-card-actions {
+      position: sticky;
+      bottom: 0;
+      z-index: 1;
+      margin-top: auto;
+      padding-block: var(--size-4-3);
+      border-top: 1px solid var(--background-modifier-border);
+      background: var(--modal-background);
+    }
+
+    .journalit-trade-share-modes .journalit-motion-card-preview.is-square {
+      width: min(100%, 48vh);
+    }
+
+    .journalit-trade-share-modes .journalit-motion-card-preview.is-portrait {
+      width: min(100%, 48vh * 9 / 16);
     }
   }
 

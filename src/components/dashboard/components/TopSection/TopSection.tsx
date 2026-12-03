@@ -1,5 +1,3 @@
-
-
 import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { FilterState } from '../../DashboardView';
 import { formatDuration } from '../../../../utils/formatting';
@@ -84,7 +82,6 @@ const PAST_30D_COMPARISON_EXCLUDED_METRICS = new Set([
   'avgRecoveryTime',
 ]);
 
-
 const R_FORM_METRICS = new Set([
   'netPnL',
   'expectancy',
@@ -95,9 +92,6 @@ const R_FORM_METRICS = new Set([
   'largestLoss',
   'maxDrawdown',
 ]);
-
-
-
 
 const getRCoverageCounts = (
   metrics: DashboardData['metrics'],
@@ -496,7 +490,6 @@ interface TopSectionProps {
   isEditing: boolean;
 }
 
-
 const SortableMetricCard: React.FC<{
   children: React.ReactNode;
   id: string;
@@ -517,8 +510,6 @@ const SortableMetricCard: React.FC<{
 
   const transformString = CSS.Transform.toString(transform);
 
-  
-  
   return (
     <div
       ref={setNodeRef}
@@ -533,7 +524,6 @@ const SortableMetricCard: React.FC<{
         className="journalit-dashboard-metric-handle"
         data-editing={isEditing ? 'true' : 'false'}
       >
-        
         <div
           {...(isEditing ? attributes : {})}
           {...(isEditing ? listeners : {})}
@@ -567,7 +557,6 @@ const SortableMetricCard: React.FC<{
     </div>
   );
 };
-
 
 const getMetricDisplayKind = (metric: string): DisplayValueKind => {
   switch (metric) {
@@ -716,23 +705,21 @@ const isPositiveMetric = (
     case 'drawdownEpisodes':
     case 'numTrades':
     case 'numWinTrades':
-      return undefined; 
+      return undefined;
     case 'avgLossHoldTime':
       return undefined;
     case 'longestLossStreak':
       return undefined;
     default:
-      return undefined; 
+      return undefined;
   }
 };
 
 interface TopSectionModelOptions {
-  
   source?: Pick<
     DashboardDataContextValue,
     'dashboardData' | 'dataFilters' | 'error'
   > | null;
-  
   compareAgainst?: DashboardData | null;
 }
 
@@ -741,10 +728,8 @@ interface CommittedMetricsPair {
   filters: FilterState;
   comparison: DashboardData | null;
   mode: 'previous' | 'past30d';
-  
   reusable: boolean;
 }
-
 
 const displayedMetricsData = (
   committed: CommittedMetricsPair | null,
@@ -758,12 +743,10 @@ const displayedMetricsData = (
     ? committed.data
     : liveData;
 
-
 const maxDrawdownPercentOf = (data: DashboardData | null) => {
   const percent = data?.metrics.maxDrawdownAmountPercent;
   return percent != null && Number.isFinite(percent) ? percent : undefined;
 };
-
 
 const sameCurrencyComparison = (
   comparison: DashboardData | null | undefined,
@@ -791,28 +774,12 @@ function useTopSectionModel({
   const error = contextError
     ? contextError.message || t('dashboard.top-section.failed-load')
     : null;
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
   const [committed, commitPair] = useState<CommittedMetricsPair | null>(null);
   const data = isCompareMode
     ? liveData
     : displayedMetricsData(committed, dataFilters, liveData);
-  
-  
   const currency = data?.currency ?? liveCurrency;
-  
-  
   const retirementsRef = useRef(0);
-  
-  
   const retireComparison = () => {
     retirementsRef.current += 1;
     commitPair((current) =>
@@ -841,9 +808,6 @@ function useTopSectionModel({
     !data?.metrics.conversionBaseCurrency;
 
   useEffect(() => {
-    
-    
-    
     if (isCompareMode || !liveData || !dataFilters || !plugin) return;
     const comparisonRange = getDashboardComparisonDateRange(
       dataFilters,
@@ -852,7 +816,6 @@ function useTopSectionModel({
 
     let isMounted = true;
     const retirements = retirementsRef.current;
-    
     fetchDashboardData(
       plugin.app,
       plugin.tradeService,
@@ -898,7 +861,6 @@ function useTopSectionModel({
     };
   }, [isCompareMode, liveData, dataFilters, plugin]);
 
-  
   useEffect(() => {
     const initializeMetrics = () => {
       try {
@@ -915,7 +877,6 @@ function useTopSectionModel({
     initializeMetrics();
   }, [plugin]);
 
-  
   const handleMetricsChanged = useCallback(
     (payload: { activeMetrics: string[] }) => {
       setActiveMetrics([...payload.activeMetrics]);
@@ -923,15 +884,12 @@ function useTopSectionModel({
     []
   );
 
-  
   useEventBus('metrics:changed', handleMetricsChanged);
 
-  
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
 
     if (over && active.id !== over.id) {
-      
       const oldIndex = activeMetrics.indexOf(active.id.toString());
       const newIndex = activeMetrics.indexOf(over.id.toString());
 
@@ -942,7 +900,6 @@ function useTopSectionModel({
 
         setActiveMetrics(newMetrics);
 
-        
         if (plugin) {
           try {
             const currentLayout = getActiveLayout(plugin);
@@ -960,32 +917,25 @@ function useTopSectionModel({
     }
   };
 
-  
   const handleRemoveMetric = async (metricId: string) => {
     if (plugin) {
       try {
-        
         const newMetrics = activeMetrics.filter((id) => id !== metricId);
 
-        
         setActiveMetrics([...newMetrics]);
 
-        
         const currentLayout = getActiveLayout(plugin);
         const newLayout = {
           ...currentLayout,
           topSection: [...newMetrics],
         };
 
-        
         try {
           await saveLayout(plugin, newLayout);
         } catch (err) {
           console.error('Error saving layout:', err);
         }
 
-        
-        
         window.activeDocument
           .querySelectorAll('.journalit-dashboard-widget-remove')
           .forEach((el) => {
@@ -993,15 +943,12 @@ function useTopSectionModel({
               return;
             }
 
-            
             el.classList.add('jl-force-redraw');
             window.setTimeout(() => {
               el.classList.remove('jl-force-redraw');
             }, 10);
           });
 
-        
-        
         eventBus.publish('metrics:changed', { activeMetrics: newMetrics });
       } catch (error) {
         console.error('Error removing metric:', error);
@@ -1012,12 +959,10 @@ function useTopSectionModel({
   const includeUnrealizedPnL =
     plugin?.settings?.trade?.includeUnrealizedPnLInCalculations === true;
 
-  
   const getNetPnLUnrealizedDisplay = (
     metricValue: number | undefined
   ): {
     value: number | undefined;
-    
     combined: boolean;
     subline?: string;
     sublineIsPositive?: boolean;
@@ -1046,10 +991,6 @@ function useTopSectionModel({
     const subline = t('dashboard.metrics.incl-unrealized', {
       value: `\u2066${formattedUnrealized}\u2069`,
     });
-    
-    
-    
-    
     const isConvertedMultiCurrency =
       data?.metrics.isMultiCurrency === true &&
       data.metrics.convertedNetPnL !== undefined &&
@@ -1071,13 +1012,11 @@ function useTopSectionModel({
     };
   };
 
-  
   const formatMetricValue = (
     metric: string,
     value: number | undefined
   ): string => {
     if (metric === 'calmarRatio' && shouldMask('metric')) {
-      
       return formatValue({ kind: 'metric', value: 0 });
     }
     if (value === undefined || value === null || isNaN(value)) {
@@ -1091,7 +1030,6 @@ function useTopSectionModel({
     const kind = getMetricDisplayKind(metric);
 
     if (metric === 'netPnL' && data?.metrics.isMultiCurrency) {
-      
       if (shouldMask('pnl') || plugin?.settings?.trade?.displayRMultiples) {
         return formatValue({
           kind: 'pnl',
@@ -1105,8 +1043,6 @@ function useTopSectionModel({
         data.metrics.convertedNetPnL !== undefined &&
         data.metrics.conversionBaseCurrency
       ) {
-        
-        
         return formatPnLWithCurrency(
           value,
           data.metrics.conversionBaseCurrency,
@@ -1187,7 +1123,6 @@ function useTopSectionModel({
               rMultiple: data?.metrics.maxDrawdownR,
             });
       case 'commissionAndFees':
-        
         return formatValue({
           kind: 'fee',
           value,
@@ -1263,8 +1198,6 @@ function useTopSectionModel({
         return formatValue({ kind, value });
     }
   };
-
-  
 
   const createMetricDelta = (metric: string, metricValue: number) => {
     if (!data || !comparisonData) return undefined;
@@ -1512,8 +1445,6 @@ function useTopSectionModel({
       'avgLossHoldTime',
     ].includes(metric);
 
-    
-    
     if (
       plugin?.settings?.trade?.displayRMultiples &&
       R_FORM_METRICS.has(metric) &&
@@ -1524,8 +1455,6 @@ function useTopSectionModel({
         value: '—',
         direction: 'flat',
         suffixKey,
-        
-        
         rComparisonUnavailable: rMultipleDeltaValues?.current !== undefined,
       };
       return masked ? undefined : unknownDelta;
@@ -1558,9 +1487,6 @@ function useTopSectionModel({
     });
   };
 
-  
-
-  
   const isCurrencyMetric = (metric: string): boolean => {
     if (metric === 'maxDrawdown' && maxDrawdownPercentBasis !== undefined) {
       return false;
@@ -1579,7 +1505,6 @@ function useTopSectionModel({
     ].includes(metric);
   };
 
-  
   const CURRENCY_BASED_METRICS = [
     'netPnL',
     'expectancy',
@@ -1625,7 +1550,6 @@ function useTopSectionModel({
     return { eligible, total };
   };
 
-  
   const getBaseMetricTooltip = (
     metric: string
   ): React.ReactNode | undefined => {
@@ -1652,7 +1576,6 @@ function useTopSectionModel({
       );
     }
 
-    
     if (metric === 'avgRRRiskBased') {
       const validTrades = data.metrics.riskBasedTradesCount ?? 0;
       const totalClosedTrades = data.metrics.numTrades ?? 0;
@@ -1859,7 +1782,6 @@ function useTopSectionModel({
     if (!data.metrics.isMultiCurrency) return undefined;
     if (isUnconvertedGroupedDisplay) return undefined;
 
-    
     if (CURRENCY_BASED_METRICS.includes(metric)) {
       const baseCurrency = data.metrics.conversionBaseCurrency || 'USD';
       const unconverted = data.metrics.unconvertedCurrencies || [];
@@ -1927,14 +1849,11 @@ function useTopSectionModel({
     });
   };
 
-  
-  
   const showsRMultiple = (metric: string): boolean =>
     Boolean(plugin?.settings?.trade?.displayRMultiples) &&
     R_FORM_METRICS.has(metric) &&
     !(metric === 'maxDrawdown' && maxDrawdownPercentBasis !== undefined);
 
-  
   const getRCoverageWarning = (metric: string): string | undefined => {
     if (
       !data ||
@@ -1947,8 +1866,6 @@ function useTopSectionModel({
     return getRCoverageMessage(withR, total);
   };
 
-  
-  
   const getMetricTooltipDisclosureLabel = (
     metric: string,
     previousDelta: StatDelta | undefined
@@ -1989,7 +1906,6 @@ function useTopSectionModel({
     );
   };
 
-  
   const hasMetricWarning = (metric: string): boolean => {
     if (getRCoverageWarning(metric) !== undefined) return true;
 
@@ -2061,7 +1977,6 @@ function useTopSectionModel({
     return false;
   };
 
-  
   const getMainPart = (
     metric: string,
     value: number | undefined,
@@ -2078,17 +1993,13 @@ function useTopSectionModel({
       return undefined;
     }
 
-    
     if (formattedValue.includes('.')) {
-      
       return formattedValue.split('.')[0];
     }
 
-    
     return formattedValue;
   };
 
-  
   const getDecimalPart = (
     metric: string,
     value: number | undefined,
@@ -2105,14 +2016,12 @@ function useTopSectionModel({
       return undefined;
     }
 
-    
     if (formattedValue.includes('.')) {
       const cents = formattedValue.split('.')[1];
       if (!cents || cents === '00') {
         return undefined;
       }
 
-      
       return '.' + cents;
     }
 
@@ -2141,7 +2050,6 @@ function useTopSectionModel({
 }
 
 type TopSectionModel = ReturnType<typeof useTopSectionModel>;
-
 
 function getMetricCardProps(
   model: TopSectionModel,
@@ -2172,9 +2080,6 @@ function getMetricCardProps(
     : rawMetricValue;
   const formattedValue = formatMetricValue(metric, metricValue);
 
-  
-  
-  
   const previousDelta =
     rawMetricValue === undefined || netPnLUnrealized?.combined
       ? undefined
@@ -2186,7 +2091,6 @@ function getMetricCardProps(
     isPositive: shouldMask(getMetricDisplayKind(metric))
       ? undefined
       : isPositiveMetric(metric, metricValue),
-    
     mainPart: getMainPart(metric, metricValue, formattedValue),
     decimalPart: getDecimalPart(metric, metricValue, formattedValue),
     tooltip: getMetricTooltip(metric, previousDelta),
@@ -2204,9 +2108,7 @@ function getMetricCardProps(
 const hasTrades = (data: DashboardData): boolean =>
   (data.metrics.numTrades ?? 0) + (data.metrics.unrealizedTradeCount ?? 0) > 0;
 
-
 const NO_TRADES_METRIC_WITH_VALUE = 'numTrades';
-
 
 const toCompareValue = (
   props: React.ComponentProps<typeof MetricCard>,
@@ -2237,7 +2139,6 @@ const useMetricSensors = () =>
       coordinateGetter: sortableKeyboardCoordinates,
     })
   );
-
 
 const MetricCardGrid: React.FC<{
   model: TopSectionModel;
@@ -2338,7 +2239,6 @@ type CompareSideSource = Pick<
   'dashboardData' | 'dataFilters'
 >;
 
-
 function useMatchingComparePair(
   a: CompareSideSource,
   b: CompareSideSource
@@ -2363,7 +2263,6 @@ function useMatchingComparePair(
   return live ?? matched;
 }
 
-
 const hasCombinedNetPnLHeadline = (
   model: TopSectionModel,
   data: DashboardData,
@@ -2374,7 +2273,6 @@ const hasCombinedNetPnLHeadline = (
     getDashboardMetricValue(data.metrics, 'netPnL')
   ).combined;
 
-
 const CompareTopSection: React.FC<
   TopSectionProps & { compareSource: DashboardDataContextValue }
 > = ({ isEditing, compareSource }) => {
@@ -2384,7 +2282,6 @@ const CompareTopSection: React.FC<
     source: pair ? { ...compareSource, ...pair.b } : compareSource,
     compareAgainst: null,
   });
-  
   const modelA = useTopSectionModel({
     source: pair ? { ...sourceA, ...pair.a } : sourceA,
     compareAgainst: pair ? modelB.data : null,
@@ -2418,11 +2315,6 @@ const CompareTopSection: React.FC<
               }
               const a = getMetricCardProps(modelA, dataA, metric);
               const b = getMetricCardProps(modelB, dataB, metric);
-              
-              
-              
-              
-              
               const delta =
                 !a.previousDelta?.rComparisonUnavailable &&
                 !hasCombinedNetPnLHeadline(modelB, dataB, metric) &&

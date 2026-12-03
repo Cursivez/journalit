@@ -1,12 +1,9 @@
-
-
 import type { LocalCSVTemplate } from './types';
 import type JournalitPlugin from '../../main';
 import type { SettingsManager } from '../../settings/SettingsManager';
 import { generateUUID } from '../../utils/uuid';
 import { encodeTemplate, decodeTemplate } from './templateShareCode';
 import { normalizeTemplate } from './templateMappingUtils';
-
 
 export class LocalTemplateService {
   private templatesNormalized = false;
@@ -50,16 +47,13 @@ export class LocalTemplateService {
     return normalizeTemplate(template).template;
   }
 
-  
   getTemplates(): LocalCSVTemplate[] {
     this.ensureTemplatesNormalized();
     return this.plugin.settings.csvTemplates || [];
   }
 
-  
   getTemplatesByUsage(): LocalCSVTemplate[] {
     return [...this.getTemplates()].sort((a, b) => {
-      
       if (a.last_used && b.last_used) {
         return (
           new Date(b.last_used).getTime() - new Date(a.last_used).getTime()
@@ -68,17 +62,14 @@ export class LocalTemplateService {
       if (a.last_used) return -1;
       if (b.last_used) return 1;
 
-      
       return b.usage_count - a.usage_count;
     });
   }
 
-  
   getTemplate(id: string): LocalCSVTemplate | undefined {
     return this.getTemplates().find((t) => t.id === id);
   }
 
-  
   async createTemplate(
     template: Omit<LocalCSVTemplate, 'id' | 'created_at' | 'usage_count'>
   ): Promise<LocalCSVTemplate> {
@@ -98,7 +89,6 @@ export class LocalTemplateService {
     return newTemplate;
   }
 
-  
   async updateTemplate(
     id: string,
     updates: Partial<LocalCSVTemplate>
@@ -110,12 +100,11 @@ export class LocalTemplateService {
       throw new Error(`Template not found: ${id}`);
     }
 
-    
     const updated = this.normalizeTemplateForStorage({
       ...templates[index],
       ...updates,
-      id: templates[index].id, 
-      created_at: templates[index].created_at, 
+      id: templates[index].id,
+      created_at: templates[index].created_at,
     });
 
     templates[index] = updated;
@@ -125,7 +114,6 @@ export class LocalTemplateService {
     return updated;
   }
 
-  
   async deleteTemplate(id: string): Promise<void> {
     const templates = this.getTemplates();
     const filtered = templates.filter((t) => t.id !== id);
@@ -138,7 +126,6 @@ export class LocalTemplateService {
     await this.settingsManager.saveSettings(this.plugin.settings);
   }
 
-  
   async markTemplateAsUsed(id: string): Promise<void> {
     const template = this.getTemplate(id);
     if (!template) return;
@@ -149,7 +136,6 @@ export class LocalTemplateService {
     });
   }
 
-  
   templateNameExists(name: string, excludeId?: string): boolean {
     const lowerName = name.toLowerCase();
     return this.getTemplates().some(
@@ -157,15 +143,12 @@ export class LocalTemplateService {
     );
   }
 
-  
   async importTemplate(shareCode: string): Promise<LocalCSVTemplate> {
     const template = this.normalizeTemplateForStorage(
       decodeTemplate(shareCode)
     );
 
-    
     if (this.templateNameExists(template.name)) {
-      
       template.name = `${template.name} (Imported)`;
     }
 
@@ -178,7 +161,6 @@ export class LocalTemplateService {
     return template;
   }
 
-  
   exportTemplate(id: string): string {
     const template = this.getTemplate(id);
     if (!template) {

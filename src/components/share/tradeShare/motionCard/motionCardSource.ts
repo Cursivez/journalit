@@ -1,6 +1,7 @@
 
 import { t } from '../../../../lang/helpers';
 import type { TradeVerification } from '../../../../services/tradeSync/tradeVerification';
+import type { TradeVerificationAccount } from '../../../../services/tradeSync/types';
 import type { TradeSharePnlMode } from '../tradeShareModel';
 import type { Lang } from '../../../../lang/locale/en';
 
@@ -17,16 +18,22 @@ const BROKER_LABELS: Record<string, keyof Lang> = {
   METATRADER: 'trade-sync.source.metatrader',
 };
 
+export function verifiedBrokerName(broker: string): string {
+  const labelKey = BROKER_LABELS[broker.toUpperCase()];
+  return labelKey ? t(labelKey) : broker;
+}
 
 function accountLine(
   broker: string,
-  environment: 'demo' | 'live' | null
+  account: TradeVerificationAccount | null
 ): string {
-  const labelKey = BROKER_LABELS[broker.toUpperCase()];
-  const name = labelKey ? t(labelKey) : broker;
-  if (environment === null) return name;
+  if (account?.type === 'prop_firm') {
+    return account.propFirm ?? t('share.motion.prop-firm');
+  }
+  const name = verifiedBrokerName(broker);
+  if (account === null) return name;
   return `${name} · ${t(
-    environment === 'demo' ? 'share.motion.demo' : 'share.motion.live'
+    account.type === 'sim' ? 'share.motion.sim' : 'share.motion.live'
   )}`;
 }
 
@@ -51,10 +58,7 @@ export function buildMotionCardSource({
     case 'imported':
       return { kind: 'note', text: t('share.motion.imported') };
     case 'verified': {
-      const account = accountLine(
-        verification.broker,
-        verification.environment
-      );
+      const account = accountLine(verification.broker, verification.account);
       
       
       return pnlMode === 'currency' && isClosed

@@ -1,5 +1,3 @@
-
-
 import { useMemo } from 'react';
 import { useAccountPageData } from '../../context/AccountPageDataContext';
 import { usePlugin } from '../../../../hooks/usePlugin';
@@ -27,20 +25,14 @@ export type PropChallengePhaseEvaluationResult = ReturnType<
 export interface PropChallengeCockpitState extends PropChallengeCockpitFlags {
   challenge: PropChallengeConfig;
   currentPhase: PropChallengePhase;
-  
   selectedPhase: PropChallengePhase;
-  
   selectPhase: (phaseId: string | undefined) => void;
   evaluation: PropChallengePhaseEvaluationResult;
-  
   selectedEvaluation: PropChallengePhaseEvaluationResult;
   payoutEvaluation?: PropChallengePayoutEvaluation;
 }
 
-
 export function usePropChallengeCockpitState(): PropChallengeCockpitState | null {
-  
-  
   const { accountPageData, selectedPhaseId, setSelectedPhaseId } =
     useAccountPageData();
   const plugin = usePlugin();
@@ -80,10 +72,6 @@ export function usePropChallengeCockpitState(): PropChallengeCockpitState | null
           : evaluatePropChallengePhase({
               phase: selectedPhase,
               config: challenge,
-              
-              
-              
-              
               trades: selectedPhase.startedAt ? accountPageData.trades : [],
               transactions: selectedPhase.startedAt
                 ? accountPageData.account.transactions

@@ -1,5 +1,3 @@
-
-
 import { App } from 'obsidian';
 import JournalitPlugin from '../../../main';
 import { t } from '../../../lang/helpers';

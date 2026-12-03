@@ -1,5 +1,3 @@
-
-
 import React from 'react';
 import { t } from '../../lang/helpers';
 import type JournalitPlugin from '../../main';
@@ -36,7 +34,6 @@ interface OnboardingFlowProps {
 type OnboardingFlowModel = ReturnType<typeof useOnboardingFlowModel>;
 
 interface OnboardingScreenContext extends OnboardingFlowModel {
-  
   canExploreSample: boolean;
 }
 
@@ -120,7 +117,6 @@ const ONBOARDING_SCREENS: Partial<Record<OnboardingStepId, OnboardingScreen>> =
     ),
     'obsidian-familiarity': (context) => (
       <ChoosePathStep
-        kicker={t('onboarding.familiarity.kicker')}
         title={t('onboarding.familiarity.title')}
         subtitle={t('onboarding.familiarity.subtitle')}
         options={familiarityOptionsFor(context)}
@@ -139,7 +135,6 @@ const ONBOARDING_SCREENS: Partial<Record<OnboardingStepId, OnboardingScreen>> =
     ),
     'data-source': (context) => (
       <ChoosePathStep
-        kicker={t('onboarding.data-source.kicker')}
         title={t('onboarding.data-source.title')}
         subtitle={t('onboarding.data-source.subtitle')}
         options={dataSourceOptionsFor(context)}
@@ -260,7 +255,6 @@ const OnboardingFlow: React.FC<OnboardingFlowProps> = ({ plugin, service }) => {
 
   return (
     <div className="journalit-onboarding-container">
-      
       <React.Fragment key={model.data.step}>
         {renderScreen?.(context)}
       </React.Fragment>

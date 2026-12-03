@@ -5,19 +5,15 @@ import { KEY_EVENT_CURRENCIES } from '../../../components/reviewV2/widgets/keyEv
 import { MAX_TEXT, textLength } from '../domains/tradeUpdateChanges';
 import { MAX_PRICE, MAX_TARGETS } from '../domains/tradePlannedTargets';
 
-
-
 function record(value: unknown): Readonly<Record<string, unknown>> {
   return isRecord(value) ? value : {};
 }
 
 type FieldCheck = (value: unknown) => boolean;
 
-
 export interface InputShape {
   readonly required: Readonly<Record<string, FieldCheck>>;
   readonly optional?: Readonly<Record<string, FieldCheck>>;
-  
   readonly needsOptional?: boolean;
 }
 
@@ -45,7 +41,6 @@ export function isBoolean(value: unknown): boolean {
 function oneOf(...values: readonly unknown[]): FieldCheck {
   return (value) => values.includes(value);
 }
-
 
 function listOf(check: FieldCheck, max: number): FieldCheck {
   return (value) =>
@@ -79,13 +74,11 @@ function hasOwn(target: object, key: string): boolean {
   return Object.keys(target).includes(key);
 }
 
-
 export function matchesShape(shape: InputShape, value: unknown): boolean {
   if (!isRecord(value)) return false;
   const optional = shape.optional ?? {};
   const keys = Object.keys(value);
   const optionalCount = keys.filter((key) => hasOwn(optional, key)).length;
-  
   return (
     Object.keys(shape.required).every((key) => hasOwn(value, key)) &&
     keys.every((key) =>
@@ -101,7 +94,6 @@ export function shaped(shape: InputShape): FieldCheck {
   return (value) => matchesShape(shape, value);
 }
 
-
 function isBoundedText(value: unknown, minimum: number): boolean {
   if (typeof value !== 'string') return false;
   const length = textLength(value);
@@ -116,11 +108,9 @@ function inRange(minimum: number, maximum: number): FieldCheck {
     value <= maximum;
 }
 
-
 function upTo(maximum: number): FieldCheck {
   return (value) => isNumber(value) && value >= 0 && value <= maximum;
 }
-
 
 const plannedTarget: FieldCheck = (value) =>
   shaped({
@@ -136,7 +126,6 @@ const plannedTarget: FieldCheck = (value) =>
     },
   })(value) &&
   !(hasOwn(record(value), 'close_percent') && hasOwn(record(value), 'size'));
-
 
 export const plannedTargets: FieldCheck = (value) =>
   Array.isArray(value) &&
@@ -154,7 +143,6 @@ function isTime(value: unknown): boolean {
   );
 }
 
-
 export const idealExitsRestore: FieldCheck = listOf(
   shaped({
     required: { price: inRange(0, MAX_PRICE) },
@@ -162,7 +150,6 @@ export const idealExitsRestore: FieldCheck = listOf(
   }),
   100
 );
-
 
 export const dividendsRestore: FieldCheck = listOf(
   shaped({
@@ -175,10 +162,32 @@ export const dividendsRestore: FieldCheck = listOf(
   100
 );
 
+export const tradeReviewAnswersRestore = shaped({
+  required: {
+    review: isReview,
+    answers: (value) =>
+      Array.isArray(value) &&
+      value.length > 0 &&
+      listOf(
+        shaped({
+          required: {
+            question_id: isText,
+            answer: (answer) =>
+              typeof answer === 'string' && textLength(answer) <= 10_000,
+          },
+        }),
+        50
+      )(value),
+  },
+});
+
 export const tradeFieldsRestore = shaped({
   required: {},
   optional: {
     setup_id: orNull(isText),
+    setup_ids: (value) =>
+      (Array.isArray(value) && value.length === 0) ||
+      uniqueListOf(isText, 100)(value),
     account_id: orNull(isText),
     direction: (value) => value === 'long' || value === 'short',
     stop_loss: orNull(isNumber),
@@ -214,8 +223,8 @@ export const tradeFieldsRestore = shaped({
     missed_reason: orNull(isText),
     exit_reason: orNull(isText),
     thesis: orNull((value) => isBoundedText(value, 1)),
-    
     reviewed: (value) => value === false,
+    review_skipped: isBoolean,
     rating: orNull(
       (value) => typeof value === 'number' && isValidTradeRating(value)
     ),
@@ -277,7 +286,6 @@ export const accountFieldsRestore = shaped({
   needsOptional: true,
 });
 
-
 function isLinkedNoteKey(value: unknown): boolean {
   return typeof value === 'string' && /^note_[1-9]\d*$/.test(value);
 }
@@ -324,6 +332,22 @@ export const setupFieldsRestore = shaped({
   needsOptional: true,
 });
 
+export const mistakeFieldsRestore = shaped({
+  required: {},
+  optional: {
+    status: oneOf('active', 'archived'),
+    color: orNull(isText),
+    tags: listOf(isText, 50),
+    plan_items: listOf(
+      shaped({ required: { label: isText, done: isBoolean } }),
+      50
+    ),
+    notes: isString,
+    linked_notes: listOf(setupLinkedNote, 100),
+  },
+  needsOptional: true,
+});
+
 export const customFieldSettingsRestore = shaped({
   required: {},
   optional: {
@@ -349,7 +373,6 @@ export const customFieldSettingsRestore = shaped({
   },
   needsOptional: true,
 });
-
 
 function isKeyEventNotes(value: unknown): boolean {
   return typeof value === 'string' && Array.from(value).length <= 2000;
@@ -434,7 +457,6 @@ export const reviewContentRestore = shaped({
   needsOptional: true,
 });
 
-
 const imageAnnotationRestore: FieldCheck = shaped({
   required: { media_id: isText, restore_entry: orNull(isRecord) },
 });
@@ -443,7 +465,6 @@ export const imageAnnotationsRestore: FieldCheck = (value) =>
   Array.isArray(value) &&
   value.length > 0 &&
   listOf(imageAnnotationRestore, 20)(value);
-
 
 function uniqueListOf(check: FieldCheck, max: number): FieldCheck {
   return (value) =>
@@ -454,7 +475,6 @@ function uniqueListOf(check: FieldCheck, max: number): FieldCheck {
     value.every(check);
 }
 
-
 function textUpTo(maximum: number): FieldCheck {
   return (value) =>
     typeof value === 'string' &&
@@ -463,7 +483,6 @@ function textUpTo(maximum: number): FieldCheck {
 }
 
 const filterText = textUpTo(100);
-
 
 const dashboardComparisonFilters = shaped({
   required: {},
@@ -487,7 +506,7 @@ const dashboardComparisonFilters = shaped({
       7
     ),
     trade_types: uniqueListOf(oneOf('regular', 'missed', 'backtest'), 3),
-    review_status: uniqueListOf(oneOf('reviewed', 'unreviewed'), 2),
+    review_status: uniqueListOf(oneOf('reviewed', 'unreviewed', 'skipped'), 3),
     ratings: uniqueListOf(oneOf('5', '4', '3', '2', '1', 'unrated'), 6),
     market_bias: uniqueListOf(oneOf('with', 'against', 'neutral', 'none'), 4),
     image_annotation_status: uniqueListOf(

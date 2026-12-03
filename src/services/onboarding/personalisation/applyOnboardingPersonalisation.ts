@@ -1,11 +1,8 @@
-
-
 import type JournalitPlugin from '../../../main';
 import { eventBus } from '../../events/EventBus';
 import type { OnboardingService } from '../OnboardingService';
 import type { OnboardingAnswers } from '../types';
 import { buildPersonalisationPlan, type PersonalisationLever } from './plan';
-
 
 const PERSONALISATION_PATHS = [
   'home.layouts',
@@ -75,8 +72,6 @@ export async function applyOnboardingPersonalisation(
 ): Promise<PersonalisationLever[]> {
   const settings: SettingsRecord = plugin.settings;
   const previous = service.getState().personalisation;
-  
-  
   const userEdited: SettingsRecord = {};
   if (previous) {
     for (const path of PERSONALISATION_PATHS) {
@@ -97,8 +92,6 @@ export async function applyOnboardingPersonalisation(
   for (const [path, value] of Object.entries(userEdited)) {
     writePath(settings, path, value);
   }
-  
-  
   const applied = snapshot(settings);
   for (const path of PERSONALISATION_PATHS) {
     if (sameValue(baseline[path], applied[path])) {

@@ -4,7 +4,6 @@ import {
   getWeekStartDaySetting,
 } from '../../utils/dateUtils';
 
-
 const WEEKDAY_SHORT_KEYS = [
   'calendar.day.sun',
   'calendar.day.mon',
@@ -31,11 +30,8 @@ const MONTH_LONG_KEYS = [
 ] as const satisfies readonly TranslationKey[];
 
 export interface DatePickerLocale {
-  
   weekdaysShort: readonly string[];
-  
   months: readonly string[];
-  
   firstDayOfWeek: number;
   labels: {
     year: string;
@@ -46,7 +42,6 @@ export interface DatePickerLocale {
     nextMonth: string;
   };
 }
-
 
 export function getDatePickerLocale(): DatePickerLocale {
   return {

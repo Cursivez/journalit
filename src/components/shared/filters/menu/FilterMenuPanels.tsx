@@ -1,6 +1,4 @@
-
-
-import React, { useId, useState } from 'react';
+import React, { useId, useRef, useState } from 'react';
 import { t, type TranslationKey } from '../../../../lang/helpers';
 import { cssVars } from '../../../../styles/inlineStylePolicy';
 import {
@@ -14,6 +12,7 @@ import {
 } from '../../icons/ObsidianIcon';
 import type { FilterMatchMode } from '../filterMatchModes';
 import { matchModeLabel } from './filterMenuNodes';
+import { useScrollbarWidth } from './useScrollbarWidth';
 import {
   type FilterMenuActionEntry,
   type FilterMenuEntry,
@@ -32,7 +31,6 @@ import {
   DateRangePanelContent,
   type DateRangePickerLifecycle,
 } from './DateRangePanelContent';
-
 
 export const MENU_ITEM_SELECTOR = '[data-filter-menu-item]:not([disabled])';
 const SEARCH_THRESHOLD = 8;
@@ -86,22 +84,24 @@ export interface PanelFrameProps {
 interface PanelChromeProps extends PanelFrameProps {
   title: React.ReactNode;
   isForm?: boolean;
+  fitContent?: boolean;
   headerAction?: React.ReactNode;
-  
   toolbar?: React.ReactNode;
-  
   notice?: React.ReactNode;
+  footer?: React.ReactNode;
   children: React.ReactNode;
 }
 
 const panelClassName = ({
   depth,
   isForm,
+  fitContent,
   layout,
   position,
 }: {
   depth: number;
   isForm: boolean;
+  fitContent: boolean;
   layout: FilterMenuLayout;
   position: PanelPosition | null;
 }): string =>
@@ -109,16 +109,17 @@ const panelClassName = ({
     'journalit-filter-menu__panel',
     depth === 0 ? 'journalit-filter-menu__panel--root' : '',
     isForm ? 'journalit-filter-menu__panel--date-range' : '',
+    fitContent && layout === 'cascade'
+      ? 'journalit-filter-menu__panel--fit'
+      : '',
     layout === 'drilldown' ? 'journalit-filter-menu__panel--drilldown' : '',
     position ? '' : 'journalit-filter-menu__panel--measuring',
-    
     layout === 'cascade' && position?.bridgesGap
       ? `journalit-filter-menu__panel--from-${position.side === 'right' ? 'left' : 'right'}`
       : '',
   ]
     .filter(Boolean)
     .join(' ');
-
 
 const panelBox = (position: PanelPosition | null) => ({
   top: position?.top ?? 0,
@@ -137,17 +138,27 @@ const PanelChrome: React.FC<PanelChromeProps> = ({
   onFocusCapture,
   title,
   isForm = false,
+  fitContent = false,
   headerAction,
   toolbar,
   notice,
+  footer,
   children,
 }) => {
   const titleId = useId();
   const box = panelBox(position);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const scrollbarWidth = useScrollbarWidth(scrollRef, Boolean(footer));
   return (
     <div
       ref={panelRef}
-      className={panelClassName({ depth, isForm, layout, position })}
+      className={panelClassName({
+        depth,
+        isForm,
+        fitContent,
+        layout,
+        position,
+      })}
       data-depth={depth}
       role={isForm ? 'dialog' : undefined}
       aria-labelledby={isForm ? titleId : undefined}
@@ -183,9 +194,26 @@ const PanelChrome: React.FC<PanelChromeProps> = ({
       <div
         role={isForm ? undefined : 'menu'}
         aria-labelledby={isForm ? undefined : titleId}
-        className="journalit-filter-menu__scroll"
+        className="journalit-filter-menu__body"
       >
-        {children}
+        <div
+          ref={scrollRef}
+          role={isForm ? undefined : 'none'}
+          className="journalit-filter-menu__scroll"
+        >
+          {children}
+        </div>
+        {footer && (
+          <div
+            role="none"
+            className="journalit-filter-menu__footer"
+            style={cssVars({
+              '--journalit-filter-menu-scrollbar-width': `${scrollbarWidth}px`,
+            })}
+          >
+            {footer}
+          </div>
+        )}
       </div>
     </div>
   );
@@ -199,7 +227,6 @@ interface BranchRowsProps {
   registerAnchor: (id: string, element: HTMLElement | null) => void;
   onCloseMenu: () => void;
 }
-
 
 const ActionRow: React.FC<{
   entry: FilterMenuActionEntry;
@@ -254,9 +281,6 @@ const ActionRow: React.FC<{
         className="journalit-filter-menu__exclude clickable-icon"
         aria-label={secondary.label}
         onClick={(event) => {
-          
-          
-          
           const button = event.currentTarget;
           const items = Array.from(
             button
@@ -264,7 +288,6 @@ const ActionRow: React.FC<{
               ?.querySelectorAll<HTMLElement>(MENU_ITEM_SELECTOR) ?? []
           );
           const index = items.indexOf(button);
-          
           const neighbours = [
             ...items.slice(index + 1),
             ...items.slice(0, Math.max(index - 1, 0)).reverse(),
@@ -367,7 +390,6 @@ interface NavigationProps {
   onCloseChild: () => void;
   onHoverRow: (childId: string | null) => void;
   registerAnchor: (id: string, element: HTMLElement | null) => void;
-  
   onCloseMenu: () => void;
 }
 
@@ -376,25 +398,38 @@ export const RootPanel: React.FC<
     NavigationProps & {
       title: React.ReactNode;
       entries: FilterMenuEntry[];
+      footerEntries: FilterMenuEntry[];
       canReset: boolean;
       onReset: () => void;
     }
-> = ({ entries, canReset, onReset, ...props }) => (
-  <PanelChrome {...props}>
+> = ({ entries, footerEntries, canReset, onReset, ...props }) => (
+  <PanelChrome
+    {...props}
+    footer={
+      <>
+        <hr className="journalit-filter-menu__divider" />
+        {footerEntries.length > 0 && (
+          <>
+            <BranchRows entries={footerEntries} {...props} />
+            <hr className="journalit-filter-menu__divider" />
+          </>
+        )}
+        <button
+          type="button"
+          role="menuitem"
+          className="journalit-filter-menu__reset"
+          disabled={!canReset}
+          onClick={onReset}
+          onPointerEnter={() => props.onHoverRow(null)}
+          data-filter-menu-item
+        >
+          <RotateCcw size={14} aria-hidden="true" />
+          <span>{t('filter.reset')}</span>
+        </button>
+      </>
+    }
+  >
     <BranchRows entries={entries} {...props} />
-    <hr className="journalit-filter-menu__divider" />
-    <button
-      type="button"
-      role="menuitem"
-      className="journalit-filter-menu__reset"
-      disabled={!canReset}
-      onClick={onReset}
-      onPointerEnter={() => props.onHoverRow(null)}
-      data-filter-menu-item
-    >
-      <RotateCcw size={14} aria-hidden="true" />
-      <span>{t('filter.reset')}</span>
-    </button>
   </PanelChrome>
 );
 
@@ -445,7 +480,6 @@ const guideOptionValueOf = (
 ) =>
   (options.find((option) => option.value !== noValueOption) ?? options[0])
     ?.value;
-
 
 const showsValuesClearAction = (
   node: FilterMenuValuesNode,
@@ -541,12 +575,9 @@ export const ValuesPanel: React.FC<
       )
     : node.options;
   const excluded = node.excluded;
-  
-  
   const counts = countNode(node);
   const hasSelection = counts.included > 0 || counts.excluded > 0;
   const { openChildId, onOpenChild, onHoverRow, registerAnchor } = props;
-  
   const guideOptionValue = guideOptionValueOf(
     visibleOptions,
     node.noValueOption
@@ -556,6 +587,7 @@ export const ValuesPanel: React.FC<
     <PanelChrome
       {...props}
       title={node.label}
+      fitContent={node.singleChoice === true}
       headerAction={
         showsValuesClearAction(node, hasSelection) ? (
           <button
@@ -593,7 +625,6 @@ export const ValuesPanel: React.FC<
         const isPartial =
           !isIncluded && (node.partial?.has(option.value) ?? false);
         const isExcluded = excluded?.has(option.value) ?? false;
-        
         const includeDisabled =
           option.value === node.noValueOption &&
           node.matchMode !== null &&
@@ -634,11 +665,6 @@ export const ValuesPanel: React.FC<
                   onOpenChild(child.id, true);
                   return;
                 }
-                
-                
-                
-                
-                
                 const chevron = child
                   ? event.currentTarget.querySelector(
                       '.journalit-filter-menu__option-chevron'

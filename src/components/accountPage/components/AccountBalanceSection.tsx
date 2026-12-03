@@ -1,5 +1,3 @@
-
-
 import React, { useCallback, useId, useRef } from 'react';
 import { useAccountPageData } from '../context/AccountPageDataContext';
 import { AccountBalanceChart } from '../../account/charts/AccountBalanceChart';
@@ -8,10 +6,8 @@ import { useElementBreakpoint } from '../../../hooks/useResizeObserver';
 import { useGuideTarget } from '../../../guides/GuideRuntimeLayer';
 import { ACCOUNT_PAGE_BALANCE_SECTION_TARGET_ID } from '../../../guides/accountPageGuideIds';
 
-
 const CHART_WIDTH_THRESHOLDS = [1100, 900, 700, 520] as const;
 const CHART_HEIGHTS = [360, 320, 280, 240, 200] as const;
-
 
 export const AccountBalanceSection: React.FC = () => {
   const { accountPageData, isLoading, selectedPhaseId } = useAccountPageData();
@@ -48,7 +44,6 @@ export const AccountBalanceSection: React.FC = () => {
     );
   }
 
-  
   const currencyOverride = accountPageData.metrics.isMultiCurrency
     ? accountPageData.metrics.conversionBaseCurrency
     : undefined;

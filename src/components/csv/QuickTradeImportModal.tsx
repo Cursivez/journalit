@@ -8,7 +8,7 @@ import React, {
   useRef,
 } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
-import { App, Notice } from 'obsidian';
+import { App } from 'obsidian';
 import {
   AlertTriangle,
   CheckCircle,
@@ -72,6 +72,8 @@ import { resolveTradeImportDestination } from '../../services/tradeImport/import
 import {
   shouldRouteQuickImportToSourceRecovery,
   resolveBrokerImportRecovery,
+  brokerImportRecoveryContext,
+  type BrokerImportRecoveryContext,
   type BrokerImportRecovery,
 } from './brokerImportRecovery';
 import { BrokerImportRecoveryNotice } from './BrokerImportRecoveryNotice';
@@ -86,6 +88,8 @@ import {
 import { openImportManagement } from '../../services/tradeImport/importManagementNavigation';
 import { JournalitModal } from '../modals/JournalitModal';
 import { Button } from '../ui/Button';
+import Checkbox from '../ui/Checkbox';
+import { notifyError } from '../../utils/notify';
 
 const LOCAL_WRITE_TIMEOUT_MS = 10000;
 const PRIVACY_URL = 'https://journalit.co/privacy';
@@ -189,7 +193,6 @@ function formatQuickImportDate(
 
 interface QuickImportPreviewSummaryProps {
   accountCurrency: string | undefined;
-  
   workbookImageCount: number;
   workbookImagesIncluded: boolean;
   onToggleWorkbookImages: (included: boolean) => void;
@@ -285,7 +288,6 @@ const QuickImportPreviewSummary: React.FC<QuickImportPreviewSummaryProps> = ({
         onImportIntoAccount={onImportIntoAccount}
         onManageImports={onManageImports}
       />
-      
       {noImportablePreview &&
         !recovery &&
         !classified.some((item) => item.otherAccount) && (
@@ -338,18 +340,14 @@ const QuickImportPreviewSummary: React.FC<QuickImportPreviewSummaryProps> = ({
         </div>
       )}
       {workbookImageCount > 0 && (
-        <label className="journalit-quick-import-workbook-images">
-          <input
-            type="checkbox"
-            checked={workbookImagesIncluded}
-            onChange={(event) => onToggleWorkbookImages(event.target.checked)}
-          />
-          <span>
-            {t('trade-import.preview.include-screenshots', {
-              count: String(workbookImageCount),
-            })}
-          </span>
-        </label>
+        <Checkbox
+          className="journalit-quick-import-workbook-images"
+          checked={workbookImagesIncluded}
+          onChange={onToggleWorkbookImages}
+          label={t('trade-import.preview.include-screenshots', {
+            count: String(workbookImageCount),
+          })}
+        />
       )}
     </div>
   );
@@ -382,13 +380,13 @@ const QuickImportDropzone: React.FC<QuickImportDropzoneProps> = ({
     <>
       <p className="journalit-quick-import-privacy-note">
         {t('quick-import.privacy-note')}{' '}
-        <button
-          type="button"
+        <Button
+          variant="link"
           className="journalit-trade-import-inline-link"
           onClick={() => openExternalUrl(PRIVACY_URL)}
         >
           {t('button.learn-more')}
-        </button>
+        </Button>
       </p>
 
       <div
@@ -497,11 +495,12 @@ interface QuickImportMainContentProps {
   handleImport: () => Promise<void>;
   isDragging: boolean;
   onBeforeNavigate: () => void;
-  
   openFullTradeImport: (
     accountName?: string,
-    changeSource?: boolean
+    changeSource?: boolean,
+    importAsSource?: string
   ) => Promise<void>;
+  recoveryContext: BrokerImportRecoveryContext;
   recovery: BrokerImportRecovery | null;
   plugin: JournalitPlugin;
   preview: TradeImportPreviewResponse | null;
@@ -513,7 +512,6 @@ interface QuickImportMainContentProps {
   workbookImagesIncluded: boolean;
   onToggleWorkbookImages: (included: boolean) => void;
 }
-
 
 function fullReviewReasons({
   state,
@@ -536,9 +534,6 @@ function fullReviewReasons({
       readyToImport &&
       (preview?.outcome === 'partially_completed' ||
         preview?.outcome === 'failed'),
-    
-    
-    
     hasOtherAccountMatches:
       readyToImport && classified.some((item) => item.otherAccount),
     phaseNeedsFullImport:
@@ -570,7 +565,6 @@ const showsDropzone = (
   !needsQuickImportSetup &&
   (state.phase === 'idle' || state.phase === 'loading') &&
   !file;
-
 
 const showsImportButton = (
   state: TradeImportQuickImportState,
@@ -635,8 +629,6 @@ function QuickImportCompletion({
   operationResult: TradeOperationResult | null;
   onBeforeNavigate: () => void;
 }) {
-  
-  
   const showsTotals =
     !operationResult || result.duplicateCount > 0 || result.failedCount > 0;
   return (
@@ -695,7 +687,6 @@ function QuickImportCompletion({
   );
 }
 
-
 const reviewablePreview = (
   state: TradeImportQuickImportState,
   preview: TradeImportPreviewResponse | null,
@@ -704,7 +695,6 @@ const reviewablePreview = (
   !recovery?.canChangeSource && state.phase === 'ready_to_import'
     ? preview
     : null;
-
 
 function fullImportActionLabel(
   reasons: FullReviewReasons,
@@ -722,7 +712,6 @@ function QuickImportActions({
   onChooseAnotherFile,
   onOpenFullImport,
 }: {
-  
   anotherFileLabel: string | null;
   fullImportLabel: string | null;
   importButton: React.ReactNode;
@@ -775,7 +764,6 @@ function QuickImportImportButton({
     <Button
       variant="primary"
       size="small"
-
       disabled={disabled}
       onClick={onImport}
     >
@@ -788,6 +776,7 @@ function QuickImportImportButton({
 
 const QuickImportMainContent: React.FC<QuickImportMainContentProps> = ({
   recovery,
+  recoveryContext,
   recoveryDiagnostics,
   classified,
   file,
@@ -864,14 +853,24 @@ const QuickImportMainContent: React.FC<QuickImportMainContentProps> = ({
 
       {recovery && (
         <BrokerImportRecoveryNotice
-          {...recovery.getNoticeProps(recoveryDiagnostics)}
+          {...recovery.getNoticeProps(recoveryDiagnostics, recoveryContext)}
           className="journalit-quick-import-outcome-callout journalit-quick-import-outcome-callout--error"
           iconSize={16}
           disabled={isImporting}
           onSwitchSource={
-            recovery.canChangeSource
-              ? () => void openFullTradeImport(undefined, true)
-              : undefined
+            recovery.switchToSource
+              ? () =>
+                  void openFullTradeImport(
+                    undefined,
+                    false,
+                    recovery.switchToSource?.(
+                      recoveryDiagnostics,
+                      recoveryContext
+                    )
+                  )
+              : recovery.canChangeSource
+                ? () => void openFullTradeImport(undefined, true)
+                : undefined
           }
         />
       )}
@@ -1162,7 +1161,6 @@ export const QuickTradeImportModalContent: React.FC<
     operationResult,
     isDragging,
   } = importState;
-  
   const [workbookImagesExcludedFor, setWorkbookImagesExcludedFor] = useState<
     string | null
   >(null);
@@ -1175,13 +1173,30 @@ export const QuickTradeImportModalContent: React.FC<
   );
 
   const openFullTradeImport = useCallback(
-    async (targetAccountName?: string, changeSource = false) => {
-      
-      
+    async (
+      targetAccountName?: string,
+      changeSource = false,
+      importAsSource?: string
+    ) => {
       const retarget =
         targetAccountName !== undefined &&
         targetAccountName !== setup?.accountName;
-      if (file && setup) {
+      if (file && setup && importAsSource !== undefined) {
+        setQuickImportTradeImportHandoff({
+          file,
+          broker: importAsSource,
+          accountName: setup.accountName,
+          assetType: setup.assetType,
+          manualMode: setup.manualMode,
+          columnMappings: {},
+          aiMappingEnabled: setup.aiMappingEnabled,
+          analyse: null,
+          preview: null,
+          previewOwnerUserId: null,
+          classified: [],
+          analyseOnOpen: true,
+        });
+      } else if (file && setup) {
         setQuickImportTradeImportHandoff({
           file,
           broker: setup.broker,
@@ -1213,7 +1228,7 @@ export const QuickTradeImportModalContent: React.FC<
       } catch (error) {
         clearQuickImportTradeImportHandoff();
         console.error('[Quick Import] Failed to open Trade Import:', error);
-        new Notice(t('trade-import.notice.open-failed'));
+        notifyError(t('trade-import.notice.open-failed'));
       }
     },
     [
@@ -1295,8 +1310,6 @@ export const QuickTradeImportModalContent: React.FC<
           });
           return;
         }
-        
-        
         if (analyseResult.response.requiresSymbol) {
           updateQuickImportState({
             phase: 'needs_full_import',
@@ -1320,8 +1333,6 @@ export const QuickTradeImportModalContent: React.FC<
           analyseResult.response.selectedSheet ??
           analyseResult.response.suggestedSheet ??
           setup.sheetName;
-        
-        
         const nextHeaderRowIndex = analyseResult.response.headerRowIndex;
         if (nextHeaderRowIndex === undefined) {
           updateQuickImportState({
@@ -1361,8 +1372,6 @@ export const QuickTradeImportModalContent: React.FC<
           ),
         });
         if (requestVersionRef.current !== requestVersion) return;
-        
-        
         if (
           (setup.broker === 'MANUAL' || setup.source === 'favorite-template') &&
           previewResult.response.diagnostics.some((diagnostic) =>
@@ -1517,6 +1526,10 @@ export const QuickTradeImportModalContent: React.FC<
   return (
     <QuickImportMainContent
       recovery={recovery}
+      recoveryContext={brokerImportRecoveryContext(
+        setup?.broker ?? '',
+        capabilities
+      )}
       recoveryDiagnostics={recoveryResponse?.diagnostics ?? []}
       classified={classified}
       file={file}

@@ -1,7 +1,5 @@
-
-
 import React, { memo, useState, useEffect, useCallback, useRef } from 'react';
-import { App, WorkspaceLeaf } from 'obsidian';
+import { WorkspaceLeaf } from 'obsidian';
 import { ViewLevel, TradeLogFilters } from '../../services/tradelog/types';
 import { DateRangeFilter } from '../dashboard/components/FilterControls/DateRangeFilter';
 import { SegmentedControl } from '../shared/SegmentedControl';
@@ -14,10 +12,8 @@ import { loadTradeFilterMenuOptions } from '../shared/filters/menu/loadTradeFilt
 import type { ImageGalleryService } from '../../services/imageGallery';
 import { TradeLogService } from '../../services/tradelog';
 import JournalitPlugin from '../../main';
-import {
-  openTradeLogSettingsModal,
-  TradeLogSettingsModal,
-} from './TradeLogSettingsModal';
+import { openTradeLogSettingsModal } from './TradeLogSettingsModal';
+import type { FormDrawer } from '../shared/drawer/FormDrawer';
 import {
   ChevronDown,
   SlidersHorizontal,
@@ -127,7 +123,6 @@ const IMAGE_GALLERY_SORT_OPTIONS: Array<DropdownMenuOption<ImageGallerySort>> =
   }));
 
 interface TradeLogHeaderProps {
-  app: App;
   plugin: JournalitPlugin;
   tradeLogService: TradeLogService;
   imageGalleryService: ImageGalleryService;
@@ -334,7 +329,6 @@ ImageGallerySizeIcon.displayName = 'ImageGallerySizeIcon';
 
 export const TradeLogHeader = memo<TradeLogHeaderProps>(
   ({
-    app,
     plugin,
     tradeLogService,
     imageGalleryService,
@@ -352,7 +346,7 @@ export const TradeLogHeader = memo<TradeLogHeaderProps>(
   }) => {
     const [guideVersion, setGuideVersion] = useState(0);
 
-    const activeSettingsModalRef = useRef<TradeLogSettingsModal | null>(null);
+    const activeSettingsModalRef = useRef<FormDrawer | null>(null);
     const emitGuideAction = useGuideAction();
     const registerModeSelectorTarget = useGuideTarget(
       TRADE_LOG_MODE_SELECTOR_TARGET_ID
@@ -413,7 +407,6 @@ export const TradeLogHeader = memo<TradeLogHeaderProps>(
 
     const handleFilterMenuChange = useCallback(
       (menuFilters: UnifiedFilters) => {
-        
         onFilterChange({ ...filters, ...menuFilters });
       },
       [filters, onFilterChange]
@@ -435,23 +428,24 @@ export const TradeLogHeader = memo<TradeLogHeaderProps>(
     );
 
     const handleOpenSettingsModal = useCallback(() => {
-      if (activeSettingsModalRef.current?.modalEl.isConnected) {
+      if (activeSettingsModalRef.current) {
         return;
       }
 
       const modal = openTradeLogSettingsModal({
-        app,
         plugin,
         onSave: () => {
           onSettingsChange();
         },
         onClose: () => {
-          activeSettingsModalRef.current = null;
+          if (activeSettingsModalRef.current === modal) {
+            activeSettingsModalRef.current = null;
+          }
         },
       });
       activeSettingsModalRef.current = modal;
       emitGuideAction(TRADE_LOG_COLUMN_SETTINGS_OPENED_ACTION_ID);
-    }, [app, emitGuideAction, plugin, onSettingsChange]);
+    }, [emitGuideAction, plugin, onSettingsChange]);
 
     useEffect(() => {
       void guideVersion;
@@ -482,26 +476,26 @@ export const TradeLogHeader = memo<TradeLogHeaderProps>(
         session.currentStepId === 'available-columns';
 
       if (shouldHaveSettingsModal) {
-        if (!activeSettingsModalRef.current?.modalEl.isConnected) {
+        if (!activeSettingsModalRef.current) {
           handleOpenSettingsModal();
         }
         return;
       }
 
-      activeSettingsModalRef.current?.closeWithoutUnsavedChangesCheck();
+      activeSettingsModalRef.current?.closeWithoutConfirm();
       activeSettingsModalRef.current = null;
     }, [guideVersion, handleOpenSettingsModal, leaf, plugin]);
 
     const handleGuideBack = useCallback(
       ({ toStepId }: { toStepId: string }) => {
         if (toStepId === 'active-columns' || toStepId === 'available-columns') {
-          if (!activeSettingsModalRef.current?.modalEl.isConnected) {
+          if (!activeSettingsModalRef.current) {
             handleOpenSettingsModal();
           }
           return;
         }
 
-        activeSettingsModalRef.current?.closeWithoutUnsavedChangesCheck();
+        activeSettingsModalRef.current?.closeWithoutConfirm();
         activeSettingsModalRef.current = null;
       },
       [handleOpenSettingsModal]
@@ -580,7 +574,6 @@ export const TradeLogHeader = memo<TradeLogHeaderProps>(
             />
           ) : null}
 
-          
           {mode === 'trades' ? (
             <div className="trade-log-filter-actions">
               <div

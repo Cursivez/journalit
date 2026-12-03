@@ -1,5 +1,3 @@
-
-
 import type {
   BrokerClientDiagnosticEventInput,
   BrokerClientOperationContext,
@@ -22,9 +20,7 @@ export interface BrokerSyncAccountBinding {
 }
 
 export interface BrokerSyncProvider {
-  
   readonly id: BrokerSyncProviderId;
-  
   readonly label: string;
   startSync(
     connectionId: string,
@@ -51,7 +47,6 @@ export interface BrokerSyncDiagnostics {
   ): Promise<void>;
   flush(): Promise<void>;
 }
-
 
 export class BrokerSyncJobFailedError extends Error {
   constructor(

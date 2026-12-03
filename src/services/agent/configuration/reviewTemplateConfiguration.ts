@@ -1,7 +1,5 @@
-import {
-  isValidTradeReviewQuestionGraph,
-  TRADE_REVIEW_QUESTION_CONFIG_KEY_LIST,
-} from '../../../components/reviewV2/widgets/tradeReviewConfig';
+import { TRADE_REVIEW_QUESTION_CONFIG_KEY_LIST } from '../../../components/reviewV2/widgets/tradeReviewConfig';
+import { isValidTradeReviewQuestionGraph } from '../../../components/reviewV2/widgets/tradeReviewCodeblock';
 import {
   widgetMatchesPlacement,
   type WidgetDefinition,
@@ -78,6 +76,7 @@ const STRING_CONFIG_KEYS = new Set([
   'trackingMethod',
 ]);
 const BOOLEAN_CONFIG_KEYS = new Set([
+  'biasCheck',
   'defaultExpanded',
   'hideEmpty',
   'showInherited',

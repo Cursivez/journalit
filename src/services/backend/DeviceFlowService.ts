@@ -1,5 +1,3 @@
-
-
 import JournalitPlugin from '../../main';
 import { ApiClient } from './ApiClient';
 import { BackendSecretStorage } from './BackendSecretStorage';
@@ -12,15 +10,13 @@ function asRecord(value: unknown): Record<string, unknown> | undefined {
     : undefined;
 }
 
-
 export interface DeviceCodeResponse {
   device_code: string;
-  user_code: string; 
-  verification_uri: string; 
-  expires_in: number; 
-  interval: number; 
+  user_code: string;
+  verification_uri: string;
+  expires_in: number;
+  interval: number;
 }
-
 
 interface DeviceFlowUser {
   id: string;
@@ -28,10 +24,9 @@ interface DeviceFlowUser {
   tier: string;
 }
 
-
 interface DeviceTokenResponse {
   status: string;
-  token: string; 
+  token: string;
   access_token?: string;
   token_type?: string;
   expires_in?: number;
@@ -39,9 +34,8 @@ interface DeviceTokenResponse {
   refresh_expires_in?: number;
   session_id?: string;
   user: DeviceFlowUser;
-  expires_at: string; 
+  expires_at: string;
 }
-
 
 export interface DeviceFlowErrorContext {
   operation: string;
@@ -61,18 +55,16 @@ export class DeviceFlowError extends Error {
   }
 }
 
-
 type DeviceFlowPollResult =
   | { status: 'success'; data: DeviceTokenResponse }
   | {
       status: 'pending';
       retryAfterSeconds?: number;
       context?: DeviceFlowErrorContext;
-    } 
-  | { status: 'expired'; context?: DeviceFlowErrorContext } 
-  | { status: 'denied'; context?: DeviceFlowErrorContext } 
-  | { status: 'error'; message: string; context?: DeviceFlowErrorContext }; 
-
+    }
+  | { status: 'expired'; context?: DeviceFlowErrorContext }
+  | { status: 'denied'; context?: DeviceFlowErrorContext }
+  | { status: 'error'; message: string; context?: DeviceFlowErrorContext };
 
 export class DeviceFlowService {
   private plugin: JournalitPlugin;
@@ -83,7 +75,6 @@ export class DeviceFlowService {
     this.settings = settings;
   }
 
-  
   async initiateDeviceFlow(): Promise<DeviceCodeResponse> {
     try {
       const url = ApiClient.buildUrl('/auth/device/code');
@@ -94,7 +85,7 @@ export class DeviceFlowService {
           headers: { 'Content-Type': 'application/json' },
         },
         'initiate device flow',
-        1 
+        1
       );
 
       if (!response) {
@@ -122,7 +113,6 @@ export class DeviceFlowService {
     }
   }
 
-  
   async pollForToken(deviceCode: string): Promise<DeviceFlowPollResult> {
     try {
       const url = ApiClient.buildUrl('/auth/device/token');
@@ -134,14 +124,13 @@ export class DeviceFlowService {
           body: JSON.stringify({ device_code: deviceCode }),
         },
         'poll device flow token',
-        1 
+        1
       );
 
       if (response) {
         return { status: 'success', data: response };
       }
 
-      
       return {
         status: 'error',
         message: 'Unexpected empty response',
@@ -176,22 +165,18 @@ export class DeviceFlowService {
       }
 
       if (statusCode === 403) {
-        
         return { status: 'pending', context };
       }
 
       if (statusCode === 404) {
-        
         return { status: 'expired', context };
       }
 
       if (statusCode === 410) {
-        
         return { status: 'denied', context };
       }
 
       if (statusCode === 429) {
-        
         return {
           status: 'error',
           message: 'Sign-in timed out. Please close this window and try again.',
@@ -199,7 +184,6 @@ export class DeviceFlowService {
         };
       }
 
-      
       if (!statusCode) {
         return {
           status: 'error',
@@ -208,7 +192,6 @@ export class DeviceFlowService {
         };
       }
 
-      
       console.error('Device flow token poll failed:', error);
       return {
         status: 'error',
@@ -219,11 +202,9 @@ export class DeviceFlowService {
     }
   }
 
-  
   async storeActivationResult(
     tokenResponse: DeviceTokenResponse
   ): Promise<{ persisted: boolean }> {
-    
     if (!tokenResponse.token) {
       throw new Error('Missing token in response');
     }
@@ -258,11 +239,9 @@ export class DeviceFlowService {
       throw new Error('Incomplete access and refresh token response');
     }
 
-    
     this.settings.userId = tokenResponse.user.id;
     this.settings.authenticatedAccountId = tokenResponse.user.id;
 
-    
     const tier = tokenResponse.user.tier?.toLowerCase() || 'free';
 
     if (hasRefreshSession) {
@@ -287,8 +266,6 @@ export class DeviceFlowService {
 
     let persisted = true;
 
-    
-    
     try {
       await this.plugin.saveSettings();
     } catch (error) {

@@ -36,25 +36,19 @@ const MAX_COPY_PERIODS = 50;
 const MAX_AMOUNT = 1_000_000_000_000;
 const CURRENCY_PATTERN = /^[A-Z]{3}$/;
 
-
 export interface AccountConfigurationSource {
   readonly accountId: string;
   readonly name: string;
-  
   readonly metadata: Readonly<AccountMetadata> | undefined;
   readonly archived: boolean;
   readonly brokerLinked: boolean;
   readonly tradeCount: number;
 }
 
-
 export function accountContentKey(
   name: string,
   metadata: Readonly<AccountMetadata> | undefined
 ): string {
-  
-  
-  
   return JSON.stringify(
     {
       name,
@@ -87,7 +81,6 @@ function localDate(value: unknown): string | undefined {
       : null;
   return date ? formatLocalDateString(date) : undefined;
 }
-
 
 export function transactionCalendarDate(transaction: {
   readonly date: unknown;
@@ -211,7 +204,6 @@ function projectCopyTrading(
         (period.endDate !== undefined && endDate === undefined) ||
         !(period.multiplier >= 0.1 && period.multiplier <= 100)
       ) {
-        
         return [];
       }
       return [
@@ -225,7 +217,6 @@ function projectCopyTrading(
     })
     .slice(0, MAX_COPY_PERIODS);
 }
-
 
 async function wireAccount(
   source: AccountConfigurationSource,
@@ -266,8 +257,6 @@ async function wireAccount(
   const adjustment = normalizeLiveBalanceAdjustment(
     metadata.liveBalanceAdjustment
   );
-  
-  
   const plain = metadata.propChallenge === undefined;
   const drawdown = plain ? projectDrawdown(metadata) : undefined;
   const profitTarget =
@@ -309,7 +298,6 @@ async function wireAccount(
     manual_transactions: transactions,
   };
 }
-
 
 export async function projectAccountConfiguration(
   sources: readonly AccountConfigurationSource[],

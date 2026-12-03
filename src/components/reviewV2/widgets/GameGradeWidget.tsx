@@ -386,42 +386,44 @@ const GameGradeSkeletonTable: React.FC<{
   showRating: boolean;
   rowCount: number;
 }> = ({ isYearlyView, showRating, rowCount }) => (
-  <table className="journalit-reviewv2-table journalit-reviewv2-table--compact">
-    <GameGradeHeaderRow
-      periodLabel={
-        isYearlyView
-          ? t('widget.table.header.month')
-          : t('widget.table.header.week')
-      }
-      ratingLabel={showRating ? t('widget.table.header.rating') : null}
-    />
-    <tbody>
-      {Array.from({ length: rowCount }).map((_, i) => (
-        <tr
-          key={i}
-          className="journalit-reviewv2-table-row journalit-reviewv2-table-row--static"
-        >
-          <td className={COMPACT_CELL}>
-            <SkeletonBox width={30} height={14} borderRadius="4px" />
-          </td>
-          <td className={COMPACT_CELL}>
-            <SkeletonBox width={20} height={14} borderRadius="4px" />
-          </td>
-          <td className={COMPACT_CELL}>
-            <SkeletonBox width={20} height={14} borderRadius="4px" />
-          </td>
-          <td className={COMPACT_CELL}>
-            <SkeletonBox width={20} height={14} borderRadius="4px" />
-          </td>
-          {showRating && (
+  <div className="journalit-reviewv2-table-wrapper journalit-reviewv2-table-container--fit">
+    <table className="journalit-reviewv2-table journalit-reviewv2-table--compact journalit-reviewv2-table--fit">
+      <GameGradeHeaderRow
+        periodLabel={
+          isYearlyView
+            ? t('widget.table.header.month')
+            : t('widget.table.header.week')
+        }
+        ratingLabel={showRating ? t('widget.table.header.rating') : null}
+      />
+      <tbody>
+        {Array.from({ length: rowCount }).map((_, i) => (
+          <tr
+            key={i}
+            className="journalit-reviewv2-table-row journalit-reviewv2-table-row--static"
+          >
             <td className={COMPACT_CELL}>
               <SkeletonBox width={30} height={14} borderRadius="4px" />
             </td>
-          )}
-        </tr>
-      ))}
-    </tbody>
-  </table>
+            <td className={COMPACT_CELL}>
+              <SkeletonBox width={20} height={14} borderRadius="4px" />
+            </td>
+            <td className={COMPACT_CELL}>
+              <SkeletonBox width={20} height={14} borderRadius="4px" />
+            </td>
+            <td className={COMPACT_CELL}>
+              <SkeletonBox width={20} height={14} borderRadius="4px" />
+            </td>
+            {showRating && (
+              <td className={COMPACT_CELL}>
+                <SkeletonBox width={30} height={14} borderRadius="4px" />
+              </td>
+            )}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
 );
 
 const MonthRows: React.FC<{
@@ -807,38 +809,40 @@ export const GameGradeWidget: React.FC<GameGradeWidgetProps> = React.memo(
 
     return (
       <GameGradeCard kind={kind}>
-        <table className="journalit-reviewv2-table journalit-reviewv2-table--compact journalit-game-performance-table">
-          <GameGradeHeaderRow
-            periodLabel={
-              isYearlyView
-                ? t('widget.table.header.month')
-                : t('widget.table.header.week')
-            }
-            ratingLabel={
-              showRating
-                ? t(
-                    isYearlyView
-                      ? 'widget.table.header.avg-rating'
-                      : 'widget.table.header.rating'
-                  )
-                : null
-            }
-          />
-          {isYearlyView ? (
-            <MonthRows
-              months={paginatedMonths}
-              showRating={showRating}
-              onOpen={(monthData) => void openMonthlyReview(monthData)}
+        <div className="journalit-reviewv2-table-wrapper journalit-reviewv2-table-container--fit">
+          <table className="journalit-reviewv2-table journalit-reviewv2-table--compact journalit-game-performance-table journalit-reviewv2-table--fit">
+            <GameGradeHeaderRow
+              periodLabel={
+                isYearlyView
+                  ? t('widget.table.header.month')
+                  : t('widget.table.header.week')
+              }
+              ratingLabel={
+                showRating
+                  ? t(
+                      isYearlyView
+                        ? 'widget.table.header.avg-rating'
+                        : 'widget.table.header.rating'
+                    )
+                  : null
+              }
             />
-          ) : (
-            <WeekRows
-              kind={kind}
-              weeks={paginatedWeeks}
-              showRating={showRating}
-              onOpen={(week) => void openWeeklyReview(week)}
-            />
-          )}
-        </table>
+            {isYearlyView ? (
+              <MonthRows
+                months={paginatedMonths}
+                showRating={showRating}
+                onOpen={(monthData) => void openMonthlyReview(monthData)}
+              />
+            ) : (
+              <WeekRows
+                kind={kind}
+                weeks={paginatedWeeks}
+                showRating={showRating}
+                onOpen={(week) => void openWeeklyReview(week)}
+              />
+            )}
+          </table>
+        </div>
         {isPaginated && (
           <GameGradePagination
             page={effectiveCurrentPage}

@@ -107,7 +107,6 @@ interface ManagedTradeMediaReferenceParams {
   pathExists?: (path: string) => boolean;
 }
 
-
 export function resolveManagedTradeMediaReferencePath({
   mediaTarget,
   tradeFilePath,
@@ -167,7 +166,6 @@ function getManagedMediaOwner({
   return null;
 }
 
-
 export function isManagedTradeMediaPath({
   mediaPath,
   tradeFilePath,
@@ -186,7 +184,6 @@ interface RelocatedManagedTradeMediaParams extends ManagedTradeMediaParams {
   destinationTradeFilePath: string;
   destinationInstrument: string;
 }
-
 
 export function getRelocatedManagedTradeMediaPath({
   mediaPath,

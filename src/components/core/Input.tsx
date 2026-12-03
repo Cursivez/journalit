@@ -1,10 +1,7 @@
-
-
 import React, { useId, ChangeEvent } from 'react';
 import { InputProps } from './types';
 
 type InputVariant = NonNullable<InputProps['variant']>;
-
 
 const isDefaultValue = (value: InputProps['value']): boolean =>
   typeof value === 'string' && /^0(\.0+)?$/.test(value);
@@ -20,7 +17,6 @@ type InputControlProps = Omit<
   describedBy: string | undefined;
   onChange: (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => void;
 };
-
 
 function InputControl({
   inputId,
@@ -82,16 +78,20 @@ function InputControl({
   );
 }
 
-const inputContainerClassName = (variant: InputVariant, loading: boolean) =>
+const inputContainerClassName = (
+  variant: InputVariant,
+  loading: boolean,
+  containerClassName: string | undefined
+) =>
   [
     'inputContainer',
     'journalit-input-field',
     variant === 'modal' ? 'journalit-modal-field' : '',
     loading ? 'loading' : '',
+    containerClassName,
   ]
     .filter(Boolean)
     .join(' ');
-
 
 function InputMessage({
   inputId,
@@ -125,7 +125,6 @@ const describedById = (
   return helperText ? `helper-${inputId}` : undefined;
 };
 
-
 export const Input: React.FC<InputProps> = ({
   className,
   id,
@@ -142,9 +141,9 @@ export const Input: React.FC<InputProps> = ({
   rows = 3,
   required,
   ref,
+  containerClassName,
   ...rest
 }) => {
-  
   const uniqueId = useId();
   const inputId = id || `input-${uniqueId}`;
   const handleChange = (
@@ -156,7 +155,9 @@ export const Input: React.FC<InputProps> = ({
   };
 
   return (
-    <div className={inputContainerClassName(variant, loading)}>
+    <div
+      className={inputContainerClassName(variant, loading, containerClassName)}
+    >
       {label && (
         <label htmlFor={inputId} className="label">
           {label}
@@ -186,6 +187,5 @@ export const Input: React.FC<InputProps> = ({
     </div>
   );
 };
-
 
 Input.displayName = 'Input';

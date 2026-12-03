@@ -1,5 +1,4 @@
 import React, { useMemo, useCallback, useRef, useState } from 'react';
-import { Notice } from 'obsidian';
 import { Plus, SlidersHorizontal, X } from '../shared/icons/ObsidianIcon';
 import { LOGO_DATA_URI } from '../../assets/logoData';
 import {
@@ -40,6 +39,7 @@ import {
   useNavigationItems,
 } from './useNavigationItems';
 import { Button } from '../ui/Button';
+import { notify } from '../../utils/notify';
 
 type Section = 'overview' | 'reviews' | 'tools';
 type EntityShortcutKind = EntityShortcutTarget['kind'];
@@ -303,7 +303,7 @@ export const NavigationSidebar: React.FC<NavigationSidebarProps> = ({
           (shortcut) => shortcut.target.kind === shortcutKind
         )
       ) {
-        new Notice(t('navigation.shortcuts.parent-required'));
+        notify(t('navigation.shortcuts.parent-required'));
         return;
       }
       hideItem(itemId);
@@ -386,9 +386,14 @@ export const NavigationSidebar: React.FC<NavigationSidebarProps> = ({
         );
         return;
       }
+      if (action === 'openMistakes') {
+        await plugin.viewManager.openMistakesView(
+          { page: 'overview' },
+          { newTab: createNewLeaf, focusLeaf }
+        );
+        return;
+      }
 
-      
-      
       const viewType = VIEW_ACTION_MAP[action];
       if (viewType) {
         await plugin.viewManager.navigateToView(
@@ -400,7 +405,6 @@ export const NavigationSidebar: React.FC<NavigationSidebarProps> = ({
         return;
       }
 
-      
       if (isQuickLinkAction(action) && REVIEW_ACTIONS.has(action)) {
         await actionResolver.executeAction(action, {
           createNewLeaf,

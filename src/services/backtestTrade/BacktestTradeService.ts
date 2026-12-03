@@ -1,6 +1,11 @@
 import { serializeStopLossTargets } from '../trade/core/StopLossTargets';
 import { logger } from '../../utils/logger';
-
+import { isTradeOpenWithContext } from '../../utils/tradeStatusUtils';
+import {
+  readBreakEvenRangeAtClose,
+  type BreakEvenRangeAtClose,
+} from '../../utils/breakEvenRange';
+import { resolveBreakEvenRangeForWrite } from '../trade/core/BreakEvenAccountBalance';
 
 import {
   CustomDataService,
@@ -149,6 +154,7 @@ function createBacktestTradeData(
     account: getStringArray(frontmatter, 'account'),
     tags: getStringArray(frontmatter, 'tags'),
     pnl: getNumberValue(frontmatter, 'pnl'),
+    breakEvenRangeAtClose: readBreakEvenRangeAtClose(frontmatter),
     currency:
       typeof frontmatter.currency === 'string'
         ? frontmatter.currency
@@ -180,12 +186,10 @@ function createBacktestTradeData(
   };
 }
 
-
 export interface BacktestTradeFormData extends TradeFormData {
-  
   isBacktestTrade: true;
+  breakEvenRangeAtClose?: BreakEvenRangeAtClose;
 }
-
 
 export class BacktestTradeService extends CustomDataService {
   private recentlyCreatedFiles = new Set<string>();
@@ -199,7 +203,6 @@ export class BacktestTradeService extends CustomDataService {
     plugin: JournalitPlugin,
     config: CustomDataServiceConfig = {}
   ) {
-    
     const serviceManager = plugin.serviceManager;
     const folderPathService = serviceManager?.getFolderPathService();
     const journalFolderPath =
@@ -218,7 +221,19 @@ export class BacktestTradeService extends CustomDataService {
     this.setPlugin(plugin);
   }
 
-  
+  private getCloseRange(
+    data: BacktestTradeFormData,
+    existing?: Record<string, unknown>
+  ) {
+    return resolveBreakEvenRangeForWrite({
+      closesTrade:
+        data.tradeStatus !== 'CANCELLED' && !isTradeOpenWithContext(data),
+      existing,
+      trade: data,
+      plugin: this.getPlugin(),
+    });
+  }
+
   private getPlugin(): JournalitPlugin {
     if (!this.plugin) {
       throw new Error('Plugin not initialized');
@@ -249,7 +264,6 @@ export class BacktestTradeService extends CustomDataService {
     );
   }
 
-  
   public setPlugin(plugin: JournalitPlugin): void {
     super.setPlugin(plugin);
 
@@ -262,10 +276,8 @@ export class BacktestTradeService extends CustomDataService {
       }
     );
 
-    
     plugin.registerEvent(
       plugin.app.vault.on('delete', async (file: TAbstractFile) => {
-        
         if (!file.path.endsWith('.md') || !/-B\d+\.md$/.test(file.path)) return;
         const normalizedPath = normalizePath(file.path);
         if (!this.isPathInMonitoredFolder(normalizedPath)) return;
@@ -280,7 +292,6 @@ export class BacktestTradeService extends CustomDataService {
     await super.cleanup();
   }
 
-  
   async createBacktestTrade(
     data: BacktestTradeFormData,
     options: {
@@ -331,7 +342,6 @@ export class BacktestTradeService extends CustomDataService {
         deferPostCreateTasks = false,
       } = options;
 
-      
       if (!data.instrument || !data.entryTime) {
         console.error('[BacktestTradeService] Missing required data:', {
           instrument: data.instrument,
@@ -340,7 +350,6 @@ export class BacktestTradeService extends CustomDataService {
         return null;
       }
 
-      
       const entryDate =
         data.entryTime instanceof Date
           ? data.entryTime
@@ -348,7 +357,6 @@ export class BacktestTradeService extends CustomDataService {
       const tradingDay = getTradingDay(entryDate, this.plugin);
       const ticker = data.instrument.toUpperCase();
 
-      
       const targetFolderPath = await this.getTargetFolderPath(tradingDay);
       if (!targetFolderPath) {
         console.error(
@@ -358,14 +366,11 @@ export class BacktestTradeService extends CustomDataService {
       }
 
       return await this.creationMutex.withLock(async () => {
-        
-        
         const filePath = await this.generateBacktestTradePath({
           instrument: ticker,
           entryTime: entryDate,
         });
 
-        
         if (this.recentlyCreatedFiles.has(filePath)) {
           console.warn(
             '[BacktestTradeService] File creation already in progress:',
@@ -385,7 +390,6 @@ export class BacktestTradeService extends CustomDataService {
             data.imageAnnotations
           );
 
-          
           const frontmatter: Record<string, unknown> = {
             type: 'backtest-trade',
             tradeId: identityFields.tradeId,
@@ -395,19 +399,16 @@ export class BacktestTradeService extends CustomDataService {
             isBacktestTrade: true,
             [SAMPLE_INSTANCE_FRONTMATTER_KEY]: data.journalitSampleInstance,
             [SAMPLE_ENTITY_ID_FRONTMATTER_KEY]: data.journalitSampleEntityId,
-            
             entryTime: data.entryTime
               ? this.formatDateForFrontmatter(data.entryTime)
               : undefined,
             exitTime: data.exitTime
               ? this.formatDateForFrontmatter(data.exitTime)
               : undefined,
-            
             entryPrice: data.entryPrice,
             exitPrice: data.exitPrice,
             positionSize: data.positionSize,
             direction: data.direction,
-            
             entries: data.entries?.flatMap((entry) =>
               entry.time instanceof Date
                 ? [
@@ -431,7 +432,6 @@ export class BacktestTradeService extends CustomDataService {
                 : []
             ),
             idealExits: serializeIdealExitFrontmatter(data.idealExits),
-            
             thesis: data.thesis || '',
             images: data.images,
             imageAnnotations,
@@ -477,12 +477,9 @@ export class BacktestTradeService extends CustomDataService {
           );
           Object.assign(frontmatter, mappedCustomFields);
 
-          
           if (data.assetType === 'stock') {
-            
             if (data.exchange) frontmatter.exchange = data.exchange;
           } else if (data.assetType === 'options') {
-            
             if (data.expirationDate)
               frontmatter.expirationDate = this.formatDateForFrontmatter(
                 data.expirationDate
@@ -493,7 +490,6 @@ export class BacktestTradeService extends CustomDataService {
             if (data.contractSize !== undefined)
               frontmatter.contractSize = data.contractSize;
           } else if (data.assetType === 'futures') {
-            
             if (data.dollarPerPoint !== undefined)
               frontmatter.dollarPerPoint = data.dollarPerPoint;
             if (data.tickSize !== undefined)
@@ -501,16 +497,13 @@ export class BacktestTradeService extends CustomDataService {
             if (data.tickValue !== undefined)
               frontmatter.tickValue = data.tickValue;
           } else if (data.assetType === 'forex') {
-            
             if (data.lotSize !== undefined) frontmatter.lotSize = data.lotSize;
             if (data.pipValue !== undefined)
               frontmatter.pipValue = data.pipValue;
           } else if (data.assetType === 'crypto') {
-            
             if (data.cryptoExchange)
               frontmatter.cryptoExchange = data.cryptoExchange;
           } else if (data.assetType === 'cfd') {
-            
             if (data.contractSize !== undefined)
               frontmatter.contractSize = data.contractSize;
             if (data.leverageRatio !== undefined)
@@ -519,7 +512,6 @@ export class BacktestTradeService extends CustomDataService {
 
           applySubmittedTradeRating(frontmatter, data);
 
-          
           const fileExists = await this.app.vault.adapter.exists(filePath);
           if (fileExists) {
             console.warn(
@@ -529,7 +521,7 @@ export class BacktestTradeService extends CustomDataService {
             return null;
           }
 
-          
+          frontmatter.breakEvenRangeAtClose = await this.getCloseRange(data);
           const sectionsMarkdown = getDefaultTradeNoteSectionsMarkdown(
             this.getPlugin()
           );
@@ -541,7 +533,6 @@ export class BacktestTradeService extends CustomDataService {
           );
           await this.updateFrontmatter(file, frontmatter);
 
-          
           if (images.length > 0) {
             const backtestTradePrefix =
               file.path.match(/-(B\d+)\.md$/)?.[1] || 'B1';
@@ -553,7 +544,6 @@ export class BacktestTradeService extends CustomDataService {
           }
 
           const runPostCreateTasks = async () => {
-            
             if (openFile) {
               await this.getPlugin().openFile(file.path, true);
             }
@@ -572,7 +562,6 @@ export class BacktestTradeService extends CustomDataService {
             await runPostCreateTasks();
           }
 
-          
           eventBus.publish('backtest-trade:changed', {
             action: 'created',
             filePath,
@@ -581,7 +570,6 @@ export class BacktestTradeService extends CustomDataService {
 
           return file;
         } finally {
-          
           window.setTimeout(
             () => this.recentlyCreatedFiles.delete(filePath),
             5000
@@ -597,7 +585,6 @@ export class BacktestTradeService extends CustomDataService {
     }
   }
 
-  
   async updateBacktestTrade(
     data: BacktestTradeFormData,
     filePath: string
@@ -627,7 +614,6 @@ export class BacktestTradeService extends CustomDataService {
           ? serializeImageAnnotationsForFrontmatter(data.imageAnnotations)
           : existingData?.imageAnnotations;
 
-      
       const frontmatter: Record<string, unknown> = {
         type: 'backtest-trade',
         tradeId: identityFields.tradeId,
@@ -641,19 +627,16 @@ export class BacktestTradeService extends CustomDataService {
         [SAMPLE_ENTITY_ID_FRONTMATTER_KEY]:
           data.journalitSampleEntityId ??
           existingData?.[SAMPLE_ENTITY_ID_FRONTMATTER_KEY],
-        
         entryTime: data.entryTime
           ? this.formatDateForFrontmatter(data.entryTime)
           : undefined,
         exitTime: data.exitTime
           ? this.formatDateForFrontmatter(data.exitTime)
           : undefined,
-        
         entryPrice: data.entryPrice,
         exitPrice: data.exitPrice,
         positionSize: data.positionSize,
         direction: data.direction,
-        
         entries: data.entries?.flatMap((entry) =>
           entry.time instanceof Date
             ? [
@@ -677,7 +660,6 @@ export class BacktestTradeService extends CustomDataService {
             : []
         ),
         idealExits: serializeIdealExitFrontmatter(data.idealExits),
-        
         thesis: data.thesis || '',
         images: data.images,
         imageAnnotations,
@@ -717,12 +699,9 @@ export class BacktestTradeService extends CustomDataService {
             : [],
       };
 
-      
       if (data.assetType === 'stock') {
-        
         if (data.exchange) frontmatter.exchange = data.exchange;
       } else if (data.assetType === 'options') {
-        
         if (data.expirationDate)
           frontmatter.expirationDate = this.formatDateForFrontmatter(
             data.expirationDate
@@ -733,22 +712,18 @@ export class BacktestTradeService extends CustomDataService {
         if (data.contractSize !== undefined)
           frontmatter.contractSize = data.contractSize;
       } else if (data.assetType === 'futures') {
-        
         if (data.dollarPerPoint !== undefined)
           frontmatter.dollarPerPoint = data.dollarPerPoint;
         if (data.tickSize !== undefined) frontmatter.tickSize = data.tickSize;
         if (data.tickValue !== undefined)
           frontmatter.tickValue = data.tickValue;
       } else if (data.assetType === 'forex') {
-        
         if (data.lotSize !== undefined) frontmatter.lotSize = data.lotSize;
         if (data.pipValue !== undefined) frontmatter.pipValue = data.pipValue;
       } else if (data.assetType === 'crypto') {
-        
         if (data.cryptoExchange)
           frontmatter.cryptoExchange = data.cryptoExchange;
       } else if (data.assetType === 'cfd') {
-        
         if (data.contractSize !== undefined)
           frontmatter.contractSize = data.contractSize;
         if (data.leverageRatio !== undefined)
@@ -766,9 +741,13 @@ export class BacktestTradeService extends CustomDataService {
       applySubmittedTradeRating(frontmatter, data);
 
       applyClearedTradeFields(frontmatter, data);
+      delete frontmatter.breakEvenRangeAtClose;
+      if (existingData) {
+        const range = await this.getCloseRange(data, existingData);
+        if (range) frontmatter.breakEvenRangeAtClose = range;
+      }
       await this.updateFrontmatter(file, frontmatter);
 
-      
       eventBus.publish('backtest-trade:changed', {
         action: 'updated',
         filePath,
@@ -785,14 +764,11 @@ export class BacktestTradeService extends CustomDataService {
     }
   }
 
-  
   private async handleBacktestTradeDeletion(filePath: string): Promise<void> {
     logger.debug('Handling backtest trade deletion:', filePath);
 
-    
     void this.clearCache();
 
-    
     eventBus.publish('backtest-trade:changed', {
       action: 'deleted',
       filePath,
@@ -801,7 +777,6 @@ export class BacktestTradeService extends CustomDataService {
     logger.debug('Emitted backtest trade deletion event:', filePath);
   }
 
-  
   private getAllBacktestTradeFiles(): TFile[] {
     return this.app.vault
       .getMarkdownFiles()
@@ -832,7 +807,6 @@ export class BacktestTradeService extends CustomDataService {
     return isBacktestTradeFilename(path);
   }
 
-  
   protected override cachedQueriesDependingOn(
     path: string,
     frontmatter: FrontMatterCache | undefined
@@ -840,7 +814,6 @@ export class BacktestTradeService extends CustomDataService {
     return this.isBacktestTradeNote(path, frontmatter) ? 'all' : null;
   }
 
-  
   async getBacktestTrades(
     startDate: Date,
     endDate: Date
@@ -852,19 +825,15 @@ export class BacktestTradeService extends CustomDataService {
 
         for (const file of files) {
           try {
-            
             const cache = this.app.metadataCache.getFileCache(file);
             const frontmatter = cache?.frontmatter;
 
-            
             if (!frontmatter || frontmatter.type !== 'backtest-trade') continue;
 
-            
             if (backtestTrades.length % 20 === 0) {
               await new Promise((resolve) => window.setTimeout(resolve, 0));
             }
 
-            
             if (
               typeof frontmatter.entryTime === 'string' ||
               typeof frontmatter.entryTime === 'number' ||
@@ -874,7 +843,6 @@ export class BacktestTradeService extends CustomDataService {
               if (entryDate < startDate || entryDate > endDate) continue;
             }
 
-            
             const data = createBacktestTradeData(frontmatter, file.path);
 
             backtestTrades.push(data);
@@ -899,64 +867,52 @@ export class BacktestTradeService extends CustomDataService {
     }
   }
 
-  
-
   async getBacktestTradeFiles(
     startDate: Date,
     endDate: Date
   ): Promise<Array<{ file: TFile; data: BacktestTradeFormData }>> {
     try {
-      const results = await this.query(
-        async () => {
-          const files = this.getAllBacktestTradeFiles();
+      const results = await this.query(async () => {
+        const files = this.getAllBacktestTradeFiles();
 
-          const backtestTradeFiles: Array<{
-            file: TFile;
-            data: BacktestTradeFormData;
-          }> = [];
+        const backtestTradeFiles: Array<{
+          file: TFile;
+          data: BacktestTradeFormData;
+        }> = [];
 
-          for (const file of files) {
-            try {
-              
-              const cache = this.app.metadataCache.getFileCache(file);
-              const frontmatter = cache?.frontmatter;
+        for (const file of files) {
+          try {
+            const cache = this.app.metadataCache.getFileCache(file);
+            const frontmatter = cache?.frontmatter;
 
-              
-              if (!frontmatter || frontmatter.type !== 'backtest-trade')
-                continue;
+            if (!frontmatter || frontmatter.type !== 'backtest-trade') continue;
 
-              
-              if (backtestTradeFiles.length % 20 === 0) {
-                await new Promise((resolve) => window.setTimeout(resolve, 0));
-              }
-
-              
-              if (
-                typeof frontmatter.entryTime === 'string' ||
-                typeof frontmatter.entryTime === 'number' ||
-                frontmatter.entryTime instanceof Date
-              ) {
-                const entryDate = new Date(frontmatter.entryTime);
-                if (entryDate < startDate || entryDate > endDate) continue;
-              }
-
-              
-              const data = createBacktestTradeData(frontmatter, file.path);
-
-              backtestTradeFiles.push({ file, data });
-            } catch (error) {
-              console.error(
-                `[BacktestTradeService] Error processing file ${file.path}:`,
-                error
-              );
+            if (backtestTradeFiles.length % 20 === 0) {
+              await new Promise((resolve) => window.setTimeout(resolve, 0));
             }
-          }
 
-          return backtestTradeFiles;
-        },
-        `backtest-trade-files-${startDate.getTime()}-${endDate.getTime()}`
-        
-      );
+            if (
+              typeof frontmatter.entryTime === 'string' ||
+              typeof frontmatter.entryTime === 'number' ||
+              frontmatter.entryTime instanceof Date
+            ) {
+              const entryDate = new Date(frontmatter.entryTime);
+              if (entryDate < startDate || entryDate > endDate) continue;
+            }
+
+            const data = createBacktestTradeData(frontmatter, file.path);
+
+            backtestTradeFiles.push({ file, data });
+          } catch (error) {
+            console.error(
+              `[BacktestTradeService] Error processing file ${file.path}:`,
+              error
+            );
+          }
+        }
+
+        return backtestTradeFiles;
+      }, `backtest-trade-files-${startDate.getTime()}-${endDate.getTime()}`);
 
       return results;
     } catch (error) {
@@ -968,7 +924,6 @@ export class BacktestTradeService extends CustomDataService {
     }
   }
 
-  
   async updateBacktestTradeReviewStatus(
     filePath: string,
     reviewed: boolean,
@@ -989,9 +944,9 @@ export class BacktestTradeService extends CustomDataService {
         reviewed,
         reviewedAt:
           reviewedAt || (reviewed ? new Date().toISOString() : undefined),
+        ...(reviewed ? { reviewSkipped: undefined } : {}),
       });
 
-      
       eventBus.publish('backtest-trade:changed', {
         action: 'updated',
         filePath: file.path,
@@ -1008,21 +963,17 @@ export class BacktestTradeService extends CustomDataService {
     }
   }
 
-  
   async getBacktestTradeNumberForDay(
     ticker: string,
     tradingDay: Date
   ): Promise<number> {
     try {
-      
       const targetFolderPath = await this.getTargetFolderPath(tradingDay);
       if (!targetFolderPath) return 1;
 
-      
       const dateFormat = this.getPlugin().settings.trade.dateFormat || 'DDMMYY';
       const formattedDate = this.formatDateForFile(tradingDay, dateFormat);
 
-      
       const escapedTicker = ticker.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       const pattern = new RegExp(
         `^${escapedTicker}-${formattedDate}-B(\\d+)\\.md$`
@@ -1030,7 +981,6 @@ export class BacktestTradeService extends CustomDataService {
 
       const existingNumbers = new Set<number>();
 
-      
       const folderPrefix = `${targetFolderPath}/`;
       for (const pendingPath of this.recentlyCreatedFiles) {
         if (!pendingPath.startsWith(folderPrefix)) continue;
@@ -1041,7 +991,6 @@ export class BacktestTradeService extends CustomDataService {
         }
       }
 
-      
       const folderExists =
         await this.app.vault.adapter.exists(targetFolderPath);
       if (folderExists) {
@@ -1050,7 +999,6 @@ export class BacktestTradeService extends CustomDataService {
         const files = folderContents.files || [];
 
         for (const filePath of files) {
-          
           const fileName = filePath.split('/').pop() || filePath;
           const match = fileName.match(pattern);
           if (match) {
@@ -1059,7 +1007,6 @@ export class BacktestTradeService extends CustomDataService {
         }
       }
 
-      
       const nextNumber =
         existingNumbers.size > 0 ? Math.max(...existingNumbers) + 1 : 1;
       return nextNumber;
@@ -1072,7 +1019,6 @@ export class BacktestTradeService extends CustomDataService {
     }
   }
 
-  
   public reserveBacktestTradePath(
     data: Pick<BacktestTradeFormData, 'instrument' | 'entryTime'>
   ): Promise<string> {
@@ -1114,7 +1060,6 @@ export class BacktestTradeService extends CustomDataService {
     return `${targetFolderPath}/${filename}`;
   }
 
-  
   private async getTargetFolderPath(tradingDay: Date): Promise<string | null> {
     const year = tradingDay.getFullYear();
     const monthNum = tradingDay.getMonth() + 1;
@@ -1130,13 +1075,11 @@ export class BacktestTradeService extends CustomDataService {
       this.tradesFolder
     );
 
-    
     await this.app.vault.adapter.mkdir(folderPath);
 
     return folderPath;
   }
 
-  
   private formatDateForFile(date: Date, format: string): string {
     const day = date.getDate().toString().padStart(2, '0');
     const month = (date.getMonth() + 1).toString().padStart(2, '0');
@@ -1174,17 +1117,11 @@ export class BacktestTradeService extends CustomDataService {
     return sanitized;
   }
 
-  
   private async copyImagesToTradeFolder(
     _images: string[],
     _file: TFile,
     _prefix: string
-  ): Promise<void> {
-    // intentional
-    
-  }
-
-  
+  ): Promise<void> {}
 
   private formatDateForFrontmatter(date: unknown): string {
     try {
@@ -1197,10 +1134,8 @@ export class BacktestTradeService extends CustomDataService {
       }
       const dateObj = date instanceof Date ? date : new Date(date);
 
-      
       if (isNaN(dateObj.getTime())) {
         console.error('Invalid date value, returning as-is:', date);
-        
         return String(date);
       }
 
@@ -1213,7 +1148,6 @@ export class BacktestTradeService extends CustomDataService {
       return `${year}-${month}-${day}T${hours}:${minutes}:${seconds}`;
     } catch (error) {
       console.error('Error formatting date:', date, error);
-      
       return date instanceof Date ? date.toISOString() : String(date);
     }
   }

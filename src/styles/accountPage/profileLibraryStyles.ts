@@ -56,7 +56,7 @@ export const PROFILE_LIBRARY_STYLES = `
 .journalit-prop-payout-plan {
   margin-top: var(--size-4-3);
 }
-.journalit-prop-payout-plan .journalit-collapsible-content {
+.journalit-prop-payout-plan .journalit-settings-accordion__content {
   display: flex;
   flex-direction: column;
   align-items: stretch;
@@ -250,6 +250,16 @@ export const PROFILE_LIBRARY_STYLES = `
   padding-block: var(--size-4-4);
   border-top: 1px solid var(--background-modifier-border);
 }
+.journalit-profile-history {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-4-2);
+  padding-block: var(--size-4-4);
+  border-top: 1px solid var(--background-modifier-border);
+}
+.journalit-profile-history__entries > .journalit-settings-accordion {
+  margin-bottom: 0;
+}
 .journalit-profile-review__choices,
 .journalit-profile-review__transition,
 .journalit-profile-history__entries {
@@ -281,40 +291,14 @@ export const PROFILE_LIBRARY_STYLES = `
   white-space: normal;
   overflow-wrap: anywhere;
 }
-.journalit-profile-review .journalit-collapsible-section,
-.journalit-profile-history.journalit-collapsible-section,
-.journalit-profile-history .journalit-collapsible-section {
-  border: 0;
-  background: transparent;
-  margin: 0;
-}
-.journalit-prop-challenge-section .journalit-profile-review :where(.journalit-collapsible-section:not(.journalit-profile-correction-details)) > .journalit-collapsible-header,
-.journalit-prop-challenge-section .journalit-profile-history :where(.journalit-collapsible-section:not(.journalit-profile-correction-details)) > .journalit-collapsible-header {
-  padding: var(--size-4-2) 0;
-  background: transparent;
-  border: 0;
-  box-shadow: none;
-}
-.journalit-profile-review .journalit-collapsible-title,
-.journalit-profile-history .journalit-collapsible-title {
-  font-size: var(--font-ui-small);
-  font-weight: var(--font-medium);
-  text-transform: none;
-  letter-spacing: normal;
-  color: var(--text-normal);
-}
-.journalit-profile-review .journalit-collapsible-content,
-.journalit-profile-history .journalit-collapsible-content {
-  padding: var(--size-4-2) 0;
-}
-.journalit-profile-review .journalit-profile-correction-details .journalit-collapsible-content {
+.journalit-profile-review .journalit-profile-correction-details .journalit-settings-accordion__content {
   display: flex;
   flex-direction: column;
   align-items: stretch;
   gap: var(--size-4-2);
   min-width: 0;
 }
-.journalit-profile-review .journalit-profile-correction-details .journalit-collapsible-content > p {
+.journalit-profile-review .journalit-profile-correction-details .journalit-settings-accordion__content > p {
   margin: 0;
 }
 @container (max-width: 540px) {
@@ -362,11 +346,6 @@ export const PROFILE_LIBRARY_STYLES = `
 }
 .journalit-profile-correction .account-date-warning__desc {
   font-size: var(--font-ui-smaller);
-}
-
-.journalit-profile-correction .journalit-profile-correction-details > .journalit-collapsible-header {
-  padding-inline: 0;
-  color: var(--text-muted);
 }
 .journalit-profile-correction .journalit-profile-correction-details a {
   align-self: flex-start;

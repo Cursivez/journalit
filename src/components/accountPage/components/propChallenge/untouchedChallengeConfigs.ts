@@ -1,6 +1,5 @@
 import type { PropChallengeConfig } from '../../../../services/propChallenge/types';
 
-
 const untouchedConfigs = new WeakSet<PropChallengeConfig>();
 
 export function markUntouchedChallengeConfig<T extends PropChallengeConfig>(

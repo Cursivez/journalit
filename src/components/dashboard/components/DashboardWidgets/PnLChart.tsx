@@ -1,5 +1,3 @@
-
-
 import React from 'react';
 import { BaseWidget, BaseWidgetProps } from './BaseWidget';
 import { SharedPnLChart } from '../../../charts/SharedPnLChart';
@@ -11,7 +9,6 @@ import {
   pnlCurves,
 } from '../../compare/CompareCurveWidget';
 
-
 export const PnLChart = React.memo<BaseWidgetProps>(({ dateFormat }) => {
   const plugin = usePlugin();
   const defaultRiskAmount = plugin?.settings?.trade?.defaultRiskAmount;
@@ -19,7 +16,6 @@ export const PnLChart = React.memo<BaseWidgetProps>(({ dateFormat }) => {
   return (
     <BaseWidget dateFormat={dateFormat}>
       {(data, userDateFormat, filters, compare) => {
-        
         const chartData = preparePnLChartData(
           data.trades,
           userDateFormat,
@@ -52,20 +48,16 @@ export const PnLChart = React.memo<BaseWidgetProps>(({ dateFormat }) => {
           );
         }
 
-        
         const currencyOverride = data.metrics.isMultiCurrency
           ? data.metrics.conversionBaseCurrency
           : undefined;
 
-        
         return (
           <SharedPnLChart
             data={chartData}
             plugin={plugin}
             currencyOverride={currencyOverride}
-            onPointClick={(_data, _index) => {
-              // intentional
-            }}
+            onPointClick={(_data, _index) => {}}
           />
         );
       }}

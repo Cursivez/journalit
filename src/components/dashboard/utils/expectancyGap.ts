@@ -14,7 +14,6 @@ export interface ExpectancySample {
   closed: number;
 }
 
-
 export function calculateExpectancySample(
   trades: readonly Trade[]
 ): ExpectancySample {
@@ -37,16 +36,12 @@ export function calculateExpectancySample(
     if (hasUnknownCanonicalPnL(trade) || (!knownStoredPnL && !knownDirectPnL))
       continue;
     const pnl = getEffectivePnL(trade);
-    
-    
     const recordedR =
       typeof trade.rMultiple === 'number' &&
       Number.isFinite(trade.rMultiple) &&
       trade.rMultiple !== 0
         ? trade.rMultiple
         : undefined;
-    
-    
     const risk =
       recordedR === undefined
         ? resolveTradeRiskAmount({

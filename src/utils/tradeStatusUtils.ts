@@ -1,5 +1,3 @@
-
-
 import {
   calculateWeightedAveragePrice,
   getFirstEntryTimeOf,
@@ -11,7 +9,7 @@ import {
 } from '../services/trade/core/TradeExecutionNormalization';
 import { hasUnknownCanonicalPnL } from '../services/trade/core/CanonicalProjectionFields';
 import { calculateTradeDirectionPriceDiff } from '../services/trade/core/TradeDirection';
-import { classifyPnLWithBreakEvenSettings } from './breakEvenRange';
+import { classifyTradePnL } from './breakEvenRange';
 import { parseTradeTimestampValue } from './dateUtils';
 import {
   calculateAssetAdjustedPriceMoveValue,
@@ -19,7 +17,6 @@ import {
 } from './priceMoveValue';
 
 const SIZE_COMPARISON_TOLERANCE = 1e-9;
-
 export function getEffectivePnL(trade: {
   pnl?: number | null;
   directPnL?: number | null;
@@ -34,8 +31,6 @@ export function getEffectivePnL(trade: {
     trade.pnl !== undefined && trade.pnl !== null && Number.isFinite(trade.pnl);
 
   if (hasStoredPnL) {
-    
-    
     const shouldFallbackToDirectPnLForLegacyTrade =
       trade.useDirectPnLInput === true &&
       trade.directPnL !== undefined &&
@@ -52,8 +47,6 @@ export function getEffectivePnL(trade: {
     }
   }
 
-  
-  
   if (
     trade.useDirectPnLInput &&
     trade.directPnL !== undefined &&
@@ -279,7 +272,6 @@ export function isPnlContributingTrade(
   );
 }
 
-
 export function hasMissedTradeOutcome(
   trade: TradePnLContributionContext
 ): boolean {
@@ -288,7 +280,6 @@ export function hasMissedTradeOutcome(
   }
   return isPnlContributingTrade(trade);
 }
-
 
 export function isTradeOpenWithContext(trade: {
   tradeStatus?: string;
@@ -307,8 +298,6 @@ export function isTradeOpenWithContext(trade: {
     size?: number | null;
   }>;
 }): boolean {
-  
-  
   if (trade.tradeStatus === 'OPEN') {
     return true;
   }
@@ -321,16 +310,10 @@ export function isTradeOpenWithContext(trade: {
     return false;
   }
 
-  
-  
   if (trade.useDirectPnLInput === true) {
     return false;
   }
 
-  
-  
-
-  
   const hasMeaningfulExitsData =
     trade.exits &&
     trade.exits.length > 0 &&
@@ -340,20 +323,15 @@ export function isTradeOpenWithContext(trade: {
         (exit.size !== undefined && exit.size !== null && exit.size !== 0)
     );
 
-  
-  
   const hasLegacyExitPrice =
     trade.exitPrice !== undefined && trade.exitPrice !== null;
 
-  
   const hasEntriesArray = trade.entries && trade.entries.length > 0;
   if (hasEntriesArray) {
-    
     if (!hasMeaningfulExitsData && !hasLegacyExitPrice) {
-      return true; 
+      return true;
     }
 
-    
     if (trade.entries && trade.exits && hasMeaningfulExitsData) {
       const totalEntrySize = trade.entries.reduce(
         (sum, entry) => sum + (entry.size || 0),
@@ -364,29 +342,23 @@ export function isTradeOpenWithContext(trade: {
         0
       );
 
-      
       if (totalExitSize < totalEntrySize - SIZE_COMPARISON_TOLERANCE) {
-        return true; 
+        return true;
       }
     }
   }
 
-  
   if (trade.tradeStatus === 'CLOSED' || trade.tradeStatus === 'CANCELLED') {
     return false;
   }
 
-  
-  
   const hasRealizedPnL =
     trade.pnl !== null &&
     trade.pnl !== undefined &&
     (hasMeaningfulExitsData || hasLegacyExitPrice || trade.exitTime);
 
-  
   return !hasMeaningfulExitsData && !hasLegacyExitPrice && !hasRealizedPnL;
 }
-
 
 export function isTradeOpenPreservingNullPnl(trade: {
   tradeStatus?: string;
@@ -432,7 +404,6 @@ export function isTradeOpenPreservingNullPnl(trade: {
     entries: trade.entries,
   });
 }
-
 
 export function getTradeDisplayStatusWithContext(
   trade: {
@@ -480,12 +451,10 @@ export function getTradeDisplayStatusWithContext(
   | 'unknown'
   | 'missed'
   | 'backtest' {
-  
   if (trade.isBacktestTrade) {
     return 'backtest';
   }
 
-  
   if (trade.isMissedTrade) {
     return 'missed';
   }
@@ -493,7 +462,6 @@ export function getTradeDisplayStatusWithContext(
   if (trade.tradeStatus === 'CANCELLED') return 'cancelled';
   if (trade.tradeStatus === 'PARTIALLY_CLOSED') return 'partially_closed';
 
-  
   if (isTradeOpenWithContext(trade)) {
     return 'open';
   }
@@ -502,31 +470,23 @@ export function getTradeDisplayStatusWithContext(
     return 'unknown';
   }
 
-  
-  
-  const outcome = classifyPnLWithBreakEvenSettings(
+  const outcome = classifyTradePnL(
     resolvePnL(),
     settings,
     trade.breakEvenAccountCurrentBalanceTotal ??
-      trade.breakEvenAccountCurrentBalance
+      trade.breakEvenAccountCurrentBalance,
+    trade
   );
 
   return outcome === 'unknown' ? 'breakeven' : outcome;
 }
 
-
 export interface PartialExitInfo {
-  
   isPartialExit: boolean;
-  
   closedSize: number;
-  
   totalSize: number;
-  
   remainingSize: number;
-  
   realizedPnL: number;
-  
   exits: Array<{
     time?: Date | string | null;
     price: number;
@@ -534,7 +494,6 @@ export interface PartialExitInfo {
     pnl: number;
   }>;
 }
-
 
 export function getPartialExitInfo(
   trade: PriceMoveValueInput & {
@@ -579,7 +538,6 @@ export function getPartialExitInfo(
     return defaultResult;
   }
 
-  
   if (!trade.exits || trade.exits.length === 0) {
     return {
       ...defaultResult,
@@ -588,7 +546,6 @@ export function getPartialExitInfo(
     };
   }
 
-  
   let totalPnL = 0;
   const exitDetails: Array<{
     time?: Date | string | null;
@@ -603,7 +560,6 @@ export function getPartialExitInfo(
 
     if (exitSize <= 0) continue;
 
-    
     const priceDiff = calculateTradeDirectionPriceDiff(
       trade,
       avgEntryPrice,
@@ -626,11 +582,9 @@ export function getPartialExitInfo(
     });
   }
 
-  
   if (isPartialExit && totalExitSize > 0) {
     const closedRatio = totalExitSize / totalEntrySize;
 
-    
     if (trade.commission !== undefined && trade.commission !== 0) {
       const actualCommission =
         trade.commissionType === 'percentage'
@@ -644,12 +598,10 @@ export function getPartialExitInfo(
       }
     }
 
-    
     if (trade.swap !== undefined) {
       totalPnL += trade.swap * closedRatio;
     }
 
-    
     if (trade.fees !== undefined && trade.fees !== 0) {
       const proportionalFees = trade.fees * closedRatio;
       if (trade.fees < 0) {
@@ -659,7 +611,6 @@ export function getPartialExitInfo(
       }
     }
 
-    
     if (trade.rebate !== undefined && trade.rebate > 0) {
       totalPnL += trade.rebate * closedRatio;
     }
@@ -689,7 +640,6 @@ interface CurrentRealizedPnLResolution {
   financialAdjustmentRatio: number;
 }
 
-
 export function resolveCurrentRealizedPnL(
   trade: CurrentRealizedPnLInput,
   totalDividends: number,
@@ -714,7 +664,6 @@ export function resolveCurrentRealizedPnL(
       partialExitInfo.closedSize / partialExitInfo.totalSize,
   };
 }
-
 
 export function getCurrentRealizedPnL(
   trade: CurrentRealizedPnLInput,
@@ -758,7 +707,6 @@ function normalizeTradeExecutionForCompatibility(
   return normalizeTradeExecution(trade, COMPATIBILITY_NORMALIZATION_OPTIONS);
 }
 
-
 export function getExecutionLegs(
   trade: Pick<TradeExecutionCompatibilityInput, 'entries' | 'exits'>
 ): {
@@ -779,7 +727,6 @@ export function getExecutionLegs(
   };
 }
 
-
 export function getExecutionFillPrices(
   trade: Pick<TradeExecutionCompatibilityInput, 'entries' | 'exits'>
 ): { entry: number[]; exit: number[] } {
@@ -794,7 +741,6 @@ export function getExecutionFillPrices(
     exit: pricesOf(normalized.exits),
   };
 }
-
 
 export function getWeightedAverageEntryPrice(
   trade: Pick<TradeExecutionCompatibilityInput, 'entries' | 'entryPrice'>
@@ -844,13 +790,11 @@ export function calculateTradePriceMove(
   }).priceMove;
 }
 
-
 export function getFirstEntryTime(
   trade: Pick<TradeExecutionCompatibilityInput, 'entries' | 'entryTime'>
 ): Date | null {
   return getFirstEntryTimeOf(trade.entries, trade.entryTime);
 }
-
 
 export function getLastExitTime(
   trade: Pick<

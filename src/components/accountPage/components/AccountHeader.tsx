@@ -1,5 +1,3 @@
-
-
 import React, { useMemo, useCallback, useState } from 'react';
 import {
   SquarePen,
@@ -8,7 +6,6 @@ import {
   MoveLeft,
   Wrench,
 } from '../../shared/icons/ObsidianIcon';
-import { Notice } from 'obsidian';
 import { useAccountPageData } from '../context/AccountPageDataContext';
 import { usePlugin } from '../../../hooks/usePlugin';
 import { Button } from '../../ui/Button';
@@ -47,7 +44,7 @@ import {
 } from '../../../services/propChallenge/PropChallengeConfig';
 import { savePropChallengeConfig } from '../../../services/propChallenge/PropChallengePersistence';
 import type { AccountData } from '../../../services/account/types';
-
+import { notify, notifyError } from '../../../utils/notify';
 
 function startOfDay(value: Date): Date {
   const day = new Date(value);
@@ -77,16 +74,10 @@ function AccountHeaderMeta({
   account: AccountData;
   currency: string;
   challenge?: AccountData['propChallenge'];
-  
   selectedPhase?: PropChallengePhase;
 }) {
-  
-  
   const activeCopyPeriod = getActiveCopyTradingPeriod(account);
   const copiedByAccounts = useCopiedByAccounts(account.name);
-  
-  
-  
   const { shouldMask } = useDisplayFormatter();
   const copySizeMasked = shouldMask('positionSize');
 
@@ -109,10 +100,6 @@ function AccountHeaderMeta({
         <span className="journalit-account-identity-meta-value">
           <MoneyValue
             kind="balance"
-            
-            
-            
-            
             value={
               selectedPhase?.startingBalance ?? account.initialBalance ?? 0
             }
@@ -253,7 +240,7 @@ function AccountDateWarningBanner({
       <Button
         onClick={() => void onFix()}
         variant="secondary"
-        size="sm"
+        size="small"
         disabled={isFixingDate}
         aria-label={t(
           dateWarning.fixCreatedDate
@@ -271,7 +258,6 @@ function AccountDateWarningBanner({
   );
 }
 
-
 export const AccountHeader: React.FC<{
   cockpitState?: PropChallengeCockpitState | null;
 }> = ({ cockpitState = null }) => {
@@ -279,7 +265,6 @@ export const AccountHeader: React.FC<{
   const { currency: globalCurrency } = useCurrency();
   const plugin = usePlugin();
 
-  
   const currency =
     accountPageData?.metrics.isMultiCurrency &&
     accountPageData?.metrics.conversionBaseCurrency
@@ -298,10 +283,6 @@ export const AccountHeader: React.FC<{
     ACCOUNT_PAGE_VIEW_TRADES_BUTTON_TARGET_ID
   );
 
-  
-  
-  
-  
   const dateWarning = useMemo((): AccountDateWarningInfo | null => {
     if (!accountPageData || accountPageData.trades.length === 0) return null;
 
@@ -336,7 +317,6 @@ export const AccountHeader: React.FC<{
     if (!earliest) return null;
 
     const earliestTradeDate = startOfDay(earliest);
-    
     const suggestedDate = new Date(earliestTradeDate);
     suggestedDate.setDate(suggestedDate.getDate() - 1);
 
@@ -350,8 +330,6 @@ export const AccountHeader: React.FC<{
     };
   }, [accountPageData]);
 
-  
-  
   const handleFixCreatedDate = useCallback(async () => {
     if (!dateWarning || !plugin?.accountPageService || !accountPageData) return;
 
@@ -375,7 +353,7 @@ export const AccountHeader: React.FC<{
           createdDate,
           expectedConfig: challengeConfig,
         });
-        new Notice(
+        notify(
           t('account.header.notice.phase-start-updated', {
             date: formatDateDisplay(dateWarning.suggestedDate),
           })
@@ -387,7 +365,7 @@ export const AccountHeader: React.FC<{
         );
       }
       if (createdDate) {
-        new Notice(
+        notify(
           t('account.header.notice.date-updated', {
             date: formatDateDisplay(createdDate),
           })
@@ -396,12 +374,7 @@ export const AccountHeader: React.FC<{
       await refreshData();
     } catch (error) {
       console.error(t('account.header.notice.update-failed-log'), error);
-      new Notice(
-        t('account.header.notice.update-failed', {
-          error:
-            error instanceof Error ? error.message : t('common.unknown-error'),
-        })
-      );
+      notifyError(t('account.header.notice.update-failed'), error);
     } finally {
       setIsFixingDate(false);
     }
@@ -414,12 +387,7 @@ export const AccountHeader: React.FC<{
   const { account } = accountPageData;
 
   const handleEditAccount = () => {
-    void openEditAccountModal(
-      plugin.app,
-      plugin,
-      account,
-      () => void refreshData() 
-    );
+    void openEditAccountModal(plugin, account, () => void refreshData());
   };
 
   const handleAddEvent = () => {
@@ -427,7 +395,7 @@ export const AccountHeader: React.FC<{
       plugin.app,
       plugin,
       account.name,
-      () => void refreshData() 
+      () => void refreshData()
     );
   };
 
@@ -460,7 +428,6 @@ export const AccountHeader: React.FC<{
               onSelectPhase={cockpitState.selectPhase}
             />
           ) : null}
-          
           <div
             className="journalit-account-identity-action-buttons"
             ref={registerActionsTarget}
@@ -502,7 +469,6 @@ export const AccountHeader: React.FC<{
         selectedPhase={cockpitState?.selectedPhase}
       />
 
-      
       {challenge && <PropChallengeTransitionNotice state={cockpitState} />}
       <AccountMergeLegacyNotice accountName={account.name} />
       {challenge && (

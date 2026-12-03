@@ -67,11 +67,22 @@ function getMarkdownViewForFile(
   return null;
 }
 
+export async function saveOpenSourceEditors(
+  app: App,
+  file: TFile
+): Promise<void> {
+  const views = app.workspace
+    .getLeavesOfType('markdown')
+    .map((leaf) => leaf.view)
+    .filter((view): view is MarkdownView =>
+      isMarkdownFileView(view, file.path)
+    );
+  await Promise.all(views.map((view) => view.save()));
+}
 
 export function isOpenInEditor(app: App, file: TFile): boolean {
   return getMarkdownViewForFile(app, file.path) !== null;
 }
-
 
 export function getSourceEditor(
   app: App,
@@ -81,10 +92,6 @@ export function getSourceEditor(
   return view
     ? { lines: view.editor.getValue().split('\n'), editor: view.editor }
     : null;
-}
-
-function deferToNextTick(): Promise<void> {
-  return new Promise((resolve) => window.setTimeout(resolve, 0));
 }
 
 function replaceEditorContent(view: MarkdownView, newContent: string): void {
@@ -121,7 +128,6 @@ async function writeVaultContent(
   await app.vault.adapter.write(file.path, newContent);
 }
 
-
 export async function readFileContentForMutation(
   app: App,
   file: TFile
@@ -134,7 +140,6 @@ export async function readFileContentForMutation(
   return app.vault.read(file);
 }
 
-
 export async function replaceFileContent(
   app: App,
   file: TFile,
@@ -144,30 +149,21 @@ export async function replaceFileContent(
 
   if (openView) {
     replaceEditorContent(openView, newContent);
-    await openView.save(true);
-    await writeVaultContent(app, file, newContent);
-    await deferToNextTick();
-
-    const currentOpenView = getMarkdownViewForFile(app, file.path);
-    if (currentOpenView) {
-      replaceEditorContent(currentOpenView, newContent);
-      await currentOpenView.save(true);
-    }
+    await openView.save();
     return;
   }
 
   await writeVaultContent(app, file, newContent);
 }
 
-
 export async function transformFileContent(
   app: App,
   file: TFile,
   transform: (currentContent: string) => string
 ): Promise<void> {
-  const activeView = getActiveMarkdownViewForFile(app, file.path);
-  if (activeView) {
-    const currentContent = activeView.editor.getValue();
+  const openView = getMarkdownViewForFile(app, file.path);
+  if (openView) {
+    const currentContent = openView.editor.getValue();
     const nextContent = transform(currentContent);
     if (nextContent !== currentContent) {
       await replaceFileContent(app, file, nextContent);
@@ -175,7 +171,6 @@ export async function transformFileContent(
     return;
   }
 
-  
   const snapshot = await app.vault.read(file);
   if (transform(snapshot) === snapshot) return;
 
@@ -183,7 +178,6 @@ export async function transformFileContent(
 }
 
 type ConditionalFileReplacementStatus = 'replaced' | 'stale';
-
 
 export async function replaceFileContentIfUnchanged(
   app: App,
@@ -196,11 +190,8 @@ export async function replaceFileContentIfUnchanged(
     if (openView.editor.getValue() !== expectedContent) {
       return 'stale';
     }
-    
-    
-    
     replaceEditorContent(openView, nextContent);
-    await openView.save(true);
+    await openView.save();
     return 'replaced';
   }
 

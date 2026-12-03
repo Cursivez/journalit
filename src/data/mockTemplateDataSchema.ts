@@ -187,6 +187,26 @@ export interface MissedTradeSource {
   outcome: { pnl: number; rMultiple: number | null } | null;
 }
 
+export interface TradePlanSource {
+  basename: string;
+  instrument: string;
+  direction: 'Long' | 'Short';
+  setup: string[];
+  date: string;
+  status: 'open' | 'taken' | 'missed' | 'not-triggered' | 'cancelled';
+  entryPrice: number;
+  positionSize: number;
+  stops: number[];
+  targets: { price: number; closePercent?: number }[];
+  trigger: string;
+  linked: {
+    basename: string;
+    kind: 'regular' | 'missed';
+    pnl: number;
+    rMultiple: number;
+  }[];
+}
+
 export interface MockTemplateStaticData {
   tradesDaily: MockTradeSource[];
   trades: MockTradeSource[];
@@ -210,6 +230,8 @@ export interface MockTemplateStaticData {
   keyEvents: KeyEventSource[];
   missedTradesDaily: MissedTradeSource[];
   missedTradesWeekly: MissedTradeSource[];
+  tradePlansDaily: TradePlanSource[];
+  tradePlansWeekly: TradePlanSource[];
 }
 
 const ARRAY_KEYS = [
@@ -229,6 +251,8 @@ const ARRAY_KEYS = [
   'keyEvents',
   'missedTradesDaily',
   'missedTradesWeekly',
+  'tradePlansDaily',
+  'tradePlansWeekly',
 ] as const satisfies readonly (keyof MockTemplateStaticData)[];
 
 const RECORD_KEYS = [

@@ -1,5 +1,3 @@
-
-
 import React, { useReducer, useEffect } from 'react';
 import { TradeFormData, TradeFormErrors, TradeFormValue } from '../types';
 import type { CustomFieldValues } from '../../../../types/customFields';
@@ -41,9 +39,6 @@ export const AdvancedTab: React.FC<AdvancedTabProps> = ({
     0
   );
   const manager = plugin?.serviceManager;
-  
-  
-  
   const customFieldsService = manager?.isServiceInitialized(
     'customFieldsService'
   )
@@ -51,8 +46,6 @@ export const AdvancedTab: React.FC<AdvancedTabProps> = ({
     : null;
   const customFields = customFieldsService?.getFields() ?? null;
 
-  
-  
   useEffect(() => {
     const app = plugin?.app;
     if (!app) return;
@@ -61,7 +54,6 @@ export const AdvancedTab: React.FC<AdvancedTabProps> = ({
       'journalit-custom-fields-changed',
       handleCustomFieldsChanged
     );
-    
     invalidateFields();
     return () => {
       app.workspace.off(

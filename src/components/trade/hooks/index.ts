@@ -1,3 +1,1 @@
-
-
 export { useTradeMetrics } from './useTradeMetrics';

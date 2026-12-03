@@ -1,9 +1,6 @@
 import React from 'react';
-import { Component, TFile } from 'obsidian';
-import { createRoot, type Root } from 'react-dom/client';
 
 import type JournalitPlugin from '../../main';
-import { normalizeSetupLinkedNotePath } from '../../services/setup/linkedNotePaths';
 import type {
   Setup,
   SetupMetrics,
@@ -14,7 +11,7 @@ import type {
 } from '../../services/setup/types';
 import type { SessionModeWindow } from '../../types/sessionMode';
 import { resolvePreferredSessionNames } from '../../services/setup/sessionPreferences';
-import { t } from '../../lang/helpers';
+import { t, tPlural } from '../../lang/helpers';
 import {
   AlertTriangle,
   BookOpen,
@@ -26,7 +23,6 @@ import {
   TrendingDown,
   TrendingUp,
 } from '../shared/icons/ObsidianIcon';
-import { NoteFilePicker } from '../shared/NoteFilePicker';
 import { PercentValue, RMultipleValue } from '../shared/display/DisplayValue';
 import type {
   PnLChartDataPoint,
@@ -80,7 +76,6 @@ import type {
   SetupViewModel,
   TradeRecordForSetups,
 } from './setupsViewTypes';
-import { JournalitModal } from '../modals/JournalitModal';
 import { formatSetupTradeCount } from './SetupTradeCount';
 import type { SetupTradeOutcomeClassifier } from '../../services/setup/setupTradeOutcome';
 
@@ -177,23 +172,31 @@ export function getSetupBriefHealthItems(
     {
       key: 'rules',
       label: t('setups.view.detail.brief.health.rules'),
-      value: t('setups.view.detail.brief.count.rules', {
-        count: String(setup.rules.length),
-      }),
+      value: tPlural(
+        'setups.view.detail.brief.count.rules',
+        setup.rules.length,
+        {
+          count: String(setup.rules.length),
+        }
+      ),
       complete: setup.rules.length > 0,
     },
     {
       key: 'notes',
       label: t('setups.view.detail.brief.health.notes'),
-      value: t('setups.view.detail.brief.count.notes', {
-        count: String(setup.linkedNotes.length),
-      }),
+      value: tPlural(
+        'setups.view.detail.brief.count.notes',
+        setup.linkedNotes.length,
+        {
+          count: String(setup.linkedNotes.length),
+        }
+      ),
       complete: setup.linkedNotes.length > 0,
     },
     {
       key: 'screenshots',
       label: t('setups.view.detail.brief.health.screenshots'),
-      value: t('setups.view.detail.brief.count.images', {
+      value: tPlural('setups.view.detail.brief.count.images', screenshotCount, {
         count: String(screenshotCount),
       }),
       complete: screenshotCount > 0,
@@ -348,208 +351,6 @@ function getSetupDirectionLabel(
     case 'both':
       return t('setups.view.detail.brief.direction.both');
   }
-}
-
-export function triggerSetupLinkedNoteHover({
-  plugin,
-  event,
-  hoverParent,
-  targetEl,
-  linktext,
-  sourcePath,
-}: {
-  plugin: JournalitPlugin;
-  event: MouseEvent;
-  hoverParent: Component;
-  targetEl: HTMLElement;
-  linktext: string;
-  sourcePath: string;
-}): void {
-  plugin.app.workspace.trigger('hover-link', {
-    event,
-    source: 'preview',
-    hoverParent,
-    targetEl,
-    linktext,
-    sourcePath,
-  });
-}
-
-export async function openSetupLinkedNote(
-  plugin: JournalitPlugin,
-  event: React.MouseEvent<HTMLAnchorElement>,
-  notePath: string,
-  sourcePath: string
-): Promise<void> {
-  event.preventDefault();
-
-  await openSetupLinkedNotePath(plugin, notePath, sourcePath);
-}
-
-export async function openSetupLinkedNotePath(
-  plugin: JournalitPlugin,
-  notePath: string,
-  sourcePath: string
-): Promise<void> {
-  const linkedFile = plugin.app.metadataCache.getFirstLinkpathDest(
-    notePath,
-    sourcePath
-  );
-  if (linkedFile instanceof TFile) {
-    await plugin.openFile(linkedFile.path, true);
-    return;
-  }
-
-  if (plugin.app.vault.getAbstractFileByPath(notePath)) {
-    await plugin.openFile(notePath, true);
-    return;
-  }
-
-  await plugin.app.workspace.openLinkText(notePath, sourcePath, true);
-}
-
-class SetupLinkedNotesModal extends JournalitModal {
-  constructor(
-    private plugin: JournalitPlugin,
-    private setupName: string,
-    private setupSourcePath: string,
-    private linkedNotes: string[]
-  ) {
-    super(plugin.app);
-    this.titleEl.setText(
-      t('setups.view.detail.brief.linked-notes-modal.title')
-    );
-  }
-
-  onOpen(): void {
-    const { contentEl } = this;
-    contentEl.empty();
-    this.modalEl.addClass('journalit-setups-linked-notes-modal');
-
-    contentEl.createEl('p', {
-      cls: 'journalit-setups-linked-notes-modal__subtitle',
-      text: t('setups.view.detail.brief.linked-notes-modal.subtitle', {
-        count: String(this.linkedNotes.length),
-        name: this.setupName,
-      }),
-    });
-
-    const list = contentEl.createEl('ul', {
-      cls: 'journalit-setups-linked-notes-modal__list',
-    });
-
-    this.linkedNotes.forEach((note) => {
-      const item = list.createEl('li');
-      const link = item.createEl('a', {
-        attr: { href: note },
-        text: note,
-      });
-      link.addEventListener('click', (event) => {
-        event.preventDefault();
-        this.close();
-        void openSetupLinkedNotePath(this.plugin, note, this.setupSourcePath);
-      });
-    });
-  }
-}
-
-class SetupPlaybookNoteModal extends JournalitModal {
-  private root: Root | null = null;
-
-  constructor(
-    private plugin: JournalitPlugin,
-    private setup: Setup,
-    private onSelectPlaybookNote: (filePath: string) => void
-  ) {
-    super(plugin.app);
-    this.titleEl.setText(t('home.widget.embedded-note.select-note'));
-  }
-
-  onOpen(): void {
-    const { contentEl } = this;
-    contentEl.empty();
-    this.modalEl.addClass('journalit-setups-playbook-note-modal');
-
-    const rootEl = contentEl.createDiv({
-      cls: 'journalit-setups-playbook-note-modal__picker',
-    });
-    this.root = createRoot(rootEl);
-    this.root.render(
-      <NoteFilePicker
-        files={this.getCandidateFiles()}
-        title={t('home.widget.embedded-note.select-note')}
-        showHeader={false}
-        emptyMessage={t('setups.view.detail.playbook-note-modal.empty')}
-        onSelectFile={(file) => void this.linkPlaybookNote(file.path)}
-      />
-    );
-  }
-
-  onClose(): void {
-    this.root?.unmount();
-    this.root = null;
-  }
-
-  private getCandidateFiles(): TFile[] {
-    return this.plugin.app.vault
-      .getFiles()
-      .filter(
-        (file) => file.extension === 'md' || file.extension === 'excalidraw'
-      )
-      .sort((a, b) => a.path.localeCompare(b.path));
-  }
-
-  private async linkPlaybookNote(filePath: string): Promise<void> {
-    this.onSelectPlaybookNote(filePath);
-    this.close();
-
-    try {
-      const setupService = await this.plugin.serviceManager.getSetupService();
-      await setupService.updateSetup(this.setup.id, {
-        linkedNotes: prioritizeSetupLinkedNote(
-          this.setup.linkedNotes,
-          filePath
-        ),
-      });
-    } catch (error) {
-      console.error('Failed to link setup playbook note:', error);
-    }
-  }
-}
-
-function prioritizeSetupLinkedNote(
-  linkedNotes: string[],
-  playbookNotePath: string
-): string[] {
-  const playbookNoteKey = normalizeSetupLinkedNotePath(playbookNotePath);
-  return [
-    playbookNotePath,
-    ...linkedNotes.filter(
-      (notePath) => normalizeSetupLinkedNotePath(notePath) !== playbookNoteKey
-    ),
-  ];
-}
-
-export function openSetupPlaybookNoteModal(
-  plugin: JournalitPlugin,
-  setup: Setup,
-  onSelectPlaybookNote: (filePath: string) => void
-): void {
-  new SetupPlaybookNoteModal(plugin, setup, onSelectPlaybookNote).open();
-}
-
-export function openSetupLinkedNotesModal(
-  plugin: JournalitPlugin,
-  setupName: string,
-  setupSourcePath: string,
-  linkedNotes: string[]
-): void {
-  new SetupLinkedNotesModal(
-    plugin,
-    setupName,
-    setupSourcePath,
-    linkedNotes
-  ).open();
 }
 
 export function getMetricValue(
@@ -1027,22 +828,33 @@ export function getSetupDetailPerformanceSummary(
 export function buildSetupDetailPnlChartData(
   points: SetupDetailPerformancePoint[]
 ): PnLChartDataPoint[] {
-  return points.map((point) => ({
-    date: String(point.index),
-    dateKey: String(point.index),
-    pnl: point.value,
-    tradePnL:
-      point.index === 1
-        ? point.value
-        : point.value - points[point.index - 2].value,
-    cumulativeR: point.rMultiple,
-    tradeR:
-      point.rMultiple === undefined
-        ? undefined
-        : point.index === 1
-          ? point.rMultiple
-          : point.rMultiple - (points[point.index - 2].rMultiple ?? 0),
-  }));
+  if (points.length === 0) return [];
+  const chartData: PnLChartDataPoint[] = [
+    {
+      date: '0',
+      dateKey: '0',
+      pnl: 0,
+      tradePnL: 0,
+      cumulativeR: 0,
+      tradeR: 0,
+    },
+  ];
+  let previousValue = 0;
+  let previousR = 0;
+  for (const point of points) {
+    chartData.push({
+      date: String(point.index),
+      dateKey: String(point.index),
+      pnl: point.value,
+      tradePnL: point.value - previousValue,
+      cumulativeR: point.rMultiple,
+      tradeR:
+        point.rMultiple === undefined ? undefined : point.rMultiple - previousR,
+    });
+    previousValue = point.value;
+    previousR = point.rMultiple ?? previousR;
+  }
+  return chartData;
 }
 
 export function buildSetupDetailTradesChartData(
@@ -1109,7 +921,7 @@ export function buildSetupDetailDrawdownChartData(
 }
 
 export function getMetricTone(value: number): SetupDetailMetricTone {
-  if (!Number.isFinite(value) || value === 0) return 'neutral';
+  if (Number.isNaN(value) || value === 0) return 'neutral';
   return value > 0 ? 'positive' : 'negative';
 }
 

@@ -1,18 +1,11 @@
-
-
 import { useEffect, useReducer, useRef } from 'react';
 import type JournalitPlugin from '../../../main';
 import type { CachedReviewData } from '../../../services/reviewV2/ReviewDataCache';
 
-
 interface UseReviewDataResult {
-  
   data: CachedReviewData | null;
-  
   loading: boolean;
-  
   version: number;
-  
   refresh: () => void;
 }
 
@@ -43,9 +36,6 @@ const reviewDataReducer = (
         version: action.data?.version ?? 0,
       };
     case 'cache-update':
-      
-      
-      
       if (action.data === null) return state;
       return {
         data: action.data,
@@ -55,13 +45,10 @@ const reviewDataReducer = (
   }
 };
 
-
 export function useReviewData(
   filePath: string,
   plugin: JournalitPlugin
 ): UseReviewDataResult {
-  
-  
   const initialData = plugin.reviewDataCache?.get(filePath) ?? null;
 
   const [state, dispatch] = useReducer(reviewDataReducer, {
@@ -71,10 +58,8 @@ export function useReviewData(
   });
   const { data, loading, version } = state;
 
-  
   const isMountedRef = useRef(true);
 
-  
   const filePathRef = useRef(filePath);
 
   useEffect(() => {
@@ -83,13 +68,11 @@ export function useReviewData(
 
     const cache = plugin.reviewDataCache;
     if (!cache) {
-      
       console.warn('[useReviewData] ReviewDataCache not available');
       dispatch({ type: 'loading', loading: false });
       return;
     }
 
-    
     const currentData = cache.get(filePath);
     if (currentData) {
       if (!data || currentData.version !== data.version) {
@@ -98,7 +81,6 @@ export function useReviewData(
         dispatch({ type: 'loading', loading: false });
       }
     } else {
-      
       dispatch({ type: 'loading', loading: true });
       void (async () => {
         try {
@@ -116,7 +98,6 @@ export function useReviewData(
       })();
     }
 
-    
     const unsubscribe = cache.subscribe(filePath, (newData) => {
       if (!isMountedRef.current || filePathRef.current !== filePath) return;
 
@@ -130,7 +111,6 @@ export function useReviewData(
     // eslint-disable-next-line react-hooks/exhaustive-deps -- data intentionally excluded: subscription handles updates via callback, including data would cause redundant unsubscribe/resubscribe cycles
   }, [filePath, plugin]);
 
-  
   const refresh = () => {
     const cache = plugin.reviewDataCache;
     if (!cache) return;
@@ -154,7 +134,6 @@ export function useReviewData(
 
   return { data, loading, version, refresh };
 }
-
 
 export function useReviewTrades(
   filePath: string,

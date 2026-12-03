@@ -10,7 +10,6 @@ import { t } from '../../../../lang/helpers';
 import { showActionConfirmationModal } from '../../../shared/ConfirmationModal';
 import { CorrectionAuditHistory } from './CorrectionAuditHistory';
 
-
 export function openCorrectionHistoryModal({
   app,
   config,

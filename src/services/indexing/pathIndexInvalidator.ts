@@ -1,15 +1,10 @@
-
-
 import { App, EventRef, TFile } from 'obsidian';
 
 interface PathIndexInvalidatorOptions {
   app: App;
-  
   matchesPath: (path: string) => boolean;
-  
   onInvalidate: (changedPaths?: readonly string[]) => void;
 }
-
 
 export function registerPathIndexInvalidator({
   app,
@@ -24,8 +19,6 @@ export function registerPathIndexInvalidator({
     }),
   ];
 
-  
-  
   let initialResolvedEventRef: EventRef | null = null;
   initialResolvedEventRef = app.metadataCache.on('resolved', () => {
     if (!initialResolvedEventRef) return;

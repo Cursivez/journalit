@@ -1,5 +1,3 @@
-
-
 export type FilterMatchMode = 'any' | 'all' | 'only' | 'exact';
 
 export const FILTER_MATCH_MODES: readonly FilterMatchMode[] = [
@@ -21,7 +19,6 @@ export interface FilterMatchModes {
   setups: FilterMatchMode;
   tags: FilterMatchMode;
   mistakes: FilterMatchMode;
-  
   customFieldFilters: Record<string, FilterMatchMode>;
 }
 
@@ -51,7 +48,6 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-
 export function normalizeFilterMatchModes(value: unknown): FilterMatchModes {
   const modes = createFilterMatchModes();
   if (!isRecord(value)) return modes;
@@ -73,7 +69,6 @@ export function normalizeFilterMatchModes(value: unknown): FilterMatchModes {
 
   return modes;
 }
-
 
 export function getFilterMatchModesCacheKey(modes: FilterMatchModes): string {
   const custom: Array<[string, FilterMatchMode]> = [];
@@ -97,7 +92,6 @@ export function getCustomFieldMatchMode(
 ): FilterMatchMode {
   return modes.customFieldFilters[fieldId] ?? 'any';
 }
-
 
 export function matchesSelectedValues(
   tradeValues: readonly string[],

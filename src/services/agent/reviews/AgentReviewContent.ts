@@ -6,8 +6,6 @@ import {
   type MarketBiasEntry,
 } from '../../reviews/marketBias';
 
-
-
 export interface AgentReviewGoal {
   readonly text: string;
   readonly done: boolean;
@@ -28,11 +26,9 @@ export interface AgentReviewKeyLevels {
   readonly resistance: readonly AgentReviewKeyLevel[];
 }
 
-
 export interface AgentReviewKeyLevelGroup extends AgentReviewKeyLevels {
   readonly name: string;
 }
-
 
 type AgentReviewGrade =
   | 'A'
@@ -57,21 +53,17 @@ export interface AgentReviewGrades {
 
 export interface AgentReviewContentValue {
   readonly summary: string;
-  
   readonly questionEntries: ReadonlyArray<readonly [string, string]>;
   readonly goals: readonly AgentReviewGoal[];
   readonly checklist: readonly AgentReviewChecklistItem[];
   readonly keyLevels: AgentReviewKeyLevels;
   readonly keyLevelGroups: readonly AgentReviewKeyLevelGroup[];
-  
   readonly keyLevelGroupsRecord: unknown;
   readonly marketBias: readonly MarketBiasEntry[];
   readonly grades: AgentReviewGrades;
   readonly reviewed: boolean;
-  
   readonly reviewedRecord: Readonly<Record<string, unknown>> | null;
 }
-
 
 export function reviewHasChecklist(period: AgentReviewPeriod): boolean {
   return period === 'day' || period === 'week';
@@ -84,7 +76,6 @@ export function reviewHasKeyLevels(period: AgentReviewPeriod): boolean {
 export function reviewHasMarketBias(period: AgentReviewPeriod): boolean {
   return period === 'day' || period === 'week';
 }
-
 
 export function canonicalMarketBias(
   entries: ReadonlyArray<{
@@ -156,7 +147,6 @@ function isPlainRecord(value: unknown): value is Record<string, unknown> {
   return prototype === Object.prototype || prototype === null;
 }
 
-
 function readStatuses(
   value: unknown,
   prefix: string,
@@ -209,7 +199,6 @@ function readGoals(
   return goals.map((text, index) => ({ text, done: done[index] }));
 }
 
-
 function readChecklist(
   frontmatter: Readonly<Record<string, unknown>>
 ): AgentReviewChecklistItem[] {
@@ -242,7 +231,6 @@ function readKeyLevel(value: unknown): AgentReviewKeyLevel | null {
   return { price, importance };
 }
 
-
 function readKeyLevels(
   frontmatter: Readonly<Record<string, unknown>>
 ): AgentReviewKeyLevels {
@@ -268,7 +256,6 @@ function readKeyLevels(
 function readGrade(value: unknown): AgentReviewGrade | null {
   return isAgentReviewGrade(value) ? value : null;
 }
-
 
 export function readAgentReviewContent(
   frontmatter: Readonly<Record<string, unknown>>,
@@ -301,7 +288,6 @@ export function readAgentReviewContent(
     keyLevels: reviewHasKeyLevels(period)
       ? readKeyLevels(frontmatter)
       : { support: [], resistance: [] },
-    
     keyLevelGroups: reviewHasKeyLevels(period)
       ? normalizeKeyLevelGroups(frontmatter.keyLevelGroups)
       : [],
@@ -317,7 +303,6 @@ export function readAgentReviewContent(
   };
 }
 
-
 function readReviewed(
   frontmatter: Readonly<Record<string, unknown>>,
   period: AgentReviewPeriod
@@ -330,7 +315,6 @@ function readReviewed(
     : null;
   return { reviewed: record?.reviewed === true, reviewedRecord: record };
 }
-
 
 export function goalUpdates(
   period: AgentReviewPeriod,
@@ -346,7 +330,6 @@ export function goalUpdates(
   };
 }
 
-
 export function checklistUpdates(
   items: readonly AgentReviewChecklistItem[]
 ): Record<string, unknown> {
@@ -360,7 +343,6 @@ export function checklistUpdates(
   };
 }
 
-
 export function gradeUpdates(
   grades: Partial<AgentReviewGrades>
 ): Record<string, unknown> {
@@ -371,7 +353,6 @@ export function gradeUpdates(
     updates.technicalGrade = grades.technical ?? undefined;
   return updates;
 }
-
 
 export function reviewedUpdates(
   period: AgentReviewPeriod,

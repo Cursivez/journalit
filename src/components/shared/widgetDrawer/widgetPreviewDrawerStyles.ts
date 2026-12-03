@@ -1,10 +1,10 @@
-
 export const WIDGET_PREVIEW_DRAWER_STYLES = `
   @media (max-width: 600px) {
     
     .journalit-widget-drawer .journalit-wpd-tabs-row {
       flex-wrap: nowrap;
       overflow-x: auto;
+      overflow-y: hidden;
       scrollbar-width: none;
       
       scroll-padding-inline: 48px;
@@ -146,6 +146,7 @@ export const WIDGET_PREVIEW_DRAWER_STYLES = `
     flex: 1 1 auto;
     min-height: 0;
     overflow-y: auto;
+    scrollbar-gutter: stable;
     padding: 4px 20px 24px;
     background-color: var(--background-primary);
   }
@@ -522,6 +523,23 @@ export const WIDGET_PREVIEW_DRAWER_STYLES = `
 
   .journalit-wpd-center--wide {
     align-items: stretch;
+  }
+
+  .journalit-wpd-clean-strip {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 0.15em;
+    height: 0.9em;
+  }
+
+  .journalit-wpd-clean-cell {
+    border-radius: 0.1em;
+    background: var(--background-modifier-border);
+  }
+
+  .journalit-wpd-clean-cell.is-hit {
+    background: var(--color-red);
   }
 
   .journalit-wpd-row-split {

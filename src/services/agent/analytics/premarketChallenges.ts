@@ -8,12 +8,10 @@ import {
 
 export interface ActiveChallengeProgress {
   accountName: string;
-  
   currency?: string;
   phaseName: string | null;
   progress: ChallengeRuleProgress;
 }
-
 
 export async function readActiveChallengeProgress(
   accountPageService: Pick<
@@ -30,7 +28,6 @@ export async function readActiveChallengeProgress(
       account.propChallenge?.status === 'active' &&
       account.accountType !== 'archived'
   );
-  
   const pages = await Promise.all(
     active.map((account) =>
       accountPageService.getAccountPageDataOrThrow(account.name)

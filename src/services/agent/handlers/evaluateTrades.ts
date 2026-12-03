@@ -4,6 +4,7 @@ import {
 } from '../AgentResultCache';
 import type { AgentToolHandler } from '../AgentToolRegistry';
 import { setupReadErrorResult } from './setupReadError';
+import { logAgentToolFailure } from './toolFailure';
 import { agentContractManifest, parseAgentToolResult } from '../protocol';
 import type { EvaluateTradesRequest } from '../protocol/generated/evaluate_trades.request.generated';
 import type { EvaluateTradesResult } from '../protocol/generated/evaluate_trades.result.generated';
@@ -52,6 +53,17 @@ const UNSUPPORTED_SELECTION: EvaluateTradesResult = {
       field: '/filters',
       reason: 'missed_trades_unsupported',
     },
+  ],
+};
+
+const PLANNED_UNSUPPORTED: EvaluateTradesResult = {
+  status: 'error',
+  code: 'invalid_request',
+  message:
+    'Planned trades are plans, not trades, and analytics never includes them. Remove "planned" from filters.trade_types and retry.',
+  retryable: false,
+  details: [
+    { field: '/filters/trade_types', reason: 'planned_trades_unsupported' },
   ],
 };
 
@@ -306,7 +318,10 @@ function errorResult(error: unknown): EvaluateTradesResult {
   if (error instanceof AgentResultCacheError) {
     return error.code === 'limit_exceeded' ? LIMIT_EXCEEDED : INVALID_REQUEST;
   }
-  return setupReadErrorResult(error) ?? INTERNAL_ERROR;
+  const setupError = setupReadErrorResult(error);
+  if (setupError) return setupError;
+  logAgentToolFailure('evaluate_trades', error);
+  return INTERNAL_ERROR;
 }
 
 export function createEvaluateTradesHandler(
@@ -315,6 +330,9 @@ export function createEvaluateTradesHandler(
   return async (request, context) => {
     try {
       throwIfAborted(context.signal);
+      if (request.filters?.trade_types?.includes('planned')) {
+        return { result: PLANNED_UNSUPPORTED };
+      }
       const cacheContext: {
         tool: 'evaluate_trades';
         installationId: string;

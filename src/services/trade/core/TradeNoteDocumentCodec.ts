@@ -7,7 +7,6 @@ const TRADE_REVIEW_MARKER_PATTERN = /<!--\s*journalit-trade-review:/;
 const TRADE_REVIEW_END_PATTERN =
   /<!--\s*journalit-trade-review:end\s*-->(?:\s*\n---\s*\n_End Trade Review_\s*)?/;
 
-
 export function createUserOwnedTradeContent(
   sectionsMarkdown?: string,
   notes?: string
@@ -100,7 +99,6 @@ export function extractUserOwnedTradeNotes(
   return notes.length > 0 ? notes : undefined;
 }
 
-
 export function replaceUserOwnedTradeNotes(
   content: string,
   notes: string
@@ -130,7 +128,6 @@ export function replaceUserOwnedTradeNotes(
   const next = content.substring(0, regionStart) + nextRegion;
   return (extractUserOwnedTradeNotes(next) ?? '') === text ? next : null;
 }
-
 
 export function normalizeUserOwnedTradeNotes(notes: string): string {
   return trimDocumentBlankLines(notes);

@@ -173,9 +173,8 @@ export const KEY_EVENTS_WIDGET_STYLES = `
   gap: 6px;
 }
 
-.journalit-key-events .key-events-form--drc .key-events-notes-input {
+.journalit-key-events .key-events-form--drc textarea.input.key-events-notes-input {
   min-height: 42px;
-  font-size: 13px;
 }
 
 .journalit-key-events .journalit-key-events-header-add-button {
@@ -485,15 +484,8 @@ export const KEY_EVENTS_WIDGET_STYLES = `
   width: auto;
 }
 
-.journalit-key-events .key-events-notes-input {
-  width: 100%;
+.journalit-key-events textarea.input.key-events-notes-input {
   min-height: 60px;
-  padding: 8px;
-  border-radius: 4px;
-  border: 1px solid var(--background-modifier-border);
-  background: var(--background-primary);
-  color: var(--text-normal);
-  font-size: 14px;
   resize: vertical;
 }
 
@@ -808,5 +800,29 @@ export const KEY_EVENTS_WIDGET_STYLES = `
   align-self: flex-end;
   margin-top: 6px;
   font-style: normal;
+}
+
+@container journalit-widget (max-width: 399px) {
+  .journalit-key-events .key-events-header {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 0.375rem;
+  }
+
+  .journalit-key-events .key-events-title-group,
+  .journalit-key-events .key-events-header-actions {
+    grid-column: 1;
+    justify-self: center;
+  }
+
+  .journalit-key-events .key-events-no-news--question {
+    flex-wrap: wrap;
+    row-gap: 4px;
+    padding-block: 6px;
+  }
+
+  .journalit-key-events .key-events-no-news--question .key-events-no-news-label {
+    flex-basis: 100%;
+    text-align: center;
+  }
 }
 `;

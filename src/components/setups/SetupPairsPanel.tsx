@@ -5,7 +5,7 @@ import { useDisplayFormatter } from '../../hooks/useDisplayPolicy';
 import { cssVars } from '../../styles/inlineStylePolicy';
 import { DropdownMenu, type DropdownMenuOption } from '../shared/DropdownMenu';
 import { EmptyState } from '../shared/EmptyState';
-import { ToolbarButton } from '../shared/ToolbarButton';
+import { Button } from '../ui/Button';
 import { ChevronDown } from '../shared/icons/ObsidianIcon';
 import {
   MetricValue,
@@ -121,7 +121,9 @@ export const SetupPerformanceMetricSelect: React.FC<{
     className="journalit-setups-performance-widget__metric-menu"
     ref={menuRef}
   >
-    <ToolbarButton
+    <Button
+      variant="secondary"
+      size="small"
       aria-expanded={menuOpen}
       aria-haspopup="menu"
       aria-label={t('setups.view.ranking.metric-aria')}
@@ -135,7 +137,7 @@ export const SetupPerformanceMetricSelect: React.FC<{
         aria-hidden="true"
         className={`journalit-home-period-chevron${menuOpen ? ' journalit-home-period-chevron--open' : ''}`}
       />
-    </ToolbarButton>
+    </Button>
     {menuOpen ? (
       <DropdownMenu
         className="journalit-setups-performance-widget__metric-dropdown"
@@ -173,7 +175,9 @@ export const SetupPairMetricSelect: React.FC<{
     className="journalit-setups-performance-widget__metric-menu"
     ref={menuRef}
   >
-    <ToolbarButton
+    <Button
+      variant="secondary"
+      size="small"
       aria-expanded={menuOpen}
       aria-haspopup="menu"
       aria-label={t('setups.view.pairs.metric-aria')}
@@ -187,7 +191,7 @@ export const SetupPairMetricSelect: React.FC<{
         aria-hidden="true"
         className={`journalit-home-period-chevron${menuOpen ? ' journalit-home-period-chevron--open' : ''}`}
       />
-    </ToolbarButton>
+    </Button>
     {menuOpen ? (
       <DropdownMenu
         className="journalit-setups-performance-widget__metric-dropdown"
@@ -307,7 +311,6 @@ function getSetupPairBarTone(
   }
   return barValue < 0 ? 'negative' : 'positive';
 }
-
 
 function getSetupPairBarWidth({
   barValue,
@@ -563,8 +566,6 @@ const SetupPairEvidencePanel: React.FC<{
   const togetherAvailable = pair.metrics.totalTrades > 0;
   const firstSoloAvailable = pair.firstSoloMetrics.totalTrades > 0;
   const secondSoloAvailable = pair.secondSoloMetrics.totalTrades > 0;
-  
-  
   const edgeAvailable =
     togetherAvailable &&
     firstSoloAvailable &&
@@ -654,7 +655,6 @@ const SetupPairEvidencePanel: React.FC<{
 };
 
 SetupPairEvidencePanel.displayName = 'SetupPairEvidencePanel';
-
 
 const PairEvidenceSelectedMetric: React.FC<{
   label: string;

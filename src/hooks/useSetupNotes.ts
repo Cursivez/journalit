@@ -1,9 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type JournalitPlugin from '../main';
-import { normalizeSetupKey } from '../services/setup/setupIdentity';
+import { normalizeEntityKey } from '../services/noteEntity/entityKey';
 import type { Setup } from '../services/setup/types';
 import { useEventBus } from './useEventBus';
-
 
 export function useSetupNotes(
   plugin: JournalitPlugin | null | undefined,
@@ -19,7 +18,6 @@ export function useSetupNotes(
     const refreshVersion = ++refreshVersionRef.current;
     try {
       const setupService = await plugin.serviceManager.getSetupService();
-      
       await setupService.migrateLegacySetupOptions().catch((error) => {
         console.error(
           'Failed to migrate stored setup options into setup notes:',
@@ -37,7 +35,6 @@ export function useSetupNotes(
   }, [enabled, plugin]);
 
   const reloadForJournal = useCallback(() => {
-    
     setSetups(null);
     void refresh();
   }, [refresh]);
@@ -45,7 +42,6 @@ export function useSetupNotes(
   useEffect(() => {
     void refresh();
     return () => {
-      
       refreshVersionRef.current += 1;
     };
   }, [refresh]);
@@ -58,32 +54,29 @@ export function useSetupNotes(
 
 type SetupIdentity = Pick<Setup, 'id' | 'name' | 'aliases' | 'status'>;
 
-
 function indexSetupsByKey(
   setups: readonly SetupIdentity[]
 ): Map<string, SetupIdentity> {
   const byKey = new Map<string, SetupIdentity>();
-  for (const setup of setups) byKey.set(normalizeSetupKey(setup.name), setup);
+  for (const setup of setups) byKey.set(normalizeEntityKey(setup.name), setup);
   for (const setup of setups) {
     for (const reference of [setup.id, ...setup.aliases]) {
-      const key = normalizeSetupKey(reference);
+      const key = normalizeEntityKey(reference);
       if (key && !byKey.has(key)) byKey.set(key, setup);
     }
   }
   return byKey;
 }
 
-
 function isArchivedSetupReference(
   reference: string,
   setups: readonly SetupIdentity[]
 ): boolean {
   return (
-    indexSetupsByKey(setups).get(normalizeSetupKey(reference))?.status ===
+    indexSetupsByKey(setups).get(normalizeEntityKey(reference))?.status ===
     'archived'
   );
 }
-
 
 function resolveSetupSelections(
   previousSelections: readonly string[],
@@ -91,19 +84,19 @@ function resolveSetupSelections(
   setups: readonly SetupIdentity[]
 ): string[] {
   const byKey = indexSetupsByKey(setups);
-  const previousKeys = new Set(previousSelections.map(normalizeSetupKey));
+  const previousKeys = new Set(previousSelections.map(normalizeEntityKey));
   const seenKeys = new Set<string>();
   const resolved: string[] = [];
 
   for (const selection of nextSelections) {
     let value = selection;
-    const key = normalizeSetupKey(selection);
+    const key = normalizeEntityKey(selection);
     if (!previousKeys.has(key)) {
       const setup = byKey.get(key);
       if (setup?.status === 'archived') continue;
       if (setup) value = setup.name;
     }
-    const valueKey = normalizeSetupKey(value);
+    const valueKey = normalizeEntityKey(value);
     if (seenKeys.has(valueKey)) continue;
     seenKeys.add(valueKey);
     resolved.push(value);
@@ -112,19 +105,14 @@ function resolveSetupSelections(
 }
 
 interface SetupPickerState {
-  
   loaded: boolean;
-  
   options: string[];
-  
   filterSelection: (
     previousSelections: readonly string[],
     nextSelections: readonly string[]
   ) => string[];
-  
   saveSetup: (label: string) => Promise<void>;
 }
-
 
 export function useSetupPicker(
   plugin: JournalitPlugin | null | undefined,

@@ -1,6 +1,3 @@
-
-
-
 export function normalizeStringArray(value: unknown): string[] {
   const normalized: string[] = [];
   const appendValue = (item: unknown): void => {

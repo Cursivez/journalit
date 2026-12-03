@@ -5,8 +5,12 @@ import { tradeShareSectionProps } from '../../share/tradeShare/tradeShareModel';
 import { TradeFormData } from '../../forms/trade/types';
 import { TradeTemplate } from '../../../types/reviewV2';
 import { t } from '../../../lang/helpers';
+import { usePlugin } from '../../../hooks/usePlugin';
+import type { PlannedTrade } from '../../../services/plannedTrade/plannedTradeModel';
+import { planLabel } from '../../plannedTrade/planDisplay';
 import {
   AlertTriangle,
+  ClipboardCheck,
   CornerDownRight,
   FlaskConical,
   Tag,
@@ -23,12 +27,16 @@ import {
   getLabelColorForeground,
 } from '../../../types/labelColor';
 import { cssVars } from '../../../styles/inlineStylePolicy';
+import { Button } from '../../ui/Button';
 
 interface TradeMetadataSectionProps {
   data: Partial<TradeFormData>;
   onAccountClick: (accountIdOrName: string) => void | Promise<void>;
   config?: TradeTemplate['sections']['metadata'];
   labelColors?: TradeLabelColors;
+  hideAccounts?: boolean;
+  plan?: PlannedTrade | null;
+  sourcePath?: string;
   children?: React.ReactNode;
 }
 
@@ -69,12 +77,13 @@ function MetadataRow({
 
 function resolveMetadataRows(
   data: Partial<TradeFormData>,
-  config: TradeMetadataSectionProps['config']
+  config: TradeMetadataSectionProps['config'],
+  hideAccounts: boolean
 ) {
   const shown = (visible: boolean | undefined, values: string[] | undefined) =>
     visible !== false && values ? values : [];
   return {
-    accounts: shown(config?.showAccounts, data.account),
+    accounts: hideAccounts ? [] : shown(config?.showAccounts, data.account),
     setups: shown(config?.showSetups, data.setup),
     mistakes: shown(config?.showMistakes, data.mistake),
     tags: shown(config?.showTags, data.tags),
@@ -108,14 +117,13 @@ const AccountMetadataRow: React.FC<{
   return (
     <MetadataRow icon={<User size={18} />} label={t('trade.metadata.account')}>
       {accounts.map((account) => (
-        <button
+        <Button
           key={account}
-          type="button"
-          className="journalit-button account-tag trade-context-chip trade-context-chip--account"
+          className="account-tag trade-context-chip trade-context-chip--account"
           onClick={() => void onAccountClick(account)}
         >
           {account}
-        </button>
+        </Button>
       ))}
     </MetadataRow>
   );
@@ -189,6 +197,32 @@ const TagMetadataRow: React.FC<{
   );
 };
 
+const PlanMetadataRow: React.FC<{
+  plan: PlannedTrade;
+  sourcePath: string;
+}> = ({ plan, sourcePath }) => {
+  const plugin = usePlugin();
+  return (
+    <MetadataRow
+      icon={<ClipboardCheck size={18} />}
+      label={t('planned-trade.plan')}
+    >
+      <Button
+        className="account-tag trade-context-chip trade-context-chip--plan"
+        onClick={(event) =>
+          void plugin?.app.workspace.openLinkText(
+            plan.basename,
+            sourcePath,
+            event.ctrlKey || event.metaKey
+          )
+        }
+      >
+        {planLabel(plan)}
+      </Button>
+    </MetadataRow>
+  );
+};
+
 const ExitReasonMetadataRow: React.FC<{ exitReason: string }> = ({
   exitReason,
 }) => {
@@ -225,12 +259,17 @@ export const TradeMetadataSection: React.FC<TradeMetadataSectionProps> = ({
   onAccountClick,
   config,
   labelColors: providedLabelColors,
+  hideAccounts = false,
+  plan,
+  sourcePath = '',
   children,
 }) => {
   const contextLabelColors = useTradeLabelColors();
   const labelColors = providedLabelColors ?? contextLabelColors;
-  const rows = resolveMetadataRows(data, config);
+  const rows = resolveMetadataRows(data, config, hideAccounts);
+  const shownPlan = config?.showPlan !== false ? (plan ?? null) : null;
   const hasContextRows =
+    shownPlan !== null ||
     rows.accounts.length > 0 ||
     rows.setups.length > 0 ||
     rows.mistakes.length > 0 ||
@@ -257,6 +296,9 @@ export const TradeMetadataSection: React.FC<TradeMetadataSectionProps> = ({
             <SetupMetadataRow setups={rows.setups} labelColors={labelColors} />
             <MistakeMetadataRow mistakes={rows.mistakes} />
             <TagMetadataRow tags={rows.tags} labelColors={labelColors} />
+            {shownPlan && (
+              <PlanMetadataRow plan={shownPlan} sourcePath={sourcePath} />
+            )}
             <ExitReasonMetadataRow exitReason={rows.exitReason} />
             {children}
           </div>

@@ -6,7 +6,6 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import { Notice } from 'obsidian';
 import {
   Import,
   RefreshCw,
@@ -52,6 +51,7 @@ import {
   selectDefaultLocalAccount,
   type ImportAccountOption,
 } from './TradeImportProjectionInventory';
+import { notify, notifyError } from '../../../utils/notify';
 
 interface TradeImportSyncPanelProps {
   plugin: JournalitPlugin;
@@ -205,7 +205,6 @@ async function loadAllRestorableProjections(
   );
 }
 
-
 const TradeImportSyncHeader: React.FC<{
   connectionStatus: ConnectionStatus;
   inventoryLoaded: boolean;
@@ -267,7 +266,6 @@ const TradeImportSyncHeader: React.FC<{
   </div>
 );
 
-
 function filterToCanonicalAccounts(
   accounts: TradeProjectionAccountInventoryItem[],
   canonicalAccountIds: readonly string[] | undefined
@@ -321,7 +319,6 @@ function useTradeImportSyncPanelModel({
   const pendingAckCount =
     countPendingTradeProjectionAcksForCurrentOwner(plugin);
   const autoLoadVaultId = useRef<string | null>(null);
-  
   const [focusHistory] = useState(
     () => !projectionOnly && consumeImportHistoryFocus(plugin)
   );
@@ -364,8 +361,6 @@ function useTradeImportSyncPanelModel({
     dispatchState({ busy: true });
     try {
       if (!projectionOnly) {
-        
-        
         await syncServerDeletedTrades(plugin).catch((error: unknown) => {
           logger.warn('Server-deleted trade cleanup failed', error);
         });
@@ -394,8 +389,6 @@ function useTradeImportSyncPanelModel({
             canonicalAccountIds
           )
         : response.accounts;
-      
-      
       const selectedLocalAccounts = Object.fromEntries(
         accounts.map((account) => [
           account.accountId,
@@ -411,7 +404,7 @@ function useTradeImportSyncPanelModel({
       });
     } catch (error) {
       logger.error('Trade projection inventory load failed', error);
-      new Notice(t('trade-sync.import.notice.load-failed'));
+      notifyError(t('trade-sync.import.notice.load-failed'));
     } finally {
       dispatchState({ busy: false });
     }
@@ -424,7 +417,6 @@ function useTradeImportSyncPanelModel({
     canonicalAccountIds,
   ]);
 
-  
   const [historyRevision, setHistoryRevision] = useState(0);
 
   const deleteAccountFromServer = useCallback(
@@ -510,7 +502,6 @@ function useTradeImportSyncPanelModel({
     ]
   );
 
-  
   const saveMapping = useCallback(
     async (
       account: TradeProjectionAccountInventoryItem,
@@ -536,10 +527,10 @@ function useTradeImportSyncPanelModel({
               [account.accountId]: error.retryAt,
             },
           }));
-          new Notice(tradeSyncRateLimitMessage(error.retryAt, error.action));
+          notifyError(tradeSyncRateLimitMessage(error.retryAt, error.action));
         } else {
           logger.error('Trade projection account mapping failed', error);
-          new Notice(t('trade-sync.import.notice.mapping-failed'));
+          notifyError(t('trade-sync.import.notice.mapping-failed'));
         }
         return false;
       } finally {
@@ -583,10 +574,10 @@ function useTradeImportSyncPanelModel({
               [account.accountId]: error.retryAt,
             },
           }));
-          new Notice(tradeSyncRateLimitMessage(error.retryAt, error.action));
+          notifyError(tradeSyncRateLimitMessage(error.retryAt, error.action));
         } else {
           logger.error('Trade projection local account creation failed', error);
-          new Notice(t('trade-sync.import.notice.create-account-failed'));
+          notifyError(t('trade-sync.import.notice.create-account-failed'));
         }
       } finally {
         dispatchState({ busy: false });
@@ -622,8 +613,6 @@ function useTradeImportSyncPanelModel({
       if (shouldStop()) return;
       dispatchState({ busy: true, restoringAccountId: account.accountId });
       try {
-        
-        
         await persistMapping(account, localAccountName);
         if (shouldStop()) return;
         let restorableProjections = await loadAllRestorableProjections(
@@ -702,21 +691,21 @@ function useTradeImportSyncPanelModel({
           })
         );
         if (result.failedCount > 0) {
-          new Notice(
+          notify(
             t('trade-import.restore.complete', {
               written: String(result.writtenCount),
               failed: String(result.failedCount),
             })
           );
         } else if (result.writtenCount > 0) {
-          new Notice(
+          notify(
             t('trade-sync.import.notice.restored', {
               count: String(result.writtenCount),
             })
           );
         }
         if (result.pendingCount > 0) {
-          new Notice(
+          notify(
             t('csv.results.pending-local-writes', {
               count: String(result.pendingCount),
             })
@@ -736,10 +725,10 @@ function useTradeImportSyncPanelModel({
               [account.accountId]: error.retryAt,
             },
           }));
-          new Notice(tradeSyncRateLimitMessage(error.retryAt, error.action));
+          notifyError(tradeSyncRateLimitMessage(error.retryAt, error.action));
         } else {
           logger.error('Trade projection restore failed', error);
-          new Notice(t('trade-sync.import.notice.restore-failed'));
+          notifyError(t('trade-sync.import.notice.restore-failed'));
         }
       } finally {
         dispatchState({ busy: false, restoringAccountId: undefined });
@@ -757,7 +746,6 @@ function useTradeImportSyncPanelModel({
     ]
   );
 
-  
   const selectLocalAccount = useCallback(
     (
       account: TradeProjectionAccountInventoryItem,
@@ -774,8 +762,6 @@ function useTradeImportSyncPanelModel({
         localAccountName &&
         account.mapping?.localAccountName !== localAccountName
       ) {
-        
-        
         void saveMapping(account, localAccountName).then((saved) => {
           if (saved) return;
           dispatchState((current) => ({
@@ -874,7 +860,6 @@ export const TradeImportSyncPanel: React.FC<TradeImportSyncPanelProps> = ({
         }
       />
 
-      
       {!projectionOnly && (state.inventoryLoaded || focusHistory) && (
         <TradeImportHistorySection
           plugin={plugin}

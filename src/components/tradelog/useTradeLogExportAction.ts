@@ -6,12 +6,9 @@ import { TRADE_LOG_EXPORT_TARGET_ID } from '../../guides/tradeLogGuideIds';
 import { registerTradeLogExportAction } from './tradeLogExportAction';
 
 function setBusy(action: HTMLElement, busy: boolean): void {
-  
-  
   action.setAttribute('aria-disabled', String(busy));
   action.setAttribute('aria-busy', String(busy));
 }
-
 
 export function useTradeLogExportAction({
   leaf,
@@ -28,8 +25,6 @@ export function useTradeLogExportAction({
   const actionRef = useRef<HTMLElement | null>(null);
   const current = useRef({ enabled, isExporting, onExport });
 
-  
-  
   useLayoutEffect(() => {
     current.current = { enabled, isExporting, onExport };
     if (actionRef.current) setBusy(actionRef.current, isExporting);
@@ -37,7 +32,6 @@ export function useTradeLogExportAction({
 
   useEffect(() => {
     const view = leaf.view;
-    
     if (!enabled || !(view instanceof ItemView)) return;
 
     const runExport = (checking: boolean): boolean => {

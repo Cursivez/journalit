@@ -1,5 +1,3 @@
-
-
 import { useCallback, useEffect, useState } from 'react';
 import type JournalitPlugin from '../../../../main';
 import { BackendSecretStorage } from '../../../../services/backend/BackendSecretStorage';
@@ -14,11 +12,7 @@ export function useWizardProTier(plugin: JournalitPlugin): boolean {
   const sync = useCallback(() => setIsPro(readIsPro(plugin)), [plugin]);
 
   useEffect(() => {
-    
-    
     let cancelled = false;
-    
-    
     const onFocus = () => {
       if (readIsPro(plugin) || !BackendSecretStorage.hasAuthToken(plugin)) {
         return;

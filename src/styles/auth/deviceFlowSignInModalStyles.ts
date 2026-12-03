@@ -1,11 +1,11 @@
-
-
 export const deviceFlowSignInModalStyles = `
 
-.device-activation-modal-container {
+.device-activation-modal-container.journalit-onboarding-view-container {
   width: 100%;
   max-width: 600px;
   margin: 0 auto;
+  overflow: auto;
+  scrollbar-gutter: stable;
 }
 
 .device-activation-modal-container > div {
@@ -18,11 +18,12 @@ export const deviceFlowSignInModalStyles = `
   min-height: auto;  
   align-items: flex-start;  
   width: 100%;
+  overflow-wrap: anywhere;
 }
 
 
 .device-activation-modal-container.journalit-onboarding-view-container .activation-content {
-  grid-template-columns: 1fr;  
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.5rem;  
   max-width: 100%;  
   width: 100%;
@@ -62,6 +63,23 @@ export const deviceFlowSignInModalStyles = `
 .device-activation-modal-container .copy-button {
   width: 40px;
   height: 40px;
+  color: var(--text-muted);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.device-activation-modal-container .copy-button:hover:not(:disabled) {
+  color: var(--text-normal);
+  transform: none;
+}
+
+.device-activation-modal-container .copy-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
 }
 
 
@@ -88,6 +106,10 @@ export const deviceFlowSignInModalStyles = `
   margin-top: 0.375rem;
 }
 
+.device-activation-modal-container.journalit-onboarding-view-container .activation-primary-action button {
+  padding-block: var(--size-2-1);
+}
+
 
 .device-activation-modal-container .activation-waiting {
   margin-top: 0.375rem;
@@ -107,6 +129,10 @@ export const deviceFlowSignInModalStyles = `
 .device-activation-modal-container .activation-error {
   text-align: center;
   padding: 1.5rem;
+}
+
+.device-activation-modal-container .activation-success {
+  padding-block: var(--size-4-2);
 }
 
 .device-activation-modal-container .activation-error h2 {
@@ -162,6 +188,39 @@ export const deviceFlowSignInModalStyles = `
 .device-activation-modal-container .activation-left {
   max-width: 100%;
   width: 100%;
+}
+
+.device-activation-modal-container.journalit-onboarding-view-container .step-number {
+  border-radius: var(--radius-s);
+}
+
+@media (max-width: 600px) {
+  .device-activation-modal-container.journalit-onboarding-view-container .device-activation-step {
+    padding: var(--size-4-3) 0;
+  }
+
+  .device-activation-modal-container.journalit-onboarding-view-container .activation-content {
+    padding: 0;
+  }
+
+  .device-activation-modal-container.journalit-onboarding-view-container .device-code-box,
+  .device-activation-modal-container.journalit-onboarding-view-container .activation-waiting {
+    padding: var(--size-4-3);
+    gap: var(--size-4-3);
+  }
+
+  .device-activation-modal-container.journalit-onboarding-view-container .device-code {
+    font-size: 1.5rem;
+    letter-spacing: 0.2em;
+  }
+
+  .device-activation-modal-container.journalit-onboarding-view-container .activation-primary-action button {
+    padding: var(--size-4-4) var(--size-4-3);
+  }
+
+  .device-activation-modal-container .activation-success {
+    padding-block: var(--size-4-4);
+  }
 }
 
 

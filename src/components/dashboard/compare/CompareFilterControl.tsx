@@ -1,5 +1,3 @@
-
-
 import React, { useCallback, useLayoutEffect, useMemo, useRef } from 'react';
 import type JournalitPlugin from '../../../main';
 import { t } from '../../../lang/helpers';
@@ -37,7 +35,6 @@ const SIDE_LETTER: Record<CompareSide, string> = { a: 'A', b: 'B' };
 
 const SIDES: readonly CompareSide[] = ['a', 'b'];
 
-
 const SideSwitch: React.FC<{
   side: CompareSide;
   onSwitch: (side: CompareSide) => void;
@@ -74,10 +71,8 @@ const SideSwitch: React.FC<{
 
 interface CompareFilterControlProps {
   plugin: JournalitPlugin;
-  
   filters: FilterState;
   onFilterMenuChange: (filters: UnifiedFilters) => void;
-  
   compareFilters: FilterState | null;
   onCompareFilterMenuChange: (filters: UnifiedFilters) => void;
   compare: DashboardCompareControlsValue | null;
@@ -101,14 +96,6 @@ export const CompareFilterControl: React.FC<CompareFilterControlProps> = ({
     useSavedComparisons(plugin);
   const comparing = Boolean(compareFilters);
 
-  
-  
-  
-  
-  
-  
-  
-  
   const slotRef = useRef<HTMLSpanElement>(null);
   const controlRef = useRef<HTMLDivElement>(null);
   const focusAfterSwitchRef = useRef(false);

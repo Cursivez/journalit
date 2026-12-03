@@ -1,14 +1,7 @@
-
-
-
 const AGENT_IMAGE_MAX_EDGE = 2000;
-
 export const AGENT_IMAGE_MAX_BASE64_CHARS = 1_500_000;
-
 const AGENT_IMAGE_JPEG_QUALITY = 0.8;
-
 const AGENT_IMAGE_JPEG_RETRY_QUALITIES = [0.85, 0.7, 0.55, 0.4];
-
 const AGENT_IMAGE_SHRINK_FACTOR = 0.75;
 
 export type AgentImageOutputType = 'image/png' | 'image/jpeg';
@@ -17,11 +10,9 @@ export type AgentImagePassthroughType = AgentImageOutputType | 'image/webp';
 const PASSTHROUGH_TYPES: ReadonlySet<string> =
   new Set<AgentImagePassthroughType>(['image/png', 'image/jpeg', 'image/webp']);
 
-
 function base64Length(byteLength: number): number {
   return Math.ceil(byteLength / 3) * 4;
 }
-
 
 export function canPassThrough(input: {
   mediaType: string;
@@ -37,7 +28,6 @@ export function canPassThrough(input: {
     base64Length(input.byteLength) <= input.maxBase64Chars
   );
 }
-
 
 function fitWithin(
   width: number,
@@ -58,7 +48,6 @@ export interface EncodedImage {
   readonly bytes: ArrayBuffer;
 }
 
-
 export type AgentImageEncoder = (
   width: number,
   height: number,
@@ -69,7 +58,6 @@ export type AgentImageEncoder = (
 function fits(image: EncodedImage, maxBase64Chars: number): boolean {
   return base64Length(image.bytes.byteLength) <= maxBase64Chars;
 }
-
 
 export async function resizeForAgent(input: {
   sourceWidth: number;

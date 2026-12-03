@@ -1,5 +1,3 @@
-
-
 import React, { useState } from 'react';
 import type { App } from 'obsidian';
 import { t } from '../../lang/helpers';
@@ -18,9 +16,7 @@ interface StackedMediaListProps {
   images: string[];
   sourcePath: string;
   altPrefix: string;
-  
   annotationsEnabled: boolean;
-  
   onDelete?: (index: number, imagePath: string) => void;
 }
 

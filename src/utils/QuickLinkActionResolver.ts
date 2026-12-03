@@ -1,5 +1,3 @@
-
-
 import JournalitPlugin from '../main';
 import type { EntityShortcutTarget, QuickLinkAction } from '../settings/types';
 import { TradeFormDrawer } from '../components/forms/trade/TradeFormDrawer';
@@ -12,7 +10,6 @@ interface QuickLinkActionOptions {
   focusLeaf?: boolean;
   source?: NavigationSource;
 }
-
 
 export class QuickLinkActionResolver {
   constructor(private plugin: JournalitPlugin) {}
@@ -53,7 +50,6 @@ export class QuickLinkActionResolver {
     }
   }
 
-  
   async executeAction(
     action: QuickLinkAction,
     options: QuickLinkActionOptions = {}
@@ -78,6 +74,9 @@ export class QuickLinkActionResolver {
       case 'openSetups':
         await this.plugin.viewManager.openSetupsView();
         break;
+      case 'openMistakes':
+        await this.plugin.viewManager.openMistakesView();
+        break;
 
       case 'openTradingDashboard':
         await this.plugin.viewManager.openDashboardView();
@@ -95,7 +94,7 @@ export class QuickLinkActionResolver {
             createNewLeaf,
             focusLeaf,
             source
-          ); 
+          );
         } catch (error) {
           console.error("Failed to open today's DRC:", error);
         }

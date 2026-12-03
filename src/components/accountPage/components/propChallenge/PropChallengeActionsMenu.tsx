@@ -1,5 +1,3 @@
-
-
 import React, { useId } from 'react';
 import { useMenuDisclosure } from '../../../../hooks/useMenuDisclosure';
 import { t } from '../../../../lang/helpers';
@@ -14,7 +12,7 @@ import {
   X,
   type ObsidianIconComponent,
 } from '../../../shared/icons/ObsidianIcon';
-
+import { IconButton } from '../../../ui/IconButton';
 
 export type PropChallengeLifecycleAction =
   | 'advance'
@@ -55,18 +53,18 @@ export const PropChallengeActionsMenu: React.FC<{
 
   return (
     <div className="journalit-prop-actions-menu" ref={containerRef}>
-      <button
+      <IconButton
+        ariaLabel={label}
+        tooltip={false}
         aria-expanded={isOpen}
         aria-haspopup="menu"
         aria-controls={isOpen ? menuId : undefined}
-        className="journalit-icon-button journalit-prop-actions-trigger"
+        className="journalit-prop-actions-trigger"
         onClick={() => setIsOpen((open) => !open)}
         ref={triggerRef}
-        type="button"
       >
         <MoreVertical size={14} aria-hidden="true" />
-        <span className="journalit-account-page-sr-only">{label}</span>
-      </button>
+      </IconButton>
       {isOpen ? (
         <div
           aria-label={label}

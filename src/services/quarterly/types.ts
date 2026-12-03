@@ -1,42 +1,33 @@
-
-
 export interface QuarterlyReviewFrontmatter {
   type: 'quarterly-review';
-  date: string; 
-  quarter: number; 
+  date: string;
+  quarter: number;
   year: number;
 
-  
   tags?: string[];
 
-  
   reviewQuestions?: Record<string, string>;
 
-  
   quarterlyGoals?: string[];
   quarterlyGoalStatus?: Record<string, boolean>;
   keyFocusAreas?: string[];
 
-  
   biggestAccomplishment?: string;
   biggestChallenge?: string;
   lessonsLearned?: string[];
 
-  
   nextQuarterGoals?: string[];
   areasOfImprovement?: string[];
 
-  
   reviewed?: boolean;
-  reviewedAt?: string; 
+  reviewedAt?: string;
 
-  
   templateId?: string;
   templateVersion?: number;
 }
 
 export interface MonthlyPerformanceData {
-  month: number; 
+  month: number;
   monthStartDate: Date;
   monthEndDate: Date;
   trades: number;
@@ -49,7 +40,7 @@ export interface MonthlyPerformanceData {
 export interface QuarterlyDemonTrackerEntry {
   mistake: string;
   occurrences: number;
-  dates: string[]; 
+  dates: string[];
 }
 
 export interface GradeDistribution {
@@ -64,15 +55,12 @@ export interface MonthlyGamePerformance {
   monthEndDate: Date;
   monthlyReviewPath?: string;
 
-  
   mentalGradeDistribution: GradeDistribution;
   technicalGradeDistribution: GradeDistribution;
 
-  
   mentalRating?: number;
   technicalRating?: number;
 
-  
   mentalNotes?: string;
   technicalNotes?: string;
 }

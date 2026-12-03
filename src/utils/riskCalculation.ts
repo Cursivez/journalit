@@ -2,6 +2,7 @@ import { TradeFormData } from '../components/forms/trade/types';
 import {
   calculateAssetAdjustedPriceMoveValue,
   hasAuthoritativePriceMoveMultiplier,
+  type PriceMoveValueInput,
 } from './priceMoveValue';
 import {
   normalizeTradeExecution,
@@ -18,7 +19,6 @@ import type {
   StopLossLeg,
   StopLossTarget,
 } from '../services/trade/core/StopLossTargets';
-
 
 type StopLossCoverageInput = TradeExecutionNormalizationInput & {
   stopLosses?: readonly StopLossTarget[];
@@ -47,7 +47,7 @@ const resolveExecutionRiskPositionSize = (
 };
 
 const resolveStopLossRiskContext = (
-  data: Partial<TradeFormData>
+  data: StopLossCoverageInput
 ): StopLossRiskContext | null => {
   if (!hasPricedStopLoss(data.stopLosses)) {
     return null;
@@ -75,14 +75,12 @@ const resolveStopLossRiskContext = (
   };
 };
 
-
 export const resolveTradeRiskPositionSize = (
   data: StopLossCoverageInput
 ): number | undefined =>
   resolveExecutionRiskPositionSize(
     normalizeTradeExecution(data, { deriveMissingExplicitness: true })
   ) || undefined;
-
 
 export const resolveTradeStopLossCoverage = (
   data: StopLossCoverageInput
@@ -97,12 +95,10 @@ export const resolveTradeStopLossCoverage = (
   );
 };
 
-
 export const hasStopLossRiskBasis = (data: StopLossCoverageInput): boolean => {
   const { status } = resolveTradeStopLossCoverage(data);
   return status === 'complete' || status === 'no-position-size';
 };
-
 
 export const resolveTradeEffectiveStopPrice = (
   data: Partial<TradeFormData>
@@ -113,13 +109,11 @@ export const resolveTradeEffectiveStopPrice = (
     : undefined;
 };
 
-
 export const canCalculateStopLossRiskAmount = (
-  data: Partial<TradeFormData>
+  data: StopLossCoverageInput
 ): boolean => {
   return resolveStopLossRiskContext(data) !== null;
 };
-
 
 export const calculateStopLossRiskAmount = (
   data: Partial<TradeFormData>
@@ -144,8 +138,8 @@ export const calculateStopLossRiskAmount = (
   return Number.isFinite(riskAmount) ? Math.abs(riskAmount) : 0;
 };
 
-const hasAuthoritativeStopLossRiskContext = (
-  data: Partial<TradeFormData>
+export const hasAuthoritativeStopLossRiskContext = (
+  data: StopLossCoverageInput & PriceMoveValueInput
 ): boolean => {
   if (!canCalculateStopLossRiskAmount(data)) {
     return false;
@@ -156,7 +150,6 @@ const hasAuthoritativeStopLossRiskContext = (
 
 const isValidPositiveRiskAmount = (value: unknown): value is number =>
   typeof value === 'number' && Number.isFinite(value) && value > 0;
-
 
 export const resolveEffectiveRiskAmount = (
   data: Partial<TradeFormData>,
@@ -170,13 +163,15 @@ export const resolveEffectiveRiskAmount = (
     return data.riskAmount;
   }
 
-  if (isValidPositiveRiskAmount(defaultRiskAmount)) {
+  if (
+    !data.skipDefaultRiskAmount &&
+    isValidPositiveRiskAmount(defaultRiskAmount)
+  ) {
     return defaultRiskAmount;
   }
 
   return undefined;
 };
-
 
 export const resolveTradeRiskAmount = (
   data: Partial<TradeFormData>

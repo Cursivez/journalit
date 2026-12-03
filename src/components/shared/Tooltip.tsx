@@ -1,5 +1,3 @@
-
-
 import React, { useState, useRef, useEffect, useCallback, useId } from 'react';
 import { createPortal } from 'react-dom';
 import { cssVars } from '../../styles/inlineStylePolicy';
@@ -17,13 +15,10 @@ interface TooltipProps {
   triggerClassName?: string;
   delay?: number;
   preferredPosition?: TooltipPosition;
-  
   block?: boolean;
   instantHide?: boolean;
   disabled?: boolean;
-  
   disclosureLabel?: string;
-  
   ariaDescribedBy?: string;
 }
 
@@ -117,7 +112,6 @@ export const Tooltip = React.memo<TooltipProps>(
         setIsMounted(false);
         return;
       }
-      
       unmountTimeoutRef.current = window.setTimeout(() => {
         setIsMounted(false);
         unmountTimeoutRef.current = null;
@@ -131,7 +125,6 @@ export const Tooltip = React.memo<TooltipProps>(
 
     useEffect(() => {
       if (isVisible && isMounted) {
-        
         rafRef.current = window.requestAnimationFrame(() => {
           calculatePosition();
         });
@@ -152,17 +145,14 @@ export const Tooltip = React.memo<TooltipProps>(
       };
     }, []);
 
-    
     const handleMouseMove = useCallback(
       (e: React.MouseEvent) => {
-        
         if (
           isVisible &&
           (Math.abs(e.clientX - lastMousePosition.current.x) > 5 ||
             Math.abs(e.clientY - lastMousePosition.current.y) > 5)
         ) {
           lastMousePosition.current = { x: e.clientX, y: e.clientY };
-          
           if (rafRef.current) {
             window.cancelAnimationFrame(rafRef.current);
           }

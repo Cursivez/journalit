@@ -39,7 +39,6 @@ interface SessionLogTagActionDependencies {
   getTags(): readonly SessionLogTagDefinition[];
   saveTags(tags: SessionLogTagDefinition[]): Promise<void>;
   getAlertRuleTagId(): string | undefined;
-  
   countTaggedDays(tagId: string): Promise<number>;
 }
 
@@ -52,7 +51,6 @@ function draftOf(tag: SessionLogTagDefinition): SessionLogTagDraft {
     lessonTag: tag.lessonTag === true,
   };
 }
-
 
 function withFields(
   draft: SessionLogTagDraft,
@@ -80,7 +78,6 @@ function changedFields(
   };
   return CHANGED_FIELD_ORDER.filter((field) => changed[field]);
 }
-
 
 function fieldsOf(
   draft: SessionLogTagDraft,
@@ -114,7 +111,6 @@ function fieldsOf(
   return fields;
 }
 
-
 async function restoringUpdate(
   previous: SessionLogTagDefinition,
   written: SessionLogTagDraft,
@@ -137,7 +133,6 @@ async function restoringUpdate(
   }
 }
 
-
 function assertUniqueLabel(
   tags: readonly SessionLogTagDefinition[],
   label: string,
@@ -155,7 +150,6 @@ function assertUniqueLabel(
 function fieldLabel(field: ChangedField): string {
   return t(`actions.session-log-tag.field.${field}`);
 }
-
 
 export function createSessionLogTagActions(
   deps: SessionLogTagActionDependencies
@@ -296,8 +290,6 @@ export function createSessionLogTagActions(
     async plan(input, context: ActionPlanContext) {
       throwIfAborted(context.signal);
       const tag = requireTag(input.tag_id);
-      
-      
       const [baseRevision, taggedDays] = await Promise.all([
         sessionLogTagRevision(tag),
         deps.countTaggedDays(tag.id),
@@ -312,7 +304,6 @@ export function createSessionLogTagActions(
           tagged_day_count: taggedDays,
           used_by_alert_rule: usedByAlertRule,
         },
-        
         affectedNotes: 0,
         display: {
           target: tag.label,

@@ -35,7 +35,6 @@ export const getTradeSetupGroups = (trade: GroupableTrade): string[] =>
 export const getTradeTagGroups = (trade: GroupableTrade): string[] =>
   normalizeUniqueValues(Array.isArray(trade.tags) ? trade.tags : []);
 
-
 export const getTradeTickerGroups = (trade: GroupableTrade): string[] => {
   const instrument = trade.instrument?.trim().toUpperCase() ?? '';
   if (!instrument) {

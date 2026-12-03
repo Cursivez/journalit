@@ -1,18 +1,12 @@
-
-
 import type React from 'react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 const DEFAULT_POLL_INTERVAL_MS = 2000;
 
 interface BrokerStatusFailureState {
-  
   pollSuspended: boolean;
-  
   noteRefreshFailure: (background: boolean) => boolean;
-  
   noteRefreshSuccess: () => void;
-  
   pollSuspendedRef: React.RefObject<boolean>;
 }
 
@@ -49,10 +43,8 @@ export function useBrokerStatusFailureState(): BrokerStatusFailureState {
 }
 
 interface BrokerStatusPollingOptions {
-  
   hasRunningJob: boolean;
   failureState: BrokerStatusFailureState;
-  
   refresh: (options: { background: true }) => Promise<boolean | void>;
   intervalMs?: number;
 }

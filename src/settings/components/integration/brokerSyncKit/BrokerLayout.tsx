@@ -1,9 +1,6 @@
-
-
 import React from 'react';
 
 interface BrokerActionsRowProps {
-  
   className?: string;
   children: React.ReactNode;
 }
@@ -33,7 +30,6 @@ BrokerConnectionList.displayName = 'BrokerConnectionList';
 
 interface BrokerStatusPlaceholderProps {
   message: string;
-  
   role?: 'status' | 'alert';
 }
 

@@ -1,5 +1,3 @@
-
-
 export const VISIBILITY_EDITOR_STYLES = `
   .journalit-visibility-editor {
     display: flex;
@@ -58,7 +56,7 @@ export const VISIBILITY_EDITOR_STYLES = `
     justify-content: center;
     background-color: var(--background-modifier-border);
     color: var(--text-muted);
-    border-radius: 10px;
+    border-radius: var(--journalit-radius-sm);
     font-size: 11px;
     font-weight: 600;
     padding: 2px 6px;
@@ -74,6 +72,7 @@ export const VISIBILITY_EDITOR_STYLES = `
     flex: 1;
     min-height: 0;
     overflow-y: auto;
+    scrollbar-gutter: stable;
     padding: 0 4px;
   }
 

@@ -1,5 +1,3 @@
-
-
 import React, { useCallback, useSyncExternalStore } from 'react';
 import type JournalitPlugin from '../../../main';
 import { BackendSecretStorage } from '../../../services/backend/BackendSecretStorage';
@@ -51,7 +49,6 @@ export const SyncSettingsTab: React.FC<SyncSettingsTabProps> = ({
   const isPaidSubscriber = ['pro', 'premium', 'enterprise'].includes(
     subscriptionTier.toLowerCase()
   );
-  
   const shouldShowNotifications = isPaidSubscriber;
 
   return (

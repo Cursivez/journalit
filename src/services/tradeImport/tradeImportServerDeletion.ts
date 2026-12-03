@@ -1,6 +1,3 @@
-
-
-import { Notice } from 'obsidian';
 import type JournalitPlugin from '../../main';
 import { t } from '../../lang/helpers';
 import { logger } from '../../utils/logger';
@@ -13,6 +10,7 @@ import {
   TradeImportManagementClient,
   type TradeImportDeletionResult,
 } from './TradeImportManagementClient';
+import { notify, notifyError } from '../../utils/notify';
 
 type DeletionClient = Pick<
   TradeImportManagementClient,
@@ -20,13 +18,13 @@ type DeletionClient = Pick<
 >;
 
 function announceDeletion(result: TradeImportDeletionResult): void {
-  new Notice(
+  notify(
     t('trade-import.server-deletion.deleted', {
       count: String(result.deletedTradeIds.length),
     })
   );
   if (result.keptTradeCount > 0) {
-    new Notice(
+    notify(
       t('trade-import.server-deletion.kept', {
         count: String(result.keptTradeCount),
       })
@@ -36,7 +34,7 @@ function announceDeletion(result: TradeImportDeletionResult): void {
 
 function announceFailure(error: unknown): void {
   if (error instanceof TradeImportAccountDeletionBlockedError) {
-    new Notice(
+    notifyError(
       error.reason === 'broker_connected'
         ? t('trade-import.server-deletion.blocked-broker-connected')
         : t('trade-import.server-deletion.blocked-broker-history')
@@ -44,7 +42,7 @@ function announceFailure(error: unknown): void {
     return;
   }
   logger.error('Trade Import server deletion failed', error);
-  new Notice(t('trade-import.server-deletion.failed'));
+  notifyError(t('trade-import.server-deletion.failed'));
 }
 
 async function removeDeletedNotes(
@@ -52,19 +50,13 @@ async function removeDeletedNotes(
   client: DeletionClient,
   deletedTradeIds: readonly string[]
 ): Promise<void> {
-  
-  
-  
   markServerDeletedTradeProjections(plugin, deletedTradeIds);
   try {
     await syncServerDeletedTrades(plugin, client);
   } catch (error) {
-    
-    
     logger.warn('Server-deleted trade note cleanup failed', error);
   }
 }
-
 
 export async function deleteTradeImportFromServer(
   plugin: JournalitPlugin,
@@ -83,7 +75,6 @@ export async function deleteTradeImportFromServer(
   return true;
 }
 
-
 export async function deleteTradeImportAccountsFromServer(
   plugin: JournalitPlugin,
   accountIds: readonly string[],
@@ -93,8 +84,6 @@ export async function deleteTradeImportAccountsFromServer(
     deletedTradeIds: [],
     keptTradeCount: 0,
   };
-  
-  
   for (const accountId of accountIds) {
     try {
       const result = await client.deleteAccount(accountId);
@@ -119,7 +108,6 @@ export interface ServerImportAccount {
   displayName: string;
   tradeCount: number;
 }
-
 
 export async function findServerImportAccountsForLocalAccount(
   plugin: JournalitPlugin,

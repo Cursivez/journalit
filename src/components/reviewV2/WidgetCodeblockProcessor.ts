@@ -35,13 +35,7 @@ import {
 } from './widgets';
 import { TradeTableWidget } from './widgets/TradeTableWidget';
 import { TradeReviewWidget } from './widgets/TradeReviewWidget';
-import {
-  isTradeReviewCustomFieldRef,
-  parseTradeReviewFieldList,
-  parseTradeReviewNotesSections,
-  parseTradeReviewQuestions,
-  type TradeReviewWidgetConfig,
-} from './widgets/tradeReviewConfig';
+import { parseTradeReviewWidgetConfig } from './widgets/tradeReviewCodeblock';
 import { BreakdownTableWidget } from './widgets/BreakdownTableWidget';
 import {
   SetupPerformanceWidget,
@@ -71,7 +65,10 @@ import {
   ImageWidgetCodeblockContext,
   ImageWidgetConfig,
 } from './widgets/ImageWidget';
-import { MarkReviewedWidget } from './widgets/MarkReviewedWidget';
+import {
+  MarkReviewedWidget,
+  parseMarkReviewedWidgetConfig,
+} from './widgets/MarkReviewedWidget';
 import { TechnicalGameWidget } from './widgets/TechnicalGameWidget';
 import { MentalGameWidget } from './widgets/MentalGameWidget';
 import { DemonTrackerWidget } from './widgets/DemonTrackerWidget';
@@ -87,6 +84,7 @@ import {
 } from '../../services/reviews/keyLevelGroups';
 import { KeyEventsWidget } from './widgets/KeyEventsWidget';
 import { MarketBiasWidget } from './widgets/MarketBiasWidget';
+import { TradePlansWidget } from './widgets/TradePlansWidget';
 import {
   RollingBiasWinRateWidget,
   parseRollingBiasWidgetConfig,
@@ -204,12 +202,17 @@ const globallyRegisteredCodeblockProcessors = new Map<
 import { generateUUID } from '../../utils/uuid';
 import { forceMetadataCacheRefresh } from '../../utils/dataRefresh';
 import {
+  isInShareCard,
   isInShareHideDollarAmountsArea,
   markShareLoadingUntil,
   whenShareLoadingSettles,
 } from '../../services/share/brandedCapture';
 import { ChartAnimationContext } from '../charts/chartAnimation';
 import { isInPdfExportRender } from '../../utils/pdfExportRender';
+import { PdfExportRenderContext } from './PdfExportRenderContext';
+import { ShareCardRenderContext } from './ShareCardRenderContext';
+import { journalitWidgetMarginClickGuard } from './widgetMarginClickGuard';
+import { processFrontmatter } from '../../utils/frontmatterWrite';
 
 
 class ReactRenderChild extends MarkdownRenderChild {
@@ -359,6 +362,7 @@ export class WidgetCodeblockProcessor {
   
   private readonly renderChildren = new Set<ReactRenderChild>();
   private registeredTypes: Set<string> = new Set();
+  private marginClickGuardRegistered = false;
   private registeredPostProcessors: Map<string, MarkdownPostProcessor> =
     new Map();
   private fileLineCache: Map<string, { mtime: number; lines: string[] }> =
@@ -400,6 +404,7 @@ export class WidgetCodeblockProcessor {
       
       'key-events',
       'market-bias',
+      'trade-plans',
       'previous-trading-day-context',
       'weekly-drc-context',
       'pnl-chart',
@@ -431,6 +436,12 @@ export class WidgetCodeblockProcessor {
 
     for (const widgetType of widgetTypes) {
       this.registerProcessor(widgetType);
+    }
+
+    
+    if (!this.marginClickGuardRegistered) {
+      this.plugin.registerEditorExtension(journalitWidgetMarginClickGuard);
+      this.marginClickGuardRegistered = true;
     }
   }
 
@@ -549,7 +560,10 @@ export class WidgetCodeblockProcessor {
       source,
       ctx.sourcePath,
       codeblockContext,
-      ancestorSourcePaths
+      ancestorSourcePaths,
+      widgetType === 'key-levels'
+        ? ctx.getSectionInfo(el)?.lineStart
+        : undefined
     );
 
     if (widgetType === 'header' && !readOnly) {
@@ -588,9 +602,17 @@ export class WidgetCodeblockProcessor {
               ReviewReadOnlyContext.Provider,
               { value: readOnly },
               createElement(
-                ChartAnimationContext.Provider,
-                { value: !isPdfExport },
-                widget
+                PdfExportRenderContext.Provider,
+                { value: isPdfExport },
+                createElement(
+                  ShareCardRenderContext.Provider,
+                  { value: isInShareCard(el) },
+                  createElement(
+                    ChartAnimationContext.Provider,
+                    { value: !isPdfExport },
+                    widget
+                  )
+                )
               )
             )
           )
@@ -613,7 +635,8 @@ export class WidgetCodeblockProcessor {
     source: string,
     filePath: string,
     codeblockContext?: ImageWidgetCodeblockContext,
-    ancestorSourcePaths: readonly string[] = []
+    ancestorSourcePaths: readonly string[] = [],
+    sectionLineStart?: number
   ): ReactElement {
     
     if (widgetType === 'header') {
@@ -682,51 +705,7 @@ export class WidgetCodeblockProcessor {
     }
 
     if (widgetType === 'trade-review') {
-      const config: TradeReviewWidgetConfig = {};
-      if (source.trim()) {
-        const lines = source.trim().split('\n');
-        for (const line of lines) {
-          const colonIndex = findConfigSeparator(line);
-          if (colonIndex <= 0) continue;
-          const key = line.substring(0, colonIndex).trim();
-          const value = line.substring(colonIndex + 1).trim();
-          if (key === 'defaultExpanded')
-            config.defaultExpanded = value === 'true';
-          if (key === 'showReviewedTrades') {
-            config.showReviewedTrades = value === 'true';
-          }
-          if (key === 'showOpenTrades')
-            config.showOpenTrades = value === 'true';
-          if (key === 'showImages') config.showImages = value === 'true';
-          if (key === 'notesSections') {
-            config.notesSections = parseTradeReviewNotesSections(value);
-          }
-          if (key === 'fields')
-            config.fields = parseTradeReviewFieldList(value);
-          if (key === 'primaryMetrics')
-            config.primaryMetrics = parseTradeReviewFieldList(value);
-          if (key === 'classificationFields')
-            config.classificationFields = parseTradeReviewFieldList(value);
-          if (key === 'moreContextFields')
-            config.moreContextFields = parseTradeReviewFieldList(value);
-          if (key === 'hiddenFields')
-            config.hiddenFields = parseTradeReviewFieldList(value).filter(
-              isTradeReviewCustomFieldRef
-            );
-          if (key === 'winQuestions') {
-            config.winQuestions = parseTradeReviewQuestions(value);
-          }
-          if (key === 'lossQuestions') {
-            config.lossQuestions = parseTradeReviewQuestions(value);
-          }
-          if (key === 'breakevenQuestions') {
-            config.breakevenQuestions = parseTradeReviewQuestions(value);
-          }
-          if (key === 'openQuestions') {
-            config.openQuestions = parseTradeReviewQuestions(value);
-          }
-        }
-      }
+      const config = parseTradeReviewWidgetConfig(source);
       return createElement(TradeReviewWidget, {
         filePath,
         plugin: this.plugin,
@@ -1205,6 +1184,7 @@ export class WidgetCodeblockProcessor {
       return createElement(MarkReviewedWidget, {
         filePath,
         plugin: this.plugin,
+        config: parseMarkReviewedWidgetConfig(source),
       });
     }
 
@@ -1276,6 +1256,7 @@ export class WidgetCodeblockProcessor {
         filePath,
         plugin: this.plugin,
         ...parseKeyLevelsWidgetConfig(source),
+        codeblock: { source, lineStart: sectionLineStart },
       });
     }
 
@@ -1290,6 +1271,10 @@ export class WidgetCodeblockProcessor {
         plugin: this.plugin,
         config: parseMarketBiasWidgetConfig(source),
       });
+    }
+
+    if (widgetType === 'trade-plans') {
+      return createElement(TradePlansWidget, { filePath, plugin: this.plugin });
     }
 
     
@@ -1443,7 +1428,8 @@ export class WidgetCodeblockProcessor {
           : [];
 
         if (legacyBucket.length > 0) {
-          await this.plugin.app.fileManager.processFrontMatter(
+          await processFrontmatter(
+            this.plugin.app,
             file,
             (frontmatter: unknown) => {
               if (!isRecord(frontmatter)) return;
@@ -1479,40 +1465,37 @@ export class WidgetCodeblockProcessor {
       return didUpdate;
     }
 
-    await this.plugin.app.fileManager.processFrontMatter(
-      file,
-      (frontmatter: unknown) => {
-        if (!isRecord(frontmatter)) return;
-        const existingByWidgetSource = frontmatter.imagesByWidget;
-        const existingByWidget = isRecord(existingByWidgetSource)
-          ? existingByWidgetSource
-          : {};
+    await processFrontmatter(this.plugin.app, file, (frontmatter: unknown) => {
+      if (!isRecord(frontmatter)) return;
+      const existingByWidgetSource = frontmatter.imagesByWidget;
+      const existingByWidget = isRecord(existingByWidgetSource)
+        ? existingByWidgetSource
+        : {};
 
-        const existingImages = getStringArrayValue(existingByWidget[firstId]);
+      const existingImages = getStringArrayValue(existingByWidget[firstId]);
 
-        const seen = new Set<string>();
-        const merged: string[] = [];
-        for (const image of legacyImages) {
-          if (!seen.has(image)) {
-            seen.add(image);
-            merged.push(image);
-          }
+      const seen = new Set<string>();
+      const merged: string[] = [];
+      for (const image of legacyImages) {
+        if (!seen.has(image)) {
+          seen.add(image);
+          merged.push(image);
         }
-        for (const image of existingImages) {
-          if (!seen.has(image)) {
-            seen.add(image);
-            merged.push(image);
-          }
-        }
-
-        frontmatter.imagesByWidget = {
-          ...existingByWidget,
-          [firstId]: merged,
-        };
-
-        delete frontmatter.images;
       }
-    );
+      for (const image of existingImages) {
+        if (!seen.has(image)) {
+          seen.add(image);
+          merged.push(image);
+        }
+      }
+
+      frontmatter.imagesByWidget = {
+        ...existingByWidget,
+        [firstId]: merged,
+      };
+
+      delete frontmatter.images;
+    });
 
     await forceMetadataCacheRefresh(this.plugin.app, file);
     return true;

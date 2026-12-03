@@ -6,10 +6,8 @@ import {
 import { enqueueFileMutation } from '../../utils/fileMutationQueue';
 import { generateUUID } from '../../utils/uuid';
 
-
 export interface SessionLogStore {
   app: Pick<App, 'vault' | 'metadataCache'>;
-  
   updateSessionLog(
     filePath: string,
     compute: (frontmatter: Readonly<Record<string, unknown>>) => {
@@ -18,7 +16,6 @@ export interface SessionLogStore {
     source: string
   ): Promise<void>;
 }
-
 
 export class SessionLogEntryConflictError extends Error {
   constructor() {
@@ -47,7 +44,6 @@ export function readSessionLogEntries(
   return normalizeSessionLogEntries(frontmatter?.sessionLog);
 }
 
-
 export function sessionLogEntrySnapshot(entry: SessionLogEntry): string {
   return JSON.stringify([
     entry.id,
@@ -63,7 +59,6 @@ function sameEntry(left: SessionLogEntry, right: SessionLogEntry): boolean {
   return JSON.stringify(left) === JSON.stringify(right);
 }
 
-
 function checkedEntries(
   frontmatter: Readonly<Record<string, unknown>>,
   entryId: string,
@@ -76,7 +71,6 @@ function checkedEntries(
   }
   return entries;
 }
-
 
 export async function addSessionLogEntries(
   store: SessionLogStore,
@@ -107,7 +101,6 @@ export async function addSessionLogEntries(
   return added;
 }
 
-
 export async function updateSessionLogEntry(
   store: SessionLogStore,
   filePath: string,
@@ -131,7 +124,6 @@ export async function updateSessionLogEntry(
     );
   });
 }
-
 
 export async function deleteSessionLogEntry(
   store: SessionLogStore,

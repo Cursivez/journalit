@@ -1,5 +1,3 @@
-
-
 export const CONVERT_FIELD_TO_RATING_STYLES = `
 .journalit-convert-rating-modal.is-busy .modal-close-button,
 .journalit-convert-rating-modal.is-busy .modal-header-button {
@@ -46,6 +44,7 @@ export const CONVERT_FIELD_TO_RATING_STYLES = `
   max-height: min(50vh, 420px);
   overflow-x: hidden;
   overflow-y: auto;
+  scrollbar-gutter: stable;
   border: 1px solid var(--background-modifier-border);
   border-radius: var(--radius-m);
 }
@@ -160,6 +159,7 @@ export const CONVERT_FIELD_TO_RATING_STYLES = `
   padding-left: var(--size-4-5);
   max-height: 160px;
   overflow-y: auto;
+  scrollbar-gutter: stable;
   font-size: var(--font-ui-smaller);
   color: var(--text-muted);
   word-break: break-all;

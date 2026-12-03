@@ -17,7 +17,6 @@ export async function withVaultCaptureMedia<T>(
   capture: () => Promise<T>
 ): Promise<T> {
   
-  
   const liveMedia = source.querySelectorAll<
     HTMLImageElement | HTMLVideoElement
   >('img, video');
@@ -28,8 +27,6 @@ export async function withVaultCaptureMedia<T>(
       if (live.currentSrc) element.src = live.currentSrc;
       if (element.instanceOf(HTMLImageElement)) element.srcset = '';
     });
-  
-  
   clone
     .querySelectorAll('picture source')
     .forEach((element) => element.remove());
@@ -59,8 +56,6 @@ export async function withVaultCaptureMedia<T>(
     );
     for (const result of loaded) {
       if (result.status === 'rejected') {
-        
-        
         logger.debug(
           '[Journalit] Share capture could not read vault media',
           result.reason
@@ -84,7 +79,6 @@ export async function withVaultCaptureMedia<T>(
       const identity = resourceIdentity(element.src);
       const url = urls.get(identity);
       if (!url) continue;
-      
       
       element.src = url + new URL(element.src).hash;
       if (element.instanceOf(HTMLImageElement)) element.srcset = '';

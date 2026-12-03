@@ -1,10 +1,10 @@
 {
-	"id": "journalit",
-	"name": "Journalit",
-	"version": "1.11.0",
-	"minAppVersion": "1.13.4",
-	"description": "Trading journal with templates, trade tracking, imports, and reviews.",
-	"author": "Cursivez",
-	"authorUrl": "https://github.com/Cursivez",
-	"isDesktopOnly": false
+  "id": "journalit",
+  "name": "Journalit",
+  "version": "1.12.0",
+  "minAppVersion": "1.13.4",
+  "description": "Free trading journal with analytics, reviews and prop-firm tracking. Trades are Markdown notes. Pro adds broker imports and sync.",
+  "author": "Cursivez",
+  "authorUrl": "https://github.com/Cursivez",
+  "isDesktopOnly": false
 }

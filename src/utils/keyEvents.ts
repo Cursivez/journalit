@@ -1,7 +1,6 @@
 import { t, type TranslationKey } from '../lang/helpers';
 import type { NewsEvent } from '../services/weekly/types';
 
-
 export const KEY_EVENTS_NO_NEWS_FIELD = 'keyEventsNoNews';
 
 export const KEY_EVENT_DAYS = [
@@ -92,9 +91,6 @@ export function getKeyEventDateForWeek(
   const dayIndex = KEY_EVENT_DAYS.findIndex((candidate) => candidate === day);
   if (dayIndex === -1) return null;
 
-  
-  
-  
   const targetDayOfWeek = (dayIndex + 1) % 7;
   const offset = (targetDayOfWeek - weekStartDate.getDay() + 7) % 7;
   const date = new Date(weekStartDate);
@@ -102,7 +98,6 @@ export function getKeyEventDateForWeek(
   date.setDate(date.getDate() + offset);
   return date;
 }
-
 
 export function isKeyEventPast(
   event: Pick<NewsEvent, 'day' | 'time' | 'eventType'>,
@@ -139,13 +134,11 @@ function getKeyEventDayIndex(day: string | undefined): number {
 
 interface KeyEventPickerDay {
   day: string;
-  
   date: Date | null;
   hasEvents: boolean;
   isToday: boolean;
   isPast: boolean;
 }
-
 
 export function buildKeyEventPickerDays(
   daysWithEvents: ReadonlySet<string>,
@@ -175,7 +168,6 @@ export function buildKeyEventPickerDays(
       (first.date?.getTime() ?? 0) - (second.date?.getTime() ?? 0)
   );
 }
-
 
 export function resolveDefaultKeyEventPickerDay(
   days: readonly KeyEventPickerDay[]

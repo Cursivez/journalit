@@ -22,7 +22,6 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
 
-
 export function normalizePersonalProfiles(
   value: unknown
 ): PersonalPropFirmProfile[] {
@@ -180,9 +179,6 @@ export async function changePersonalProfiles(
   }
   await lock.lock();
   const previous = plugin.settings.personalPropFirmProfiles;
-  
-  
-  
   const previousQuarantine = plugin.settings.personalPropFirmProfilesQuarantine;
   try {
     const next = normalizePersonalProfiles(

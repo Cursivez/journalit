@@ -1,5 +1,6 @@
 import type { AgentToolHandler } from '../AgentToolRegistry';
 import { setupReadErrorResult } from './setupReadError';
+import { logAgentToolFailure } from './toolFailure';
 import {
   agentContractManifest,
   parseAgentToolResult,
@@ -45,6 +46,17 @@ const UNSUPPORTED_SELECTION: AnalyzeBehaviorResult = {
   ],
 };
 
+const PLANNED_UNSUPPORTED: AnalyzeBehaviorResult = {
+  status: 'error',
+  code: 'invalid_request',
+  message:
+    'Planned trades are plans, not trades, and behavior analysis never includes them. Remove "planned" from filters.trade_types and retry.',
+  retryable: false,
+  details: [
+    { field: '/filters/trade_types', reason: 'planned_trades_unsupported' },
+  ],
+};
+
 const LIMIT_EXCEEDED: AnalyzeBehaviorResult = {
   status: 'error',
   code: 'limit_exceeded',
@@ -85,7 +97,10 @@ function errorResult(error: unknown): AnalyzeBehaviorResult {
   ) {
     return error.code === 'invalid_request' ? INVALID_REQUEST : LIMIT_EXCEEDED;
   }
-  return setupReadErrorResult(error) ?? INTERNAL_ERROR;
+  const setupError = setupReadErrorResult(error);
+  if (setupError) return setupError;
+  logAgentToolFailure('analyze_behavior', error);
+  return INTERNAL_ERROR;
 }
 
 export function createAnalyzeBehaviorHandler(
@@ -96,6 +111,9 @@ export function createAnalyzeBehaviorHandler(
       throwIfAborted(context.signal);
       if (request.filters?.trade_types?.includes('missed')) {
         return { result: UNSUPPORTED_SELECTION };
+      }
+      if (request.filters?.trade_types?.includes('planned')) {
+        return { result: PLANNED_UNSUPPORTED };
       }
       const readService = await dependencies.getReadService();
       throwIfAborted(context.signal);

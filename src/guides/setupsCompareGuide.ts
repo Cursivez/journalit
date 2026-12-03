@@ -8,7 +8,6 @@ import {
   SETUPS_MAIN_GUIDE_ID,
 } from './setupsGuideIds';
 
-
 export function registerSetupsCompareGuide(guideRegistry: GuideRegistry): void {
   guideRegistry.registerGuide({
     id: SETUPS_COMPARE_GUIDE_ID,

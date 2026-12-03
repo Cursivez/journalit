@@ -1,5 +1,3 @@
-
-
 import React from 'react';
 import { SkeletonBox } from '../shared/SkeletonBox';
 import {
@@ -12,7 +10,6 @@ import { resolveUpgradeUrl } from '../../services/upgrade/upgradeOrigin';
 import { openExternalUrl } from '../../utils/externalLinks';
 import { Button } from '../ui/Button';
 
-
 const SKELETON_CURRENCY_CHIPS = [
   'aud',
   'cad',
@@ -24,8 +21,6 @@ const SKELETON_CURRENCY_CHIPS = [
   'usd',
 ];
 const SKELETON_IMPACT_CHIPS = ['high', 'medium', 'low', 'none'];
-
-
 const SKELETON_DAYS = [
   { key: 'first', titleWidths: ['54%', '38%', '61%', '45%', '50%'] },
   { key: 'second', titleWidths: ['47%', '58%', '35%', '52%'] },
@@ -182,13 +177,13 @@ export const EconomicCalendarError: React.FC<EconomicCalendarErrorProps> = ({
 EconomicCalendarError.displayName = 'EconomicCalendarError';
 
 interface EconomicCalendarProGateProps {
-  
+  hasUsedTrial: boolean;
   onSignIn?: () => void;
 }
 
 export const EconomicCalendarProGate: React.FC<
   EconomicCalendarProGateProps
-> = ({ onSignIn }) => (
+> = ({ hasUsedTrial, onSignIn }) => (
   <div className="journalit-econ-gate">
     <div className="journalit-econ-gate__icon" aria-hidden="true">
       <CalendarRange size={24} strokeWidth={1.8} />
@@ -201,10 +196,12 @@ export const EconomicCalendarProGate: React.FC<
         <BadgeCheck size={15} aria-hidden="true" />
         <span>{t('view.economic-calendar.pro-benefit')}</span>
       </div>
-      <div>
-        <BadgeCheck size={15} aria-hidden="true" />
-        <span>{t('view.economic-calendar.pro-benefit-trial')}</span>
-      </div>
+      {!hasUsedTrial && (
+        <div>
+          <BadgeCheck size={15} aria-hidden="true" />
+          <span>{t('view.economic-calendar.pro-benefit-trial')}</span>
+        </div>
+      )}
     </div>
     <Button
       variant="primary"

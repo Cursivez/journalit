@@ -24,7 +24,6 @@ interface UpdateOptions {
   config: PropChallengeConfig;
   selection: PropFirmProfileSelection;
   phaseId: string;
-  
   sourcePhaseIndex: number;
   keepRuleIds: readonly string[];
   keepPayoutPolicy: boolean;
@@ -36,7 +35,6 @@ interface UpdateOptions {
 type PayoutPolicyProposal =
   | { kind: 'policy'; policy: PropChallengePayoutPolicy | undefined }
   | { kind: 'conflict' };
-
 
 export function proposedProfilePayoutPolicy({
   phase,
@@ -259,14 +257,10 @@ export function applyProfilePhaseUpdate(
       },
     ];
   }
-  
-  
   const dismissals = { ...config.profileUpdateDismissals };
   delete dismissals[phaseId];
   return structuredClone({
     ...config,
-    
-    
     ...(config.profileRef
       ? {}
       : {

@@ -1,11 +1,8 @@
-
-
 import type {
   AccountProgressWidgetConfig,
   HomeSettings,
 } from '../settings/types';
 import { normalizeAccountLookupKey } from '../services/trade/core/TradeAccountIdentity';
-
 
 export const ACCOUNT_PROGRESS_MAX_OPTIONS: readonly (number | null)[] = [
   1,
@@ -21,7 +18,6 @@ const DEFAULT_ACCOUNT_PROGRESS_CONFIG: AccountProgressWidgetConfig = {
   maxAccounts: 3,
   accounts: [],
 };
-
 
 export function getAccountProgressConfig(
   home: HomeSettings | undefined,
@@ -54,7 +50,6 @@ export function getAccountProgressConfig(
   };
 }
 
-
 export function setAccountProgressConfig(
   home: HomeSettings,
   instanceId: string,
@@ -68,7 +63,6 @@ export function setAccountProgressConfig(
   };
 }
 
-
 export function isAccountSelected(
   selected: readonly string[],
   accountName: string
@@ -76,7 +70,6 @@ export function isAccountSelected(
   const key = normalizeAccountLookupKey(accountName);
   return selected.some((name) => normalizeAccountLookupKey(name) === key);
 }
-
 
 export function selectAccountProgressItems<
   T extends { accountName: string; percent: number },

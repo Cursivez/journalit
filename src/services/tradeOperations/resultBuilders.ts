@@ -92,7 +92,6 @@ export function combineTradeProjectionSyncResults(
         result.pendingCount > 0 ||
         (result.ackFailedCount ?? 0) > 0
     ),
-    
     providerPartial:
       results.some((result) => result.providerPartial === true) &&
       results.every(partialIsProviderOnly),
@@ -106,9 +105,6 @@ export function combineAggregateTradeProjectionSnapshots(
   const latest = results[results.length - 1];
   if (!latest) return null;
 
-  
-  
-  
   return {
     ...latest,
     importedTrades: mergeImportedTradesByPath(results),
@@ -175,8 +171,6 @@ export function buildProjectionSyncOperationResult({
     }),
     trades,
     accountNames: unique(trades.map((trade) => trade.accountName)),
-    
-    
     brokerLabels: [],
     partial: result.partial === true || deliveryIssues,
     providerPartialOnly:

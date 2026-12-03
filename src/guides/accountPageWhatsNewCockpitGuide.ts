@@ -13,7 +13,6 @@ import {
 } from '../services/accountMerge/LegacyChallengeOnboarding';
 import { openLegacyChallengeOnboardingModal } from '../components/onboarding/legacyChallenge/LegacyChallengeOnboardingModal';
 
-
 export function registerAccountPageWhatsNewCockpitGuide(
   guideRegistry: GuideRegistry
 ): void {
@@ -36,7 +35,6 @@ export function registerAccountPageWhatsNewCockpitGuide(
         placement: 'center',
       },
       {
-        
         id: 'cockpit',
         title: t('account-page.guide.whats-new.cockpit.cockpit.title'),
         description: t(
@@ -47,7 +45,6 @@ export function registerAccountPageWhatsNewCockpitGuide(
         skipIfTargetMissing: true,
       },
       {
-        
         id: 'legacy-setup',
         title: t('guide.legacy-challenge.title'),
         description: t('guide.legacy-challenge.description'),

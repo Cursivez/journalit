@@ -4,7 +4,9 @@ import React, { useEffect, useState } from 'react';
 import { TradeFormData, TradeFormErrors, TradeFormProps } from './types';
 import { BasicTab, DetailsTab, AdvancedTab } from './tabs';
 import { useTradeForm } from './hooks';
+import { TradeRiskBalanceContext } from './hooks/useTradeRiskBalance';
 import { useTradeFormNavigation } from './hooks/useTradeFormNavigation';
+import { usePlanFieldVisible } from './fields/PlanLinkField';
 import {
   RiskAmountActions,
   TradeFormRiskNavigationContext,
@@ -19,13 +21,21 @@ import { usePlugin } from '../../../hooks/usePlugin';
 import { SlidersHorizontal } from '../../shared/icons/ObsidianIcon';
 import { ForexPnlConversionInfo } from '../../shared/display/CurrencyConversionInfo';
 import { PercentValue, PnLValue } from '../../shared/display/DisplayValue';
-import type { TradeFormLayoutSettings } from '../../../settings/types';
+import type {
+  TradeFormInputMode,
+  TradeFormLayoutSettings,
+} from '../../../settings/types';
+import { closesNoSize, hasUnpricedExit } from './exitExplicitness';
 import {
   getResolvedTradeFormLayout,
   hasPopulatedTradeFormLayoutItem,
   isTradeFormLayoutItemVisible,
   TRADE_FORM_DETAILS_ITEM_IDS,
 } from './tradeFormLayoutConfig';
+import {
+  isOpenDirectResultTrade,
+  isOpenTradeFormData,
+} from './directResultStatus';
 import {
   getPartialExitInfo,
   hasRealizedPnLComponents,
@@ -42,6 +52,7 @@ import {
   calculateTotalCosts,
   resolveEffectiveRiskAmount,
 } from './validation';
+import { IconButton } from '../../ui/IconButton';
 
 const EMPTY_INITIAL_TRADE_DATA: Partial<TradeFormData> = {};
 type ResolvedTradeFormLayout = ReturnType<typeof getResolvedTradeFormLayout>;
@@ -109,27 +120,6 @@ const countFieldErrors = (
     return error && error !== '';
   }).length;
 
-const isOpenTradeFormData = (data: Partial<TradeFormData>): boolean =>
-  (data.tradeStatus === 'OPEN' ||
-    data.backendTradeId !== undefined ||
-    typeof data.filePath === 'string' ||
-    (data.entries ?? []).some(
-      (entry) =>
-        (entry.price !== undefined && entry.price !== null) ||
-        (entry.size !== undefined && entry.size !== null)
-    ) ||
-    data.entryPrice !== undefined ||
-    data.positionSize !== undefined) &&
-  isTradeOpenWithContext({
-    tradeStatus: data.tradeStatus,
-    exitTime: data.exitTime,
-    exitPrice: data.exitPrice,
-    pnl: data._originalPnlWasNull ? null : data.pnl,
-    useDirectPnLInput: data.useDirectPnLInput,
-    exits: data.exits,
-    entries: data.entries,
-  });
-
 interface TradeFormTabDefinition {
   id: ActiveTradeFormTab;
   label: string;
@@ -148,19 +138,24 @@ function getTradeFormTabAvailability({
   customFieldValues,
   isEditMode,
   tabErrorCounts,
+  showPlanField,
 }: {
   tradeFormLayout: ResolvedTradeFormLayout;
   formData: Partial<TradeFormData>;
   customFieldValues: NonNullable<TradeFormData['customFields']>;
   isEditMode: boolean;
   tabErrorCounts: TabErrorCounts;
+  showPlanField: boolean;
 }): { canShowDetailsTab: boolean; canShowAdvancedTab: boolean } {
-  const showDetailsTab = TRADE_FORM_DETAILS_ITEM_IDS.some((itemId) =>
+  const detailItemIds = TRADE_FORM_DETAILS_ITEM_IDS.filter(
+    (itemId) => itemId !== 'plan'
+  );
+  const showDetailsTab = detailItemIds.some((itemId) =>
     isTradeFormLayoutItemVisible(tradeFormLayout, itemId)
   );
   const showPopulatedHiddenDetailsTab =
     isEditMode &&
-    TRADE_FORM_DETAILS_ITEM_IDS.some(
+    detailItemIds.some(
       (itemId) =>
         !isTradeFormLayoutItemVisible(tradeFormLayout, itemId) &&
         hasPopulatedTradeFormLayoutItem(formData, itemId)
@@ -181,15 +176,39 @@ function getTradeFormTabAvailability({
       customFieldValues
     );
 
+  if (formData.isPlannedTrade === true) {
+    return {
+      canShowDetailsTab: showDetailsTab || tabErrorCounts.details > 0,
+      canShowAdvancedTab: false,
+    };
+  }
+
   return {
     canShowDetailsTab:
       showDetailsTab ||
+      showPlanField ||
       showPopulatedHiddenDetailsTab ||
       tabErrorCounts.details > 0,
     canShowAdvancedTab:
       showAdvancedTab ||
       showPopulatedHiddenAdvancedTab ||
       tabErrorCounts.advanced > 0,
+  };
+}
+
+function useTradeFormTabAvailability(
+  params: Omit<
+    Parameters<typeof getTradeFormTabAvailability>[0],
+    'showPlanField'
+  >
+) {
+  const showPlanField = usePlanFieldVisible(
+    params.formData,
+    isTradeFormLayoutItemVisible(params.tradeFormLayout, 'plan')
+  );
+  return {
+    ...getTradeFormTabAvailability({ ...params, showPlanField }),
+    showPlanField,
   };
 }
 
@@ -310,15 +329,15 @@ function TradeFormTabNav({
         ))}
 
         {showLayoutSettings && (
-          <button
-            type="button"
+          <IconButton
+            variant="toolbar"
             data-journalit-guide-target="trade-form.customize-button"
-            className="journalit-toolbar-icon-button journalit-trade-form-header-action"
+            className="journalit-trade-form-header-action"
             onClick={onOpenLayoutSettings}
-            aria-label={t('form.layout.customize')}
+            ariaLabel={t('form.layout.customize')}
           >
             <SlidersHorizontal size={16} aria-hidden="true" />
-          </button>
+          </IconButton>
         )}
       </div>
 
@@ -344,7 +363,8 @@ const showsManualImportNudge = ({
   !isEditMode &&
   isImportShortcutVisible &&
   formData.isMissedTrade !== true &&
-  formData.isBacktestTrade !== true;
+  formData.isBacktestTrade !== true &&
+  formData.isPlannedTrade !== true;
 
 const pnlPreviewDefaults = (
   data: Partial<TradeFormData>,
@@ -407,7 +427,8 @@ const canShowClosedPnlPreview = (data: Partial<TradeFormData>): boolean =>
   (data.entryPrice !== undefined &&
     data.exitPrice !== undefined &&
     data.positionSize !== undefined &&
-    data.direction !== undefined);
+    data.direction !== undefined &&
+    !(data.exitPrice === 0 && closesNoSize(data.exits ?? [])));
 
 interface PnlPreviewContext {
   currency: string;
@@ -547,8 +568,21 @@ function TradeCostsLine({
   );
 }
 
-function TradeFormFooterPnlPreview({ data }: { data: Partial<TradeFormData> }) {
+interface FooterPnlPreviewProps {
+  data: Partial<TradeFormData>;
+  inputMode: TradeFormInputMode | undefined;
+}
+
+function TradeFormFooterPnlPreview({ data, inputMode }: FooterPnlPreviewProps) {
+  if (data.useDirectPnLInput !== true && hasUnpricedExit(data.exits ?? [])) {
+    return null;
+  }
+  return <PricedPnlPreview data={data} inputMode={inputMode} />;
+}
+
+function PricedPnlPreview({ data, inputMode }: FooterPnlPreviewProps) {
   const plugin = usePlugin();
+  if (isOpenDirectResultTrade(data, inputMode)) return null;
   const { currency, defaultRiskAmount } = pnlPreviewDefaults(data, plugin);
   const isOpen = isTradeOpenWithContext({
     tradeStatus: data.tradeStatus,
@@ -687,13 +721,12 @@ export const TradeForm: React.FC<TradeFormProps> = ({
     () => layoutOverride ?? getResolvedTradeFormLayout(savedTradeFormLayout),
     [layoutOverride, savedTradeFormLayout]
   );
-  const [startedAsOpenTrade] = useState(() =>
-    isOpenTradeFormData(initialData ?? EMPTY_INITIAL_TRADE_DATA)
-  );
-
   
   const {
     formData,
+    riskBalance,
+    startedAsOpenPriceTrade: startedAsOpenTrade,
+    directResultInputMode,
     backtestSessionDay,
     errors,
     submissionState,
@@ -701,6 +734,8 @@ export const TradeForm: React.FC<TradeFormProps> = ({
     dateDraftGate,
     handleFieldChange,
     handleAddImage,
+    addImageUrl,
+    appendImagePaths,
     deleteImageFile,
     handleSubmit,
     handleCancel,
@@ -730,15 +765,14 @@ export const TradeForm: React.FC<TradeFormProps> = ({
     };
   }, [errors]); 
 
-  const { canShowDetailsTab, canShowAdvancedTab } = getTradeFormTabAvailability(
-    {
+  const { canShowDetailsTab, canShowAdvancedTab, showPlanField } =
+    useTradeFormTabAvailability({
       tradeFormLayout,
       formData,
       customFieldValues,
       isEditMode,
       tabErrorCounts,
-    }
-  );
+    });
 
   useEffect(() => {
     if (
@@ -848,9 +882,12 @@ export const TradeForm: React.FC<TradeFormProps> = ({
             mistakes={emptyMistakes}
             availableTags={emptyTags}
             onAddImage={handleAddImage}
+            onAddImageUrl={addImageUrl}
+            onAppendImages={appendImagePaths}
             onDeleteImage={deleteImageFile}
             layout={tradeFormLayout}
             isEditMode={isEditMode}
+            showPlanField={showPlanField}
           />
         );
       case 'advanced':
@@ -886,70 +923,79 @@ export const TradeForm: React.FC<TradeFormProps> = ({
   return (
     <DateDraftGateContext.Provider value={dateDraftGate}>
       <TradeFormRiskNavigationContext.Provider value={riskNavigation}>
-        <BacktestSessionDayContext.Provider value={backtestSessionDay}>
-          <form
-            ref={formRef}
-            className="formContainer"
-            onSubmit={(event) => void handleSubmit(event)}
-          >
-            
-            <TradeFormTabNav
-              tabs={tabs}
-              activeTab={effectiveActiveTab}
-              isEditMode={isEditMode}
-              showLayoutSettings={!!plugin && !!onOpenCustomization}
-              onTabChange={handleTabChange}
-              onOpenLayoutSettings={handleOpenLayoutSettings}
-            />
+        <TradeRiskBalanceContext.Provider value={riskBalance}>
+          <BacktestSessionDayContext.Provider value={backtestSessionDay}>
+            <form
+              ref={formRef}
+              className="formContainer"
+              onSubmit={(event) => void handleSubmit(event)}
+            >
+              
+              <TradeFormTabNav
+                tabs={tabs}
+                activeTab={effectiveActiveTab}
+                isEditMode={isEditMode}
+                showLayoutSettings={!!plugin && !!onOpenCustomization}
+                onTabChange={handleTabChange}
+                onOpenLayoutSettings={handleOpenLayoutSettings}
+              />
 
-            <TradeFormErrorSummary
-              errors={errors}
-              tabErrorCounts={tabErrorCounts}
-              needsRiskAmount={hasAnyUnconvertibleRMultipleEntry(formData)}
-            />
+              <TradeFormErrorSummary
+                errors={errors}
+                tabErrorCounts={tabErrorCounts}
+                needsRiskAmount={hasAnyUnconvertibleRMultipleEntry(formData)}
+              />
 
-            {plugin &&
-              showsManualImportNudge({
-                isEditMode,
-                isImportShortcutVisible,
-                formData,
-              }) && (
-                <ManualTradeImportNudge
-                  plugin={plugin}
-                  disabled={isSubmitting}
-                  closeForm={handleCancel}
-                />
-              )}
+              {plugin &&
+                showsManualImportNudge({
+                  isEditMode,
+                  isImportShortcutVisible,
+                  formData,
+                }) && (
+                  <ManualTradeImportNudge
+                    plugin={plugin}
+                    disabled={isSubmitting}
+                    closeForm={handleCancel}
+                  />
+                )}
 
-            
-            {getTabContent()}
+              
+              {getTabContent()}
 
-            
-            <FormActions
-              onCancel={() => void handleCancel()}
-              onImportTrades={
-                !!plugin && isImportShortcutVisible
-                  ? () => void handleOpenTradeImport()
-                  : undefined
-              }
-              isSubmitting={isSubmitting}
-              errors={errors}
-              submissionState={submissionState}
-              isEditMode={isEditMode}
-              hasEntryTime={!!initialData.entryTime}
-              disabledReason={
-                isAccountCreationBlocked
-                  ? t('form.account-empty-state.submit-disabled')
-                  : undefined
-              }
-              footerSummary={
-                isTradeFormLayoutItemVisible(tradeFormLayout, 'pnlPreview') ? (
-                  <TradeFormFooterPnlPreview data={formData} />
-                ) : null
-              }
-            />
-          </form>
-        </BacktestSessionDayContext.Provider>
+              
+              <FormActions
+                onCancel={() => void handleCancel()}
+                onImportTrades={
+                  !!plugin &&
+                  isImportShortcutVisible &&
+                  formData.isPlannedTrade !== true
+                    ? () => void handleOpenTradeImport()
+                    : undefined
+                }
+                isSubmitting={isSubmitting}
+                errors={errors}
+                submissionState={submissionState}
+                isEditMode={isEditMode}
+                subject={formData.isPlannedTrade === true ? 'plan' : 'trade'}
+                hasEntryTime={!!initialData.entryTime}
+                disabledReason={
+                  isAccountCreationBlocked
+                    ? t('form.account-empty-state.submit-disabled')
+                    : riskBalance.blockedReason
+                }
+                footerSummary={
+                  isTradeFormLayoutItemVisible(tradeFormLayout, 'pnlPreview') &&
+                  formData.isPlannedTrade !== true ? (
+                    <TradeFormFooterPnlPreview
+                      data={formData}
+                      inputMode={directResultInputMode}
+                    />
+                  ) : null
+                }
+              />
+            </form>
+          </BacktestSessionDayContext.Provider>
+        </TradeRiskBalanceContext.Provider>
       </TradeFormRiskNavigationContext.Provider>
     </DateDraftGateContext.Provider>
   );

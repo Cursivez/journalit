@@ -1,7 +1,4 @@
-
-
 import type { getTradeAnalyticsTradingDay } from '../../../utils/tradeAnalyticsDate';
-
 
 export function createTradeDerivationCache<V>(): (
   trade: object,
@@ -22,7 +19,6 @@ export function createTradeDerivationCache<V>(): (
     return value;
   };
 }
-
 
 const analyticsDayContexts = new Map<string, Map<string | null, string>>();
 export const analyticsDayContext = (

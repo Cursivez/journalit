@@ -1,4 +1,3 @@
-
 export const TEMPLATE_SWITCH_WARNING_MODAL_STYLES = `
   .journalit-confirmation-modal .template-switch-warning-content {
     font-family: var(--default-font);

@@ -1,5 +1,6 @@
 import React, { useCallback, useRef, useState } from 'react';
 import { t } from '../../../lang/helpers';
+import { Input } from '../../core/Input';
 
 interface HomeGreetingTitleProps {
   prefix: string;
@@ -61,11 +62,11 @@ export const HomeGreetingTitle: React.FC<HomeGreetingTitleProps> = ({
           {sizingDisplayName}
         </span>
         {isEditing ? (
-          <input
+          <Input
             autoFocus
             type="text"
             value={draft}
-            onChange={(event) => setDraft(event.target.value)}
+            onChange={(nextValue: string) => setDraft(nextValue)}
             onBlur={() => void saveDraft()}
             onKeyDown={(event) => {
               if (event.key === 'Enter' && !event.nativeEvent.isComposing) {
@@ -79,6 +80,7 @@ export const HomeGreetingTitle: React.FC<HomeGreetingTitleProps> = ({
             placeholder={t('home.greeting.name-placeholder')}
             aria-label={t('settings.general.display-name-aria')}
             className="journalit-home-greeting-name-input"
+            containerClassName="journalit-home-greeting-name-field"
           />
         ) : (
           <button

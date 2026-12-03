@@ -7,7 +7,6 @@ const UNREPLACEABLE_DOCKABLE_VIEW_TYPES = new Set<string>([
   CALENDAR_SIDEBAR_VIEW_TYPE,
 ]);
 
-
 export function resolveNavigationTargetLeaf(
   workspace: Workspace,
   createNewLeaf: boolean

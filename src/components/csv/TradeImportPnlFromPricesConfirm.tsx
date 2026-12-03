@@ -1,5 +1,3 @@
-
-
 import React, { useId } from 'react';
 import { t } from '../../lang/helpers';
 import type { TradeImportAssetType } from '../../services/tradeImport/tradeImportSources';

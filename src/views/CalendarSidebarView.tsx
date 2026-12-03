@@ -16,8 +16,6 @@ import { t } from '../lang/helpers';
 
 export const CALENDAR_SIDEBAR_VIEW_TYPE = 'journalit-calendar-sidebar-view';
 
-
-
 const SIDEBAR_CALENDAR_FILTERS: FilterState = {
   ...createDashboardFilters(),
   tradeTypes: ['regular', 'missed'],
@@ -31,8 +29,6 @@ function useCalendarTrades(plugin: JournalitPlugin): {
   const [isLoading, setIsLoading] = useState(true);
   const hasLoadedRef = useRef(false);
   const loadGenerationRef = useRef(0);
-  
-  
   const authoritativeLoadDoneRef = useRef(false);
 
   const loadTrades = useCallback(

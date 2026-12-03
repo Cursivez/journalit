@@ -5,7 +5,7 @@ import {
 } from '../demo/DemoSyncGate';
 
 
-import { MarkdownView, Notice, TFile } from 'obsidian';
+import { MarkdownView, TFile } from 'obsidian';
 import JournalitPlugin from '../main';
 import { setupPluginHook } from '../hooks/usePlugin';
 import { t } from '../lang/helpers';
@@ -14,6 +14,10 @@ import { TRADE_REVIEW_MARKDOWN_MIGRATION_VERSION } from '../services/trade/core/
 import { GraphLinkService } from '../services/graph/GraphLinkService';
 import { DayTradeFieldsService } from '../services/drc/DayTradeFieldsService';
 import { ExternalTradeEditWatcher } from '../services/trade/ExternalTradeEditWatcher';
+import {
+  migrateTradeReviewQuestionStorage,
+  TRADE_REVIEW_QUESTION_STORAGE_VERSION,
+} from '../services/reviews/tradeReviewQuestionStorageMigration';
 import { TRADE_REVIEW_LAYOUT_MIGRATION_VERSION } from '../services/trade/LegacyTradeReviewMigration';
 
 
@@ -39,10 +43,6 @@ import { AccountMergeService } from '../services/accountMerge/AccountMergeServic
 import { RecentItem } from '../settings/types';
 import { NavigationManager } from '../navigation/NavigationManager';
 import { UpdateNotificationService } from '../services/UpdateNotificationService';
-import {
-  ReleaseNotesView,
-  RELEASE_NOTES_VIEW_TYPE,
-} from '../components/release-notes/ReleaseNotesView';
 import { ReviewDataCache } from '../services/reviewV2/ReviewDataCache';
 import { TradeDataChangeFeed } from '../services/trade/core/TradeDataChangeFeed';
 import { EventBus, eventBus } from '../services/events/EventBus';
@@ -51,6 +51,7 @@ import { startSessionPhaseBodyAttribute } from '../services/sessionMode/sessionP
 import { ONBOARDING_VIEW_TYPE } from '../views/OnboardingView';
 import { TEMPLATE_BUILDER_VIEW_TYPE } from '../views/TemplateBuilderView';
 import { SETUPS_VIEW_TYPE } from '../views/SetupsView';
+import { MISTAKES_VIEW_ICON, MISTAKES_VIEW_TYPE } from '../views/MistakesView';
 import { GuideRegistry } from '../guides/GuideRegistry';
 import { registerHomeMainGuide } from '../guides/homeMainGuide';
 import { registerHomeCustomizeGuide } from '../guides/homeCustomizeGuide';
@@ -60,6 +61,7 @@ import { registerSetupsDetailGuide } from '../guides/setupsDetailGuide';
 import { registerSetupsCompareGuide } from '../guides/setupsCompareGuide';
 import { registerHomeWhatsNewDashboardToggleGuide } from '../guides/homeWhatsNewDashboardToggleGuide';
 import { registerTradeLogEmptyGuide } from '../guides/tradeLogEmptyGuide';
+import { isServiceCleanupCancellation } from '../services/ServiceManager';
 import { registerTradeLogImageGalleryEmptyGuide } from '../guides/tradeLogImageGalleryEmptyGuide';
 import { registerTradeLogMainGuide } from '../guides/tradeLogMainGuide';
 import { registerTradeLogWhatsNewImageGalleryGuide } from '../guides/tradeLogWhatsNewImageGalleryGuide';
@@ -75,7 +77,10 @@ import { registerAccountPageWhatsNewCockpitGuide } from '../guides/accountPageWh
 import { registerAccountPageEmptyGuide } from '../guides/accountPageEmptyGuide';
 import { registerAccountPageMainGuide } from '../guides/accountPageMainGuide';
 import { registerSetupsMainGuide } from '../guides/setupsMainGuide';
+import { registerSetupsWhatsNewMistakesGuide } from '../guides/setupsWhatsNewMistakesGuide';
+import { registerMistakesMainGuide } from '../guides/mistakesMainGuide';
 import { registerEconomicCalendarMainGuide } from '../guides/economicCalendarMainGuide';
+import { registerEconomicCalendarImpactWhatsNewGuide } from '../guides/economicCalendarImpactWhatsNewGuide';
 import { registerReviewHeaderGuide } from '../guides/reviewHeaderGuide';
 import type { OnboardingStatus } from '../services/onboarding/types';
 
@@ -91,6 +96,7 @@ import {
 } from '../services/base/pluginStoragePaths';
 import { DemoSessionService } from '../demo/DemoSessionService';
 import { DemoManifestStore } from '../demo/DemoManifest';
+import { notifyError } from '../utils/notify';
 
 
 interface JournalitPluginInternal extends JournalitPlugin {
@@ -189,9 +195,8 @@ export class PluginInitializer {
         .then((relayService) => relayService.start())
         .catch(() => undefined);
       void this.plugin.viewManager.migrateLegacyDashboardLeaves();
-      void this.plugin.viewManager.restorePlaceholderLeaves([
-        RELEASE_NOTES_VIEW_TYPE,
-      ]);
+      this.plugin.viewManager.closeRetiredReleaseNotesLeaves();
+      void this.plugin.viewManager.restorePlaceholderLeaves();
       void this.initializeNonCriticalComponents();
 
       if (this.plugin.demoSessionService?.isActive()) {
@@ -242,7 +247,7 @@ export class PluginInitializer {
       await BackendSecretStorage.migrateLegacySettings(this.plugin);
     } catch (error) {
       console.error('[Journalit] Failed to restore backend auth token:', error);
-      new Notice(t('notice.error.restore-auth'), 10000);
+      notifyError(t('notice.error.restore-auth'));
       
     }
 
@@ -329,7 +334,10 @@ export class PluginInitializer {
     registerSetupsMainGuide(this.plugin.guideRegistry);
     registerSetupsDetailGuide(this.plugin.guideRegistry);
     registerSetupsCompareGuide(this.plugin.guideRegistry);
+    registerSetupsWhatsNewMistakesGuide(this.plugin.guideRegistry);
+    registerMistakesMainGuide(this.plugin.guideRegistry);
     registerEconomicCalendarMainGuide(this.plugin.guideRegistry);
+    registerEconomicCalendarImpactWhatsNewGuide(this.plugin.guideRegistry);
     registerReviewHeaderGuide(this.plugin.guideRegistry);
     registerSessionModeGuides(this.plugin.guideRegistry);
 
@@ -421,6 +429,22 @@ export class PluginInitializer {
         console.error('[Journalit] Failed to pre-warm trade cache:', err);
       });
 
+    void this.startupTradeMigrations
+      .then(async () => {
+        if (!this.plugin.settings.agentAccess.enabled) return;
+        (
+          await this.plugin.serviceManager.getAgentTradeIdentityService()
+        ).start();
+      })
+      .catch((error: unknown) => {
+        if (!isServiceCleanupCancellation(error)) {
+          console.error(
+            '[Journalit] Could not start the agent trade list:',
+            error
+          );
+        }
+      });
+
     
     const { InstrumentSpecService } =
       await import('../services/InstrumentSpecService');
@@ -440,6 +464,10 @@ export class PluginInitializer {
       this.plugin
     );
     this.plugin.updateNotificationService.startPeriodicAvailabilityChecks();
+
+    const { AnnouncementService } =
+      await import('../services/announcements/AnnouncementService');
+    this.plugin.announcementService = new AnnouncementService(this.plugin);
   }
 
   private async initializeCanonicalProjectionMigration(): Promise<void> {
@@ -451,11 +479,6 @@ export class PluginInitializer {
   }
 
   private async registerEarlyViews(): Promise<void> {
-    this.plugin.registerView(
-      RELEASE_NOTES_VIEW_TYPE,
-      (leaf) => new ReleaseNotesView(leaf)
-    );
-
     try {
       await Promise.all([
         this.plugin.viewManager.registerHomeView(),
@@ -520,6 +543,38 @@ export class PluginInitializer {
       await this.runTradeReviewMarkdownMigration();
     if (!markdownMigrationComplete) return;
     await this.runTradeReviewLayoutMigration();
+    await this.runTradeReviewQuestionStorageMigration();
+  }
+
+  private async runTradeReviewQuestionStorageMigration(): Promise<void> {
+    const tradeSettings = this.plugin.settings.trade;
+    if (
+      tradeSettings.tradeReviewQuestionStorageVersion ===
+      TRADE_REVIEW_QUESTION_STORAGE_VERSION
+    ) {
+      return;
+    }
+
+    const result = await migrateTradeReviewQuestionStorage(this.plugin.app);
+    if (result.skippedBlocks > 0) {
+      console.warn(
+        `[Journalit] Kept ${result.skippedBlocks} trade review question blocks in their saved format`
+      );
+    }
+    if (result.migratedNotes > 0) {
+      logger.info(
+        `[Journalit] Rewrote trade review questions as readable lists in ${result.migratedNotes} notes`
+      );
+    }
+    if (result.failed > 0) {
+      console.warn(
+        `[Journalit] Trade review question migration completed with ${result.failed} failures`
+      );
+      return;
+    }
+    tradeSettings.tradeReviewQuestionStorageVersion =
+      TRADE_REVIEW_QUESTION_STORAGE_VERSION;
+    await this.plugin.saveSettings();
   }
 
   private async runTradeReviewMarkdownMigration(): Promise<boolean> {
@@ -596,7 +651,7 @@ export class PluginInitializer {
 
   
   private setupEventHandlers(): void {
-    this.plugin.viewManager.registerSetupMarkdownOpenInterceptor();
+    this.plugin.viewManager.registerEntityMarkdownOpenInterceptor();
 
     
     this.plugin.registerEvent(
@@ -620,7 +675,7 @@ export class PluginInitializer {
           window.setTimeout(() => {
             const markdownView =
               this.plugin.app.workspace.getActiveViewOfType(MarkdownView);
-            void this.plugin.viewManager.maybeOpenSetupMarkdownAsSetupsView(
+            void this.plugin.viewManager.maybeOpenEntityMarkdownAsView(
               markdownView?.leaf ?? null
             );
           }, 0);
@@ -633,21 +688,35 @@ export class PluginInitializer {
         if (!(file instanceof TFile) || !(leaf?.view instanceof MarkdownView)) {
           return;
         }
-        const cache = this.plugin.app.metadataCache.getFileCache(file);
-        const isSetupFile = cache?.frontmatter?.['journalit-setup'] === true;
-        if (!isSetupFile) return;
-        menu.addItem((item) => {
-          item
-            .setTitle(t('setups.view.open-as-setup'))
-            .setIcon('flask-conical')
-            .setSection('pane')
-            .onClick(() => {
-              void this.plugin.viewManager.openSetupFileAsSetupsView(
-                file,
-                leaf
-              );
-            });
-        });
+        const frontmatter =
+          this.plugin.app.metadataCache.getFileCache(file)?.frontmatter;
+        if (frontmatter?.['journalit-setup'] === true) {
+          menu.addItem((item) => {
+            item
+              .setTitle(t('setups.view.open-as-setup'))
+              .setIcon('flask-conical')
+              .setSection('pane')
+              .onClick(() => {
+                void this.plugin.viewManager.openSetupFileAsSetupsView(
+                  file,
+                  leaf
+                );
+              });
+          });
+        } else if (frontmatter?.['journalit-mistake'] === true) {
+          menu.addItem((item) => {
+            item
+              .setTitle(t('mistakes.view.open-as-mistake'))
+              .setIcon(MISTAKES_VIEW_ICON)
+              .setSection('pane')
+              .onClick(() => {
+                void this.plugin.viewManager.openMistakeFileAsMistakesView(
+                  file,
+                  leaf
+                );
+              });
+          });
+        }
       })
     );
 
@@ -691,6 +760,11 @@ export class PluginInitializer {
                   label: t('setups.view.title'),
                   icon: 'flask-conical',
                 };
+              case MISTAKES_VIEW_TYPE:
+                return {
+                  label: t('mistakes.view.title'),
+                  icon: MISTAKES_VIEW_ICON,
+                };
               default:
                 return null;
             }
@@ -708,9 +782,7 @@ export class PluginInitializer {
 
           if (leaf.view instanceof MarkdownView) {
             window.setTimeout(() => {
-              void this.plugin.viewManager.maybeOpenSetupMarkdownAsSetupsView(
-                leaf
-              );
+              void this.plugin.viewManager.maybeOpenEntityMarkdownAsView(leaf);
             }, 0);
           }
         }
@@ -732,6 +804,7 @@ export class PluginInitializer {
       this.plugin.viewManager.registerOnboardingView(),
       this.plugin.viewManager.registerTemplateBuilderView(),
       this.plugin.viewManager.registerSetupsView(),
+      this.plugin.viewManager.registerMistakesView(),
       this.plugin.viewManager.registerCalendarSidebarView(),
       this.plugin.viewManager.registerEconomicCalendarView(),
       this.plugin.viewManager.registerSessionModeView(),
@@ -999,6 +1072,9 @@ export class PluginInitializer {
       await this.plugin.updateNotificationService?.checkForUpdates();
     } catch (error) {
       console.error('Error checking for plugin updates:', error);
+    }
+    if (!DemoSyncGate.isActive()) {
+      this.plugin.announcementService?.start();
     }
     if (DemoSyncGate.isActive()) {
       this.realContextNetworkTasksStarted = false;

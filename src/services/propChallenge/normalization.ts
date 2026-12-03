@@ -43,7 +43,6 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 const isFiniteNumber = (value: unknown): value is number =>
   typeof value === 'number' && Number.isFinite(value);
 
-
 const isPositiveDayCount = (value: unknown): value is number =>
   typeof value === 'number' && Number.isInteger(value) && value >= 1;
 
@@ -146,7 +145,6 @@ function normalizePositionProfitBasis(
     : null;
 }
 
-
 function normalizePositionSizeCounting(
   value: Record<string, unknown>
 ): { microsPerContract?: 10 } | null {
@@ -185,7 +183,6 @@ function normalizePositionProfitTiers(
 const isIsoDateString = (value: unknown): value is string =>
   typeof value === 'string' && !Number.isNaN(Date.parse(value));
 
-
 export function normalizePropChallengeRule(
   value: unknown
 ): PropChallengeRule | null {
@@ -195,7 +192,6 @@ export function normalizePropChallengeRule(
 function normalizeRule(value: unknown): PropChallengeRule | null {
   return normalizeRuleReview(value, normalizeRuleDefinition(value));
 }
-
 
 function normalizeRuleReview<T extends PropChallengeRule | PropFirmProfileRule>(
   value: unknown,
@@ -430,7 +426,6 @@ function normalizeRuleDefinition(value: unknown): PropChallengeRule | null {
       return null;
   }
 }
-
 
 function isPositiveAmount(value: unknown): value is number {
   return isFiniteNumber(value) && value > 0;
@@ -887,7 +882,6 @@ function normalizeProfitSplit(value: unknown): PropChallengeProfitSplit | null {
   }
 }
 
-
 export function isSupportedTimeZone(value: string): boolean {
   if (value.length === 0) return false;
   try {
@@ -1266,12 +1260,6 @@ function normalizeProfilePhase(value: unknown): PropFirmProfilePhase | null {
     return null;
   const applicability = parseApplicability(value);
   if (!applicability) return null;
-  
-  
-  
-  
-  
-  
   if (
     value.stage !== 'evaluation' &&
     value.stage !== 'sim_funded' &&
@@ -1294,11 +1282,6 @@ function normalizeProfilePhase(value: unknown): PropFirmProfilePhase | null {
       corrections.push(c);
     }
   }
-  
-  
-  
-  
-  
   const rules = value.rules.flatMap((rule) => {
     const normalized = normalizeProfileRule(rule);
     return normalized ? [normalized] : [];
@@ -1366,7 +1349,6 @@ function normalizeProfileFirm(value: unknown): PropFirmProfileFirm | null {
     challenges,
   };
 }
-
 
 export function normalizePropFirmIndex(
   value: unknown
@@ -1438,8 +1420,6 @@ export function normalizePropFirmProfileCatalog(
 export function normalizePropFirmProfileCatalogCache(
   value: unknown
 ): PropFirmProfileCatalogCache | undefined {
-  
-  
   if (
     !isRecord(value) ||
     value.contractVersion !== 5 ||
@@ -1796,8 +1776,6 @@ export function normalizePropChallengeConfig(
     phases.some((phase) => phase.id === value.currentPhaseId)
       ? value.currentPhaseId
       : undefined;
-  
-  
   const migratedStatus =
     value.status === 'archived'
       ? value.evaluationOutcome === 'failed' ||

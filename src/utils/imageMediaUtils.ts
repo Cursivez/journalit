@@ -2,9 +2,11 @@ import { App, TFile, normalizePath } from 'obsidian';
 import { t } from '../lang/helpers';
 import {
   convertTradingViewUrl,
+  isOpenMarketShareUrl,
   isTradingViewUrl,
   isValidImageUrl,
 } from './imageUrlUtils';
+import { resolveOpenMarketChart } from './openMarketChart';
 
 const IMAGE_EXTENSIONS = new Set([
   'jpg',
@@ -106,7 +108,6 @@ function getUrlExtension(url: string): string {
       : '';
   }
 }
-
 
 export function hasMediaFileExtension(pathOrUrl: string): boolean {
   const extension = getUrlExtension(pathOrUrl);
@@ -313,12 +314,18 @@ export function toObsidianEmbed(
     : `![[${normalized}]]`;
 }
 
-export function resolveImageInput(
+export async function resolveImageInput(
   app: App,
   input: string,
   sourcePath = ''
-): string {
+): Promise<string> {
   const normalized = normalizeMediaInput(input);
+  if (isOpenMarketShareUrl(normalized)) {
+    const image = await resolveOpenMarketChart(normalized);
+    if (image) return image;
+    throw new Error(t('image.uploader.error-invalid-url'));
+  }
+
   let finalValue = normalized;
 
   if (isTradingViewUrl(normalized)) {

@@ -269,6 +269,123 @@ export const CHART_STYLES = `
   stroke-width: 1.25px;
 }
 
+.journalit-left-on-table .journalit-dashboard-trades-chart__header--plain,
+.journalit-setup-exits .journalit-dashboard-trades-chart__header--plain {
+  border-bottom: 0;
+}
+
+.journalit-left-on-table .journalit-left-on-table__banked--gain {
+  fill: var(--journalit-pnl-positive);
+}
+
+.journalit-left-on-table .journalit-left-on-table__banked--loss {
+  fill: var(--journalit-pnl-negative);
+}
+
+.journalit-left-on-table [data-journalit-chart-mark="true"] {
+  outline: none;
+}
+
+.journalit-left-on-table [data-journalit-chart-mark="true"]:focus-visible .journalit-left-on-table__banked {
+  stroke: var(--text-normal);
+  stroke-width: 1.5px;
+}
+
+.journalit-left-on-table__legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--journalit-space-3, 12px);
+  padding: 4px 12px 8px;
+  font-size: var(--journalit-font-size-caption);
+  color: var(--text-muted);
+}
+
+.journalit-left-on-table__legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.journalit-left-on-table__swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: var(--journalit-radius-sm);
+}
+
+.journalit-left-on-table__swatch--banked {
+  background: var(--journalit-pnl-positive);
+}
+
+.journalit-left-on-table__swatch--left {
+  background: repeating-linear-gradient(
+    45deg,
+    color-mix(in srgb, var(--text-muted) 70%, transparent) 0 1.4px,
+    transparent 1.4px 3.5px
+  );
+}
+
+.journalit-setup-exits__panel {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
+.journalit-setup-exits__chart {
+  flex: 1 1 0;
+  min-height: 0;
+}
+
+.journalit-setup-exits .journalit-setup-exits__banked--gain {
+  fill: var(--journalit-pnl-positive);
+}
+
+.journalit-setup-exits .journalit-setup-exits__banked--loss {
+  fill: var(--journalit-pnl-negative);
+}
+
+.journalit-setup-exits [data-journalit-chart-mark="true"] {
+  cursor: pointer;
+  outline: none;
+}
+
+.journalit-setup-exits [data-journalit-chart-mark="true"]:focus-visible .journalit-setup-exits__banked {
+  stroke: var(--text-normal);
+  stroke-width: 1.5px;
+}
+
+.journalit-setup-exits .journalit-setup-exits__bar--thin {
+  opacity: 0.45;
+}
+
+.journalit-setup-exits .journalit-setup-exits__ideal,
+.journalit-left-on-table .journalit-left-on-table__ideal {
+  stroke: var(--text-normal);
+  stroke-width: 2px;
+}
+
+.journalit-setup-exits .journalit-setup-exits__stem,
+.journalit-left-on-table .journalit-left-on-table__stem {
+  stroke: var(--text-muted);
+  stroke-width: 1px;
+  stroke-dasharray: 2 2;
+}
+
+.journalit-setup-exits .journalit-setup-exits__none {
+  stroke: var(--text-muted);
+  stroke-width: 2px;
+  stroke-linecap: round;
+}
+
+.journalit-setup-exits .journalit-setup-exits__swatch--ideal,
+.journalit-left-on-table .journalit-left-on-table__swatch--ideal {
+  height: 2px;
+  background: var(--text-normal);
+}
+
 .journalit-chart-widget__legend-swatch {
   width: 12px;
   height: 2px;
@@ -301,8 +418,6 @@ export const CHART_STYLES = `
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  
-  transform: translateY(-0.125em);
 }
 
 

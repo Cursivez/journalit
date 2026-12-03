@@ -1,7 +1,5 @@
 import { normalizePath } from 'obsidian';
 
-
-
 export type ReviewImageNoteType =
   | 'drc'
   | 'weekly-review'
@@ -9,20 +7,15 @@ export type ReviewImageNoteType =
   | 'quarterly-review'
   | 'yearly-review';
 
-
 export interface ImagesWidgetBlock {
-  
   readonly position: number;
-  
   readonly id?: string;
-  
   readonly key: string;
 }
 
 const IMAGES_FENCE = '```journalit-images';
 const WIDGET_UPLOAD_NAME =
   /^(?:img|drc|weekly|monthly|quarterly|yearly)(?:-[A-Za-z0-9]+)*-\d{10,}\.[^.]+$/i;
-
 
 export function findImagesWidgets(content: string): ImagesWidgetBlock[] {
   const lines = content.split('\n');
@@ -62,7 +55,6 @@ export function normalizeReviewImagesByWidget(
   return result;
 }
 
-
 export function widgetImages(
   frontmatter: Readonly<Record<string, unknown>>,
   block: ImagesWidgetBlock
@@ -75,13 +67,11 @@ export function widgetImages(
   return block.position === 1 ? normalizeReviewImages(frontmatter.images) : [];
 }
 
-
 export function reviewMediaFolder(notePath: string): string {
   const lastSlash = notePath.lastIndexOf('/');
   const parent = lastSlash > 0 ? notePath.substring(0, lastSlash) : '';
   return parent ? `${parent}/media` : 'media';
 }
-
 
 export function reviewImageFilename(
   noteType: ReviewImageNoteType | null,
@@ -121,7 +111,6 @@ export function reviewImageFilename(
       return `img-${timestamp}${extension}`;
   }
 }
-
 
 export function isReviewWidgetUpload(
   resolvedPath: string,

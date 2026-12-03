@@ -15,7 +15,6 @@ export interface AgentReviewAnswer {
   readonly answer: string;
 }
 
-
 export interface AgentReviewRevisionContent {
   readonly summary: string;
   readonly answers: readonly AgentReviewAnswer[];
@@ -58,13 +57,11 @@ export async function createAgentReviewQuestionId(
   return `question_${await hashText(encodedIdentity, hash)}`;
 }
 
-
 export function keyLevelsKey(levels: AgentReviewKeyLevels): unknown {
   return [levels.support, levels.resistance].map((side) =>
     side.map((level) => [level.price, level.importance])
   );
 }
-
 
 export function keyLevelGroupsKey(
   groups: readonly AgentReviewKeyLevelGroup[]
@@ -94,14 +91,11 @@ export async function createAgentReviewRevision(
     goals: content.goals.map((goal) => [goal.text, goal.done]),
     checklist: content.checklist.map((item) => [item.text, item.done]),
     keyLevels: keyLevelsKey(content.keyLevels),
-    
     ...(content.keyLevelGroups.length > 0
       ? { keyLevelGroups: keyLevelGroupsKey(content.keyLevelGroups) }
       : {}),
     grades: [content.grades.mental, content.grades.technical],
     reviewed: content.reviewed,
-    
-    
     ...(content.marketBias.length > 0
       ? {
           marketBias: content.marketBias.map((entry) => [

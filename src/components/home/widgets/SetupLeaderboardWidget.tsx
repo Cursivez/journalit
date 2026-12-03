@@ -1,5 +1,3 @@
-
-
 import React, { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import { Check, X } from '../../shared/icons/ObsidianIcon';
 import { Button } from '../../ui/Button';
@@ -21,7 +19,7 @@ import {
 } from '../../../hooks/useDisplayPolicy';
 import {
   calculateWinRateExcludingBreakeven,
-  classifyPnLWithBreakEvenSettings,
+  classifyTradePnL,
 } from '../../../utils/breakEvenRange';
 import {
   getEffectivePnL,
@@ -54,7 +52,6 @@ interface TopBreakdownStats {
   key: string;
   displayName: string;
   totalPnL: number;
-  
   totalR: number | undefined;
   tradeCount: number;
   winCount: number;
@@ -93,9 +90,8 @@ interface BuildTopBreakdownStatsOptions {
   trades: Trade[] | undefined;
   dimension: TopBreakdownDimension;
   valueMode: TopBreakdownValueMode;
-  breakEvenSettings: Parameters<typeof classifyPnLWithBreakEvenSettings>[1];
+  breakEvenSettings: Parameters<typeof classifyTradePnL>[1];
   defaultRiskAmount: number | undefined;
-  
   displayRMultiples: boolean;
 }
 
@@ -158,8 +154,6 @@ const getGroupingValues = (
   }
 
   if (dimension === 'tickers') {
-    
-    
     const ticker = normalizeText(trade.instrument).toUpperCase();
     return ticker ? [ticker] : [];
   }
@@ -179,7 +173,6 @@ const getDisplayNameForValue = (
 
   return value;
 };
-
 
 const getTopBreakdownTotal = (
   stat: TopBreakdownStats,
@@ -268,12 +261,10 @@ const TopBreakdownConfigPanel: React.FC<TopBreakdownConfigPanelProps> = ({
       {DIMENSION_OPTIONS.map((option) => (
         <button
           key={option.value}
+          type="button"
           onClick={() => onDraftDimensionChange(option.value)}
-          className={`journalit-home-setups__chip ${
-            draftDimension === option.value
-              ? 'journalit-home-setups__chip--active'
-              : ''
-          }`}
+          className="journalit-chip"
+          aria-pressed={draftDimension === option.value}
         >
           {option.label}
         </button>
@@ -284,12 +275,10 @@ const TopBreakdownConfigPanel: React.FC<TopBreakdownConfigPanelProps> = ({
       {VALUE_MODE_OPTIONS.map((option) => (
         <button
           key={option.value}
+          type="button"
           onClick={() => onDraftValueModeChange(option.value)}
-          className={`journalit-home-setups__chip ${
-            draftValueMode === option.value
-              ? 'journalit-home-setups__chip--active'
-              : ''
-          }`}
+          className="journalit-chip"
+          aria-pressed={draftValueMode === option.value}
         >
           {option.label}
         </button>
@@ -482,10 +471,11 @@ const buildTopBreakdownStats = ({
       trade.riskAmount,
       defaultRiskAmount
     );
-    const outcome = classifyPnLWithBreakEvenSettings(
+    const outcome = classifyTradePnL(
       pnl,
       breakEvenSettings,
-      trade.breakEvenAccountCurrentBalance
+      trade.breakEvenAccountCurrentBalance,
+      trade
     );
 
     for (const value of values) {
@@ -547,8 +537,6 @@ const SetupLeaderboardWidgetComponent: React.FC<
 > = ({ plugin, instanceId }) => {
   const { dashboardData, forceRefreshData } = useDashboardData();
   const { currency: liveCurrency } = useCurrency();
-  
-  
   const currency = dashboardData?.currency ?? liveCurrency;
   const { formatValue, shouldMask } = useDisplayFormatter();
 

@@ -7,7 +7,6 @@ interface DatedFilters {
   datePreset?: DatePresetSelection;
 }
 
-
 export function useDatePresetRollover<T extends DatedFilters>(
   filters: T,
   apply: (next: T) => void

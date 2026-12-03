@@ -1,5 +1,3 @@
-
-
 export const monthlyReviewStyles = `
 
 .monthly-review {

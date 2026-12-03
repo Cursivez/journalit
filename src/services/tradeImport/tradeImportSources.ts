@@ -1,5 +1,3 @@
-
-
 import { t } from '../../lang/helpers';
 import type { BrokerLogo } from '../onboarding/brokerLogos.generated';
 import {
@@ -20,7 +18,6 @@ import type { TradeImportCapabilities } from './types';
 
 export type TradeImportAssetType = LocalCSVTemplate['asset_type'];
 
-
 export function tradeImportSourceLabel(
   brokerId: string,
   capabilities: TradeImportCapabilities | null
@@ -35,16 +32,12 @@ export function tradeImportSourceLabel(
 }
 
 export interface TradeImportSourceOption {
-  
   id: string;
   label: string;
   logo?: BrokerLogo;
-  
   tradeSync?: TradeSyncSuggestion;
-  
   syncOnly?: true;
 }
-
 
 export function buildTradeImportSourceOptions(
   capabilities: TradeImportCapabilities,
@@ -59,8 +52,6 @@ export function buildTradeImportSourceOptions(
       suggestion,
     ])
   );
-  
-  
   const options: TradeImportSourceOption[] = [];
 
   for (const entry of buildOnboardingBrokerOptions(capabilities)) {
@@ -81,8 +72,6 @@ export function buildTradeImportSourceOptions(
     const broker = entry.importBrokerId
       ? importBrokers.get(entry.importBrokerId.toUpperCase())
       : undefined;
-    
-    
     if (!broker || broker.id === MANUAL_IMPORT_BROKER_ID) continue;
     const logo = getBrokerLogo(broker.id);
     const tradeSync = getTradeSyncSuggestion(broker.id);
@@ -102,7 +91,6 @@ export function buildTradeImportSourceOptions(
     ? [favorite, ...options.filter((option) => option !== favorite)]
     : options;
 }
-
 
 const SINGLE_ASSET_CLASS_BROKERS: Readonly<
   Record<string, TradeImportAssetType>
@@ -130,9 +118,7 @@ export const isTradeImportAssetType = (
   value === 'forex' ||
   value === 'crypto';
 
-
 const FALLBACK_ASSET_TYPE: TradeImportAssetType = 'stock';
-
 
 export function defaultTradeImportAssetType(
   settings: Pick<JournalitSettings, 'csvLastAssetType'>,
@@ -147,12 +133,10 @@ export function defaultTradeImportAssetType(
   if (inferred) return inferred;
   const last = settings.csvLastAssetType?.__last;
   if (isTradeImportAssetType(last)) return last;
-  
   return isTradeImportAssetType(onboardingAssetFocus)
     ? onboardingAssetFocus
     : FALLBACK_ASSET_TYPE;
 }
-
 
 export async function rememberTradeImportAssetType(
   plugin: Pick<JournalitPlugin, 'settings' | 'saveSettings'>,

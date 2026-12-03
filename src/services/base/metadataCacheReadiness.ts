@@ -13,7 +13,6 @@ export function isMetadataCacheResolved(app: App): boolean {
   );
 }
 
-
 export function whenMetadataCacheResolved(
   app: App,
   timeoutMs: number,

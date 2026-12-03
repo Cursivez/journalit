@@ -13,6 +13,7 @@ import {
   aggregateDemonTrackerData,
   resolveDemonTrackerOptions,
 } from './shared/demonTrackerAggregation';
+import { TruncatedText } from './shared/TruncatedText';
 
 const asDemonTrades = (value: unknown): PartialTradeFrontmatter[] =>
   Array.isArray(value)
@@ -157,8 +158,8 @@ export const DemonTrackerWidget: React.FC<DemonTrackerWidgetProps> = React.memo(
       
       const rowCount = 4;
       return (
-        <div className="journalit-demon-tracker journalit-reviewv2-table-container journalit-reviewv2-demontracker">
-          <table className="journalit-reviewv2-table journalit-reviewv2-table--compact journalit-reviewv2-demontracker-threshold-table">
+        <div className="journalit-demon-tracker journalit-reviewv2-table-container journalit-reviewv2-table-container--fit journalit-reviewv2-demontracker">
+          <table className="journalit-reviewv2-table journalit-reviewv2-table--compact journalit-reviewv2-table--fit journalit-reviewv2-demontracker-threshold-table">
             <thead>
               <tr>
                 {thresholdColumns.map((col) => (
@@ -184,7 +185,7 @@ export const DemonTrackerWidget: React.FC<DemonTrackerWidgetProps> = React.memo(
                   key={`skeleton-row-${i + 1}-of-${rowCount}`}
                   className="journalit-reviewv2-table-row journalit-reviewv2-table-row--static"
                 >
-                  <td className="journalit-reviewv2-table-cell journalit-reviewv2-table-cell--compact journalit-reviewv2-demontracker-demon-cell">
+                  <td className="journalit-reviewv2-table-cell journalit-reviewv2-table-cell--compact journalit-reviewv2-demontracker-demon-cell journalit-reviewv2-table-cell--label">
                     <SkeletonBox width={80} height={14} borderRadius="4px" />
                   </td>
                   {thresholdSteps.map((num) => (
@@ -256,8 +257,8 @@ export const DemonTrackerWidget: React.FC<DemonTrackerWidgetProps> = React.memo(
     
     if (useExtendedLayout) {
       return (
-        <div className="journalit-demon-tracker journalit-reviewv2-table-container journalit-reviewv2-demontracker">
-          <table className="journalit-reviewv2-table journalit-reviewv2-table--compact">
+        <div className="journalit-demon-tracker journalit-reviewv2-table-container journalit-reviewv2-table-container--fit journalit-reviewv2-demontracker">
+          <table className="journalit-reviewv2-table journalit-reviewv2-table--compact journalit-reviewv2-table--fit">
             <thead>
               <tr>
                 {EXTENDED_COLUMNS.map((col) => (
@@ -284,8 +285,8 @@ export const DemonTrackerWidget: React.FC<DemonTrackerWidgetProps> = React.memo(
                   key={demon.mistake}
                   className="journalit-reviewv2-table-row journalit-reviewv2-table-row--static"
                 >
-                  <td className="journalit-reviewv2-table-cell journalit-reviewv2-table-cell--compact journalit-reviewv2-align-left journalit-reviewv2-demontracker-demon-cell">
-                    {demon.mistake}
+                  <td className="journalit-reviewv2-table-cell journalit-reviewv2-table-cell--compact journalit-reviewv2-align-left journalit-reviewv2-demontracker-demon-cell journalit-reviewv2-table-cell--label">
+                    <TruncatedText value={demon.mistake} twoLines={true} />
                   </td>
                   <td className="journalit-reviewv2-table-cell journalit-reviewv2-table-cell--compact journalit-reviewv2-table-cell--emphasis">
                     <span
@@ -331,8 +332,8 @@ export const DemonTrackerWidget: React.FC<DemonTrackerWidgetProps> = React.memo(
 
     
     return (
-      <div className="journalit-demon-tracker journalit-reviewv2-table-container journalit-reviewv2-demontracker">
-        <table className="journalit-reviewv2-table journalit-reviewv2-table--compact journalit-reviewv2-demontracker-threshold-table">
+      <div className="journalit-demon-tracker journalit-reviewv2-table-container journalit-reviewv2-table-container--fit journalit-reviewv2-demontracker">
+        <table className="journalit-reviewv2-table journalit-reviewv2-table--compact journalit-reviewv2-table--fit journalit-reviewv2-demontracker-threshold-table">
           <thead>
             <tr>
               {thresholdColumns.map((col) => (
@@ -358,8 +359,8 @@ export const DemonTrackerWidget: React.FC<DemonTrackerWidgetProps> = React.memo(
                 key={demon.mistake}
                 className="journalit-reviewv2-table-row journalit-reviewv2-table-row--static"
               >
-                <td className="journalit-reviewv2-table-cell journalit-reviewv2-table-cell--compact journalit-reviewv2-demontracker-demon-cell">
-                  {demon.mistake}
+                <td className="journalit-reviewv2-table-cell journalit-reviewv2-table-cell--compact journalit-reviewv2-demontracker-demon-cell journalit-reviewv2-table-cell--label">
+                  <TruncatedText value={demon.mistake} twoLines={true} />
                 </td>
                 {thresholdSteps.map((num) => (
                   <td

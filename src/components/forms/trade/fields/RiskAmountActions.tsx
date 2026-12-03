@@ -1,5 +1,3 @@
-
-
 import React, {
   createContext,
   use,
@@ -13,18 +11,15 @@ import { usePlugin } from '../../../../hooks/usePlugin';
 import { t } from '../../../../lang/helpers';
 import { SETTINGS_TAB_IDS } from '../../../../settings/types';
 
-
 export const TRADE_FORM_RISK_AMOUNT_INPUT_ID =
   'journalit-trade-form-risk-amount';
 
 interface TradeFormRiskNavigation {
-  
   goToRiskAmount: () => void;
 }
 
 export const TradeFormRiskNavigationContext =
   createContext<TradeFormRiskNavigation | null>(null);
-
 
 export function useTradeFormRiskNavigation(
   formRef: RefObject<HTMLFormElement | null>,

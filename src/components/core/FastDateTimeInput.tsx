@@ -1,5 +1,3 @@
-
-
 import React, {
   useState,
   useContext,
@@ -30,7 +28,6 @@ import {
 
 import { t } from '../../lang/helpers';
 
-
 function getUse24HourTime(): boolean {
   try {
     const plugin = getPluginInstance();
@@ -43,15 +40,14 @@ function getUse24HourTime(): boolean {
 interface FastDateTimeInputProps {
   label?: string;
   ariaLabel?: string;
+  
+  ariaLabelledBy?: string;
   value?: Date | string;
   onChange?: (date: Date | string | undefined) => void;
-  
   commitValidSegmentChangesImmediately?: boolean;
   includeTime?: boolean;
-  
   showSeconds?: boolean;
   timeOnly?: boolean;
-  
   use24HourTime?: boolean;
   required?: boolean;
   error?: string;
@@ -109,7 +105,6 @@ function timeString(date: Date): string {
   return `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
 }
 
-
 function withFastDateTimeDefaults(props: FastDateTimeInputProps) {
   return {
     ...props,
@@ -128,7 +123,6 @@ function withFastDateTimeDefaults(props: FastDateTimeInputProps) {
   };
 }
 
-
 function resolveDraftErrors({
   segments,
   dateResult,
@@ -142,7 +136,6 @@ function resolveDraftErrors({
 }: {
   segments: SegmentState;
   dateResult: DateDraftResult;
-  
   timeResult: SegmentValueResult | undefined;
   dateTouched: boolean;
   required: boolean;
@@ -178,13 +171,17 @@ function resolveDraftErrors({
 
 const flag = (value: boolean) => (value ? 'true' : 'false');
 
-
 const groupLabelling = (
   label: string | undefined,
   ariaLabel: string | undefined,
+  ariaLabelledBy: string | undefined,
   labelId: string
-) => (label ? { 'aria-labelledby': labelId } : { 'aria-label': ariaLabel });
-
+) =>
+  label
+    ? { 'aria-labelledby': labelId }
+    : ariaLabelledBy
+      ? { 'aria-labelledby': ariaLabelledBy }
+      : { 'aria-label': ariaLabel };
 
 const visibleParts = ({
   controllerOnly,
@@ -260,8 +257,30 @@ function SegmentInput({
   );
 }
 
-type TimeSegment = 'hour' | 'minute' | 'second';
 
+const segmentTarget = (event: UIEvent): HTMLInputElement | null => {
+  const node = event.targetNode;
+  return node !== null &&
+    node.instanceOf(HTMLInputElement) &&
+    node.dataset.segment
+    ? node
+    : null;
+};
+
+function selectFocusedSegment(event: React.FocusEvent<HTMLDivElement>) {
+  segmentTarget(event.nativeEvent)?.select();
+}
+
+
+function focusSegmentWithSelection(event: React.MouseEvent<HTMLDivElement>) {
+  const segment = segmentTarget(event.nativeEvent);
+  if (!segment || segment.disabled) return;
+  if (segment.ownerDocument.activeElement === segment) return;
+  event.preventDefault();
+  segment.focus();
+}
+
+type TimeSegment = 'hour' | 'minute' | 'second';
 
 function TimeSegmentGroup({
   values,
@@ -343,6 +362,7 @@ export const FastDateTimeInput: React.FC<FastDateTimeInputProps> = React.memo(
     const {
       label,
       ariaLabel,
+      ariaLabelledBy,
       value,
       onChange,
       commitValidSegmentChangesImmediately,
@@ -364,7 +384,6 @@ export const FastDateTimeInput: React.FC<FastDateTimeInputProps> = React.memo(
       onPickerClose,
       closePickerOnQuickAction,
     } = withFastDateTimeDefaults(props);
-    
     const userDateFormat = getUserDateFormat();
     const use24HourTime = useMemo(
       () => use24HourTimeOverride ?? getUse24HourTime(),
@@ -372,7 +391,6 @@ export const FastDateTimeInput: React.FC<FastDateTimeInputProps> = React.memo(
     );
     const shouldShowSeconds = showSeconds && includeTime && !timeOnly;
 
-    
     const normalizedValue = useMemo(() => {
       if (!value) return defaultDateWhenEmpty;
       return parseStoredDateLikeValue(value, { includeTime, timeOnly });
@@ -381,8 +399,6 @@ export const FastDateTimeInput: React.FC<FastDateTimeInputProps> = React.memo(
     const shouldDisplayBlankTime = !value && Boolean(defaultDateWhenEmpty);
 
     const [segments, setSegments] = useState(INITIAL_SEGMENTS);
-    
-    
     const segmentsRef = useRef(segments);
     const draftDirty = useRef(false);
     const dispatchSegments = useCallback((update: Partial<SegmentState>) => {
@@ -425,7 +441,6 @@ export const FastDateTimeInput: React.FC<FastDateTimeInputProps> = React.memo(
       [dispatchSegments]
     );
 
-    
     const dayRef = useRef<HTMLInputElement>(null);
     const monthRef = useRef<HTMLInputElement>(null);
     const yearRef = useRef<HTMLInputElement>(null);
@@ -481,8 +496,6 @@ export const FastDateTimeInput: React.FC<FastDateTimeInputProps> = React.memo(
       [dispatchSegments, includeTime, timeOnly, use24HourTime]
     );
 
-    
-    
     const normalizedTimestamp = normalizedValue?.getTime();
     const usesBlankTimeDate = Boolean(onBlankTimeDateChange);
     useEffect(() => {
@@ -514,7 +527,6 @@ export const FastDateTimeInput: React.FC<FastDateTimeInputProps> = React.memo(
       usesBlankTimeDate,
     ]);
 
-    
     const validateTime = useCallback(
       (
         h: number,
@@ -522,16 +534,13 @@ export const FastDateTimeInput: React.FC<FastDateTimeInputProps> = React.memo(
         meridiem: 'AM' | 'PM',
         s = 0
       ): { hours: number; minutes: number; seconds: number } => {
-        
         const minutes = Math.max(0, Math.min(59, m));
         const seconds = Math.max(0, Math.min(59, s));
 
         let hours = h;
         if (use24HourTime) {
-          
           hours = Math.max(0, Math.min(23, h));
         } else {
-          
           hours = Math.max(1, Math.min(12, h));
           if (meridiem === 'PM' && hours !== 12) hours += 12;
           else if (meridiem === 'AM' && hours === 12) hours = 0;
@@ -542,7 +551,6 @@ export const FastDateTimeInput: React.FC<FastDateTimeInputProps> = React.memo(
       [use24HourTime]
     );
 
-    
     const buildValueFromSegments = useCallback(
       (
         candidateSegments: SegmentState,
@@ -562,7 +570,6 @@ export const FastDateTimeInput: React.FC<FastDateTimeInputProps> = React.memo(
             return { kind: 'empty' };
           }
 
-          
           const h = parseInt(candidateHour, 10);
           const m = parseInt(candidateMinute, 10);
           if (isNaN(h) || isNaN(m)) {
@@ -571,7 +578,6 @@ export const FastDateTimeInput: React.FC<FastDateTimeInputProps> = React.memo(
 
           const { hours, minutes } = validateTime(h, m, meridiem);
 
-          
           const timeString = `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
           return { kind: 'value', value: timeString };
         }
@@ -647,7 +653,6 @@ export const FastDateTimeInput: React.FC<FastDateTimeInputProps> = React.memo(
       [onBlankTimeDateChange, onChange]
     );
 
-    
     const updateValue = useCallback(
       (meridiem?: 'AM' | 'PM') => {
         emitValue(buildValueFromSegments(segmentsRef.current, meridiem));
@@ -665,7 +670,6 @@ export const FastDateTimeInput: React.FC<FastDateTimeInputProps> = React.memo(
         current.ampm,
         parseInt(current.second || '0', 10)
       );
-      
       dispatchSegments({
         hour: String(use24HourTime ? hours : hours % 12 || 12).padStart(2, '0'),
         minute: String(minutes).padStart(2, '0'),
@@ -679,7 +683,6 @@ export const FastDateTimeInput: React.FC<FastDateTimeInputProps> = React.memo(
       const edited = draftDirty.current;
       dispatchSegments(padDateDraft(segmentsRef.current));
       reconcileTimeDraft();
-      
       if (!edited) return false;
       return emitValue(buildValueFromSegments(segmentsRef.current));
     }, [
@@ -772,7 +775,6 @@ export const FastDateTimeInput: React.FC<FastDateTimeInputProps> = React.memo(
       }
     }, [ampm, hour, includeTime, minute, setAmpm, timeOnly, updateValue]);
 
-    
     const handleSegmentChange = (
       value: string,
       segment: EditableSegment,
@@ -788,7 +790,6 @@ export const FastDateTimeInput: React.FC<FastDateTimeInputProps> = React.memo(
       draftDirty.current = true;
       setter(digits);
 
-      
       if (
         (dateSegment || commitValidSegmentChangesImmediately) &&
         !(segment === 'year' && digits.length === 2)
@@ -810,7 +811,6 @@ export const FastDateTimeInput: React.FC<FastDateTimeInputProps> = React.memo(
       }
     };
 
-    
     const commitDateTimeSegments = useCallback(
       (event: React.FocusEvent<HTMLDivElement>) => {
         const isStillEditing = [
@@ -877,10 +877,6 @@ export const FastDateTimeInput: React.FC<FastDateTimeInputProps> = React.memo(
     });
 
     const acceptPickerDate = (date: Date | undefined, blankTime = false) => {
-      
-      
-      
-      
       if (date || !normalizedValue) syncSegmentsWithValue(date, blankTime);
       setDateTouched(true);
       emitValue(
@@ -943,7 +939,6 @@ export const FastDateTimeInput: React.FC<FastDateTimeInputProps> = React.memo(
               : parseInt(current.second, 10) || 0,
             0
           );
-          
           if (minDate && date < minDate) date.setTime(minDate.getTime());
         }
         acceptPickerDate(date);
@@ -969,11 +964,6 @@ export const FastDateTimeInput: React.FC<FastDateTimeInputProps> = React.memo(
       if (openPickerSignal > 0) openPicker();
     }, [openPicker, openPickerSignal]);
 
-    
-    
-    
-    
-    
     const getDateSegments = () => {
       const timeRef = includeTime || timeOnly ? hourRef : undefined;
 
@@ -994,7 +984,7 @@ export const FastDateTimeInput: React.FC<FastDateTimeInputProps> = React.memo(
                   ? monthRef
                   : userDateFormat === 'MMDDYY'
                     ? yearRef
-                    :  timeRef
+                    : timeRef
               )
             }
             onKeyDown={handleSegmentKeyDown}
@@ -1022,7 +1012,7 @@ export const FastDateTimeInput: React.FC<FastDateTimeInputProps> = React.memo(
                   ? yearRef
                   : userDateFormat === 'MMDDYY'
                     ? dayRef
-                    :  dayRef
+                    : dayRef
               )
             }
             onKeyDown={handleSegmentKeyDown}
@@ -1100,7 +1090,6 @@ export const FastDateTimeInput: React.FC<FastDateTimeInputProps> = React.memo(
       }
     };
 
-    
     const labelId = useId();
     const hasTimeContent = includeTime || timeOnly;
     const visible = visibleParts({
@@ -1123,7 +1112,7 @@ export const FastDateTimeInput: React.FC<FastDateTimeInputProps> = React.memo(
           ref={containerRef}
           dir="ltr"
           role="group"
-          {...groupLabelling(label, ariaLabel, labelId)}
+          {...groupLabelling(label, ariaLabel, ariaLabelledBy, labelId)}
           className="journalit-fast-datetime__container"
           data-date-only={flag(!hasTimeContent)}
           data-timestamp={flag(includeTime && !timeOnly)}
@@ -1131,8 +1120,9 @@ export const FastDateTimeInput: React.FC<FastDateTimeInputProps> = React.memo(
           data-has-error={flag(Boolean(displayedError))}
           aria-describedby={describedBy}
           onBlur={commitDateTimeSegments}
+          onFocus={selectFocusedSegment}
+          onMouseDown={focusSegmentWithSelection}
         >
-          
           {visible.date && (
             <div className="journalit-fast-datetime__date-group">
               {getDateSegments().map((segment, i) => (
@@ -1148,7 +1138,6 @@ export const FastDateTimeInput: React.FC<FastDateTimeInputProps> = React.memo(
             </div>
           )}
 
-          
           {visible.time && (
             <TimeSegmentGroup
               values={{ hour, minute, second, ampm }}
@@ -1175,7 +1164,6 @@ export const FastDateTimeInput: React.FC<FastDateTimeInputProps> = React.memo(
             />
           )}
 
-          
           {visible.picker && (
             <button
               ref={calendarButtonRef}

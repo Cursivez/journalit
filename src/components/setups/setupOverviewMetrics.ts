@@ -8,9 +8,7 @@ import type {
 interface MetricOptionDisplay {
   labelKey: TranslationKey;
   displayKind: 'count' | 'pnl' | 'percentage' | 'metric' | 'rMultiple';
-  
   precision?: number;
-  
   neutralTone?: boolean;
 }
 
@@ -135,9 +133,7 @@ export const PAIR_R_METRIC_KEYS = new Set<SetupPairMetricKey>([
 
 export const SETUP_PAIR_MIN_TRADES = 5;
 
-
 export const ALL_OUTCOMES_ONLY_METRIC_KEYS: ReadonlySet<SetupOverviewMetricKey> =
   new Set<SetupOverviewMetricKey>(['winRate', 'profitFactor']);
-
 
 export const OUTCOME_SCOPE_FALLBACK_METRIC_KEY: MetricKey = 'shareOfTrades';

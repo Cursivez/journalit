@@ -25,6 +25,8 @@ import { useEventBus } from '../../hooks/useEventBus';
 import { formatDateDisplay } from '../../utils/dateUtils';
 import { formatLocalizedReviewDate } from '../../utils/localizedDateTime';
 import { t } from '../../lang/helpers';
+import { Input } from '../core/Input';
+import { IconButton } from '../ui/IconButton';
 import { resolveSidebarTabNavigation } from '../../navigation/sidebarTabBehavior';
 import { calculateEffectiveRMultiple } from '../../utils/formatting';
 import { getAccountCount, getDisplayPnL } from '../../utils/pnlUtils';
@@ -32,7 +34,7 @@ import { useDisplayFormatter } from '../../hooks/useDisplayPolicy';
 import { isTradeOpenWithContext } from '../../utils/tradeStatusUtils';
 import {
   type BreakEvenRangeSettings,
-  classifyPnLWithBreakEvenSettings,
+  classifyTradePnL,
 } from '../../utils/breakEvenRange';
 import {
   attachBreakEvenAccountBalancesToTrade,
@@ -156,8 +158,6 @@ const REVIEW_ICONS: Record<string, ObsidianIconComponent> = {
   'quarterly-review': CalendarCheck,
   'yearly-review': CalendarHeart,
 };
-
-
 
 const DATE_FORMATS = {
   monthLong: new Intl.DateTimeFormat('en-US', { month: 'long' }),
@@ -478,7 +478,7 @@ interface SidebarSearchProps {
 interface SidebarSearchInputProps {
   query: string;
   inputRef: React.RefObject<HTMLInputElement | null>;
-  onInputChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  onInputChange: (value: string) => void;
   onInputKeyDown: (e: React.KeyboardEvent<HTMLInputElement>) => void;
   onClear: () => void;
 }
@@ -508,8 +508,9 @@ const SidebarSearchInput: React.FC<SidebarSearchInputProps> = ({
       <div className="journalit-nav-search-icon">
         <Search size={14} />
       </div>
-      <input
+      <Input
         ref={inputRef}
+        containerClassName="journalit-nav-search-field"
         className="journalit-nav-search-input"
         type="text"
         placeholder={t('navigation.search.placeholder')}
@@ -518,14 +519,14 @@ const SidebarSearchInput: React.FC<SidebarSearchInputProps> = ({
         onKeyDown={onInputKeyDown}
       />
       {query && (
-        <button
+        <IconButton
           className="journalit-nav-search-clear"
+          ariaLabel={t('navigation.search.clear')}
+          tooltip={false}
           onClick={onClear}
-          aria-label={t('navigation.search.clear')}
-          type="button"
         >
-          <X size={12} />
-        </button>
+          <X size={12} aria-hidden="true" />
+        </IconButton>
       )}
     </div>
   </div>
@@ -809,10 +810,6 @@ const useSidebarSearchData = (plugin: JournalitPlugin) => {
     loadReviews();
   }, [loadReviews]);
 
-  
-  
-  
-  
   const handleSettingsChanged = useCallback(() => {
     if (
       plugin.settings.trade.dateFormat !== loadedReviewDateFormatRef.current
@@ -856,12 +853,14 @@ interface SidebarSearchExecutionContext {
 }
 
 function getSidebarTradeStatusKeywords({
+  trade,
   tradeStatus,
   isOpen,
   pnl,
   breakEvenSettings,
   breakEvenBalance,
 }: {
+  trade: SidebarTrade;
   tradeStatus?: string;
   isOpen: boolean;
   pnl: number | null;
@@ -872,9 +871,7 @@ function getSidebarTradeStatusKeywords({
   if (isOpen) return ['open'];
   if (pnl === null) return ['closed', 'unknown'];
 
-  switch (
-    classifyPnLWithBreakEvenSettings(pnl, breakEvenSettings, breakEvenBalance)
-  ) {
+  switch (classifyTradePnL(pnl, breakEvenSettings, breakEvenBalance, trade)) {
     case 'win':
       return ['closed', 'win', 'profit'];
     case 'loss':
@@ -882,8 +879,6 @@ function getSidebarTradeStatusKeywords({
     case 'breakeven':
       return ['closed', 'breakeven', 'break even', 'break-even'];
     case 'unknown':
-      
-      
       return ['closed'];
   }
 }
@@ -979,6 +974,7 @@ const performSidebarSearch = ({
     });
 
     const statusKeywords = getSidebarTradeStatusKeywords({
+      trade,
       tradeStatus: trade.tradeStatus,
       isOpen,
       pnl: rawPnl,
@@ -1213,8 +1209,7 @@ export const SidebarSearch: React.FC<SidebarSearchProps> = ({
   );
 
   const handleInputChange = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement>) => {
-      const value = e.target.value;
+    (value: string) => {
       const trimmedValue = value.trim();
 
       setQuery(value);

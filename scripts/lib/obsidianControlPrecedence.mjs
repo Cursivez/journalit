@@ -1,11 +1,8 @@
 
 
 export const CONTROL_BOOST = {
-  
-  
   button: ':is(button):defined',
   select: ':is(select):not(:disabled):not(.mod-disabled)',
-  
   
   input: ':is(input:enabled, input:disabled)',
   textarea: ':is(textarea:enabled, textarea:disabled)',
@@ -14,8 +11,6 @@ export const CONTROL_BOOST = {
 const CONTROL_TAGS = Object.keys(CONTROL_BOOST);
 
 const STRING_LITERAL = /(['"`])((?:(?!\1)[^\\]|\\.)*)\1/g;
-
-
 
 export function splitSelectorList(text) {
   const parts = [];
@@ -64,7 +59,6 @@ export function specificity(selector) {
   return [ids, classes, types];
 }
 
-
 function subjectStart(selector) {
   let depth = 0;
   let start = 0;
@@ -76,7 +70,6 @@ function subjectStart(selector) {
   }
   return start;
 }
-
 
 function pseudoElementStart(subject) {
   let depth = 0;
@@ -95,15 +88,11 @@ function pseudoElementStart(subject) {
   return subject.length;
 }
 
-
 function subjectControls(selector, controlClasses) {
   const subject = selector.slice(subjectStart(selector));
   const type = subject.match(/^([a-zA-Z][\w-]*)/)?.[1];
   if (type)
     return CONTROL_TAGS.includes(type) ? { type, controls: [type] } : null;
-  
-  
-  
   const searchable = subject
     .replace(/:not\((?:[^()]|\([^()]*\))*\)/g, '')
     .replace(/:(?:is|where)\(((?:[^()]|\([^()]*\))*)\)/g, ' $1 ');
@@ -128,7 +117,6 @@ function boostSelector(selector, control) {
   );
 }
 
-
 export function boostSelectorList(selectorText, controlClasses) {
   const out = [];
   let changed = false;
@@ -143,13 +131,8 @@ export function boostSelectorList(selectorText, controlClasses) {
     }
     changed = true;
     if (target.type && target.type !== 'select') {
-      
-      
       out.push(boostSelector(selector, target.type));
     } else {
-      
-      
-      
       out.push(
         selector,
         ...target.controls.map((control) => boostSelector(selector, control))
@@ -161,7 +144,6 @@ export function boostSelectorList(selectorText, controlClasses) {
 
 const VERBATIM_AT_RULE =
   /^@(?:-[a-z]+-)?(?:keyframes|font-face|page|counter-style|property)\b/i;
-
 
 export function enforceControlPrecedence(css, controlClasses) {
   const blockEnd = (from) => {
@@ -190,7 +172,6 @@ export function enforceControlPrecedence(css, controlClasses) {
       break;
     }
     let prelude = css.slice(i, open);
-    
     const statementEnd = prelude.lastIndexOf(';');
     if (statementEnd >= 0) {
       out += prelude.slice(0, statementEnd + 1);
@@ -210,8 +191,6 @@ export function enforceControlPrecedence(css, controlClasses) {
   }
   return out;
 }
-
-
 
 function declarationValue(source, identifier) {
   const match = new RegExp(
@@ -235,7 +214,6 @@ function objectPropertyValue(objectText, key) {
   const rest = objectText.slice(match.index + match[0].length);
   return rest.match(/^(['"`])(?:(?!\1)[^\\]|\\.)*\1/)?.[0] ?? '';
 }
-
 
 function interpolationCode(expression) {
   let out = '';
@@ -269,12 +247,9 @@ function interpolationCode(expression) {
   return out;
 }
 
-
 function classTokens(source, expression, depth = 3) {
   const tokens = new Set();
   for (const literal of expression.matchAll(STRING_LITERAL)) {
-    
-    
     const before = expression.slice(0, literal.index).trimEnd();
     const after = expression
       .slice(literal.index + literal[0].length)
@@ -285,15 +260,12 @@ function classTokens(source, expression, depth = 3) {
         const value = declarationValue(source, identifier).trim();
         return /^(['"])[\w-]+\1$/.test(value) ? value.slice(1, -1) : match;
       })
-      
       .replace(/([\w-]+)\$\{[^}]*\}/g, ' $1 $1* ');
     for (const token of text.replace(/\$\{[^}]*\}/g, ' ').split(/\s+/))
       if (/^[a-zA-Z][\w-]*\*?$/.test(token)) tokens.add(token);
   }
   if (depth === 0) return tokens;
   const code = interpolationCode(expression);
-  
-  
   if (code.trim() !== expression.trim())
     for (const token of classTokens(source, code, depth - 1)) tokens.add(token);
   for (const [, object, key] of code.matchAll(
@@ -366,11 +338,7 @@ export function collectControlClasses(codeFiles, styleFiles = []) {
   const wrappers = Object.fromEntries(
     CONTROL_TAGS.map((tag) => [tag, new Set()])
   );
-  
-  
   const forwardsClassName = (text, opening) =>
-    
-    
     /(?:^|\s)\{\s*\.\.\.[\w$.]+\s*\}/.test(opening.text) ||
     /\bclassName\b/.test(
       interpolationCode(
@@ -384,9 +352,6 @@ export function collectControlClasses(codeFiles, styleFiles = []) {
       )
     );
   const enclosingComponent = (text, index) => {
-    
-    
-    
     const match = [
       ...text
         .slice(0, index)

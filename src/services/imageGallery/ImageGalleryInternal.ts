@@ -31,7 +31,7 @@ export type ReviewSourceType = Exclude<
   'trade' | 'folder'
 >;
 
-export const IMAGE_GALLERY_INDEX_VERSION = 12;
+export const IMAGE_GALLERY_INDEX_VERSION = 13;
 export const IMAGE_GALLERY_INDEX_TTL_MS = 60 * 60 * 1000;
 export const REVIEW_METADATA_READY_TIMEOUT_MS = 5000;
 export const SELECTABLE_TRADE_STATUSES: TradeStatus[] = [
@@ -94,6 +94,7 @@ export interface TradeRecord {
   breakEvenAccountCurrentBalance?: unknown;
   breakEvenAccountCurrentBalanceTotal?: unknown;
   reviewed?: unknown;
+  reviewSkipped?: unknown;
   rMultiple?: unknown;
   riskAmount?: unknown;
   account?: unknown;

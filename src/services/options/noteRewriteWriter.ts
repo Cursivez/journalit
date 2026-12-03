@@ -36,7 +36,6 @@ async function rollbackNoteRewriteNotes(
   installed: readonly InstalledNoteRewriteNote[]
 ): Promise<boolean> {
   let incomplete = false;
-  
   for (let index = installed.length - 1; index >= 0; index -= 1) {
     const entry = installed[index];
     try {
@@ -66,7 +65,6 @@ export async function installNoteRewriteNotes(
 ): Promise<NoteRewriteNoteInstall> {
   const installed: InstalledNoteRewriteNote[] = [];
   try {
-    
     for (let index = 0; index < plan.mutations.length; index += 1) {
       const mutation = plan.mutations[index];
       const file = resolveMarkdownFile(app, mutation.path);

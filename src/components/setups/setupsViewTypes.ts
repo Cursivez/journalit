@@ -18,6 +18,7 @@ import type {
   SetupTradeOutcome,
 } from '../../services/setup/setupTradeOutcome';
 import type { ObsidianIconComponent } from '../shared/icons/ObsidianIcon';
+import type { EntityAttentionItem } from '../shared/entity/types';
 
 export type SetupsViewPage = 'overview' | 'detail' | 'compare';
 export type SetupDetailAnalysisMode = 'performance' | 'execution-gap';
@@ -49,6 +50,7 @@ export interface SetupViewModel {
   advancedAnalytics?: SetupAdvancedAnalyticsBySetup;
   opportunityStats?: SetupOpportunityStats;
   completenessBadges: string[];
+  tradedOutsideRange: boolean;
 }
 
 export interface SetupTradeIndex {
@@ -58,7 +60,7 @@ export interface SetupTradeIndex {
 
 
 export type SetupOutcomeMetricsSource = (
-  outcome: Exclude<SetupOutcomeScope, 'all'>
+  outcome: SetupOutcomeScope
 ) => SetupMetricsResult;
 
 export interface SetupLinkedTrade {
@@ -254,13 +256,7 @@ export interface SetupRuleGroupViewModel {
   rules: SetupRule[];
 }
 
-export interface SetupAttentionItem {
-  key: string;
-  severity: 'info' | 'warning' | 'critical' | 'success';
-  icon: ObsidianIconComponent;
-  title: string;
-  detail: string;
-}
+export type SetupAttentionItem = EntityAttentionItem;
 
 export interface SetupCompareBreakdown {
   label: string;

@@ -449,6 +449,66 @@ export const DASHBOARD_WIDGET_PREVIEWS: Record<string, () => React.ReactNode> =
         />
       </ChartFrame>
     ),
+    mfeBars: () => (
+      <ChartFrame
+        title={widgetName('mfeBars')}
+        legend={[
+          { label: t('widget.leftOnTable.left'), tone: 'muted' },
+          { label: t('widget.leftOnTable.realized'), tone: 'pos' },
+        ]}
+        yLabels={['$1,000', '$500', '$0', '-$500']}
+        xLabels={['#2', '#10', '#20', '#30']}
+      >
+        <PlotBars
+          values={[
+            0.4, 0.6, -0.3, 0.2, 0.7, 0.5, -0.4, 0.3, 0.6, 0.1, 0.8, -0.2, 0.5,
+            0.4, 0.7, -0.3, 0.2, 0.6,
+          ]}
+          min={-0.5}
+          max={1}
+          gap={0.25}
+        />
+      </ChartFrame>
+    ),
+    idealExitBars: () => (
+      <ChartFrame
+        title={widgetName('idealExitBars')}
+        legend={[
+          { label: t('widget.leftOnTable.left'), tone: 'muted' },
+          { label: t('widget.leftOnTable.realized'), tone: 'pos' },
+        ]}
+        yLabels={['$1,000', '$500', '$0', '-$500']}
+        xLabels={['#2', '#10', '#20', '#30']}
+      >
+        <PlotBars
+          values={[
+            0.4, 0.6, -0.3, 0.2, 0.7, 0.5, -0.4, 0.3, 0.6, 0.1, 0.8, -0.2, 0.5,
+            0.4, 0.7, -0.3, 0.2, 0.6,
+          ]}
+          min={-0.5}
+          max={1}
+          gap={0.25}
+        />
+      </ChartFrame>
+    ),
+    setupExitBars: () => (
+      <ChartFrame
+        title={widgetName('setupExitBars')}
+        legend={[
+          { label: t('widget.setupExits.mfe'), tone: 'muted' },
+          { label: t('widget.leftOnTable.realized'), tone: 'pos' },
+        ]}
+        yLabels={['$10,000', '$5,000', '$0', '-$2,500']}
+        xLabels={['62%', '75%', '40%', '67%', '18%']}
+      >
+        <PlotBars
+          values={[0.2, -0.05, 0.35, -0.12, 0.6]}
+          min={-0.25}
+          max={1}
+          gap={0.4}
+        />
+      </ChartFrame>
+    ),
     rollingWinRate: () => (
       <ChartFrame
         title={widgetName('rollingWinRate')}
@@ -548,6 +608,18 @@ export const DASHBOARD_WIDGET_PREVIEWS: Record<string, () => React.ReactNode> =
         ['$250', '$188', '$125', '$63', '$0'],
         'pos'
       ),
+    biasPnl: () => (
+      <ChartFrame
+        title={widgetName('biasPnl')}
+        yLabels={['$2,000', '$1,000', '$0', '-$1,000']}
+        xLabels={[
+          t('dashboard.rolling_bias.with_bias'),
+          t('dashboard.rolling_bias.against_bias'),
+        ]}
+      >
+        <PlotBars values={[1.8, -0.7]} min={-1.2} max={2.2} gap={0.5} />
+      </ChartFrame>
+    ),
     rollingBiasWinRate: () => (
       <ChartFrame
         title={widgetName('rollingBiasWinRate')}

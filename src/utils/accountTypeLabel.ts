@@ -1,7 +1,4 @@
-
-
 import { hasTranslation, t } from '../lang/helpers';
-
 
 export function formatAccountTypeLabel(type: string): string {
   const slug = type.trim();

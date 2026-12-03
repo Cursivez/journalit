@@ -1,5 +1,3 @@
-
-
 import React, {
   useCallback,
   useEffect,
@@ -39,7 +37,6 @@ interface ModalGuideProps {
   plugin: JournalitPlugin;
   identity: ModalGuideIdentity;
   steps: readonly ModalGuideStep[];
-  
   startImmediately?: boolean;
 }
 
@@ -100,8 +97,6 @@ export const ModalGuide: React.FC<ModalGuideProps> = ({
     [identity, plugin]
   );
 
-  
-  
   const isVisibleRef = useRef(isVisible);
   useEffect(() => {
     isVisibleRef.current = isVisible;

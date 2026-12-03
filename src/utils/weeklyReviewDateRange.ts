@@ -4,7 +4,6 @@ import {
   type WeekStartDaySetting,
 } from './dateUtils';
 
-
 export function getWeeklyReviewDateRange(
   date: Date,
   weekStartDay: WeekStartDaySetting,
@@ -22,7 +21,6 @@ export function getWeeklyReviewDateRange(
 
   const start = getWeekStartDate(date, weekStartDay);
   const end = new Date(start);
-  
   end.setDate(end.getDate() + 6);
   end.setHours(23, 59, 59, 999);
   return { start, end };

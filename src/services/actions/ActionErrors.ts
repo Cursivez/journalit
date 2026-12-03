@@ -1,4 +1,3 @@
-
 export type ActionPlanErrorCode =
   | 'invalid_request'
   | 'not_found'
@@ -6,13 +5,22 @@ export type ActionPlanErrorCode =
   | 'limit_exceeded'
   | 'unsupported_capability';
 
+export type ActionErrorDetailReason =
+  | 'action_overlaps_batch'
+  | 'trade_has_multiple_setups';
+
 const FIELD_PATTERN = /^[a-z_]{1,40}(\.[a-z_]{1,40}){0,3}$/;
 
 export class ActionPlanError extends Error {
   readonly code: ActionPlanErrorCode;
   readonly field: string | undefined;
+  readonly reason: ActionErrorDetailReason | undefined;
 
-  constructor(code: ActionPlanErrorCode, field?: string) {
+  constructor(
+    code: ActionPlanErrorCode,
+    field?: string,
+    reason?: ActionErrorDetailReason
+  ) {
     super(`Action planning failed: ${code}`);
     this.name = 'ActionPlanError';
     if (field !== undefined && !FIELD_PATTERN.test(field)) {
@@ -20,9 +28,9 @@ export class ActionPlanError extends Error {
     }
     this.code = code;
     this.field = field;
+    this.reason = reason;
   }
 }
-
 
 type ActionExecutionErrorCode =
   | 'invalid_request'
@@ -52,7 +60,6 @@ export class ActionExecutionError extends Error {
   }
 }
 
-
 export class ActionInUseError extends ActionExecutionError {
   constructor() {
     super('conflict', false);
@@ -60,14 +67,12 @@ export class ActionInUseError extends ActionExecutionError {
   }
 }
 
-
 export class ActionPlanInUseError extends ActionPlanError {
   constructor() {
     super('conflict');
     this.name = 'ActionPlanInUseError';
   }
 }
-
 
 export function isInUseError(error: unknown): boolean {
   return (

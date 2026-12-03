@@ -13,7 +13,10 @@ import { TradeLogService } from '../../services/tradelog/TradeLogService';
 import { isServiceCleanupCancellation } from '../../services/ServiceManager';
 import { TimeNode, TradeLogFilters } from '../../services/tradelog/types';
 import { TradeLogHeader } from './TradeLogHeader';
-import { TradeLogEmptyState } from './TradeLogEmptyState';
+import {
+  PlanLinkPickEmptyState,
+  TradeLogEmptyState,
+} from './TradeLogEmptyState';
 import { TradeLogTree } from './TradeLogTree';
 import { TradeLogSkeleton } from './TradeLogSkeleton';
 import {
@@ -28,8 +31,16 @@ import { useDebounced } from '../../hooks/useDebounced';
 import { useEventBus, useEventBusMultiple } from '../../hooks/useEventBus';
 import { useLeafActive } from '../../hooks/useLeafActive';
 import { useTradeOperationResult } from '../../hooks/useTradeOperationResult';
+import { usePlanLinkPick } from '../../hooks/usePlanLinkPick';
+import { planLabel } from '../plannedTrade/planDisplay';
+import {
+  addTradeForPickedPlan,
+  completePlanLinkPick,
+  returnToPickedPlan,
+  planLinkPickBackLabel,
+} from '../plannedTrade/planLinkPick';
 import { TradeFormDrawer } from '../forms/trade/TradeFormDrawer';
-import { Notice, WorkspaceLeaf, setTooltip } from 'obsidian';
+import { WorkspaceLeaf, setTooltip } from 'obsidian';
 import { t, tPlural } from '../../lang/helpers';
 import {
   createTradeLogFilters,
@@ -56,6 +67,7 @@ import {
   ArrowDownWideNarrow,
   ArrowUpDown,
   ListFilter,
+  LinkIcon,
   type ObsidianIconComponent,
 } from '../shared/icons/ObsidianIcon';
 import { BatchActionToolbar } from './BatchActionToolbar';
@@ -99,6 +111,7 @@ import { TRADE_LOG_VIEW_TYPE } from '../../views/TradeLogView';
 import {
   AccountChangedPayload,
   SettingsChangedPayload,
+  type EventMap,
 } from '../../services/events/types';
 import { remapAccountFilterFromAccountChange } from '../shared/filters/remapSelectedAccounts';
 import { persistViewFilter } from '../shared/filters/viewFilterPersistence';
@@ -136,6 +149,14 @@ import { getWeekStartDaySetting } from '../../utils/dateUtils';
 import { rollDatePreset } from '../../utils/datePresets';
 import { useDatePresetRollover } from '../../hooks/useDatePresetRollover';
 import { Button } from '../ui/Button';
+import { showUndoNotice } from '../shared/undoNotice';
+import {
+  readTradeReviewState,
+  type TradeReviewState,
+} from '../../services/trade/core/TradeReviewState';
+import type { TradeService } from '../../services/trade/TradeService';
+import type { TradeJournalBatchResult } from '../../services/trade/core/TradeJournalFields';
+import { notify, notifyError } from '../../utils/notify';
 
 interface TradeLogProps {
   plugin: JournalitPlugin;
@@ -165,6 +186,7 @@ const TRADE_DATA_CHANGE_EVENTS: Array<
   | 'folder-path:changed'
   | 'drc:session-log-index-invalidated'
   | 'market-bias:changed'
+  | 'planned-trade-data:changed'
 > = [
   'trade-data:changed',
   'missed-trade-data:changed',
@@ -172,6 +194,7 @@ const TRADE_DATA_CHANGE_EVENTS: Array<
   'folder-path:changed',
   'drc:session-log-index-invalidated',
   'market-bias:changed',
+  'planned-trade-data:changed',
 ];
 
 type TradeLogFilterSyncWindow = Window & {
@@ -213,9 +236,9 @@ function showReviewNavigationNotice(
   outcome: Awaited<ReturnType<typeof openReviewPeriod>>
 ): void {
   if (outcome === 'creation-disabled') {
-    new Notice(t('trade-handoff.review.creation-disabled'));
+    notify(t('trade-handoff.review.creation-disabled'));
   } else if (outcome === 'failed') {
-    new Notice(t('trade-handoff.review.open-failed'));
+    notifyError(t('trade-handoff.review.open-failed'));
   }
 }
 
@@ -334,6 +357,73 @@ function getStringValue(
 ): string | undefined {
   const value = record?.[key];
   return typeof value === 'string' ? value : undefined;
+}
+
+
+function tradeSelectionPath(
+  trade: Record<string, unknown> | undefined
+): string | undefined {
+  return (
+    getStringValue(asRecord(trade?.file), 'path') ??
+    getStringValue(trade, 'filePath') ??
+    getStringValue(trade, 'path')
+  );
+}
+
+type ReviewSkipEdit = 'skip-review' | 'unskip-review';
+
+
+function announceReviewSkipEdit(
+  tradeService: TradeService,
+  type: ReviewSkipEdit,
+  result: TradeJournalBatchResult,
+  offerUndo = true
+): void {
+  const skipping = type === 'skip-review';
+  if (result.processed === 0) {
+    if (result.errors > 0) {
+      notifyError(
+        t(
+          skipping ? 'notice.error.skip-review' : 'notice.error.mark-unreviewed'
+        ),
+        tPlural('tradelog.batch.errors-count', result.errors)
+      );
+    }
+    return;
+  }
+  const parts = [
+    tPlural(
+      skipping ? 'notice.skip-review' : 'notice.mark-unreviewed',
+      result.processed
+    ),
+  ];
+  if (result.errors > 0) {
+    parts.push(tPlural('tradelog.batch.errors-count', result.errors));
+  }
+  const message = parts.join(' ');
+  if (!offerUndo) {
+    notify(message);
+    return;
+  }
+  const inverse: ReviewSkipEdit = skipping ? 'unskip-review' : 'skip-review';
+  showUndoNotice(message, async () => {
+    try {
+      const undone = await tradeService.applyJournalEditToTrades(
+        result.writtenPaths,
+        { type: inverse }
+      );
+      announceReviewSkipEdit(tradeService, inverse, undone, false);
+    } catch (error) {
+      notifyError(
+        t(
+          inverse === 'skip-review'
+            ? 'notice.error.skip-review'
+            : 'notice.error.mark-unreviewed'
+        ),
+        error
+      );
+    }
+  });
 }
 
 
@@ -476,7 +566,7 @@ const TradeLogColumnHeaders: React.FC<TradeLogColumnHeadersProps> = ({
         const className = `header-cell header-${col.id} ${col.customField ? 'header-custom-field' : ''} ${isMoneyColumn ? 'header-money-cell' : ''} ${isClickable ? 'sortable' : ''} ${isSorted ? 'sorted' : ''}`;
         const content = (
           <>
-            <span>{label}</span>
+            <span className="journalit-cap-label">{label}</span>
 
             {IconComponent && (
               <IconComponent
@@ -524,10 +614,33 @@ const TradeLogColumnHeaders: React.FC<TradeLogColumnHeadersProps> = ({
   </div>
 );
 
+const allUnlinkedTradeFilters = (): TradeLogFilters => ({
+  ...createTradeLogFilters(),
+  viewLevel: 'trades',
+  tradeTypes: ['regular'],
+  planLinks: ['unlinked'],
+});
+
+const canonicalTradeLogFilters = (filters: TradeLogFilters) =>
+  JSON.stringify(
+    Object.entries(filters)
+      .filter(([, value]) => value !== undefined)
+      .sort(([a], [b]) => a.localeCompare(b))
+  );
+
+const sameTradeLogFilters = (a: TradeLogFilters, b: TradeLogFilters) =>
+  canonicalTradeLogFilters(a) === canonicalTradeLogFilters(b);
+
 const useTradeLogController = ({ plugin, leaf }: TradeLogProps) => {
   const isActive = useLeafActive(leaf);
   const tradeOperationSnapshot = useTradeOperationResult(plugin);
   const activeTradeLogScope = tradeOperationSnapshot.activeTradeLogScope;
+  const pendingPlanLinkPick = usePlanLinkPick(plugin);
+  const planLinkPick = activeTradeLogScope ? null : pendingPlanLinkPick;
+  const transientScopeId =
+    activeTradeLogScope?.operationId ?? planLinkPick?.id ?? null;
+  const isTransientScope = transientScopeId !== null;
+  useEffect(() => () => plugin.ensurePlanLinkPickService().clear(), [plugin]);
   
   const [isDataLoaded, setIsDataLoaded] = useState(false);
   const [isTreeReady, setIsTreeReady] = useState(false);
@@ -581,7 +694,7 @@ const useTradeLogController = ({ plugin, leaf }: TradeLogProps) => {
   
   
   useEffect(() => {
-    const nextScopeId = activeTradeLogScope?.operationId ?? null;
+    const nextScopeId = transientScopeId;
     if (nextScopeId === operationScopeIdRef.current) return;
     operationScopeIdRef.current = nextScopeId;
     setTradeLogMode(
@@ -592,9 +705,10 @@ const useTradeLogController = ({ plugin, leaf }: TradeLogProps) => {
     setIsMultiSelectMode(false);
     setSelectedTrades(new Set());
     if (nextScopeId) {
-      const scopedFilters = {
+      const scopedFilters: TradeLogFilters = {
         ...createTradeLogFilters(),
-        viewLevel: 'trades' as const,
+        viewLevel: 'trades',
+        ...planLinkPick?.filters,
       };
       operationScopeTransitionFiltersRef.current = scopedFilters;
       applyFilters(scopedFilters);
@@ -604,7 +718,7 @@ const useTradeLogController = ({ plugin, leaf }: TradeLogProps) => {
       loadPersistedTradeLogFilters(plugin) ?? createTradeLogFilters();
     operationScopeTransitionFiltersRef.current = persistedFilters;
     applyFilters(persistedFilters);
-  }, [activeTradeLogScope?.operationId, applyFilters, plugin]);
+  }, [transientScopeId, planLinkPick?.filters, applyFilters, plugin]);
   const [guideVersion, setGuideVersion] = useState(0);
   const [optionsVersion, setOptionsVersion] = useState(0);
   const [tradeCountResolution, setTradeCountResolution] =
@@ -628,7 +742,7 @@ const useTradeLogController = ({ plugin, leaf }: TradeLogProps) => {
   );
 
   
-  const [isExpandedMode, setIsExpandedMode] = useState(() => {
+  const [savedExpandedMode, setSavedExpandedMode] = useState(() => {
     return resolveTradeLogSettings(
       plugin.uiStateManager.getState().tradeLog,
       plugin.customFieldsService?.getFields() || []
@@ -655,7 +769,7 @@ const useTradeLogController = ({ plugin, leaf }: TradeLogProps) => {
     }, [plugin]);
 
   const syncFiltersFromPersistedState = useCallback(() => {
-    if (activeTradeLogScope) {
+    if (isTransientScope) {
       return;
     }
     const persistedFilters = getPersistedTradeLogFilters();
@@ -666,7 +780,7 @@ const useTradeLogController = ({ plugin, leaf }: TradeLogProps) => {
       normalizeTradeLogMode(plugin.uiStateManager.getState().tradeLogMode)
     );
   }, [
-    activeTradeLogScope,
+    isTransientScope,
     applyFilters,
     getPersistedTradeLogFilters,
     plugin.uiStateManager,
@@ -683,11 +797,11 @@ const useTradeLogController = ({ plugin, leaf }: TradeLogProps) => {
   const commitFilters = useCallback(
     (nextFilters: TradeLogFilters) => {
       applyFilters(nextFilters);
-      if (!activeTradeLogScope) {
+      if (!isTransientScope) {
         persistFilters(nextFilters);
       }
     },
-    [activeTradeLogScope, applyFilters, persistFilters]
+    [isTransientScope, applyFilters, persistFilters]
   );
 
   const handleModeChange = useCallback(
@@ -801,10 +915,24 @@ const useTradeLogController = ({ plugin, leaf }: TradeLogProps) => {
       : { column: null, direction: 'desc' };
   }, [allColumns, sortConfig]);
 
+  const [columnPreview, setColumnPreview] =
+    useState<EventMap['tradelog:column-preview']['preview']>(null);
+  useEventBus('tradelog:column-preview', ({ preview }) =>
+    setColumnPreview(preview)
+  );
+  const isExpandedMode = columnPreview
+    ? columnPreview.expandedMode
+    : savedExpandedMode;
+
   const resolvedTradeLogState = useMemo(() => {
     void settingsVersion;
-    return resolveTradeLogSettings(tradeLogUIState, customFields);
-  }, [tradeLogUIState, customFields, settingsVersion]);
+    return resolveTradeLogSettings(
+      columnPreview
+        ? { ...tradeLogUIState, ...columnPreview }
+        : tradeLogUIState,
+      customFields
+    );
+  }, [tradeLogUIState, columnPreview, customFields, settingsVersion]);
 
   
   const visibleColumns = useMemo(() => {
@@ -1377,7 +1505,7 @@ const useTradeLogController = ({ plugin, leaf }: TradeLogProps) => {
     async (activeFilters: TradeLogFilters) => {
       const loadGeneration = loadGenerationRef.current + 1;
       loadGenerationRef.current = loadGeneration;
-      const activeOperationScopeId = activeTradeLogScope?.operationId ?? null;
+      const activeOperationScopeId = transientScopeId;
       const shouldBlockForLoad =
         !hasLoadedOnceRef.current ||
         lastViewLevelRef.current !== activeFilters.viewLevel ||
@@ -1443,11 +1571,7 @@ const useTradeLogController = ({ plugin, leaf }: TradeLogProps) => {
         }
       }
     },
-    [
-      activeTradeLogScope?.filePaths,
-      activeTradeLogScope?.operationId,
-      tradeLogService,
-    ]
+    [activeTradeLogScope?.filePaths, transientScopeId, tradeLogService]
   );
 
   const loadData = useCallback(async () => {
@@ -1475,7 +1599,7 @@ const useTradeLogController = ({ plugin, leaf }: TradeLogProps) => {
   });
 
   const syncAndLoadPersistedFilters = useCallback(() => {
-    if (activeTradeLogScope) {
+    if (isTransientScope) {
       return;
     }
     const persistedState = plugin.uiStateManager.getState();
@@ -1501,7 +1625,7 @@ const useTradeLogController = ({ plugin, leaf }: TradeLogProps) => {
     applyFilters(persistedFilters);
     void loadDataForFilters(persistedFilters);
   }, [
-    activeTradeLogScope,
+    isTransientScope,
     applyFilters,
     getPersistedTradeLogFilters,
     loadData,
@@ -1636,15 +1760,11 @@ const useTradeLogController = ({ plugin, leaf }: TradeLogProps) => {
       nodes.forEach((node) => {
         if (node.type === 'trade') {
           const trade = asRecord(node.trade);
-          if (trade?.isCopiedTrade === true) {
+          if (trade?.isCopiedTrade === true || trade?.plannedTrade) {
             return;
           }
 
-          const fileRecord = asRecord(trade?.file);
-          const filePath =
-            getStringValue(fileRecord, 'path') ??
-            getStringValue(trade, 'filePath') ??
-            getStringValue(trade, 'path');
+          const filePath = tradeSelectionPath(trade);
           if (filePath) {
             allTradeIds.add(filePath);
           }
@@ -1657,6 +1777,68 @@ const useTradeLogController = ({ plugin, leaf }: TradeLogProps) => {
     collectTradeIds(sortedNodes);
     setSelectedTrades(allTradeIds);
   }, [sortedNodes]);
+
+  
+  const reviewStateByPath = useMemo(() => {
+    const states = new Map<string, TradeReviewState>();
+    const collect = (nodes: TimeNode[]) => {
+      for (const node of nodes) {
+        if (node.type === 'trade') {
+          const trade = asRecord(node.trade);
+          const filePath = tradeSelectionPath(trade);
+          if (filePath && trade) {
+            states.set(filePath, readTradeReviewState(trade));
+          }
+        }
+        if (node.children) collect(node.children);
+      }
+    };
+    collect(sortedNodes);
+    return states;
+  }, [sortedNodes]);
+
+  const selectedPathsInState = useCallback(
+    (state: TradeReviewState) =>
+      Array.from(selectedTrades).filter(
+        (path) => reviewStateByPath.get(path) === state
+      ),
+    [selectedTrades, reviewStateByPath]
+  );
+
+  const selectedSkippableCount = useMemo(
+    () => selectedPathsInState('unreviewed').length,
+    [selectedPathsInState]
+  );
+  const selectedSkippedCount = useMemo(
+    () => selectedPathsInState('skipped').length,
+    [selectedPathsInState]
+  );
+
+  const runReviewSkipEdit = useCallback(
+    async (type: ReviewSkipEdit) => {
+      const paths = selectedPathsInState(
+        type === 'skip-review' ? 'unreviewed' : 'skipped'
+      );
+      const result = await plugin.tradeService.applyJournalEditToTrades(paths, {
+        type,
+      });
+      announceReviewSkipEdit(plugin.tradeService, type, result);
+      setSelectedTrades(new Set());
+      if (result.processed > 0) {
+        setIsMultiSelectMode(false);
+      }
+    },
+    [selectedPathsInState, plugin.tradeService]
+  );
+
+  const handleBatchSkipReview = useCallback(
+    () => runReviewSkipEdit('skip-review'),
+    [runReviewSkipEdit]
+  );
+  const handleBatchMarkUnreviewed = useCallback(
+    () => runReviewSkipEdit('unskip-review'),
+    [runReviewSkipEdit]
+  );
 
   const handleClearSelection = useCallback(() => {
     setSelectedTrades(new Set());
@@ -1677,7 +1859,7 @@ const useTradeLogController = ({ plugin, leaf }: TradeLogProps) => {
         plugin.uiStateManager.getState().tradeLog,
         plugin.customFieldsService?.getFields() || []
       ).expandedMode;
-      setIsExpandedMode(newExpandedMode);
+      setSavedExpandedMode(newExpandedMode);
     }
   });
 
@@ -1691,13 +1873,12 @@ const useTradeLogController = ({ plugin, leaf }: TradeLogProps) => {
 
     
     if (result.errors > 0 && result.processed === 0) {
-      new Notice(
-        t('notice.error.mark-reviewed', {
-          error: tPlural('tradelog.batch.errors-count', result.errors),
-        })
+      notifyError(
+        t('notice.error.mark-reviewed'),
+        tPlural('tradelog.batch.errors-count', result.errors)
       );
     } else if (result.processed === 0) {
-      new Notice(
+      notify(
         result.total > 1
           ? t('tradelog.batch.already-reviewed', {
               total: String(result.total),
@@ -1705,7 +1886,7 @@ const useTradeLogController = ({ plugin, leaf }: TradeLogProps) => {
           : t('tradelog.batch.already-reviewed-single')
       );
     } else if (result.skipped === 0 && result.errors === 0) {
-      new Notice(tPlural('notice.mark-reviewed', result.processed));
+      notify(tPlural('notice.mark-reviewed', result.processed));
     } else {
       const parts = [tPlural('notice.mark-reviewed', result.processed)];
       if (result.skipped > 0) {
@@ -1716,7 +1897,7 @@ const useTradeLogController = ({ plugin, leaf }: TradeLogProps) => {
       if (result.errors > 0) {
         parts.push(tPlural('tradelog.batch.errors-count', result.errors));
       }
-      new Notice(parts.join(', '));
+      notify(parts.join(', '));
     }
 
     setSelectedTrades(new Set());
@@ -1738,22 +1919,19 @@ const useTradeLogController = ({ plugin, leaf }: TradeLogProps) => {
 
       
       if (result.errors > 0 && result.processed === 0) {
-        new Notice(
-          t('notice.error.add-setups', {
-            error: tPlural('tradelog.batch.errors-count', result.errors),
-          })
+        notifyError(
+          t('notice.error.add-setups'),
+          tPlural('tradelog.batch.errors-count', result.errors)
         );
       } else if (result.processed === 0) {
-        new Notice(
+        notify(
           t('tradelog.batch.no-updates-needed', {
             total: String(result.total),
             type: t('tradelog.column.setups').toLowerCase(),
           })
         );
       } else if (result.skipped === 0 && result.errors === 0) {
-        new Notice(
-          t('notice.setups-added', { count: String(result.processed) })
-        );
+        notify(t('notice.setups-added', { count: String(result.processed) }));
       } else {
         const parts = [
           t('notice.setups-added', { count: String(result.processed) }),
@@ -1769,7 +1947,7 @@ const useTradeLogController = ({ plugin, leaf }: TradeLogProps) => {
         if (result.errors > 0) {
           parts.push(tPlural('tradelog.batch.errors-count', result.errors));
         }
-        new Notice(parts.join(', '));
+        notify(parts.join(', '));
       }
 
       setSelectedTrades(new Set());
@@ -1793,22 +1971,19 @@ const useTradeLogController = ({ plugin, leaf }: TradeLogProps) => {
 
       
       if (result.errors > 0 && result.processed === 0) {
-        new Notice(
-          t('notice.error.add-mistakes', {
-            error: tPlural('tradelog.batch.errors-count', result.errors),
-          })
+        notifyError(
+          t('notice.error.add-mistakes'),
+          tPlural('tradelog.batch.errors-count', result.errors)
         );
       } else if (result.processed === 0) {
-        new Notice(
+        notify(
           t('tradelog.batch.no-updates-needed', {
             total: String(result.total),
             type: t('tradelog.column.mistakes').toLowerCase(),
           })
         );
       } else if (result.skipped === 0 && result.errors === 0) {
-        new Notice(
-          t('notice.mistakes-added', { count: String(result.processed) })
-        );
+        notify(t('notice.mistakes-added', { count: String(result.processed) }));
       } else {
         const parts = [
           t('notice.mistakes-added', { count: String(result.processed) }),
@@ -1824,7 +1999,7 @@ const useTradeLogController = ({ plugin, leaf }: TradeLogProps) => {
         if (result.errors > 0) {
           parts.push(tPlural('tradelog.batch.errors-count', result.errors));
         }
-        new Notice(parts.join(', '));
+        notify(parts.join(', '));
       }
 
       setSelectedTrades(new Set());
@@ -1847,20 +2022,19 @@ const useTradeLogController = ({ plugin, leaf }: TradeLogProps) => {
       });
 
       if (result.errors > 0 && result.processed === 0) {
-        new Notice(
-          t('notice.error.add-tags', {
-            error: tPlural('tradelog.batch.errors-count', result.errors),
-          })
+        notifyError(
+          t('notice.error.add-tags'),
+          tPlural('tradelog.batch.errors-count', result.errors)
         );
       } else if (result.processed === 0) {
-        new Notice(
+        notify(
           t('tradelog.batch.no-updates-needed', {
             total: String(result.total),
             type: t('tradelog.column.tags').toLowerCase(),
           })
         );
       } else if (result.skipped === 0 && result.errors === 0) {
-        new Notice(t('notice.tags-added', { count: String(result.processed) }));
+        notify(t('notice.tags-added', { count: String(result.processed) }));
       } else {
         const parts = [
           t('notice.tags-added', { count: String(result.processed) }),
@@ -1876,7 +2050,7 @@ const useTradeLogController = ({ plugin, leaf }: TradeLogProps) => {
         if (result.errors > 0) {
           parts.push(tPlural('tradelog.batch.errors-count', result.errors));
         }
-        new Notice(parts.join(', '));
+        notify(parts.join(', '));
       }
 
       setSelectedTrades(new Set());
@@ -1893,13 +2067,12 @@ const useTradeLogController = ({ plugin, leaf }: TradeLogProps) => {
     const result = await batchDuplicateTrades(plugin.app, paths);
 
     if (result.errors > 0 && result.processed === 0) {
-      new Notice(
-        t('notice.error.duplicate-trades', {
-          error: tPlural('tradelog.batch.errors-count', result.errors),
-        })
+      notifyError(
+        t('notice.error.duplicate-trades'),
+        tPlural('tradelog.batch.errors-count', result.errors)
       );
     } else if (result.processed === 0) {
-      new Notice(tPlural('tradelog.batch.duplicate-skipped', result.skipped));
+      notify(tPlural('tradelog.batch.duplicate-skipped', result.skipped));
     } else {
       const parts = [tPlural('notice.trades-duplicated', result.processed)];
       if (result.skipped > 0) {
@@ -1908,7 +2081,7 @@ const useTradeLogController = ({ plugin, leaf }: TradeLogProps) => {
       if (result.errors > 0) {
         parts.push(tPlural('tradelog.batch.errors-count', result.errors));
       }
-      new Notice(parts.join(', '));
+      notify(parts.join(', '));
     }
 
     setSelectedTrades(new Set());
@@ -1924,15 +2097,14 @@ const useTradeLogController = ({ plugin, leaf }: TradeLogProps) => {
 
     
     if (result.errors > 0 && result.processed === 0) {
-      new Notice(
-        t('notice.error.delete-trades', {
-          error: tPlural('tradelog.batch.errors-count', result.errors),
-        })
+      notifyError(
+        t('notice.error.delete-trades'),
+        tPlural('tradelog.batch.errors-count', result.errors)
       );
     } else if (result.errors === 0) {
-      new Notice(tPlural('notice.trades-deleted', result.processed));
+      notify(tPlural('notice.trades-deleted', result.processed));
     } else {
-      new Notice(
+      notify(
         `${tPlural('notice.trades-deleted', result.processed)} (${tPlural('tradelog.batch.errors-count', result.errors)})`
       );
     }
@@ -2085,6 +2257,10 @@ const useTradeLogController = ({ plugin, leaf }: TradeLogProps) => {
             tradePath = node.id;
           }
 
+          if (tradePath && planLinkPick) {
+            await completePlanLinkPick(plugin, planLinkPick, tradePath);
+            break;
+          }
           
           if (tradePath) {
             const file = plugin.app.vault.getAbstractFileByPath(tradePath);
@@ -2093,9 +2269,7 @@ const useTradeLogController = ({ plugin, leaf }: TradeLogProps) => {
             } else {
               
               console.warn('Trade file not found:', tradePath);
-              new Notice(
-                t('tradelog.node.file-not-found', { path: tradePath })
-              );
+              notify(t('tradelog.node.file-not-found', { path: tradePath }));
             }
           }
           break;
@@ -2152,7 +2326,7 @@ const useTradeLogController = ({ plugin, leaf }: TradeLogProps) => {
         }
       }
     },
-    [plugin]
+    [plugin, planLinkPick]
   );
 
   const handleNodeClick = useCallback(
@@ -2183,6 +2357,10 @@ const useTradeLogController = ({ plugin, leaf }: TradeLogProps) => {
       viewLevel: filtersRef.current.viewLevel,
     };
     commitFilters(nextFilters);
+  }, [commitFilters]);
+
+  const handleShowAllUnlinkedTrades = useCallback(() => {
+    commitFilters(allUnlinkedTradeFilters());
   }, [commitFilters]);
 
   const handleShowAllImageGallerySources = useCallback(() => {
@@ -2300,6 +2478,8 @@ const useTradeLogController = ({ plugin, leaf }: TradeLogProps) => {
     nodes,
     isTradeCountResolved,
     activeTradeLogScope,
+    planLinkPick,
+    isTransientScope,
     clearTradeLogOperationScope: () =>
       plugin.ensureTradeOperationResultService().clearTradeLogScope(),
     tradeCountResolution,
@@ -2312,6 +2492,12 @@ const useTradeLogController = ({ plugin, leaf }: TradeLogProps) => {
     handleImageGalleryControlsChange,
     handleClearImageGalleryFilters,
     handleClearTradeFilters,
+    handleShowAllUnlinkedTrades: sameTradeLogFilters(
+      filters,
+      allUnlinkedTradeFilters()
+    )
+      ? undefined
+      : handleShowAllUnlinkedTrades,
     setImageGalleryItemCount,
     handleShowAllImageGallerySources,
     handleFilterChange,
@@ -2322,6 +2508,10 @@ const useTradeLogController = ({ plugin, leaf }: TradeLogProps) => {
     registerBatchToolbarTarget,
     selectedTrades,
     handleBatchMarkReviewed,
+    selectedSkippableCount,
+    selectedSkippedCount,
+    handleBatchSkipReview,
+    handleBatchMarkUnreviewed,
     handleBatchAddSetups,
     handleBatchAddTags,
     handleBatchAddMistakes,
@@ -2353,6 +2543,8 @@ const TradeLogContent: React.FC<{
     nodes,
     isTradeCountResolved,
     activeTradeLogScope,
+    planLinkPick,
+    isTransientScope,
     clearTradeLogOperationScope,
     tradeCountResolution,
     filters,
@@ -2364,6 +2556,7 @@ const TradeLogContent: React.FC<{
     handleImageGalleryControlsChange,
     handleClearImageGalleryFilters,
     handleClearTradeFilters,
+    handleShowAllUnlinkedTrades,
     setImageGalleryItemCount,
     handleShowAllImageGallerySources,
     handleFilterChange,
@@ -2374,6 +2567,10 @@ const TradeLogContent: React.FC<{
     registerBatchToolbarTarget,
     selectedTrades,
     handleBatchMarkReviewed,
+    selectedSkippableCount,
+    selectedSkippedCount,
+    handleBatchSkipReview,
+    handleBatchMarkUnreviewed,
     handleBatchAddSetups,
     handleBatchAddTags,
     handleBatchAddMistakes,
@@ -2397,8 +2594,10 @@ const TradeLogContent: React.FC<{
   const operationScopeBanner = activeTradeLogScope ? (
     <div className="journalit-trade-log-operation-scope" role="status">
       <div className="journalit-trade-log-operation-scope__label">
-        <ListFilter size={16} aria-hidden="true" />
-        <span>
+        <span className="journalit-cap-slot">
+          <ListFilter size={16} aria-hidden="true" />
+        </span>
+        <span className="journalit-cap-label">
           {t('trade-handoff.scope.label', {
             trades: tPlural(
               'trade-handoff.trade-count',
@@ -2415,6 +2614,30 @@ const TradeLogContent: React.FC<{
         onClick={clearTradeLogOperationScope}
       >
         {t('trade-handoff.scope.exit')}
+      </Button>
+    </div>
+  ) : planLinkPick ? (
+    <div
+      className="journalit-trade-log-operation-scope journalit-trade-log-operation-scope--plan-link"
+      role="status"
+    >
+      <div className="journalit-trade-log-operation-scope__label">
+        <span className="journalit-cap-slot">
+          <LinkIcon size={16} aria-hidden="true" />
+        </span>
+        <span className="journalit-cap-label">
+          {t('planned-trade.pick.banner', {
+            plan: planLabel(planLinkPick.plan),
+          })}
+        </span>
+      </div>
+      <Button
+        variant="secondary"
+        size="small"
+        className="journalit-trade-log-operation-scope__exit"
+        onClick={() => void returnToPickedPlan(plugin, planLinkPick)}
+      >
+        {planLinkPickBackLabel(planLinkPick)}
       </Button>
     </div>
   ) : null;
@@ -2438,7 +2661,6 @@ const TradeLogContent: React.FC<{
     return (
       <div className="journalit-trade-log journalit-trade-log--operation-scope">
         <TradeLogHeader
-          app={plugin.app}
           plugin={plugin}
           tradeLogService={tradeLogService}
           imageGalleryService={imageGalleryService}
@@ -2452,23 +2674,32 @@ const TradeLogContent: React.FC<{
           onSettingsChange={handleSettingsChange}
           isMultiSelectMode={isMultiSelectMode}
           onToggleMultiSelectMode={handleToggleMultiSelectMode}
-          tradeOnly={Boolean(activeTradeLogScope)}
+          tradeOnly={isTransientScope}
         />
         {operationScopeBanner}
         <div
           ref={registerEmptyStateTarget}
           className="journalit-trade-log-empty-container"
         >
-          <TradeLogEmptyState
-            isFilteredEmpty={shouldShowTradeLogFilteredEmptyState(
-              tradeCountResolution,
-              filters,
-              Boolean(activeTradeLogScope)
-            )}
-            onImportTrades={handleOpenTradeImport}
-            onAddTradeManually={handleOpenTradeForm}
-            onClearFilters={handleClearTradeFilters}
-          />
+          {planLinkPick ? (
+            <PlanLinkPickEmptyState
+              onAddTrade={() =>
+                void addTradeForPickedPlan(plugin, planLinkPick)
+              }
+              onShowAllUnlinked={handleShowAllUnlinkedTrades}
+            />
+          ) : (
+            <TradeLogEmptyState
+              isFilteredEmpty={shouldShowTradeLogFilteredEmptyState(
+                tradeCountResolution,
+                filters,
+                Boolean(activeTradeLogScope)
+              )}
+              onImportTrades={handleOpenTradeImport}
+              onAddTradeManually={handleOpenTradeForm}
+              onClearFilters={handleClearTradeFilters}
+            />
+          )}
         </div>
       </div>
     );
@@ -2476,10 +2707,9 @@ const TradeLogContent: React.FC<{
 
   return (
     <div
-      className={`journalit-trade-log${activeTradeLogScope ? ' journalit-trade-log--operation-scope' : ''}`}
+      className={`journalit-trade-log${isTransientScope ? ' journalit-trade-log--operation-scope' : ''}`}
     >
       <TradeLogHeader
-        app={plugin.app}
         plugin={plugin}
         tradeLogService={tradeLogService}
         imageGalleryService={imageGalleryService}
@@ -2493,7 +2723,7 @@ const TradeLogContent: React.FC<{
         onSettingsChange={handleSettingsChange}
         isMultiSelectMode={isMultiSelectMode}
         onToggleMultiSelectMode={handleToggleMultiSelectMode}
-        tradeOnly={Boolean(activeTradeLogScope)}
+        tradeOnly={isTransientScope}
       />
 
       {operationScopeBanner}
@@ -2504,7 +2734,11 @@ const TradeLogContent: React.FC<{
             app={plugin.app}
             plugin={plugin}
             selectedCount={selectedTrades.size}
+            skippableCount={selectedSkippableCount}
+            skippedCount={selectedSkippedCount}
             onMarkAsReviewed={handleBatchMarkReviewed}
+            onSkipReview={handleBatchSkipReview}
+            onMarkUnreviewed={handleBatchMarkUnreviewed}
             onAddSetups={handleBatchAddSetups}
             onAddTags={handleBatchAddTags}
             onAddMistakes={handleBatchAddMistakes}

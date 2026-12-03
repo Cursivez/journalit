@@ -18,6 +18,7 @@ import {
 } from '../../../types/reviewCustomFields';
 import { Button } from '../../../components/ui/Button';
 import { Input } from '../../../components/core/Input';
+import Checkbox from '../../../components/ui/Checkbox';
 import { NumberInput } from '../../../components/core/NumberInput';
 import { Select } from '../../../components/core/Select';
 import { t } from '../../../lang/helpers';
@@ -211,8 +212,8 @@ const ReviewFieldOptionsConfig: React.FC<ReviewFieldOptionsConfigProps> = ({
         </div>
         <div className="setting-item-control journalit-u-flex journalit-u-gap-8">
           <Button
-            variant="outline"
-            size="sm"
+            variant="secondary"
+            size="small"
             onClick={() => moveOption(index, 'up')}
             disabled={index === 0}
             aria-label={t('button.move-up')}
@@ -221,8 +222,8 @@ const ReviewFieldOptionsConfig: React.FC<ReviewFieldOptionsConfigProps> = ({
             ↑
           </Button>
           <Button
-            variant="outline"
-            size="sm"
+            variant="secondary"
+            size="small"
             onClick={() => moveOption(index, 'down')}
             disabled={index === (editingField.options || []).length - 1}
             aria-label={t('button.move-down')}
@@ -231,8 +232,8 @@ const ReviewFieldOptionsConfig: React.FC<ReviewFieldOptionsConfigProps> = ({
             ↓
           </Button>
           <Button
-            variant="outline"
-            size="sm"
+            variant="secondary"
+            size="small"
             onClick={() => removeOption(index)}
             aria-label={`${t('button.remove')}: ${option}`}
             className="custom-fields-option-delete-button"
@@ -277,7 +278,7 @@ const ReviewFieldOptionsConfig: React.FC<ReviewFieldOptionsConfigProps> = ({
           />
           <Button
             variant="primary"
-            size="md"
+            size="medium"
             onClick={addOption}
             disabled={!newOption.trim() || !!optionError}
           >
@@ -1021,15 +1022,13 @@ const ReviewTypeCheckboxes: React.FC<ReviewTypeCheckboxesProps> = ({
       </div>
       <div className="setting-item-control custom-review-fields-checkbox-group">
         {options.map(({ type, label }) => (
-          <label key={type} className="custom-review-fields-checkbox-label">
-            <input
-              type="checkbox"
-              checked={selectedSet.has(type)}
-              onChange={(event) => void onToggle(type, event.target.checked)}
-              className="custom-fields-checkbox"
-            />
-            <span>{label}</span>
-          </label>
+          <Checkbox
+            key={type}
+            className="custom-review-fields-checkbox-label"
+            checked={selectedSet.has(type)}
+            onChange={(checked) => void onToggle(type, checked)}
+            label={label}
+          />
         ))}
       </div>
     </div>
@@ -1089,11 +1088,10 @@ const CheckboxSetting: React.FC<CheckboxSettingProps> = ({
       <div className="setting-item-description">{description}</div>
     </div>
     <div className="setting-item-control">
-      <input
-        type="checkbox"
-        aria-label={title}
+      <Checkbox
+        ariaLabel={title}
         checked={checked}
-        onChange={(event) => void onChange(event.target.checked)}
+        onChange={(next) => void onChange(next)}
         className="custom-fields-checkbox"
       />
     </div>

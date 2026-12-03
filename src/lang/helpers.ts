@@ -1,6 +1,5 @@
 import { getLanguage } from 'obsidian';
 
-
 import type { TranslationKey, Lang } from './locale/en';
 import { decodeCompressedJson } from '../utils/compressedData';
 import {
@@ -9,9 +8,20 @@ import {
   localeBuildInfo,
 } from './compressedLocales.generated';
 
-
 type PluralBaseKey =
+  | 'share.verified.review.trades'
+  | 'share.verified.review.firms'
+  | 'share.verified.review.accounts'
+  | 'mistakes.view.overview.window'
+  | 'mistakes.view.detail.chart.in-range'
+  | 'mistakes.view.detail.chart.in-window'
+  | 'mistakes.view.detail.chart.in-all'
+  | 'setups.view.detail.attention.count'
   | 'agent-requests.changes'
+  | 'agent.notice.trade-note-problems.title'
+  | 'tradelog.batch.skip-review-confirm.title'
+  | 'notice.skip-review'
+  | 'notice.mark-unreviewed'
   | 'dashboard.compare.low-sample'
   | 'dashboard.compare.trade-count'
   | 'dashboard.compare.trades-back'
@@ -70,12 +80,18 @@ type PluralBaseKey =
   | 'csv.results.success'
   | 'csv.results.skipped'
   | 'trade-import.pro-gate.title'
+  | 'trade-import.trial-gate.title'
   | 'trade-import.preview.found'
   | 'trade-import.action.activate-pro'
+  | 'trade-import.action.sign-in-to-import'
+  | 'trade-import.action.importing-count'
   | 'quick-import.action.import-count'
   | 'settings.customization.custom-fields.option-count'
   | 'widget.best-worst-days.trade-count'
   | 'setups.view.trade-count'
+  | 'setups.view.detail.brief.count.rules'
+  | 'setups.view.detail.brief.count.notes'
+  | 'setups.view.detail.brief.count.images'
   | 'widget.trading-score.weeks-to-unlock'
   | 'widget.trading-score.trades-to-unlock'
   | 'widget.trading-score.trades-logged'
@@ -146,8 +162,6 @@ function parseEnglishLocale(): Partial<Lang> {
   if (!isRecord(parsed)) {
     return {};
   }
-  
-  
   for (const key of Object.keys(parsed)) {
     if (typeof parsed[key] !== 'string') delete parsed[key];
   }
@@ -176,8 +190,6 @@ function parseLocalePack(
 
   const en = getEnglishLocale();
   const locale: Partial<Lang> = {};
-  
-  
   for (let i = 0; i < values.length; i++) {
     const value = values[i];
     locale[englishKeys[i]] = value === 0 ? en[englishKeys[i]] : value;
@@ -231,8 +243,6 @@ function normalizeLanguageCode(
     return canonicalLang;
   }
 
-  
-  
   const [baseLanguage] = canonicalLang.split('-');
   if (isSupportedLanguageCode(baseLanguage)) {
     return baseLanguage;
@@ -290,14 +300,12 @@ function warnI18n(message: string): void {
   }
 }
 
-
 export function getCurrentLanguage(
   storage: LanguageStorage | undefined = getObsidianLanguageStorage()
 ): SupportedLanguageCode {
   const obsidianLang = readStorageItem(storage, 'language');
   return normalizeLanguageCode(obsidianLang);
 }
-
 
 function getLocale(): Partial<Lang> {
   const lang = getCurrentLanguage();
@@ -369,7 +377,6 @@ function hasTranslationInLocale(locale: Partial<Lang>, key: string): boolean {
   return key in locale;
 }
 
-
 export function t(
   key: TranslationKey,
   params?: Record<string, string>
@@ -377,16 +384,13 @@ export function t(
   const locale = getLocale();
   const en = getEnglishLocale();
 
-  
   let translation: string | undefined = locale[key] || en[key];
 
-  
   if (!translation) {
     warnI18n(`[Journalit i18n] Missing translation for key: ${key}`);
     return key;
   }
 
-  
   if (params) {
     translation = translation.replace(
       /\{(\w+)\}/g,
@@ -400,7 +404,6 @@ export function t(
   return translation;
 }
 
-
 export function tPlural(
   baseKey: PluralBaseKey,
   count: number,
@@ -409,7 +412,6 @@ export function tPlural(
   const lang = getCurrentLanguage();
   const locale = getLocale();
 
-  
   const otherKey = `${baseKey}.other`;
   if (!hasTranslation(otherKey)) {
     warnI18n(
@@ -424,9 +426,8 @@ export function tPlural(
     );
   }
 
-  
   const pluralRules = getPluralRules(lang);
-  const category = pluralRules.select(count); 
+  const category = pluralRules.select(count);
   const specificKey = `${baseKey}.${category}`;
 
   if (
@@ -450,13 +451,11 @@ function getPluralRules(lang: string): Intl.PluralRules {
   return rules;
 }
 
-
 export function hasTranslation(key: string): key is TranslationKey {
   const locale = getLocale();
   const en = getEnglishLocale();
   return hasTranslationInLocale(locale, key) || key in en;
 }
-
 
 export function getAllTranslationKeys(): TranslationKey[] {
   const en = getEnglishLocale();

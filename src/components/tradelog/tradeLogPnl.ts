@@ -52,14 +52,11 @@ export function getTradeLogDisplayedPnL(
   return resolveRealizedOrTerminalPnL(trade) ?? 0;
 }
 
-
 export function getTradeLogPnlValue(
   trade: TradeLogTrade,
   snapshotKeysClaimedByCustomFields: boolean
 ): number | null {
   if (hasUnknownCanonicalPnL(trade)) return null;
-  
-  
   if (trade._analyticsEventContext) return trade._analyticsEventContext.pnl;
   if (trade.isMissedTrade && !hasMissedTradeOutcome(trade)) return null;
   const floatingPnL = getTradeLogFloatingPnL(

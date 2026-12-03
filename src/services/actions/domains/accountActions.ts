@@ -78,7 +78,6 @@ const CHANGED_FIELD_ORDER: readonly ChangedField[] = [
   'copy_trading',
 ];
 
-
 const FIELD_KEYS: Record<
   Exclude<ChangedField, 'live_balance'>,
   readonly (keyof AccountMetadata)[]
@@ -98,7 +97,6 @@ const FIELD_KEYS: Record<
   copy_trading: ['copyTradingPeriods'],
 };
 
-
 const ISSUE_FIELDS: Record<AccountDefinitionIssue, string> = {
   'balance-negative': 'initial_balance',
   'rule-incomplete': 'account_id',
@@ -113,7 +111,6 @@ const ISSUE_FIELDS: Record<AccountDefinitionIssue, string> = {
 
 interface AccountActionDependencies {
   readSources(signal: AbortSignal): Promise<AccountSources>;
-  
   getAccountTypes(): readonly string[];
   getDefaultCurrency(): string;
   getStoredMetadata(): Readonly<Record<string, AccountMetadata>> | undefined;
@@ -128,11 +125,8 @@ interface AccountActionDependencies {
     | 'getAccountPageData'
   >;
   getOrCreateAccountId(name: string): Promise<string | null>;
-  
   rewriteAccountNotes(oldName: string, newName: string): Promise<void>;
-  
   renameAccountViews(oldName: string, newName: string): Promise<void>;
-  
   countServerImportAccounts(account: {
     id: string;
     name: string;
@@ -227,7 +221,6 @@ function profitTargetMetadata(
   };
 }
 
-
 export function createAccountActions(
   deps: AccountActionDependencies
 ): Pick<ActionDefinitions, AccountActionId> {
@@ -285,7 +278,6 @@ export function createAccountActions(
     if (issue !== null) {
       throw new ActionPlanError(
         'invalid_request',
-        
         ISSUE_FIELDS[issue] === 'account_id'
           ? 'account_id'
           : prefix + ISSUE_FIELDS[issue]
@@ -293,7 +285,6 @@ export function createAccountActions(
     }
   };
 
-  
   const copyRequest = (
     sources: AccountSources,
     copy: WireCopyTrading,
@@ -343,7 +334,6 @@ export function createAccountActions(
         input.account_type,
         'account_type'
       );
-      
       const currency = parseCuratedCurrencyCode(
         input.currency ?? deps.getDefaultCurrency()
       );
@@ -423,7 +413,6 @@ export function createAccountActions(
     },
   };
 
-  
   const fieldUpdates = (
     fields: UpdateFields,
     before: AccountMetadata | undefined
@@ -446,7 +435,6 @@ export function createAccountActions(
     }
     if (fields.initial_balance !== undefined) {
       updates.initialBalance = fields.initial_balance;
-      
       if (
         before?.propChallenge !== undefined &&
         before.propChallenge.phases.length > 0
@@ -490,7 +478,6 @@ export function createAccountActions(
         challenge !== undefined &&
         (fields.drawdown !== undefined || fields.profit_target !== undefined)
       ) {
-        
         throw new ActionPlanError(
           'unsupported_capability',
           fields.drawdown !== undefined
@@ -534,7 +521,6 @@ export function createAccountActions(
 
       const changed = CHANGED_FIELD_ORDER.filter((field) => {
         if (fields[field] === undefined) return false;
-        
         if (field === 'live_balance' || before === undefined) return true;
         return FIELD_KEYS[field].some(
           (key) => key in updates && !sameStored(updates[key], before[key])
@@ -572,8 +558,6 @@ export function createAccountActions(
           }
           const finalUpdates: Partial<AccountMetadata> = { ...updates };
           if (liveBalance !== undefined) {
-            
-            
             const page = await deps.accounts.getAccountPageData(source.name, [
               'regular',
             ]);
@@ -685,8 +669,6 @@ export function createAccountActions(
           try {
             await deps.rewriteAccountNotes(previousName, input.name);
           } catch {
-            
-            
             throw new ActionExecutionError('outcome_unknown', false);
           }
           eventBus.publish('account:changed', {
@@ -745,8 +727,6 @@ export function createAccountActions(
         source,
         input.expected_revision
       );
-      
-      
       if (!(await deletable(source, signal))) {
         throw new ActionPlanError('conflict', 'account_id');
       }
@@ -767,8 +747,6 @@ export function createAccountActions(
           const current = await deps.readSources(executionSignal);
           const latest = current.byId(source.accountId);
           if (!latest) throw new ActionExecutionError('not_found', false);
-          
-          
           if (!(await deletable(latest, executionSignal))) {
             throw new ActionExecutionError('conflict', false);
           }
@@ -793,14 +771,10 @@ export function createAccountActions(
       throwIfAborted(signal);
       const sources = await deps.readSources(signal);
       const source = requireAccount(sources, input.account_id);
-      
-      
       if (source.metadata === undefined) {
         throw new ActionPlanError('invalid_request', 'account_id');
       }
       const localDate = parseDate(input.date, 'date');
-      
-      
       const date = new Date(
         Date.UTC(
           localDate.getFullYear(),
@@ -922,8 +896,6 @@ export function createAccountActions(
           );
           if (!stillThere) throw new ActionExecutionError('not_found', false);
           try {
-            
-            
             await deps.accounts.deleteManualTransaction(
               source.name,
               transaction.id,

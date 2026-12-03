@@ -1,5 +1,3 @@
-
-
 import type { GuideViewport } from '../viewGuidePopoverPosition';
 
 export type ModalGuidePlacement = 'center' | 'auto' | 'right';
@@ -39,8 +37,6 @@ export function getModalGuidePopoverPosition(
     left = targetRect.right + gap;
   }
 
-  
-  
   if (
     placement === 'auto' &&
     top + popoverHeight > viewport.height - 12 &&

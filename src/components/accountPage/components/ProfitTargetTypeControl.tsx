@@ -1,5 +1,3 @@
-
-
 import React from 'react';
 import { t } from '../../../lang/helpers';
 import { ProfitTargetType } from '../../../services/account/types';

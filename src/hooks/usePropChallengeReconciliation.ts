@@ -24,7 +24,6 @@ interface UsePropChallengeReconciliationOptions {
   payoutEvaluation?: PropChallengePayoutEvaluation;
 }
 
-
 export function usePropChallengeReconciliation({
   accountPageData,
   evaluation,
@@ -53,13 +52,6 @@ export function usePropChallengeReconciliation({
       });
       if (learned) return;
 
-      
-      
-      
-      
-      
-      
-      
       const payoutTransitionAt = maximumPayoutTransitionInstant(
         challenge,
         accountPageData.account.transactions,
@@ -120,8 +112,6 @@ export function usePropChallengeReconciliation({
         },
       });
     })().catch((error: unknown) => {
-      
-      
       if (error instanceof AccountMetadataConflictError) {
         logger.debug('Prop challenge reconciliation superseded:', accountName);
         return;

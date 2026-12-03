@@ -32,7 +32,7 @@ import {
   resolveMediaDisplayPath,
 } from '../../../utils/imageMediaUtils';
 import { useCurrency } from '../../../contexts/CurrencyContext';
-import { SetupsBadge, MistakesBadge } from '../../shared/badges';
+import { ItemsCountBadge } from '../../shared/badges';
 import { SkeletonBox } from '../../shared/SkeletonBox';
 import { Tooltip } from '../../shared/Tooltip';
 import type { ImageNavigationContext } from '../../../types/image';
@@ -40,7 +40,7 @@ import { TradesPreviewData } from '../../../types/reviewV2';
 import { useReviewTrades } from '../hooks/useReviewData';
 import { readReviewTradeSettings } from './shared/reviewWidgetSettings';
 import { t } from '../../../lang/helpers';
-import { classifyPnLWithBreakEvenSettings } from '../../../utils/breakEvenRange';
+import { classifyTradePnL } from '../../../utils/breakEvenRange';
 import { calculateDirectionalPriceDiff } from '../../../utils/pnlCalculation';
 import { calculateAssetAdjustedPriceMoveValue } from '../../../utils/priceMoveValue';
 import { hasUnknownCanonicalPnL } from '../../../services/trade/core/CanonicalProjectionFields';
@@ -49,6 +49,7 @@ import {
   getTradeAccountNames,
 } from './shared/accountDisplay';
 import { formatDateDisplay } from '../../../utils/dateUtils';
+import { TruncatedText } from './shared/TruncatedText';
 import { getReviewTradeDate } from '../utils/reviewTradeDates';
 import { openReviewWidgetFile } from '../reviewWidgetNavigation';
 import { shareCaptureExcludeProps } from '../../../services/share/brandedCapture';
@@ -225,53 +226,6 @@ const SingleAccountCell = React.memo<{ account: string }>(({ account }) => {
 });
 
 SingleAccountCell.displayName = 'SingleAccountCell';
-
-const TruncatedValueTooltip = React.memo<{
-  value: string;
-  className?: string;
-  tooltipClassName?: string;
-}>(({ value, className = '', tooltipClassName = '' }) => {
-  const textRef = useRef<HTMLSpanElement>(null);
-  const [isTruncated, setIsTruncated] = useState(false);
-
-  useLayoutEffect(() => {
-    const node = textRef.current;
-    if (!node) return undefined;
-
-    const updateTruncation = () => {
-      setIsTruncated(node.scrollWidth > node.clientWidth + 1);
-    };
-
-    updateTruncation();
-
-    const ResizeObserverCtor = node.ownerDocument.defaultView?.ResizeObserver;
-    if (!ResizeObserverCtor) return undefined;
-
-    const observer = new ResizeObserverCtor(updateTruncation);
-    observer.observe(node);
-    const cell = node.closest('td');
-    if (cell) observer.observe(cell);
-    return () => observer.disconnect();
-  }, [value]);
-
-  return (
-    <Tooltip
-      content={value}
-      delay={0}
-      disabled={!isTruncated}
-      instantHide={true}
-      preferredPosition="top"
-      className={tooltipClassName}
-      triggerClassName="journalit-reviewv2-truncated-value-trigger"
-    >
-      <span ref={textRef} className={className}>
-        {value}
-      </span>
-    </Tooltip>
-  );
-});
-
-TruncatedValueTooltip.displayName = 'TruncatedValueTooltip';
 
 const isDrcReviewType = (type: unknown): boolean => type === 'drc';
 
@@ -486,8 +440,8 @@ const TradeTableSkeleton: React.FC<{
   columns: TradeTableColumn[];
   shouldShowEntryTime: boolean;
 }> = ({ columns, shouldShowEntryTime }) => (
-  <div className="weekly-review-trades-table journalit-reviewv2-table-wrapper">
-    <table className="journalit-reviewv2-table">
+  <div className="weekly-review-trades-table journalit-reviewv2-table-wrapper journalit-reviewv2-table-container--fit">
+    <table className="journalit-reviewv2-table journalit-reviewv2-table--fit">
       <TradeTableHeaderRow
         columns={columns}
         shouldShowEntryTime={shouldShowEntryTime}
@@ -818,8 +772,8 @@ export const TradeTableWidget: React.FC<TradeTableWidgetProps> = React.memo(
     const { columns } = mergedConfig;
 
     return (
-      <div className="weekly-review-trades-table journalit-reviewv2-table-wrapper">
-        <table className="journalit-reviewv2-table">
+      <div className="weekly-review-trades-table journalit-reviewv2-table-wrapper journalit-reviewv2-table-container--fit">
+        <table className="journalit-reviewv2-table journalit-reviewv2-table--fit">
           <TradeTableHeaderRow
             columns={visibleColumns}
             shouldShowEntryTime={shouldShowEntryTime}
@@ -877,12 +831,14 @@ export const TradeTableWidget: React.FC<TradeTableWidgetProps> = React.memo(
               const outcome =
                 pnl === null
                   ? null
-                  : classifyPnLWithBreakEvenSettings(
+                  : classifyTradePnL(
                       pnl,
                       breakEvenSettings,
                       typeof breakEvenBalanceForDisplay === 'number'
                         ? breakEvenBalanceForDisplay
-                        : undefined
+                        : undefined,
+                      trade,
+                      { pnlAtSnapshotScale: getEffectivePnL(trade) }
                     );
               const isProfitable = outcome === 'win';
               const isLoss = outcome === 'loss';
@@ -1049,7 +1005,7 @@ export const TradeTableWidget: React.FC<TradeTableWidgetProps> = React.memo(
                   )}
                   {columns?.time && (
                     <td className="journalit-reviewv2-table-cell journalit-reviewv2-col-time">
-                      <TruncatedValueTooltip
+                      <TruncatedText
                         value={entryDisplay}
                         tooltipClassName="journalit-reviewv2-entry-tooltip"
                         className={
@@ -1087,12 +1043,16 @@ export const TradeTableWidget: React.FC<TradeTableWidgetProps> = React.memo(
                     </td>
                   )}
                   {columns?.ticker && (
-                    <td className="journalit-reviewv2-table-cell journalit-reviewv2-col-ticker">
-                      <span className="journalit-reviewv2-font-semibold">
-                        {trade.instrument ||
+                    <td className="journalit-reviewv2-table-cell journalit-reviewv2-col-ticker journalit-reviewv2-table-cell--label">
+                      <TruncatedText
+                        value={
+                          trade.instrument ||
                           trade.ticker ||
-                          t('widget.trade-table.unknown')}
-                      </span>
+                          t('widget.trade-table.unknown')
+                        }
+                        className="journalit-reviewv2-ticker-text journalit-reviewv2-font-semibold"
+                        twoLines={true}
+                      />
                     </td>
                   )}
                   {columns?.pnl && (
@@ -1120,12 +1080,12 @@ export const TradeTableWidget: React.FC<TradeTableWidgetProps> = React.memo(
                   )}
                   {columns?.setup && (
                     <td className="widget-trade-setups-cell journalit-reviewv2-table-cell journalit-reviewv2-col-setup">
-                      <SetupsBadge items={trade.setup} />
+                      <ItemsCountBadge tone="setups" items={trade.setup} />
                     </td>
                   )}
                   {columns?.mistakes && (
                     <td className="widget-trade-mistakes-cell journalit-reviewv2-table-cell journalit-reviewv2-col-mistakes">
-                      <MistakesBadge items={trade.mistake} />
+                      <ItemsCountBadge tone="mistakes" items={trade.mistake} />
                     </td>
                   )}
                 </tr>

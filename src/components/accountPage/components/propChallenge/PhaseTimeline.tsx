@@ -1,5 +1,3 @@
-
-
 import React, { useEffect, useId, useRef } from 'react';
 import { t } from '../../../../lang/helpers';
 import type { PropChallengePhase } from '../../../../services/propChallenge/types';

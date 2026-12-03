@@ -1,6 +1,3 @@
-
-
-import { Notice } from 'obsidian';
 import type JournalitPlugin from '../../main';
 import { eventBus } from '../events/EventBus';
 import type { Unsubscribe } from '../events/types';
@@ -13,10 +10,9 @@ import type {
   OnboardingPendingCompletion,
 } from './types';
 import type { TradeCommitReceipt } from '../trade/core/tradeCoreTypes';
-
+import { notify } from '../../utils/notify';
 
 type WatchedSource = OnboardingPendingCompletion | 'sample-exploring';
-
 
 function isOperationCreatedReceipt(receipt: TradeCommitReceipt): boolean {
   return Boolean(receipt.canonicalTradeId || receipt.tradeImportId);
@@ -83,8 +79,6 @@ export class OnboardingCompletionWatcher {
     }
 
     const resultService = this.plugin.ensureTradeOperationResultService();
-    
-    
     this.lastSeenOperationId =
       resultService.getSnapshot().recentResult?.id ?? null;
     this.unsubscribeSources.push(
@@ -102,7 +96,6 @@ export class OnboardingCompletionWatcher {
     this.unsubscribeSources.push(
       eventBus.subscribe('trade:committed', (payload) => {
         if (payload.change.action !== 'created') return;
-        
         if (this.plugin.settingsManager?.isSampleContextActive()) return;
         if (isOperationCreatedReceipt(payload.receipt)) return;
         void this.complete('first-trade');
@@ -110,7 +103,6 @@ export class OnboardingCompletionWatcher {
     );
   }
 
-  
   private attachSampleJournalSource(): void {
     const demo = this.plugin.demoSessionService;
     if (!demo) return;
@@ -130,7 +122,6 @@ export class OnboardingCompletionWatcher {
     check();
   }
 
-  
   private attachSampleExitSource(): void {
     const demo = this.plugin.demoSessionService;
     if (!demo) return;
@@ -152,7 +143,6 @@ export class OnboardingCompletionWatcher {
     check();
   }
 
-  
   private async transition(
     kind: 'sample-arrived' | 'sample-exited',
     precondition: () => boolean,
@@ -186,7 +176,7 @@ export class OnboardingCompletionWatcher {
     try {
       await this.service.complete(via);
       await this.handOffOnboardingLeaves();
-      new Notice(t('onboarding.notice.completed'));
+      notify(t('onboarding.notice.completed'));
     } catch (error) {
       console.error('[Onboarding] Failed to complete onboarding:', error);
     } finally {
@@ -194,7 +184,6 @@ export class OnboardingCompletionWatcher {
     }
   }
 
-  
   private async handOffOnboardingLeaves(): Promise<void> {
     const workspace = this.plugin.app.workspace;
     const [first, ...rest] = workspace.getLeavesOfType(ONBOARDING_VIEW_TYPE);

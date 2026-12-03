@@ -3,9 +3,7 @@ import type { AccountMetadataExpectation } from '../../accountPage/AccountPageSe
 import { accountContentKey } from '../../agent/configuration/accountConfiguration';
 import { ActionExecutionError } from '../ActionErrors';
 
-
 class AccountChangedError extends Error {}
-
 
 export function expectAccountUnchanged(
   name: string,
@@ -19,7 +17,6 @@ export function expectAccountUnchanged(
   };
 }
 
-
 export function expectAccount(
   holds: (current: Readonly<AccountMetadata> | undefined) => boolean
 ): AccountMetadataExpectation {
@@ -28,11 +25,9 @@ export function expectAccount(
   };
 }
 
-
 export const expectNoAccount: AccountMetadataExpectation = (current) => {
   if (current !== undefined) throw new AccountChangedError();
 };
-
 
 export function accountWriteError(error: unknown): never {
   if (error instanceof ActionExecutionError) throw error;

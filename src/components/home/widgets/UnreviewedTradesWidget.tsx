@@ -1,5 +1,3 @@
-
-
 import React, { memo, useMemo, useState, useCallback, useEffect } from 'react';
 import { ClipboardCheck, ChevronRight } from '../../shared/icons/ObsidianIcon';
 import JournalitPlugin from '../../../main';
@@ -16,6 +14,7 @@ import { SkeletonText } from '../../shared/SkeletonText';
 import { cssVars } from '../../../styles/inlineStylePolicy';
 import { t, tPlural } from '../../../lang/helpers';
 import { openTradeLogWithFilters } from '../../../utils/openTradeLogWithFilters';
+import { isAwaitingReview } from '../../../services/trade/core/TradeReviewState';
 
 interface UnreviewedTradesWidgetProps {
   plugin: JournalitPlugin;
@@ -67,10 +66,8 @@ const UnreviewedTradesWidgetComponent: React.FC<
     const trades: Trade[] = dashboardData.trades;
 
     for (const trade of trades) {
-      
-      if (trade.reviewed) continue;
+      if (!isAwaitingReview(trade)) continue;
 
-      
       const entryTime =
         trade.entryTime instanceof Date
           ? trade.entryTime
@@ -79,7 +76,6 @@ const UnreviewedTradesWidgetComponent: React.FC<
 
       const tradeDateString = formatLocalDateString(entryTime);
 
-      
       if (tradeDateString === todayString) {
         today++;
       } else if (entryTime.getTime() >= weekStartTime) {
@@ -109,25 +105,19 @@ const UnreviewedTradesWidgetComponent: React.FC<
     }
   };
 
-  
-
-  
   if (!dashboardData) {
     return (
       <div className="journalit-home-unreviewed">
-        
         <div className="journalit-home-unreviewed__line">
           <SkeletonBox width={8} height={8} borderRadius="50%" />
           <SkeletonText width="140px" height="13px" />
           <SkeletonBox width={14} height={14} borderRadius="2px" />
         </div>
-        
         <SkeletonText width="100px" height="11px" />
       </div>
     );
   }
 
-  
   if (breakdown.total === 0) {
     return (
       <button
@@ -145,17 +135,16 @@ const UnreviewedTradesWidgetComponent: React.FC<
         aria-label={t('command.open-trade-log')}
       >
         <ClipboardCheck
-          size={16}
+          size={15}
           className="journalit-home-unreviewed__check"
         />
-        <span className="journalit-home-widget__muted">
+        <span className="journalit-home-widget__muted journalit-cap-label">
           {t('home.widget.unreviewed.all-reviewed')}
         </span>
       </button>
     );
   }
 
-  
   const dotColor =
     breakdown.total > 5 ? 'var(--color-orange)' : 'var(--color-yellow)';
 
@@ -175,23 +164,20 @@ const UnreviewedTradesWidgetComponent: React.FC<
       tabIndex={0}
       aria-label={t('home.widget.unreviewed.title-review')}
     >
-      
       <div className="journalit-home-unreviewed__line">
-        
         <div
           className="journalit-home-unreviewed__dot"
           style={cssVars({ '--journalit-home-unreviewed-dot-color': dotColor })}
         />
-        <span className="journalit-home-unreviewed__count">
+        <span className="journalit-home-unreviewed__count journalit-cap-label">
           {tPlural('home.widget.unreviewed.need-review', breakdown.total)}
         </span>
         <ChevronRight
-          size={14}
+          size={13}
           className="journalit-home-unreviewed__chevron"
         />
       </div>
 
-      
       {(breakdown.today > 0 || breakdown.thisWeek > 0) && (
         <div className="journalit-home-unreviewed__breakdown">
           {breakdown.today > 0 && (

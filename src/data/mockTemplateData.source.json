@@ -1638,5 +1638,129 @@
       "path": "mock/missed-trade-4.md",
       "outcome": null
     }
+  ],
+  "tradePlansDaily": [
+    {
+      "basename": "AAPL-150125-P1",
+      "instrument": "AAPL",
+      "direction": "Long",
+      "setup": ["ORB retest"],
+      "date": "2025-01-15",
+      "status": "taken",
+      "entryPrice": 228.5,
+      "positionSize": 100,
+      "stops": [227.2],
+      "targets": [
+        {
+          "price": 231.0
+        }
+      ],
+      "trigger": "Break of the opening range high on the 5m, then a retest that holds.",
+      "linked": [
+        {
+          "basename": "AAPL-150125-T1",
+          "kind": "regular",
+          "pnl": 212.5,
+          "rMultiple": 1.6
+        }
+      ]
+    },
+    {
+      "basename": "TSLA-150125-P1",
+      "instrument": "TSLA",
+      "direction": "Short",
+      "setup": ["VWAP reject", "Trend continuation"],
+      "date": "2025-01-15",
+      "status": "open",
+      "entryPrice": 412.0,
+      "positionSize": 50,
+      "stops": [416.0],
+      "targets": [
+        {
+          "price": 404.0,
+          "closePercent": 50
+        },
+        {
+          "price": 398.0,
+          "closePercent": 50
+        }
+      ],
+      "trigger": "Rejection at VWAP after the first push up fails. Only if the market is weak into 10:30; skip it if it reclaims the morning high.",
+      "linked": []
+    },
+    {
+      "basename": "QQQ-150125-P1",
+      "instrument": "QQQ",
+      "direction": "Long",
+      "setup": [],
+      "date": "2025-01-15",
+      "status": "not-triggered",
+      "entryPrice": 515.0,
+      "positionSize": 40,
+      "stops": [512.0],
+      "targets": [
+        {
+          "price": 521.0
+        }
+      ],
+      "trigger": "Only above yesterday's high.",
+      "linked": []
+    },
+    {
+      "basename": "SPY-130125-P1",
+      "instrument": "SPY",
+      "direction": "Long",
+      "setup": ["Liquidity sweep", "Gap fill", "A+ setup"],
+      "date": "2025-01-13",
+      "status": "open",
+      "entryPrice": 590.2,
+      "positionSize": 30,
+      "stops": [588.9],
+      "targets": [
+        {
+          "price": 593.5
+        }
+      ],
+      "trigger": "Sweep of last week's low into the gap, any day this week.",
+      "linked": []
+    }
+  ],
+  "tradePlansWeekly": [
+    {
+      "basename": "SPY-130125-P1",
+      "instrument": "SPY",
+      "direction": "Long",
+      "setup": ["Liquidity sweep", "Gap fill", "A+ setup"],
+      "date": "2025-01-13",
+      "status": "open",
+      "entryPrice": 590.2,
+      "positionSize": 30,
+      "stops": [588.9],
+      "targets": [
+        {
+          "price": 593.5
+        }
+      ],
+      "trigger": "Sweep of last week's low into the gap, any day this week.",
+      "linked": []
+    },
+    {
+      "basename": "MSFT-140125-P1",
+      "instrument": "MSFT",
+      "direction": "Short",
+      "setup": ["Range fade"],
+      "date": "2025-01-14",
+      "status": "cancelled",
+      "entryPrice": 432.0,
+      "positionSize": 30,
+      "stops": [436.0],
+      "targets": [
+        {
+          "price": 424.0
+        }
+      ],
+      "trigger": "Fade the top of the weekly range on a failed breakout.",
+      "linked": []
+    }
   ]
 }

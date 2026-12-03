@@ -43,14 +43,12 @@ export function isDateFormatAllowedForBroker(
   return options.some((option) => option.value === format);
 }
 
-
 export function dateFormatOnBrokerSelection(
   broker: string,
   format: string
 ): string {
   return isDateFormatAllowedForBroker(broker, format) ? format : '';
 }
-
 
 export function hyperliquidDateFormatOptions(): Array<{
   value: string;
@@ -63,8 +61,6 @@ export function hyperliquidDateFormatOptions(): Array<{
       label: t('trade-import.hyperliquid.date-us'),
     },
     {
-      
-      
       value: 'dd/MM/yyyy HH:mm:ss',
       label: t('trade-import.hyperliquid.date-day-first'),
     },

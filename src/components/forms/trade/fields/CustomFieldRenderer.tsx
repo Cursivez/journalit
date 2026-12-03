@@ -1,5 +1,3 @@
-
-
 import { SETTINGS_TAB_IDS } from '../../../../settings/types';
 import { OPEN_CUSTOM_FIELDS_REQUEST } from '../../../../settings/settingsOpenRequests';
 import React, { useId, useMemo } from 'react';
@@ -23,10 +21,8 @@ interface CustomFieldRendererProps {
   value: CustomFieldValue;
   onChange: (value: CustomFieldValue) => void;
   error?: string;
-  
   multilineText?: boolean;
 }
-
 
 function useCustomFieldOptions(
   field: CustomFieldDefinition
@@ -50,13 +46,11 @@ function useCustomFieldOptions(
 
     const savedOptions = customFieldsService.getFieldOptions(id);
 
-    
     const savedAsOptions = savedOptions.map((option) => ({
       value: option,
       label: option,
     }));
 
-    
     const combined = [...predefinedOptions];
     savedAsOptions.forEach((savedOption) => {
       if (!combined.some((existing) => existing.value === savedOption.value)) {
@@ -67,7 +61,6 @@ function useCustomFieldOptions(
     return combined;
   }, [id, type, options, plugin?.customFieldsService]);
 }
-
 
 const CustomDropdownField: React.FC<{
   label: string;
@@ -89,7 +82,6 @@ const CustomDropdownField: React.FC<{
     >
       <label id={labelId} htmlFor={triggerId} className="label">
         {label}
-        
         {required && <span className="required-indicator">*</span>}
       </label>
       <DropdownSelect
@@ -101,7 +93,6 @@ const CustomDropdownField: React.FC<{
         ariaLabelledBy={labelId}
         ariaDescribedBy={error ? errorId : undefined}
         invalid={Boolean(error)}
-        
         disabled={options.length === 0}
         placeholder={placeholder || t('common.select-option')}
         menuWidth="content"
@@ -116,7 +107,6 @@ const CustomDropdownField: React.FC<{
     </div>
   );
 };
-
 
 const customFieldInputValues = (value: CustomFieldRendererProps['value']) => ({
   stringValue: typeof value === 'string' ? value : '',
@@ -146,7 +136,6 @@ export const CustomFieldRenderer: React.FC<CustomFieldRendererProps> = ({
 
   const allOptions = useCustomFieldOptions(field);
 
-  
   const handleSaveOption = async (option: string) => {
     const customFieldsService = plugin?.customFieldsService;
     if (!customFieldsService || !allowCreateOptions) {
@@ -160,7 +149,6 @@ export const CustomFieldRenderer: React.FC<CustomFieldRendererProps> = ({
     }
   };
 
-  
   const required = validation?.required === true;
   const commonProps = useMemo(
     () => ({ label, placeholder, error, required }),
@@ -196,7 +184,6 @@ export const CustomFieldRenderer: React.FC<CustomFieldRendererProps> = ({
       );
 
     case CustomFieldType.DROPDOWN:
-      
       return canCreateOptions ? (
         <ComboBox
           {...commonProps}
@@ -270,7 +257,6 @@ export const CustomFieldRenderer: React.FC<CustomFieldRendererProps> = ({
   }
 };
 
-
 const EMPTY_CUSTOM_FIELD_ERRORS: { [fieldId: string]: string } = {};
 
 interface CustomFieldsRendererProps {
@@ -291,11 +277,6 @@ const CustomFieldsRendererComponent: React.FC<CustomFieldsRendererProps> = ({
   const plugin = usePlugin();
   const openCustomFieldsSettings = () => {
     plugin?.app.saveLocalStorage(OPEN_CUSTOM_FIELDS_REQUEST, '1');
-    
-    
-    
-    
-    
     plugin?.openSettingsToTab(SETTINGS_TAB_IDS.CUSTOM_FIELDS);
   };
 

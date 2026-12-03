@@ -17,7 +17,6 @@ function payoutRequiresProtectedStorage(
   return Boolean(payoutPolicy?.reviewRequired);
 }
 
-
 function profileTermsRequireProtectedStorage(
   phases: readonly ProfileTerms[]
 ): boolean {
@@ -53,7 +52,6 @@ function phaseRequiresProtectedStorage(phase: PropChallengePhase): boolean {
         ) === true))
   );
 }
-
 
 export function requiresProtectedChallengeStorage(
   config: PropChallengeConfig

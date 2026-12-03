@@ -226,8 +226,10 @@ const LessonSummary: React.FC<{
             key={entry.id}
             className="journalit-session-log-lessons-summary__item"
           >
-            <span className="journalit-session-log-lessons-summary__dot" />
-            <span className="journalit-session-log-lessons-summary__text">
+            <span className="journalit-session-log-lessons-summary__marker journalit-cap-slot">
+              <span className="journalit-session-log-lessons-summary__dot" />
+            </span>
+            <span className="journalit-session-log-lessons-summary__text journalit-cap-label">
               {entry.text}
               {showRowTags ? (
                 <span className="journalit-session-log-lessons-summary__badge">

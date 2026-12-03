@@ -16,8 +16,7 @@ const ru: Lang = {
   'tradelog.export.mobile':
     'На мобильных устройствах файл сохраняется в корне хранилища.',
   'tradelog.export.saved': 'Экспорт сохранён в хранилище: {filename}',
-  'tradelog.export.failed':
-    'Не удалось экспортировать сделки. Попробуйте ещё раз.',
+  'tradelog.export.failed': 'Не удалось экспортировать сделки.',
   'tradelog.export.empty':
     'Нет подходящих сделок или видимых столбцов данных для экспорта.',
   'tradelog.export.guide':
@@ -36,6 +35,11 @@ const ru: Lang = {
   'trade-import.recovery.bybit-header.message':
     'Выбранные заголовки не соответствуют истории сделок Bybit. Проверьте строку заголовков или экспортируйте сделки с ценами и объёмами исполнения, а не только ценами ордеров. Для сопоставления другого формата явно выберите {manualSource}.',
   'update.installed.title': 'Что нового',
+  'settings.general.announcements': 'Показывать объявления',
+  'settings.general.announcements-desc':
+    'Иногда новости от Journalit, например скидки и новые функции, в небольшой карточке. Если выключено, Journalit не загружает объявления.',
+  'announcements.card.aria-label': 'Объявление Journalit',
+  'announcements.card.hide': 'Скрыть это объявление',
   'settings.general.available-update-notifications':
     'Показывать напоминания об обновлениях',
   'settings.general.available-update-notifications-desc':
@@ -76,19 +80,9 @@ const ru: Lang = {
   'account.prop-challenge.rule.comparison': 'Сравнение',
   'templateEditor.widget.session-log.hide-empty-outside':
     'Скрывать журнал вне сессии, если он пуст',
-  'templateEditor.widget.key-levels.groups': 'Группы',
-  'templateEditor.widget.key-levels.add-group': 'Добавить группу',
-  'templateEditor.widget.key-levels.group-placeholder':
-    'Название группы, например NQ',
-  'templateEditor.widget.key-levels.group-name': 'Название группы',
-  'templateEditor.widget.key-levels.remove-group': 'Удалить группу',
   'templateEditor.widget.key-levels.inherited': 'Недельные и месячные уровни',
   'templateEditor.widget.key-levels.inherited-show': 'Показать',
   'templateEditor.widget.key-levels.inherited-hide': 'Скрыть',
-  'templateEditor.widget.key-levels.inherits-from': 'Наследует от',
-  'templateEditor.widget.key-levels.inherits-weekly': 'Неделя: {groups}',
-  'templateEditor.widget.key-levels.inherits-monthly': 'Месяц: {groups}',
-  'templateEditor.widget.key-levels.no-widget': 'нет виджета ключевых уровней',
   'account.profiles.correction-title': 'Исправление каталога',
   'account.profiles.correction-source': 'Источник правил',
   'account.profiles.correction-period': 'Затронутая история',
@@ -194,6 +188,38 @@ const ru: Lang = {
     'Макс. нереализованный убыток и итоговый P&L',
   'widget.maeScatter.empty':
     'Нет закрытых сделок с доступным MAE в этой единице.',
+  'widget.mfeBars.name': 'MFE, оставленный на столе',
+  'widget.mfeBars.description':
+    'Какую часть лучшей открытой прибыли каждой сделки удалось сохранить',
+  'widget.mfeBars.empty': 'Пока недостаточно сделок с MFE',
+  'widget.idealExitBars.name': 'Идеальный выход, оставленный на столе',
+  'widget.idealExitBars.description':
+    'Какую часть идеального выхода каждой сделки удалось сохранить',
+  'widget.idealExitBars.empty': 'Пока недостаточно сделок с идеальным выходом',
+  'widget.leftOnTable.realized': 'Реализовано',
+  'widget.leftOnTable.left': 'Оставлено на столе',
+  'widget.leftOnTable.reference.mfe': 'MFE {amount}',
+  'widget.leftOnTable.reference.ideal': 'Идеальный выход {amount}',
+  'widget.leftOnTable.loss.mfe': 'Была в плюсе, закрыта с убытком',
+  'widget.leftOnTable.loss.ideal':
+    'Идеальный выход был прибыльным, закрыта с убытком',
+  'widget.leftOnTable.beat': 'Превзойдено на {amount}',
+  'widget.leftOnTable.kept': 'Сохранено {percent}, оставлено {amount}',
+  'widget.setupExitBars.name': 'Оставлено на столе по сетапам',
+  'widget.setupExitBars.description':
+    'Сколько каждый сетап оставил на столе и как часто вы выходили раньше.',
+  'widget.setupExitBars.empty': 'Нужно {count} сделок с сетапом и MFE',
+  'widget.setupExits.left': 'Оставлено на столе {amount}',
+  'widget.setupExits.mfe': 'MFE',
+  'widget.setupExits.ideal': 'Идеальный выход',
+  'widget.setupExits.shown': 'Сетапы: {shown} из {total}',
+  'widget.setupExits.trades': 'Сделки: {count}',
+  'widget.setupExits.ideal-coverage':
+    'Идеальный выход у {count} из {total} сделок',
+  'widget.setupExits.early': 'Ранние выходы {percent} ({early} из {total})',
+  'widget.setupExits.no-ideal': 'Нет данных об идеальном выходе',
+  'widget.setupExits.no-mfe': 'Нет данных MFE',
+  'widget.setupExits.kept': 'Взято {percent} от MFE',
 
   'trade-sync.tradovate.status.connecting': 'Подключение',
   'trade-sync.tradovate.status.setup-required': 'Требуется настройка счёта',
@@ -467,16 +493,12 @@ const ru: Lang = {
   
   
   'form.import-shortcut.open': 'Открыть импорт сделок',
-  'form.manual-import-nudge.title.one':
-    'Совет: вы добавили вручную {count} сделку',
-  'form.manual-import-nudge.title.few':
-    'Совет: вы добавили вручную {count} сделки',
-  'form.manual-import-nudge.title.many':
-    'Совет: вы добавили вручную {count} сделок',
-  'form.manual-import-nudge.title.other':
-    'Совет: вы добавили вручную {count} сделки',
+  'form.manual-import-nudge.title.one': 'Вы ввели вручную {count} сделку',
+  'form.manual-import-nudge.title.few': 'Вы ввели вручную {count} сделки',
+  'form.manual-import-nudge.title.many': 'Вы ввели вручную {count} сделок',
+  'form.manual-import-nudge.title.other': 'Вы ввели вручную {count} сделки',
   'form.manual-import-nudge.body':
-    'Импорт сделок может загрузить историю вашего брокера или таблицы одним пакетом, а не по одной сделке.',
+    'Импортируйте их от брокера или из таблицы. Посмотрите свои сделки в предпросмотре бесплатно, прежде чем решать.',
   'form.manual-import-nudge.cta': 'Посмотреть мои сделки',
   'form.manual-import-nudge.dismiss': 'Не сейчас',
   'form.layout.customize': 'Настроить форму',
@@ -525,6 +547,9 @@ const ru: Lang = {
     'Поле биржи для сделок по акциям и криптовалюте.',
   'form.layout.item.direct-pnl-toggle-desc':
     'Переключить отдельную сделку на ввод общего P&L вместо цен выхода.',
+  'form.layout.item.trade-status': 'Статус открыта/закрыта',
+  'form.layout.item.trade-status-desc':
+    'Отметить сделку, введённую по результату, как ещё открытую. Если скрыто, сделки сохраняются как закрытые.',
   'form.layout.manual-fx-rate': 'Переопределение курса FX',
   'form.layout.result-r': 'Результат в R',
   'form.layout.mae-mfe-entry': 'MAE / MFE вводятся как',
@@ -567,11 +592,27 @@ const ru: Lang = {
     'Размер тейк-профита должен быть больше 0.',
   'trade.validation.take-profit-total-size-range':
     'Суммарный размер тейк-профитов не может превышать размер позиции.',
+  'form.risk.unit': 'Единица суммы риска',
+  'form.risk.amount-percent': 'Сумма риска (процент)',
+  'form.risk.based-on': 'База расчёта риска',
+  'form.risk.choose-account-balance': 'Выберите баланс счёта',
+  'form.risk.choose-balance': 'Выберите один баланс для расчёта риска.',
+  'form.risk.select-account': 'Выберите счёт для расчёта риска.',
+  'form.risk.loading-balances': 'Загрузка балансов счетов…',
+  'form.risk.balance-unavailable':
+    'У этого счёта нет положительного баланса для расчёта риска.',
+  'form.risk.currency-mismatch': 'Используйте баланс в валюте сделки.',
+  'form.risk.invalid-amount': 'Введите процент, дающий допустимую сумму риска.',
+  'form.risk.one-risk-amount': 'Одна сумма риска на сделку.',
+  'form.risk.account-balance': 'Баланс счёта: {balance}',
   'form.field.risk-amount': 'Сумма риска',
   'form.field.profit-loss': 'Прибыль/Убыток',
   'form.field.total-pnl': 'P&L сделки',
   'form.field.total-pnl-r': 'P&L сделки (R)',
   'form.field.direct-pnl-r-placeholder': 'например, 2 или -1',
+  'form.field.trade-status': 'Статус',
+  'form.field.trade-status.closed': 'Закрыта',
+  'form.field.trade-status.open': 'Открыта',
   'form.field.mae-placeholder-r': 'Максимальная просадка в R',
   'form.field.mfe-placeholder-r': 'Максимальная прибыль в R',
   'form.r-entry.one-r': '1R соответствует {amount}',
@@ -956,20 +997,14 @@ const ru: Lang = {
   
   'notice.error.open-journalit':
     'Не удалось открыть Journalit. Попробуйте перезагрузить Obsidian.',
-  'notice.error.open-drc': 'Не удалось открыть дневной анализ: {error}',
-  'notice.error.open-trade-log': 'Не удалось открыть журнал сделок: {error}',
-  'notice.error.open-csv-import': 'Не удалось открыть Trade Import: {error}',
-  'notice.error.open-weekly-review':
-    'Не удалось открыть недельный обзор: {error}',
-  'notice.error.open-monthly-review':
-    'Не удалось открыть месячный обзор: {error}',
-  'notice.error.open-quarterly-review':
-    'Не удалось открыть квартальный обзор: {error}',
-  'notice.error.open-yearly-review':
-    'Не удалось открыть годовой обзор: {error}',
+  'notice.error.open-drc': 'Не удалось открыть дневной анализ.',
+  'notice.error.open-trade-log': 'Не удалось открыть журнал сделок.',
+  'notice.error.open-csv-import': 'Не удалось открыть Trade Import.',
+  'notice.error.open-weekly-review': 'Не удалось открыть недельный обзор.',
+  'notice.error.open-monthly-review': 'Не удалось открыть месячный обзор.',
+  'notice.error.open-quarterly-review': 'Не удалось открыть квартальный обзор.',
+  'notice.error.open-yearly-review': 'Не удалось открыть годовой обзор.',
 
-  'notice.error.open-release-notes':
-    'Не удалось открыть примечания к выпуску: {error}',
   'notice.guide.replay-unavailable':
     'Система гайдов пока недоступна. Попробуйте снова.',
   'notice.guide.no-active-view':
@@ -978,11 +1013,10 @@ const ru: Lang = {
     'Для этого представления пока не зарегистрирован гайд ({viewType}).',
   'notice.guide.unavailable-in-current-state':
     'Гайд этого представления недоступен в его текущем состоянии.',
-  'notice.guide.replay-failed': 'Не удалось запустить гайд. Попробуйте снова.',
+  'notice.guide.replay-failed': 'Не удалось запустить гайд.',
   'notice.guide.replay-started': 'Гайд для этого представления перезапущен.',
-  'notice.error.open-layout-builder':
-    'Не удалось открыть конструктор макетов: {error}',
-  'notice.error.switch-template': 'Не удалось сменить layout: {error}',
+  'notice.error.open-layout-builder': 'Не удалось открыть конструктор макетов.',
+  'notice.error.switch-template': 'Не удалось сменить layout.',
   'notice.error.no-template-support':
     'Этот тип заметки не поддерживает макеты.',
   'notice.error.no-templates': 'Нет доступных layoutов для этого типа заметки.',
@@ -990,28 +1024,25 @@ const ru: Lang = {
     'Тип актива обязателен при добавлении инструмента',
   'notice.error.column-required':
     'Должна остаться хотя бы одна видимая колонка',
-  'notice.error.save-settings': 'Ошибка сохранения настроек: {error}',
+  'notice.error.save-settings': 'Ошибка сохранения настроек.',
   'notice.error.sign-in-vault': 'Войдите, чтобы зарегистрировать хранилище.',
   'notice.error.sign-in-sync':
     'Войдите для использования автоматической синхронизации.',
   'notice.error.restore-auth':
     'Не удалось восстановить аутентификацию. Войдите снова через Настройки → Аутентификация.',
-  'notice.error.export-settings':
-    'Не удалось экспортировать настройки. Проверьте консоль.',
-  'notice.error.import-settings': 'Не удалось импортировать настройки: {error}',
-  'notice.error.reset-settings':
-    'Не удалось сбросить настройки. Проверьте консоль.',
+  'notice.error.export-settings': 'Не удалось экспортировать настройки.',
+  'notice.error.import-settings': 'Не удалось импортировать настройки.',
+  'notice.error.reset-settings': 'Не удалось сбросить настройки.',
 
-  'notice.error.mark-reviewed':
-    'Ошибка при отметке сделок как проверенных: {error}',
-  'notice.error.add-setups': 'Ошибка добавления сетапов: {error}',
-  'notice.error.add-tags': 'Ошибка при добавлении тегов: {error}',
-  'notice.error.add-mistakes': 'Ошибка добавления ошибок: {error}',
-  'notice.error.duplicate-trades': 'Ошибка дублирования сделок: {error}',
-  'notice.error.delete-trades': 'Ошибка удаления сделок: {error}',
+  'notice.error.mark-reviewed': 'Ошибка при отметке сделок как проверенных.',
+  'notice.error.add-setups': 'Ошибка добавления сетапов.',
+  'notice.error.add-tags': 'Ошибка при добавлении тегов.',
+  'notice.error.add-mistakes': 'Ошибка добавления ошибок.',
+  'notice.error.duplicate-trades': 'Ошибка дублирования сделок.',
+  'notice.error.delete-trades': 'Ошибка удаления сделок.',
   'notice.error.cannot-delete-builtin': 'Нельзя удалить встроенные layouts',
   'notice.error.duplicate-to-customize': 'Дублируйте этот layout для настройки',
-  'notice.error.sign-out': 'Не удалось выйти из аккаунта. Попробуйте снова.',
+  'notice.error.sign-out': 'Не удалось выйти из аккаунта.',
   'notice.error.open-upgrade-modal':
     'Запрошена премиум-функция, но не удалось открыть окно обновления.',
 
@@ -1031,13 +1062,11 @@ const ru: Lang = {
   'notice.trade-updated': '{type} обновлён: {path}',
   'notice.trade-created': '{type} создан: {path}',
   'notice.new-trade-created': 'Новая сделка создана: {instrument} {direction}',
-  'notice.error.trade-update-failed': 'Не удалось обновить {type}: {error}',
-  'notice.error.trade-create-failed': 'Не удалось создать {type}: {error}',
+  'notice.error.trade-update-failed': 'Не удалось обновить {type}.',
+  'notice.error.trade-create-failed': 'Не удалось создать {type}.',
 
   
   'notice.template-applied': 'Layout применён: {name}',
-
-  'notice.error.switch-template-generic': 'Не удалось сменить layout',
 
   'notice.error.template-save-failed': 'Не удалось сохранить layout',
   'notice.default-trade-template-updated': 'Макет сделки по умолчанию обновлён',
@@ -1050,17 +1079,16 @@ const ru: Lang = {
   
 
   'notice.csv-template-deleted': 'Шаблон "{name}" удалён',
-  'notice.csv-template-delete-failed': 'Не удалось удалить шаблон: {error}',
+  'notice.csv-template-delete-failed': 'Не удалось удалить шаблон.',
   'notice.csv-template-imported': 'Шаблон "{name}" успешно импортирован',
   'notice.csv-missing-fields':
     'Сопоставьте все обязательные поля перед созданием предпросмотра.',
 
   
-  'notice.error.open-account-dashboard': 'Не удалось открыть счета: {error}',
+  'notice.error.open-account-dashboard': 'Не удалось открыть счета.',
   'notice.error.open-trade-form-edit':
-    'Не удалось открыть форму редактирования сделки: {error}',
-  'notice.error.open-onboarding':
-    'Не удалось открыть мастер настройки. Проверьте консоль.',
+    'Не удалось открыть форму редактирования сделки.',
+  'notice.error.open-onboarding': 'Не удалось открыть мастер настройки.',
 
   'notice.error.cannot-change-folder-during-sync':
     'Невозможно изменить путь папки во время синхронизации. Дождитесь завершения синхронизации.',
@@ -1189,7 +1217,7 @@ const ru: Lang = {
 
   
   'tradelog.settings.modal.unsaved-changes.body1':
-    'У вас есть несохранённые изменения в настройках колонок.',
+    'У вас есть несохранённые изменения.',
   'tradelog.settings.modal.unsaved-changes.body2':
     'Вы уверены, что хотите закрыть без сохранения?',
 
@@ -1349,15 +1377,14 @@ const ru: Lang = {
   'tradelog.batch.clear.label': 'Сбросить',
 
   
-  'tradelog.settings.active-columns': 'Активные столбцы',
-  'tradelog.settings.available-columns': 'Доступные столбцы',
+  'tradelog.settings.tab-active': 'Активные',
+  'tradelog.settings.tab-hidden': 'Скрытые',
   'tradelog.settings.active-desc':
-    'Перетащите для изменения порядка. Нажмите X для удаления.',
-  'tradelog.settings.available-desc':
-    'Нажмите на столбец, чтобы добавить его в таблицу.',
+    'Перетащите для изменения порядка. Нажмите на глаз, чтобы скрыть.',
+  'tradelog.settings.available-desc': 'Нажмите, чтобы показать в таблице.',
   'tradelog.settings.no-active':
-    'Нет активных столбцов. Добавьте столбцы из вкладки «Доступные».',
-  'tradelog.settings.all-active': 'Все столбцы активны.',
+    'Нет активных. Покажите нужные из вкладки «Скрытые».',
+  'tradelog.settings.all-active': 'Скрытых нет.',
   'tradelog.settings.expanded-view': 'Расширенный вид',
   'tradelog.settings.expanded-view-desc':
     'Показывать теги, сетапы и ошибки в виде меток',
@@ -1736,7 +1763,12 @@ const ru: Lang = {
   'view.economic-calendar.retry': 'Повторить',
   'view.economic-calendar.select-all': 'Выбрать все',
   'view.economic-calendar.select-aria': 'Выбрать {event}',
-  'view.economic-calendar.impact-aria': 'Влияние: {impact}',
+  'view.economic-calendar.impact-change-aria':
+    'Влияние: {impact}. Нажмите, чтобы изменить.',
+  'view.economic-calendar.impact-changed-aria':
+    'Влияние: {impact}, задано вами (в календаре: {calendarImpact}). Нажмите, чтобы изменить.',
+  'view.economic-calendar.impact-calendar-default': 'Значение календаря',
+  'view.economic-calendar.impact-save-failed': 'Не удалось сохранить влияние.',
   'view.economic-calendar.all-day': 'Весь день',
   'view.economic-calendar.holiday-aria': 'Праздник',
   'view.economic-calendar.forecast': 'Прогноз',
@@ -1753,6 +1785,9 @@ const ru: Lang = {
     'Эти фильтры меняют только этот календарь',
   'economicCalendar.guide.main.filters.description':
     'Фильтры валюты и влияния ограничивают только события, которые вы видите и выбираете здесь. Они не меняют правила автоматического импорта.',
+  'economicCalendar.guide.impact.title': 'Задайте своё влияние',
+  'economicCalendar.guide.impact.description':
+    'Нажмите на точку влияния события, чтобы изменить его. Journalit запомнит это для всех будущих публикаций этого события.',
   'economicCalendar.guide.main.settings.title':
     'Настройте автоимпорт в настройках',
   'economicCalendar.guide.main.settings.description':
@@ -1791,6 +1826,13 @@ const ru: Lang = {
   'settings.economic-calendar.include-holidays': 'Включать праздники',
   'settings.economic-calendar.include-holidays-desc':
     'Импортировать банковские праздники и протоколы центробанков как события на весь день.',
+  'settings.economic-calendar.impact-overrides': 'Ваши уровни влияния',
+  'settings.economic-calendar.impact-overrides-desc':
+    'События, влияние которых вы изменили в календаре. Сбросьте событие, чтобы снова использовать влияние из календаря.',
+  'settings.economic-calendar.impact-overrides-reset-all': 'Сбросить все',
+  'settings.economic-calendar.impact-overrides-reset': 'Сбросить',
+  'settings.economic-calendar.impact-overrides-reset-aria':
+    'Сбросить влияние для {event}',
   'settings.economic-calendar.open-view': 'Открыть экономический календарь',
   'settings.economic-calendar.open-view-desc':
     'Просмотрите неделю и импортируйте события вручную.',
@@ -1923,6 +1965,11 @@ const ru: Lang = {
   'settings.reviews.template-builder-desc':
     'Создавайте, редактируйте и управляйте макетами визуально. Конструктор позволяет перетаскивать секции, настраивать параметры и просматривать макеты в реальном времени.',
   'settings.reviews.open-builder': 'Открыть конструктор макетов',
+  'settings.reviews.open-location': 'Открывать заметки обзоров',
+  'settings.reviews.open-location-desc':
+    'Панель справа оставляет текущий вид открытым рядом с обзором.',
+  'settings.reviews.open-location.tab': 'В новой вкладке',
+  'settings.reviews.open-location.right-pane': 'В панели справа',
   'settings.general.review-links-new-tab':
     'Открывать ссылки из виджетов обзора в новых вкладках',
   'settings.general.review-links-new-tab-desc':
@@ -1991,7 +2038,7 @@ const ru: Lang = {
     'Менеджер сервисов недоступен',
   'settings.account-linking.error.backend-service': 'Сервис бэкенда недоступен',
   'settings.account-linking.error.relink-failed':
-    'Не удалось перепривязать счёт: {error}',
+    'Не удалось перепривязать счёт.',
 
   
   'settings.general.docs': 'Документация',
@@ -2027,8 +2074,7 @@ const ru: Lang = {
     'Необязательное имя для приветствия в Journalit (напр., "Доброе утро, Алекс")',
   'settings.general.display-name-placeholder': 'Добавить отображаемое имя...',
   'settings.general.display-name-aria': 'Отображаемое имя для приветствия',
-  'settings.general.display-name-save-failed':
-    'Не удалось сохранить имя. Попробуйте ещё раз.',
+  'settings.general.display-name-save-failed': 'Не удалось сохранить имя.',
   'settings.general.privacy-mode': 'Режим конфиденциальности',
   'settings.general.privacy-mode-desc':
     'Маскирует чувствительные значения сделок, счетов, цен и результатов в интерфейсе, не изменяя сохранённые данные.',
@@ -2053,7 +2099,7 @@ const ru: Lang = {
   'settings.general.home-widget-opacity-desc':
     'Фон виджетов с изображением: 0% — прозрачный, 100% — непрозрачный. Настройка применяется к текущей теме; значения для светлой и тёмной тем сохраняются отдельно.',
   'settings.general.home-widget-opacity-save-failed':
-    'Не удалось сохранить непрозрачность виджетов. Повторите попытку.',
+    'Не удалось сохранить непрозрачность виджетов.',
   'settings.general.home-background': 'Фоновое изображение Home',
   'settings.general.home-background-desc':
     'Используйте изображение из хранилища или выберите его на компьютере, чтобы скопировать в хранилище.',
@@ -2089,15 +2135,15 @@ const ru: Lang = {
     'Все пути к изображениям уже соответствуют текущему расположению папки',
   'settings.general.folder-updated':
     'Путь к папке журнала обновлён. Новые сделки будут создаваться в: {path}',
-  'settings.general.folder-update-failed': 'Не удалось обновить путь: {error}',
+  'settings.general.folder-update-failed': 'Не удалось обновить путь.',
   'settings.general.update-image-paths-success':
     'Успешно обновлены пути к изображениям в {count} сделках',
   'settings.general.update-image-paths-no-update':
     'Пути к изображениям не требуют обновления',
   'settings.general.update-image-paths-errors':
-    'Обновлено {updated} сделок с {failed} ошибками. Подробности в консоли.',
+    'Обновлено {updated} сделок с {failed} ошибками.',
   'settings.general.update-image-paths-failed':
-    'Не удалось обновить пути к изображениям. Подробности в консоли.',
+    'Не удалось обновить пути к изображениям.',
   'settings.general.auto-open-trades': 'Автооткрытие созданных сделок',
   'settings.general.auto-open-trades-desc':
     'Автоматически открывать заметки о сделках в новой вкладке после создания',
@@ -2188,7 +2234,7 @@ const ru: Lang = {
     'Время, определяющее конец торгового дня. Сделки после этого времени будут отнесены к следующему дню. (24-часовой формат, напр., 23:30)',
   'settings.general.break-even-threshold-mode': 'Тип порога безубытка',
   'settings.general.break-even-threshold-mode-desc':
-    'Выберите, определяется ли безубыток фиксированным диапазоном P&L или процентом от текущего баланса счёта каждой сделки.',
+    'Сделки, закрытые с этого момента, сохраняют этот диапазон. Ранее закрытые сделки без сохранённого диапазона по-прежнему используют эти настройки.',
   'settings.general.break-even-mode-fixed': 'Диапазон фиксированной суммы',
   'settings.general.break-even-mode-percent':
     'Процент от текущего баланса счёта',
@@ -2201,8 +2247,19 @@ const ru: Lang = {
   'settings.general.break-even-min-aria': 'Минимум диапазона безубыточности',
   'settings.general.break-even-max-aria': 'Максимум диапазона безубыточности',
   'settings.general.default-risk': 'Риск по умолчанию',
-  'settings.general.default-risk-desc':
-    'Сумма риска по умолчанию (в валюте счёта) для расчёта R-кратности. Оставьте пустым для ручного ввода в каждой сделке.',
+  'settings.general.default-risk-desc': 'Фиксированная сумма в валюте счёта.',
+  'settings.general.default-risk-percent-desc':
+    'Процент от баланса счёта. Если счетов несколько, выберите баланс в сделке.',
+  'settings.general.default-risk-percent': 'Риск по умолчанию (процент)',
+  'settings.general.default-risk-rule': 'Правило риска по умолчанию',
+  'settings.general.default-risk-rule-desc':
+    'Применяется к новым сделкам. Сумма риска фиксируется при сохранении.',
+  'settings.general.default-risk-fixed': 'Фиксированная сумма',
+  'settings.general.default-risk-percent-option': 'Процент от баланса',
+  'settings.general.default-risk-account-preview': 'Предпросмотр по счёту',
+  'settings.general.default-risk-account-preview-desc':
+    'Выбранный для предпросмотра счёт не сохраняется.',
+  'settings.general.default-risk-choose-account': 'Выберите счёт',
   'settings.general.display-r-multiples': 'Отображать R-кратности',
   'settings.general.display-r-multiples-desc':
     'Показывать R-кратности (соотношение риска к прибыли) вместо денежных сумм в плагине',
@@ -2510,7 +2567,7 @@ const ru: Lang = {
   'settings.customization.custom-fields.error.duplicate-key':
     'Поле с таким ключом frontmatter уже существует',
   'settings.customization.custom-fields.error.save-failed':
-    'Не удалось сохранить поле. Попробуйте ещё раз.',
+    'Не удалось сохранить поле.',
   'settings.customization.custom-fields.notice.import-summary':
     'Импортировано {validCount} корректных полей из {totalCount}',
   'settings.customization.custom-fields.delete.confirm-message':
@@ -2618,9 +2675,9 @@ const ru: Lang = {
   'settings.customization.custom-fields.saved-options.description':
     'Управление опциями, созданными пользователями для пользовательских полей',
   'settings.customization.custom-fields.saved-options.delete-error':
-    'Не удалось удалить опцию. Попробуйте ещё раз.',
+    'Не удалось удалить опцию.',
   'settings.customization.custom-fields.saved-options.clear-error':
-    'Не удалось очистить опции. Попробуйте ещё раз.',
+    'Не удалось очистить опции.',
   'settings.customization.custom-fields.option.delete-confirm':
     'Вы уверены, что хотите удалить опцию "{optionName}"?',
   'settings.customization.custom-fields.option.clear-confirm':
@@ -2900,6 +2957,12 @@ const ru: Lang = {
   'widget.review-context-fields.source-empty':
     'В этом родительском обзоре еще не заполнены наследуемые значения.',
   'widget.review-context-fields.input-placeholder': 'Добавить: {field}',
+  'widget.review-context-fields.expand-all': 'Развернуть все периоды',
+  'widget.review-context-fields.collapse-all': 'Свернуть периоды',
+  'widget.review-context-fields.show-all': 'Показать все ({count})',
+  'widget.review-context-fields.show-less': 'Показать меньше',
+  'widget.review-context-fields.show-source': 'Показать: {source}',
+  'widget.review-context-fields.hide-source': 'Скрыть: {source}',
 
   'widget.review.title': 'Обзор результатов',
   'widget.review.mental-game': 'Психология',
@@ -2996,6 +3059,21 @@ const ru: Lang = {
   'widget.key-levels.importance.medium': 'Средняя',
   'widget.key-levels.importance.low': 'Низкая',
   'widget.key-levels.no-group': 'Без группы',
+  'widget.key-levels.groups.add': 'Группа',
+  'widget.key-levels.groups.new': 'Новая группа',
+  'widget.key-levels.groups.name': 'Название группы',
+  'widget.key-levels.groups.options': 'Параметры: {name}',
+  'widget.key-levels.groups.rename': 'Переименовать',
+  'widget.key-levels.groups.move-left': 'Сдвинуть влево',
+  'widget.key-levels.groups.move-right': 'Сдвинуть вправо',
+  'widget.key-levels.groups.delete': 'Удалить группу',
+  'widget.key-levels.groups.delete-title': 'Удалить «{name}»?',
+  'widget.key-levels.groups.delete-message':
+    'Её уровни в этой заметке ({count}) будут удалены.',
+  'widget.key-levels.groups.all': 'Все {count}',
+  'widget.key-levels.groups.name-taken': 'Группа «{name}» уже существует.',
+  'widget.key-levels.groups.changed':
+    'Этот виджет ключевых уровней изменился в заметке. Попробуйте ещё раз.',
 
   
   'widget.market-bias.name': 'Рыночный уклон',
@@ -3011,9 +3089,25 @@ const ru: Lang = {
   'widget.market-bias.neutral': 'Нейтрально',
   'widget.market-bias.short': 'Шорт',
   'widget.market-bias.row-aria': 'Уклон для {row}',
-  'widget.market-bias.save-failed':
-    'Не удалось сохранить уклон. Попробуйте ещё раз.',
+  'widget.market-bias.save-failed': 'Не удалось сохранить уклон.',
   'widget.market-bias.invalid-context':
+    'Этот виджет доступен только в DRC и недельных обзорах',
+  'widget.trade-plans.name': 'Торговые планы',
+  'widget.trade-plans.description':
+    'Планируйте сделки на этот день или неделю и отмечайте исход каждой',
+  'widget.trade-plans.title.day': 'Торговые планы',
+  'widget.trade-plans.title.week': 'Торговые планы на неделю',
+  'widget.trade-plans.add': 'Добавить план',
+  'widget.trade-plans.link-trade': 'Связать сделку',
+  'widget.trade-plans.empty.day': 'Нет планов на этот день',
+  'widget.trade-plans.empty.week': 'Нет планов на эту неделю',
+  'widget.trade-plans.more-setups': 'Ещё {count}: {setups}',
+  'widget.trade-plans.planned-on': 'Запланировано {day}',
+  'widget.trade-plans.level.entry': 'Вход {price}',
+  'widget.trade-plans.level.stop': 'Стоп {price}',
+  'widget.trade-plans.level.target': 'Цель {price}',
+  'widget.trade-plans.open-plan': 'Открыть план {name}',
+  'widget.trade-plans.invalid-context':
     'Этот виджет доступен только в DRC и недельных обзорах',
   'templateEditor.widget.market-bias.bias-for': 'Уклон для',
   'templateEditor.widget.market-bias.bias-for.overall': 'Один общий уклон',
@@ -3093,7 +3187,7 @@ const ru: Lang = {
   'widget.images.placeholder': 'Вставьте URL или путь к медиафайлу...',
   'widget.images.placeholder-add-more': 'Добавьте больше медиа...',
   'widget.images.notice-remove-failed':
-    'Не удалось удалить медиа из этой заметки. Попробуйте ещё раз.',
+    'Не удалось удалить медиа из этой заметки.',
 
   
   'widget.mark-reviewed.name': 'Отметить как проанализировано',
@@ -3350,6 +3444,18 @@ const ru: Lang = {
     'Управление соответствовало твоему плану?',
   'widget.trade-review.image-alt-prefix': 'Изображение разбора сделки',
   'widget.trade-review.placeholder.default': 'Запиши свои мысли...',
+  'widget.trade-review.step-count': 'Вопрос {current} из {total}',
+  'widget.trade-review.step-follow-up': 'уточнение',
+  'widget.trade-review.previous-question': 'Предыдущий вопрос',
+  'widget.trade-review.next-question': 'Следующий вопрос',
+  'widget.trade-review.done-answering': 'Завершить вопросы',
+  'widget.trade-review.edit-answer': 'Изменить ответ: {question}',
+  'widget.trade-review.no-answer': 'Нет ответа',
+  'widget.trade-review.summary': 'Итоги',
+  'widget.trade-review.finish': 'Готово',
+  'widget.trade-review.back-to-summary': 'Вернуться к итогам',
+  'widget.trade-review.not-answered-count': 'Без ответа: {count}',
+  'widget.trade-review.all-answered': 'Отвечено на все',
 
   'widget.trade-review.field.entry': 'Вход',
   'widget.trade-review.field.exit': 'Выход',
@@ -3584,7 +3690,7 @@ const ru: Lang = {
     'Дата создания счёта обновлена на {date}',
   'account.header.notice.update-failed-log':
     'Не удалось обновить дату создания счёта:',
-  'account.header.notice.update-failed': 'Не удалось обновить дату: {error}',
+  'account.header.notice.update-failed': 'Не удалось обновить дату.',
 
   
   
@@ -3596,8 +3702,7 @@ const ru: Lang = {
   'account.settings.notice.reserved-name':
     '"{name}" — зарезервированное название типа счёта',
   'account.settings.notice.type-added': 'Тип счёта "{name}" успешно добавлен',
-  'account.settings.notice.add-error':
-    'Ошибка при добавлении типа счёта: {error}',
+  'account.settings.notice.add-error': 'Ошибка при добавлении типа счёта.',
   'account.settings.notice.cannot-delete-archived':
     'Невозможно удалить тип счёта "Архивированный" — он зарезервирован для архивирования счётов',
   'account.settings.notice.analyze-error':
@@ -3606,18 +3711,15 @@ const ru: Lang = {
     'Невозможно удалить "{name}" — с ним связано {count} счётов. Функция миграции появится скоро.',
   'account.settings.notice.saved':
     'Настройки панели управления счётами успешно сохранены',
-  'account.settings.notice.save-error':
-    'Ошибка при сохранении настроек: {error}',
+  'account.settings.notice.save-error': 'Ошибка при сохранении настроек.',
   'account.settings.notice.migration-target-required':
     'Пожалуйста, выберите целевой тип счёта для переназначения',
-  'account.settings.notice.migration-failed': 'Миграция не удалась: {error}',
+  'account.settings.notice.migration-failed': 'Миграция не удалась.',
   'account.settings.notice.type-deleted': 'Тип счёта "{name}" успешно удалён',
   'account.settings.notice.type-deleted-with-cleanup':
     'Тип счёта "{name}" успешно удалён (очищено: {actions})',
-  'account.settings.notice.migration-error': 'Ошибка при миграции: {error}',
-  'account.settings.notice.delete-error':
-    'Ошибка при удалении типа счёта: {error}',
-  'account.settings.notice.operation-failed': '{operation} не удалась: {error}',
+  'account.settings.notice.migration-error': 'Ошибка при миграции.',
+  'account.settings.notice.delete-error': 'Ошибка при удалении типа счёта.',
   'account.settings.notice.migration-no-targets':
     'Невозможно перенести счёта — других типов счётов нет. Сначала создайте новый тип счёта.',
   'account.settings.notice.type-deleted-migrated':
@@ -3812,10 +3914,6 @@ const ru: Lang = {
     'Создайте здесь свой первый счёт',
   'account-dashboard.guide.empty.create.description':
     'Нажмите эту кнопку, чтобы создать первый счёт, который будет отслеживать Journalit.',
-  'account-dashboard.guide.empty.after-create.title':
-    'После сохранения Journalit откроет страницу счёта',
-  'account-dashboard.guide.empty.after-create.description':
-    'Заполните основные данные счёта и сохраните. Следующее руководство продолжится на странице этого счёта.',
   'account-dashboard.guide.main.intro.title': 'Это ваши счета',
   'account-dashboard.guide.main.intro.description':
     'На этой странице можно сравнить все счета в одном месте. Проп-челленджи остаются в тех же группах счетов, а их этап и прогресс по правилам показаны прямо на карточке.',
@@ -4033,7 +4131,7 @@ const ru: Lang = {
   'account.add-event.error.invalid-date': 'Неверный формат даты',
   'account.add-event.error.future-date':
     'Дата транзакции не может быть в будущем',
-  'account.add-event.error.failed': 'Ошибка при добавлении транзакции: {error}',
+  'account.add-event.error.failed': 'Ошибка при добавлении транзакции.',
   'account.add-event.confirm.title': 'Подтвердить транзакцию',
   'account.add-event.confirm.message':
     'Добавить {type} в размере {amount} на счёт "{account}" на {date}?',
@@ -4077,9 +4175,8 @@ const ru: Lang = {
   'account.edit-event.button.deleting': 'Удаление...',
   'account.edit-event.success.update': '{type} успешно обновлена',
   'account.edit-event.success.delete': '{type} успешно удалена',
-  'account.edit-event.error.update':
-    'Ошибка при обновлении транзакции: {error}',
-  'account.edit-event.error.delete': 'Ошибка при удалении транзакции: {error}',
+  'account.edit-event.error.update': 'Ошибка при обновлении транзакции.',
+  'account.edit-event.error.delete': 'Ошибка при удалении транзакции.',
   'account.edit-event.delete-confirm.title': 'Удалить {type}',
   'account.edit-event.delete-confirm.message':
     'Вы уверены, что хотите удалить эту {type} суммой {amount} от {date}?',
@@ -4300,9 +4397,9 @@ const ru: Lang = {
   'account.edit.error.invalid-live-balance': 'Некорректный текущий баланс',
   'account.edit.error.drawdown-required': 'Сумма просадки должна быть больше 0',
   'account.edit.error.future-date': 'Дата создания не может быть в будущем',
-  'account.edit.error.update-failed': 'Ошибка обновления счёта: {error}',
+  'account.edit.error.update-failed': 'Ошибка обновления счёта.',
   'account.edit.error.service-unavailable': 'Сервис счёта недоступен',
-  'account.edit.error.delete-failed': 'Ошибка удаления счёта: {error}',
+  'account.edit.error.delete-failed': 'Ошибка удаления счёта.',
   'account.edit.success.updated': 'Счёт "{name}" успешно обновлён',
   'account.edit.success.updated-with-references':
     'Счёт обновлён с "{oldName}" на "{newName}" и все ссылки примечаний обновлены',
@@ -4391,9 +4488,11 @@ const ru: Lang = {
 
   
   'csv.mapper.field.symbol': 'Тикер',
-  'csv.mapper.field.direction': 'Направление (Лонг/Шорт)',
+  'csv.mapper.field.direction': 'Направление (Лонг/Шорт, Call/Put)',
   'csv.mapper.field.entry-time': 'Время входа',
   'csv.mapper.field.exit-time': 'Время выхода',
+  'csv.mapper.field.entry-date': 'Дата входа',
+  'csv.mapper.field.exit-date': 'Дата выхода',
   'csv.mapper.field.entry-price': 'Цена входа',
   'csv.mapper.field.exit-price': 'Цена выхода',
   'csv.mapper.field.quantity': 'Объём',
@@ -4411,6 +4510,10 @@ const ru: Lang = {
     'Используется для объединения частичных исполнений',
   'csv.mapper.help.asset-types': 'акции, опционы, фьючерсы, форекс, крипто',
   'csv.mapper.help.status': 'Статус сделки: ОТКРЫТА или ЗАКРЫТА',
+  'csv.mapper.help.entry-date':
+    'Столбец даты, если время указано в отдельном столбце; сопоставьте тот столбец с временем входа',
+  'csv.mapper.help.exit-date':
+    'Дата выхода, если она отделена от времени выхода; без сопоставления используется дата входа',
 
   
   'csv.mapper.category.required': 'Обязательные поля',
@@ -4472,7 +4575,7 @@ const ru: Lang = {
   'csv.results.failed': 'Импорт не выполнен',
   'csv.results.broker': 'Брокер: {broker}',
 
-  'csv.results.errors-header': 'НАЖМИТЕ, ЧТОБЫ УВИДЕТЬ ОШИБКИ ({count})',
+  'csv.results.errors-title': 'Ошибки',
   'csv.results.discord-note':
     'Необязательно: если нужна помощь, нажмите «Копировать отчёт» и вставьте его в Discord.',
 
@@ -4631,6 +4734,20 @@ const ru: Lang = {
   'home.widget.profit-target-widget.description':
     'Отслеживать прогресс целей прибыли по счетам',
   'home.widget.eval-roi.name': 'ROI оценок',
+  'home.widget.mistakes-clean.name': 'Чистые сделки',
+  'home.widget.mistakes-clean.description':
+    'Доля последних 25 сделок без ошибок и ваша самая частая ошибка',
+  'home.widget.mistakes-clean.title': 'Чистые сделки',
+  'home.widget.mistakes-clean.window': 'Последние {count} сделок',
+  'home.widget.mistakes-clean.clean': 'чистых',
+  'home.widget.mistakes-clean.change': '{change}%',
+  'home.widget.mistakes-clean.most-frequent': 'Самая частая ошибка:',
+  'home.widget.mistakes-clean.strip-label':
+    '{clean} из последних {total} сделок без ошибок, от старых к новым',
+  'home.widget.mistakes-clean.empty-trades': 'Сделок пока нет',
+  'home.widget.mistakes-clean.empty-mistakes':
+    'Отмечайте ошибки в сделках, чтобы отслеживать чистые сделки',
+  'home.widget.mistakes-clean.unable-to-load': 'Не удалось загрузить ошибки',
   'home.widget.challenge-alerts.name': 'Оповещения челленджей',
   'home.widget.challenge-alerts.description':
     'Проп-счета: провалены, пройдены или к выплате',
@@ -5269,8 +5386,7 @@ const ru: Lang = {
     'Это имя поля конфликтует с существующим полем. Выберите другое имя.',
   'error.settings.invalid-field-name':
     'Недопустимое имя поля. Имена полей могут содержать только буквы, цифры и символы подчёркивания.',
-  'error.settings.save-failed':
-    'Не удалось сохранить изменения. Проверьте настройки и попробуйте снова.',
+  'error.settings.save-failed': 'Не удалось сохранить изменения.',
   'error.settings.load-failed':
     'Не удалось загрузить настройки пользовательских полей. Ваши пользовательские поля могут отображаться некорректно.',
   'error.settings.import-failed':
@@ -5299,8 +5415,7 @@ const ru: Lang = {
     'Нет вариантов для сброса. Категория уже пуста.',
   'error.options.reset-failed':
     'Не удалось сбросить варианты. Попробуйте снова.',
-  'error.options.save-failed':
-    'Не удалось сохранить изменения вариантов. Проверьте настройки и попробуйте снова.',
+  'error.options.save-failed': 'Не удалось сохранить изменения вариантов.',
   'error.options.generic':
     'Произошла ошибка при управлении вариантами. Попробуйте снова.',
 
@@ -5342,8 +5457,10 @@ const ru: Lang = {
   'template.review-type.review': 'Обзор',
   'template.builder.select-template': 'Выберите layout для редактирования',
   'template.builder.loading': 'Загрузка конструктора макетов...',
-  'template.builder.create-from-sidebar':
-    'Или создайте новый шаблон в боковой панели',
+  'template.builder.empty-subtitle':
+    'Выберите макет ниже или создайте новый в меню рядом.',
+  'builder.picker.placeholder': 'Выберите макет',
+  'builder.picker.actions': 'Действия с макетом',
   'template.builder.snippet-coming-soon': 'Редактор фрагментов появится скоро',
 
   'template.preview.empty': 'В этом макете нет виджетов',
@@ -5355,6 +5472,8 @@ const ru: Lang = {
   'template.preview.widget.game-performance-desc':
     'Распределения оценок ментальной/технической игры',
   'template.preview.widget.unknown-desc': 'Неизвестный тип виджета',
+  'template.preview.widget.unpicked-desc':
+    'Выберите виджет, чтобы увидеть его здесь',
 
   
   'template.section.forecast': 'Прогноз',
@@ -5382,7 +5501,6 @@ const ru: Lang = {
   'template-picker.badge.default': 'По умолчанию',
   'template-picker.badge.current': 'Текущий',
   'template-picker.cancel': 'Отмена',
-  'template.editor.loading': 'Загрузка макета...',
   'template.editor.built-in': 'Встроенный',
   'template.editor.unsaved-changes': 'Несохранённые изменения',
 
@@ -5602,8 +5720,6 @@ const ru: Lang = {
   'trade-sync.trial.title': 'Автоматизируйте свой торговый журнал',
   'trade-sync.trial.description':
     'Экономьте до 7 часов в неделю с Journalit Pro.',
-  'trade-sync.trial.benefit.sync': 'Автоматическая синхронизация сделок',
-  'trade-sync.trial.benefit.import': 'Импортируйте сделки откуда угодно',
   'trade-sync.trial.cta': 'Начните бесплатный 14-дневный пробный период',
   'trade-sync.trial.existing-subscriber': 'Уже подписаны? Войдите',
   'trade-sync.trial.eligibility':
@@ -5668,7 +5784,7 @@ const ru: Lang = {
     'Синхронизация завершена: обработано {total} сделок ({newFiles} новых, {updated} обновлено) в {accounts} счётах',
   'backend.notice.sync-complete-no-trades':
     'Синхронизация завершена: нет новых сделок',
-  'backend.notice.sync-failed': 'Ошибка синхронизации: {error}',
+  'backend.notice.sync-failed': 'Ошибка синхронизации.',
 
   'backend.accounts.linked': 'Привязанные счета MT',
   'backend.accounts.linked-desc':
@@ -5696,7 +5812,6 @@ const ru: Lang = {
   'backend.accounts.relink': 'Привязать снова',
   'backend.accounts.relink-success': 'Счёт MetaTrader снова привязан',
   'backend.accounts.ignored.title': 'Отвязанные счета',
-  'backend.accounts.ignored.count': 'Скрыто: {count}',
   'backend.accounts.ignored.empty': 'Нет отвязанных счетов.',
   'backend.accounts.ignored-at': 'Отвязан',
 
@@ -5718,18 +5833,6 @@ const ru: Lang = {
   'backend.section.accounts.title': 'Управление Счетами',
 
   
-  'settings.auth.feature.csv-import': 'Trade Import',
-  'settings.auth.feature.ai-mapping': 'AI-маппинг Trade Import',
-  'settings.auth.feature.trade-sync': 'Синхронизация сделок',
-  'settings.auth.feature.economic-calendar': 'Экономический календарь',
-  'settings.auth.feature.basic-tracking': 'Базовое отслеживание',
-
-  'settings.auth.feature.manual-entry': 'Ручной ввод сделок',
-  'settings.auth.feature.analytics-reviews': 'Аналитика и обзоры',
-  'settings.auth.feature.ai-tool-calls-free':
-    '100 вызовов ИИ-инструментов в месяц',
-  'settings.auth.feature.ai-tool-calls-pro': 'Больше вызовов ИИ-инструментов',
-  'settings.auth.feature.priority-support': 'Приоритетная Поддержка',
 
   
   'backend.sync.just-now': 'Только что',
@@ -5824,7 +5927,8 @@ const ru: Lang = {
   'share.motion.verified': 'Подтверждено',
   'share.motion.self-reported': 'Указано вручную',
   'share.motion.imported': 'Импортировано из файла',
-  'share.motion.demo': 'Демо',
+  'share.motion.sim': 'Симуляция',
+  'share.motion.prop-firm': 'Проп-фирма',
   'share.motion.live': 'Реальный',
   'share.motion.length': 'Длительность',
   'share.motion.length-auto': 'Как у фона',
@@ -5862,6 +5966,93 @@ const ru: Lang = {
     'Скрывать суммы в долларах на общих изображениях',
   'settings.general.hide-dollar-amounts-in-shares-desc':
     'При включённых R-мультипликаторах скриншоты сделок и карточки обзора не показывают риск, сборы, комиссии и MAE/MFE в долларах.',
+  'settings.general.verified-share-marks': 'Проверка опубликованных сделок',
+  'settings.general.verified-share-marks-desc':
+    'Добавляет QR-код на изображения сделок, синхронизированных с брокером. Он открывает страницу на journalit.co, где любой может сверить сделку с данными брокера. Требуется Journalit Pro.',
+  'settings.general.public-alias': 'Публичный псевдоним',
+  'settings.general.public-alias-desc':
+    'Имя @ на сделках и шаблонах, которыми вы делитесь.',
+  'settings.general.public-alias-hint': '3–30 символов: буквы, цифры, _ и .',
+  'settings.general.public-alias-signed-out':
+    'Войдите, чтобы задать псевдоним.',
+  'settings.general.verified-links': 'Проверенные ссылки',
+  'settings.general.verified-links-desc':
+    'Ссылки из ваших опубликованных изображений. Отзовите ссылку, чтобы убрать её.',
+  'settings.general.verified-links-empty': 'Проверенных ссылок пока нет.',
+  'settings.general.verified-links-error':
+    'Не удалось загрузить проверенные ссылки.',
+  'settings.general.verified-links-signed-out':
+    'Войдите, чтобы увидеть проверенные ссылки.',
+  'settings.general.verified-links-retry': 'Повторить',
+  'settings.general.verified-links-open': 'Открыть',
+  'settings.general.verified-links-revoke': 'Отозвать',
+  'settings.general.verified-links-confirm': 'Подтвердить',
+  'settings.general.verified-links-revoked': 'Отозвана',
+  'settings.general.verified-links-more': 'Показать более ранние',
+  'settings.general.verified-links-amount-hidden': 'Сумма скрыта',
+  'settings.general.verified-links-revoke-failed':
+    'Не удалось отозвать ссылку. Повторите попытку.',
+  'share.verified.qr': 'QR-код для проверки',
+  'share.verified.qr-hint':
+    'Открывает страницу на journalit.co с этой сделкой по данным брокера.',
+  'share.verified.qr-hint-note':
+    'Открывает страницу на journalit.co с этой сделкой по данным брокера. Значения, которые брокер не может подтвердить, например R, риск, издержки и счёт, не показываются.',
+  'share.verified.qr-unavailable':
+    'Journalit сейчас не смог подтвердить эти значения, поэтому на изображении нет QR-кода.',
+  'share.verified.show-alias': 'Показывать мой псевдоним',
+  'share.verified.alias-loading': 'Проверяем ваш псевдоним',
+  'share.verified.alias-unavailable':
+    'Не удалось проверить ваш псевдоним. Повторите попытку, когда будете в сети.',
+  'share.verified.alias-missing':
+    'Добавьте псевдоним, чтобы было видно, кто поделился. Ваш email никогда не показывается.',
+  'share.verified.alias-shown': 'Показывается как {alias}',
+  'share.verified.alias-set': 'Задать псевдоним',
+  'share.verified.alias-change': 'Изменить псевдоним',
+  'share.verified.alias-save': 'Сохранить псевдоним',
+  'share.verified.alias-error-length': 'Используйте от 3 до 30 символов.',
+  'share.verified.alias-error-characters':
+    'Используйте латинские буквы, цифры, подчёркивания и точки. Точка не может стоять в начале, в конце или рядом с другой точкой.',
+  'share.verified.alias-error-reserved':
+    'Этот псевдоним зарезервирован. Выберите тот, в котором нет упоминания Journalit, верификации или сотрудников.',
+  'share.verified.alias-error-taken':
+    'Этот псевдоним или слишком похожий уже кто-то использует.',
+  'share.verified.alias-error-failed':
+    'Не удалось сохранить псевдоним. Повторите попытку.',
+  'share.verified.review.partial': 'Проверено {verified} из {total}',
+  'share.verified.review.firms.one': '{count} проп-фирма',
+  'share.verified.review.firms.few': '{count} проп-фирмы',
+  'share.verified.review.firms.many': '{count} проп-фирм',
+  'share.verified.review.firms.other': '{count} проп-фирм',
+  'share.verified.review.accounts.one': '{count} счёт',
+  'share.verified.review.accounts.few': '{count} счёта',
+  'share.verified.review.accounts.many': '{count} счетов',
+  'share.verified.review.accounts.other': '{count} счетов',
+  'share.verified.review.trades.one': '{count} сделка',
+  'share.verified.review.trades.few': '{count} сделки',
+  'share.verified.review.trades.many': '{count} сделок',
+  'share.verified.review.trades.other': '{count} сделок',
+  'share.verified.review.account-unnamed': 'Брокерский счёт',
+  'share.verified.review.qr-hint':
+    'Открывает страницу на journalit.co, где по данным брокера подсчитаны синхронизированные сделки за этот период. Заметки и виджеты обзора не проверяются.',
+  'share.verified.review.qr-none':
+    'За этот период нет ни одной синхронизированной с брокером сделки, поэтому на изображении нет QR-кода.',
+  'share.verified.review.qr-not-started':
+    'Этот период ещё не начался, поэтому проверять нечего и на изображении нет QR-кода.',
+  'share.verified.review.qr-invalid-period':
+    'Journalit не смог проверить даты этого обзора, поэтому на изображении нет QR-кода.',
+  'share.verified.review.qr-differs':
+    'Данные брокера за этот период не совпадают со сделками в этом хранилище, поэтому на изображении нет QR-кода.',
+  'share.verified.review.qr-missing-trades':
+    'В этом обзоре не учтены {trades} из данных брокера за этот период, поэтому на изображении нет QR-кода.',
+  'share.verified.review.qr-extra-trades':
+    'Данные брокера за этот период не включают {trades} из этого обзора, поэтому на изображении нет QR-кода.',
+  'settings.general.verified-links-review-day': 'Дневной обзор',
+  'settings.general.verified-links-review-week': 'Недельный обзор',
+  'settings.general.verified-links-review-month': 'Месячный обзор',
+  'settings.general.verified-links-review-quarter': 'Квартальный обзор',
+  'settings.general.verified-links-review-year': 'Годовой обзор',
+  'settings.general.verified-links-review-trades':
+    'Проверено сделок: {verified} из {total}',
   'share.review.hide-dollar-amounts': 'Скрыть суммы в долларах',
   'share.review.hide-dollar-amounts-hint':
     'Не показывает риск, сборы и другие суммы в долларах.',
@@ -5884,6 +6075,10 @@ const ru: Lang = {
   'image.uploader.paste-title': 'Вставить медиа из буфера обмена (Ctrl+V)',
   'image.uploader.pasting': 'Вставляется...',
   'image.uploader.paste': 'Вставить',
+  'image.uploader.drop-or': 'Перетащите изображение или',
+  'image.uploader.drop-release': 'Отпустите, чтобы добавить',
+  'image.uploader.upload': 'Загрузить',
+  'image.uploader.paste-link': 'Вставьте ссылку на изображение или график',
   'image.uploader.url-placeholder': 'Вставьте URL медиа или путь к файлу...',
   'image.uploader.url-input-aria': 'Поле ввода URL медиа',
   'image.uploader.file-upload-aria': 'Загрузить файл',
@@ -6021,6 +6216,7 @@ const ru: Lang = {
   'templateEditor.built-in-notice':
     'Встроенные макеты нельзя редактировать. Создайте копию этого макета или новый макет, чтобы настроить его.',
   'templateEditor.unsaved-changes': 'Несохраненные изменения',
+  'templateEditor.split.resize': 'Изменить размер редактора и предпросмотра',
   'templateEditor.field.template-name': 'Имя layoutа',
   'templateEditor.field.widgets': 'Виджеты ({count})',
   'templateEditor.button.add-widget': '+ Добавить виджет',
@@ -6037,8 +6233,8 @@ const ru: Lang = {
   'templateEditor.widget.show-rating-column': 'Показать столбец оценки',
   'image.uploader.too-many-files':
     'За раз можно добавить не более {count} файлов.',
-  'template.transformation.changed-in-editor':
-    'Чтобы защитить несохранённые изменения, переключите эту заметку в режим чтения во всех панелях и повторите попытку.',
+  'template.transformation.editor-busy':
+    'Заметка всё ещё редактировалась, поэтому макет не был изменён. Повторите попытку.',
   'templateEditor.widget.option.max-images': 'Макс. изображений',
   'templateEditor.widget.option.no-limit': 'Без ограничений',
   'templateEditor.widget.option.layout': 'Расположение',
@@ -6124,14 +6320,6 @@ const ru: Lang = {
   'upgrade.feature-message':
     '{featureName} является функцией Pro. Обновитесь, чтобы разблокировать расширенную автоматизацию и функции.',
   'upgrade.benefits-title': 'Функции Pro включают:',
-  'upgrade.benefit.csv':
-    'Импорт CSV с помощью AI-ассистентного сопоставления столбцов',
-  'upgrade.benefit.economic-calendar':
-    'Экономический календарь с автоматическим еженедельным импортом событий',
-  'upgrade.benefit.trade-sync': 'Trade Sync для поддерживаемых брокеров',
-  'upgrade.benefit.multi-account': 'Поддержка нескольких аккаунтов',
-  'upgrade.benefit.ai-tool-calls':
-    'Больше вызовов ИИ-инструментов в месяц для подключённых ИИ-приложений',
   'upgrade.prop-profiles.message-firms':
     'Journalit держит наготове правила {count} проп-фирм, чтобы заполнить ваш челлендж.',
   'upgrade.prop-profiles.message-firm':
@@ -6175,23 +6363,9 @@ const ru: Lang = {
   
 
   'shared.empty-state.message': 'Данные недоступны',
-  'shared.collapsible.active-filters': '{count} активных фильтров',
   'shared.filter.disabled-preview': 'Фильтры отключены в просмотре',
   'shared.filter.open': 'Открыть фильтры',
   'shared.filter.active-count': '{count} активных фильтров',
-
-  
-  
-  
-  'release-notes.title': 'Примечания к релизу',
-  'release-notes.loading-plugin': 'Загрузка плагина...',
-
-  'release-notes.no-content': 'Примечания к релизу не найдены',
-  'release-notes.current-version': 'Текущая версия: v{version}',
-  'release-notes.version': 'Версия {version}',
-  'release-notes.link.docs': 'Документация',
-  'release-notes.link.discord': 'Discord',
-  'release-notes.link.github': 'GitHub',
 
   
   
@@ -6291,6 +6465,12 @@ const ru: Lang = {
   'combobox.placeholder.creatable': 'Выберите или введите, чтобы добавить...',
   'combobox.aria.remove-item': 'Удалить {item}',
   'combobox.add-option': 'Добавить "{value}"',
+  'trade-form.instrument.your-symbols': 'Ваши символы',
+  'trade-form.instrument.library': 'Библиотека Journalit',
+  'trade-form.instrument.tick-value': '{value} за тик',
+  'trade-form.instrument.pip-size': 'Пункт {value}',
+  'trade-form.instrument.cfd-broker-size':
+    'Размер контракта — у вашего брокера',
 
   
   
@@ -6398,9 +6578,8 @@ const ru: Lang = {
   'onboarding.activation.success.title': 'Вход выполнен!',
 
   'onboarding.notice.complete-failed':
-    'Не удалось сохранить завершение онбординга. Пожалуйста, попробуйте позже.',
+    'Не удалось сохранить завершение онбординга.',
   'onboarding.notice.completed': 'Ваш журнал настроен. Онбординг завершён.',
-  'onboarding.familiarity.kicker': 'Быстрый вопрос',
   'onboarding.familiarity.title': 'Вы уже пользовались Obsidian?',
   'onboarding.familiarity.subtitle':
     'Journalit работает внутри Obsidian. Если для вас это новое, мы покажем только необходимое.',
@@ -6409,7 +6588,6 @@ const ru: Lang = {
   'onboarding.familiarity.option.no.label': 'Нет, Obsidian для меня новый',
   'onboarding.familiarity.option.no.description':
     'Один короткий экран, без тура.',
-  'onboarding.orientation.kicker': 'Новичок в Obsidian',
   'onboarding.orientation.title': 'Четыре вещи, которые нужно знать',
   'onboarding.orientation.subtitle':
     'Этого достаточно, чтобы пользоваться Journalit.',
@@ -6433,10 +6611,9 @@ const ru: Lang = {
   'onboarding.orientation.privacy.body':
     'Заметки, скриншоты и обзоры — это ваши собственные файлы. Через серверы Journalit проходят только сделки, которые вы импортируете или синхронизируете.',
   'onboarding.orientation.continue': 'Понятно',
-  'onboarding.data-source.kicker': 'Ваши сделки',
   'onboarding.data-source.title': 'Где сейчас ваши сделки?',
   'onboarding.data-source.subtitle':
-    'Ваша история — часть вашего преимущества. Перенесите её, и статистика будет осмысленной с первого дня, а не через месяцы накопления новых сделок.',
+    'Перенесите историю, и статистика будет осмысленной с первого дня.',
   'onboarding.data-source.option.broker.label':
     'У моего брокера или на платформе',
   'onboarding.data-source.option.broker.description':
@@ -6450,7 +6627,6 @@ const ru: Lang = {
   'onboarding.data-source.option.sample.label': 'Пока нигде, покажите пример',
   'onboarding.data-source.option.sample.description':
     'Осмотрите готовый журнал, прежде чем добавлять свои сделки.',
-  'onboarding.broker.kicker': 'Ваш брокер',
   'onboarding.broker.title': 'Какой брокер или платформа?',
   'onboarding.awaiting.sign-in.action': 'Войти, чтобы продолжить',
   'onboarding.awaiting.sign-in.body':
@@ -6470,7 +6646,6 @@ const ru: Lang = {
   'onboarding.broker.loading': 'Проверяем поддерживаемых брокеров...',
   'onboarding.broker.offline':
     'Не удалось загрузить полный список. Вы всё равно можете подключить поддерживаемого брокера или импортировать файл.',
-  'onboarding.personalise.kicker': 'Настройте журнал',
   'onboarding.personalise.title': 'Несколько быстрых выборов',
   'onboarding.personalise.subtitle':
     'Мы настроим Journalit на основе ваших ответов.',
@@ -6491,7 +6666,6 @@ const ru: Lang = {
   'onboarding.personalise.asset.crypto': 'Крипто',
   'onboarding.personalise.asset.options': 'Опционы',
   'onboarding.personalise.asset.mixed': 'Разное',
-  'onboarding.first-trade.kicker': 'Почти готово',
   'onboarding.first-trade.title': 'Добавьте первую сделку',
   'onboarding.first-trade.subtitle':
     'Ваш журнал готов. Запишите сделку, и Journalit начнёт с ней работать.',
@@ -6508,7 +6682,6 @@ const ru: Lang = {
   'onboarding.preparing-sample.failed.body':
     'Попробуйте снова или выберите другой способ начать.',
   'onboarding.preparing-sample.retry': 'Повторить',
-  'onboarding.sample-exploring.kicker': 'Пример журнала',
   'onboarding.sample-exploring.title': 'Вы изучаете пример журнала',
   'onboarding.sample-exploring.body':
     'Не спешите. Когда выйдете из примера, продолжим здесь: настроим ваш журнал и добавим первую сделку.',
@@ -6517,7 +6690,6 @@ const ru: Lang = {
     'Не удалось восстановить пример журнала',
   'onboarding.sample-exploring.failed.body':
     'Выйдите из примера, чтобы удалить его остатки, и продолжите настройку своего журнала.',
-  'onboarding.awaiting.kicker': 'Ждём ваши первые сделки',
   'onboarding.awaiting.first-sync.title': 'Завершите подключение брокера',
   'onboarding.awaiting.first-sync.body':
     'Завершите подключение в Настройки > Trade Sync. Как только первые сделки синхронизируются, эта настройка закроется сама.',
@@ -6533,10 +6705,8 @@ const ru: Lang = {
   'onboarding.awaiting.change-route': 'Выбрать другой способ',
   'onboarding.notice.personalise-failed':
     'Не удалось применить ваши настройки. Вы можете изменить их позже в настройках.',
-  'onboarding.notice.trade-sync-open-failed':
-    'Не удалось открыть Trade Sync. Повторите попытку.',
-  'onboarding.notice.skip-failed':
-    'Не удалось сохранить пропуск онбординга. Пожалуйста, попробуйте позже.',
+  'onboarding.notice.trade-sync-open-failed': 'Не удалось открыть Trade Sync.',
+  'onboarding.notice.skip-failed': 'Не удалось сохранить пропуск онбординга.',
 
   
 
@@ -6581,15 +6751,14 @@ const ru: Lang = {
   'navigation.items.nav-economic-calendar': 'Экономический календарь',
   'navigation.items.nav-position-size': 'Калькулятор размера позиции',
   'notice.error.open-navigation-sidebar':
-    'Не удалось открыть боковую панель навигации. Повторите попытку.',
+    'Не удалось открыть боковую панель навигации.',
   'navigation.setting.open': 'Открыть боковую панель навигации',
   'navigation.setting.open.desc':
     'Показать её сейчас и развернуть боковую панель Obsidian, если она свёрнута.',
   'navigation.setting.open.button': 'Открыть панель',
   'calendar.setting.open': 'Открыть календарь',
   'calendar.setting.open.button': 'Открыть календарь',
-  'notice.error.open-calendar-sidebar':
-    'Не удалось открыть календарь. Повторите попытку.',
+  'notice.error.open-calendar-sidebar': 'Не удалось открыть календарь.',
   'navigation.setting.tab-behavior': 'Поведение вкладок навигации',
   'navigation.setting.tab-behavior.desc':
     'Как открывать представления и обзоры из боковых панелей Journalit',
@@ -6796,7 +6965,7 @@ const ru: Lang = {
   'settings.customization.review-fields.field-summary':
     'Тип: {type} • Обзоры: {reviews}',
   'settings.customization.review-fields.error.save-failed':
-    'Не удалось сохранить поле обзора. Попробуйте ещё раз.',
+    'Не удалось сохранить поле обзора.',
   'settings.customization.review-fields.delete.confirm-message':
     'Удалить пользовательское поле обзора «{fieldLabel}»?',
   'settings.customization.review-fields.reset.confirm-message':
@@ -6964,12 +7133,8 @@ const ru: Lang = {
     'Проверьте, что все обязательные поля сопоставлены, выбранный формат даты соответствует файлу, а числовые столбцы содержат корректные значения сделки.',
   'trade-import.notice.complete':
     'Trade Import завершён: записано или обновлено {written}, дубликатов {duplicateCount}, ошибок {failedCount}',
-  'trade-import.gate.brand-left': 'Сделки',
-  'trade-import.gate.brand-right': 'Импорт',
-  'trade-import.gate.sign-in.title': 'Бесплатно просмотрите историю торговли',
-  'trade-import.gate.sign-in':
-    'Войдите или создайте бесплатный аккаунт Journalit, чтобы проанализировать файл. Pro требуется только при импорте сделок.',
-  'trade-import.gate.sign-in.cta': 'Войти и просмотреть бесплатно',
+  'trade-import.free-offer.first-import': 'Первый импорт бесплатный',
+  'trade-import.free-offer.no-card': 'Карта не нужна',
 
   'trade-import.step.select': 'Загрузка',
   'trade-import.step.privacy': '2. Privacy acknowledgement',
@@ -7122,10 +7287,16 @@ const ru: Lang = {
     'Похоже, это экспорт отчёта Performance из Tradovate. Journalit импортирует отчёт Orders, чтобы точно восстановить ваши исполнения. В Tradovate откройте Reports > Orders и скачайте CSV-файл.',
   'trade-import.preview.tradovate-performance.guide':
     'Открыть руководство по экспорту Tradovate',
+  'trade-import.preview.ninjatrader-fills.title':
+    'Неверный экспорт NinjaTrader',
+  'trade-import.preview.ninjatrader-fills.message':
+    'Похоже, это экспорт Fills из NinjaTrader. Экспортируйте вместо него вкладку Orders или подключите синхронизацию Tradovate, если ваш счёт связан с Tradovate.',
+  'trade-import.preview.ninjatrader-fills.guide':
+    'Открыть руководство по экспорту NinjaTrader',
   'trade-import.preview.metatrader-statement.title':
     'Неподдерживаемый отчёт MetaTrader',
   'trade-import.preview.metatrader-statement.message':
-    'Journalit импортирует исходный отчёт истории счёта MetaTrader. Переключите MetaTrader на английский язык, откройте Account History / History, выберите Save as Report и загрузите исходный файл .html или .htm без редактирования и преобразования.',
+    'На компьютере щёлкните правой кнопкой мыши по списку в Account History (MT4) или Toolbox > History (MT5). Выберите Save as Report (MT4) или Report (MT5). Загрузите исходный файл .html или .htm (или .xlsx для MT5), не редактируя и не преобразуя его. Если файл не принимается, переключите язык MetaTrader на английский и экспортируйте отчёт заново.',
   'trade-import.preview.metatrader-statement.guide':
     'Открыть руководство по экспорту из MetaTrader',
   'trade-import.preview.tradingview-export.title':
@@ -7162,7 +7333,16 @@ const ru: Lang = {
   'trade-import.pro-gate.subtitle':
     'Активируйте PRO, чтобы записать их в хранилище как заметки о сделках.',
   'trade-import.pro-gate.cta': 'Активировать PRO',
-  'trade-import.preview.diagnostics': 'Сведения для проверки ({count})',
+  'trade-import.trial-gate.title.one':
+    'Импортируйте эту сделку с 14-дневным бесплатным пробным периодом',
+  'trade-import.trial-gate.title.few':
+    'Импортируйте эти сделки ({count}) с 14-дневным бесплатным пробным периодом',
+  'trade-import.trial-gate.title.many':
+    'Импортируйте эти сделки ({count}) с 14-дневным бесплатным пробным периодом',
+  'trade-import.trial-gate.title.other':
+    'Импортируйте эти сделки ({count}) с 14-дневным бесплатным пробным периодом',
+  'trade-import.trial-gate.cta': 'Начать бесплатный пробный период на 14 дней',
+  'trade-import.preview.diagnostics': 'Сведения для проверки',
   'trade-import.preview.affected-rows': 'Затронуто строк: {count}',
   'trade-import.table.status': 'Статус',
   'trade-import.table.symbol': 'Символ',
@@ -7200,7 +7380,7 @@ const ru: Lang = {
   'trade-import.server-deletion.blocked-broker-history':
     'У этого счёта есть история синхронизации с брокером, и его нельзя удалить здесь. Удалите отдельные импорты.',
   'trade-import.server-deletion.failed':
-    'Не удалось удалить с сервера Journalit. Попробуйте ещё раз.',
+    'Не удалось удалить с сервера Journalit.',
   'trade-import.server-deletion.notice':
     'Заметок о сделках перемещено в корзину после удаления на сервере: {count}',
   'trade-import.server-deletion.account.title': 'Удалить счёт на сервере?',
@@ -7245,6 +7425,22 @@ const ru: Lang = {
     'Активировать PRO и импортировать {count} сделок',
   'trade-import.action.activate-pro.other':
     'Активировать PRO и импортировать {count} сделок',
+  'trade-import.action.importing-count.one': 'Импорт {count} сделки…',
+  'trade-import.action.importing-count.few': 'Импорт {count} сделок…',
+  'trade-import.action.importing-count.many': 'Импорт {count} сделок…',
+  'trade-import.action.importing-count.other': 'Импорт {count} сделок…',
+  'trade-import.action.sign-in-to-import.one':
+    'Войдите, чтобы импортировать {count} сделку',
+  'trade-import.action.sign-in-to-import.few':
+    'Войдите, чтобы импортировать {count} сделки',
+  'trade-import.action.sign-in-to-import.many':
+    'Войдите, чтобы импортировать {count} сделок',
+  'trade-import.action.sign-in-to-import.other':
+    'Войдите, чтобы импортировать {count} сделки',
+  'trade-import.notice.signed-out-rate-limited':
+    'Лимит предпросмотров на этот час исчерпан. Войдите, чтобы продолжить импорт.',
+  'trade-import.notice.signed-out-file-too-large':
+    'Для файлов больше {size} МБ нужен аккаунт. Войдите, чтобы открыть предпросмотр этого файла.',
   'trade-import.action.cancel-preview': 'Отменить предпросмотр',
   'trade-import.broker.manual': 'Ручное сопоставление',
   'trade-import.source.title': 'Откуда эти сделки?',
@@ -7261,6 +7457,15 @@ const ru: Lang = {
     'Формат файла читается автоматически, сопоставление не нужно.',
   'trade-import.source.guide': 'Как экспортировать',
   'trade-import.source.change': 'Изменить',
+  'trade-import.recovery.wrong-source.title': 'Это не похоже на файл {source}',
+  'trade-import.recovery.wrong-source.suggested-message':
+    'Похоже на экспорт из {source}.',
+  'trade-import.recovery.wrong-source.suggested-action':
+    'Импортировать как {source}',
+  'trade-import.recovery.wrong-source.manual-message':
+    'Попробуйте импортировать его как собственную таблицу и сопоставить столбцы.',
+  'trade-import.recovery.wrong-source.manual-action':
+    'Импортировать как свою таблицу',
   'trade-import.recovery.rithmic-order-history.title':
     'Неподдерживаемый формат Rithmic',
   'trade-import.recovery.rithmic-order-history.message':
@@ -7359,6 +7564,15 @@ const ru: Lang = {
   'setups.guide.empty.create-setup.description':
     'Сначала создайте один сетап. После этого руководство продолжит обычный обзор.',
 
+  'setups.guide.switcher.title': 'Setups и Ошибки',
+  'setups.guide.switcher.description':
+    'Здесь можно переключаться между Setups и Ошибками. Ошибки показывают, какие привычки стоят вам денег.',
+  'setups.guide.whats-new.mistakes.switcher.title': 'Новое: Ошибки',
+  'setups.guide.whats-new.mistakes.switcher.description':
+    'Этим переключателем можно перейти от Setups к Ошибкам. У Ошибок теперь своя страница.',
+  'setups.guide.whats-new.mistakes.page.title': 'Что показывают Ошибки',
+  'setups.guide.whats-new.mistakes.page.description':
+    'Ошибки сортируют отмеченные на сделках ошибки по стоимости, и у каждой есть страница с планом исправления. Их также можно открыть из боковой панели.',
   'setups.guide.intro.title': 'Добро пожаловать в Setups',
   'setups.guide.intro.description':
     'Этот вид собирает плейбуки сетапов, связанные сделки, заметки, скриншоты и правила в одном месте.',
@@ -7527,17 +7741,28 @@ const ru: Lang = {
   'setups.view.detail.execution-gap.empty':
     'Добавьте пропущенные сделки или сделки бэктеста для этого сетапа, чтобы проанализировать разрывы исполнения.',
   'setups.view.detail.brief.linked-notes': '{count}',
-  'setups.view.detail.brief.linked-notes-modal.subtitle': '{name}',
   'setups.view.detail.brief.screenshots': '{count}',
   'setups.view.detail.brief.no-screenshots': 'Скриншоты пока не связаны.',
   'setups.view.detail.brief.screenshot-alt': '{index}',
   'setups.view.detail.brief.screenshot-open': '{index}',
-  'setups.view.detail.brief.count.rules': '{count}',
-  'setups.view.detail.brief.count.notes': '{count}',
-  'setups.view.detail.brief.count.images': '{count}',
+  'setups.view.detail.brief.count.rules.one': '{count} правило',
+  'setups.view.detail.brief.count.rules.few': '{count} правила',
+  'setups.view.detail.brief.count.rules.many': '{count} правил',
+  'setups.view.detail.brief.count.rules.other': '{count} правил',
+  'setups.view.detail.brief.count.notes.one': '{count} заметка',
+  'setups.view.detail.brief.count.notes.few': '{count} заметки',
+  'setups.view.detail.brief.count.notes.many': '{count} заметок',
+  'setups.view.detail.brief.count.notes.other': '{count} заметок',
+  'setups.view.detail.brief.count.images.one': '{count} изображение',
+  'setups.view.detail.brief.count.images.few': '{count} изображения',
+  'setups.view.detail.brief.count.images.many': '{count} изображений',
+  'setups.view.detail.brief.count.images.other': '{count} изображений',
   'setups.view.detail.brief.more': '{count}',
   'setups.view.detail.attention.title': 'Требует внимания',
-  'setups.view.detail.attention.count': 'Пунктов: {count}',
+  'setups.view.detail.attention.count.one': 'Пунктов: {count}',
+  'setups.view.detail.attention.count.few': 'Пунктов: {count}',
+  'setups.view.detail.attention.count.many': 'Пунктов: {count}',
+  'setups.view.detail.attention.count.other': 'Пунктов: {count}',
   'setups.view.detail.attention.empty': 'Проблем с сетапом не найдено.',
   'setups.view.detail.attention.show-more': 'ещё {count}',
   'setups.view.detail.attention.show-less': 'Свернуть',
@@ -7640,25 +7865,16 @@ const ru: Lang = {
   'setups.view.metric.trade-count': 'Количество сделок',
   'setups.view.metric.share-of-trades': 'Доля сделок',
   'setups.view.metric.share-of-trades-value': '{share} сделок',
-  'setups.view.overview.outcome.aria': 'Какие сделки считать',
-  'setups.view.overview.outcome.all': 'Все',
-  'setups.view.overview.outcome.wins': 'Прибыльные',
-  'setups.view.overview.outcome.losses': 'Убыточные',
-  'setups.view.overview.outcome.count.wins': 'Прибыльных сделок: {count}',
-  'setups.view.overview.outcome.count.losses': 'Убыточных сделок: {count}',
   'setups.view.overview.outcome.largest': 'Наибольший',
-  'setups.view.overview.outcome.metric.wins': '{metric} · прибыльные сделки',
-  'setups.view.overview.outcome.metric.losses': '{metric} · убыточные сделки',
-  'setups.view.overview.outcome.share.wins': '{share} прибыльных сделок',
-  'setups.view.overview.outcome.share.losses': '{share} убыточных сделок',
-  'setups.view.overview.outcome.empty.wins':
-    'Нет прибыльных сделок с этими сетапами',
-  'setups.view.overview.outcome.empty.losses':
-    'Нет убыточных сделок с этими сетапами',
+  'setups.view.overview.outcome.count': '{statuses}: {count}',
+  'setups.view.overview.outcome.metric': '{metric} · {statuses}',
+  'setups.view.overview.outcome.share': '{share} учтённых сделок',
+  'setups.view.overview.outcome.empty':
+    'Нет сделок с этими сетапами, подходящих под фильтр «Статус»',
   'setups.view.overview.outcome.empty-submessage':
-    'Выберите «Все», чтобы увидеть каждую сделку.',
+    'Очистите фильтр «Статус», чтобы увидеть каждую сделку.',
   'setups.view.overview.outcome.privacy-submessage':
-    'Отключите режим приватности, чтобы считать прибыльные или убыточные сделки.',
+    'Отключите режим конфиденциальности, чтобы фильтровать график по статусу.',
   'setups.view.metric.times-seen': 'Сколько раз встречался',
   'setups.view.times-seen.taken': 'Взятые',
   'setups.view.times-seen.missed': 'Пропущенные',
@@ -7680,6 +7896,7 @@ const ru: Lang = {
   'setups.view.metric.win-rate': 'Винрейт',
   'setups.view.metric.profit-factor': 'Профит-фактор',
   'setups.view.metric.last-traded': 'Последняя сделка',
+  'setups.view.metric.not-in-range': 'Нет сделок в этом диапазоне',
   'setups.view.metric.expected-value': 'Ожидаемое значение',
   'setups.view.metric.expectancy-r': 'Ожидание (R)',
 
@@ -7718,7 +7935,6 @@ const ru: Lang = {
   'setups.view.detail.brief.profile': 'Профиль',
   'setups.view.detail.brief.view-all': 'Показать все',
 
-  'setups.view.detail.brief.linked-notes-modal.title': 'Связанные заметки',
   'setups.view.detail.brief.status.complete': 'Завершено',
   'setups.view.detail.brief.status.missing': 'Отсутствует',
   'setups.view.detail.brief.health.playbook': 'Плейбук',
@@ -7755,6 +7971,24 @@ const ru: Lang = {
   'trade-sync.tradovate.pending-projections': 'Ожидает записи: {count}',
   'trade-sync.tradovate.pending-acks': '{count} ожидающих локальных ACK',
   'trade-sync.source.rithmic': 'Rithmic',
+  'trade-sync.sync-stopped.title': 'Синхронизация остановлена',
+  'trade-sync.sync-stopped.reconnect': 'Переподключить',
+  'trade-sync.sync-stopped.until-reconnect':
+    'Новые сделки из {connection} не будут синхронизироваться, пока вы не переподключитесь.',
+  'trade-sync.sync-stopped.not-listed':
+    'Этот счёт больше не отображается в {broker}. Если вы им ещё пользуетесь, переподключите его.',
+  'trade-sync.sync-stopped.tradovate.renewal-exhausted':
+    'Tradovate больше не позволяет Journalit продлевать вход.',
+  'trade-sync.sync-stopped.tradovate.signed-out':
+    'Tradovate вывел Journalit из вашего аккаунта.',
+  'trade-sync.sync-stopped.ctrader.approve-again':
+    'cTrader просит вас снова разрешить доступ Journalit.',
+  'trade-sync.sync-stopped.rithmic.agreements':
+    'Rithmic просит вас принять его соглашения. Войдите один раз в R|Trader и примите их.',
+  'trade-sync.sync-stopped.rithmic.invalid-credentials':
+    'Rithmic отклонил сохранённые имя пользователя или пароль.',
+  'trade-sync.sync-stopped.rithmic.log-in-again':
+    'Rithmic просит вас войти снова.',
   'trade-sync.source.rithmic.description':
     'Синхронизируйте сделки Rithmic в облаке и переносите их в это хранилище.',
   'trade-sync.rithmic.plugin-sync-description':
@@ -7814,6 +8048,8 @@ const ru: Lang = {
     'Синхронизация Rithmic отключена для этого подключения. Управляйте им на Journalit.co.',
   'trade-sync.rithmic.error.sync-failed':
     'Синхронизация Rithmic не удалась. Проверьте подключение на Journalit.co и попробуйте снова.',
+  'trade-sync.rithmic.error.history-no-data':
+    'Rithmic не вернул прошлых сделок для этого подключения, поэтому ничего более раннего не импортировано. Journalit запросит их снова при следующей синхронизации.',
   'trade-sync.rithmic.error.stream-attention':
     'Постоянное подключение Rithmic требует внимания. Обновите статус и повторите сверку.',
   'trade-sync.broker.mapping-unsaved-hint':
@@ -7956,7 +8192,7 @@ const ru: Lang = {
   'session-mode.unplanned.notice.none-running':
     'Нет активной незапланированной сессии.',
   'session-mode.unplanned.notice.failed':
-    'Не удалось обновить незапланированную сессию. Подробности в консоли.',
+    'Не удалось обновить незапланированную сессию.',
   'session-mode.ended.stat.trades': 'Сделки',
   'session-mode.ended.stat.notes': 'Заметки',
   'session-mode.ended.stat.gate-checks': 'Проверки Gate',
@@ -8320,8 +8556,7 @@ const ru: Lang = {
   'settings.gallery-folders.add': 'Добавить',
   'settings.gallery-folders.remove-aria': 'Удалить папку галереи {path}',
   'settings.gallery-folders.not-a-folder': 'Выберите папку, а не медиафайл.',
-  'settings.gallery-folders.save-failed':
-    'Не удалось сохранить папки галереи. Повторите попытку.',
+  'settings.gallery-folders.save-failed': 'Не удалось сохранить папки галереи.',
   'filter.menu.whats-new.open.title': 'У фильтров новое меню',
   'filter.menu.whats-new.open.description':
     'Все фильтры теперь в одном многоуровневом меню, и в нём два новых способа сузить сделки. Откройте его, чтобы их увидеть.',
@@ -9370,7 +9605,7 @@ const ru: Lang = {
   'sample.notice.removed': 'Пример журнала удалён.',
   'sample.notice.removed-preserved':
     'Пример журнала удалён. Сохранено файлов без подтверждённого владения: {count}.',
-  'sample.notice.error': 'Ошибка операции с примером журнала: {error}',
+  'sample.notice.error': 'Ошибка операции с примером журнала.',
   'command.open-sample-journal': 'Открыть пример журнала',
   'command.exit-sample-journal': 'Выйти из примера журнала',
   'command.reset-sample-journal': 'Сбросить пример журнала',
@@ -9458,10 +9693,13 @@ const ru: Lang = {
     'Сбрасывает дни, дневную прибыль, прибыль цикла и стабильность после зарегистрированной выплаты. Сохраняет подходящие дни всей фазы; предварительные расчёты ничего не сбрасывают.',
   
   
-  
   'actions.value.cleared': 'очищено',
   'actions.trade.set.account_id': 'Счёт: {value}',
   'actions.trade.set.setup_id': 'Сетап: {value}',
+  'actions.trade.set.setup_ids': 'Сетапы: {value}',
+  'actions.trade.review-answer.set': 'Ответ разбора сделки: {question}',
+  'actions.trade.review-answer.clear':
+    'Удалить ответ разбора сделки: {question}',
   'actions.trade.set.stop_loss': 'Стоп-лосс: {value}',
   'actions.trade.thesis.set': 'Обновить тезис',
   'actions.trade.thesis.clear': 'Удалить тезис',
@@ -9551,6 +9789,14 @@ const ru: Lang = {
   'actions.setup.field.playbook': 'плейбук',
   'actions.setup.field.rules': 'правила',
   'actions.setup.field.linked_notes': 'связанные заметки',
+  'actions.mistake.target': 'Ошибка {name}',
+  'actions.mistake.update': 'Обновить: {fields}',
+  'actions.mistake.field.status': 'статус',
+  'actions.mistake.field.color': 'цвет',
+  'actions.mistake.field.tags': 'теги',
+  'actions.mistake.field.plan_items': 'план исправления',
+  'actions.mistake.field.notes': 'заметки',
+  'actions.mistake.field.linked_notes': 'связанные заметки',
   'actions.trade.set.direction': 'Направление: {value}',
   'actions.trade.set.direct_pnl': 'Прямой P&L: {value}',
   'actions.trade.set.commission': 'Комиссия: {value}',
@@ -9596,6 +9842,7 @@ const ru: Lang = {
   'actions.trade.create.new-instrument': 'Добавить {instrument} в инструменты',
   'actions.trade.set-type': 'Изменить тип: {source} на {target}',
   'actions.trade.delete': 'Переместить заметку о сделке в корзину',
+  'actions.trade.repair-property': 'Исправить свойство: {name}',
   'actions.trade.custom-fields': 'Пользовательские поля: {labels}',
   'actions.custom-field.create': 'Создать поле {label} ({type})',
   'actions.custom-field.field.label': 'название',
@@ -9610,6 +9857,8 @@ const ru: Lang = {
   'actions.dashboard-comparison.field.name': 'название',
   'actions.dashboard-comparison.field.a': 'фильтр A',
   'actions.dashboard-comparison.field.b': 'фильтр B',
+  'actions.verified-share.revoke':
+    'Отозвать публичную страницу проверки для всех',
   'actions.dashboard-comparison.delete': 'Убрать из меню фильтров панели',
   'actions.session-log-tag.create': 'Создать тег {short} {label}',
   'actions.session-log-tag.field.label': 'название',
@@ -9746,6 +9995,8 @@ const ru: Lang = {
   'agent-action.title.trade.update': 'Обновить сделку',
   'agent-action.title.trade.set_type': 'Изменить тип сделки',
   'agent-action.title.trade.delete': 'Удалить сделку',
+  'agent-action.title.trade.repair_properties':
+    'Исправить свойства заметки сделки',
   'agent-action.title.review.create': 'Создать обзор',
   'agent-action.title.review.update': 'Обновить обзор',
   'agent-action.title.review.add_session_log_entries':
@@ -9780,6 +10031,7 @@ const ru: Lang = {
   'agent-action.title.mistake.rename': 'Переименовать ошибку',
   'agent-action.title.mistake.merge': 'Объединить ошибки',
   'agent-action.title.mistake.delete': 'Удалить ошибку',
+  'agent-action.title.mistake.update': 'Обновить страницу ошибки',
   'agent-action.title.account_type.create': 'Создать типы счетов',
   'agent-action.title.account_type.rename': 'Переименовать тип счёта',
   'agent-action.title.account_type.move': 'Переместить тип счёта',
@@ -9844,6 +10096,7 @@ const ru: Lang = {
     'Сохранить сравнение на панели',
   'agent-action.title.dashboard_comparison.update':
     'Обновить сравнение на панели',
+  'agent-action.title.verified_share.revoke': 'Отозвать проверенную ссылку',
   'agent-action.title.dashboard_comparison.delete':
     'Удалить сравнение на панели',
   'agent-action.title.session_log_tag.create': 'Создать тег журнала сессии',
@@ -9881,7 +10134,12 @@ const ru: Lang = {
   'agent-approval.hide': 'Пока скрыть',
   'agent-approval.details': 'Подробнее',
   'agent-approval.hide-details': 'Скрыть подробности',
-  'agent-approval.approved': 'Одобрено. Попросите агента продолжить.',
+  'agent-approval.applying': 'Одобрено. Применяем…',
+  'agent-approval.applied': 'Одобрено и применено.',
+  'agent-approval.partially-applied':
+    'Одобрено, но некоторые изменения внести не удалось. Агент видит, какие.',
+  'agent-approval.failed':
+    'Одобрено, но изменения внести не удалось. Агент видит почему.',
   'agent-approval.denied': 'Отклонено. Агент не внесёт эти изменения.',
   'agent-approval.expired': 'Срок запроса истёк. Попросите агента повторить.',
   'agent-activity.title': 'Действия ИИ-агентов',
@@ -10027,6 +10285,20 @@ const ru: Lang = {
   'dashboard.rolling_bias.with_bias': 'По уклону',
   'dashboard.rolling_bias.against_bias': 'Против уклона',
   'dashboard.rolling_bias.before_period_legend': 'Пунктир: более ранние сделки',
+  'widget.biasPnl.name': 'P&L по уклону и против него',
+  'widget.biasPnl.description':
+    'Общий P&L сделок по вашему уклону и сделок против него',
+  'dashboard.bias_pnl.tooltip.trades': 'Сделок: {count} · Средн. {average}',
+  'dashboard.bias_pnl.empty':
+    'Пока нет сделок с длинным или коротким уклоном. Укажите уклон в виджете «Дневной уклон» дневного обзора.',
+  'widget.bias-check.question': 'Сработал ли ваш уклон?',
+  'widget.bias-check.outcome.played-out': 'Сработал',
+  'widget.bias-check.outcome.mixed': 'Частично',
+  'widget.bias-check.outcome.not-played-out': 'Нет',
+  'widget.bias-check.row-aria': 'Исход уклона для {row}',
+  'widget.bias-check.save-failed':
+    'Не удалось сохранить ответ. Попробуйте ещё раз.',
+  'templateEditor.widget.option.bias-check': 'Спрашивать, сработал ли уклон',
   'widget.rolling-bias-win-rate.name': 'Скользящий винрейт по уклону',
   'widget.rolling-bias-win-rate.description':
     'Скользящий винрейт сделок по вашему рыночному уклону и против него',
@@ -10056,6 +10328,414 @@ const ru: Lang = {
   'tradelog.bias.filter.neutral': 'Нейтральный уклон',
   'tradelog.bias.filter.none': 'Без уклона',
   'filter.menu.market-bias': 'Уклон',
+  'form.trade-type.planned': 'Запланированная сделка',
+  'form.trade-type.planned-desc':
+    'Сделка, которую вы планируете открыть. Без выходов и P&L, не учитывается в статистике',
+  'planned-trade.badge': 'План',
+  'planned-trade.form.section': 'Детали плана',
+  'planned-trade.form.planned-on': 'Дата плана',
+  'planned-trade.form.entry': 'Плановый вход',
+  'planned-trade.form.entry-placeholder': 'Цена входа',
+  'planned-trade.form.size': 'Плановый объём',
+  'planned-trade.form.size-placeholder': 'Необязательно',
+  'planned-trade.form.trigger-placeholder':
+    'Что должно произойти, чтобы открыть эту сделку?',
+  'planned-trade.trigger': 'Триггер',
+  'planned-trade.metric.entry': 'Вход',
+  'planned-trade.metric.size': 'Объём {size}',
+  'planned-trade.metric.stop': 'Стоп',
+  'planned-trade.metric.targets': 'Цели',
+  'planned-trade.metric.r': 'Плановый R',
+  'planned-trade.metric.r-subtitle': 'до целей',
+  'planned-trade.metric.reward': 'Прибыль',
+  'planned-trade.metric.risking': 'при риске {amount}',
+  'planned-trade.no-outcome': 'Результата пока нет',
+  'planned-trade.reopen': 'Открыть снова',
+  'planned-trade.pick-in-trade-log': 'Выбрать сделку в журнале сделок',
+  'planned-trade.unlink-trade': 'Отвязать {trade}',
+  'planned-trade.pick.banner':
+    'Выберите сделку для {plan}. Нажмите на её строку, чтобы связать.',
+  'planned-trade.pick.back': 'Назад к плану',
+  'planned-trade.pick.back-to-review': 'Назад к обзору',
+  'planned-trade.pick.empty': 'Подходящих сделок пока нет',
+  'planned-trade.pick.empty-hint':
+    'Показаны только несвязанные сделки с тикером и направлением этого плана начиная с его даты. Добавьте сделку ниже, и она будет связана с этим планом.',
+  'planned-trade.pick.add-trade': 'Добавить сделку',
+  'planned-trade.pick.show-all-unlinked': 'Показать все несвязанные сделки',
+  'planned-trade.pick.link-failed': 'Не удалось связать сделку.',
+  'planned-trade.pick.plan-missing': 'План удалён, поэтому сделка не связана.',
+  'planned-trade.pick.empty-all-hint':
+    'У вас нет непривязанных сделок. Добавьте сделку ниже, и она будет привязана к этому плану.',
+  'planned-trade.pick.already-linked':
+    '{trade} уже привязана к другому плану. Откройте тот план и сначала удалите привязку на его панели плана.',
+  'planned-trade.notice.linked': '{trade} связана с планом',
+  'planned-trade.linked.missed': 'Пропущенная сделка',
+  'planned-trade.status.open': 'Открыт',
+  'planned-trade.status.taken': 'Взята',
+  'planned-trade.status.missed': 'Пропущена',
+  'planned-trade.status.not-triggered': 'Не сработал',
+  'planned-trade.status.cancelled': 'Отменён',
+  'planned-trade.status.not-triggered-short': 'Не сработал',
+  'tradelog.planned-pnl': 'Плановая прибыль',
+  'planned-trade.notice.created': 'План создан',
+  'planned-trade.notice.updated': 'План обновлён',
+  'planned-trade.notice.updated-unlinked':
+    'План обновлён, но {count} связанных сделок всё ещё ссылаются на старую заметку. Свяжите их заново из сделки.',
+  'planned-trade.notice.outcome-failed': 'Не удалось задать результат.',
+  'planned-trade.validation.date-required':
+    'Выберите день, когда был составлен этот план',
+  'planned-trade.validation.size-needed':
+    'Укажите плановый объём, чтобы закрывать стопы или цели по объёму',
+  'planned-trade.validation.stop-below-entry':
+    'Для лонга поставьте стоп ниже планируемого входа',
+  'planned-trade.validation.stop-above-entry':
+    'Для шорта поставьте стоп выше планируемого входа',
+  'planned-trade.validation.target-above-entry':
+    'Для лонга поставьте цель выше планируемого входа',
+  'planned-trade.validation.target-below-entry':
+    'Для шорта поставьте цель ниже планируемого входа',
+  'planned-trade.button.add': 'Добавить план',
+  'planned-trade.button.update': 'Обновить план',
+  'tradelog.type.planned': 'Запланированные',
+  'filter.plan.linked': 'Связаны с планом',
+  'filter.menu.plan-outcome': 'Итог плана',
+  'planned-trade.plan': 'План',
+  'planned-trade.plan-field-desc':
+    'Связывает сделку с запланированной сделкой, которую она выполняет.',
+  'planned-trade.no-plan': 'Без плана',
+  'planned-trade.deleted-plan-option': '{name} (удалён)',
+  'planned-trade.notice.link-failed': 'Сохранено, но не удалось связать план.',
+  'planned-trade.vs.title': 'План и исполнение',
+  'planned-trade.vs.desc': 'Связанный план рядом с тем, что сделала сделка.',
+  'planned-trade.vs.actual': 'Факт',
+  'planned-trade.vs.difference': 'Разница',
+  'planned-trade.vs.plan-charts': 'Графики плана · {count}',
+  'planned-trade.vs.plan-chart-alt': 'График плана {n}',
+  'planned-trade.vs.charts': 'Графики',
+  'planned-trade.vs.more-charts': 'Показать ещё {count} графиков плана',
+  'planned-trade.vs.plan-deleted':
+    'Связанный план удалён, поэтому его графики и сравнение с планом здесь больше не показываются.',
+  'planned-trade.vs.remove-link': 'Удалить связь',
+  'planned-trade.notice.unlink-failed': 'Не удалось удалить связь с планом.',
+  'planned-trade.vs.as-planned': 'По плану',
+  'planned-trade.vs.different': 'Иначе',
+  'planned-trade.vs.target': 'Цель',
+  'planned-trade.vs.target-n': 'Цель {n}',
+  'planned-trade.vs.size': 'Размер',
+  'planned-trade.vs.result': 'Результат',
+  'planned-trade.vs.above-plan': '{amount} выше плана',
+  'planned-trade.vs.below-plan': '{amount} ниже плана',
+  'agent-action.title.trade.create_plan': 'Создать запланированную сделку',
+  'agent-action.title.trade.set_plan_outcome':
+    'Задать итог запланированной сделки',
+  'agent-action.title.trade.update-plan': 'Обновить запланированную сделку',
+  'agent-action.title.trade.delete-plan': 'Удалить запланированную сделку',
+  'actions.trade.create-plan':
+    'Запланировать {direction} {instrument} на {date}',
+  'actions.trade.plan-outcome': 'Итог: {outcome}',
+  'actions.trade.delete-plan': 'Переместить заметку плана в корзину',
+  'actions.trade.set.plan_date': 'Дата плана: {value}',
+  'actions.trade.set.trigger': 'Триггер: {value}',
+  'actions.trade.set.planned_entry': 'Плановый вход: {value}',
+  'actions.trade.set.planned_size': 'Плановый объём: {value}',
+  'actions.trade.set.plan_trade_id': 'План: {value}',
+  'navigation.items.nav-mistakes': 'Ошибки',
+  'home.quick-links.mistakes': 'Ошибки',
+  'command.open-mistakes': 'Открыть ошибки',
+  'mistakes.view.title': 'Ошибки',
+  'mistakes.guide.intro.title': 'Добро пожаловать в Ошибки',
+  'mistakes.guide.intro.description':
+    'Ошибка — это метка на сделке, например «сдвинул стоп». Эта страница показывает, во что вам обходится каждая ошибка и становится ли она реже.',
+  'mistakes.guide.switcher.title': 'Setups и Ошибки',
+  'mistakes.guide.switcher.description':
+    'Здесь можно переключаться между Setups и Ошибками. Оба открываются в этой вкладке.',
+  'mistakes.guide.create.title': 'Создайте первую ошибку',
+  'mistakes.guide.create.description':
+    'Добавьте ошибку и отметьте её на сделках, где она случилась. Эта страница заполнится по этим сделкам.',
+  'mistakes.guide.filter.title': 'Выберите сделки',
+  'mistakes.guide.filter.description':
+    'Смотрите все сделки, только последние 25, 50 или 100 или период и фильтруйте по тегу ошибки, направлению или сетапу.',
+  'mistakes.guide.tiles.title': 'Сводка',
+  'mistakes.guide.tiles.description':
+    'Сколько принесли сделки с ошибкой, как часто вы ошибаетесь и какие ошибки повторяются.',
+  'mistakes.guide.chart.title': 'Во что обходятся ошибки',
+  'mistakes.guide.chart.description':
+    'Ваш P&L против тех же сделок без сделок с ошибкой. Разрыв между линиями — это цена.',
+  'mistakes.guide.cost-list.title': 'Ваши ошибки по стоимости',
+  'mistakes.guide.cost-list.description':
+    'Ошибки отсортированы по тому, во что обошлись их сделки. Откройте одну, чтобы увидеть её страницу с планом исправления и тем, когда она случается.',
+  'mistakes.view.open-as-markdown': 'Открыть как Markdown',
+  'mistakes.view.open-as-mistake': 'Открыть как ошибку Journalit',
+  'mistakes.view.loading': 'Загрузка ошибок…',
+  'mistakes.view.error.title': 'Не удалось загрузить ошибки',
+  'mistakes.view.error.load-failed': 'Не удалось загрузить данные об ошибках.',
+  'mistakes.view.error.not-found': 'Этой ошибки больше нет.',
+  'mistakes.view.action.retry': 'Повторить',
+  'entity.switcher.aria': 'Переключение между сетапами и ошибками',
+  'mistakes.view.action.new': 'Новая ошибка',
+  'mistakes.view.empty.title': 'Ошибок пока нет',
+  'mistakes.view.empty.detail':
+    'Добавьте ошибку при записи или разборе сделки либо создайте её здесь, чтобы начать план исправления.',
+  'mistakes.view.empty.open-trade-log': 'Открыть журнал сделок',
+  'mistakes.view.overview.filtered-empty.title':
+    'Нет сделок, подходящих под эти фильтры',
+  'mistakes.view.overview.filtered-empty.detail':
+    'Измените или сбросьте фильтры, чтобы увидеть, во что обходятся ваши ошибки.',
+  'mistakes.view.status.active': 'Активна',
+  'mistakes.view.status.archived': 'В архиве',
+  'mistakes.view.plan.title': 'План исправления',
+  'mistakes.view.plan.progress': '{done} из {total} выполнено',
+  'mistakes.view.plan.edit': 'Изменить план',
+  'mistakes.view.plan.empty.title': 'Плана исправления пока нет',
+  'mistakes.view.plan.example.pause': 'Сделать паузу, когда это случится',
+  'mistakes.view.plan.example.check':
+    'Сверить следующий вход со своими правилами',
+  'mistakes.view.plan.example.note': 'Записать, что к этому привело',
+  'mistakes.view.plan.empty.action': 'Написать план',
+  'mistakes.view.plan.hint':
+    'Одно обязательство на строку. Пустые строки отбрасываются.',
+  'mistakes.view.plan.placeholder': 'напр. Не больше 3 сделок за сессию',
+  'mistakes.view.plan.add': 'Добавить пункт',
+  'mistakes.view.plan.remove': 'Удалить пункт',
+  'mistakes.view.plan.error.save': 'Не удалось сохранить план исправления.',
+  'mistakes.view.detail.back': 'Назад',
+  'mistakes.view.detail.action.view-trades': 'Показать сделки с этой ошибкой',
+  'mistakes.view.detail.action.edit': 'Изменить ошибку',
+  'mistakes.view.ago.trades.zero': 'На последней сделке',
+  'mistakes.view.ago.trades.one': '1 сделку назад',
+  'mistakes.view.ago.trades.other': '{count} сделок назад',
+  'mistakes.view.ago.days.zero': 'В последний торговый день',
+  'mistakes.view.ago.days.one': '1 торговый день назад',
+  'mistakes.view.ago.days.other': '{count} торговых дней назад',
+  'mistakes.create.title': 'Создать ошибку',
+  'mistakes.edit.title': 'Изменить ошибку',
+  'mistakes.create.field.name': 'Название',
+  'mistakes.create.placeholder.name': 'Овертрейдинг',
+  'mistakes.create.field.status': 'Статус',
+  'mistakes.create.field.color': 'Цвет',
+  'mistakes.create.field.tags': 'Теги',
+  'mistakes.create.placeholder.tags': 'Дисциплина, Эмоции',
+  'mistakes.create.field.linked-notes': 'Связанные заметки',
+  'mistakes.create.field.linked-notes-desc':
+    'Прикрепите заметки, описывающие эту ошибку или то, как вы с ней справляетесь.',
+  'mistakes.create.linked-notes.add': '+ Связать заметку',
+  'mistakes.create.linked-notes.remove': 'Убрать связанную заметку',
+  'mistakes.create.linked-notes.picker-title': 'Выберите заметку',
+  'mistakes.create.linked-notes.no-notes': 'Заметки Markdown не найдены.',
+  'mistakes.create.button.create': 'Создать ошибку',
+  'mistakes.create.success': 'Ошибка «{name}» создана',
+  'mistakes.create.error.name-required': 'Укажите название ошибки',
+  'mistakes.create.error.save': 'Не удалось сохранить ошибку.',
+  'mistakes.create.error.tag-save-failed':
+    'Не удалось сохранить тег в глобальном списке тегов.',
+  'mistakes.edit.button.save': 'Сохранить изменения',
+  'mistakes.edit.success': 'Ошибка «{name}» обновлена',
+  'mistakes.edit.delete.button': 'Удалить ошибку',
+  'mistakes.edit.delete.title': 'Удалить ошибку',
+  'mistakes.edit.delete.message':
+    'Удалить «{name}»? Метка будет убрана из ваших сделок и дневных разборов. Это действие нельзя отменить.',
+  'mistakes.edit.delete.confirm': 'Удалить',
+  'mistakes.edit.delete.success': 'Ошибка «{name}» удалена',
+  'mistakes.edit.delete.error': 'Не удалось удалить ошибку.',
+  'mistakes.view.detail.calendar.legend.clean': 'Чистые',
+  'mistakes.view.detail.calendar.legend.none': 'Нет сделок',
+  'mistakes.view.detail.calendar.range.half': 'Последние 6 месяцев',
+  'mistakes.view.detail.calendar.range.quarter': 'Последние 3 месяца',
+  'mistakes.view.detail.calendar.range.weeks': 'Последние недели: {count}',
+  'mistakes.view.detail.calendar.range.year': 'Последние 12 месяцев',
+  'mistakes.view.detail.calendar.summary': 'В {hit} из {traded} торговых дней',
+  'mistakes.view.detail.calendar.tip.clean.one': '1 сделка, без этой ошибки',
+  'mistakes.view.detail.calendar.tip.clean.other':
+    'Сделок: {trades}, без этой ошибки',
+  'mistakes.view.detail.calendar.tip.hit':
+    'Ошибка в {times} из {trades} сделок',
+  'mistakes.view.detail.calendar.tip.none': 'Нет сделок',
+  'mistakes.view.detail.calendar.title': 'В календаре',
+  'mistakes.view.detail.calendar.weekday':
+    'Чаще всего: {weekday}, {times} из {trades} сделок',
+  'mistakes.view.detail.calendar.weekday.mon': 'понедельник',
+  'mistakes.view.detail.calendar.weekday.tue': 'вторник',
+  'mistakes.view.detail.calendar.weekday.wed': 'среда',
+  'mistakes.view.detail.calendar.weekday.thu': 'четверг',
+  'mistakes.view.detail.calendar.weekday.fri': 'пятница',
+  'mistakes.view.detail.calendar.weekday.sat': 'суббота',
+  'mistakes.view.detail.calendar.weekday.sun': 'воскресенье',
+  'mistakes.view.detail.calendar.weekday.none':
+    'Ни один день недели не выделяется',
+  'mistakes.view.detail.chart.repeats': 'Раз на 10 сделок',
+  'mistakes.view.detail.chart.empty.title': 'Пока мало сделок',
+  'mistakes.view.detail.chart.empty.detail':
+    'График появится после {needed} сделок. Сейчас: {count}.',
+  'mistakes.view.detail.chart.in-window.one': 'в последних {count} сделках',
+  'mistakes.view.detail.chart.in-window.few': 'в последних {count} сделках',
+  'mistakes.view.detail.chart.in-window.many': 'в последних {count} сделках',
+  'mistakes.view.detail.chart.in-window.other': 'в последних {count} сделках',
+  'mistakes.view.detail.chart.in-all.one': 'во всех {count} сделках',
+  'mistakes.view.detail.chart.in-all.few': 'во всех {count} сделках',
+  'mistakes.view.detail.chart.in-all.many': 'во всех {count} сделках',
+  'mistakes.view.detail.chart.in-all.other': 'во всех {count} сделках',
+  'mistakes.view.detail.chart.latest': 'Последние',
+  'mistakes.view.detail.chart.average': 'Среднее',
+  'mistakes.view.detail.chart.average-per-block': 'Среднее {count}',
+  'mistakes.view.detail.never.title': 'Пока не отмечена ни в одной сделке',
+  'mistakes.view.detail.never.detail':
+    'Отметьте сделку ошибкой «{name}», и здесь появится её история.',
+  'mistakes.view.detail.never.detail-trades':
+    'Ни в одной из {count} сделок её нет. Отметьте сделку ошибкой «{name}», и здесь появится её история.',
+  'mistakes.view.detail.stat.clean': 'Чистые',
+  'mistakes.view.detail.stat.cost': 'Цена',
+  'mistakes.view.detail.stat.each-time': 'Каждый раз стоит',
+  'mistakes.view.detail.stat.since': 'С прошлого раза',
+  'mistakes.view.detail.stat.since.value': 'Чистых: {count}',
+  'mistakes.view.detail.stat.with': 'С ошибкой «{name}»',
+  'mistakes.view.detail.times.one': '1 раз',
+  'mistakes.view.detail.times.other': 'Раз: {count}',
+  'mistakes.view.detail.together.title': 'Встречается вместе с',
+  'mistakes.view.detail.together.alone': 'Всегда сама по себе.',
+  'mistakes.view.detail.trend.up': 'Случается чаще',
+  'mistakes.view.detail.trend.down': 'Случается реже',
+  'mistakes.view.detail.trend.flat': 'Как обычно',
+  'mistakes.view.detail.usual.about': 'обычно около {count}',
+  'mistakes.view.detail.usual.after': 'норма появится после {count} сделок',
+  'mistakes.view.detail.usual.none': 'обычно ни разу',
+  'mistakes.view.detail.usual.range': 'обычно {low}–{high}',
+  'mistakes.view.detail.usual.under-one': 'обычно реже одного раза',
+  'mistakes.view.detail.action.gallery': 'Скриншоты с этой ошибкой',
+  'mistakes.view.window.aria': 'Окно анализа',
+  'mistakes.view.filter.aria': 'Фильтр ошибок',
+  'mistakes.view.overview.window.one': 'Последние {count} сделок',
+  'mistakes.view.overview.window.few': 'Последние {count} сделок',
+  'mistakes.view.overview.window.many': 'Последние {count} сделок',
+  'mistakes.view.overview.window.other': 'Последние {count} сделок',
+  'mistakes.view.overview.window.all': 'Всё время',
+  'mistakes.view.detail.chart.in-range.one': 'в {count} сделках периода',
+  'mistakes.view.detail.chart.in-range.few': 'в {count} сделках периода',
+  'mistakes.view.detail.chart.in-range.many': 'в {count} сделках периода',
+  'mistakes.view.detail.chart.in-range.other': 'в {count} сделках периода',
+  'mistakes.view.overview.tile.pnl': 'P&L по сделкам с ошибкой',
+  'mistakes.view.overview.tile.leaks': 'Повторяющиеся утечки',
+  'mistakes.view.overview.tile.average': 'Средняя сделка с ошибкой',
+  'mistakes.view.overview.tile.share': 'Сделки с ошибкой',
+  'mistakes.view.overview.chart.title': 'Во что вам обходятся ошибки',
+  'mistakes.view.overview.chart.subtitle':
+    'Ваш P&L по сравнению с теми же сделками без сделок с ошибкой',
+  'mistakes.view.overview.chart.actual': 'Ваш P&L',
+  'mistakes.view.overview.chart.clean': 'Без сделок с ошибкой',
+  'mistakes.view.overview.chart.gap.lost': 'Потеряно на ошибках',
+  'mistakes.view.overview.chart.gap.made': 'Заработано на ошибках',
+  'mistakes.view.overview.chart.tooltip.trade': 'Сделка {index} · {date}',
+  'mistakes.view.overview.chart.tooltip.this-trade':
+    'Эта сделка: {mistakes} ({pnl})',
+  'mistakes.view.overview.list.empty': 'Активных ошибок нет.',
+  'mistakes.view.overview.list.show-all': 'Показать все ({count})',
+  'mistakes.view.overview.list.show-fewer': 'Свернуть',
+  'mistakes.view.overview.list.unseen':
+    'Не встречались в последнее время: {count}',
+  'mistakes.view.overview.list.archived': 'В архиве: {count}',
+  'mistakes.view.overview.column.mistake': 'Ошибка',
+  'mistakes.view.overview.column.repeats': 'Повторы',
+  'mistakes.view.overview.column.repeats-span':
+    'последние {count} сделок · по {size}',
+  'mistakes.view.overview.column.repeats-span-all':
+    'все {count} сделок · по {size}',
+  'mistakes.view.overview.column.times': 'Раз',
+  'mistakes.view.overview.column.pnl': 'P&L',
+  'mistakes.view.overview.column.seen': 'Последний раз',
+  'mistakes.view.overview.repeats.sr':
+    'Раз на каждые {size} сделок, от старых к новым: {values}',
+  'mistakes.view.overview.repeats.tip.one': '1 раз за {size} сделок',
+  'mistakes.view.overview.repeats.tip.other': 'Раз за {size} сделок: {count}',
+  'mistakes.view.overview.repeats.tip.latest': 'Последние сделки',
+  'mistakes.view.overview.repeats.tip.ago': '{from}–{to} сделок назад',
+  'mistakes.view.overview.repeats.tip.average': 'Среднее {count}',
+  'mistakes.view.overview.times.more': 'Чаще обычного',
+  'mistakes.view.overview.times.less': 'Реже обычного',
+  'mistakes.view.overview.usual.about': 'Обычно около {count}',
+  'mistakes.view.overview.usual.under-one': 'Обычно меньше одного раза',
+  'mistakes.view.overview.usual.zero': 'Обычно ни разу',
+  'mistakes.view.overview.usual.unknown': 'Обычного уровня пока нет',
+  'mistakes.view.overview.seen.never': 'Никогда',
+  'mistakes.view.overview.seen.latest': 'Последняя сделка',
+  'agent.notice.unreadable-trade-note-at':
+    'ИИ-инструменты Journalit пропускают заметку сделки «{note}»: её свойства не являются корректным YAML в строке {line} ({field}). Исправьте эту строку, чтобы сделка снова учитывалась. Или попросите вашего ИИ-агента исправить её.',
+  'agent.notice.unreadable-trade-note':
+    'ИИ-инструменты Journalit пропускают заметку сделки «{note}»: её свойства не являются корректным YAML. Исправьте их, чтобы сделка снова учитывалась. Или попросите вашего ИИ-агента исправить её.',
+  'agent.notice.duplicate-trade-property':
+    'ИИ-инструменты Journalit пропускают заметку сделки «{note}»: свойство «{field}» встречается несколько раз (строка {line}). Оставьте последнее значение, чтобы исправить её, или удалите лишнюю строку сами.',
+  'agent.notice.trade-note-problems.title.one':
+    '{count} заметка о сделке не читается',
+  'agent.notice.trade-note-problems.title.few':
+    '{count} заметки о сделках не читаются',
+  'agent.notice.trade-note-problems.title.many':
+    '{count} заметок о сделках не читаются',
+  'agent.notice.trade-note-problems.title.other':
+    '{count} заметки о сделках не читаются',
+  'agent.notice.trade-note-problems.duplicate': '{field} указано несколько раз',
+  'agent.notice.trade-note-problems.unreadable': 'Свойства не читаются',
+  'agent.notice.trade-note-problems.unreadable-at':
+    'Неверное свойство в строке {line}',
+  'agent.notice.trade-note-problems.fix': 'Исправить',
+  'agent.notice.trade-note-problems.fix-all': 'Исправить все',
+  'agent.notice.trade-note-problems.open': 'Открыть',
+  'agent.notice.trade-note-problems.fix-aria':
+    'Исправить «{note}», оставив последнее значение',
+  'agent.notice.trade-note-problems.open-aria': 'Открыть «{note}»',
+  'agent.notice.trade-note-problems.fix-failed':
+    'Не удалось исправить, откройте заметку',
+  'filter.modal.review-status.skipped': 'Анализ пропущен',
+  'tradelog.batch.skip-review.label': 'Пропустить анализ',
+  'tradelog.batch.skip-review.aria': 'Пропустить анализ выбранных сделок',
+  'tradelog.batch.skipping-review': 'Пропускаем...',
+  'tradelog.batch.mark-unreviewed.label': 'Вернуть в непроанализированные',
+  'tradelog.batch.mark-unreviewed.aria':
+    'Вернуть выбранные пропущенные сделки в непроанализированные',
+  'tradelog.batch.skip-review-confirm.title.one':
+    'Пропустить анализ {count} сделки?',
+  'tradelog.batch.skip-review-confirm.title.few':
+    'Пропустить анализ {count} сделок?',
+  'tradelog.batch.skip-review-confirm.title.many':
+    'Пропустить анализ {count} сделок?',
+  'tradelog.batch.skip-review-confirm.title.other':
+    'Пропустить анализ {count} сделок?',
+  'tradelog.batch.skip-review-confirm.message':
+    'Они уйдут из списка непроанализированных и из счётчиков анализа, но останутся в Trade Log, статистике и дашбордах.',
+  'notice.undo': 'Отменить',
+  'notice.skip-review.one': 'Анализ пропущен для {count} сделки.',
+  'notice.skip-review.few': 'Анализ пропущен для {count} сделок.',
+  'notice.skip-review.many': 'Анализ пропущен для {count} сделок.',
+  'notice.skip-review.other': 'Анализ пропущен для {count} сделок.',
+  'notice.mark-unreviewed.one':
+    '{count} сделка возвращена в непроанализированные.',
+  'notice.mark-unreviewed.few':
+    '{count} сделки возвращены в непроанализированные.',
+  'notice.mark-unreviewed.many':
+    '{count} сделок возвращено в непроанализированные.',
+  'notice.mark-unreviewed.other':
+    '{count} сделок возвращено в непроанализированные.',
+  'notice.error.skip-review': 'Ошибка при пропуске анализа.',
+  'notice.error.mark-unreviewed': 'Ошибка при возврате в непроанализированные.',
+  'actions.trade.review-skipped.skip': 'Пропустить анализ',
+  'actions.trade.review-skipped.unskip':
+    'Вернуть в непроанализированные (больше не пропущена)',
+  'plan-feature.unlimited-trades-accounts':
+    'Неограниченное число сделок и счетов',
+  'plan-feature.analytics': 'Панель аналитики',
+  'plan-feature.trade-sync':
+    'Автоматическая синхронизация сделок для поддерживаемых брокеров',
+  'plan-feature.trade-import':
+    'Импорт сделок из файлов экспорта и выписок брокеров',
+  'plan-feature.economic-calendar':
+    'Экономический календарь с еженедельным импортом событий',
+  'plan-feature.multi-account-sync': 'Синхронизация нескольких счетов',
+  'plan-feature.mcp-free': '100 вызовов инструментов MCP в месяц',
+  'plan-feature.mcp-pro': '1 000 вызовов инструментов MCP в месяц',
+  'plan-feature.manual-entry': 'Ручной ввод сделок',
+  'plan-feature.ai-csv-mapping': 'AI-маппинг Trade Import',
+  'plan-feature.priority-support': 'Приоритетная Поддержка',
+  'plan-feature.verified-pnl':
+    'Бейдж подтверждённого P&L и ссылки для публикации',
+  'onboarding.awaiting.first-import.signed-out-body':
+    'Просмотрите сделки без аккаунта. Первый импорт бесплатный, а войти нужно только при сохранении.',
 };
 
 export default ru;

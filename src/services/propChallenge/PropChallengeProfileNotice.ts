@@ -50,7 +50,6 @@ export function findAccountSourceProfile(
 }
 
 export interface ProfileNoticeComparison {
-  
   unmatchedPhaseIds?: string[];
   corrections?: CorrectionMatch[];
   changed: Record<string, string>;
@@ -66,7 +65,6 @@ function policyDefinition(phase: PropFirmProfilePhase) {
     payoutPolicy: phase.payoutPolicy,
   };
 }
-
 
 export async function compareAccountSourceProfile(
   config: PropChallengeConfig,

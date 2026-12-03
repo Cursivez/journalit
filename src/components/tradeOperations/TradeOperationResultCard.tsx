@@ -1,5 +1,5 @@
 import React, { useMemo, useRef, useState } from 'react';
-import { Menu, Notice } from 'obsidian';
+import { Menu } from 'obsidian';
 import type JournalitPlugin from '../../main';
 import { t, tPlural } from '../../lang/helpers';
 import type { TranslationKey } from '../../lang/locale/en';
@@ -20,6 +20,7 @@ import {
   X,
 } from '../shared/icons/ObsidianIcon';
 import { Button } from '../ui/Button';
+import { notify, notifyError } from '../../utils/notify';
 
 type TradeOperationResultPresentation = 'toast' | 'inline' | 'inline-compact';
 
@@ -91,9 +92,6 @@ const SUMMARY_KEYS = {
   },
 } as const satisfies Record<string, Record<string, TranslationKey>>;
 
-
-
-
 function summaryKey(
   kind: keyof typeof SUMMARY_KEYS,
   result: TradeOperationResult
@@ -136,8 +134,6 @@ function toPeriodOption(period: AffectedPeriod): {
     label: `${periodLevelName(period.level)} — ${period.label}`,
   };
 }
-
-
 
 function tradingDayRangeLabel(
   days: readonly AffectedPeriod[]
@@ -312,9 +308,9 @@ export const TradeOperationResultCard: React.FC<
         period.anchorDate
       );
       if (outcome === 'creation-disabled') {
-        new Notice(t('trade-handoff.review.creation-disabled'));
+        notify(t('trade-handoff.review.creation-disabled'));
       } else if (outcome === 'failed') {
-        new Notice(t('trade-handoff.review.open-failed'));
+        notifyError(t('trade-handoff.review.open-failed'));
       }
     });
   };
@@ -352,10 +348,11 @@ export const TradeOperationResultCard: React.FC<
   const openScopedTradeLog = async () => {
     await runNavigation(async () => {
       try {
+        plugin.ensurePlanLinkPickService().clear();
         await plugin.viewManager.openTradeLogView();
         plugin.ensureTradeOperationResultService().openTradeLogScope(result);
       } catch {
-        new Notice(t('trade-handoff.trades.open-failed'));
+        notifyError(t('trade-handoff.trades.open-failed'));
       }
     });
   };

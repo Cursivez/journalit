@@ -1,6 +1,5 @@
 import { useEffect, useRef, type RefObject } from 'react';
 
-
 export function useCloseOnOutsideMouseDown(
   rootRefs:
     | RefObject<HTMLElement | null>

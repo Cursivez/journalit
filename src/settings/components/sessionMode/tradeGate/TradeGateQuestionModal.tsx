@@ -1,10 +1,10 @@
-
-
 import type { App } from 'obsidian';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import { Root, createRoot } from 'react-dom/client';
 import { Button } from '../../../../components/ui/Button';
-import { NoTooltipButton } from '../../../../components/ui/NoTooltipButton';
+import { Input } from '../../../../components/core/Input';
+import { TextArea } from '../../../../components/core/TextArea';
+import { IconButton } from '../../../../components/ui/IconButton';
 import { Plus, Trash2 } from '../../../../components/shared/icons/ObsidianIcon';
 import {
   getDefaultOutcomeDescription,
@@ -41,20 +41,16 @@ const TRADE_GATE_OUTCOME_TYPES: TradeGateOutcomeType[] = [
 
 interface TradeGateQuestionModalParams {
   app: App;
-  
   question: TradeGateQuestion | null;
   questions: TradeGateQuestion[];
   workflows: TradeGateWorkflow[];
-  
   workflow?: TradeGateWorkflow;
-  
   nodeId?: string;
   focusOptionId?: string;
   onSave: (result: TradeGateQuestionEdit) => void;
 }
 
 type TargetSelectValue = string;
-
 
 type OptionTargetDraft =
   | TradeGateRouteTarget
@@ -81,7 +77,6 @@ interface OptionDraft {
   label: string;
   target: OptionTargetDraft | null;
 }
-
 
 function resolveQuestionTargetSelection(params: {
   questionId: string;
@@ -164,6 +159,7 @@ const TradeGateQuestionModalContent: React.FC<{
   const [createdQuestions, setCreatedQuestions] = useState<TradeGateQuestion[]>(
     []
   );
+  const fieldIdPrefix = useId();
   const titleInputRef = useRef<HTMLInputElement | null>(null);
   const focusOptionRef = useRef<HTMLInputElement | null>(null);
 
@@ -276,8 +272,6 @@ const TradeGateQuestionModalContent: React.FC<{
         label: draft.label,
       })),
     };
-    
-    
     const createdNodes: TradeGateWorkflowNode[] = [];
     const referencedQuestionIds = new Set<string>();
     const optionTargets = optionDrafts.map((draft) => {
@@ -305,51 +299,52 @@ const TradeGateQuestionModalContent: React.FC<{
     closeModal();
   };
 
-  
   const questionChoices = [...params.questions, ...createdQuestions];
 
-  
-  
   const currentNodeTargets = resolveCurrentNodeTargets(params);
 
   return (
     <div className="journalit-trade-gate-question-modal">
-      <label className="journalit-trade-gate-question-modal__field">
-        <span className="setting-item-description">
+      <div className="journalit-trade-gate-question-modal__field">
+        <label
+          htmlFor={`${fieldIdPrefix}-title`}
+          className="setting-item-description"
+        >
           {t('settings.session-mode.trade-gate.question-title')}
-        </span>
-        <input
+        </label>
+        <Input
+          variant="modal"
+          id={`${fieldIdPrefix}-title`}
           ref={titleInputRef}
           type="text"
           value={question.title}
-          onChange={(event) =>
-            setQuestion((current) => ({
-              ...current,
-              title: event.target.value,
-            }))
+          onChange={(title) =>
+            setQuestion((current) => ({ ...current, title }))
           }
         />
-      </label>
-      <label className="journalit-trade-gate-question-modal__field">
-        <span className="setting-item-description">
+      </div>
+      <div className="journalit-trade-gate-question-modal__field">
+        <label
+          htmlFor={`${fieldIdPrefix}-prompt`}
+          className="setting-item-description"
+        >
           {t('settings.session-mode.trade-gate.prompt')}
-        </span>
-        <textarea
+        </label>
+        <TextArea
+          variant="modal"
+          id={`${fieldIdPrefix}-prompt`}
           value={question.prompt}
-          onChange={(event) =>
-            setQuestion((current) => ({
-              ...current,
-              prompt: event.target.value,
-            }))
+          onChange={(prompt) =>
+            setQuestion((current) => ({ ...current, prompt }))
           }
           className="journalit-trade-gate-question-modal__textarea"
           rows={2}
         />
-      </label>
+      </div>
 
       <div className="journalit-trade-gate-question-modal__options-header">
         <span>{t('settings.session-mode.trade-gate.options')}</span>
-        <Button size="sm" onClick={addOption}>
+        <Button size="small" onClick={addOption}>
           <Plus size={15} aria-hidden="true" />
           {t('button.add')}
         </Button>
@@ -415,7 +410,6 @@ interface TradeGateOptionEditorProps {
   showRouting: boolean;
   focusRef: React.RefObject<HTMLInputElement | null> | undefined;
   questionChoices: TradeGateQuestion[];
-  
   currentNodeTarget: { nodeId: string; title: string } | undefined;
   updateOptionDraft: (optionId: string, updates: Partial<OptionDraft>) => void;
   removeOption: (optionId: string) => void;
@@ -444,14 +438,13 @@ function TradeGateOptionEditor({
   return (
     <div className="journalit-trade-gate-question-modal__option">
       <div className={optionRowClassName}>
-        <input
+        <Input
+          variant="modal"
           ref={focusRef}
           type="text"
           value={draft.label}
           placeholder={t('settings.session-mode.trade-gate.option-label')}
-          onChange={(event) =>
-            updateOptionDraft(draft.id, { label: event.target.value })
-          }
+          onChange={(label) => updateOptionDraft(draft.id, { label })}
           aria-label={t('settings.session-mode.trade-gate.option-label')}
         />
         {showRouting && (
@@ -502,29 +495,33 @@ function TradeGateOptionEditor({
             onChange={(value) => changeTarget(draft.id, value)}
           />
         )}
-        <NoTooltipButton
-          label={t('button.delete')}
+        <IconButton
+          tooltip={false}
+          ariaLabel={t('button.delete')}
           className="journalit-session-mode-delete-window-button"
           onClick={() => removeOption(draft.id)}
         >
-          <Trash2 size={20} aria-hidden="true" />
-        </NoTooltipButton>
+          <Trash2 size={16} aria-hidden="true" />
+        </IconButton>
       </div>
       {showRouting && draft.target?.kind === 'outcome' && (
-        <label className="journalit-trade-gate-question-modal__note">
-          <span className="setting-item-description">
+        <div className="journalit-trade-gate-question-modal__note">
+          <label
+            htmlFor={`journalit-trade-gate-note-${draft.id}`}
+            className="setting-item-description"
+          >
             {t('settings.session-mode.trade-gate.outcome-note')}
-          </span>
-          <textarea
+          </label>
+          <TextArea
+            variant="modal"
+            id={`journalit-trade-gate-note-${draft.id}`}
             value={draft.target.note ?? ''}
             placeholder={getDefaultOutcomeDescription(draft.target.outcome)}
-            onChange={(event) =>
-              changeOutcomeNote(draft.id, event.target.value)
-            }
+            onChange={(note) => changeOutcomeNote(draft.id, note)}
             className="journalit-trade-gate-question-modal__textarea"
             rows={2}
           />
-        </label>
+        </div>
       )}
     </div>
   );

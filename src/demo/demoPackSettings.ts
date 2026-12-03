@@ -133,9 +133,6 @@ function createOptions(): CustomOptionsData {
       { name: 'MSFT', assetType: 'stock', currency: CurrencyCode.USD },
     ],
     [OptionType.ACCOUNT]: [...ACCOUNTS],
-    
-    
-    
     [OptionType.ACCOUNT_TYPE]: ['Demo', 'Evaluation', 'Funded'],
     [OptionType.MISTAKE]: [...MISTAKES],
     [OptionType.TAG]: [...TAGS],
@@ -193,7 +190,7 @@ export function createSampleSettings(options: {
     ...settings.general!,
     journalFolderPath: options.root,
   };
-  settings.reviews = { globalAutoCreate: false };
+  settings.reviews = { globalAutoCreate: false, openLocation: 'tab' };
   settings.drc.recurringGoals = [
     'Wait for confirmation before entry',
     'Record the reason for every discretionary change',
@@ -298,8 +295,6 @@ export function createSampleSettings(options: {
         endOfDay(options.latestSession, options.inputs.timezone),
       ],
       accounts: [],
-      
-      
       accountPhases: [],
       tickers: [],
       setups: [],

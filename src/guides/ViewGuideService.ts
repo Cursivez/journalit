@@ -95,13 +95,12 @@ export class ViewGuideService {
   };
   private activeLeaf: WorkspaceLeaf | null = null;
   private saveQueue: Promise<void> = Promise.resolve();
-  
   private lastSaveFailed = false;
   private listeners = new Set<() => void>();
+  private changeVersion = 0;
   private resolvedGuideByLeafId = new Map<string, string>();
   private resolutionOwnerByLeafId = new Map<string, symbol>();
   private resolutionCandidatesByLeafId = new Map<string, Map<symbol, string>>();
-  
   private autoShowGate: (() => boolean) | null = null;
 
   constructor(plugin: JournalitPlugin) {
@@ -128,8 +127,6 @@ export class ViewGuideService {
     );
 
     this.syncActiveLeafContext();
-    
-    
     
     this.plugin.app.workspace.onLayoutReady(() => {
       this.syncActiveLeafContext();
@@ -173,6 +170,8 @@ export class ViewGuideService {
     return this.activeLeaf;
   }
 
+  readonly getChangeVersion = (): number => this.changeVersion;
+
   subscribe(listener: () => void): () => void {
     this.listeners.add(listener);
 
@@ -185,7 +184,6 @@ export class ViewGuideService {
     this.syncActiveLeafContext(leaf);
   }
 
-  
   setResolvedGuideForLeaf(
     leaf: WorkspaceLeaf,
     guideId: string | null,
@@ -213,8 +211,6 @@ export class ViewGuideService {
       this.resolutionOwnerByLeafId.delete(leafId);
       if (current !== null) {
         this.resolvedGuideByLeafId.delete(leafId);
-        
-        
         const session = this.getSessionForGuide(current);
         if (session?.leafId === leafId) {
           session.status = 'ended';
@@ -226,8 +222,6 @@ export class ViewGuideService {
       return;
     }
 
-    
-    
     if (owner) {
       const candidates =
         this.resolutionCandidatesByLeafId.get(leafId) ??
@@ -248,8 +242,6 @@ export class ViewGuideService {
   getResolvedGuideForLeaf(leaf: WorkspaceLeaf, owner?: symbol): string | null {
     const leafId = this.getLeafId(leaf);
     const electedOwner = this.resolutionOwnerByLeafId.get(leafId);
-    
-    
     if (owner && electedOwner && owner !== electedOwner) return null;
     return this.resolvedGuideByLeafId.get(leafId) ?? null;
   }
@@ -279,13 +271,11 @@ export class ViewGuideService {
     return null;
   }
 
-  
   setAutoShowGate(gate: (() => boolean) | null): void {
     this.autoShowGate = gate;
     this.emitChange();
   }
 
-  
   notifyAutoShowGateChanged(): void {
     this.emitChange();
   }
@@ -320,7 +310,6 @@ export class ViewGuideService {
   }
 
   async prepareContextSwitch(): Promise<void> {
-    
     await this.finishSaving();
     for (const session of this.sessions.values()) {
       session.status = 'ended';
@@ -386,8 +375,6 @@ export class ViewGuideService {
     const existing = this.getSessionForGuide(guideId);
 
     if (!this.activeLeaf) {
-      
-      
       this.activeLeaf = this.getCurrentActiveLeaf() ?? options.leaf;
       this.activeLeafContext = this.resolveLeafContext(this.activeLeaf);
     }
@@ -704,6 +691,7 @@ export class ViewGuideService {
   }
 
   private emitChange(): void {
+    this.changeVersion += 1;
     for (const listener of this.listeners) {
       try {
         listener();
@@ -766,7 +754,6 @@ export class ViewGuideService {
     }
   }
 
-  
   private async finishSaving(): Promise<void> {
     await this.saveQueue;
     if (this.lastSaveFailed) await this.saveData();
@@ -774,9 +761,7 @@ export class ViewGuideService {
 
   private async saveData(): Promise<void> {
     this.saveQueue = this.saveQueue
-      .catch(() => {
-        // intentional
-      })
+      .catch(() => {})
       .then(() => this.saveDataInternal());
 
     await this.saveQueue;
@@ -784,8 +769,6 @@ export class ViewGuideService {
 
   private async saveDataInternal(): Promise<void> {
     try {
-      
-      
       await this.plugin.settingsManager.updateLocalMetaSection(
         VIEW_GUIDES_DATA_KEY,
         this.data

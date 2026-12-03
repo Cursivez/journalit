@@ -44,6 +44,7 @@ import {
   isPurchaseDate,
   type ProfileApplicability,
 } from '../../../../services/propChallenge/ProfileApplicability';
+import { Input } from '../../../core/Input';
 
 interface Props {
   initialPhaseId?: string;
@@ -253,7 +254,6 @@ type ApplicabilityState =
     }
   | { kind: 'checking' | 'failed'; previous: ProfileApplicability | null };
 
-
 function readApplicability(
   selection: PropFirmProfileSelection,
   state: ApplicabilityState,
@@ -277,7 +277,6 @@ function readApplicability(
     checking: state.kind === 'checking' || stale,
   };
 }
-
 
 function analyzeLocalChanges(
   phase: PropChallengePhase,
@@ -342,7 +341,6 @@ function readPayoutProposal(
   };
 }
 
-
 function publishedChangeFor(
   applicability: ProfileApplicability | null,
   proposed: PropChallengeRule[],
@@ -358,7 +356,6 @@ function publishedChangeFor(
     ? applicability.change
     : undefined;
 }
-
 
 function compareWithSource(
   phase: PropChallengePhase,
@@ -429,8 +426,6 @@ function ApplicabilityRefreshStatus({
   );
 }
 
-
-
 function PhaseUpdateReview({
   config,
   selection,
@@ -452,8 +447,6 @@ function PhaseUpdateReview({
   const phaseId = phase.id;
   const [step, setStep] = useState<'review' | 'apply'>('review');
   const sourcePhase = selection.challenge.phases[sourceIndex];
-  
-  
   const [applicabilityState, setApplicabilityState] =
     useState<ApplicabilityState>({ kind: 'checking', previous: null });
   useEffect(() => {
@@ -562,10 +555,11 @@ function PhaseUpdateReview({
   ) => (
     <label className="journalit-prop-challenge-field">
       <span>{label}</span>
-      <input
+      <Input
+        variant="modal"
         type="number"
         value={value}
-        onChange={(event) => change(event.target.value)}
+        onChange={(nextValue: string) => change(nextValue)}
         disabled={disabled}
       />
     </label>
@@ -879,13 +873,14 @@ function PhaseUpdateReview({
                 {(custom || manualProof) && (
                   <label className="journalit-prop-challenge-field">
                     <span>{t('account.profiles.transition-source')}</span>
-                    <input
+                    <Input
+                      variant="modal"
                       value={source}
                       disabled={disabled}
-                      onChange={(event) =>
+                      onChange={(nextValue: string) =>
                         dispatch({
                           type: 'edit',
-                          values: { source: event.target.value },
+                          values: { source: nextValue },
                         })
                       }
                     />
@@ -932,13 +927,14 @@ function PhaseUpdateReview({
             {!active && manualProof && (
               <label className="journalit-prop-challenge-field">
                 <span>{t('account.profiles.transition-source')}</span>
-                <input
+                <Input
+                  variant="modal"
                   value={source}
                   disabled={disabled}
-                  onChange={(event) =>
+                  onChange={(nextValue: string) =>
                     dispatch({
                       type: 'edit',
-                      values: { source: event.target.value },
+                      values: { source: nextValue },
                     })
                   }
                 />

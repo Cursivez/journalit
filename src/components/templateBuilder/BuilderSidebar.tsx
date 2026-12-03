@@ -1,7 +1,6 @@
 
 
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { Notice } from 'obsidian';
 import type JournalitPlugin from '../../main';
 import {
   ReviewTemplate,
@@ -31,6 +30,8 @@ import {
 } from '../../guides/layoutBuilderGuideIds';
 import { mergeClassNames } from '../../utils/classNames';
 import { Button } from '../ui/Button';
+import { IconButton } from '../ui/IconButton';
+import { notify, notifyError } from '../../utils/notify';
 
 
 type SelectionType = 'template' | 'snippet' | 'library';
@@ -46,7 +47,7 @@ function cloneTradeTemplateValue<T>(value: T): T {
   return structuredClone(value);
 }
 
-interface BuilderSidebarProps {
+export interface BuilderSidebarProps {
   plugin: JournalitPlugin;
   templateService: ReviewTemplateService;
   tradeTemplateService: TradeTemplateService;
@@ -104,13 +105,12 @@ const Section: React.FC<SectionProps> = ({
         {title}
       </button>
       {onAdd && !disabled && (
-        <button
-          type="button"
+        <Button
           onClick={(e) => {
             e.stopPropagation();
             void onAdd();
           }}
-          className="journalit-button template-builder-section-add"
+          className="template-builder-section-add"
           aria-label={t('builder.sidebar.new-item', { title })}
         >
           <svg
@@ -124,7 +124,7 @@ const Section: React.FC<SectionProps> = ({
             <line x1="12" y1="5" x2="12" y2="19" />
             <line x1="5" y1="12" x2="19" y2="12" />
           </svg>
-        </button>
+        </Button>
       )}
     </div>
     {isExpanded && (
@@ -218,14 +218,14 @@ const TemplateItem: React.FC<TemplateItemProps> = ({
 
     
     <div className="template-item-actions">
-      <button
-        aria-label={t('builder.sidebar.duplicate')}
+      <IconButton
+        ariaLabel={t('builder.sidebar.duplicate')}
         data-guide-primary-action={isGuideDuplicateAction ? true : undefined}
         onClick={(e) => {
           e.stopPropagation();
           void onDuplicate();
         }}
-        className="template-item-action-button journalit-icon-button"
+        className="template-item-action-button"
       >
         <svg
           width="12"
@@ -238,15 +238,15 @@ const TemplateItem: React.FC<TemplateItemProps> = ({
           <rect x="9" y="9" width="13" height="13" rx="2" />
           <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
         </svg>
-      </button>
+      </IconButton>
       {!template.isBuiltIn && (
-        <button
-          aria-label={t('builder.sidebar.delete')}
+        <IconButton
+          ariaLabel={t('builder.sidebar.delete')}
           onClick={(e) => {
             e.stopPropagation();
             void onDelete();
           }}
-          className="template-item-action-button template-item-action-button--danger journalit-icon-button"
+          className="template-item-action-button template-item-action-button--danger"
         >
           <svg
             width="12"
@@ -259,14 +259,14 @@ const TemplateItem: React.FC<TemplateItemProps> = ({
             <polyline points="3 6 5 6 21 6" />
             <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
           </svg>
-        </button>
+        </IconButton>
       )}
     </div>
   </div>
 );
 
 
-function isDefaultTemplate(
+export function isDefaultTemplate(
   defaultIds: Record<string, string | null>,
   type: string,
   templates: readonly { id: string; isBuiltIn: boolean }[],
@@ -277,7 +277,7 @@ function isDefaultTemplate(
   return templates.find((item) => item.isBuiltIn)?.id === templateId;
 }
 
-function useBuilderSidebarModel({
+export function useBuilderSidebarModel({
   plugin,
   templateService,
   tradeTemplateService,
@@ -409,7 +409,7 @@ function useBuilderSidebarModel({
         openInEditor: true,
       };
       onTemplatesChange?.();
-      new Notice(t('notice.template-created'));
+      notify(t('notice.template-created'));
       
       
       if (await onSelectionChange(created)) {
@@ -418,7 +418,7 @@ function useBuilderSidebarModel({
       }
     } catch (error) {
       console.error('Failed to create template:', error);
-      new Notice(t('notice.error.create-template'));
+      notifyError(t('notice.error.create-template'));
     }
   };
 
@@ -440,12 +440,13 @@ function useBuilderSidebarModel({
         type: 'template',
         id: newTemplate.id,
         templateType: 'trade',
+        openInEditor: true,
       });
       onTemplatesChange?.();
-      new Notice(t('notice.template-created'));
+      notify(t('notice.template-created'));
     } catch (error) {
       console.error('Failed to create trade template:', error);
-      new Notice(t('notice.error.create-template'));
+      notifyError(t('notice.error.create-template'));
     }
   };
 
@@ -485,7 +486,7 @@ function useBuilderSidebarModel({
     });
 
     emitGuideAction(LAYOUT_BUILDER_DEFAULT_TEMPLATE_SET_ACTION_ID);
-    new Notice(t('notice.default-template-updated'));
+    notify(t('notice.default-template-updated'));
   };
 
   
@@ -510,7 +511,7 @@ function useBuilderSidebarModel({
       value: templateId,
     });
 
-    new Notice(t('notice.default-trade-template-updated'));
+    notify(t('notice.default-trade-template-updated'));
   };
 
   const reviewTemplatesByType: Record<ReviewTemplateType, ReviewTemplate[]> = {
@@ -540,7 +541,7 @@ function useBuilderSidebarModel({
         openInEditor: true,
       };
       onTemplatesChange?.();
-      new Notice(t('notice.template-duplicated'));
+      notify(t('notice.template-duplicated'));
       if (await onSelectionChange(created)) {
         onLayoutCreated?.(created, {
           type: 'template',
@@ -551,7 +552,7 @@ function useBuilderSidebarModel({
       }
     } catch (error) {
       console.error('Failed to duplicate template:', error);
-      new Notice(t('notice.error.duplicate-template'));
+      notifyError(t('notice.error.duplicate-template'));
     }
   };
 
@@ -570,12 +571,13 @@ function useBuilderSidebarModel({
         type: 'template',
         id: duplicated.id,
         templateType: 'trade',
+        openInEditor: true,
       });
       onTemplatesChange?.();
-      new Notice(t('notice.trade-template-duplicated'));
+      notify(t('notice.trade-template-duplicated'));
     } catch (error) {
       console.error('Failed to duplicate trade template:', error);
-      new Notice(t('notice.error.duplicate-template'));
+      notifyError(t('notice.error.duplicate-template'));
     }
   };
 
@@ -584,7 +586,7 @@ function useBuilderSidebarModel({
     const templates = reviewTemplatesByType[type];
     const template = templates.find((t) => t.id === id);
     if (!template || template.isBuiltIn) {
-      new Notice(t('notice.error.cannot-delete-builtin'));
+      notifyError(t('notice.error.cannot-delete-builtin'));
       return;
     }
 
@@ -602,10 +604,10 @@ function useBuilderSidebarModel({
         void onSelectionChange(null);
       }
       onTemplatesChange?.();
-      new Notice(t('notice.template-deleted'));
+      notify(t('notice.template-deleted'));
     } catch (error) {
       console.error('Failed to delete template:', error);
-      new Notice(t('notice.error.delete-template'));
+      notifyError(t('notice.error.delete-template'));
     }
   };
 
@@ -613,7 +615,7 @@ function useBuilderSidebarModel({
   const handleTradeDelete = async (id: string) => {
     const template = tradeTemplates.find((t) => t.id === id);
     if (!template || template.isBuiltIn) {
-      new Notice(t('notice.error.cannot-delete-builtin'));
+      notifyError(t('notice.error.cannot-delete-builtin'));
       return;
     }
 
@@ -631,10 +633,10 @@ function useBuilderSidebarModel({
         void onSelectionChange(null);
       }
       onTemplatesChange?.();
-      new Notice(t('notice.trade-template-deleted'));
+      notify(t('notice.trade-template-deleted'));
     } catch (error) {
       console.error('Failed to delete trade template:', error);
-      new Notice(t('notice.error.delete-template'));
+      notifyError(t('notice.error.delete-template'));
     }
   };
 
@@ -776,6 +778,8 @@ function useBuilderSidebarModel({
     expandedSections,
     toggleSection,
     registerDrcSectionTarget,
+    registerDefaultTemplateStarTarget,
+    currentGuideStepId,
     getTradeTemplateList,
     getTemplateList,
     drcTemplates,
@@ -785,10 +789,23 @@ function useBuilderSidebarModel({
     yearlyTemplates,
     handleCreateTemplate,
     handleCreateTradeTemplate,
+    tradeTemplates,
+    reviewTemplatesByType,
+    defaultIds,
+    handleSetDefault,
+    handleSetTradeDefault,
+    handleDuplicate,
+    handleTradeDuplicate,
+    handleDelete,
+    handleTradeDelete,
   };
 }
 
-export const BuilderSidebar: React.FC<BuilderSidebarProps> = (props) => {
+export type BuilderSidebarModel = ReturnType<typeof useBuilderSidebarModel>;
+
+export const BuilderSidebar: React.FC<{ model: BuilderSidebarModel }> = ({
+  model,
+}) => {
   const {
     selection,
     onSelectionChange,
@@ -804,7 +821,7 @@ export const BuilderSidebar: React.FC<BuilderSidebarProps> = (props) => {
     yearlyTemplates,
     handleCreateTemplate,
     handleCreateTradeTemplate,
-  } = useBuilderSidebarModel(props);
+  } = model;
 
   return (
     <div className="template-builder-sidebar">

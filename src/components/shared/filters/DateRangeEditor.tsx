@@ -19,7 +19,6 @@ type EditorProps = {
   | { policy: 'open-ended'; onChange: (range: DateRange) => void }
 );
 
-
 export function DateRangeEditor(props: EditorProps) {
   const [initialRange] = useState(() =>
     props.initialRange.map((date) =>

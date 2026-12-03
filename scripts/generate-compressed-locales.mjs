@@ -49,10 +49,29 @@ const sourceHash = hashSourceFiles(
   localeCodes
     .map((localeCode) => `src/lang/locale/${localeCode}.ts`)
     .concat([
+      'src/lang/plan-feature-catalog.json',
       'scripts/generate-compressed-locales.mjs',
       'scripts/lib/compressedPayload.mjs',
     ])
 );
+
+const { features } = JSON.parse(
+  fs.readFileSync('src/lang/plan-feature-catalog.json', 'utf8')
+);
+const english = loadLocale('en');
+for (const [id, { pluginTranslationKey, defaultLabel }] of Object.entries(
+  features
+)) {
+  if (!pluginTranslationKey) continue;
+  if (
+    pluginTranslationKey !== `plan-feature.${id}` ||
+    english[pluginTranslationKey] !== defaultLabel
+  ) {
+    throw new Error(
+      `Plan feature ${id} is not synchronized with the English locale`
+    );
+  }
+}
 
 const outputPath = 'src/lang/compressedLocales.generated.ts';
 const sourceHashComment = sourceHashHeader(sourceHash);
@@ -66,7 +85,10 @@ if (process.argv.includes('--check')) {
   );
 } else {
   const locales = Object.fromEntries(
-    localeCodes.map((localeCode) => [localeCode, loadLocale(localeCode)])
+    localeCodes.map((localeCode) => [
+      localeCode,
+      localeCode === 'en' ? english : loadLocale(localeCode),
+    ])
   );
   const englishLocale = locales.en;
   const englishKeys = Object.keys(englishLocale);

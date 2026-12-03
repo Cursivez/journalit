@@ -6,7 +6,6 @@ interface SidebarTabNavigation {
   source: Extract<NavigationSource, 'sidebar'>;
 }
 
-
 export function resolveSidebarTabNavigation(
   plugin: Pick<JournalitPlugin, 'settings'>
 ): SidebarTabNavigation {

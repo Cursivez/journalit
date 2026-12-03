@@ -1,5 +1,3 @@
-
-
 export { TradeImageSection } from './TradeImageSection';
 export { TradeMetadataSection } from './TradeMetadataSection';
 export { TradeDetailsSection } from './TradeDetailsSection';

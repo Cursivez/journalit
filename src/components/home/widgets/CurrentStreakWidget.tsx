@@ -1,5 +1,3 @@
-
-
 import React, {
   memo,
   useCallback,
@@ -8,7 +6,6 @@ import React, {
   useReducer,
   useRef,
 } from 'react';
-import { Notice } from 'obsidian';
 import {
   Check,
   ChevronRight,
@@ -51,6 +48,8 @@ import {
   useReviewStreakState,
 } from './CurrentStreakReview';
 import { CurrentStreakLoading } from './CurrentStreakSkeleton';
+import { readTradeReviewState } from '../../../services/trade/core/TradeReviewState';
+import { notifyError } from '../../../utils/notify';
 
 interface CurrentStreakWidgetProps {
   plugin: JournalitPlugin;
@@ -381,10 +380,12 @@ const CurrentOutcomeStreakView: React.FC<OutcomeViewProps> = ({
   return (
     <>
       <div className="journalit-home-streak__header">
-        <span>{t('home.widget.streak.title')}</span>
+        <span className="journalit-cap-label">
+          {t('home.widget.streak.title')}
+        </span>
         <span className="journalit-home-streak__header-actions">
           {streakData.longestWinStreak > 0 && (
-            <span className="journalit-home-streak__header-stats">
+            <span className="journalit-home-streak__header-stats journalit-cap-label">
               {t('home.widget.streak.best')} {streakData.longestWinStreak} ·{' '}
               {t('home.widget.streak.avg')} {streakData.avgWinStreak.toFixed(1)}
             </span>
@@ -455,8 +456,6 @@ const CurrentStreakWidgetComponent: React.FC<CurrentStreakWidgetProps> = ({
     }
   });
 
-  
-  
   const closedTrades = useMemo(
     () =>
       (dashboardData?.trades ?? []).filter((trade: Trade) =>
@@ -485,6 +484,7 @@ const CurrentStreakWidgetComponent: React.FC<CurrentStreakWidgetProps> = ({
         return [];
       }
 
+      if (readTradeReviewState(trade) === 'skipped') return [];
       const date = getTradeAnalyticsDate(trade, analyticsDateBasis);
       return date ? [{ date, reviewed: trade.reviewed === true }] : [];
     });
@@ -568,7 +568,7 @@ const CurrentStreakWidgetComponent: React.FC<CurrentStreakWidgetProps> = ({
       } catch (error) {
         setCurrentStreakConfig(home, instanceId, previousKind);
         dispatchUi({ type: 'save-failed', kind: previousKind });
-        new Notice(t('error.settings.save-failed'), 5000);
+        notifyError(t('error.settings.save-failed'));
         console.error(
           '[CurrentStreakWidget] Failed to save streak kind:',
           error

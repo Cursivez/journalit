@@ -27,8 +27,6 @@ export const DashboardMetrics: React.FC<DashboardMetricsProps> = ({
     [withdrawalAccounts]
   );
 
-  
-  
   const hasBreakdown = withdrawalsByMonth.length > 0 && !shouldMask('money');
 
   const withdrawalContent = (

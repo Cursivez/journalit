@@ -33,6 +33,8 @@ import {
   removeEmptySampleRoot,
   sampleRootHasRemainingContent,
 } from './DemoRootContent';
+import { processFrontmatter } from '../utils/frontmatterWrite';
+import { notify, notifyError } from '../utils/notify';
 
 export interface DemoSessionSnapshot {
   active: boolean;
@@ -99,7 +101,6 @@ export class DemoSessionService {
     this.progressNotice = null;
   }
 
-  
   async initialize(
     startupManifest?: Promise<DemoManifest | null>
   ): Promise<void> {
@@ -290,20 +291,15 @@ export class DemoSessionService {
     if (!(file instanceof TFile)) {
       throw new Error(`Created sample file is missing: ${path}`);
     }
-    await this.plugin.app.fileManager.processFrontMatter(
-      file,
-      (frontmatter) => {
-        const candidate: unknown = frontmatter;
-        if (!isRecord(candidate)) {
-          throw new Error(
-            `Created sample file has invalid frontmatter: ${path}`
-          );
-        }
-        const record = candidate;
-        record.journalitSampleInstance = claim.instanceId;
-        record.journalitSampleEntityId = claim.entityId;
+    await processFrontmatter(this.plugin.app, file, (frontmatter) => {
+      const candidate: unknown = frontmatter;
+      if (!isRecord(candidate)) {
+        throw new Error(`Created sample file has invalid frontmatter: ${path}`);
       }
-    );
+      const record = candidate;
+      record.journalitSampleInstance = claim.instanceId;
+      record.journalitSampleEntityId = claim.entityId;
+    });
     await this.recordCreatedEntity(path, claim);
   }
 
@@ -433,7 +429,7 @@ export class DemoSessionService {
           weekStartDay: manifest.inputs.weekStartDay,
         });
         completed = true;
-        new Notice(
+        notify(
           preservedCount > 0
             ? t('sample.notice.reset-preserved', {
                 count: String(preservedCount),
@@ -490,7 +486,7 @@ export class DemoSessionService {
         void this.plugin.initializeRealContextBackgroundServices(true);
         completed = true;
         await this.plugin.viewManager.openHomeView();
-        new Notice(
+        notify(
           preservedCount > 0
             ? t('sample.notice.removed-preserved', {
                 count: String(preservedCount),
@@ -544,7 +540,7 @@ export class DemoSessionService {
         progress: null,
       });
       await this.plugin.viewManager.openHomeView();
-      new Notice(t('sample.notice.ready'));
+      notify(t('sample.notice.ready'));
     } catch (error) {
       manifest.phase = 'failed';
       manifest.failureMessage =
@@ -561,12 +557,6 @@ export class DemoSessionService {
     openHomeOnComplete: boolean
   ): Promise<void> {
     await this.plugin.waitForStartupTradeMigrations();
-    
-    
-    
-    
-    
-    
     if (
       manifest.phase !== 'active' &&
       manifest.inputs.packVersion !== DEMO_PACK_VERSION
@@ -900,12 +890,7 @@ export class DemoSessionService {
     error?: unknown
   ): void {
     console.warn(`[DemoSessionService] ${message}`, error ?? '');
-    new Notice(
-      t('sample.notice.error', {
-        error: error instanceof Error ? error.message : message,
-      }),
-      10000
-    );
+    notifyError(t('sample.notice.error'), error);
   }
 
   private async removeSampleConfigDirectoryIfEmpty(): Promise<void> {
@@ -919,7 +904,7 @@ export class DemoSessionService {
 
   private runExclusive(operation: () => Promise<void>): Promise<void> {
     if (this.operation) {
-      new Notice(t('sample.notice.busy'));
+      notify(t('sample.notice.busy'));
       return Promise.resolve();
     }
     this.updateSnapshot({ busy: true });
@@ -929,12 +914,7 @@ export class DemoSessionService {
           '[DemoSessionService] Sample journal operation failed:',
           error
         );
-        new Notice(
-          t('sample.notice.error', {
-            error: error instanceof Error ? error.message : String(error),
-          }),
-          10000
-        );
+        notifyError(t('sample.notice.error'), error);
       })
       .finally(() => {
         this.operation = null;
@@ -960,7 +940,7 @@ export class DemoSessionService {
       if (this.progressNotice) {
         this.progressNotice.setMessage(message);
       } else {
-        this.progressNotice = new Notice(message, 0);
+        this.progressNotice = notify(message, 'until-hidden');
       }
     } else if (this.progressNotice) {
       this.progressNotice.hide();

@@ -1,5 +1,5 @@
 import React, { lazy, Suspense, useRef, useState } from 'react';
-import type { ReleaseMetadata } from '../../data/releasesData';
+import type { ReleaseSummary } from '../../data/releasesData';
 import { t } from '../../lang/helpers';
 import { logger } from '../../utils/logger';
 import { FullscreenPortal } from '../image/FullscreenPortal';
@@ -17,7 +17,7 @@ export function InstalledUpdateContent({
   release,
 }: {
   version: string;
-  release: ReleaseMetadata[string];
+  release: ReleaseSummary;
 }) {
   const [imageState, setImageState] = useState<'loading' | 'ready' | 'failed'>(
     'loading'

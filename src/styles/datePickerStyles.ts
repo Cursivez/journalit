@@ -1,4 +1,3 @@
-
 export const DATE_PICKER_STYLES = `
 .journalit-date-picker {
   position: fixed;
@@ -10,7 +9,7 @@ export const DATE_PICKER_STYLES = `
   flex-direction: column;
   width: 280px;
   max-height: var(--journalit-date-picker-max-height);
-  overflow: hidden auto;
+  overflow: hidden;
   border: 1px solid var(--background-modifier-border);
   border-radius: var(--journalit-radius-md);
   background: var(--background-primary);
@@ -18,6 +17,11 @@ export const DATE_PICKER_STYLES = `
   color: var(--text-normal);
   font-family: var(--font-interface);
   font-size: var(--font-ui-small);
+}
+
+.journalit-date-picker[data-scrolls="true"] {
+  overflow: hidden auto;
+  scrollbar-gutter: stable;
 }
 
 .journalit-date-picker[data-time-only="true"] {

@@ -1,5 +1,3 @@
-
-
 import type { App } from 'obsidian';
 import React from 'react';
 import { createRoot } from 'react-dom/client';
@@ -14,13 +12,11 @@ interface PathChangeInstructionContentProps {
   hasExistingTrades: boolean;
 }
 
-
 const PathChangeInstructionComponent: React.FC<
   PathChangeInstructionContentProps
 > = ({ oldPath, newPath, hasExistingTrades }) => {
   return (
     <div className="path-change-instruction-content">
-      
       <div className="path-change-instruction-header">
         <FolderOpen size={24} className="path-change-instruction-header-icon" />
         <h2 className="path-change-instruction-title">
@@ -28,14 +24,12 @@ const PathChangeInstructionComponent: React.FC<
         </h2>
       </div>
 
-      
       <div className="path-change-instruction-path">
         <code className="path-change-instruction-path-code">{oldPath}</code>
         <ArrowRight size={16} className="path-change-instruction-path-arrow" />
         <code className="path-change-instruction-path-code">{newPath}</code>
       </div>
 
-      
       <div className="path-change-instruction-instructions">
         <div className="path-change-instruction-alert">
           <Info size={16} className="path-change-instruction-alert-icon" />
@@ -91,7 +85,6 @@ const PathChangeInstructionComponent: React.FC<
     </div>
   );
 };
-
 
 export function openPathChangeInstructionModal(
   app: App,

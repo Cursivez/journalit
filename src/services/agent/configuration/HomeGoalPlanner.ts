@@ -29,9 +29,7 @@ interface HomeGoalSettings {
 interface Dependencies {
   getSettings(): HomeGoalSettings;
   homeWidgets: readonly HomeWidgetDefinition[];
-  
   resolveAccountName(accountId: string): Promise<string | null>;
-  
   saveGoal(widgetId: string, goal: GoalConfig): Promise<void>;
   now(): Date;
 }
@@ -39,7 +37,6 @@ interface Dependencies {
 const sameValue = (left: unknown, right: unknown): boolean =>
   JSON.stringify(canonicalizeConfigurationValue(left)) ===
   JSON.stringify(canonicalizeConfigurationValue(right));
-
 
 export class HomeGoalPlanner {
   constructor(private readonly dependencies: Dependencies) {}
@@ -52,7 +49,6 @@ export class HomeGoalPlanner {
     const { widget_id: widgetId, goal } = input;
     this.checkWidgetId(widgetId);
     const type = goalTypeOf(goal.metric);
-    
     if (!goal.account_targets && !isValidGoalTarget(type, goal.target))
       throw new LayoutConfigurationError('invalid_request');
 
@@ -63,7 +59,6 @@ export class HomeGoalPlanner {
         throw new LayoutConfigurationError('invalid_request');
       accountIds.add(accountId);
     }
-    
     await this.resolveAccountNames(accountTargets, signal);
 
     const settings = this.dependencies.getSettings();
@@ -109,9 +104,6 @@ export class HomeGoalPlanner {
           : undefined;
         if (!sameValue(latestGoal, previous))
           throw new LayoutConfigurationError('conflict');
-        
-        
-        
         const accountNames = await this.resolveAccountNames(
           accountTargets,
           executionSignal
@@ -124,7 +116,6 @@ export class HomeGoalPlanner {
     };
   }
 
-  
   private async resolveAccountNames(
     accountTargets: readonly { account_id: string }[],
     signal: AbortSignal
@@ -141,7 +132,6 @@ export class HomeGoalPlanner {
     });
   }
 
-  
   private checkWidgetId(widgetId: string): void {
     const prefix = `${GOALS_WIDGET}-`;
     const suffix = widgetId.startsWith(prefix)

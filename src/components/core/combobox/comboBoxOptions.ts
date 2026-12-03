@@ -1,7 +1,14 @@
+export interface ComboBoxSuggestion {
+  value: string;
+  label: string;
+  description?: string;
+  detail?: string;
+}
+
 export type ComboBoxItem =
   | { kind: 'option'; value: string; label: string }
+  | ({ kind: 'suggestion' } & ComboBoxSuggestion)
   | { kind: 'create'; value: string };
-
 
 export function normalizeComboBoxOptions(
   options: readonly unknown[]
@@ -26,6 +33,7 @@ export function getComboBoxItems({
   isMulti,
   allowCreate,
   getOptionLabel,
+  suggestions = [],
 }: {
   options: readonly string[];
   selected: ReadonlySet<string>;
@@ -33,6 +41,7 @@ export function getComboBoxItems({
   isMulti: boolean;
   allowCreate: boolean;
   getOptionLabel: (value: string) => string;
+  suggestions?: readonly ComboBoxSuggestion[];
 }): ComboBoxItem[] {
   const search = query.trim().toLocaleLowerCase();
   const items: ComboBoxItem[] = [];
@@ -46,6 +55,7 @@ export function getComboBoxItems({
       break;
     }
   }
+  const unlisted = new Map<string, string>();
   for (const value of options) {
     const label = getOptionLabel(value);
     const normalizedLabel = label.toLocaleLowerCase();
@@ -55,7 +65,27 @@ export function getComboBoxItems({
     if (isMulti && selected.has(value)) continue;
     if (normalizedLabel.includes(search))
       items.push({ kind: 'option', value, label });
+    else unlisted.set(value.toLocaleLowerCase(), value);
   }
+  const known = new Set(options.map((value) => value.toLocaleLowerCase()));
+  const librarySuggestions: ComboBoxItem[] = [];
+  for (const suggestion of suggestions) {
+    const value = suggestion.value.toLocaleLowerCase();
+    const ownValue = unlisted.get(value);
+    if (ownValue !== undefined) {
+      unlisted.delete(value);
+      items.push({
+        kind: 'option',
+        value: ownValue,
+        label: getOptionLabel(ownValue),
+      });
+      continue;
+    }
+    if (known.has(value)) continue;
+    if (value === search) hasExactMatch = true;
+    librarySuggestions.push({ kind: 'suggestion', ...suggestion });
+  }
+  items.push(...librarySuggestions);
   if (allowCreate && search && !hasExactMatch) {
     items.push({ kind: 'create', value: query.trim() });
   }

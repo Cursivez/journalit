@@ -7,7 +7,6 @@ import React, {
   useCallback,
   useRef,
 } from 'react';
-import { Notice } from 'obsidian';
 import type JournalitPlugin from '../../../main';
 import {
   LayoutShareCodeTooLargeError,
@@ -22,6 +21,8 @@ import { t } from '../../../lang/helpers';
 import { writeClipboardText } from '../../../utils/clipboard';
 import { DropdownSelect } from '../../shared/DropdownSelect';
 import { Button } from '../../ui/Button';
+import { TextArea } from '../../core/TextArea';
+import { notify, notifyError } from '../../../utils/notify';
 export const LIBRARY_TAB_STYLES = `
 		.library-tab {
 			max-width: 800px;
@@ -45,7 +46,7 @@ export const LIBRARY_TAB_STYLES = `
 			margin: 0 0 8px 0;
 		}
 
-		.library-tab .library-code-textarea {
+		.library-tab .journalit-input-field textarea.input.library-code-textarea {
 			font-family: 'Courier New', Courier, monospace;
 			font-size: 12px;
 			resize: vertical;
@@ -367,7 +368,7 @@ function useLibraryTabModel({
         tradeTemplateService
       );
 
-      new Notice(t('library.notice.import-success', { name: imported.name }));
+      notify(t('library.notice.import-success', { name: imported.name }));
 
       
       setImportCode('');
@@ -384,20 +385,20 @@ function useLibraryTabModel({
           : t('library.error.import-failed');
       setImportError(errorMessage);
       setImportStatus('invalid');
-      new Notice(errorMessage, 5000);
+      notifyError(errorMessage);
     }
   };
 
   
   const handleExport = () => {
     if (!selectedTemplateId) {
-      new Notice(t('library.notice.select-template'));
+      notifyError(t('library.notice.select-template'));
       return;
     }
 
     const templateData = allTemplates.find((t) => t.id === selectedTemplateId);
     if (!templateData) {
-      new Notice(t('library.notice.template-not-found'));
+      notify(t('library.notice.template-not-found'));
       return;
     }
 
@@ -411,7 +412,7 @@ function useLibraryTabModel({
       }
 
       setExportedCode(code);
-      new Notice(t('library.notice.code-generated'));
+      notify(t('library.notice.code-generated'));
     } catch (error) {
       const errorMessage =
         error instanceof LayoutShareCodeTooLargeError
@@ -419,7 +420,7 @@ function useLibraryTabModel({
           : error instanceof Error
             ? error.message
             : t('library.error.export-failed');
-      new Notice(errorMessage, 5000);
+      notifyError(errorMessage);
     }
   };
 
@@ -430,9 +431,9 @@ function useLibraryTabModel({
 
     try {
       await writeClipboardText(exportedCode);
-      new Notice(t('library.notice.copied'));
+      notify(t('library.notice.copied'));
     } catch {
-      new Notice(t('library.error.copy-failed'), 5000);
+      notifyError(t('library.error.copy-failed'));
     }
   };
 
@@ -498,13 +499,13 @@ export const LibraryTab: React.FC<LibraryTabProps> = ({
           >
             {t('library.label.share-code')}
           </label>
-          <textarea
+          <TextArea
             id="journalit-librarytab-490"
-            className="template-form-input library-code-textarea"
+            className="library-code-textarea"
             placeholder={t('library.placeholder.import-code')}
             value={importCode}
-            onChange={(e) => {
-              setImportCode(e.target.value);
+            onChange={(code) => {
+              setImportCode(code);
               setImportStatus('idle');
               setImportError(null);
               setImportPreview(null);
@@ -631,9 +632,9 @@ export const LibraryTab: React.FC<LibraryTabProps> = ({
               >
                 {t('library.label.share-code')}
               </label>
-              <textarea
+              <TextArea
                 id="journalit-librarytab-607"
-                className="template-form-input library-code-textarea"
+                className="library-code-textarea"
                 value={exportedCode}
                 readOnly
                 rows={6}

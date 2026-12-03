@@ -1,9 +1,9 @@
-import { setIcon } from 'obsidian';
 import { createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
-import type { ReleaseMetadata } from '../../data/releasesData';
+import type { ReleaseSummary } from '../../data/releasesData';
 import { suspendViewGuidesWhileOpen } from '../../guides/suspendViewGuides';
 import { t } from '../../lang/helpers';
+import { createDomButton, createDomIconButton } from '../ui/domControls';
 import { hasOpenFullscreenPortal } from '../image/fullscreenPortalPresence';
 import {
   InstalledUpdateContent,
@@ -13,7 +13,6 @@ import {
   ESCAPE_DELEGATE_ATTRIBUTE,
   hasDelegatedEscapeSurface,
 } from '../../views/escapeKeySuppression';
-
 
 export class InstalledUpdatePopup {
   private host: HTMLElement | null = null;
@@ -26,7 +25,7 @@ export class InstalledUpdatePopup {
   constructor(
     private readonly options: {
       version: string;
-      release: ReleaseMetadata[string];
+      release: ReleaseSummary;
       onLearnMore: () => void;
       onDismiss: () => void;
     }
@@ -56,12 +55,12 @@ export class InstalledUpdatePopup {
     this.card = card;
     suspendViewGuidesWhileOpen(card);
 
-    const closeButton = card.createEl('button', {
+    createDomIconButton(card, {
+      icon: 'x',
+      ariaLabel: t('button.close'),
       cls: 'journalit-update-popup__close',
-      attr: { 'aria-label': t('button.close') },
+      onClick: () => this.close(),
     });
-    setIcon(closeButton, 'x');
-    closeButton.addEventListener('click', () => this.close());
 
     const scroll = card.createDiv({ cls: 'journalit-update-popup__scroll' });
     const { release, version } = this.options;
@@ -71,24 +70,21 @@ export class InstalledUpdatePopup {
     );
 
     const footer = card.createDiv({ cls: 'journalit-update-popup__footer' });
-    footer
-      .createEl('button', {
-        cls: 'journalit-update-popup__dismiss',
-        text: t('button.close'),
-      })
-      .addEventListener('click', () => this.close());
-    const learnMoreButton = footer.createEl('button', {
-      cls: 'journalit-update-popup__more',
+    createDomButton(footer, {
+      text: t('button.close'),
+      variant: 'plain',
+      size: 'small',
+      onClick: () => this.close(),
     });
-    const learnMoreIcon = learnMoreButton.createSpan({
-      cls: 'journalit-update-popup__more-icon',
-      attr: { 'aria-hidden': 'true' },
-    });
-    setIcon(learnMoreIcon, 'corner-down-right');
-    learnMoreButton.createSpan({ text: t('button.learn-more') });
-    learnMoreButton.addEventListener('click', () => {
-      this.close();
-      this.options.onLearnMore();
+    createDomButton(footer, {
+      text: t('button.learn-more'),
+      icon: 'corner-down-right',
+      variant: 'primary',
+      size: 'small',
+      onClick: () => {
+        this.close();
+        this.options.onLearnMore();
+      },
     });
     doc.addEventListener('pointerdown', this.onOutsidePointerDown, true);
     doc.addEventListener('keydown', this.onKeyDown, true);
@@ -105,7 +101,6 @@ export class InstalledUpdatePopup {
   private readonly onKeyDown = (event: KeyboardEvent): void => {
     if (event.key !== 'Escape' || event.isComposing || event.defaultPrevented)
       return;
-    
     if (
       this.ownerDocument &&
       hasDelegatedEscapeSurface(
@@ -144,7 +139,6 @@ export class InstalledUpdatePopup {
     if (persistDismissal) this.options.onDismiss();
   }
 
-  
   cleanup(): void {
     this.close({ persistDismissal: false });
   }

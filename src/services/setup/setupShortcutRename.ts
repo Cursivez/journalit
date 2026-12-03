@@ -10,7 +10,6 @@ interface Host {
   saveSettings(): Promise<void>;
 }
 
-
 export async function commitSetupShortcutRename(
   host: Host,
   oldName: string,
@@ -28,7 +27,6 @@ export async function commitSetupShortcutRename(
       surface,
       parent: root[surface],
       array: root[surface]?.entityShortcuts,
-      
       value: JSON.stringify(root[surface]?.entityShortcuts),
     }));
   }

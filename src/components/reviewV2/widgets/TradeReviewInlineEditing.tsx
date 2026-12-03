@@ -5,7 +5,6 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import { Notice } from 'obsidian';
 import type JournalitPlugin from '../../../main';
 import { t } from '../../../lang/helpers';
 import { DisplayPolicyProvider } from '../../../contexts/DisplayPolicyContext';
@@ -16,9 +15,7 @@ import {
   DateDraftGateContext,
   useDateDraftGate,
 } from '../../core/DateDraftGate';
-import { ImageUploader } from '../../image/ImageUploader';
 import { Edit } from '../../shared/icons/ObsidianIcon';
-import { imageService } from '../../../services/image/ImageService';
 import {
   shareCaptureExcludeProps,
   shareCaptureUnwrapProps,
@@ -34,6 +31,7 @@ import {
   validateCustomFieldValue,
   type CustomFieldDefinition,
 } from '../../../types/customFields';
+import { notifyError } from '../../../utils/notify';
 
 export interface TradeReviewJournalSaveHandle {
   flushPendingSaves: () => Promise<void>;
@@ -56,7 +54,6 @@ interface EditSession {
 }
 
 const fieldKey = (field: JournalField): string => `${field.kind}:${field.id}`;
-
 
 export function isEditingTradeReviewField(
   editing: JournalEditing,
@@ -85,8 +82,6 @@ export function useTradeReviewJournalEditing(
   const inFlight = useRef<Promise<void> | null>(null);
   const opening = useRef(false);
   const dateDraftGate = useDateDraftGate();
-  
-  
   const pendingUploads = useRef(new Set<Promise<unknown>>());
 
   const updateSession = (next: EditSession | null) => {
@@ -98,10 +93,6 @@ export function useTradeReviewJournalEditing(
     if (inFlight.current) return inFlight.current;
     const active = sessionRef.current;
     if (!active || !tradePath) return Promise.resolve();
-    
-    
-    
-    
     if (!dateDraftGate.confirm() && !dateDraftGate.confirm())
       return Promise.reject(new Error(t('date-input.error.invalid')));
     const current = sessionRef.current ?? active;
@@ -158,7 +149,6 @@ export function useTradeReviewJournalEditing(
     const failure = (
       await Promise.allSettled([...pendingUploads.current])
     ).find((result) => result.status === 'rejected');
-    
     if (failure) throw failure.reason;
   };
 
@@ -172,9 +162,8 @@ export function useTradeReviewJournalEditing(
     return () => {
       void pending
         .current()
-        .catch(
-          (cause: unknown) =>
-            new Notice(cause instanceof Error ? cause.message : String(cause))
+        .catch((cause: unknown) =>
+          notifyError(cause instanceof Error ? cause.message : String(cause))
         );
     };
   }, []);
@@ -190,7 +179,6 @@ export function useTradeReviewJournalEditing(
         await plugin.tradeService.readTradeJournalFields(tradePath);
       updateSession({ field, initial, draft: initial });
     } catch (cause) {
-      
       if (!sessionRef.current)
         setError({
           fieldId: fieldKey(field),
@@ -301,7 +289,6 @@ function InlineEditor({
   onSave: () => void;
 }) {
   const inputRef = useRef<HTMLDivElement>(null);
-  
   useEffect(() => {
     const control =
       inputRef.current?.querySelector<HTMLElement>(
@@ -330,7 +317,6 @@ function InlineEditor({
               event.stopPropagation();
               editing.cancel();
             }
-            
             if (
               event.key === 'Enter' &&
               field.kind === 'custom' &&
@@ -422,7 +408,6 @@ function InlineEditTrigger({
   );
 }
 
-
 export function TradeReviewEditableValue({
   editing,
   field,
@@ -443,9 +428,7 @@ export function TradeReviewEditableValue({
   const fieldError =
     editing.error?.fieldId === key ? editing.error.message : undefined;
   const saveFromControl = () => {
-    void editing.save().catch(() => {
-      // intentional
-    });
+    void editing.save().catch(() => {});
   };
 
   return (
@@ -469,123 +452,6 @@ export function TradeReviewEditableValue({
           {...shareCaptureExcludeProps}
         >
           {fieldError}
-        </div>
-      )}
-    </div>
-  );
-}
-
-const PASTE_CONTEXT = { contextType: 'generic', multiple: true } as const;
-
-
-export function TradeReviewEditableMedia({
-  plugin,
-  tradePath,
-  editing,
-  children,
-  empty,
-}: {
-  plugin: JournalitPlugin;
-  tradePath: string;
-  editing: Pick<JournalEditing, 'trackUpload'>;
-  children: (thumbnailActions: React.ReactNode) => React.ReactNode;
-  empty: boolean;
-}) {
-  const [error, setError] = useState('');
-  const [pending, setPending] = useState(0);
-  const [dragging, setDragging] = useState(false);
-  const saveImage = async (file: File) => {
-    setPending((count) => count + 1);
-    try {
-      return await editing.trackUpload(
-        plugin.tradeService.addTradeJournalImage(tradePath, file)
-      );
-    } finally {
-      setPending((count) => count - 1);
-    }
-  };
-  
-  
-  const uploadDroppedFiles = async (files: File[]) => {
-    const results = await Promise.allSettled(files.map(saveImage));
-    setError(
-      results
-        .flatMap((result) =>
-          result.status === 'rejected'
-            ? [
-                result.reason instanceof Error
-                  ? result.reason.message
-                  : String(result.reason),
-              ]
-            : []
-        )
-        .join('; ')
-    );
-  };
-  const uploader = (
-    <div className="journalit-trade-inline-media-controls">
-      <ImageUploader
-        variant={empty ? 'dropzone' : 'thumbnail'}
-        label={t('button.upload-image')}
-        multiple
-        enableDragDrop
-        enablePaste
-        pasteContext={PASTE_CONTEXT}
-        saveImageFunction={saveImage}
-        onUploadStart={() => setError('')}
-        onImageUploaded={() => undefined}
-        onError={(cause) =>
-          setError((previous) =>
-            previous ? `${previous}; ${cause.message}` : cause.message
-          )
-        }
-      />
-    </div>
-  );
-  return (
-    <div
-      className={`journalit-trade-inline-media${dragging ? ' is-dragging' : ''}`}
-      {...(empty ? shareCaptureExcludeProps : {})}
-      onDropCapture={() => {
-        setDragging(false);
-        setError('');
-      }}
-      onDragOver={(event) => {
-        if (event.dataTransfer.types.includes('Files')) {
-          event.preventDefault();
-          setDragging(true);
-        }
-      }}
-      onDragLeaveCapture={(event) => {
-        const NodeType = event.currentTarget.ownerDocument.defaultView?.Node;
-        if (
-          !NodeType ||
-          !(event.relatedTarget instanceof NodeType) ||
-          !event.currentTarget.contains(event.relatedTarget)
-        )
-          setDragging(false);
-      }}
-      onDrop={(event) => {
-        event.preventDefault();
-        event.stopPropagation();
-        setDragging(false);
-        const files = imageService.getMediaFromDataTransfer(event.dataTransfer);
-        void uploadDroppedFiles(files);
-      }}
-    >
-      {empty ? uploader : children(uploader)}
-      {pending > 0 && (
-        <div role="status" {...shareCaptureExcludeProps}>
-          {t('tradelog.settings.saving')}
-        </div>
-      )}
-      {error && (
-        <div
-          className="journalit-trade-inline-error"
-          role="alert"
-          {...shareCaptureExcludeProps}
-        >
-          {error}
         </div>
       )}
     </div>

@@ -1,5 +1,3 @@
-
-
 import React from 'react';
 import { usePlugin } from '../../../hooks/usePlugin';
 import { t } from '../../../lang/helpers';
@@ -8,13 +6,14 @@ import { openTradeLogWithFilters } from '../../../utils/openTradeLogWithFilters'
 import { ScanSearch } from '../../shared/icons/ObsidianIcon';
 import { IconButton } from '../../ui/IconButton';
 import { accountDetailTradeTypes } from '../../../services/accountPage/accountDetailScope';
+import { useAccountPageData } from '../context/AccountPageDataContext';
 
 export const AccountTradeLogControl: React.FC<{
   accountName: string;
-  
   selectedPhase?: PropChallengePhase;
 }> = ({ accountName, selectedPhase }) => {
   const plugin = usePlugin();
+  const { accountPageService } = useAccountPageData();
 
   const openTrades = () => {
     if (!plugin) return;
@@ -32,7 +31,7 @@ export const AccountTradeLogControl: React.FC<{
       accounts: [accountName],
       accountPhases: [],
       tradeTypes: accountDetailTradeTypes(
-        plugin.accountPageService.getAccountMetadataEntry(accountName)?.metadata
+        accountPageService.getAccountMetadataEntry(accountName)?.metadata
       ),
     });
   };

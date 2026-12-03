@@ -25,7 +25,6 @@ export class MarkdownViewHeaderAction {
       this.app.workspace.on('active-leaf-change', sync)
     );
     this.plugin.registerEvent(this.app.workspace.on('file-open', sync));
-    
     this.plugin.registerEvent(this.app.metadataCache.on('changed', sync));
     this.app.workspace.onLayoutReady(sync);
   }
@@ -58,7 +57,6 @@ export class MarkdownViewHeaderAction {
         this.actionEls.set(
           view,
           view.addAction(this.spec.icon, this.spec.title(), () => {
-            
             if (view.file) this.spec.onClick(view, view.file);
           })
         );

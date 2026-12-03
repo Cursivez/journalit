@@ -1,5 +1,3 @@
-
-
 import {
   CustomFieldType,
   type CustomFieldDefinition,
@@ -60,7 +58,6 @@ function stringList(value: unknown): string[] {
   return [...unique];
 }
 
-
 export function readDayTradeFieldRules(
   frontmatter: Record<string, unknown> | undefined
 ): DayTradeFieldRule[] {
@@ -97,7 +94,6 @@ function isListField(field: ResolvedDayTradeField): boolean {
   return !isScalarField(field);
 }
 
-
 function isScalarField(
   field: ResolvedDayTradeField
 ): field is ScalarDayTradeField {
@@ -106,7 +102,6 @@ function isScalarField(
     field.definition.type !== CustomFieldType.MULTISELECT
   );
 }
-
 
 type DayTradeFieldValue = string[] | string | number;
 
@@ -119,7 +114,6 @@ export function normalizeDayTradeFieldValue(
     return list.length ? list : undefined;
   }
   if (field.kind !== 'custom') return undefined;
-  
   const serialized = serializeCustomFieldValue(value, field.definition.type);
   if (typeof serialized === 'string') return serialized || undefined;
   if (typeof serialized === 'number') return serialized;
@@ -132,13 +126,11 @@ function sameScalar(a: unknown, b: unknown): boolean {
   return a === b;
 }
 
-
 type DayFieldSources = Record<string, Record<string, DayTradeFieldValue>>;
 
 function isPlainRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
-
 
 function readDayFieldSources(raw: unknown): DayFieldSources {
   const sources: DayFieldSources = {};
@@ -159,7 +151,6 @@ function readDayFieldSources(raw: unknown): DayFieldSources {
   }
   return sources;
 }
-
 
 function storedScalar(value: unknown): string | number | undefined {
   if (typeof value === 'string') return value.trim() || undefined;
@@ -183,7 +174,6 @@ function setDaySource(
   else delete sources[day];
 }
 
-
 function pruneDayFieldSources(
   sources: DayFieldSources,
   current: TradeJournalValues
@@ -195,7 +185,6 @@ function pruneDayFieldSources(
         carried = current[ref];
       } else if (ref.startsWith('custom:')) {
         const id = ref.slice('custom:'.length);
-        
         if (!(id in current.customFields)) continue;
         carried = current.customFields[id];
       } else {
@@ -223,7 +212,6 @@ function sourcesPatch(
   if (JSON.stringify(sources) === original) return {};
   return { dayFieldSources: Object.keys(sources).length ? sources : null };
 }
-
 
 export function reconcileDayFieldSources(
   current: TradeJournalValues
@@ -277,7 +265,6 @@ function planListField(
       added.push(value);
       dayOwned.add(value);
     } else if (ownedByOtherDay(value)) {
-      
       dayOwned.add(value);
     }
   }
@@ -304,7 +291,6 @@ function planListField(
     },
   };
 }
-
 
 function planScalarField(
   field: ScalarDayTradeField,
@@ -333,13 +319,9 @@ function planScalarField(
     !recordsTradeValue(sources[day]?.[field.ref]) &&
     !ownedByOtherDay
   ) {
-    
     setDaySource(sources, day, field.ref, undefined);
     return {};
   }
-  
-  
-  
   const ownedByLaterDay = Object.entries(sources).some(
     ([sourceDay, entries]) =>
       sourceDay > day &&
@@ -356,7 +338,6 @@ function planScalarField(
   }
   if (after === undefined) {
     setDaySource(sources, day, field.ref, undefined);
-    
     if (ownedByOtherDay || tradeValue === undefined) return {};
     return { customFields: { [id]: undefined } };
   }
@@ -367,11 +348,9 @@ function planScalarField(
 
 export interface DayTradeFieldUpdate {
   field: ResolvedDayTradeField;
-  
   previous: unknown;
   next: unknown;
 }
-
 
 export function planDayTradeFieldUpdate(
   day: string,
@@ -406,13 +385,11 @@ function mergeTradeJournalPatches(
   return merged;
 }
 
-
 export interface DayTradeFieldChange {
   ref: DayTradeFieldRef;
   previous: unknown;
   next: unknown;
 }
-
 
 export function diffDayTradeFieldRules(
   saved: DayTradeFieldRule[],
@@ -447,13 +424,11 @@ export function diffDayTradeFieldRules(
   return { nextRules, changes };
 }
 
-
 export interface DayTradeFieldOptionRewrite {
   field: DayTradeSelectionField;
   matches: (value: string) => boolean;
   rewrite: (values: string[]) => string[];
 }
-
 
 export type DayTradeFieldOptionWrites = {
   [DAY_TRADE_FIELDS_KEY]?: Record<string, unknown>[] | null;
@@ -468,12 +443,10 @@ function rewriteOptionList(
   return stringList(rewrite.rewrite(values));
 }
 
-
 export interface DayTradeFieldRetainedValues {
   values: readonly string[];
   key: (value: string) => string;
 }
-
 
 function withRetainedSpelling(
   rewrite: DayTradeFieldOptionRewrite,
@@ -497,11 +470,9 @@ function withRetainedSpelling(
   };
 }
 
-
 export function planDayTradeFieldOptionRewrite(
   frontmatter: Record<string, unknown>,
   rewrite: DayTradeFieldOptionRewrite,
-  
   retained?: DayTradeFieldRetainedValues
 ): DayTradeFieldOptionWrites {
   const writes: DayTradeFieldOptionWrites = {};
@@ -550,7 +521,6 @@ export function planDayTradeFieldOptionRewrite(
 
   return writes;
 }
-
 
 export function applyDayTradeFieldOptionWrites(
   frontmatter: Record<string, unknown>,

@@ -1,8 +1,5 @@
-
-
 export interface ModalGuideStepAvailability {
   targetSelector?: string;
-  
   skipIfMissing?: boolean;
 }
 

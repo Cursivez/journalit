@@ -10,7 +10,6 @@ import {
   DASHBOARD_METRICS_SECTION_TARGET_ID,
 } from './dashboardGuideIds';
 
-
 export function registerDashboardMainGuide(guideRegistry: GuideRegistry): void {
   guideRegistry.registerGuide({
     id: DASHBOARD_MAIN_GUIDE_ID,

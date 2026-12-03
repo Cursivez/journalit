@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { t } from '../../../../lang/helpers';
 import {
@@ -10,9 +9,7 @@ import type { Trade } from '../../utils/dataUtils';
 import type { BaseWidgetProps } from './BaseWidget';
 import { PerformanceBreakdownChart } from './PerformanceBreakdownChart';
 
-
 const RATING_ROW_ORDER = TRADE_RATING_BUCKETS.map(getTradeRatingBucketLabel);
-
 
 const getTradeRatingGroups = (trade: Trade): readonly string[] =>
   trade.tradeRating === undefined

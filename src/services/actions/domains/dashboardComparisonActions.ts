@@ -41,10 +41,8 @@ const CHANGED_FIELD_ORDER: readonly ChangedField[] = ['name', 'a', 'b'];
 interface DashboardComparisonActionDependencies {
   getSaved(): readonly SavedDashboardComparison[];
   save(next: SavedDashboardComparison[]): Promise<void>;
-  
   ids: WireFilterResolver & DashboardFilterIdentities;
 }
-
 
 function nameKey(name: string): string {
   return name.toLowerCase();
@@ -105,7 +103,6 @@ async function sideFromWire(
   }
 }
 
-
 function settledValue<T>(result: PromiseSettledResult<T>): T {
   if (result.status === 'rejected') throw result.reason;
   return result.value;
@@ -120,7 +117,6 @@ function comparisonLabel(comparison: {
     b: describeComparisonFilters(comparison.b),
   });
 }
-
 
 async function restoringUpdate(
   previous: SavedDashboardComparison,
@@ -152,7 +148,6 @@ async function restoringUpdate(
   }
 }
 
-
 export function createDashboardComparisonActions(
   deps: DashboardComparisonActionDependencies
 ): Pick<ActionDefinitions, DashboardComparisonActionId> {
@@ -162,7 +157,6 @@ export function createDashboardComparisonActions(
     return comparison;
   };
 
-  
   const currentAt = async (
     id: string,
     baseRevision: string
@@ -290,7 +284,6 @@ export function createDashboardComparisonActions(
         execute: async (signal) => {
           throwIfAborted(signal);
           const current = await currentAt(comparison.id, baseRevision);
-          
           if (input.fields.name !== undefined) {
             try {
               assertUniqueName(
@@ -333,8 +326,6 @@ export function createDashboardComparisonActions(
     async plan(input, context: ActionPlanContext) {
       throwIfAborted(context.signal);
       const comparison = requireComparison(input.comparison_id);
-      
-      
       const baseRevision = await dashboardComparisonRevision(comparison);
       throwIfAborted(context.signal);
       return {

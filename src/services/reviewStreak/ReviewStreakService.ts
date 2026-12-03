@@ -1,11 +1,8 @@
-
-
 import type JournalitPlugin from '../../main';
 import type {
   ReviewStreakItem,
   ScheduledReviewStreakKind,
 } from '../../utils/reviewStreaks';
-
 
 export class ReviewStreakService {
   private readonly plugin: JournalitPlugin;

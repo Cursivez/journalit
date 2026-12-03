@@ -1,19 +1,13 @@
-
-
 import React from 'react';
 import { NumberInput } from '../../../core/NumberInput';
 import { TradeFormData, TradeFormErrors, TradeFormValue } from '../types';
 import { t } from '../../../../lang/helpers';
 
 interface CFDFieldsProps {
-  
   data: Partial<TradeFormData>;
-  
   errors: TradeFormErrors;
-  
   onChange: (field: keyof TradeFormData, value: TradeFormValue) => void;
 }
-
 
 const CFDFieldsComponent: React.FC<CFDFieldsProps> = ({
   data,

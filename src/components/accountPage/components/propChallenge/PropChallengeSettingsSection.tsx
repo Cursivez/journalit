@@ -31,6 +31,7 @@ import {
 import { PhaseTimeline } from './PhaseTimeline';
 import { PhasePolicyHistory } from './PhasePolicyHistory';
 import { PersonalProfileLibrary } from './PersonalProfileLibrary';
+import { Input } from '../../../core/Input';
 
 interface Props {
   value: PropChallengeConfig | undefined;
@@ -40,12 +41,10 @@ interface Props {
   accountType: string;
   onChange: (value: PropChallengeConfig) => void;
   onAccountTypeChange: (accountType: string) => void;
-  
   monthlyCostField: React.ReactNode;
 }
 
 type ChallengePhase = PropChallengeConfig['phases'][number];
-
 
 function resolveSelectedPhase(
   value: PropChallengeConfig | undefined,
@@ -59,7 +58,6 @@ function resolveSelectedPhase(
   );
 }
 
-
 const hasLinkedIdentity = (
   value: PropChallengeConfig,
   existingAccount: boolean
@@ -67,7 +65,6 @@ const hasLinkedIdentity = (
   existingAccount &&
   value.profileRef !== undefined &&
   Boolean(value.firmName?.trim() && value.challengeName.trim());
-
 
 const isPhaseRemovable = (
   value: PropChallengeConfig,
@@ -77,13 +74,11 @@ const isPhaseRemovable = (
   !selectedPhase?.policyHistory?.length &&
   !(value.status !== 'active' && selectedPhase?.id === value.currentPhaseId);
 
-
 const canPickCatalogProfile = (plugin: ReturnType<typeof usePlugin>) =>
   Boolean(
     plugin?.settings.backendIntegration?.subscriptionTier === 'premium' &&
     BackendSecretStorage.hasAuthToken(plugin)
   );
-
 
 const isReopenablePhase = (
   value: PropChallengeConfig,
@@ -109,13 +104,14 @@ const FirmNameField: React.FC<NameFieldProps> = ({
         {t('form.field.optional')}
       </span>
     </span>
-    <input
+    <Input
+      variant="modal"
       value={value.firmName ?? ''}
       placeholder={t('account.prop-challenge.firm-name-placeholder')}
-      onChange={(event) =>
+      onChange={(nextValue: string) =>
         onChange({
           ...value,
-          firmName: event.target.value || undefined,
+          firmName: nextValue || undefined,
         })
       }
       disabled={disabled}
@@ -130,17 +126,17 @@ const ChallengeNameField: React.FC<NameFieldProps> = ({
 }) => (
   <label className="journalit-prop-challenge-field">
     <span>{t('account.prop-challenge.challenge-name')}</span>
-    <input
+    <Input
+      variant="modal"
       value={value.challengeName}
       placeholder={t('account.prop-challenge.challenge-name-placeholder')}
-      onChange={(event) =>
-        onChange({ ...value, challengeName: event.target.value })
+      onChange={(nextValue: string) =>
+        onChange({ ...value, challengeName: nextValue })
       }
       disabled={disabled}
     />
   </label>
 );
-
 
 const PhaseWorkspace: React.FC<{
   value: PropChallengeConfig;
@@ -150,10 +146,8 @@ const PhaseWorkspace: React.FC<{
   onSelectPhase: (id: string) => void;
   onAddPhase: () => void;
   onRemovePhase: () => void;
-  
   onReopenPhase: (() => void) | undefined;
   onChange: (value: PropChallengeConfig) => void;
-  
   onCurrentStageChange: (stage: PropChallengeStage) => void;
 }> = ({
   value,
@@ -234,14 +228,8 @@ export function PropChallengeSettingsSection({
   const plugin = usePlugin();
   const dateDraftGate = useContext(DateDraftGateContext);
   const [selectedPhaseId, setSelectedPhaseId] = useState('');
-  
-  
-  
   const firmIndex = usePropFirmIndex();
   const showProfilePicker = canPickCatalogProfile(plugin);
-  
-  
-  
   const showPrefillTeaser = !showProfilePicker && !existingAccount;
   const selectedPhase = resolveSelectedPhase(value, selectedPhaseId);
 
@@ -277,10 +265,6 @@ export function PropChallengeSettingsSection({
       value.phases[selectedIndex + 1] ?? value.phases[selectedIndex - 1];
     setSelectedPhaseId(nextSelection?.id ?? '');
     const next = removePropChallengePhase(value, selectedPhase.id);
-    
-    
-    
-    
     const promoted = next.phases.find(
       (phase) => phase.id === next.currentPhaseId
     );
@@ -297,7 +281,6 @@ export function PropChallengeSettingsSection({
   };
 
   const showsLinkedIdentity = hasLinkedIdentity(value, existingAccount);
-  
   const showsIdentityFields = existingAccount
     ? !showsLinkedIdentity
     : !showProfilePicker;
@@ -340,15 +323,12 @@ export function PropChallengeSettingsSection({
             />
           )}
           {showsLinkedIdentity && (
-            
-            
             <p className="journalit-prop-challenge-linked-identity">
               {value.firmName} · {value.challengeName}
             </p>
           )}
           {showsIdentityFields && (
             <>
-              
               <div className="journalit-prop-challenge-identity-block">
                 <div className="journalit-prop-challenge-identity">
                   {firmNameField}
@@ -368,9 +348,6 @@ export function PropChallengeSettingsSection({
             currencyCode={currencyCode}
             disabled={disabled}
             existingAccount={existingAccount}
-            
-            
-            
             showPicker={!showProfilePicker}
             onChange={(next) => {
               if (dateDraftGate && !dateDraftGate.confirm()) return;

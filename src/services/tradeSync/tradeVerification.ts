@@ -18,7 +18,9 @@ export type TradeVerification =
   | {
       state: 'verified';
       broker: string;
-      environment: TradeVerificationRecord['environment'];
+      account: TradeVerificationRecord['account'];
+      tradeId: string;
+      version: number;
     };
 
 
@@ -40,6 +42,9 @@ const secondOf = (value: unknown): number =>
   value instanceof Date || typeof value === 'string'
     ? Math.floor(new Date(value).getTime() / 1000)
     : Number.NaN;
+
+const sameSecond = (left: unknown, right: unknown): boolean =>
+  (left == null && right == null) || secondOf(left) === secondOf(right);
 
 const sameCode = (left: unknown, right: unknown): boolean =>
   (typeof left === 'string' ? left.toUpperCase() : null) ===
@@ -79,6 +84,7 @@ export function noteMatchesBackendTrade(
     data.direction?.toLowerCase() !== expected.direction?.toLowerCase() ||
     data.tradeStatus !== expected.tradeStatus ||
     secondOf(data.entryTime) !== secondOf(expected.entryTime) ||
+    !sameSecond(data.exitTime, expected.exitTime) ||
     
     
     typeof expected.currency !== 'string' ||
@@ -91,19 +97,22 @@ export function noteMatchesBackendTrade(
   }
   const entries = expected.entries ?? [];
   const exits = expected.exits ?? [];
-  
-  
   return entries.length > 0
     ? sameLegs(data.entries, entries) && sameLegs(data.exits, exits)
-    : data.entries?.length === 1 &&
-        data.exits?.length === 1 &&
-        sameQuantity(data.entries[0].price, expected.entryPrice) &&
-        sameQuantity(data.entries[0].size, expected.positionSize) &&
-        sameQuantity(data.exits[0].price, expected.exitPrice) &&
-        sameQuantity(
-          data.exits[0].size,
-          expected.closedQuantity ?? expected.positionSize
-        );
+    : sameLegs(data.entries, [
+        {
+          time: expected.entryTime,
+          price: expected.entryPrice,
+          size: expected.positionSize,
+        },
+      ]) &&
+        sameLegs(data.exits, [
+          {
+            time: expected.exitTime,
+            price: expected.exitPrice,
+            size: expected.closedQuantity ?? expected.positionSize,
+          },
+        ]);
 }
 
 
@@ -144,7 +153,9 @@ export async function verifyTradeForShare(
       ? {
           state: 'verified',
           broker: record.broker,
-          environment: record.environment,
+          account: record.account,
+          tradeId: data.canonicalTradeId,
+          version: record.version,
         }
       : { state: 'edited' };
   } catch (error) {

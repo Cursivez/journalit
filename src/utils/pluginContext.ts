@@ -1,5 +1,3 @@
-
-
 import type JournalitPlugin from '../main';
 
 let pluginInstance: JournalitPlugin | null = null;

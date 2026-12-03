@@ -1,11 +1,10 @@
-
-
 import React, { useMemo, useState } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import type JournalitPlugin from '../../../main';
 import type { CustomFieldDefinition } from '../../../types/customFields';
 import { t, tPlural } from '../../../lang/helpers';
 import { Button } from '../../../components/ui/Button';
+import { Input } from '../../../components/core/Input';
 import { DropdownSelect } from '../../../components/shared/DropdownSelect';
 import { SegmentedControl } from '../../../components/shared/SegmentedControl';
 import { StarRating } from '../../../components/shared/StarRating';
@@ -51,9 +50,7 @@ interface ConvertFieldToRatingProps {
   plugin: JournalitPlugin;
   field: CustomFieldDefinition;
   onClose: () => void;
-  
   onBusyChange: (busy: boolean) => void;
-  
   onFieldRemoved: () => void;
 }
 
@@ -127,8 +124,6 @@ const ConvertFieldToRating: React.FC<ConvertFieldToRatingProps> = ({
     counts.convert + (conflictChoice === 'overwrite' ? counts.conflict : 0);
   const fieldLabel = field.label;
 
-  
-  
   const applyScale = (next: number | null) => {
     setScale(next);
     setOverrides(new Map());
@@ -162,7 +157,6 @@ const ConvertFieldToRating: React.FC<ConvertFieldToRatingProps> = ({
         setPhase({ kind: 'running', step: 'convert', done, total })
       )
       .finally(() => onBusyChange(false));
-    
     const written = new Set(result.written);
     const ratings = new Map(plan.map((note) => [note.path, note.rating]));
     setNotes((current) =>
@@ -389,9 +383,7 @@ const ConversionProgress: React.FC<{
 const ConversionOutcome: React.FC<{
   phase: Extract<Phase, { kind: 'converted' | 'removed' }>;
   fieldLabel: string;
-  
   convertedCount: number;
-  
   keepCount: number;
   onRemove: () => void;
   onClose: () => void;
@@ -491,15 +483,16 @@ const ScalePicker: React.FC<{
         menuWidth="content"
       />
       {choice === CUSTOM_SCALE && (
-        <input
+        <Input
+          variant="modal"
           type="number"
           min="1"
           inputMode="decimal"
-          className="journalit-convert-rating__scale-input"
+          containerClassName="journalit-convert-rating__scale-input"
           value={customScale}
           aria-label={customLabel}
           placeholder={customLabel}
-          onChange={(event) => onCustomScale(event.target.value)}
+          onChange={onCustomScale}
         />
       )}
     </div>
@@ -724,7 +717,6 @@ class ConvertFieldToRatingModal extends JournalitModal {
     );
   }
 
-  
   close(): void {
     if (!this.busy) super.close();
   }

@@ -1,5 +1,3 @@
-
-
 import { useCallback, useEffect, useState } from 'react';
 import { usePlugin } from './usePlugin';
 import { useEventBus } from './useEventBus';
@@ -7,9 +5,7 @@ import type { DRCService } from '../services/drc/DRCService';
 import type { WeeklyReviewService } from '../services/weekly/WeeklyReviewService';
 
 interface ReviewedCalendarData {
-  
   reviewedDayKeys: ReadonlySet<string>;
-  
   isWeekReviewed: (date: Date) => boolean;
 }
 
@@ -20,11 +16,9 @@ interface ReviewServices {
 
 const EMPTY_KEYS: ReadonlySet<string> = new Set<string>();
 
-
 export function useReviewedCalendarData(): ReviewedCalendarData {
   const plugin = usePlugin();
   const [services, setServices] = useState<ReviewServices | null>(null);
-  
   const [, setVersion] = useState(0);
   const bump = useCallback(() => setVersion((v) => v + 1), []);
 

@@ -9,7 +9,6 @@ export interface AnalyticsMetricDefinition {
     | 'losses'
     | 'risk_valid'
     | 'sharpe_observations';
-  
   zeroSample: 'not_calculable' | 'zero';
 }
 

@@ -420,7 +420,6 @@ async function materialize(input: {
   };
 }
 
-
 export class ReviewTemplatePlanner {
   private readonly writeMutex = new Mutex();
   private readonly templateIdFactory: () => string;
@@ -438,7 +437,6 @@ export class ReviewTemplatePlanner {
   ): Promise<PlannedConfigurationChange<ReviewTemplatePlanSummary>> {
     throwIfAborted(signal);
     const current = this.dependencies.getSettings();
-    
     const [baseRevision, materialized] = await Promise.all([
       reviewTemplateConfigurationRevision(current),
       materialize({

@@ -33,15 +33,11 @@ type LedgersState =
   | { status: 'error' };
 
 interface MonthlyReturnsSectionProps {
-  
   accountNames: readonly string[];
   tradeTypes: readonly TradeType[];
-  
   placement: 'account-page' | 'account-dashboard';
-  
   sectionRef?: React.Ref<HTMLElement>;
 }
-
 
 export function MonthlyReturnsSection({
   accountNames,
@@ -58,8 +54,6 @@ export function MonthlyReturnsSection({
     rates: CachedExchangeRates | null;
   } | null>(null);
   const dirtyRef = useRef(true);
-  
-  
   const namesKey = accountNames.join('\u0000');
   const typesKey = tradeTypes.join('|');
 
@@ -72,8 +66,6 @@ export function MonthlyReturnsSection({
     let inFlight = false;
     let timer: number | null = null;
     dirtyRef.current = true;
-    
-    
     const schedule = () => {
       if (inFlight || timer !== null || !dirtyRef.current) return;
       timer = window.setTimeout(() => {
@@ -143,8 +135,6 @@ export function MonthlyReturnsSection({
     };
   }, [service, namesKey, typesKey]);
 
-  
-  
   const contributing = useMemo(
     () =>
       state.status === 'ready'
@@ -160,8 +150,6 @@ export function MonthlyReturnsSection({
   const rates =
     ratesState?.baseCurrency === baseCurrency ? ratesState.rates : undefined;
 
-  
-  
   useEffect(() => {
     if (!needsRates || rates !== undefined || !plugin) return;
     let mounted = true;
@@ -179,10 +167,6 @@ export function MonthlyReturnsSection({
     };
   }, [needsRates, rates, plugin, baseCurrency]);
 
-  
-  
-  
-  
   const { accounts, excludedCurrencies } = useMemo(() => {
     if (!needsRates || rates === undefined)
       return { accounts: contributing, excludedCurrencies: [] };
@@ -199,8 +183,6 @@ export function MonthlyReturnsSection({
     return { accounts: converted, excludedCurrencies: [...excluded].sort() };
   }, [contributing, needsRates, rates, baseCurrency]);
 
-  
-  
   const openPeriod: MonthlyReturnsPeriodHandler = (year, month) => {
     if (!plugin) return;
     const start = new Date(year, month ?? 0, 1);

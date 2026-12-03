@@ -66,11 +66,6 @@ export async function relocateManagedTradeMedia({
 
   const relocated: RelocatedManagedTradeMedia[] = [];
   
-  
-  
-  
-  
-  
   for (const [sourcePath, destinationPath] of plannedPaths) {
     try {
       if (await app.vault.adapter.exists(destinationPath)) {
@@ -174,8 +169,6 @@ export async function rollbackRelocatedManagedTradeMedia(
   ensureDirectory: (path: string) => Promise<void>
 ): Promise<void> {
   const failures: string[] = [];
-  
-  
   for (const { sourcePath, destinationPath } of [...relocatedMedia].reverse()) {
     try {
       const mediaFile = app.vault.getAbstractFileByPath(destinationPath);

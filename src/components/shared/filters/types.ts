@@ -15,6 +15,8 @@ import type { FilterExclusions } from './filterExclusions';
 import type { FilterMatchModes } from './filterMatchModes';
 import type { RatingFilter } from '../../../utils/tradeRating';
 import type { TradeBiasAlignment } from '../../../services/marketBias/tradeMarketBias';
+import type { PlanLinkFilter } from '../../../services/tradelog/types';
+import type { PlanStatus } from '../../../services/plannedTrade/plannedTradeModel';
 
 
 export interface UnifiedFilters {
@@ -56,6 +58,9 @@ export interface UnifiedFilters {
 
   
   sessionLogTags?: string[];
+
+  planLinks?: PlanLinkFilter[];
+  planStatuses?: PlanStatus[];
 
   
   customFieldFilters: CustomFieldFilterSelections;

@@ -166,13 +166,11 @@ export async function findCatalogCorrections(
   return matches;
 }
 
-
 export function correctionDataFingerprint(
   trades: readonly AccountTradeData[],
   transactions: readonly AccountTransaction[],
   cutoff?: string
 ): string {
-  
   return canonicalProfileContent(
     JSON.parse(JSON.stringify({ trades, transactions, cutoff }))
   );
@@ -266,8 +264,6 @@ export async function previewCatalogCorrection(input: CorrectionPreviewInput) {
   const corrected: PropChallengePolicyRevision[] = [];
   const changedRevisions = new Set<PropChallengePolicyRevision>();
   const fromPolicyHashes = new Set(correction.fromPolicyHashes);
-  
-  
   for (const [i, revision] of history.entries()) {
     const oldHash = await profilePolicyHash({ ...before, ...revision });
     const { start, end } = intersection(
@@ -433,11 +429,6 @@ export async function previewCatalogCorrection(input: CorrectionPreviewInput) {
     now,
     tradingDayCutoffTime: input.tradingDayCutoffTime,
   });
-  
-  
-  
-  
-  
   const evaluationConfig: PropChallengeConfig = {
     ...config,
     phases: config.phases.map((p) =>

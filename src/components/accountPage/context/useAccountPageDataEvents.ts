@@ -1,5 +1,3 @@
-
-
 import { useCallback } from 'react';
 import { useEventBus } from '../../../hooks/useEventBus';
 import type { AccountChangedPayload } from '../../../services/events/types';
@@ -18,7 +16,6 @@ export function useAccountPageDataEvents({
     await refreshData();
   }, [refreshData]);
 
-  
   const handleAccountChanged = useCallback(
     async (payload: AccountChangedPayload) => {
       const currentAccountLookupKey = normalizeAccountLookupKey(accountName);
@@ -45,8 +42,6 @@ export function useAccountPageDataEvents({
   useEventBus('folder-path:changed', handleTradeDataChanged);
   useEventBus('account:changed', handleAccountChanged);
   useEventBus('settings:changed', (payload) => {
-    
-    
     if (
       payload?.section === 'copyTradeAdjustments' ||
       payload?.section === 'symbolMappings'

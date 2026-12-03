@@ -13,17 +13,13 @@ import {
   ESCAPE_DELEGATE_ATTRIBUTE,
   hasDelegatedEscapeSurface,
 } from '../../../../views/escapeKeySuppression';
-import { t, tPlural } from '../../../../lang/helpers';
+import { t } from '../../../../lang/helpers';
 import { useEventBus } from '../../../../hooks/useEventBus';
-import { DateRangeEditor } from '../../../shared/filters/DateRangeEditor';
-import { DropdownSelect } from '../../../shared/DropdownSelect';
-import { SegmentedControl } from '../../../shared/SegmentedControl';
+import type { RecentPeriod } from '../../../shared/filters/recentPeriod';
 import {
-  RECENT_PERIOD_MAX_COUNT,
-  RECENT_PERIOD_UNITS,
-  type RecentPeriod,
-  type RecentPeriodUnit,
-} from '../../../shared/filters/recentPeriod';
+  CustomPeriodEditor,
+  formatRecentPeriodLabel,
+} from '../../../shared/filters/CustomPeriodEditor';
 import { cssVars } from '../../../../styles/inlineStylePolicy';
 import { useSlidingThumb } from '../../../../hooks/useSlidingThumb';
 import {
@@ -58,43 +54,6 @@ interface DateRangeFilterProps extends DateRangeFilterValue {
   
   shareRow?: boolean;
 }
-
-const DEFAULT_RECENT_PERIOD: RecentPeriod = { unit: 'sessions', count: 20 };
-const RECENT_UNIT_LABELS: Record<RecentPeriodUnit, () => string> = {
-  sessions: () => t('dashboard.filter.date.recent.unit.sessions'),
-  trades: () => t('dashboard.filter.date.recent.unit.trades'),
-  days: () => t('dashboard.filter.date.recent.unit.days'),
-};
-
-const RECENT_UNIT_HINTS: Record<RecentPeriodUnit, () => string> = {
-  sessions: () => t('dashboard.filter.date.recent.hint.sessions'),
-  trades: () => t('dashboard.filter.date.recent.hint.trades'),
-  days: () => t('dashboard.filter.date.recent.hint.days'),
-};
-
-
-const RECENT_UNIT_LEADS: Record<RecentPeriodUnit, () => string> = {
-  sessions: () => t('dashboard.filter.date.recent.last.sessions'),
-  trades: () => t('dashboard.filter.date.recent.last.trades'),
-  days: () => t('dashboard.filter.date.recent.last.days'),
-};
-
-const RECENT_PERIOD_LABELS: Record<
-  RecentPeriodUnit,
-  (count: number) => string
-> = {
-  sessions: (count) =>
-    tPlural('dashboard.filter.date.recent.label.sessions', count),
-  trades: (count) =>
-    tPlural('dashboard.filter.date.recent.label.trades', count),
-  days: (count) => tPlural('dashboard.filter.date.recent.label.days', count),
-};
-
-
-const formatRecentPeriodLabel = (period: RecentPeriod): string =>
-  RECENT_PERIOD_LABELS[period.unit](period.count);
-
-type CustomPeriodTab = 'dates' | 'recent';
 
 type PresetType = RollingDatePreset | 'allTime' | 'custom';
 
@@ -202,68 +161,6 @@ const DatePresetButtons: React.FC<DatePresetButtonsProps> = ({
   );
 };
 
-
-const RecentPeriodEditor: React.FC<{
-  period: RecentPeriod;
-  onChange: (period: RecentPeriod) => void;
-}> = ({ period, onChange }) => {
-  
-  const [countDraft, setCountDraft] = useState<string | null>(null);
-  const unitOptions = useMemo(
-    () =>
-      RECENT_PERIOD_UNITS.map((unit) => ({
-        value: unit,
-        label: RECENT_UNIT_LABELS[unit](),
-        description: RECENT_UNIT_HINTS[unit](),
-      })),
-    []
-  );
-  return (
-    <div className="journalit-dashboard-recent-period">
-      <span className="journalit-dashboard-recent-period__label">
-        {RECENT_UNIT_LEADS[period.unit]()}
-      </span>
-      <input
-        type="number"
-        inputMode="numeric"
-        min={1}
-        max={RECENT_PERIOD_MAX_COUNT}
-        step={1}
-        className="journalit-dashboard-recent-period__count"
-        aria-label={t('dashboard.filter.date.recent.count')}
-        value={countDraft ?? String(period.count)}
-        onChange={(event) => {
-          const text = event.target.value;
-          const count = Number(text);
-          if (
-            Number.isInteger(count) &&
-            count >= 1 &&
-            count <= RECENT_PERIOD_MAX_COUNT
-          ) {
-            setCountDraft(null);
-            if (count !== period.count) onChange({ ...period, count });
-          } else {
-            setCountDraft(text);
-          }
-        }}
-        onBlur={() => setCountDraft(null)}
-      />
-      <DropdownSelect
-        className="journalit-dashboard-recent-period__unit"
-        value={period.unit}
-        options={unitOptions}
-        onChange={(unit) => {
-          const next = RECENT_PERIOD_UNITS.find((value) => value === unit);
-          if (next && next !== period.unit) onChange({ ...period, unit: next });
-        }}
-        ariaLabel={t('dashboard.filter.date.recent.unit')}
-        menuWidth="content"
-        showOptionTooltips={false}
-      />
-    </div>
-  );
-};
-
 const CustomDateDropdown: React.FC<CustomDateDropdownProps> = ({
   dropdownRef,
   dropdownPosition,
@@ -272,9 +169,6 @@ const CustomDateDropdown: React.FC<CustomDateDropdownProps> = ({
   onRangeChange,
   onRecentPeriodChange,
 }) => {
-  const [tab, setTab] = useState<CustomPeriodTab>(
-    recentPeriod ? 'recent' : 'dates'
-  );
   return (
     <div
       ref={dropdownRef}
@@ -290,37 +184,13 @@ const CustomDateDropdown: React.FC<CustomDateDropdownProps> = ({
           : '0px',
       })}
     >
-      <SegmentedControl<CustomPeriodTab>
-        className="journalit-dashboard-custom-date-tabs"
-        options={[
-          { value: 'dates', label: t('dashboard.filter.date.tab.dates') },
-          { value: 'recent', label: t('dashboard.filter.date.tab.recent') },
-        ]}
-        value={tab}
-        onChange={(next) => {
-          setTab(next);
-          
-          if (next === 'recent' && !recentPeriod) {
-            onRecentPeriodChange(DEFAULT_RECENT_PERIOD);
-          }
-        }}
-        size="small"
-        fullWidth
-        groupRole="radiogroup"
-        ariaLabel={t('dashboard.filter.date.tab.label')}
+      <CustomPeriodEditor
+        initialRange={dateRange}
+        policy="open-ended"
+        onRangeChange={onRangeChange}
+        recentPeriod={recentPeriod}
+        onRecentPeriodChange={onRecentPeriodChange}
       />
-      {tab === 'dates' ? (
-        <DateRangeEditor
-          initialRange={dateRange}
-          policy="open-ended"
-          onChange={onRangeChange}
-        />
-      ) : (
-        <RecentPeriodEditor
-          period={recentPeriod ?? DEFAULT_RECENT_PERIOD}
-          onChange={onRecentPeriodChange}
-        />
-      )}
     </div>
   );
 };

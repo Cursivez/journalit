@@ -28,14 +28,11 @@ export type TagRewriteNoteCategory =
   | 'missed_trade'
   | 'backtest_trade'
   | 'setup'
-  
   | 'drc'
-  
   | 'weekly_review'
   | 'monthly_review'
   | 'quarterly_review'
   | 'yearly_review'
-  
   | 'note';
 
 export const IMAGE_ANNOTATIONS_KEY = 'imageAnnotations';
@@ -45,7 +42,6 @@ export const TAG_REWRITE_OWNED_KEYS = [
   IMAGE_ANNOTATIONS_KEY,
   ...DAY_TRADE_FIELD_REWRITE_OWNED_KEYS,
 ] as const;
-
 
 export const PERIODIC_REVIEW_CATEGORIES = [
   ['weekly-review', 'weekly_review'],
@@ -59,7 +55,6 @@ export const PERIODIC_REVIEW_CATEGORIES = [
 const CATEGORY_BY_REVIEW_TYPE = new Map<unknown, TagRewriteNoteCategory>(
   PERIODIC_REVIEW_CATEGORIES
 );
-
 
 export function isAnnotationOnlyTagCategory(
   category: TagRewriteNoteCategory
@@ -128,7 +123,6 @@ export function rewriteTagNote(input: {
   parsed: ParsedNote;
   source: string;
   target: string | undefined;
-  
   galleryAnnotationNotePath: string;
 }): { category: TagRewriteNoteCategory; resultingContent: string } | undefined {
   const { frontmatter } = input.parsed;
@@ -189,7 +183,6 @@ export function rewriteTagNote(input: {
         target: input.target,
       })
     : undefined;
-  
   const dayWrites =
     category === 'setup'
       ? {}

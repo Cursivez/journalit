@@ -1,5 +1,3 @@
-
-
 export const METRIC_CARD_SKELETON_STYLES = `
 .metric-card-skeleton {
   background: transparent;

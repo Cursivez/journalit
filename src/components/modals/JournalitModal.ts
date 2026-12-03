@@ -1,14 +1,11 @@
 import { Modal } from 'obsidian';
 
-
-
 const openModals = new Set<JournalitModal>();
 
 
 export abstract class JournalitModal extends Modal {
   private unloading = false;
 
-  
   protected get closingForUnload(): boolean {
     return this.unloading;
   }
@@ -23,7 +20,6 @@ export abstract class JournalitModal extends Modal {
     super.close();
   }
 
-  
   private closeForUnload(): void {
     this.unloading = true;
     openModals.delete(this);
@@ -32,7 +28,6 @@ export abstract class JournalitModal extends Modal {
 
   static closeAllForUnload(): void {
     for (const modal of [...openModals]) {
-      
       try {
         modal.closeForUnload();
       } catch (error) {

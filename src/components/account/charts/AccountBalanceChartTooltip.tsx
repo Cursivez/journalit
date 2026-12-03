@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { CurrencyCode } from '../../../utils/currencyConfig';
 import { type BalanceChartDataPoint } from './accountBalanceChartModel';
@@ -6,7 +5,6 @@ import { useDisplayFormatter } from '../../../hooks/useDisplayPolicy';
 import { TransactionType } from '../../../services/account/types';
 import { TooltipProps } from 'recharts';
 import { formatDayMonthDisplay } from '../../../utils/dateUtils';
-
 
 interface CustomTooltipContentProps extends TooltipProps<number, string> {
   active?: boolean;
@@ -20,14 +18,11 @@ interface CustomTooltipContentProps extends TooltipProps<number, string> {
   defaultRiskAmount?: number;
 }
 
-
 const formatTradeDescription = (description: string | undefined): string => {
   if (!description) return '-';
 
-  
   if (!description.startsWith('Trade P&L:')) return description;
 
-  
   const regex = /Trade P&L: .+\/([A-Z0-9]+)-(\d{6})-([^.]+)\.md/;
   const match = description.match(regex);
 
@@ -35,21 +30,16 @@ const formatTradeDescription = (description: string | undefined): string => {
 
   const [, ticker, dateCode, tradeNumber] = match;
 
-  
   try {
-    
-    const year = '20' + dateCode.substring(0, 2); 
+    const year = '20' + dateCode.substring(0, 2);
     const month = dateCode.substring(2, 4);
     const day = dateCode.substring(4, 6);
 
-    
     const date = new Date(`${year}-${month}-${day}`);
     const formattedDate = formatDayMonthDisplay(date);
 
-    
     return `${ticker} ${tradeNumber} (${formattedDate})`;
   } catch {
-    
     return `${ticker} ${tradeNumber}`;
   }
 };
@@ -94,7 +84,6 @@ function cashflowRowClass(
   if (isWithdrawal) return 'journalit-account-chart-tooltip-row--withdrawal';
   return 'journalit-account-chart-tooltip-row--neutral';
 }
-
 
 function isListedCashflow(transaction: DayTransaction): boolean {
   if (transaction.type === TransactionType.WITHDRAWAL) return true;
@@ -231,7 +220,6 @@ function TransactionPointSection({
         <div
           className={`journalit-account-chart-tooltip-row ${signedRowClass(isPnlMasked, transaction.amount)}`}
         >
-          
           {formatTradeDescription(transaction.description)}:{' '}
           {formatChartValue(
             'pnl',
@@ -240,7 +228,6 @@ function TransactionPointSection({
           )}
         </div>
       )}
-      
       {transaction.description && !data.isTrade && (
         <div className="journalit-account-chart-tooltip-description">
           {transaction.description}
@@ -276,7 +263,6 @@ export const CustomTooltip: React.FC<CustomTooltipContentProps> = React.memo(
           Balance: {formatChartValue('balance', data.balance)}
         </div>
 
-        
         {data.isConsolidated && (
           <ConsolidatedDaySection
             data={data}
@@ -287,7 +273,6 @@ export const CustomTooltip: React.FC<CustomTooltipContentProps> = React.memo(
           />
         )}
 
-        
         {data.transaction && (
           <TransactionPointSection
             data={data}

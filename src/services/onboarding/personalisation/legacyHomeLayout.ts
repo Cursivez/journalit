@@ -1,6 +1,5 @@
 import type { HomeLayout } from '../../../components/home/defaultHomeLayout';
 
-
 export const LEGACY_DEFAULT_HOME_LAYOUT: HomeLayout = {
   lg: [
     { i: 'weeklySummary', x: 4, y: 4, w: 8, h: 4 },

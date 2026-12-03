@@ -1,5 +1,3 @@
-
-
 export const ONBOARDING_VERSION = 2;
 
 export type OnboardingStatus =
@@ -7,7 +5,6 @@ export type OnboardingStatus =
   | 'in-progress'
   | 'completed'
   | 'skipped';
-
 
 export type OnboardingStepId =
   | 'welcome'
@@ -41,17 +38,14 @@ export type OnboardingAssetFocus =
   | 'options'
   | 'mixed';
 
-
 export interface OnboardingAnswers {
   obsidianFamiliarity?: OnboardingObsidianFamiliarity;
   dataSource?: OnboardingDataSource;
-  
   brokerId?: string;
   tradingStyle?: OnboardingTradingStyle;
   accountKind?: OnboardingAccountKind;
   assetFocus?: OnboardingAssetFocus;
 }
-
 
 export type OnboardingPendingCompletion =
   | 'first-sync'
@@ -59,12 +53,10 @@ export type OnboardingPendingCompletion =
   | 'first-trade'
   | 'sample-journal';
 
-
 export type OnboardingCompletionReason = Exclude<
   OnboardingPendingCompletion,
   'sample-journal'
 >;
-
 
 export interface OnboardingPersonalisationRecord {
   baseline: Record<string, unknown>;
@@ -76,9 +68,7 @@ export interface OnboardingData {
   status: OnboardingStatus;
   step: OnboardingStepId;
   answers: OnboardingAnswers;
-  
   pendingCompletion: OnboardingPendingCompletion | null;
-  
   sampleExplored: boolean;
   personalisation?: OnboardingPersonalisationRecord;
   startedAt?: number;

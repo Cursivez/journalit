@@ -1,5 +1,3 @@
-
-
 import React, {
   useCallback,
   useEffect,
@@ -8,12 +6,17 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import { Notice } from 'obsidian';
 import type JournalitPlugin from '../../main';
 import {
+  createDefaultEconomicCalendarSettings,
   ECONOMIC_CALENDAR_IMPACTS_DISPLAY_ORDER,
   SETTINGS_TAB_IDS,
 } from '../../settings/types';
+import {
+  applyImpactOverrides,
+  setImpactOverride,
+} from '../../services/economicCalendar/impactOverrides';
+import { eventBus } from '../../services/events/EventBus';
 import {
   ECONOMIC_CALENDAR_CURRENCIES,
   resolveEconomicCalendarSyncScope,
@@ -54,17 +57,22 @@ import { EconomicCalendarHeader } from './EconomicCalendarHeader';
 import { useEconomicCalendarWeek } from './useEconomicCalendarWeek';
 import { Import } from '../shared/icons/ObsidianIcon';
 import {
+  useGuideAction,
   useGuideTarget,
   useResolvedViewGuide,
 } from '../../guides/GuideRuntimeLayer';
 import {
-  ECONOMIC_CALENDAR_MAIN_GUIDE_ID,
+  ECONOMIC_CALENDAR_IMPACT_MENU_OPENED_ACTION_ID,
+  ECONOMIC_CALENDAR_IMPACT_TARGET_ID,
   ECONOMIC_CALENDAR_MANUAL_IMPORT_TARGET_ID,
   ECONOMIC_CALENDAR_RESTORE_TARGET_ID,
 } from '../../guides/economicCalendarGuideIds';
+import { resolveEconomicCalendarGuideId } from '../../guides/economicCalendarImpactWhatsNewResolution';
 import { useEventBus } from '../../hooks/useEventBus';
 import { DeviceFlowSignInModal } from '../auth/DeviceFlowSignInModal';
 import { Button } from '../ui/Button';
+import { notify, notifyError } from '../../utils/notify';
+import { useHasUsedTrial } from '../../hooks/useHasUsedTrial';
 
 const ERROR_MESSAGE_KEYS: Record<'offline' | 'error', TranslationKey> = {
   offline: 'view.economic-calendar.error.offline',
@@ -134,8 +142,6 @@ function collectPastEventIds(
   const referenceDayKey = formatLocalDateString(new Date(referenceTime));
 
   for (const event of events) {
-    
-    
     const isPast =
       event.eventType === 'holiday'
         ? economicCalendarDayKey(event) < referenceDayKey
@@ -172,13 +178,21 @@ export const EconomicCalendarPanel: React.FC<EconomicCalendarPanelProps> = ({
   const {
     status,
     settledStatus,
-    events,
+    events: fetchedEvents,
     fetchedAt,
     weekDate,
     keyEvents,
     refresh,
     refreshKeyEvents,
   } = useEconomicCalendarWeek(plugin, handleKeyEventsChanged);
+  const hasUsedTrial = useHasUsedTrial(plugin);
+  const [impactOverrides, setImpactOverrides] = useState(
+    () => plugin.settings.economicCalendar?.impactOverrides ?? []
+  );
+  const events = useMemo(
+    () => applyImpactOverrides(fetchedEvents, impactOverrides),
+    [fetchedEvents, impactOverrides]
+  );
   useEffect(() => {
     eventsRef.current = events;
   }, [events]);
@@ -187,22 +201,19 @@ export const EconomicCalendarPanel: React.FC<EconomicCalendarPanelProps> = ({
   const [configuredScope, setConfiguredScope] = useState(() =>
     resolveEconomicCalendarSyncScope(plugin.settings.economicCalendar)
   );
-  
   const [filters, setFilters] = useState<EconomicCalendarFilterState>(() =>
     resolveEconomicCalendarViewFilters(
       plugin.settings.economicCalendar,
       plugin.uiStateManager.getState().economicCalendar?.viewFilters
     )
   );
-  
   const filtersRef = useRef(filters);
   const isMountedRef = useRef(false);
   const { ids: selectedIds, isImporting } = selection;
   const { currencies: selectedCurrencies, impacts: selectedImpacts } = filters;
-  
-  
-  useResolvedViewGuide(
-    settledStatus === 'ok' ? ECONOMIC_CALENDAR_MAIN_GUIDE_ID : null
+  const emitGuideAction = useGuideAction();
+  const registerImpactTarget = useGuideTarget(
+    ECONOMIC_CALENDAR_IMPACT_TARGET_ID
   );
   const registerManualImportTarget = useGuideTarget(
     ECONOMIC_CALENDAR_MANUAL_IMPORT_TARGET_ID
@@ -217,8 +228,6 @@ export const EconomicCalendarPanel: React.FC<EconomicCalendarPanelProps> = ({
     plugin.openSettingsToTab(SETTINGS_TAB_IDS.ECONOMIC_CALENDAR);
   }, [plugin]);
 
-  
-  
   const openSignIn = useCallback((): void => {
     new DeviceFlowSignInModal(
       plugin.app,
@@ -240,6 +249,9 @@ export const EconomicCalendarPanel: React.FC<EconomicCalendarPanelProps> = ({
       setConfiguredScope(
         resolveEconomicCalendarSyncScope(plugin.settings.economicCalendar)
       );
+      setImpactOverrides(
+        plugin.settings.economicCalendar?.impactOverrides ?? []
+      );
     },
     [plugin]
   );
@@ -254,7 +266,6 @@ export const EconomicCalendarPanel: React.FC<EconomicCalendarPanelProps> = ({
     };
   }, []);
 
-  
   const loadWeek = useCallback(async (): Promise<void> => {
     const loadedStatus = await refresh();
     if (loadedStatus === 'ok' && isMountedRef.current) {
@@ -262,9 +273,6 @@ export const EconomicCalendarPanel: React.FC<EconomicCalendarPanelProps> = ({
     }
   }, [refresh]);
 
-  
-  
-  
   const visibleEvents = useMemo(
     () =>
       events.filter(
@@ -324,6 +332,53 @@ export const EconomicCalendarPanel: React.FC<EconomicCalendarPanelProps> = ({
     [visibleEvents]
   );
 
+  const impactTargetEventId =
+    dayGroups
+      .flatMap((group) => group.events)
+      .find((event) => event.eventType !== 'holiday')?.id ?? null;
+
+  const guideService = plugin.viewGuideService;
+  const resolvedGuideId = resolveEconomicCalendarGuideId({
+    settled: settledStatus === 'ok',
+    hasImpactTarget: impactTargetEventId !== null,
+    getPersistedState: guideService
+      ? (guideId) => guideService.getPersistedGuideState(guideId)
+      : null,
+  });
+  useResolvedViewGuide(resolvedGuideId);
+
+  const handleChangeImpact = useCallback(
+    async (
+      event: EconomicCalendarEvent,
+      impact: NewsEventImpact
+    ): Promise<void> => {
+      plugin.settings.economicCalendar ??=
+        createDefaultEconomicCalendarSettings();
+      const settings = plugin.settings.economicCalendar;
+      settings.impactOverrides = setImpactOverride(
+        settings.impactOverrides,
+        event,
+        impact
+      );
+      setImpactOverrides(settings.impactOverrides);
+      try {
+        await plugin.saveSettings();
+      } catch (error) {
+        notifyError(t('view.economic-calendar.impact-save-failed'), error);
+        return;
+      }
+      eventBus.publish('settings:changed', {
+        section: 'economicCalendar',
+        source: 'economic-calendar-view',
+      });
+    },
+    [plugin]
+  );
+
+  const handleImpactMenuOpen = useCallback(() => {
+    emitGuideAction(ECONOMIC_CALENDAR_IMPACT_MENU_OPENED_ACTION_ID);
+  }, [emitGuideAction]);
+
   const handleToggleSelected = useCallback((eventId: number): void => {
     dispatchSelection({ type: 'toggle', id: eventId });
   }, []);
@@ -333,10 +388,6 @@ export const EconomicCalendarPanel: React.FC<EconomicCalendarPanelProps> = ({
     dispatchSelection({ type: 'toggle-all', ids: selectableVisibleIds });
   }, [selectableVisibleIds]);
 
-  
-  
-  
-  
   const applyFilters = useCallback(
     (
       update: (
@@ -381,7 +432,7 @@ export const EconomicCalendarPanel: React.FC<EconomicCalendarPanelProps> = ({
     try {
       const service = await plugin.serviceManager.getEconomicCalendarService();
       const result = await service.importEvents(eventsToImport, { weekDate });
-      new Notice(
+      notify(
         t('view.economic-calendar.import-success', {
           imported: String(result.importedCount),
           updated: String(result.updatedCount),
@@ -394,7 +445,7 @@ export const EconomicCalendarPanel: React.FC<EconomicCalendarPanelProps> = ({
       await refreshKeyEvents();
     } catch (error) {
       console.error('[EconomicCalendar] Failed to import events:', error);
-      new Notice(t('view.economic-calendar.import-failed'));
+      notifyError(t('view.economic-calendar.import-failed'));
     } finally {
       if (isMountedRef.current) {
         dispatchSelection({ type: 'set-importing', value: false });
@@ -410,10 +461,10 @@ export const EconomicCalendarPanel: React.FC<EconomicCalendarPanelProps> = ({
       const service = await plugin.serviceManager.getEconomicCalendarService();
       const result = await service.restoreConfiguredEventsForWeek(weekDate);
       if (result.status !== 'ok') {
-        new Notice(t('view.economic-calendar.import-failed'));
+        notifyError(t('view.economic-calendar.import-failed'));
         return;
       }
-      new Notice(
+      notify(
         t('view.economic-calendar.import-success', {
           imported: String(result.importedCount),
           updated: String(result.updatedCount),
@@ -425,7 +476,7 @@ export const EconomicCalendarPanel: React.FC<EconomicCalendarPanelProps> = ({
         '[EconomicCalendar] Failed to restore configured events:',
         error
       );
-      new Notice(t('view.economic-calendar.import-failed'));
+      notifyError(t('view.economic-calendar.import-failed'));
     } finally {
       if (isMountedRef.current) setIsRestoringConfiguredEvents(false);
     }
@@ -446,9 +497,11 @@ export const EconomicCalendarPanel: React.FC<EconomicCalendarPanelProps> = ({
       />
 
       {status === 'loading' && <EconomicCalendarLoading />}
-      {status === 'not_entitled' && <EconomicCalendarProGate />}
+      {status === 'not_entitled' && (
+        <EconomicCalendarProGate hasUsedTrial={hasUsedTrial} />
+      )}
       {status === 'signed_out' && (
-        <EconomicCalendarProGate onSignIn={openSignIn} />
+        <EconomicCalendarProGate hasUsedTrial={false} onSignIn={openSignIn} />
       )}
       {(status === 'offline' || status === 'error') && (
         <EconomicCalendarError
@@ -495,6 +548,13 @@ export const EconomicCalendarPanel: React.FC<EconomicCalendarPanelProps> = ({
                       isPast={pastEventIds.has(event.id)}
                       use24HourTime={use24HourTime}
                       onToggleSelected={handleToggleSelected}
+                      onChangeImpact={handleChangeImpact}
+                      onImpactMenuOpen={handleImpactMenuOpen}
+                      impactTriggerRef={
+                        event.id === impactTargetEventId
+                          ? registerImpactTarget
+                          : undefined
+                      }
                     />
                   ))}
                 </section>

@@ -175,7 +175,8 @@ function hasActiveTradeLogFilters(filters: TradeLogFilters): boolean {
       (values) => values.length > 0
     ) ||
     hasFilterExclusions(filters.exclusions) ||
-    filters.tradeTypes.length < 3
+    filters.planLinks.length > 0 ||
+    filters.tradeTypes.filter((type) => type !== 'planned').length < 3
   );
 }
 

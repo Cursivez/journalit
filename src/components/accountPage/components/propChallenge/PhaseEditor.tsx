@@ -29,6 +29,7 @@ import { movePhaseProfitableDaysToPayoutPolicy } from '../../../../services/prop
 import { formatDateDisplay } from '../../../../utils/dateUtils';
 import Checkbox from '../../../ui/Checkbox';
 import { collectPhaseBrokerAccountOptions } from './phaseBrokerAccounts';
+import { Input } from '../../../core/Input';
 
 const PAYOUT_POLICY_RULE_ID = 'payout-policy';
 
@@ -90,9 +91,6 @@ function PhaseBrokerAccountsField({
     });
   };
 
-  
-  
-  
   if (options.length === 0) return null;
 
   return (
@@ -299,10 +297,11 @@ export function PhaseEditor({
       <div className="journalit-prop-challenge-phase-fields">
         <label className="journalit-prop-challenge-field">
           <span>{t('account.prop-challenge.phase-name')}</span>
-          <input
+          <Input
+            variant="modal"
             value={phase.name}
-            onChange={(event) =>
-              onChange({ ...phase, name: event.target.value })
+            onChange={(nextValue: string) =>
+              onChange({ ...phase, name: nextValue })
             }
             disabled={disabled}
           />

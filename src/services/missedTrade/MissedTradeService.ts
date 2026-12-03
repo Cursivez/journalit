@@ -1,6 +1,6 @@
+import { isManagedMissedTradeNote } from '../trade/TradeIndexEligibility';
 import { serializeStopLossTargets } from '../trade/core/StopLossTargets';
 import { logger } from '../../utils/logger';
-
 
 import { App, TAbstractFile, TFile, normalizePath } from 'obsidian';
 import {
@@ -65,7 +65,6 @@ interface MissedTradeFolderPathService {
   ): string;
 }
 
-
 export class MissedTradeService extends CustomDataService {
   private recentlyCreatedFiles: Set<string> = new Set();
   private readonly creationMutex = new Mutex();
@@ -78,7 +77,6 @@ export class MissedTradeService extends CustomDataService {
     plugin: JournalitPlugin,
     config: CustomDataServiceConfig = {}
   ) {
-    
     const serviceManager = plugin.serviceManager;
     const folderPathService = serviceManager?.getFolderPathService();
     const journalFolderPath =
@@ -151,7 +149,6 @@ export class MissedTradeService extends CustomDataService {
     );
   }
 
-  
   private getPlugin(): JournalitPlugin {
     if (!this.plugin) {
       throw new Error('Plugin not initialized');
@@ -159,23 +156,18 @@ export class MissedTradeService extends CustomDataService {
     return this.plugin;
   }
 
-  
   private validateDirectionAndOptionType(data: MissedTradeFormData): void {
-    
     if (data.optionType) {
       const normalized = data.optionType.trim().toLowerCase();
       if (normalized === 'call' || normalized === 'put') {
         data.optionType = normalized;
       }
-      
     }
 
-    
     if (data.direction && data.optionType) {
       throw new Error('Cannot specify both direction and optionType');
     }
 
-    
     if (data.assetType === 'options') {
       if (!data.optionType) throw new Error('Option type is required');
       if (data.optionType !== 'call' && data.optionType !== 'put')
@@ -191,7 +183,6 @@ export class MissedTradeService extends CustomDataService {
     }
   }
 
-  
   public setPlugin(plugin: JournalitPlugin): void {
     super.setPlugin(plugin);
 
@@ -204,10 +195,8 @@ export class MissedTradeService extends CustomDataService {
       }
     );
 
-    
     plugin.registerEvent(
       plugin.app.vault.on('delete', async (file: TAbstractFile) => {
-        
         if (!file.path.endsWith('.md') || !/-M\d+\.md$/.test(file.path)) return;
         const normalizedPath = normalizePath(file.path);
         if (!this.isPathInMonitoredFolder(normalizedPath)) return;
@@ -216,7 +205,6 @@ export class MissedTradeService extends CustomDataService {
     );
   }
 
-  
   public async createMissedTrade(
     data: MissedTradeFormData,
     options?: { suppressAutoOpen?: boolean; deferPostCreateTasks?: boolean }
@@ -249,28 +237,21 @@ export class MissedTradeService extends CustomDataService {
     options?: { suppressAutoOpen?: boolean; deferPostCreateTasks?: boolean }
   ): Promise<string> {
     try {
-      
       if (!data.entryTime) throw new Error('Entry time is required');
 
-      
       this.validateDirectionAndOptionType(data);
 
       if (!data.instrument) throw new Error('Instrument is required');
 
-      
-      
       if (data.entryPrice === undefined) data.entryPrice = 0;
       if (data.exitPrice === undefined) data.exitPrice = 0;
       if (data.positionSize === undefined) data.positionSize = 0;
       if (!data.exitTime) data.exitTime = data.entryTime;
 
-      
-      
       const targetFolderPath = this.getTargetFolderPath(
         getTradingDay(data.entryTime, this.plugin)
       );
 
-      
       try {
         await this.app.vault.adapter.mkdir(targetFolderPath);
       } catch {
@@ -278,15 +259,12 @@ export class MissedTradeService extends CustomDataService {
       }
 
       const filePath = await this.creationMutex.withLock(async () => {
-        
         const nextFilePath = await this.generateMissedTradePath(data);
 
-        
         if (this.recentlyCreatedFiles.has(nextFilePath)) {
           throw new Error(`File creation already in progress: ${nextFilePath}`);
         }
 
-        
         const fileExists = await this.app.vault.adapter.exists(nextFilePath);
         if (fileExists) {
           console.error(
@@ -295,55 +273,40 @@ export class MissedTradeService extends CustomDataService {
           throw new Error(`File already exists: ${nextFilePath}`);
         }
 
-        
         const content = this.generateMissedTradeContent(data);
 
-        
         this.recentlyCreatedFiles.add(nextFilePath);
 
-        
         window.setTimeout(() => {
           this.recentlyCreatedFiles?.delete(nextFilePath);
         }, 10000);
 
-        
         const newFile = await this.app.vault.create(nextFilePath, content);
         await forceMetadataCacheRefresh(this.app, newFile, 500);
 
         return nextFilePath;
       });
-      
-      
 
-      
       eventBus.publish('missed-trade:changed', {
         action: 'created',
         filePath,
         timestamp: Date.now(),
       });
 
-      
       void this.clearCache();
 
       const runPostCreateTasks = async () => {
-        
         if (
           this.plugin?.settings.trade.autoOpenCreatedTrades &&
           !options?.suppressAutoOpen
         ) {
-          
           if (this.plugin?.processorManager) {
             await this.getPlugin().processorManager.getTradeNoteProcessor();
           }
 
           try {
-            
             await this.getPlugin().openFile(filePath, true);
-
-            
-            
           } catch (error) {
-            
             console.warn('Failed to auto-open created missed trade:', error);
           }
         }
@@ -370,7 +333,6 @@ export class MissedTradeService extends CustomDataService {
     }
   }
 
-  
   public async updateMissedTrade(
     data: MissedTradeFormData,
     filePath: string
@@ -387,37 +349,29 @@ export class MissedTradeService extends CustomDataService {
     filePath: string
   ): Promise<string> {
     try {
-      
       if (!data.entryTime) throw new Error('Entry time is required');
 
-      
       this.validateDirectionAndOptionType(data);
 
       if (!data.instrument) throw new Error('Instrument is required');
 
-      
       const fileExists = await this.app.vault.adapter.exists(filePath);
       if (!fileExists) {
         throw new Error(`Missed trade file does not exist: ${filePath}`);
       }
 
-      
       const file = this.app.vault.getAbstractFileByPath(filePath);
       if (!file || !(file instanceof TFile)) {
         throw new Error(`Invalid file path: ${filePath}`);
       }
 
-      
       const existingFrontmatter = await readFrontmatterFromDisk(this.app, file);
       if (data.entryPrice === undefined) data.entryPrice = 0;
       if (data.exitPrice === undefined) data.exitPrice = 0;
       if (data.positionSize === undefined) data.positionSize = 0;
       if (!data.exitTime) data.exitTime = data.entryTime;
 
-      
       const pnl = calculatePnL(data);
-
-      
 
       const frontmatterData: Record<string, unknown> = {
         type: 'missed-trade',
@@ -499,11 +453,7 @@ export class MissedTradeService extends CustomDataService {
         frontmatterData.idealExits = idealExits.length ? idealExits : undefined;
       }
 
-      
       if (data.assetType) frontmatterData.assetType = data.assetType;
-      
-      
-      
       if (data.thesis !== undefined) frontmatterData.thesis = data.thesis ?? '';
       if (data.missedReason !== undefined)
         frontmatterData.missedReason = data.missedReason || '';
@@ -525,7 +475,6 @@ export class MissedTradeService extends CustomDataService {
       frontmatterData.mfe = data.mfe;
       frontmatterData.maePrice = data.maePrice;
       frontmatterData.mfePrice = data.mfePrice;
-      
       if (data.account !== undefined) {
         frontmatterData.account = data.account.length
           ? data.account
@@ -582,7 +531,6 @@ export class MissedTradeService extends CustomDataService {
           frontmatterData.leverageRatio = data.leverageRatio;
       }
 
-      
       if (data.reviewed !== undefined) frontmatterData.reviewed = data.reviewed;
       if (data.reviewedAt) frontmatterData.reviewedAt = data.reviewedAt;
       applySubmittedTradeRating(frontmatterData, data);
@@ -609,18 +557,15 @@ export class MissedTradeService extends CustomDataService {
         }
       }
 
-      
       applyClearedTradeFields(frontmatterData, data);
       await this.updateFrontmatter(file, frontmatterData);
 
-      
       eventBus.publish('missed-trade:changed', {
         action: 'updated',
         filePath,
         timestamp: Date.now(),
       });
 
-      
       void this.clearCache();
 
       logger.debug(`Missed trade updated successfully: ${filePath}`);
@@ -631,7 +576,6 @@ export class MissedTradeService extends CustomDataService {
     }
   }
 
-  
   public async updateMissedTradeReviewStatus(
     filePath: string,
     reviewed: boolean,
@@ -649,6 +593,7 @@ export class MissedTradeService extends CustomDataService {
       const frontmatterData: Record<string, unknown> = {
         reviewed,
         reviewedAt: effectiveReviewedAt,
+        ...(reviewed ? { reviewSkipped: undefined } : {}),
       };
 
       let committed = false;
@@ -656,9 +601,6 @@ export class MissedTradeService extends CustomDataService {
         await this.updateFrontmatter(
           file,
           frontmatterData,
-          
-          
-          
           () =>
             eventBus.publish('trade:applying-in-place', {
               filePaths: [filePath],
@@ -670,15 +612,12 @@ export class MissedTradeService extends CustomDataService {
         );
       } catch (error) {
         if (!committed) throw error;
-        
-        
         console.error(
           `[Journalit] Review status saved to ${filePath}, but refreshing its metadata failed`,
           error
         );
       }
 
-      
       eventBus.publish('missed-trade:changed', {
         action: 'updated',
         filePath,
@@ -694,7 +633,6 @@ export class MissedTradeService extends CustomDataService {
     }
   }
 
-  
   public async updateMissedTradeReview(
     filePath: string,
     lossReviewData: LossReviewData
@@ -711,7 +649,6 @@ export class MissedTradeService extends CustomDataService {
 
       await this.updateFrontmatter(file, frontmatterData);
 
-      
       eventBus.publish('missed-trade:changed', {
         action: 'updated',
         filePath,
@@ -725,14 +662,11 @@ export class MissedTradeService extends CustomDataService {
     }
   }
 
-  
   private async handleMissedTradeDeletion(filePath: string): Promise<void> {
     logger.debug('Handling missed trade deletion:', filePath);
 
-    
     void this.clearCache();
 
-    
     eventBus.publish('missed-trade:changed', {
       action: 'deleted',
       filePath,
@@ -741,11 +675,9 @@ export class MissedTradeService extends CustomDataService {
     logger.debug('Emitted missed trade deletion event:', filePath);
   }
 
-  
   public async generateMissedTradePath(
     data: Pick<MissedTradeFormData, 'instrument' | 'entryTime'>
   ): Promise<string> {
-    
     const tradingDay = getTradingDay(data.entryTime, this.plugin);
 
     const year = tradingDay.getFullYear();
@@ -754,12 +686,10 @@ export class MissedTradeService extends CustomDataService {
     const weekOfMonth = this.getWeekOfMonth(tradingDay);
     const quarter = getQuarterForMonth(tradingDay.getMonth() + 1);
 
-    
     const ticker = data.instrument
       ? this.sanitizeTickerForFilename(data.instrument)
       : 'UNKNOWN';
 
-    
     const dateFormat = this.plugin?.settings.trade.dateFormat || 'DDMMYY';
     let formattedDate = '';
 
@@ -770,20 +700,16 @@ export class MissedTradeService extends CustomDataService {
     } else if (dateFormat === 'YYMMDD') {
       formattedDate = `${String(year).slice(2)}${month}${day}`;
     } else {
-      
       formattedDate = `${day}${month}${String(year).slice(2)}`;
     }
 
-    
     const missedTradeNumber = await this.getMissedTradeNumberForDay(
       ticker,
       tradingDay
     );
 
-    
     const filename = `${ticker}-${formattedDate}-M${missedTradeNumber}.md`;
 
-    
     const fullPath = this.folderPathService.getDatePathForQuarterSync(
       year.toString(),
       quarter,
@@ -796,22 +722,17 @@ export class MissedTradeService extends CustomDataService {
     return fullPath;
   }
 
-  
   public async getMissedTradeNumberForDay(
     ticker: string,
     date: Date
   ): Promise<number> {
-    
     const targetFolder = this.getTargetFolderPath(date);
 
-    
     const files = await this.listFilesInFolder(targetFolder);
 
-    
     const dateFormat = this.plugin?.settings.trade.dateFormat || 'DDMMYY';
     const formattedDate = this.formatDateForFilename(date, dateFormat);
 
-    
     const escapedTicker = ticker.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const pattern = new RegExp(
       `^${escapedTicker}-${formattedDate}-M(\\d+)\\.md$`
@@ -819,8 +740,6 @@ export class MissedTradeService extends CustomDataService {
 
     const existingNumbers = new Set<number>();
 
-    
-    
     const folderPrefix = `${targetFolder}/`;
     for (const pendingPath of this.recentlyCreatedFiles) {
       if (!pendingPath.startsWith(folderPrefix)) continue;
@@ -831,7 +750,6 @@ export class MissedTradeService extends CustomDataService {
       }
     }
 
-    
     for (const file of files) {
       const filename = file.split('/').pop() || '';
       const match = pattern.exec(filename);
@@ -840,42 +758,27 @@ export class MissedTradeService extends CustomDataService {
       }
     }
 
-    
     return existingNumbers.size > 0 ? Math.max(...existingNumbers) + 1 : 1;
   }
 
-  
   private getAllMissedTradeFiles(): TFile[] {
     const allFiles = this.app.vault.getMarkdownFiles();
 
-    return allFiles.filter((file: TFile) => {
-      
-      if (
-        !this.folderPathService.isJournalPath(file.path) ||
-        !file.path.includes('/trades/')
-      ) {
-        return false;
-      }
-
-      const frontmatter =
-        this.app.metadataCache.getFileCache(file)?.frontmatter;
-      if (frontmatter?.type === 'missed-trade' || frontmatter?.isMissedTrade) {
-        return true;
-      }
-
-      
-      return file.path.match(/-M\d+\.md$/) !== null;
-    });
+    return allFiles.filter((file: TFile) =>
+      isManagedMissedTradeNote(
+        file,
+        this.app.metadataCache.getFileCache(file)?.frontmatter,
+        this.folderPathService
+      )
+    );
   }
 
-  
   public async listManagedMissedTradeFilesForAgentIdentityStrict(): Promise<
     readonly TFile[]
   > {
     return this.getAllMissedTradeFiles();
   }
 
-  
   public async getMissedTradeCount(): Promise<number> {
     const allFiles = this.app.vault.getMarkdownFiles();
     let count = 0;
@@ -901,7 +804,6 @@ export class MissedTradeService extends CustomDataService {
     return count;
   }
 
-  
   public async getMissedTrades(
     startDate: Date,
     endDate: Date,
@@ -912,14 +814,11 @@ export class MissedTradeService extends CustomDataService {
     const rangeEndDay = new Date(endDate);
     rangeEndDay.setHours(23, 59, 59, 999);
 
-    
-    
     const allFiles = this.getAllMissedTradeFiles();
 
     const missedTradeFiles = await Promise.all(
       allFiles.map(async (file) => {
         try {
-          
           if (
             !isTradeFolderPath(file.path) ||
             !this.folderPathService.isJournalPath(file.path)
@@ -958,14 +857,12 @@ export class MissedTradeService extends CustomDataService {
     return missedTradeFiles.filter((file): file is TFile => file !== null);
   }
 
-  
   private generateMissedTradeContent(data: MissedTradeFormData): string {
     const templateMetadata = getDefaultTradeTemplateMetadata(this.getPlugin());
     const imageAnnotations = serializeImageAnnotationsForFrontmatter(
       data.imageAnnotations
     );
 
-    
     const frontmatterLines = [
       '---',
       'type: missed-trade',
@@ -988,7 +885,6 @@ export class MissedTradeService extends CustomDataService {
       data.optionType ? `optionType: ${data.optionType}` : null,
       `instrument: ${data.instrument}`,
 
-      
       `pnl: ${calculatePnL(data)}`,
       calculatePersistableRMultiple(data) !== undefined
         ? `rMultiple: ${calculatePersistableRMultiple(data)}`
@@ -998,7 +894,6 @@ export class MissedTradeService extends CustomDataService {
         : null,
       data.directPnL !== undefined ? `directPnL: ${data.directPnL}` : null,
 
-      
       data.commission !== undefined ? `commission: ${data.commission}` : null,
       data.commissionType !== undefined
         ? `commissionType: ${data.commissionType}`
@@ -1011,14 +906,12 @@ export class MissedTradeService extends CustomDataService {
         ? `tradeRating: ${data.tradeRating}`
         : null,
 
-      
       data.currency ? `currency: ${data.currency}` : null,
       data.fxRate !== undefined ? `fxRate: ${data.fxRate}` : null,
       data.fxRateBaseCurrency
         ? `fxRateBaseCurrency: ${data.fxRateBaseCurrency}`
         : null,
 
-      
       data.assetType ? `assetType: ${data.assetType}` : null,
       ...this.serializeYamlStringProperty(
         'thesis',
@@ -1031,7 +924,6 @@ export class MissedTradeService extends CustomDataService {
         ? `exitReason: ${JSON.stringify(data.exitReason || '')}`
         : null,
 
-      
       data.setup?.length
         ? `setup: [${data.setup.map((setup) => `"${setup}"`).join(', ')}]`
         : null,
@@ -1042,7 +934,6 @@ export class MissedTradeService extends CustomDataService {
         ? `account: [${data.account.map((account) => `"${account}"`).join(', ')}]`
         : null,
 
-      
       data.images?.length
         ? `images: [${data.images.map((img) => `"${img.trim()}"`).join(', ')}]`
         : null,
@@ -1103,7 +994,6 @@ export class MissedTradeService extends CustomDataService {
       frontmatterLines.push(`idealExits: ${JSON.stringify(idealExits)}`);
     }
 
-    
     const knownFields = new Set([
       'type',
       'isMissedTrade',
@@ -1149,7 +1039,18 @@ export class MissedTradeService extends CustomDataService {
       SAMPLE_ENTITY_ID_FRONTMATTER_KEY,
     ]);
 
-    
+    const emittedKeys = new Set(
+      [...knownFields, 'templateId', 'templateVersion'].map((key) =>
+        key.toLowerCase()
+      )
+    );
+    const claimKey = (key: string): boolean => {
+      const propertyName = key.trim().toLowerCase();
+      if (emittedKeys.has(propertyName)) return false;
+      emittedKeys.add(propertyName);
+      return true;
+    };
+
     if (data.customFields) {
       try {
         const fieldDefinitions =
@@ -1160,7 +1061,7 @@ export class MissedTradeService extends CustomDataService {
         );
 
         Object.entries(mappedCustomFields).forEach(([key, value]) => {
-          if (value === undefined) {
+          if (value === undefined || !claimKey(key)) {
             return;
           }
 
@@ -1182,13 +1083,8 @@ export class MissedTradeService extends CustomDataService {
       }
     }
 
-    
     Object.keys(data).forEach((key) => {
-      if (
-        !knownFields.has(key) &&
-        data[key] !== undefined &&
-        data[key] !== null
-      ) {
+      if (data[key] !== undefined && data[key] !== null && claimKey(key)) {
         const value = data[key];
         if (Array.isArray(value)) {
           frontmatterLines.push(
@@ -1197,7 +1093,6 @@ export class MissedTradeService extends CustomDataService {
         } else if (typeof value === 'string') {
           frontmatterLines.push(`${key}: ${JSON.stringify(value)}`);
         } else if (typeof value === 'object') {
-          
           frontmatterLines.push(`${key}: ${JSON.stringify(value)}`);
         } else {
           frontmatterLines.push(`${key}: ${safeString(value)}`);
@@ -1207,7 +1102,6 @@ export class MissedTradeService extends CustomDataService {
 
     frontmatterLines.push('---');
 
-    
     const sectionsMarkdown = getDefaultTradeNoteSectionsMarkdown(
       this.getPlugin()
     );
@@ -1222,11 +1116,9 @@ export class MissedTradeService extends CustomDataService {
           'Add any additional notes about this missed trade here.',
     ];
 
-    
     return markdownContent.filter((line) => line !== null).join('\n');
   }
 
-  
   private getTargetFolderPath(date: Date): string {
     const year = date.getFullYear();
     const month = String(date.getMonth() + 1).padStart(2, '0');
@@ -1242,13 +1134,10 @@ export class MissedTradeService extends CustomDataService {
     );
   }
 
-  
   private getWeekOfMonth(date: Date): string {
-    
     return getWeekFolderName(date, date.getFullYear());
   }
 
-  
   private formatDateForFilename(date: Date, format: string): string {
     const year = date.getFullYear();
     const month = String(date.getMonth() + 1).padStart(2, '0');
@@ -1266,26 +1155,19 @@ export class MissedTradeService extends CustomDataService {
     }
   }
 
-  
   public sanitizeTickerForFilename(ticker: string): string {
     if (!ticker) return 'UNKNOWN';
 
-    
     let sanitized = ticker.trim().toUpperCase();
 
-    
-    
-    
     sanitized = sanitized
-      .replace(/[\\/:*?"<>|+]/g, '') 
-      .replace(/[\s.[\](){}#%&=;]/g, '-') 
-      .replace(/--+/g, '-') 
-      .replace(/^-|-$/g, ''); 
+      .replace(/[\\/:*?"<>|+]/g, '')
+      .replace(/[\s.[\](){}#%&=;]/g, '-')
+      .replace(/--+/g, '-')
+      .replace(/^-|-$/g, '');
 
-    
     if (!sanitized) return 'UNKNOWN';
 
-    
     const MAX_TICKER_LENGTH = 20;
     if (sanitized.length > MAX_TICKER_LENGTH) {
       sanitized = sanitized.substring(0, MAX_TICKER_LENGTH);
@@ -1294,18 +1176,15 @@ export class MissedTradeService extends CustomDataService {
     return sanitized;
   }
 
-  
   private async listFilesInFolder(folderPath: string): Promise<string[]> {
     try {
       const files = await this.app.vault.adapter.list(folderPath);
       return files.files || [];
     } catch {
-      
       return [];
     }
   }
 
-  
   private formatDateForFrontmatter(date: Date): string {
     return date.toISOString();
   }

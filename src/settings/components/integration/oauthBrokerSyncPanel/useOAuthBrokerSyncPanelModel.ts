@@ -1,7 +1,4 @@
-
-
 import { useCallback, useEffect, useMemo, useReducer, useRef } from 'react';
-import { Notice } from 'obsidian';
 import { showConfirmationModal } from '../../../../components/shared/ConfirmationModal';
 import { t } from '../../../../lang/helpers';
 import type JournalitPlugin from '../../../../main';
@@ -38,6 +35,7 @@ import {
   type BrokerSyncAllEligibility,
   type BrokerSyncAllSummary,
 } from '../brokerSyncKit/useBrokerSyncAll';
+import { createBrokerLocalAccount } from '../brokerSyncKit/createBrokerLocalAccount';
 import { useConnectionBusyState } from '../brokerSyncKit/useConnectionBusyState';
 import { useMappingUpdateQueue } from '../brokerSyncKit/useMappingUpdateQueue';
 import { withRateLimitRetry } from '../brokerSyncKit/rateLimitRetry';
@@ -81,6 +79,7 @@ import type {
   OAuthBrokerSyncPanelModel,
   OAuthBrokerSyncServiceOperations,
 } from './types';
+import { notify, notifyError } from '../../../../utils/notify';
 
 interface OAuthBrokerPanelState {
   statusState: OAuthBrokerStatusState;
@@ -136,24 +135,6 @@ function loadedStatus(
   state: OAuthBrokerPanelState['statusState']
 ): { connections: OAuthBrokerConnection[] } | null {
   return state.kind === 'loaded' ? state.data : null;
-}
-
-async function createOAuthLocalAccount(
-  plugin: JournalitPlugin,
-  account: OAuthBrokerConnectionAccount,
-  unavailableNameError: string,
-  createdUnavailableError: string
-): Promise<{ accountName: string; accounts: LocalAccountOption[] }> {
-  const accountName = account.displayName?.trim();
-  if (!accountName || !plugin.accountPageService) {
-    throw new Error(unavailableNameError);
-  }
-  await plugin.accountPageService.updateAccountMetadata(accountName, {});
-  const accounts = await loadTradeSyncLocalAccounts(plugin);
-  if (!accounts.some((localAccount) => localAccount.name === accountName)) {
-    throw new Error(createdUnavailableError);
-  }
-  return { accountName, accounts };
 }
 
 function connectionCanSync(
@@ -486,7 +467,7 @@ export function useOAuthBrokerSyncPanelModel(
         }
         logger.error(adapter.logRefreshFailed, error);
         if (noteRefreshFailure(Boolean(options?.background))) {
-          new Notice(t(adapter.copy.statusFailed));
+          notifyError(t(adapter.copy.statusFailed));
         }
         patchState((current) =>
           current.statusState.kind === 'loaded'
@@ -624,7 +605,7 @@ export function useOAuthBrokerSyncPanelModel(
         await refresh();
       } catch (error) {
         logger.error(adapter.logDiscoveryFailed, error);
-        new Notice(t(adapter.copy.discoveryFailed));
+        notifyError(t(adapter.copy.discoveryFailed));
       } finally {
         markConnectionBusy(connectionId, false);
       }
@@ -649,9 +630,9 @@ export function useOAuthBrokerSyncPanelModel(
       }
       markConnectionBusy(connectionId, true);
       try {
-        const { accountName, accounts } = await createOAuthLocalAccount(
+        const { accountName, accounts } = await createBrokerLocalAccount(
           plugin,
-          account,
+          account.displayName,
           adapter.localAccountNameUnavailableError,
           adapter.createdLocalAccountUnavailableError
         );
@@ -669,7 +650,7 @@ export function useOAuthBrokerSyncPanelModel(
         );
       } catch (error) {
         logger.error(adapter.logLocalAccountCreateFailed, error);
-        new Notice(t('trade-sync.import.notice.create-account-failed'));
+        notifyError(t('trade-sync.import.notice.create-account-failed'));
       } finally {
         markConnectionBusy(connectionId, false);
       }
@@ -747,7 +728,7 @@ export function useOAuthBrokerSyncPanelModel(
           clientOperation,
         });
         if (result) {
-          new Notice(
+          notify(
             result.success && result.failedCount === 0
               ? t('trade-sync.import.notice.restored', {
                   count: String(result.writtenCount),
@@ -771,10 +752,10 @@ export function useOAuthBrokerSyncPanelModel(
               [inventoryAccount.accountId]: error.retryAt,
             },
           }));
-          new Notice(tradeSyncRateLimitMessage(error.retryAt, error.action));
+          notifyError(tradeSyncRateLimitMessage(error.retryAt, error.action));
         } else {
           logger.error('Trade projection restore failed', error);
-          new Notice(t('trade-sync.import.notice.restore-failed'));
+          notifyError(t('trade-sync.import.notice.restore-failed'));
         }
       } finally {
         markConnectionBusy(connectionId, false);
@@ -829,7 +810,6 @@ export function useOAuthBrokerSyncPanelModel(
         void refresh();
         return;
       }
-      
       const selections =
         adapter.accountSelection === 'website'
           ? []
@@ -844,7 +824,7 @@ export function useOAuthBrokerSyncPanelModel(
         adapter.accountSelection !== 'website' &&
         selections.some((selection) => selection === null)
       ) {
-        new Notice(t(adapter.copy.customDateRequired));
+        notifyError(t(adapter.copy.customDateRequired));
         return;
       }
       const enabledAccounts = connection.accounts.filter(
@@ -859,7 +839,7 @@ export function useOAuthBrokerSyncPanelModel(
               ?.localAccountId
         )
       ) {
-        new Notice(t(adapter.copy.mappingRequired));
+        notifyError(t(adapter.copy.mappingRequired));
         return;
       }
       markConnectionBusy(connectionId, true);
@@ -973,8 +953,6 @@ export function useOAuthBrokerSyncPanelModel(
           !rewriteUnfinished &&
           !restoreFailure
         ) {
-          
-          
           let configured: {
             configuration: OAuthBrokerAccountConfiguration;
             syncService: OAuthBrokerSyncServiceOperations;
@@ -1004,7 +982,7 @@ export function useOAuthBrokerSyncPanelModel(
             if (remapProjection) {
               recordBrokerPanelHandoff(plugin, remapProjection, message);
             } else {
-              new Notice(message);
+              notify(message);
             }
           } else {
             const result =
@@ -1054,18 +1032,18 @@ export function useOAuthBrokerSyncPanelModel(
           if (remapProjection) {
             recordBrokerPanelHandoff(plugin, remapProjection, message);
           } else {
-            new Notice(message);
+            notify(message);
           }
         }
         if (rewriteUnfinished && unfinishedCount > 0) {
-          new Notice(
+          notify(
             t('trade-sync.oauth.remap.notes-pending', {
               count: String(unfinishedCount),
             })
           );
         }
         if (preservedConflictCount > 0) {
-          new Notice(
+          notify(
             t('trade-sync.oauth.remap.preserved-conflicts', {
               count: String(preservedConflictCount),
             })
@@ -1080,7 +1058,7 @@ export function useOAuthBrokerSyncPanelModel(
         await refresh();
       } catch (error) {
         logger.error(adapter.logSyncFailed, error);
-        new Notice(oauthBrokerMappingFailureNotice(error, adapter));
+        notifyError(oauthBrokerMappingFailureNotice(error, adapter));
         await refresh();
       } finally {
         markConnectionBusy(connectionId, false);
@@ -1155,7 +1133,6 @@ export function useOAuthBrokerSyncPanelModel(
       const latestDiscovery = connection.jobs.find(
         (job) => job.kind === 'discovery'
       );
-      
       const setupRequired =
         !websiteSelection && connection.status === 'setup_required';
       const uiState: ConnectionUiState = {

@@ -12,6 +12,7 @@ import {
   type MotionCardTone,
 } from './motionCardModel';
 import type { MotionCardSource } from './motionCardSource';
+import { drawVerifiedShareQr } from '../../../../services/share/verifiedShareQr';
 
 
 export interface MotionCardPalette {
@@ -43,6 +44,8 @@ export interface MotionCardScene {
   fontFamily: string;
   mark: CanvasImageSource | null;
   backgroundSize: { width: number; height: number } | null;
+  qr: boolean[][] | null;
+  alias: string | null;
 }
 
 const TEXT_COLOR = '#ffffff';
@@ -62,6 +65,7 @@ const BLOCK_ACCOUNT_SIZE = 30;
 const BLOCK_SEAL_RADIUS = 46;
 
 const BLOCK_TEXT_X = 112;
+const BLOCK_LINE_STEP = 42;
 const BLOCK_CLEARANCE = 48;
 const BLOCK_MAX_WIDTH: Record<MotionCardAspect, number> = {
   landscape: 560,
@@ -305,9 +309,17 @@ function drawRows(
   }
 }
 
+const QR_SIZE: Record<MotionCardAspect, number> = {
+  landscape: 112,
+  square: 112,
+  portrait: 140,
+};
+
 function drawBrand(
   ctx: CanvasRenderingContext2D,
   mark: CanvasImageSource | null,
+  qr: boolean[][] | null,
+  aspect: MotionCardAspect,
   { brandY, margin }: Layout,
   width: number,
   family: string,
@@ -321,10 +333,21 @@ function drawBrand(
   }
   setFont(ctx, 700, 34, family);
   ctx.fillText(
-    'Journalit', 
+    qr ? 'journalit.co' : 'Journalit',
     margin + (mark ? markSize + 18 : 0),
     brandY
   );
+  if (qr) {
+    const size = QR_SIZE[aspect];
+    drawVerifiedShareQr(
+      ctx,
+      qr,
+      width - margin - size,
+      brandY - (aspect === 'portrait' ? 60 : 50),
+      size
+    );
+    return;
+  }
   setFont(ctx, 500, 30, family);
   ctx.globalAlpha = appear * MUTED_ALPHA;
   ctx.textAlign = 'right';
@@ -348,6 +371,7 @@ function statsEndY(rowCount: number, layout: Layout): number {
 function verifiedBlockOf(
   ctx: CanvasRenderingContext2D,
   { account, label }: Extract<MotionCardSource, { kind: 'verified' }>,
+  alias: string | null,
   aspect: MotionCardAspect,
   layout: Layout,
   rowCount: number,
@@ -357,7 +381,12 @@ function verifiedBlockOf(
   const title = ctx.measureText(label).width;
   setFont(ctx, 500, BLOCK_ACCOUNT_SIZE, family);
   const natural =
-    BLOCK_TEXT_X + Math.max(title, ctx.measureText(account).width);
+    BLOCK_TEXT_X +
+    Math.max(
+      title,
+      ctx.measureText(account).width,
+      alias ? ctx.measureText(`@${alias}`).width : 0
+    );
   const scale = Math.min(
     1,
     Math.min(BLOCK_MAX_WIDTH[aspect], layout.contentWidth) / natural
@@ -405,6 +434,7 @@ function drawSeal(ctx: CanvasRenderingContext2D, scale: number): void {
 function drawVerifiedBlock(
   ctx: CanvasRenderingContext2D,
   { account, label }: Extract<MotionCardSource, { kind: 'verified' }>,
+  alias: string | null,
   { left, middle, scale }: VerifiedBlock,
   family: string,
   appear: number,
@@ -415,11 +445,15 @@ function drawVerifiedBlock(
   ctx.scale(scale, scale);
   ctx.fillStyle = TEXT_COLOR;
   ctx.globalAlpha = appear;
+  const top = alias ? 4 - BLOCK_LINE_STEP / 2 : 4;
   setFont(ctx, 700, BLOCK_TITLE_SIZE, family);
-  ctx.fillText(label, BLOCK_TEXT_X, 4);
+  ctx.fillText(label, BLOCK_TEXT_X, top);
   setFont(ctx, 500, BLOCK_ACCOUNT_SIZE, family);
   ctx.globalAlpha = appear * MUTED_ALPHA;
-  ctx.fillText(account, BLOCK_TEXT_X, 46);
+  ctx.fillText(account, BLOCK_TEXT_X, top + BLOCK_LINE_STEP);
+  if (alias) {
+    ctx.fillText(`@${alias}`, BLOCK_TEXT_X, top + BLOCK_LINE_STEP * 2);
+  }
   ctx.globalAlpha = 1;
   if (sealScale > 0) {
     ctx.translate(BLOCK_SEAL_RADIUS, 2);
@@ -474,6 +508,7 @@ export function drawMotionCard(
       ? verifiedBlockOf(
           ctx,
           source,
+          scene.alias,
           aspect,
           layout,
           content.rows.length,
@@ -505,6 +540,7 @@ export function drawMotionCard(
     drawVerifiedBlock(
       ctx,
       source,
+      scene.alias,
       block,
       fontFamily,
       enter(MOTION_CARD_SEAL_DELAY_SECONDS),
@@ -529,7 +565,16 @@ export function drawMotionCard(
       enter(ROWS_DELAY)
     );
   }
-  drawBrand(ctx, scene.mark, layout, width, fontFamily, enter(BRAND_DELAY));
+  drawBrand(
+    ctx,
+    scene.mark,
+    scene.qr,
+    aspect,
+    layout,
+    width,
+    fontFamily,
+    enter(BRAND_DELAY)
+  );
   ctx.restore();
 }
 

@@ -8,11 +8,17 @@ import type { AccountCatalogEntry } from '../../accountPage/types';
 import type { Setup } from '../../setup/types';
 import type { AgentToolHandler } from '../AgentToolRegistry';
 import { setupReadErrorResult } from './setupReadError';
+import { logAgentToolFailure } from './toolFailure';
 import type { CustomFieldDefinition } from '../../../types/customFields';
 import type { SessionLogTagDefinition } from '../../../types/sessionLog';
 import { projectCustomFieldConfiguration } from '../configuration/customFieldConfiguration';
 import { projectSessionLogTagConfiguration } from '../configuration/sessionLogTagConfiguration';
 import { projectDashboardComparisonConfiguration } from '../configuration/dashboardComparisonConfiguration';
+import {
+  projectVerifiedShareConfiguration,
+  verifiedSharesUnavailableResult,
+  type VerifiedSharePage,
+} from '../configuration/verifiedShareConfiguration';
 import type { DashboardFilterIdentities } from '../dashboard/dashboardFilters';
 import type { SavedDashboardComparison } from '../../../components/dashboard/compare/dashboardComparison';
 import { projectAccountConfiguration } from '../configuration/accountConfiguration';
@@ -21,6 +27,12 @@ import {
   projectPropChallengeConfiguration,
   type PropChallengeSource,
 } from '../configuration/propChallengeConfiguration';
+import {
+  MistakeProjectionError,
+  projectMistakes,
+} from '../configuration/mistakeConfiguration';
+import type { Mistake, MistakeTradeRecord } from '../../mistake/types';
+import type { SetupLinkedNote } from '../setups/setupLinks';
 import {
   projectSetupDefinitions,
   SetupDefinitionProjectionError,
@@ -48,6 +60,8 @@ import {
   parseAgentToolResult,
   type AgentToolContracts,
 } from '../protocol';
+import type { HomePeriodSelection } from '../../../settings/homePeriod';
+import { homePeriodToWire } from '../home/homePeriodWire';
 
 type Result = AgentToolContracts['inspect_configuration']['result'];
 
@@ -80,6 +94,7 @@ interface InspectConfigurationDependencies {
   getDashboardWidgetCatalog(): readonly DashboardWidgetDefinition[];
   getHomeLayoutSettings(): RawHomeLayoutSettings;
   getHomeWidgetCatalog(): readonly HomeWidgetDefinition[];
+  getHomePeriod(): HomePeriodSelection;
   
   getOrCreateAccountId(accountName: string): Promise<string | null>;
   getRawOptionSettings(): unknown;
@@ -105,6 +120,17 @@ interface InspectConfigurationDependencies {
   ): Promise<readonly PropChallengeSource[]>;
   getSavedDashboardComparisons(): readonly SavedDashboardComparison[];
   dashboardFilterIdentities: DashboardFilterIdentities;
+  listVerifiedShares(before: string | null): Promise<VerifiedSharePage>;
+  getPublicName(): Promise<string | null>;
+  readMistakes(): Promise<readonly Mistake[]>;
+  readMistakeTrades(): Promise<{
+    trades: readonly MistakeTradeRecord[];
+    today: string;
+  }>;
+  describeMistakeLinks(
+    mistake: Mistake,
+    signal: AbortSignal
+  ): Promise<SetupLinkedNote[]>;
 }
 
 export function createInspectConfigurationHandler(
@@ -166,11 +192,14 @@ export function createInspectConfigurationHandler(
             }
             return [
               domain,
-              await projectHomeLayoutConfiguration(
-                settings,
-                dependencies.getHomeWidgetCatalog(),
-                (name) => accountIds.get(name)
-              ),
+              {
+                ...(await projectHomeLayoutConfiguration(
+                  settings,
+                  dependencies.getHomeWidgetCatalog(),
+                  (name) => accountIds.get(name)
+                )),
+                period: homePeriodToWire(dependencies.getHomePeriod()),
+              },
             ];
           }
           case 'settings':
@@ -309,6 +338,49 @@ export function createInspectConfigurationHandler(
                 dependencies.dashboardFilterIdentities
               ),
             ];
+          case 'verified_shares':
+            return [
+              domain,
+              projectVerifiedShareConfiguration(
+                ...(await Promise.all([
+                  dependencies.listVerifiedShares(
+                    request.verified_shares_before ?? null
+                  ),
+                  dependencies.getPublicName(),
+                ]))
+              ),
+            ];
+          case 'mistakes': {
+            const [mistakes, { trades, today }] = await Promise.all([
+              dependencies.readMistakes(),
+              dependencies.readMistakeTrades(),
+            ]);
+            if (context.signal.aborted) throw context.signal.reason;
+            return [
+              domain,
+              await projectMistakes({
+                mistakes,
+                trades,
+                today,
+                period: request.mistake_date_range
+                  ? {
+                      kind: 'range',
+                      range: {
+                        start: request.mistake_date_range.from,
+                        end: request.mistake_date_range.to,
+                      },
+                    }
+                  : {
+                      kind: 'last',
+                      trades: request.mistake_window_trades ?? 50,
+                    },
+                names: request.mistake_names,
+                notesMaxChars: request.mistake_notes_max_chars ?? 2000,
+                describeLinks: (mistake) =>
+                  dependencies.describeMistakeLinks(mistake, context.signal),
+              }),
+            ];
+          }
           default: {
             const exhaustiveDomain: never = domain;
             return exhaustiveDomain;
@@ -332,8 +404,31 @@ export function createInspectConfigurationHandler(
       return { result };
     } catch (error) {
       if (context.signal.aborted) throw context.signal.reason;
+      const unavailable = verifiedSharesUnavailableResult(error);
+      if (unavailable) return { result: unavailable };
       if (error instanceof OptionCatalogProjectionLimitError) {
         return { result: LIMIT_EXCEEDED };
+      }
+      if (error instanceof MistakeProjectionError) {
+        return {
+          result: {
+            status: 'error',
+            code: error.code,
+            message: error.reversedRange
+              ? 'mistake_date_range.to must not be before from.'
+              : {
+                  not_found:
+                    'Mistake not found. Rediscover names through the mistakes summaries or option_catalogs.',
+                  conflict:
+                    'Two mistake pages share a name. Resolve the copied page before inspecting again.',
+                  invalid_request:
+                    'mistake_names names one mistake twice; names compare case-insensitively.',
+                  limit_exceeded:
+                    'A mistake exceeds the supported inspection limits. Shorten oversized names, descriptions, or recovery plans before inspecting again.',
+                }[error.code],
+            retryable: false,
+          },
+        };
       }
       if (error instanceof SetupDefinitionProjectionError) {
         return {
@@ -352,7 +447,10 @@ export function createInspectConfigurationHandler(
           },
         };
       }
-      return { result: setupReadErrorResult(error) ?? INTERNAL_ERROR };
+      const setupError = setupReadErrorResult(error);
+      if (setupError) return { result: setupError };
+      logAgentToolFailure('inspect_configuration', error);
+      return { result: INTERNAL_ERROR };
     }
   };
 }

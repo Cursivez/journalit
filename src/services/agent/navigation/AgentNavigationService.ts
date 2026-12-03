@@ -4,6 +4,8 @@ import { SETTINGS_TAB_IDS } from '../../../settings/types';
 import { writeTradeSyncProviderPreference } from '../../tradeSync/tradeSyncProviderPreference';
 import { createTradeLogFilters } from '../../../settings/viewFiltersDefaults';
 import { CustomFieldType } from '../../../types/customFields';
+import { buildReleaseNotesUrl } from '../../../data/releasesData';
+import { openExternalUrl } from '../../../utils/externalLinks';
 import { openTradeLogWithFilters } from '../../../utils/openTradeLogWithFilters';
 import type { NavigationManager } from '../../../navigation/NavigationManager';
 import type { TemplateBuilderSelectionRequest } from '../../../views/TemplateBuilderView';
@@ -29,6 +31,9 @@ import {
 import { readSavedComparisons } from '../../../components/dashboard/compare/savedComparisonStore';
 import { withSharedDateRange } from '../../../components/dashboard/compare/dashboardComparison';
 import { createDashboardFilters } from '../../../settings/viewFiltersDefaults';
+import { normalizeEntityKey } from '../../noteEntity/entityKey';
+import { requestHomePeriod } from '../../../components/home/homePeriodState';
+import { homePeriodFromWire } from '../home/homePeriodWire';
 import {
   DashboardFilterError,
   type WireFilterResolver,
@@ -36,6 +41,7 @@ import {
   dashboardSideFromWire,
   withSetupNamesResolved,
 } from '../dashboard/dashboardFilters';
+import { planStatusFromWire } from '../trades/planWire';
 
 type NavigationTarget = NavigateJournalitRequest['target'];
 type WireDatePreset = NonNullable<
@@ -218,11 +224,19 @@ export class AgentNavigationService {
   async navigate(target: NavigationTarget, signal: AbortSignal): Promise<void> {
     throwIfAborted(signal);
     switch (target.kind) {
-      case 'home':
+      case 'home': {
+        if (target.period !== undefined) {
+          const selection = homePeriodFromWire(target.period);
+          if (selection === null) {
+            throw new AgentNavigationError('invalid_request');
+          }
+          requestHomePeriod(this.dependencies.plugin, selection);
+        }
         await boundary(signal, () =>
           this.dependencies.plugin.viewManager.openHomeView('overview')
         );
         return;
+      }
       case 'dashboard': {
         assertSingleDateSource(target);
         const plugin = this.dependencies.plugin;
@@ -410,6 +424,30 @@ export class AgentNavigationService {
           this.dependencies.plugin.viewManager.openSetupsView()
         );
         return;
+      case 'mistakes':
+        await boundary(signal, () =>
+          this.dependencies.plugin.viewManager.openMistakesView()
+        );
+        return;
+      case 'mistake': {
+        const mistakeService = await boundary(signal, () =>
+          this.dependencies.plugin.serviceManager.getMistakeService()
+        );
+        const key = normalizeEntityKey(target.name);
+        const mistake = (
+          await boundary(signal, () => mistakeService.listExistingMistakes())
+        ).find((candidate) => normalizeEntityKey(candidate.name) === key);
+        if (!mistake) throw new AgentNavigationError('not_found');
+        await boundary(signal, () =>
+          this.dependencies.plugin.viewManager.openMistakesView({
+            page: 'detail',
+            mistakeId: mistake.id,
+            mistakeName: mistake.name,
+            mistakePath: mistake.filePath,
+          })
+        );
+        return;
+      }
       case 'economic_calendar':
         await boundary(signal, () =>
           this.dependencies.plugin.viewManager.openEconomicCalendarView()
@@ -450,12 +488,8 @@ export class AgentNavigationService {
         throwIfAborted(signal);
         return;
       case 'release_notes':
-        await boundary(signal, async () => {
-          const service = this.dependencies.plugin.updateNotificationService;
-          if (!service)
-            throw new AgentNavigationError('unsupported_capability');
-          await service.openReleaseNotes();
-        });
+        openExternalUrl(buildReleaseNotesUrl());
+        throwIfAborted(signal);
         return;
       case 'settings':
         this.dependencies.plugin.openSettingsToTab(
@@ -565,6 +599,13 @@ export class AgentNavigationService {
     filters.tradeTypes = canonical?.trade_types
       ? [...canonical.trade_types]
       : filters.tradeTypes;
+    filters.planLinks =
+      canonical?.has_plan === undefined
+        ? []
+        : [canonical.has_plan ? 'linked' : 'unlinked'];
+    filters.planStatuses = (canonical?.plan_statuses ?? []).map(
+      planStatusFromWire
+    );
     filters.reviewStatus = [...(canonical?.review_status ?? [])];
     filters.ratings = [...(canonical?.ratings ?? [])];
     filters.marketBias = [...(canonical?.market_bias ?? [])];

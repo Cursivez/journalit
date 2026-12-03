@@ -1,6 +1,3 @@
-
-
-import { Notice } from 'obsidian';
 import { t } from '../../../../lang/helpers';
 import type { BrokerSyncAccountBinding } from '../../../../services/tradeSync/BrokerSyncProvider';
 import {
@@ -38,6 +35,7 @@ import {
 } from './accountMappingRemap';
 import type { AccountDrafts } from './drafts';
 import type { OAuthBrokerConnection } from './types';
+import { notifyError } from '../../../../utils/notify';
 
 export function projectionResultHasIssues(
   result: TradeProjectionSyncResult | undefined
@@ -47,7 +45,6 @@ export function projectionResultHasIssues(
     (result.partial || result.failedCount > 0 || result.pendingCount > 0)
   );
 }
-
 
 export function canonicalMappingFailureNotice(
   error: unknown,
@@ -79,7 +76,6 @@ export function canonicalMappingFailureNotice(
   return fallback(error);
 }
 
-
 export function noticeUniqueMappingFailures(
   errors: unknown[],
   logLabel: string,
@@ -91,7 +87,7 @@ export function noticeUniqueMappingFailures(
     const text = format(error);
     if (seen.has(text)) continue;
     seen.add(text);
-    new Notice(text);
+    notifyError(text);
   }
 }
 
@@ -102,13 +98,11 @@ type CanonicalMappingBackend = Pick<
   | 'remapAccountVaultMapping'
 >;
 
-
 interface CanonicalMappingsPersisted {
   persistedLocalAccountIds: Map<string, string>;
   pendingAccounts: Record<string, OAuthBrokerPendingRewriteAccount>;
   completedAccountIds: string[];
 }
-
 
 type CanonicalRewriteSettlement =
   | { kind: 'delivered'; accountIds: string[] }
@@ -122,7 +116,6 @@ interface CanonicalMappingWorkflowInput {
   drafts: AccountDrafts;
   mappingDirty: Record<string, true>;
   localAccounts: LocalAccountOption[];
-  
   pendingWork: OAuthBrokerPendingRewriteWork | null;
   operation: BrokerClientOperationContext;
   backend: CanonicalMappingBackend;
@@ -133,7 +126,6 @@ interface CanonicalMappingWorkflowInput {
   confirmRemap: (
     newAccountName: string
   ) => Promise<OAuthBrokerMappingRemapDecision>;
-  
   assertOwnership: () => void;
   createProjectionOperation: () => Promise<BrokerClientOperationContext>;
   restore: (
@@ -141,7 +133,6 @@ interface CanonicalMappingWorkflowInput {
     operation: BrokerClientOperationContext
   ) => Promise<TradeProjectionSyncResult>;
   onRateLimited: (canonicalAccountId: string, retryAt: number) => void;
-  
   onMappingsPersisted: (persisted: CanonicalMappingsPersisted) => void;
   logLabel: string;
 }
@@ -156,12 +147,9 @@ type CanonicalMappingWorkflowOutcome =
       rewriteUnfinished: boolean;
       unfinishedCount: number;
       preservedConflictCount: number;
-      
       remapHasIssues: boolean;
-      
       settlement?: CanonicalRewriteSettlement;
     };
-
 
 export function prepareCanonicalPendingRewrite(
   persisted: CanonicalMappingsPersisted,
@@ -194,7 +182,6 @@ export function prepareCanonicalPendingRewrite(
   };
 }
 
-
 export function applyCanonicalRewriteSettlement(
   current: OAuthBrokerPendingRewriteWork | null,
   settlement: CanonicalRewriteSettlement,
@@ -220,7 +207,6 @@ export async function applyCanonicalMappingChanges(
   const { connection, operation, backend, assertOwnership } = input;
   const vaultId = operation.vaultId;
   assertOwnership();
-  
   const inventory = await backend.getAccountInventory(vaultId, {
     interactiveEntitlement: false,
   });

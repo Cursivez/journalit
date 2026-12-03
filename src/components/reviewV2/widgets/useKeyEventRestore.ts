@@ -1,9 +1,9 @@
-import { Notice } from 'obsidian';
 import { useCallback, useEffect, useMemo, useReducer, useState } from 'react';
 import type JournalitPlugin from '../../../main';
 import { importedKeyEventIdentityKey } from '../../../services/economicCalendar/EconomicCalendarService';
 import type { NewsEvent } from '../../../services/weekly/types';
 import { t } from '../../../lang/helpers';
+import { notify, notifyError } from '../../../utils/notify';
 
 type RestoreCheckState =
   | { status: 'idle' | 'checking' | 'complete' | 'error' }
@@ -114,11 +114,11 @@ export function useKeyEventRestore({
       );
       if (result.status !== 'ok') {
         dispatchCheck({ status: 'error' });
-        new Notice(t('view.economic-calendar.import-failed'));
+        notifyError(t('view.economic-calendar.import-failed'));
         return;
       }
 
-      new Notice(
+      notify(
         t('view.economic-calendar.import-success', {
           imported: String(result.importedCount),
           updated: String(result.updatedCount),
@@ -133,7 +133,7 @@ export function useKeyEventRestore({
         error
       );
       dispatchCheck({ status: 'error' });
-      new Notice(t('view.economic-calendar.import-failed'));
+      notifyError(t('view.economic-calendar.import-failed'));
     } finally {
       setIsRestoring(false);
     }

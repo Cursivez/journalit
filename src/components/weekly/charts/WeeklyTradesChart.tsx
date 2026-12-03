@@ -1,5 +1,3 @@
-
-
 import React from 'react';
 import type JournalitPlugin from '../../../main';
 import { Trade } from '../../../components/dashboard/utils/dataUtils';
@@ -13,12 +11,11 @@ import { usePlugin } from '../../../hooks/usePlugin';
 interface WeeklyTradesChartProps {
   trades: Trade[];
   height?: number;
-  dateFormat?: string; 
+  dateFormat?: string;
   currencyOverride?: string;
   plugin?: JournalitPlugin | null;
   onTradeClick?: (path: string) => void;
 }
-
 
 export const WeeklyTradesChart: React.FC<WeeklyTradesChartProps> = ({
   trades,

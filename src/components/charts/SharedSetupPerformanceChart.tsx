@@ -436,8 +436,7 @@ interface SetupPerformanceRankingChartProps {
   
   metricNeutralTone?: boolean;
   metricLabel: string;
-  
-  outcome?: 'wins' | 'losses';
+  outcome?: { countsWinsAndLosses: boolean };
   isChartMasked: boolean;
   onPointClick?: (pointId: string) => void;
 }
@@ -719,11 +718,6 @@ export const SetupPerformanceRankingChart: React.FC<
 
 SetupPerformanceRankingChart.displayName = 'SetupPerformanceRankingChart';
 
-const SHARE_OF_OUTCOME_KEY = {
-  wins: 'setups.view.overview.outcome.share.wins',
-  losses: 'setups.view.overview.outcome.share.losses',
-} as const;
-
 const SetupPerformanceTooltip: React.FC<{
   active?: boolean;
   payload?: unknown;
@@ -732,7 +726,7 @@ const SetupPerformanceTooltip: React.FC<{
   metricKey: string;
   metricPrecision: number;
   metricNeutralTone: boolean;
-  outcome?: 'wins' | 'losses';
+  outcome?: { countsWinsAndLosses: boolean };
 }> = ({
   active,
   payload,
@@ -770,12 +764,12 @@ const SetupPerformanceTooltip: React.FC<{
       ? []
       : [
           outcome
-            ? t(SHARE_OF_OUTCOME_KEY[outcome], { share: formattedShare })
+            ? t('setups.view.overview.outcome.share', { share: formattedShare })
             : t('setups.view.metric.share-of-trades-value', {
                 share: formattedShare,
               }),
         ]),
-    ...(outcome
+    ...(outcome && !outcome.countsWinsAndLosses
       ? []
       : [
           formatValue({ kind: 'percentage', value: point.winRate }),

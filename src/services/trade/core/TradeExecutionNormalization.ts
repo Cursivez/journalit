@@ -18,7 +18,6 @@ export interface TradeExecutionNormalizationInput {
 }
 
 interface NormalizeTradeExecutionOptions {
-  
   deriveMissingExplicitness: boolean;
 }
 
@@ -300,7 +299,6 @@ function hasExplicitPriceFlagKnown(exit: {
   return 'hasExplicitPrice' in exit;
 }
 
-
 export function getWeightedEntryPriceOf(
   entries: unknown,
   fallbackEntryPrice: unknown
@@ -323,7 +321,6 @@ export function getWeightedEntryPriceOf(
   return entryPrice !== null && entryPrice > 0 ? entryPrice : null;
 }
 
-
 export function getTotalEntrySizeOf(
   entries: unknown,
   fallbackPositionSize: unknown
@@ -340,7 +337,6 @@ export function getTotalEntrySizeOf(
     ? entriesSize
     : parseFiniteNumber(fallbackPositionSize);
 }
-
 
 export function getResolvedExitPriceOf(
   input: Pick<
@@ -380,7 +376,6 @@ export function getResolvedExitPriceOf(
   });
 }
 
-
 export function getFirstEntryTimeOf(
   entries: unknown,
   fallbackEntryTime: unknown
@@ -394,7 +389,6 @@ export function getFirstEntryTimeOf(
   }
   return earliest ? new Date(earliest) : parseDateValue(fallbackEntryTime);
 }
-
 
 export function getLastExitTimeOf(
   exits: unknown,

@@ -36,7 +36,6 @@ function sanitizeCustomFieldFilters(
   );
 }
 
-
 function sanitizeMatchModeCustomFields(
   modes: FilterMatchModes,
   customFields: readonly CustomFieldDefinition[]
@@ -60,7 +59,6 @@ interface CustomFieldFilterRules {
   exclusions: FilterExclusions;
   matchModes: FilterMatchModes;
 }
-
 
 export function sanitizeFilterCustomFields<F extends CustomFieldFilterRules>(
   filters: F,

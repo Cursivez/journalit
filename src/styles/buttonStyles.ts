@@ -2,14 +2,13 @@
 
 export const BUTTON_STYLES = `
   button.journalit-button,
-  button.journalit-icon-button,
-  button.journalit-no-tooltip-button {
+  button.journalit-icon-button {
     -webkit-appearance: none;
     appearance: none;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 6px;
+    gap: var(--journalit-control-gap);
     width: auto;
     height: auto;
     min-height: 0;
@@ -17,8 +16,8 @@ export const BUTTON_STYLES = `
     border-radius: var(--journalit-control-radius);
     box-shadow: none;
     font-family: inherit;
-    font-weight: 500;
-    line-height: 1.2;
+    font-weight: var(--journalit-control-font-weight);
+    line-height: var(--journalit-control-line-height);
     text-decoration: none;
     user-select: none;
     white-space: nowrap;
@@ -34,7 +33,7 @@ export const BUTTON_STYLES = `
     box-sizing: border-box;
     height: var(--journalit-control-height);
     min-height: var(--journalit-control-height);
-    padding: 0 11px;
+    padding: 0 var(--journalit-control-padding-inline);
     background: var(--journalit-control-secondary-fill);
     box-shadow: var(--journalit-control-secondary-shadow);
     color: var(--text-normal);
@@ -42,11 +41,17 @@ export const BUTTON_STYLES = `
   }
 
   
+  button.journalit-button .journalit-button__icon {
+    --icon-size: var(--journalit-control-icon-size);
+    display: inline-flex;
+    flex: none;
+  }
+
+  
   button.journalit-button:focus-visible,
-  button.journalit-icon-button:focus-visible,
-  button.journalit-no-tooltip-button:focus-visible {
-    outline: 2px solid var(--journalit-control-focus);
-    outline-offset: 2.5px;
+  button.journalit-icon-button:focus-visible {
+    outline: var(--journalit-control-focus-width) solid var(--journalit-control-focus);
+    outline-offset: var(--journalit-control-focus-offset);
   }
 
   
@@ -100,13 +105,39 @@ export const BUTTON_STYLES = `
   }
 
   button.journalit-button--small {
-    padding: 0 8px;
+    padding: 0 var(--journalit-control-padding-inline-small);
   }
 
   button.journalit-button--large {
-    height: 32px;
-    min-height: 32px;
-    padding: 0 16px;
+    height: var(--journalit-control-height-large);
+    min-height: var(--journalit-control-height-large);
+    padding: 0 var(--journalit-control-padding-inline-large);
+  }
+
+  button.journalit-button--wrap-label {
+    justify-content: flex-start;
+    height: auto;
+    min-width: 0;
+    max-width: 100%;
+    padding-block: var(--size-2-1);
+    text-align: start;
+    white-space: normal;
+  }
+
+  button.journalit-button--wrap-label .journalit-button__label {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  button.journalit-button--icon-only {
+    width: var(--journalit-control-height);
+    min-width: var(--journalit-control-height);
+    padding: 0;
+  }
+
+  button.journalit-button--icon-only.journalit-button--large {
+    width: var(--journalit-control-height-large);
+    min-width: var(--journalit-control-height-large);
   }
 
   button.journalit-button--full-width {
@@ -115,43 +146,22 @@ export const BUTTON_STYLES = `
 
   button.journalit-button--loading,
   button.journalit-button:disabled,
-  button.journalit-icon-button:disabled,
-  button.journalit-no-tooltip-button:disabled {
-    opacity: 0.5;
+  button.journalit-icon-button:disabled {
+    opacity: var(--journalit-control-disabled-opacity);
     cursor: not-allowed;
   }
 
-  button.journalit-icon-button,
-  button.journalit-no-tooltip-button {
+  button.journalit-icon-button {
     min-width: var(--journalit-control-height);
     min-height: var(--journalit-control-height);
-    padding: 6px;
+    padding: var(--journalit-control-icon-padding);
     background-color: transparent;
     color: var(--text-muted);
   }
 
-  button.journalit-no-tooltip-button {
-    position: relative;
-    box-sizing: content-box;
-    margin: 0 2px;
-  }
-
-  button.journalit-icon-button:hover:not(:disabled),
-  button.journalit-no-tooltip-button:hover:not(:disabled) {
+  button.journalit-icon-button:hover:not(:disabled) {
     background-color: var(--journalit-control-overlay-hover);
     color: var(--text-normal);
-  }
-
-  button.journalit-no-tooltip-button:active:not(:disabled) {
-    background-color: var(--background-modifier-active);
-    transform: translateY(1px);
-  }
-
-  button.journalit-no-tooltip-button svg {
-    width: 18px;
-    height: 18px;
-    pointer-events: none;
-    fill: none;
   }
 
   button.journalit-toolbar-icon-button {
@@ -159,20 +169,20 @@ export const BUTTON_STYLES = `
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    gap: 4px;
+    gap: var(--journalit-control-gap-compact);
     box-sizing: border-box;
     width: auto;
     height: var(--journalit-control-height);
-    min-width: 24px;
-    min-height: 24px;
-    padding: 0 10px;
+    min-width: var(--journalit-control-height-compact);
+    min-height: var(--journalit-control-height-compact);
+    padding: 0 var(--journalit-control-padding-inline-toolbar);
     border: 0;
     border-radius: var(--journalit-control-radius);
     background: var(--journalit-control-secondary-fill);
     box-shadow: var(--journalit-control-secondary-shadow);
     color: var(--text-normal);
-    font-size: 12px;
-    font-weight: 500;
+    font-size: var(--font-ui-smaller);
+    font-weight: var(--journalit-control-font-weight);
     line-height: 1;
     white-space: nowrap;
   }
@@ -180,5 +190,99 @@ export const BUTTON_STYLES = `
   button.journalit-toolbar-icon-button:hover:not(:disabled) {
     background: var(--journalit-control-secondary-fill-hover);
     color: var(--text-normal);
+  }
+
+  button.journalit-button.journalit-button--link {
+    display: inline;
+    height: auto;
+    min-height: 0;
+    padding: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    color: var(--text-accent);
+    font-size: inherit;
+    line-height: inherit;
+    vertical-align: baseline;
+  }
+
+  button.journalit-button.journalit-button--link:hover:not(:disabled) {
+    background: transparent;
+    color: var(--text-accent-hover);
+    text-decoration: underline;
+  }
+
+  button.journalit-button.journalit-button--link .journalit-button__label {
+    display: inline;
+    padding-block: 0;
+    text-box: normal;
+  }
+
+  button.journalit-chip,
+  span.journalit-chip {
+    -webkit-appearance: none;
+    appearance: none;
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--size-4-1);
+    --journalit-chip-height: 22px;
+    width: auto;
+    height: var(--journalit-chip-height);
+    min-height: 0;
+    margin: 0;
+    padding: 0 var(--size-4-2);
+    border: 0;
+    border-radius: var(--journalit-radius-sm);
+    background: transparent;
+    box-shadow: var(--journalit-control-secondary-shadow);
+    color: var(--text-muted);
+    font-family: inherit;
+    font-size: var(--font-ui-smaller);
+    font-weight: var(--journalit-control-font-weight);
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  button.journalit-chip {
+    cursor: pointer;
+    transition:
+      background var(--journalit-motion-fast) var(--journalit-easing-standard),
+      color var(--journalit-motion-fast) var(--journalit-easing-standard);
+  }
+
+  button.journalit-chip:hover:not(:disabled) {
+    background: var(--journalit-control-overlay-hover);
+    color: var(--text-normal);
+  }
+
+  button.journalit-chip[aria-pressed='true'] {
+    background: transparent;
+    box-shadow: inset 0 0 0 1px var(--interactive-accent);
+    color: var(--text-normal);
+  }
+
+  button.journalit-chip:focus-visible {
+    outline: var(--journalit-control-focus-width) solid
+      var(--journalit-control-focus);
+    outline-offset: var(--journalit-control-focus-offset);
+  }
+
+  span.journalit-chip--static {
+    background: var(--journalit-control-secondary-fill);
+    color: var(--text-normal);
+  }
+
+  .journalit-chip__lead {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    --journalit-chip-lead-size: 14px;
+    min-width: var(--journalit-chip-lead-size);
+    height: var(--journalit-chip-lead-size);
+    border-radius: calc(var(--journalit-chip-lead-size) / 2);
+    background: var(--background-modifier-hover);
+    color: var(--text-muted);
+    font-size: calc(var(--journalit-font-size-caption) * 0.85);
   }
 `;

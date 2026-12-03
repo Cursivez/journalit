@@ -1,7 +1,4 @@
-
-
 import { useState, useEffect, useRef, useCallback } from 'react';
-
 
 export function useDebounced<T>(value: T, delay: number): T {
   const [debouncedValue, setDebouncedValue] = useState<T>(value);
@@ -18,7 +15,6 @@ export function useDebounced<T>(value: T, delay: number): T {
 
   return debouncedValue;
 }
-
 
 export function useDebouncedFunction<Args extends unknown[], Return>(
   fn: (...args: Args) => Return,
@@ -60,7 +56,6 @@ export function useDebouncedFunction<Args extends unknown[], Return>(
     [fn, delay, options.leading, options.trailing]
   );
 
-  
   useEffect(() => {
     return () => {
       if (timeoutRef.current) {

@@ -11,11 +11,8 @@ import {
 import type { ActionBatchService } from './ActionBatchService';
 import { DisplayPolicyProvider } from '../../contexts/DisplayPolicyContext';
 
-
 const OUTCOME_MS = 5_000;
-
 const EXPIRY_REFRESH_MS = 30_000;
-
 const LEAVE_MS = 300;
 
 const CONTAINER_CLASS = 'journalit-agent-approval-toast';
@@ -26,16 +23,15 @@ type ApprovalSource = Pick<
   'listPendingApprovals' | 'decide' | 'subscribe'
 >;
 
-
 export class AgentApprovalCardController {
   private container: HTMLElement | null = null;
   private root: Root | null = null;
-  
   private readonly hidden = new Set<string>();
   private outcome: AgentApprovalOutcome | null = null;
   private outcomeTimer: number | null = null;
   private refreshTimer: number | null = null;
   private leaveTimer: number | null = null;
+  private disposed = false;
   private readonly unsubscribe: () => void;
 
   constructor(private readonly source: ApprovalSource) {
@@ -44,6 +40,7 @@ export class AgentApprovalCardController {
   }
 
   dispose(): void {
+    this.disposed = true;
     this.unsubscribe();
     this.clearOutcomeTimer();
     if (this.leaveTimer !== null) window.clearTimeout(this.leaveTimer);
@@ -64,9 +61,6 @@ export class AgentApprovalCardController {
       this.leave();
       return;
     }
-    
-    
-    
     this.enter().render(
       createElement(
         DisplayPolicyProvider,
@@ -82,12 +76,12 @@ export class AgentApprovalCardController {
   }
 
   private decide(previewId: string, decision: 'approved' | 'denied'): void {
-    
-    this.showOutcome(decision);
-    if (!this.source.decide(previewId, decision)) {
-      this.showOutcome('expired');
+    this.showOutcome(decision === 'approved' ? 'applying' : 'denied');
+    void this.source.decide(previewId, decision).then((outcome) => {
+      if (this.disposed) return;
+      this.showOutcome(outcome);
       this.update();
-    }
+    });
   }
 
   private dismiss(): void {
@@ -114,7 +108,6 @@ export class AgentApprovalCardController {
     this.outcomeTimer = null;
   }
 
-  
   private enter(): Root {
     if (this.leaveTimer !== null) {
       window.clearTimeout(this.leaveTimer);
@@ -139,7 +132,6 @@ export class AgentApprovalCardController {
     return root;
   }
 
-  
   private leave(): void {
     if (!this.container || this.leaveTimer !== null) return;
     this.container.classList.remove(VISIBLE_CLASS);

@@ -1,7 +1,4 @@
-
-
 import React, { useState, useEffect } from 'react';
-import { Notice } from 'obsidian';
 import JournalitPlugin from '../../../main';
 import { Button } from '../../../components/ui/Button';
 import { Select } from '../../../components/core/Select';
@@ -10,6 +7,7 @@ import { t } from '../../../lang/helpers';
 import { ErrorHandler } from '../../../utils/errorHandler';
 import { SupportErrorDetails } from '../../../utils/supportReport';
 import { eventBus } from '../../../services/events/EventBus';
+import { notify, notifyError } from '../../../utils/notify';
 
 interface AccountLinkingManagerProps {
   plugin: JournalitPlugin;
@@ -33,7 +31,6 @@ export const AccountLinkingManager: React.FC<AccountLinkingManagerProps> = ({
     Array<{ id: string; name: string }>
   >([]);
 
-  
   useEffect(() => {
     let cancelled = false;
 
@@ -61,7 +58,7 @@ export const AccountLinkingManager: React.FC<AccountLinkingManagerProps> = ({
 
   const handleRelinkAccount = async () => {
     if (!selectedSourceAccount || !selectedTargetAccount) {
-      new Notice(t('settings.account-linking.error.select-both'));
+      notifyError(t('settings.account-linking.error.select-both'));
       return;
     }
 
@@ -69,7 +66,6 @@ export const AccountLinkingManager: React.FC<AccountLinkingManagerProps> = ({
     onErrorChange?.(null);
 
     try {
-      
       const sourceAccount = accounts.find(
         (acc) => acc.accountId === selectedSourceAccount
       );
@@ -77,7 +73,6 @@ export const AccountLinkingManager: React.FC<AccountLinkingManagerProps> = ({
         throw new Error(t('settings.account-linking.error.source-not-found'));
       }
 
-      
       const targetObsidianAccount = obsidianAccounts.find(
         (acc) => acc.id === selectedTargetAccount
       );
@@ -85,7 +80,6 @@ export const AccountLinkingManager: React.FC<AccountLinkingManagerProps> = ({
         throw new Error(t('settings.account-linking.error.target-not-found'));
       }
 
-      
       const currentMapping =
         plugin.settings.backendIntegration?.accountMapping || {};
       const currentAccountName =
@@ -94,12 +88,11 @@ export const AccountLinkingManager: React.FC<AccountLinkingManagerProps> = ({
         `Account-${selectedSourceAccount}`;
 
       if (currentAccountName === targetObsidianAccount.name) {
-        new Notice(t('settings.account-linking.error.already-linked'));
+        notifyError(t('settings.account-linking.error.already-linked'));
         setIsProcessing(false);
         return;
       }
 
-      
       const serviceManager = plugin.serviceManager;
       if (!serviceManager) {
         throw new Error(t('settings.account-linking.error.service-manager'));
@@ -111,9 +104,6 @@ export const AccountLinkingManager: React.FC<AccountLinkingManagerProps> = ({
         throw new Error(t('settings.account-linking.error.backend-service'));
       }
 
-      
-      
-      
       const result = await backendService.relinkAccountTrades(
         selectedSourceAccount,
         currentAccountName,
@@ -168,7 +158,7 @@ export const AccountLinkingManager: React.FC<AccountLinkingManagerProps> = ({
         });
       }
 
-      new Notice(
+      notify(
         t('settings.account-linking.success.relinked', {
           count: String(result.updatedCount),
           source: sourceAccount.displayName || '',
@@ -178,11 +168,9 @@ export const AccountLinkingManager: React.FC<AccountLinkingManagerProps> = ({
 
       onErrorChange?.(null);
 
-      
       setSelectedSourceAccount('');
       setSelectedTargetAccount('');
 
-      
       void onAccountsUpdated();
     } catch (error) {
       console.error('Failed to relink account:', error);
@@ -201,10 +189,9 @@ export const AccountLinkingManager: React.FC<AccountLinkingManagerProps> = ({
         timestamp: new Date().toISOString(),
       });
       ErrorHandler.logError(error, errorContext);
-      new Notice(
-        t('settings.account-linking.error.relink-failed', {
-          error: errorMessage,
-        })
+      notifyError(
+        t('settings.account-linking.error.relink-failed'),
+        errorMessage
       );
     } finally {
       setIsProcessing(false);

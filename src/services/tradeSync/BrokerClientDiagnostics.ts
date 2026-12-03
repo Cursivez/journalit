@@ -12,7 +12,6 @@ import type {
   BrokerSyncProviderId,
 } from './types';
 
-
 export class BrokerClientDiagnostics implements BrokerSyncDiagnostics {
   private readonly tradovate: TradovateClientDiagnosticsService;
   private readonly hyperliquid: HyperliquidClientDiagnosticsService;

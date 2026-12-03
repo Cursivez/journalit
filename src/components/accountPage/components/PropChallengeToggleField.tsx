@@ -1,5 +1,3 @@
-
-
 import React, { useId } from 'react';
 import ToggleSwitch from '../../ui/ToggleSwitch';
 import { t } from '../../../lang/helpers';

@@ -1,5 +1,3 @@
-
-
 import React from 'react';
 import { BaseWidget, BaseWidgetProps } from './BaseWidget';
 import type { Trade } from '../../utils/dataUtils';
@@ -19,7 +17,7 @@ import {
   getTradeAnalyticsDate,
 } from '../../../../utils/tradeAnalyticsDate';
 import { getDisplayPnL, getAccountCount } from '../../../../utils/pnlUtils';
-import { classifyPnLWithBreakEvenSettings } from '../../../../utils/breakEvenRange';
+import { classifyTradePnL } from '../../../../utils/breakEvenRange';
 import { t } from '../../../../lang/helpers';
 import { getTradeDirectionDisplayLabel } from '../../../../utils/tradeDirectionDisplay';
 import { getTradeNotePath } from '../../../../utils/chartUtils';
@@ -28,14 +26,12 @@ type RecentTradeRow = {
   trade: Trade;
   analyticsDate: Date;
   realizedPnL: number | undefined;
-  
   inA?: boolean;
   inB?: boolean;
 };
 
 const recentRowKey = (row: RecentTradeRow) =>
   `${row.trade.path}-${row.analyticsDate.toISOString()}-${row.realizedPnL ?? 'trade'}`;
-
 
 const MembershipDots: React.FC<{ inA: boolean; inB: boolean }> = ({
   inA,
@@ -59,7 +55,6 @@ const MembershipDots: React.FC<{ inA: boolean; inB: boolean }> = ({
   );
 };
 
-
 const RecentTradesWidgetComponent: React.FC<BaseWidgetProps> = () => {
   const plugin = usePlugin();
   const { formatValue, shouldMask } = useDisplayFormatter();
@@ -68,10 +63,8 @@ const RecentTradesWidgetComponent: React.FC<BaseWidgetProps> = () => {
   const applyAccountCountMultiplier = false;
   const analyticsDateBasis = getAnalyticsDateBasis(plugin?.settings);
 
-  
   const openTradeNote = (tradePath: string) => {
     if (plugin) {
-      
       void plugin.openFile(getTradeNotePath(tradePath), true);
     }
   };
@@ -79,9 +72,6 @@ const RecentTradesWidgetComponent: React.FC<BaseWidgetProps> = () => {
   return (
     <BaseWidget skeletonType="table">
       {(data, _dateFormat, _filters, compare) => {
-        
-        
-        
         const recentRows = (source: typeof data): RecentTradeRow[] => {
           const hasRealizedEventRows =
             analyticsDateBasis === 'exit' &&
@@ -108,11 +98,9 @@ const RecentTradesWidgetComponent: React.FC<BaseWidgetProps> = () => {
               ];
             })
             .sort((a, b) => safeDateSort(b.analyticsDate, a.analyticsDate))
-            .slice(0, 10); 
+            .slice(0, 10);
         };
         const aRows = recentRows(data);
-        
-        
         const recentTrades: RecentTradeRow[] = compare
           ? (() => {
               const bKeys = new Set(recentRows(compare.data).map(recentRowKey));
@@ -138,7 +126,6 @@ const RecentTradesWidgetComponent: React.FC<BaseWidgetProps> = () => {
 
         return (
           <div className="journalit-dashboard-recent-trades">
-            
             <table
               role="table"
               className={`journalit-dashboard-recent-trades-table${comparing ? ' journalit-dashboard-recent-trades-table--compare' : ''}`}
@@ -186,10 +173,8 @@ const RecentTradesWidgetComponent: React.FC<BaseWidgetProps> = () => {
                           iconSize={32}
                           actionButtonText={t('button.add-trade')}
                           onActionButtonClick={() => {
-                            
                             if (!plugin || !plugin.app) return;
 
-                            
                             const drawer = new TradeFormDrawer({
                               app: plugin.app,
                               plugin,
@@ -213,7 +198,6 @@ const RecentTradesWidgetComponent: React.FC<BaseWidgetProps> = () => {
                       _originalPnlWasNull: trade._originalPnlWasNull,
                     });
 
-                    
                     const basePnL = realizedPnL ?? getEffectivePnL(trade);
                     const accountCount = getAccountCount(trade);
                     const displayPnL = getDisplayPnL(
@@ -228,10 +212,12 @@ const RecentTradesWidgetComponent: React.FC<BaseWidgetProps> = () => {
                           trade.breakEvenAccountCurrentBalance)
                         : trade.breakEvenAccountCurrentBalance;
 
-                    const outcome = classifyPnLWithBreakEvenSettings(
+                    const outcome = classifyTradePnL(
                       displayPnL,
                       plugin?.settings?.trade,
-                      breakEvenBalanceForDisplay
+                      breakEvenBalanceForDisplay,
+                      trade,
+                      { pnlAtSnapshotScale: basePnL }
                     );
                     const isRealizedEvent = realizedPnL !== undefined;
                     const isPositive =
@@ -302,7 +288,6 @@ const RecentTradesWidgetComponent: React.FC<BaseWidgetProps> = () => {
                                     trade.riskAmount,
                                     defaultRiskAmount
                                   );
-                                
                                 const displayCurrency =
                                   data.metrics.isMultiCurrency &&
                                   data.metrics.conversionBaseCurrency
@@ -328,6 +313,5 @@ const RecentTradesWidgetComponent: React.FC<BaseWidgetProps> = () => {
     </BaseWidget>
   );
 };
-
 
 export const RecentTradesWidget = React.memo(RecentTradesWidgetComponent);

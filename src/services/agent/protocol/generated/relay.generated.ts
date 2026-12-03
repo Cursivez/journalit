@@ -152,6 +152,9 @@ input: MistakeMergeInput
 action: "mistake.rename"
 input: MistakeRenameInput
 } | {
+action: "mistake.update"
+input: MistakeUpdateInput
+} | {
 action: "prop_challenge.add_cost"
 input: PropChallengeAddCostInput
 } | {
@@ -326,20 +329,32 @@ input: TradeAddImagesInput
 action: "trade.create"
 input: TradeCreateInput
 } | {
+action: "trade.create_plan"
+input: TradeCreatePlanInput
+} | {
 action: "trade.delete"
 input: TradeDeleteInput
 } | {
 action: "trade.remove_images"
 input: TradeRemoveImagesInput
 } | {
+action: "trade.repair_properties"
+input: TradeRepairPropertiesInput
+} | {
 action: "trade.set_image_annotations"
 input: TradeSetImageAnnotationsInput
+} | {
+action: "trade.set_plan_outcome"
+input: TradeSetPlanOutcomeInput
 } | {
 action: "trade.set_type"
 input: TradeSetTypeInput
 } | {
 action: "trade.update"
 input: TradeUpdateInput
+} | {
+action: "verified_share.revoke"
+input: VerifiedShareRevokeInput
 })[]
 mode: "preview"
 } | {
@@ -546,9 +561,9 @@ export type DirectionValues = ("long" | "short")[]
 
 export type StatusValues = ("open" | "partially_closed" | "closed" | "win" | "loss" | "breakeven" | "cancelled")[]
 
-export type TradeTypeValues = ("regular" | "missed" | "backtest")[]
+export type TradeNoteTypeValues = ("regular" | "missed" | "backtest" | "planned")[]
 
-export type ReviewStatusValues = ("reviewed" | "unreviewed")[]
+export type ReviewStatusValues = ("reviewed" | "unreviewed" | "skipped")[]
 
 export type RatingValues = ("5" | "4" | "3" | "2" | "1" | "unrated")[]
 
@@ -567,6 +582,12 @@ export type CustomFieldOptions = CustomFieldOption[]
 export type CustomFieldOptions1 = CustomFieldOption[]
 
 export type DashboardStatusValues = ("open" | "win" | "loss" | "breakeven" | "cancelled")[]
+
+export type TradeTypeValues = ("regular" | "missed" | "backtest")[]
+
+export type LabelList = string[]
+
+export type PlanItems = PlanItem[]
 
 export type MarketBias = MarketBiasEntry[]
 
@@ -593,9 +614,9 @@ export type WorkflowQuestions = TradeGateQuestion[]
 
 export type SettingsFavoriteAccounts = string[]
 
-export type LabelList = string[]
-
 export type PreferenceList = string[]
+
+export type SetupIdList = string[]
 
 export type StopLossList = PlannedTarget[]
 
@@ -839,7 +860,11 @@ mistakes?: StringValues
 directions?: DirectionValues
 status?: StatusValues
 pnl?: NumberRange
-trade_types?: TradeTypeValues
+trade_types?: TradeNoteTypeValues
+
+plan_statuses?: ("open" | "taken" | "missed" | "not_triggered" | "cancelled")[]
+
+has_plan?: boolean
 review_status?: ReviewStatusValues
 ratings?: RatingValues
 market_bias?: MarketBiasValues
@@ -1227,6 +1252,41 @@ source_value: string
 
 target_value: string
 }
+export interface MistakeUpdateInput {
+
+name: string
+
+expected_revision: string
+fields: MistakeFields
+}
+
+export interface MistakeFields {
+
+status?: ("active" | "archived")
+color?: (string | null)
+tags?: LabelList
+plan_items?: PlanItems
+
+notes?: string
+
+linked_notes?: ({
+trade_id: string
+} | {
+review: ReviewIdentity
+} | {
+setup_id: string
+} | {
+key: string
+})[]
+}
+export interface PlanItem {
+label: string
+done: boolean
+}
+export interface ReviewIdentity {
+period: ("day" | "week" | "month" | "quarter" | "year")
+period_start: string
+}
 
 export interface PropChallengeAddCostInput {
 account_id: string
@@ -1388,10 +1448,6 @@ review: ReviewIdentity
 widget: string
 
 sources: TradeMediaSource[]
-}
-export interface ReviewIdentity {
-period: ("day" | "week" | "month" | "quarter" | "year")
-period_start: string
 }
 export interface TradeMediaSource {
 trade_id: string
@@ -1761,6 +1817,18 @@ currencies?: ("AUD" | "CAD" | "CHF" | "EUR" | "GBP" | "JPY" | "NZD" | "USD")[]
 impacts?: ("none" | "low" | "medium" | "high")[]
 
 include_holidays?: boolean
+
+impact_overrides?: SettingsCalendarImpactOverride[]
+}
+
+export interface SettingsCalendarImpactOverride {
+
+source: string
+
+event: string
+
+currency: string
+impact: ("none" | "low" | "medium" | "high")
 }
 export interface SettingsSetReviewAutomationInput {
 
@@ -1794,11 +1862,17 @@ export interface SettingsRiskDisplayValues {
 
 default_risk_amount?: number
 
+default_risk_mode?: ("fixed" | "percent")
+
+default_risk_percent?: number
+
 display_r_multiples?: boolean
 
 hide_dollar_amounts_in_shares?: boolean
 
 hide_dollar_amounts_in_r_mode?: boolean
+
+verified_share_marks?: boolean
 
 mae_mfe_input_mode?: ("price" | "dollar")
 
@@ -2024,12 +2098,14 @@ contract_size?: number
 
 leverage_ratio?: number
 setup_id?: string
+setup_ids?: SetupIdList
 account_id?: string
 stop_loss?: number
 stop_losses?: StopLossList
 take_profit?: number
 take_profits?: TakeProfitList
 risk_amount?: number
+risk_from_balance?: RiskFromBalance
 ideal_exits?: IdealExitList
 
 mae?: number
@@ -2070,6 +2146,10 @@ thesis?: string
 rating?: (0.5 | 1 | 1.5 | 2 | 2.5 | 3 | 3.5 | 4 | 4.5 | 5)
 
 notes?: string
+
+plan_trade_id?: string
+
+account_ids?: string[]
 }
 
 export interface Executions {
@@ -2099,6 +2179,12 @@ close_percent?: number
 size?: number
 }
 
+export interface RiskFromBalance {
+percent: number
+
+account_id?: string
+}
+
 export interface IdealExit {
 price: number
 time?: string
@@ -2115,6 +2201,26 @@ export interface Dividend {
 time: string
 amount: number
 }
+
+export interface TradeCreatePlanInput {
+
+instrument: string
+asset_type: ("stock" | "futures" | "forex" | "crypto" | "options" | "cfd")
+direction: ("long" | "short")
+
+plan_date: string
+account_id?: string
+setup_id?: string
+
+planned_entry?: number
+
+planned_size?: number
+stop_losses?: StopLossList
+take_profits?: TakeProfitList
+
+trigger?: string
+tags?: LabelBatch2
+}
 export interface TradeDeleteInput {
 trade_id: string
 }
@@ -2126,10 +2232,27 @@ media_ids?: string[]
 
 urls?: string[]
 }
+export interface TradeRepairPropertiesInput {
+
+path: string
+
+properties: PropertyRepair[]
+}
+export interface PropertyRepair {
+name: string
+
+value?: (string | number | boolean | null)
+}
 
 export interface TradeSetImageAnnotationsInput {
 trade_id: string
 images: ImageAnnotations
+}
+
+export interface TradeSetPlanOutcomeInput {
+trade_id: string
+
+outcome: ("open" | "taken" | "missed" | "not_triggered" | "cancelled")
 }
 
 export interface TradeSetTypeInput {
@@ -2153,6 +2276,7 @@ remove_executions?: true
 ideal_exits?: IdealExitList
 dividends?: DividendList
 custom_fields?: CustomFieldChanges1
+review_answers?: TradeReviewAnswers
 }
 export interface FieldChanges1 {
 
@@ -2182,11 +2306,14 @@ leverage_ratio?: (number | null)
 entry_time?: string
 
 exit_time?: string
+
 setup_id?: (string | null)
+setup_ids?: SetupIdList
 account_id?: (string | null)
 stop_loss?: (number | null)
 take_profit?: (number | null)
 risk_amount?: (number | null)
+risk_from_balance?: RiskFromBalance
 
 mae?: (number | null)
 
@@ -2222,9 +2349,21 @@ thesis?: (string | null)
 
 reviewed?: boolean
 
+review_skipped?: boolean
+
 rating?: ((0.5 | 1 | 1.5 | 2 | 2.5 | 3 | 3.5 | 4 | 4.5 | 5) | null)
 
 notes?: string
+
+plan_date?: string
+
+trigger?: (string | null)
+
+planned_entry?: (number | null)
+
+planned_size?: (number | null)
+
+plan_trade_id?: (string | null)
 }
 
 export interface OptionContract1 {
@@ -2233,6 +2372,21 @@ strike: number
 expiration: string
 
 contract_size?: number
+}
+
+export interface TradeReviewAnswers {
+review: ReviewIdentity
+
+answers: {
+
+question_id: string
+answer: string
+}[]
+}
+
+export interface VerifiedShareRevokeInput {
+
+code: string
 }
 export interface Request1 {
 
@@ -2265,7 +2419,11 @@ mistakes?: StringValues
 directions?: DirectionValues
 status?: StatusValues
 pnl?: NumberRange
-trade_types?: TradeTypeValues
+trade_types?: TradeNoteTypeValues
+
+plan_statuses?: ("open" | "taken" | "missed" | "not_triggered" | "cancelled")[]
+
+has_plan?: boolean
 review_status?: ReviewStatusValues
 ratings?: RatingValues
 market_bias?: MarketBiasValues
@@ -2286,21 +2444,34 @@ account_ids?: IdValues1
 export interface Request3 {
 review: ReviewIdentity
 
-sections: ("summary" | "performance" | "answers" | "goals" | "checklist" | "key_levels" | "key_level_groups" | "market_bias" | "grades" | "reviewed" | "session_log" | "images" | "key_events" | "day_trade_fields")[]
+sections: ("summary" | "performance" | "answers" | "goals" | "checklist" | "key_levels" | "key_level_groups" | "market_bias" | "grades" | "reviewed" | "session_log" | "images" | "key_events" | "day_trade_fields" | "trade_review_questions")[]
 }
 export interface Request4 {
 trade_id: string
 
-sections: ("summary" | "execution" | "classification" | "risk" | "journal" | "notes" | "media" | "custom_fields" | "media_links")[]
+sections: ("summary" | "execution" | "classification" | "risk" | "journal" | "notes" | "media" | "custom_fields" | "media_links" | "plan")[]
 notes_max_chars?: number
 }
 export interface Request5 {
 
-domains: ("session_mode" | "review_templates" | "dashboard_layouts" | "home_layouts" | "option_catalogs" | "settings" | "setups" | "custom_fields" | "session_log_tags" | "accounts" | "prop_challenges" | "dashboard_comparisons")[]
+domains: ("session_mode" | "review_templates" | "dashboard_layouts" | "home_layouts" | "option_catalogs" | "settings" | "setups" | "custom_fields" | "session_log_tags" | "accounts" | "prop_challenges" | "dashboard_comparisons" | "mistakes" | "verified_shares")[]
 
 setup_ids?: string[]
 
+verified_shares_before?: string
+
 playbook_max_chars?: number
+
+mistake_names?: string[]
+
+mistake_window_trades?: (25 | 50 | 100)
+
+mistake_date_range?: {
+from: string
+to: string
+}
+
+mistake_notes_max_chars?: number
 }
 export interface Request6 {
 
@@ -2311,6 +2482,17 @@ detail?: ("compact" | "standard" | "detailed")
 export interface Request7 {
 target: ({
 kind: "home"
+
+period?: ({
+preset: ("this_week" | "this_month" | "this_quarter" | "this_year" | "all_time")
+} | {
+date: {
+from: string
+to: string
+}
+} | {
+recent: RecentPeriod
+})
 } | {
 kind: "dashboard"
 filters?: DashboardFilters
@@ -2358,6 +2540,11 @@ kind: "account_dashboard"
 } | {
 kind: "setups"
 } | {
+kind: "mistakes"
+} | {
+kind: "mistake"
+name: string
+} | {
 kind: "economic_calendar"
 } | {
 kind: "review_for_date"
@@ -2398,7 +2585,7 @@ custom_fields?: CustomFieldClauses
 }
 export interface Request8 {
 
-fields: ("trade_id" | "symbol" | "direction" | "status" | "entry_time" | "exit_time" | "account_id" | "setup_id" | "volume" | "entry_price" | "exit_price" | "pnl" | "commission" | "r_multiple" | "tags" | "mistakes" | "rating" | "market_bias" | "trade_revision")[]
+fields: ("trade_id" | "symbol" | "direction" | "status" | "entry_time" | "exit_time" | "account_id" | "setup_id" | "volume" | "entry_price" | "exit_price" | "pnl" | "commission" | "r_multiple" | "tags" | "mistakes" | "rating" | "market_bias" | "trade_revision" | "plan_trade_id" | "plan_status" | "plan_date")[]
 filters?: TradeFilters1
 
 sort?: {
@@ -2440,6 +2627,7 @@ last_trading_day: string
 calculation_context: CalculationContext
 mistake_cost: {
 clean: Outcome
+
 clean_unreviewed_count: number
 with_mistakes: Outcome
 
@@ -2451,6 +2639,17 @@ contract_version: "1.0.0"
 contract_digest: string
 cached: boolean
 row_count?: number
+
+warnings?: AgentWarning[]
+}
+
+export interface AgentWarning {
+code: "unreadable_trade_note"
+path: string
+line?: number
+field?: string
+message: string
+hint: string
 }
 export interface CalculationContext {
 currency: string
@@ -2559,7 +2758,7 @@ retryable: boolean
 details?: {
 field: string
 
-reason: ("connection_not_usable" | "connection_not_found" | "connection_busy" | "connection_needs_reconnect" | "journalit_offline" | "connection_limit_exceeded" | "connection_action_unsupported" | "connection_unavailable" | "missed_trades_unsupported" | "action_invalid" | "action_target_not_found" | "action_conflict" | "action_limit_exceeded" | "action_unsupported" | "action_not_permitted" | "preview_expired" | "changes_unavailable" | "result_too_large" | "request_contract_violation")
+reason: ("connection_not_usable" | "connection_not_found" | "connection_busy" | "connection_needs_reconnect" | "journalit_offline" | "connection_limit_exceeded" | "connection_action_unsupported" | "connection_unavailable" | "missed_trades_unsupported" | "planned_trades_unsupported" | "action_invalid" | "action_overlaps_batch" | "action_target_not_found" | "action_conflict" | "action_limit_exceeded" | "action_unsupported" | "action_not_permitted" | "trade_has_multiple_setups" | "preview_expired" | "changes_unavailable" | "result_too_large" | "request_contract_violation")
 }[]
 }
 export interface Preview {
@@ -2720,6 +2919,10 @@ summary: MistakeMergeResult
 action: "mistake.rename"
 index: number
 summary: MistakeRenameResult
+} | {
+action: "mistake.update"
+index: number
+summary: MistakeUpdateSummary
 } | {
 action: "prop_challenge.add_cost"
 index: number
@@ -2953,6 +3156,10 @@ action: "trade.create"
 index: number
 summary: TradeCreateSummary
 } | {
+action: "trade.create_plan"
+index: number
+summary: TradeCreatePlanSummary
+} | {
 action: "trade.delete"
 index: number
 summary: TradeDeleteSummary
@@ -2961,9 +3168,17 @@ action: "trade.remove_images"
 index: number
 summary: TradeRemoveImagesSummary
 } | {
+action: "trade.repair_properties"
+index: number
+summary: TradeRepairPropertiesSummary
+} | {
 action: "trade.set_image_annotations"
 index: number
 summary: TradeSetImageAnnotationsSummary
+} | {
+action: "trade.set_plan_outcome"
+index: number
+summary: TradeSetPlanOutcomeSummary
 } | {
 action: "trade.set_type"
 index: number
@@ -2972,6 +3187,10 @@ summary: TradeSetTypeSummary
 action: "trade.update"
 index: number
 summary: TradeUpdateSummary
+} | {
+action: "verified_share.revoke"
+index: number
+summary: VerifiedShareRevokeSummary
 })[]
 approval: Approval
 expires_at: string
@@ -3472,6 +3691,13 @@ affected_review_count: number
 affected_note_count: number
 message: string
 }
+export interface MistakeUpdateSummary {
+
+name: string
+base_revision: string
+
+changed_fields: ("status" | "color" | "tags" | "plan_items" | "notes" | "linked_notes")[]
+}
 export interface PropChallengeAddCostSummary {
 account_id: string
 kind: ("purchase" | "reset" | "activation" | "other")
@@ -3806,7 +4032,7 @@ message: string
 export interface SettingsSetRiskDisplaySummary {
 action: "set_risk_display"
 
-changed_fields: ("default_risk_amount" | "display_r_multiples" | "hide_dollar_amounts_in_shares" | "hide_dollar_amounts_in_r_mode" | "mae_mfe_input_mode" | "mae_mfe_display_unit")[]
+changed_fields: ("default_risk_amount" | "default_risk_mode" | "default_risk_percent" | "display_r_multiples" | "hide_dollar_amounts_in_shares" | "hide_dollar_amounts_in_r_mode" | "verified_share_marks" | "mae_mfe_input_mode" | "mae_mfe_display_unit")[]
 message: string
 }
 export interface SettingsSetBreakEvenSummary {
@@ -3830,7 +4056,7 @@ message: string
 export interface SettingsSetEconomicCalendarSummary {
 action: "set_economic_calendar"
 
-changed_fields: ("auto_import" | "currencies" | "impacts" | "include_holidays")[]
+changed_fields: ("auto_import" | "currencies" | "impacts" | "include_holidays" | "impact_overrides")[]
 message: string
 }
 export interface SettingsSetSessionScheduleSummary {
@@ -3893,11 +4119,17 @@ export interface SettingsRiskDisplay {
 revision: string
 default_risk_amount: number
 
+default_risk_mode?: ("fixed" | "percent")
+
+default_risk_percent?: number
+
 display_r_multiples: boolean
 
 hide_dollar_amounts_in_shares: boolean
 
 hide_dollar_amounts_in_r_mode?: boolean
+
+verified_share_marks?: boolean
 mae_mfe_input_mode: ("price" | "dollar")
 mae_mfe_display_unit: ("dollar" | "ticks")
 }
@@ -3951,6 +4183,8 @@ currencies: ("AUD" | "CAD" | "CHF" | "EUR" | "GBP" | "JPY" | "NZD" | "USD")[]
 impacts: ("none" | "low" | "medium" | "high")[]
 
 include_holidays: boolean
+
+impact_overrides?: SettingsCalendarImpactOverride[]
 }
 
 export interface SettingsSessionSchedule {
@@ -4218,10 +4452,22 @@ executions?: Executions
 entry_time?: string
 status: ("open" | "partially_closed" | "closed")
 pnl: (number | null)
+
+risk_amount?: (number | null)
+}
+
+export interface TradeCreatePlanSummary {
+
+instrument: string
+asset_type: ("stock" | "futures" | "forex" | "crypto" | "options" | "cfd")
+direction: ("long" | "short")
+
+plan_date: string
 }
 export interface TradeDeleteSummary {
 trade_id: string
-trade_type: ("regular" | "missed" | "backtest")
+
+trade_type: ("regular" | "missed" | "backtest" | "planned")
 base_revision: number
 }
 export interface TradeRemoveImagesSummary {
@@ -4229,12 +4475,32 @@ trade_id: string
 base_revision: number
 image_count: number
 }
+export interface TradeRepairPropertiesSummary {
+path: string
+
+properties: PropertyRepairChange[]
+}
+export interface PropertyRepairChange {
+name: string
+
+before: string
+
+after: string
+}
 
 export interface TradeSetImageAnnotationsSummary {
 trade_id: string
 base_revision: number
 effective: boolean
 images: ImageAnnotationChanges
+}
+export interface TradeSetPlanOutcomeSummary {
+trade_id: string
+base_revision: number
+
+source_outcome: ("open" | "taken" | "missed" | "not_triggered" | "cancelled")
+
+target_outcome: ("open" | "taken" | "missed" | "not_triggered" | "cancelled")
 }
 export interface TradeSetTypeSummary {
 trade_id: string
@@ -4261,6 +4527,14 @@ remove_executions?: true
 ideal_exits?: IdealExitList
 dividends?: DividendList
 custom_fields?: CustomFieldChanges1
+review_answers?: TradeReviewAnswers
+}
+export interface VerifiedShareRevokeSummary {
+
+code: string
+instrument?: string
+created_at?: string
+already_revoked: boolean
 }
 export interface Approval {
 
@@ -4464,6 +4738,11 @@ action: "mistake.rename"
 index: number
 outcome: "applied"
 result: MistakeRenameResult
+} | {
+action: "mistake.update"
+index: number
+outcome: "applied"
+result: MistakeUpdateResult
 } | {
 action: "prop_challenge.add_cost"
 index: number
@@ -4755,6 +5034,11 @@ index: number
 outcome: "applied"
 result: TradeCreateResult
 } | {
+action: "trade.create_plan"
+index: number
+outcome: "applied"
+result: TradeCreatePlanResult
+} | {
 action: "trade.delete"
 index: number
 outcome: "applied"
@@ -4765,10 +5049,20 @@ index: number
 outcome: "applied"
 result: TradeRemoveImagesResult
 } | {
+action: "trade.repair_properties"
+index: number
+outcome: "applied"
+result: TradeRepairPropertiesResult
+} | {
 action: "trade.set_image_annotations"
 index: number
 outcome: "applied"
 result: TradeSetImageAnnotationsResult
+} | {
+action: "trade.set_plan_outcome"
+index: number
+outcome: "applied"
+result: TradeSetPlanOutcomeResult
 } | {
 action: "trade.set_type"
 index: number
@@ -4779,13 +5073,18 @@ action: "trade.update"
 index: number
 outcome: "applied"
 result: TradeUpdateResult
+} | {
+action: "verified_share.revoke"
+index: number
+outcome: "applied"
+result: VerifiedShareRevokeResult
 }) | ({
-action: ("account.add_transaction" | "account.create" | "account.delete" | "account.delete_transaction" | "account.rename" | "account.update" | "account_type.create" | "account_type.delete" | "account_type.move" | "account_type.rename" | "custom_field.create" | "custom_field.delete" | "custom_field.reorder" | "custom_field.update" | "dashboard_comparison.create" | "dashboard_comparison.delete" | "dashboard_comparison.update" | "dashboard_layout.create" | "dashboard_layout.delete" | "dashboard_layout.duplicate" | "dashboard_layout.rename" | "dashboard_layout.set_active" | "dashboard_layout.update" | "event.create" | "event.delete" | "event.merge" | "event.rename" | "event.update_style" | "home_goal.set" | "home_layout.create" | "home_layout.delete" | "home_layout.duplicate" | "home_layout.rename" | "home_layout.set_active" | "home_layout.update" | "mistake.create" | "mistake.delete" | "mistake.merge" | "mistake.rename" | "prop_challenge.add_cost" | "prop_challenge.add_prior_payout" | "prop_challenge.advance" | "prop_challenge.configure" | "prop_challenge.delete_cost" | "prop_challenge.delete_prior_payout" | "prop_challenge.fail" | "prop_challenge.remove_drawdown_floor" | "prop_challenge.reopen" | "prop_challenge.set_drawdown_floor" | "review.add_images" | "review.add_key_events" | "review.add_session_log_entries" | "review.create" | "review.delete_key_event" | "review.delete_session_log_entry" | "review.remove_images" | "review.set_day_trade_fields" | "review.set_image_annotations" | "review.update" | "review.update_key_event" | "review.update_session_log_entry" | "review_template.create" | "review_template.delete" | "review_template.duplicate" | "review_template.set_default" | "review_template.update" | "session.start_unplanned" | "session.stop_unplanned" | "session_log_tag.create" | "session_log_tag.delete" | "session_log_tag.update" | "session_workflow.create" | "session_workflow.delete" | "session_workflow.delete_question" | "session_workflow.update" | "settings.set_analytics_calculation" | "settings.set_break_even" | "settings.set_date_time_display" | "settings.set_display_preferences" | "settings.set_economic_calendar" | "settings.set_review_automation" | "settings.set_risk_display" | "settings.set_session_schedule" | "settings.set_trade_entry" | "settings.set_trading_day" | "setup.create" | "setup.delete" | "setup.rename" | "setup.update" | "tag.clear_color" | "tag.create" | "tag.delete" | "tag.merge" | "tag.rename" | "tag.set_color" | "trade.add_images" | "trade.create" | "trade.delete" | "trade.remove_images" | "trade.set_image_annotations" | "trade.set_type" | "trade.update")
+action: ("account.add_transaction" | "account.create" | "account.delete" | "account.delete_transaction" | "account.rename" | "account.update" | "account_type.create" | "account_type.delete" | "account_type.move" | "account_type.rename" | "custom_field.create" | "custom_field.delete" | "custom_field.reorder" | "custom_field.update" | "dashboard_comparison.create" | "dashboard_comparison.delete" | "dashboard_comparison.update" | "dashboard_layout.create" | "dashboard_layout.delete" | "dashboard_layout.duplicate" | "dashboard_layout.rename" | "dashboard_layout.set_active" | "dashboard_layout.update" | "event.create" | "event.delete" | "event.merge" | "event.rename" | "event.update_style" | "home_goal.set" | "home_layout.create" | "home_layout.delete" | "home_layout.duplicate" | "home_layout.rename" | "home_layout.set_active" | "home_layout.update" | "mistake.create" | "mistake.delete" | "mistake.merge" | "mistake.rename" | "mistake.update" | "prop_challenge.add_cost" | "prop_challenge.add_prior_payout" | "prop_challenge.advance" | "prop_challenge.configure" | "prop_challenge.delete_cost" | "prop_challenge.delete_prior_payout" | "prop_challenge.fail" | "prop_challenge.remove_drawdown_floor" | "prop_challenge.reopen" | "prop_challenge.set_drawdown_floor" | "review.add_images" | "review.add_key_events" | "review.add_session_log_entries" | "review.create" | "review.delete_key_event" | "review.delete_session_log_entry" | "review.remove_images" | "review.set_day_trade_fields" | "review.set_image_annotations" | "review.update" | "review.update_key_event" | "review.update_session_log_entry" | "review_template.create" | "review_template.delete" | "review_template.duplicate" | "review_template.set_default" | "review_template.update" | "session.start_unplanned" | "session.stop_unplanned" | "session_log_tag.create" | "session_log_tag.delete" | "session_log_tag.update" | "session_workflow.create" | "session_workflow.delete" | "session_workflow.delete_question" | "session_workflow.update" | "settings.set_analytics_calculation" | "settings.set_break_even" | "settings.set_date_time_display" | "settings.set_display_preferences" | "settings.set_economic_calendar" | "settings.set_review_automation" | "settings.set_risk_display" | "settings.set_session_schedule" | "settings.set_trade_entry" | "settings.set_trading_day" | "setup.create" | "setup.delete" | "setup.rename" | "setup.update" | "tag.clear_color" | "tag.create" | "tag.delete" | "tag.merge" | "tag.rename" | "tag.set_color" | "trade.add_images" | "trade.create" | "trade.create_plan" | "trade.delete" | "trade.remove_images" | "trade.repair_properties" | "trade.set_image_annotations" | "trade.set_plan_outcome" | "trade.set_type" | "trade.update" | "verified_share.revoke")
 failure: ActionFailure
 index: number
 outcome: "failed"
 } | {
-action: ("account.add_transaction" | "account.create" | "account.delete" | "account.delete_transaction" | "account.rename" | "account.update" | "account_type.create" | "account_type.delete" | "account_type.move" | "account_type.rename" | "custom_field.create" | "custom_field.delete" | "custom_field.reorder" | "custom_field.update" | "dashboard_comparison.create" | "dashboard_comparison.delete" | "dashboard_comparison.update" | "dashboard_layout.create" | "dashboard_layout.delete" | "dashboard_layout.duplicate" | "dashboard_layout.rename" | "dashboard_layout.set_active" | "dashboard_layout.update" | "event.create" | "event.delete" | "event.merge" | "event.rename" | "event.update_style" | "home_goal.set" | "home_layout.create" | "home_layout.delete" | "home_layout.duplicate" | "home_layout.rename" | "home_layout.set_active" | "home_layout.update" | "mistake.create" | "mistake.delete" | "mistake.merge" | "mistake.rename" | "prop_challenge.add_cost" | "prop_challenge.add_prior_payout" | "prop_challenge.advance" | "prop_challenge.configure" | "prop_challenge.delete_cost" | "prop_challenge.delete_prior_payout" | "prop_challenge.fail" | "prop_challenge.remove_drawdown_floor" | "prop_challenge.reopen" | "prop_challenge.set_drawdown_floor" | "review.add_images" | "review.add_key_events" | "review.add_session_log_entries" | "review.create" | "review.delete_key_event" | "review.delete_session_log_entry" | "review.remove_images" | "review.set_day_trade_fields" | "review.set_image_annotations" | "review.update" | "review.update_key_event" | "review.update_session_log_entry" | "review_template.create" | "review_template.delete" | "review_template.duplicate" | "review_template.set_default" | "review_template.update" | "session.start_unplanned" | "session.stop_unplanned" | "session_log_tag.create" | "session_log_tag.delete" | "session_log_tag.update" | "session_workflow.create" | "session_workflow.delete" | "session_workflow.delete_question" | "session_workflow.update" | "settings.set_analytics_calculation" | "settings.set_break_even" | "settings.set_date_time_display" | "settings.set_display_preferences" | "settings.set_economic_calendar" | "settings.set_review_automation" | "settings.set_risk_display" | "settings.set_session_schedule" | "settings.set_trade_entry" | "settings.set_trading_day" | "setup.create" | "setup.delete" | "setup.rename" | "setup.update" | "tag.clear_color" | "tag.create" | "tag.delete" | "tag.merge" | "tag.rename" | "tag.set_color" | "trade.add_images" | "trade.create" | "trade.delete" | "trade.remove_images" | "trade.set_image_annotations" | "trade.set_type" | "trade.update")
+action: ("account.add_transaction" | "account.create" | "account.delete" | "account.delete_transaction" | "account.rename" | "account.update" | "account_type.create" | "account_type.delete" | "account_type.move" | "account_type.rename" | "custom_field.create" | "custom_field.delete" | "custom_field.reorder" | "custom_field.update" | "dashboard_comparison.create" | "dashboard_comparison.delete" | "dashboard_comparison.update" | "dashboard_layout.create" | "dashboard_layout.delete" | "dashboard_layout.duplicate" | "dashboard_layout.rename" | "dashboard_layout.set_active" | "dashboard_layout.update" | "event.create" | "event.delete" | "event.merge" | "event.rename" | "event.update_style" | "home_goal.set" | "home_layout.create" | "home_layout.delete" | "home_layout.duplicate" | "home_layout.rename" | "home_layout.set_active" | "home_layout.update" | "mistake.create" | "mistake.delete" | "mistake.merge" | "mistake.rename" | "mistake.update" | "prop_challenge.add_cost" | "prop_challenge.add_prior_payout" | "prop_challenge.advance" | "prop_challenge.configure" | "prop_challenge.delete_cost" | "prop_challenge.delete_prior_payout" | "prop_challenge.fail" | "prop_challenge.remove_drawdown_floor" | "prop_challenge.reopen" | "prop_challenge.set_drawdown_floor" | "review.add_images" | "review.add_key_events" | "review.add_session_log_entries" | "review.create" | "review.delete_key_event" | "review.delete_session_log_entry" | "review.remove_images" | "review.set_day_trade_fields" | "review.set_image_annotations" | "review.update" | "review.update_key_event" | "review.update_session_log_entry" | "review_template.create" | "review_template.delete" | "review_template.duplicate" | "review_template.set_default" | "review_template.update" | "session.start_unplanned" | "session.stop_unplanned" | "session_log_tag.create" | "session_log_tag.delete" | "session_log_tag.update" | "session_workflow.create" | "session_workflow.delete" | "session_workflow.delete_question" | "session_workflow.update" | "settings.set_analytics_calculation" | "settings.set_break_even" | "settings.set_date_time_display" | "settings.set_display_preferences" | "settings.set_economic_calendar" | "settings.set_review_automation" | "settings.set_risk_display" | "settings.set_session_schedule" | "settings.set_trade_entry" | "settings.set_trading_day" | "setup.create" | "setup.delete" | "setup.rename" | "setup.update" | "tag.clear_color" | "tag.create" | "tag.delete" | "tag.merge" | "tag.rename" | "tag.set_color" | "trade.add_images" | "trade.create" | "trade.create_plan" | "trade.delete" | "trade.remove_images" | "trade.repair_properties" | "trade.set_image_annotations" | "trade.set_plan_outcome" | "trade.set_type" | "trade.update" | "verified_share.revoke")
 index: number
 outcome: "not_attempted"
 }))[]
@@ -4840,6 +5139,11 @@ comparison_id: string
 }
 export interface DashboardComparisonUpdateResult {
 comparison_id: string
+revision: string
+}
+export interface MistakeUpdateResult {
+
+name: string
 revision: string
 }
 export interface PropChallengeAddCostResult {
@@ -4977,6 +5281,10 @@ export interface TradeCreateResult {
 trade_id: string
 trade_revision: number
 }
+export interface TradeCreatePlanResult {
+trade_id: string
+trade_revision: number
+}
 export interface TradeDeleteResult {
 trade_id: string
 }
@@ -4984,11 +5292,20 @@ export interface TradeRemoveImagesResult {
 trade_id: string
 trade_revision: number
 }
+export interface TradeRepairPropertiesResult {
+path: string
+
+trade_id?: string
+}
 export interface TradeSetImageAnnotationsResult {
 trade_id: string
 trade_revision: number
 
 media_ids: string[]
+}
+export interface TradeSetPlanOutcomeResult {
+trade_id: string
+trade_revision: number
 }
 export interface TradeSetTypeResult {
 trade_id: string
@@ -4997,6 +5314,11 @@ trade_revision: number
 export interface TradeUpdateResult {
 trade_id: string
 trade_revision: number
+}
+export interface VerifiedShareRevokeResult {
+
+code: string
+revoked_at: string
 }
 export interface ActionFailure {
 code: ("invalid_request" | "permission_denied" | "not_found" | "conflict" | "unsupported_operation" | "write_failed" | "outcome_unknown" | "internal_error")
@@ -5272,6 +5594,17 @@ field_id: string
 value: (string | number | string[])
 }[]
 }
+
+trade_review_questions?: {
+
+win: TradeReviewQuestion[]
+
+loss: TradeReviewQuestion[]
+
+breakeven: TradeReviewQuestion[]
+
+open: TradeReviewQuestion[]
+}
 }
 }
 export interface KeyLevels1 {
@@ -5294,6 +5627,23 @@ notes?: string
 
 path?: string
 }
+export interface TradeReviewQuestion {
+
+question_id: string
+label: string
+type: ("text" | "choice")
+
+options?: {
+option_id: string
+label: string
+}[]
+
+shown_when?: {
+
+question_id: string
+option_id: string
+}
+}
 export interface Success3 {
 status: "ok"
 meta: ResultMeta
@@ -5302,7 +5652,8 @@ trade_revision: number
 sections: {
 summary?: {
 symbol?: string
-trade_type?: ("regular" | "missed" | "backtest")
+
+trade_type?: ("regular" | "missed" | "backtest" | "planned")
 asset_type?: ("stock" | "futures" | "forex" | "crypto" | "options" | "cfd")
 direction?: ("long" | "short")
 status?: ("open" | "partially_closed" | "closed" | "cancelled")
@@ -5381,6 +5732,8 @@ classification?: {
 account_id?: string
 setup_id?: string
 
+setup_ids?: string[]
+
 tags?: string[]
 
 mistakes?: string[]
@@ -5401,7 +5754,17 @@ thesis: (string | null)
 thesis_truncated: boolean
 reviewed: boolean
 
+review_skipped?: boolean
+
 rating?: ((0.5 | 1 | 1.5 | 2 | 2.5 | 3 | 3.5 | 4 | 4.5 | 5) | null)
+
+review_answers?: {
+
+question_id: string
+label?: string
+answer: string
+option_id?: string
+}[]
 }
 notes?: string
 
@@ -5416,6 +5779,19 @@ value: (string | number | string[])
 media_links?: {
 url: string
 }[]
+
+plan?: {
+
+plan_trade_id?: (string | null)
+
+plan_status?: ("open" | "taken" | "missed" | "not_triggered" | "cancelled")
+plan_date?: string
+trigger?: (string | null)
+planned_entry?: (number | null)
+planned_size?: (number | null)
+
+linked_trade_ids?: string[]
+}
 }
 
 notes_truncated?: boolean
@@ -5456,6 +5832,8 @@ session_log_tags?: SessionLogTagsProjection
 accounts?: AccountsProjection
 prop_challenges?: PropChallengesProjection
 dashboard_comparisons?: DashboardComparisonsProjection
+mistakes?: MistakesProjection
+verified_shares?: VerifiedSharesProjection
 }
 }
 export interface SessionMode {
@@ -5670,6 +6048,17 @@ grid: LayoutGridMetadata
 widget_catalog: HomeWidgetCatalogEntry[]
 
 configured_widget_instances: ConfiguredWidgetInstance[]
+
+period?: ({
+preset: ("this_week" | "this_month" | "this_quarter" | "this_year" | "all_time")
+} | {
+date: {
+from: string
+to: string
+}
+} | {
+recent: RecentPeriod
+})
 }
 export interface HomeLayoutArtifact {
 name: string
@@ -6109,6 +6498,192 @@ filters: DashboardComparisonFilters
 
 unrepresented_criteria?: ("excluded_values" | "match_modes" | "account_phases" | "missing_values" | "custom_field_alternatives" | "unresolved_values" | "unsupported_values")[]
 }
+
+export interface MistakesProjection {
+window_trades?: (25 | 50 | 100)
+
+date_range?: {
+from: string
+to: string
+}
+trades_in_window: number
+total_trades: number
+
+tagged_trades: number
+
+tagged_share: (number | null)
+
+previous_tagged_share: (number | null)
+with_mistake: MistakeSide
+clean: MistakeSide1
+
+summaries: MistakeSummary[]
+omitted_count: number
+
+definitions?: MistakeDefinition[]
+}
+
+export interface MistakeSide {
+
+trades: number
+average_pnl: (number | null)
+}
+
+export interface MistakeSide1 {
+
+trades: number
+average_pnl: (number | null)
+}
+export interface MistakeSummary {
+name: string
+
+status: ("active" | "archived")
+color?: string
+
+count: number
+
+usual: (number | null)
+
+trend: (("up" | "down" | "flat") | null)
+
+pnl: number
+
+trades_since_last: (number | null)
+}
+export interface MistakeDefinition {
+name: string
+
+revision: string
+
+status: ("active" | "archived")
+color?: string
+tags: LabelList
+plan_items: PlanItems
+
+notes: string
+notes_truncated: boolean
+
+linked_notes: ({
+trade_id: string
+} | {
+review: ReviewIdentity
+} | {
+setup_id: string
+} | {
+key: string
+})[]
+record: MistakeRecord
+}
+
+export interface MistakeRecord {
+count: number
+usual: (number | null)
+
+trend: (("up" | "down" | "flat") | null)
+with_mistake: MistakeSide2
+
+cost: ({
+kind: "cost"
+
+per_time: number
+
+total: number
+} | {
+kind: ("better" | "even" | "no_clean" | "none")
+})
+
+all_time: number
+last_trading_day: (string | null)
+trades_since_last: (number | null)
+
+median_clean_gap: (number | null)
+
+longest_clean_run: number
+
+times_per_10_trades: number[]
+
+shows_up_with: {
+name: string
+times: number
+}[]
+
+instruments: {
+instrument: (string | null)
+times: number
+pnl: number
+}[]
+instrument_count: number
+
+weekday_standout: ({
+weekday: ("monday" | "tuesday" | "wednesday" | "thursday" | "friday" | "saturday" | "sunday")
+trades: number
+times: number
+} | null)
+
+calendar: {
+weeks: 52
+days_traded: number
+days_with_it: number
+}
+}
+export interface MistakeSide2 {
+
+trades: number
+average_pnl: (number | null)
+}
+
+export interface VerifiedSharesProjection {
+
+links: VerifiedShareLink[]
+
+next_before: (string | null)
+
+public_name?: (string | null)
+}
+
+export interface VerifiedShareLink {
+
+code: string
+
+url: string
+
+kind?: ("trade" | "review")
+
+trade_id?: string
+
+instrument?: string
+
+direction?: string
+
+entry_time?: (string | null)
+
+net_pnl?: (number | null)
+currency?: (string | null)
+
+hide_dollars: boolean
+
+show_username: boolean
+created_at: string
+
+revoked_at: (string | null)
+
+period?: {
+kind: ("day" | "week" | "month" | "quarter" | "year")
+
+start: string
+
+end: string
+time_zone: string
+
+first_day?: string
+
+last_day?: string
+}
+
+verified_trades?: number
+
+total_trades?: number
+}
 export interface Success5 {
 status: "ok"
 meta: ResultMeta
@@ -6193,6 +6768,17 @@ status: "ok"
 meta: ResultMeta
 target: ({
 kind: "home"
+
+period?: ({
+preset: ("this_week" | "this_month" | "this_quarter" | "this_year" | "all_time")
+} | {
+date: {
+from: string
+to: string
+}
+} | {
+recent: RecentPeriod
+})
 } | {
 kind: "dashboard"
 filters?: DashboardFilters
@@ -6240,6 +6826,11 @@ kind: "account_dashboard"
 } | {
 kind: "setups"
 } | {
+kind: "mistakes"
+} | {
+kind: "mistake"
+name: string
+} | {
 kind: "economic_calendar"
 } | {
 kind: "review_for_date"
@@ -6265,7 +6856,7 @@ export interface Success7 {
 status: "ok"
 meta: ResultMeta
 
-fields: ("trade_id" | "symbol" | "direction" | "status" | "entry_time" | "exit_time" | "account_id" | "setup_id" | "volume" | "entry_price" | "exit_price" | "pnl" | "commission" | "r_multiple" | "tags" | "mistakes" | "rating" | "market_bias" | "trade_revision")[]
+fields: ("trade_id" | "symbol" | "direction" | "status" | "entry_time" | "exit_time" | "account_id" | "setup_id" | "volume" | "entry_price" | "exit_price" | "pnl" | "commission" | "r_multiple" | "tags" | "mistakes" | "rating" | "market_bias" | "trade_revision" | "plan_trade_id" | "plan_status" | "plan_date")[]
 
 trades: Trade[]
 page: PageInfo
@@ -6304,6 +6895,12 @@ daily: (("long" | "neutral" | "short") | null)
 
 weekly: (("long" | "neutral" | "short") | null)
 }
+
+plan_trade_id?: (string | null)
+
+plan_status?: (("open" | "taken" | "missed" | "not_triggered" | "cancelled") | null)
+
+plan_date?: (string | null)
 trade_revision?: number
 }
 export interface PageInfo {

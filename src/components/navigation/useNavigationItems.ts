@@ -119,9 +119,6 @@ export function createNavigationCollisionDetection(
       return closestCenter(sectionArgs);
     }
 
-    
-    
-    
     const movingDown = args.collisionRect.top > initialRect.top;
     const edgeY = movingDown
       ? args.collisionRect.bottom

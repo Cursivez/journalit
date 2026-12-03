@@ -104,7 +104,6 @@ const RuleMetric: React.FC<{
   );
 };
 
-
 function displayedCardRules(
   rules: PropChallengePhaseEvaluation['rules'],
   fundedStage: boolean
@@ -312,10 +311,6 @@ export const PropChallengeAccountCard: React.FC<{
     fundedLimitWarning
   );
   return (
-    
-    
-    
-    
     <div
       className={`account-card is-prop-challenge${challengeStatus ? ` is-${challengeStatus}` : ''}${actionHovered ? ' is-action-hover' : ''}`}
       onClick={onClick}
@@ -332,7 +327,6 @@ export const PropChallengeAccountCard: React.FC<{
           >
             {data.account.name}
           </button>
-          
           <AccountCopyBadges
             account={data.account}
             copiedByAccounts={copiedByAccounts}
@@ -342,17 +336,12 @@ export const PropChallengeAccountCard: React.FC<{
           <div className="balance-amount">
             {formatValue({
               kind: 'balance',
-              
-              
-              
-              
               value: evaluation.currentBalance,
               currencyCode: currency,
               notation: 'compact',
             })}
           </div>
         </div>
-        
         <PhaseRibbon
           data={data}
           challenge={challenge}

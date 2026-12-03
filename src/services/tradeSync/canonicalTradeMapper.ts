@@ -21,11 +21,6 @@ export function mapProjectionTradeToTradeData(
 ): TradeData {
   
   
-  
-  
-  
-  
-  
   const resolveBrokerAuthoritativePnl = (): number | null | undefined => {
     const net = definedNumber(trade.profitLoss);
     if (net !== undefined) return net;
@@ -70,9 +65,6 @@ export function mapProjectionTradeToTradeData(
     thesis: trade.thesis ?? undefined,
     authoritativePnl: brokerAuthoritativePnl,
     useDirectPnLInput: trade.useDirectPnLInput,
-    
-    
-    
     directPnL:
       brokerAuthoritativePnl === null || brokerAuthoritativePnl === undefined
         ? undefined

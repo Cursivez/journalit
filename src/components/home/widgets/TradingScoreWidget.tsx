@@ -1,7 +1,6 @@
-
-
 import React, { memo, useEffect, useMemo, useState } from 'react';
 import { Info, X, ChevronRight } from '../../shared/icons/ObsidianIcon';
+import { IconButton } from '../../ui/IconButton';
 import {
   Radar,
   RadarChart,
@@ -32,7 +31,6 @@ import { SkeletonBox } from '../../shared/SkeletonBox';
 import { SkeletonText } from '../../shared/SkeletonText';
 import { cssVars } from '../../../styles/inlineStylePolicy';
 import { t, tPlural } from '../../../lang/helpers';
-
 
 type TradingScoreWidgetProps = Record<string, never>;
 
@@ -386,7 +384,6 @@ const TradingScoreInsufficientState: React.FC<{
   );
 };
 
-
 const differsFromAllAccounts = (
   series: readonly RadarSeries[],
   allAccountsScoreResult: TradingScoreResult | null | undefined
@@ -396,7 +393,6 @@ const differsFromAllAccounts = (
     (entry) => !scoreAxesAreSame(entry.scoreResult, allAccountsScoreResult)
   );
 };
-
 
 const renderScoreRadars = ({
   showAccountComparison,
@@ -488,21 +484,19 @@ const TradingScoreBreakdown: React.FC<{
   const scoreClass = getScoreColorClass(scoreResult.compositeScore);
   return (
     <div className="journalit-home-score journalit-home-score--expanded">
-      
       <div className="journalit-home-score__header">
         <span className="journalit-home-widget__eyebrow">
           {t('widget.trading-score.breakdown-title')}
         </span>
-        <button
+        <IconButton
           onClick={onClose}
-          className="journalit-home-score__close-button"
-          aria-label={t('widget.trading-score.close-breakdown')}
+          tooltip={false}
+          ariaLabel={t('widget.trading-score.close-breakdown')}
         >
-          <X size={14} />
-        </button>
+          <X size={16} />
+        </IconButton>
       </div>
 
-      
       <div className="journalit-home-score__axis-list">
         {AXIS_SCORE_KEYS.map((axisKey) => {
           const score = scoreResult.axisScores[axisKey];
@@ -551,7 +545,6 @@ const TradingScoreBreakdown: React.FC<{
                   })}
                 />
               </div>
-              
               {isHovered && (
                 <div className="journalit-home-score__axis-tooltip">
                   {axisDescription}
@@ -562,7 +555,6 @@ const TradingScoreBreakdown: React.FC<{
         })}
       </div>
 
-      
       <div className="journalit-home-score__footer">
         <div className="journalit-home-score__footer-score">
           <span className={`journalit-home-score__footer-value ${scoreClass}`}>
@@ -675,22 +667,20 @@ const TradingScoreWidgetComponent: React.FC<TradingScoreWidgetProps> = () => {
   const radarData = useMemo((): RadarDataPoint[] => {
     if (!scoreResult) return [];
 
-    
-    
     const axes: (keyof AxisScores)[] = [
-      'riskManagement', 
-      'profitability', 
-      'execution', 
-      'returnConsistency', 
-      'consistency', 
-      'experience', 
+      'riskManagement',
+      'profitability',
+      'execution',
+      'returnConsistency',
+      'consistency',
+      'experience',
     ];
 
     return axes.map((axisKey) => ({
       axis: t(`widget.trading-score.axis.${axisKey}` as const).replaceAll(
         ' ',
         '\n'
-      ), 
+      ),
       axisKey,
       value: scoreResult.axisScores[axisKey],
       allAccountsValue: showAccountComparison
@@ -712,17 +702,14 @@ const TradingScoreWidgetComponent: React.FC<TradingScoreWidgetProps> = () => {
     visibleAccountRadarSeries,
   ]);
 
-  
   if (!dashboardData) {
     return <TradingScoreLoadingState />;
   }
 
-  
   if (!scoreResult) {
     return <TradingScoreNoDataState />;
   }
 
-  
   if (scoreResult.phase === 'insufficient') {
     return <TradingScoreInsufficientState scoreResult={scoreResult} />;
   }
@@ -731,7 +718,6 @@ const TradingScoreWidgetComponent: React.FC<TradingScoreWidgetProps> = () => {
   const scoreClass = getScoreColorClass(scoreResult.compositeScore);
   const scoreLabel = getScoreLabel(scoreResult.compositeScore);
 
-  
   if (isExpanded) {
     return (
       <TradingScoreBreakdown
@@ -743,7 +729,6 @@ const TradingScoreWidgetComponent: React.FC<TradingScoreWidgetProps> = () => {
     );
   }
 
-  
   return (
     <div
       className="journalit-home-score journalit-home-score--compact journalit-home-score--clickable"
@@ -760,7 +745,6 @@ const TradingScoreWidgetComponent: React.FC<TradingScoreWidgetProps> = () => {
         }
       }}
     >
-      
       <div className="journalit-home-score__header">
         <span className="journalit-home-widget__eyebrow">
           {t('widget.trading-score.title')}
@@ -771,7 +755,6 @@ const TradingScoreWidgetComponent: React.FC<TradingScoreWidgetProps> = () => {
         </div>
       </div>
 
-      
       <div className="journalit-home-score__radar-container">
         <ChartBase height="100%" width="100%" chartRef={chartRef}>
           <RadarChart
@@ -882,7 +865,6 @@ const TradingScoreWidgetComponent: React.FC<TradingScoreWidgetProps> = () => {
         </ChartBase>
       </div>
 
-      
       <div className="journalit-home-score__score-display">
         <div className={`journalit-home-score__score-value ${scoreClass}`}>
           {scoreResult.compositeScore}

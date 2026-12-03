@@ -1,6 +1,3 @@
-
-
-
 export function getTradeBrokerIdentity(trade: {
   accountId?: unknown;
   canonicalAccountId?: unknown;

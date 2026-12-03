@@ -7,7 +7,7 @@
   style="max-width: 100%; height: auto;"
 />
 
-Local-first trading journal for Obsidian.
+Free trading journal for Obsidian.
 
 [![Obsidian Plugin](https://img.shields.io/badge/Obsidian-Plugin-purple?style=flat-square&logo=obsidian)](https://obsidian.md/)
 [![Docs](https://img.shields.io/badge/docs-journalit.co-0B7285?style=flat-square&logo=readthedocs&logoColor=white)](https://journalit.co/docs)
@@ -33,6 +33,8 @@ Local-first trading journal for Obsidian.
 
 ![Home View](https://raw.githubusercontent.com/Cursivez/journalit/main/assets/readme/home-view.png)
 
+Journalit is a free trading journal inside Obsidian, with no account needed. Every trade is a Markdown note in your vault, so Dataview and Bases can read it. Pro adds broker imports and automatic trade sync.
+
 ## Installation
 
 Install Journalit from Obsidian Community Plugins:
@@ -46,13 +48,13 @@ Community page: https://community.obsidian.md/plugins/journalit
 ## Highlights
 
 - **Local-first**: core journaling stays inside your Obsidian vault.
-- **Home View dashboard**: draggable widgets + trading heatmap.
-- **Trading dashboard**: track performance and patterns at a glance.
+- **[Layout Builder](https://journalit.co/docs/layout-builder)**: build your own daily to yearly review templates from over 30 widgets.
+- **[Session Mode](https://journalit.co/docs/session-mode)**: prepare with goals and a checklist, run the Trade Gate before a trade to answer your own rule questions and get green light, wait or no trade, and log thoughts, emotions and lessons as timed, tagged notes.
+- **[Home View](https://journalit.co/docs/home-view)** and **[trading dashboard](https://journalit.co/docs/dashboard)**: drag and resize widgets to track performance and patterns at a glance, with a trading heatmap.
+- **[MCP](https://journalit.co/docs/mcp)**: connect Claude, ChatGPT or another MCP-compatible AI app to analyse trades, draft reviews and update your journal. Free with a Journalit account (100 tool calls a month, 1,000 on Pro).
 - **[Prop challenges](https://journalit.co/docs/prop-challenges)**: track evaluation and funded phases, drawdown, daily loss, profit targets, and payout rules, with firm profiles to set them up.
-- **Review system (V2)**: daily → yearly templates with a layout builder.
 - **[Trade Import](https://journalit.co/csv-import)**: backend-powered imports for CSV, spreadsheets, HTML, and broker statements.
 - **[Trade Sync](https://journalit.co/docs/trade-sync)**: automatic trade sync for supported brokers.
-- **[MCP](https://journalit.co/docs/mcp)**: connect your AI app to analyse trades, draft reviews and update your journal.
 
 ## Screenshots
 
@@ -146,7 +148,7 @@ Missing your broker? Join [Discord](https://discord.gg/AkSw3D9h8b) and tell us w
 <details>
 <summary>Search keywords</summary>
 
-Keywords: obsidian trading journal, trading plugin, trade tracker, obsidian trading template, trading analytics, Trade Import, Trade Sync, prop firm, prop firms, funded account, profit target, trailing drawdown, max drawdown, prop challenge, evaluation, funded phase, payout rules, daily loss limit
+Keywords: obsidian trading journal, trading plugin, trade tracker, obsidian trading template, trading analytics, layout builder, review templates, widgets, Session Mode, Trade Gate, trading rules, session log, Trade Import, Trade Sync, prop firm, prop firms, funded account, profit target, trailing drawdown, max drawdown, prop challenge, evaluation, funded phase, payout rules, daily loss limit
 
 AI: MCP, Model Context Protocol, Obsidian MCP, AI trading journal, AI-assisted journaling, Claude, Claude Code, ChatGPT, Codex, Hermes, Grok Bot
 
@@ -169,7 +171,18 @@ Brokers and platforms: MetaTrader, MetaTrader 4, MT4 sync, MetaTrader 5 imports,
 
 - **Local-first core**: core journaling works offline and stores your notes and trades inside your Obsidian vault.
 - **Account required for full access**: a Journalit account is required for authentication-backed and subscription-gated features.
-- **Paid features**: a paid Pro subscription is required for Trade Sync, committing Trade Imports, the Economic Calendar, and prefilled prop-firm profiles. Signed-in free users can analyse and preview Trade Import files.
+- **Paid features**: [Journalit Pro](https://journalit.co/pricing) includes:
+  - Automatic Trade Sync for supported brokers
+  - Trade Import for broker exports and statements
+  - Economic Calendar with weekly event imports
+  - Prop-firm profiles that prefill challenge rules
+  - Multi-account sync support
+  - Verified P&L badge and share links
+  - Priority support
+  - 1,000 MCP tool calls / month
+
+  Signed-in Free users can analyse and preview Trade Import files and make 100 MCP tool calls / month. Pro is required to add imported trades to your journal.
+
 - **Network use**: Journalit checks public GitHub release metadata for updates by default without sending vault or account data. Signed-in features may use Journalit services; MT4 sync uses managed FTP, and currency conversion may use a third-party exchange-rate service. See [PRIVACY.md](PRIVACY.md).
 - **Optional AI access**: when you enable MCP and authorise an AI app, requested journal data is shared through Journalit services with that app. The AI provider's privacy terms apply to anything it reads. You can disconnect the app or turn off MCP access at any time.
 - **Trade Import processing**: analyse/preview sends your selected file and import options to Journalit. Server-side encrypted diagnostic captures expire after one day for free accounts or 14 days for Pro accounts; stored previews expire after seven days. Compatibility guidance is returned in those responses and displayed locally, with no separate client failure-report upload. See [PRIVACY.md](PRIVACY.md).

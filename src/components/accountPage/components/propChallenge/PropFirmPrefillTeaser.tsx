@@ -1,5 +1,3 @@
-
-
 import React, { useEffect, useState } from 'react';
 import { t } from '../../../../lang/helpers';
 import { ChevronRight, Star } from '../../../shared/icons/ObsidianIcon';
@@ -7,10 +5,9 @@ import { useService } from '../../../../hooks/useService';
 import { usePlugin } from '../../../../hooks/usePlugin';
 import { Tooltip } from '../../../shared/Tooltip';
 import type JournalitPlugin from '../../../../main';
-import { Notice } from 'obsidian';
 import type { PropFirmSummary } from '../../../../services/propChallenge/types';
 import { matchFirm } from './propFirmPrefillMatch';
-
+import { notifyError } from '../../../../utils/notify';
 
 const PROP_BENEFIT_KEYS = [
   'upgrade.benefit.prop.rules',
@@ -18,7 +15,6 @@ const PROP_BENEFIT_KEYS = [
   'upgrade.benefit.prop.phases',
   'upgrade.benefit.prop.updates',
 ] as const;
-
 
 function openPropUpgrade(plugin: JournalitPlugin, message: string): void {
   void import('../../../modals/UpgradeModal')
@@ -35,10 +31,9 @@ function openPropUpgrade(plugin: JournalitPlugin, message: string): void {
     })
     .catch((error) => {
       console.error('[Journalit] Failed to load UpgradeModal:', error);
-      new Notice(t('notice.error.open-upgrade-modal'));
+      notifyError(t('notice.error.open-upgrade-modal'));
     });
 }
-
 
 const PREVIEW_FIRM_COUNT = 4;
 
@@ -48,7 +43,6 @@ function previewNames(firms: readonly PropFirmSummary[]): string {
     .map((firm) => firm.name)
     .join(', ');
 }
-
 
 export function usePropFirmIndex(): PropFirmSummary[] {
   const { service } = useService('propFirmProfileCatalogService');
@@ -70,15 +64,10 @@ export function usePropFirmIndex(): PropFirmSummary[] {
   return firms;
 }
 
-
 export const PropFirmPrefillHeadingLink: React.FC<{
   firms: readonly PropFirmSummary[];
 }> = ({ firms }) => {
-  
-  
   const plugin = usePlugin();
-  
-  
   const remaining = Math.max(0, firms.length - PREVIEW_FIRM_COUNT);
   if (!plugin) return null;
 
@@ -103,9 +92,6 @@ export const PropFirmPrefillHeadingLink: React.FC<{
         onClick={() =>
           openPropUpgrade(
             plugin,
-            
-            
-            
             firms.length === 0
               ? t('upgrade.prop-profiles.message')
               : t('upgrade.prop-profiles.message-firms', {
@@ -131,7 +117,6 @@ export const PropFirmPrefillHeadingLink: React.FC<{
 };
 
 PropFirmPrefillHeadingLink.displayName = 'PropFirmPrefillHeadingLink';
-
 
 export const PropFirmPrefillMatch: React.FC<{
   firms: readonly PropFirmSummary[];
@@ -169,7 +154,6 @@ export const PropFirmPrefillMatch: React.FC<{
 };
 
 PropFirmPrefillMatch.displayName = 'PropFirmPrefillMatch';
-
 
 export const PropFirmPrefillPhaseLink: React.FC<{
   firms: readonly PropFirmSummary[];
@@ -214,7 +198,6 @@ export const PropFirmPrefillPhaseLink: React.FC<{
   );
 };
 PropFirmPrefillPhaseLink.displayName = 'PropFirmPrefillPhaseLink';
-
 
 export const PropFirmRuleUpdatesTeaser: React.FC<{ firmName?: string }> = ({
   firmName,

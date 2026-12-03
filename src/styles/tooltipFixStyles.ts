@@ -11,9 +11,7 @@ export const TOOLTIP_FIX_STYLES = `
   .journalit-icon-button .tooltip,
   .journalit-icon-button + .tooltip,
   .journalit-button .tooltip,
-  .journalit-button + .tooltip,
-  .journalit-no-tooltip-button .tooltip,
-  .journalit-no-tooltip-button + .tooltip {
+  .journalit-button + .tooltip {
     display: none !important;
     visibility: hidden !important;
     opacity: 0 !important;

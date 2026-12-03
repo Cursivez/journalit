@@ -15,6 +15,7 @@ type JournalitPluginInstance = {
 const DEFAULT_TRADE_SECTION_ORDER = [
   'images',
   'metrics',
+  'planVsExecution',
   'thesis',
   'missedReason',
   'metadata',
@@ -42,6 +43,7 @@ function createStandardTradeSections(
       showMistakes: true,
       showTags: true,
       showCustomFields: true,
+      showPlan: true,
     },
     details: {
       show: true,
@@ -50,6 +52,7 @@ function createStandardTradeSections(
     },
     reviewButton: { show: true },
     missedReason: { show: true },
+    planVsExecution: { show: true },
     rating: { show: true },
   };
 }

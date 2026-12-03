@@ -9,9 +9,9 @@ export type DirectionValues = ("long" | "short")[]
 
 export type StatusValues = ("open" | "partially_closed" | "closed" | "win" | "loss" | "breakeven" | "cancelled")[]
 
-export type TradeTypeValues = ("regular" | "missed" | "backtest")[]
+export type TradeNoteTypeValues = ("regular" | "missed" | "backtest" | "planned")[]
 
-export type ReviewStatusValues = ("reviewed" | "unreviewed")[]
+export type ReviewStatusValues = ("reviewed" | "unreviewed" | "skipped")[]
 
 export type RatingValues = ("5" | "4" | "3" | "2" | "1" | "unrated")[]
 
@@ -27,7 +27,7 @@ value: (string | number | boolean | string[])
 
 export interface QueryTradesRequest {
 
-fields: ("trade_id" | "symbol" | "direction" | "status" | "entry_time" | "exit_time" | "account_id" | "setup_id" | "volume" | "entry_price" | "exit_price" | "pnl" | "commission" | "r_multiple" | "tags" | "mistakes" | "rating" | "market_bias" | "trade_revision")[]
+fields: ("trade_id" | "symbol" | "direction" | "status" | "entry_time" | "exit_time" | "account_id" | "setup_id" | "volume" | "entry_price" | "exit_price" | "pnl" | "commission" | "r_multiple" | "tags" | "mistakes" | "rating" | "market_bias" | "trade_revision" | "plan_trade_id" | "plan_status" | "plan_date")[]
 filters?: TradeFilters
 
 sort?: {
@@ -48,7 +48,11 @@ mistakes?: StringValues
 directions?: DirectionValues
 status?: StatusValues
 pnl?: NumberRange
-trade_types?: TradeTypeValues
+trade_types?: TradeNoteTypeValues
+
+plan_statuses?: ("open" | "taken" | "missed" | "not_triggered" | "cancelled")[]
+
+has_plan?: boolean
 review_status?: ReviewStatusValues
 ratings?: RatingValues
 market_bias?: MarketBiasValues

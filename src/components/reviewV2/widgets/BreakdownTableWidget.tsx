@@ -25,7 +25,7 @@ import { useEventBus } from '../../../hooks/useEventBus';
 import { useDateFormat } from '../../../hooks/useDateFormat';
 import { SkeletonBox } from '../../shared/SkeletonBox';
 import { InvalidContextMessage } from './InvalidContextMessage';
-import { classifyPnLWithBreakEvenSettings } from '../../../utils/breakEvenRange';
+import { classifyTradePnL } from '../../../utils/breakEvenRange';
 import { getBreakEvenBalanceForDisplayTrade } from './shared/breakEvenDisplayUtils';
 import {
   getReviewTradeDate,
@@ -185,49 +185,51 @@ const BreakdownSkeleton: React.FC<{
   rowCount: number;
   dateSkeletonWidth: number;
 }> = ({ columns, dateHeader, rowCount, dateSkeletonWidth }) => (
-  <table className="weekly-review-trades-table journalit-reviewv2-table journalit-reviewv2-table--compact">
-    <BreakdownHeaderRow columns={columns} dateHeader={dateHeader} />
-    <tbody>
-      {Array.from({ length: rowCount }).map((_, i) => (
-        <tr
-          key={i}
-          className="journalit-reviewv2-table-row journalit-reviewv2-table-row--static"
-        >
-          {columns?.date && (
-            <td className={`${COMPACT_CELL} journalit-reviewv2-col-date`}>
-              <SkeletonBox
-                width={dateSkeletonWidth}
-                height={14}
-                borderRadius="4px"
-              />
-            </td>
-          )}
-          {columns?.trades && (
-            <td className={`${COMPACT_CELL} journalit-reviewv2-col-trades`}>
-              <SkeletonBox width={25} height={14} borderRadius="4px" />
-            </td>
-          )}
-          {columns?.pnl && (
-            <td className={`${COMPACT_CELL} journalit-reviewv2-col-pnl`}>
-              <SkeletonBox width={65} height={14} borderRadius="4px" />
-            </td>
-          )}
-          {columns?.winRate && (
-            <td className={`${COMPACT_CELL} journalit-reviewv2-col-winrate`}>
-              <SkeletonBox width={40} height={14} borderRadius="4px" />
-            </td>
-          )}
-          {columns?.profitFactor && (
-            <td
-              className={`${COMPACT_CELL} journalit-reviewv2-col-profit-factor`}
-            >
-              <SkeletonBox width={35} height={14} borderRadius="4px" />
-            </td>
-          )}
-        </tr>
-      ))}
-    </tbody>
-  </table>
+  <div className="journalit-reviewv2-table-wrapper journalit-reviewv2-table-container--fit">
+    <table className="weekly-review-trades-table journalit-reviewv2-table journalit-reviewv2-table--compact journalit-reviewv2-table--fit">
+      <BreakdownHeaderRow columns={columns} dateHeader={dateHeader} />
+      <tbody>
+        {Array.from({ length: rowCount }).map((_, i) => (
+          <tr
+            key={i}
+            className="journalit-reviewv2-table-row journalit-reviewv2-table-row--static"
+          >
+            {columns?.date && (
+              <td className={`${COMPACT_CELL} journalit-reviewv2-col-date`}>
+                <SkeletonBox
+                  width={dateSkeletonWidth}
+                  height={14}
+                  borderRadius="4px"
+                />
+              </td>
+            )}
+            {columns?.trades && (
+              <td className={`${COMPACT_CELL} journalit-reviewv2-col-trades`}>
+                <SkeletonBox width={25} height={14} borderRadius="4px" />
+              </td>
+            )}
+            {columns?.pnl && (
+              <td className={`${COMPACT_CELL} journalit-reviewv2-col-pnl`}>
+                <SkeletonBox width={65} height={14} borderRadius="4px" />
+              </td>
+            )}
+            {columns?.winRate && (
+              <td className={`${COMPACT_CELL} journalit-reviewv2-col-winrate`}>
+                <SkeletonBox width={40} height={14} borderRadius="4px" />
+              </td>
+            )}
+            {columns?.profitFactor && (
+              <td
+                className={`${COMPACT_CELL} journalit-reviewv2-col-profit-factor`}
+              >
+                <SkeletonBox width={35} height={14} borderRadius="4px" />
+              </td>
+            )}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
 );
 
 const BreakdownTableRow: React.FC<{
@@ -448,10 +450,12 @@ export const BreakdownTableWidget: React.FC<BreakdownTableWidgetProps> =
                 applyAccountCountMultiplier
               );
             return (
-              classifyPnLWithBreakEvenSettings(
+              classifyTradePnL(
                 t.displayPnL,
                 breakEvenSettings,
-                breakEvenBalanceForDisplay
+                breakEvenBalanceForDisplay,
+                t,
+                { pnlAtSnapshotScale: getEffectivePnL(t) }
               ) === 'win'
             );
           });
@@ -462,10 +466,12 @@ export const BreakdownTableWidget: React.FC<BreakdownTableWidgetProps> =
                 applyAccountCountMultiplier
               );
             return (
-              classifyPnLWithBreakEvenSettings(
+              classifyTradePnL(
                 t.displayPnL,
                 breakEvenSettings,
-                breakEvenBalanceForDisplay
+                breakEvenBalanceForDisplay,
+                t,
+                { pnlAtSnapshotScale: getEffectivePnL(t) }
               ) === 'loss'
             );
           });
@@ -593,10 +599,12 @@ export const BreakdownTableWidget: React.FC<BreakdownTableWidgetProps> =
                 applyAccountCountMultiplier
               );
             return (
-              classifyPnLWithBreakEvenSettings(
+              classifyTradePnL(
                 t.displayPnL,
                 breakEvenSettings,
-                breakEvenBalanceForDisplay
+                breakEvenBalanceForDisplay,
+                t,
+                { pnlAtSnapshotScale: getEffectivePnL(t) }
               ) === 'win'
             );
           });
@@ -607,10 +615,12 @@ export const BreakdownTableWidget: React.FC<BreakdownTableWidgetProps> =
                 applyAccountCountMultiplier
               );
             return (
-              classifyPnLWithBreakEvenSettings(
+              classifyTradePnL(
                 t.displayPnL,
                 breakEvenSettings,
-                breakEvenBalanceForDisplay
+                breakEvenBalanceForDisplay,
+                t,
+                { pnlAtSnapshotScale: getEffectivePnL(t) }
               ) === 'loss'
             );
           });
@@ -752,10 +762,12 @@ export const BreakdownTableWidget: React.FC<BreakdownTableWidgetProps> =
                 applyAccountCountMultiplier
               );
             return (
-              classifyPnLWithBreakEvenSettings(
+              classifyTradePnL(
                 t.displayPnL,
                 breakEvenSettings,
-                breakEvenBalanceForDisplay
+                breakEvenBalanceForDisplay,
+                t,
+                { pnlAtSnapshotScale: getEffectivePnL(t) }
               ) === 'win'
             );
           });
@@ -766,10 +778,12 @@ export const BreakdownTableWidget: React.FC<BreakdownTableWidgetProps> =
                 applyAccountCountMultiplier
               );
             return (
-              classifyPnLWithBreakEvenSettings(
+              classifyTradePnL(
                 t.displayPnL,
                 breakEvenSettings,
-                breakEvenBalanceForDisplay
+                breakEvenBalanceForDisplay,
+                t,
+                { pnlAtSnapshotScale: getEffectivePnL(t) }
               ) === 'loss'
             );
           });
@@ -905,10 +919,12 @@ export const BreakdownTableWidget: React.FC<BreakdownTableWidgetProps> =
                 applyAccountCountMultiplier
               );
             return (
-              classifyPnLWithBreakEvenSettings(
+              classifyTradePnL(
                 t.displayPnL,
                 breakEvenSettings,
-                breakEvenBalanceForDisplay
+                breakEvenBalanceForDisplay,
+                t,
+                { pnlAtSnapshotScale: getEffectivePnL(t) }
               ) === 'win'
             );
           });
@@ -919,10 +935,12 @@ export const BreakdownTableWidget: React.FC<BreakdownTableWidgetProps> =
                 applyAccountCountMultiplier
               );
             return (
-              classifyPnLWithBreakEvenSettings(
+              classifyTradePnL(
                 t.displayPnL,
                 breakEvenSettings,
-                breakEvenBalanceForDisplay
+                breakEvenBalanceForDisplay,
+                t,
+                { pnlAtSnapshotScale: getEffectivePnL(t) }
               ) === 'loss'
             );
           });
@@ -1227,22 +1245,24 @@ export const BreakdownTableWidget: React.FC<BreakdownTableWidgetProps> =
       }
 
       return (
-        <table className="weekly-review-trades-table journalit-reviewv2-table journalit-reviewv2-table--compact">
-          <BreakdownHeaderRow
-            columns={columns}
-            dateHeader={t(shape.headerKey)}
-          />
-          <tbody>
-            {rows.map((row) => (
-              <BreakdownTableRow
-                key={row.key}
-                row={row}
-                columns={columns}
-                format={format}
-              />
-            ))}
-          </tbody>
-        </table>
+        <div className="journalit-reviewv2-table-wrapper journalit-reviewv2-table-container--fit">
+          <table className="weekly-review-trades-table journalit-reviewv2-table journalit-reviewv2-table--compact journalit-reviewv2-table--fit">
+            <BreakdownHeaderRow
+              columns={columns}
+              dateHeader={t(shape.headerKey)}
+            />
+            <tbody>
+              {rows.map((row) => (
+                <BreakdownTableRow
+                  key={row.key}
+                  row={row}
+                  columns={columns}
+                  format={format}
+                />
+              ))}
+            </tbody>
+          </table>
+        </div>
       );
     }
   );

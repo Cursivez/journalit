@@ -18,7 +18,6 @@ const stringArray = (value: unknown): string[] =>
     ? value.filter((item): item is string => typeof item === 'string')
     : [];
 
-
 export function buildPeriodAnalyticsTrade(
   frontmatter: Record<string, unknown>,
   execution: NonNullable<
@@ -39,8 +38,6 @@ export function buildPeriodAnalyticsTrade(
     direction:
       stringValue(frontmatter.direction) ?? stringValue(frontmatter.side) ?? '',
     ...execution,
-    
-    
     pnl: originalPnlWasNull
       ? getEffectivePnL({ directPnL: financial.directPnL, useDirectPnLInput })
       : typeof frontmatter.pnl === 'number'

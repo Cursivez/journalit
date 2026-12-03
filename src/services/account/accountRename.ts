@@ -1,6 +1,5 @@
 import { OptionType, type CustomOptionsService } from '../options';
 
-
 export async function rewriteAccountReferenceNotes(
   optionsService: Pick<
     CustomOptionsService,

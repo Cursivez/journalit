@@ -1,6 +1,3 @@
-
-
-
 export const accountPageStylesCSS = `
 
 .journalit-account-page-view-container {
@@ -231,6 +228,7 @@ export const accountPageStylesCSS = `
   gap: 18px;
   flex: 1 1 0; 
   overflow-y: auto;
+  scrollbar-gutter: stable;
   overflow-x: hidden;
   padding: 8px 20px 20px 20px;
   position: relative;
@@ -694,16 +692,6 @@ export const accountPageStylesCSS = `
   color: var(--color-blue);
 }
 
-
-.journalit-account-form-container {
-  max-width: 600px;
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  max-height: none;
-  min-height: 0;
-}
-
 .journalit-account-form {
   display: flex;
   flex-direction: column;
@@ -868,9 +856,9 @@ export const accountPageStylesCSS = `
   width: 100%;
 }
 
-.journalit-account-form-modal .journalit-account-form .journalit-prop-challenge-identity,
-.journalit-account-form-modal .journalit-account-form .journalit-prop-profile-picker__controls,
-.journalit-account-form-modal .journalit-account-form .journalit-prop-challenge-phase-fields {
+.journalit-account-form-drawer .journalit-account-form .journalit-prop-challenge-identity,
+.journalit-account-form-drawer .journalit-account-form .journalit-prop-profile-picker__controls,
+.journalit-account-form-drawer .journalit-account-form .journalit-prop-challenge-phase-fields {
   gap: var(--size-4-5) var(--size-4-8);
 }
 
@@ -1131,19 +1119,19 @@ export const accountPageStylesCSS = `
   box-sizing: border-box;
 }
 
-.journalit-account-form-modal .journalit-account-form .journalit-prop-challenge-field {
+.journalit-account-form-drawer .journalit-account-form .journalit-prop-challenge-field {
   gap: var(--size-2-3);
 }
 
-.journalit-account-form-modal .journalit-account-form .journalit-prop-challenge-field > input {
+.journalit-account-form-drawer .journalit-account-form .journalit-prop-challenge-field > input {
   font-weight: var(--font-normal);
 }
 
-.journalit-account-form-modal
+.journalit-account-form-drawer
   .journalit-account-form
   .journalit-prop-challenge-field
   .journalit-native-button--unstyled.journalit-prop-challenge-field-help,
-.journalit-account-form-modal
+.journalit-account-form-drawer
   .journalit-account-form
   .journalit-prop-challenge-checkbox
   .journalit-native-button--unstyled.journalit-prop-challenge-field-help {
@@ -1151,7 +1139,7 @@ export const accountPageStylesCSS = `
   font-weight: inherit;
 }
 
-.journalit-account-form-modal .journalit-account-form .journalit-prop-challenge-checkbox {
+.journalit-account-form-drawer .journalit-account-form .journalit-prop-challenge-checkbox {
   display: flex;
   align-items: center;
   gap: var(--size-4-2);
@@ -1234,6 +1222,12 @@ export const accountPageStylesCSS = `
   box-sizing: border-box;
 }
 
+
+.journalit-account-form .setting-item-control > .journalit-input-field {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
 .journalit-account-form .setting-item-control input:disabled {
   color: var(--text-muted);
   cursor: not-allowed;
@@ -1278,76 +1272,58 @@ export const accountPageStylesCSS = `
 }
 
 
-.journalit-account-form-modal {
-  max-height: calc(100vh - 48px);
-  overflow-y: auto;
-  padding-bottom: 0;
-}
-
-.journalit-account-form-modal .modal-title {
-  margin: 0;
-  padding: 0 0 var(--size-4-4);
-  border-bottom: 1px solid var(--background-modifier-border);
-  font-size: 24px;
-  line-height: 1.2;
-}
-
-.journalit-account-form-modal .modal-content {
-  overflow: visible;
-}
-
-.journalit-account-form-modal .journalit-account-form {
+.journalit-account-form-drawer .journalit-account-form {
   gap: 0;
   max-height: none;
   padding-right: 0;
   overflow: visible;
 }
 
-.journalit-account-form-modal .journalit-account-form > .setting-item {
+.journalit-account-form-drawer .journalit-account-form > .setting-item {
   margin: 0;
   padding: var(--size-4-5) 0;
   border-top: 0;
 }
 
-.journalit-account-form-modal
+.journalit-account-form-drawer
   .journalit-account-form
   > .setting-item:not(:first-child) {
   border-top: 0;
 }
 
-.journalit-account-form-modal .journalit-account-form .setting-item.two-column {
+.journalit-account-form-drawer .journalit-account-form .setting-item.two-column {
   gap: var(--size-4-8);
 }
 
 
-.journalit-account-form-modal .journalit-account-form .journalit-profit-target-fields.two-column,
-.journalit-account-form-modal .journalit-account-form .journalit-copy-trading-fields.two-column {
+.journalit-account-form-drawer .journalit-account-form .journalit-profit-target-fields.two-column,
+.journalit-account-form-drawer .journalit-account-form .journalit-copy-trading-fields.two-column {
   gap: var(--size-4-5) var(--size-4-8);
 }
 
 
-.journalit-account-form-modal .journalit-account-form .setting-item-name,
-.journalit-account-form-modal .journalit-account-form .journalit-prop-challenge-field {
+.journalit-account-form-drawer .journalit-account-form .setting-item-name,
+.journalit-account-form-drawer .journalit-account-form .journalit-prop-challenge-field {
   color: var(--text-normal);
   font-size: var(--font-ui-small);
   font-weight: var(--font-medium);
 }
 
 
-.journalit-account-form-modal
+.journalit-account-form-drawer
   .journalit-account-form
   .journalit-feature-toggle-row
   .setting-item-name {
   font-size: var(--font-ui-medium);
 }
 
-.journalit-account-form-modal .journalit-account-form .setting-item-description {
+.journalit-account-form-drawer .journalit-account-form .setting-item-description {
   margin-bottom: var(--size-2-2);
   font-size: var(--font-ui-smaller);
   line-height: 1.35;
 }
 
-.journalit-account-form-modal
+.journalit-account-form-drawer
   .journalit-account-form
   .journalit-checkbox-setting-row
   > .jl-checkbox-wrapper {
@@ -1377,35 +1353,28 @@ export const accountPageStylesCSS = `
   margin-bottom: 0;
 }
 
-.journalit-account-form-modal
+.journalit-account-form-drawer
   .journalit-account-form
   .journalit-copy-trading-section
   .journalit-checkbox-setting-label,
-.journalit-account-form-modal
+.journalit-account-form-drawer
   .journalit-account-form
   .journalit-prop-challenge-section
   .journalit-checkbox-setting-label {
   font-weight: var(--font-normal);
 }
 
-.journalit-account-form-modal
+.journalit-account-form-drawer
   .journalit-account-form
   > .journalit-copy-trading-section,
-.journalit-account-form-modal
+.journalit-account-form-drawer
   .journalit-account-form
   > .journalit-prop-challenge-section {
   border-top: 1px solid var(--background-modifier-border);
 }
 
-.journalit-account-form-modal .journalit-account-form .journalit-account-form-actions {
-  position: sticky;
-  bottom: 0;
-  z-index: 3;
+.journalit-account-form-drawer .journalit-account-form-actions {
   align-items: center;
-  margin: 0;
-  padding: var(--size-4-4) 0;
-  border-top: 1px solid var(--background-modifier-border);
-  background: var(--background-primary);
 }
 
 
@@ -1776,21 +1745,21 @@ export const accountPageStylesCSS = `
 }
 
 
-.journalit-account-form-modal
+.journalit-account-form-drawer
   .journalit-account-form
   .journalit-prop-challenge-rule-fields {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: var(--size-4-4) var(--size-4-6);
 }
 
-.journalit-account-form-modal
+.journalit-account-form-drawer
   .journalit-account-form
   .journalit-prop-challenge-rule-fields
   > :not(.journalit-prop-challenge-field) {
   grid-column: 1 / -1;
 }
 
-.journalit-account-form-modal
+.journalit-account-form-drawer
   .journalit-account-form
   .journalit-prop-challenge-rule-fields
   .journalit-prop-challenge-field {
@@ -2095,45 +2064,27 @@ export const accountPageStylesCSS = `
   margin-top: 0.25rem;
 }
 
-.add-event-buttons .add-event-button:not(:disabled),
-.add-event-buttons .cancel-button:not(:disabled) {
-  cursor: pointer;
-}
 
-.add-event-buttons .add-event-button:disabled,
-.add-event-buttons .cancel-button:disabled {
-  cursor: not-allowed;
-}
-
-
-.add-event-modal-container {
-  max-width: 600px;
-  width: 100%;
-}
-
-.add-event-modal-container .modal-title {
-  margin: 0 0 12px 0;
-  padding: 0;
-  font-size: 18px;
-}
-
-.add-event-modal-container .add-event-form {
+.journalit-account-event-drawer .add-event-form {
   display: flex;
   flex-direction: column;
   gap: 8px;
   padding: 0;
-  max-height: 70vh;
-  overflow-y: auto;
 }
 
-.add-event-modal-container .add-event-form .setting-item {
+
+.journalit-account-event-drawer .journalit-delete-event-button {
+  margin-inline-end: auto;
+}
+
+.journalit-account-event-drawer .add-event-form .setting-item {
   display: flex;
   flex-direction: column;
   gap: 4px;
   margin-bottom: 8px;
 }
 
-.add-event-modal-container .add-event-form .setting-item.two-column {
+.journalit-account-event-drawer .add-event-form .setting-item.two-column {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 16px;
@@ -2141,42 +2092,42 @@ export const accountPageStylesCSS = `
 }
 
 
-.add-event-modal-container .add-event-form .setting-item.two-column .column {
+.journalit-account-event-drawer .add-event-form .setting-item.two-column .column {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   gap: 4px;
 }
 
-.add-event-modal-container .add-event-form .setting-item-info {
+.journalit-account-event-drawer .add-event-form .setting-item-info {
   display: flex;
   flex-direction: column;
   gap: 2px;
 }
 
-.add-event-modal-container .add-event-form .setting-item-name {
+.journalit-account-event-drawer .add-event-form .setting-item-name {
   font-weight: 600;
   color: var(--text-normal);
   font-size: 16px;
   margin-bottom: 2px;
 }
 
-.add-event-modal-container .add-event-form .setting-item-description {
+.journalit-account-event-drawer .add-event-form .setting-item-description {
   color: var(--text-muted);
   font-size: 11px;
   line-height: 1.2;
   margin-bottom: 4px;
 }
 
-.add-event-modal-container .add-event-form .setting-item-control {
+.journalit-account-event-drawer .add-event-form .setting-item-control {
   margin-top: 0;
 }
 
-.add-event-modal-container .add-event-form > .setting-item > .setting-item-control {
+.journalit-account-event-drawer .add-event-form > .setting-item > .setting-item-control {
   align-self: stretch;
 }
 
-.add-event-modal-container .add-event-form input {
+.journalit-account-event-drawer .add-event-form input {
   width: 100%;
   padding: 6px 8px;
   border: 1px solid var(--background-modifier-border);
@@ -2189,7 +2140,7 @@ export const accountPageStylesCSS = `
   box-sizing: border-box;
 }
 
-.add-event-modal-container .add-event-form .journalit-fast-datetime__container {
+.journalit-account-event-drawer .add-event-form .journalit-fast-datetime__container {
   
   width: fit-content;
   max-width: 100%;
@@ -2198,53 +2149,23 @@ export const accountPageStylesCSS = `
   background: transparent;
 }
 
-.add-event-modal-container
+.journalit-account-event-drawer
   .add-event-form
   .journalit-fast-datetime__container[data-date-only='false']
   .journalit-fast-datetime__calendar-button {
   margin-left: 4px;
 }
 
-.add-event-modal-container .add-event-form input:focus {
+.journalit-account-event-drawer .add-event-form input:focus {
   outline: none;
   border-color: var(--interactive-accent);
   box-shadow: 0 0 0 1px var(--interactive-accent);
 }
 
-.add-event-modal-container .add-event-form input:disabled {
+.journalit-account-event-drawer .add-event-form input:disabled {
   background: var(--background-secondary);
   color: var(--text-muted);
   cursor: not-allowed;
-}
-
-.add-event-buttons {
-  display: flex;
-  gap: 8px;
-  justify-content: space-between;
-  margin-top: 12px;
-  padding-top: 12px;
-  border-top: 1px solid var(--background-modifier-border);
-  flex-shrink: 0;
-}
-
-.add-event-buttons .button-group-left {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-}
-
-.add-event-buttons .button-group-right {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-}
-
-.add-event-buttons .add-event-button {
-  min-width: 100px;
-}
-
-.add-event-buttons .cancel-button {
-  min-width: 70px;
 }
 
 
@@ -3120,6 +3041,36 @@ export const accountPageStylesCSS = `
   border-top: 1px solid var(--background-modifier-border);
 }
 
+.journalit-prop-cockpit-footer .journalit-prop-payout-plan {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+}
+
+.journalit-prop-cockpit-footer .journalit-settings-accordion__header {
+  justify-content: space-between;
+  height: auto;
+  padding: 10px 12px;
+  border-radius: 0;
+  background-color: transparent;
+  box-shadow: none;
+}
+
+.journalit-prop-cockpit-footer .journalit-settings-accordion__header:hover {
+  background-color: var(--background-modifier-hover);
+}
+
+.journalit-prop-cockpit-footer .journalit-settings-accordion__chevron {
+  order: 1;
+}
+
+.journalit-prop-cockpit-footer .journalit-settings-accordion__title {
+  margin-left: 0;
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+  font-weight: var(--font-medium);
+}
+
 .journalit-prop-payout-unavailable {
   display: flex;
   flex-direction: column;
@@ -3131,36 +3082,15 @@ export const accountPageStylesCSS = `
   margin: 0;
 }
 
-
-.journalit-prop-cockpit-footer .journalit-prop-payout-plan {
-  margin: 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-}
-
-.journalit-prop-cockpit-footer .journalit-collapsible-header {
-  padding: 10px 16px;
-  border-radius: 0;
-  background: transparent;
-}
-
-.journalit-prop-cockpit-footer .journalit-collapsible-title {
-  color: var(--text-muted);
-  font-size: 13px;
-  font-weight: 500;
-  letter-spacing: 0;
-  text-transform: none;
-}
-
 .journalit-prop-cockpit-footer
   .journalit-prop-payout-plan
-  .journalit-collapsible-content {
+  .journalit-settings-accordion__content {
   display: flex;
   align-items: flex-end;
   flex-direction: row;
   gap: 12px;
   padding: 10px 16px 14px;
+  background-color: transparent;
 }
 
 .journalit-prop-cockpit-footer .journalit-prop-payout-plan__grid {
@@ -3177,15 +3107,6 @@ export const accountPageStylesCSS = `
 .journalit-prop-cockpit-footer .journalit-prop-payout-plan__actions {
   flex: 0 0 auto;
   margin: 0;
-}
-
-
-.journalit-prop-cockpit-footer .journalit-collapsible-chevron {
-  transform: rotate(-90deg);
-}
-
-.journalit-prop-cockpit-footer .journalit-collapsible-chevron.open {
-  transform: rotate(0deg);
 }
 
 
@@ -3516,7 +3437,7 @@ export const accountPageStylesCSS = `
   flex-shrink: 0;
   padding: 4px 8px;
   border: 1px solid var(--background-modifier-border);
-  border-radius: 16px;
+  border-radius: var(--journalit-radius-sm);
   color: var(--text-muted);
   font-size: 10px;
   font-weight: 600;
@@ -3651,6 +3572,19 @@ export const accountPageStylesCSS = `
     grid-template-columns: minmax(0, 1fr);
   }
 
+  .journalit-account-page-view .journalit-prop-payout-detail {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .journalit-account-page-view .journalit-prop-payout-detail__lines {
+    grid-column: 1;
+    grid-row: auto;
+    margin-top: 14px;
+    padding: 14px 0 0;
+    border-left: 0;
+    border-top: 1px solid var(--background-modifier-border);
+  }
+
   
   .journalit-account-page-view .journalit-account-ledger-cell-balance {
     display: none;
@@ -3701,12 +3635,6 @@ export const accountPageStylesCSS = `
     gap: 8px;
   }
   
-  
-  .journalit-account-form-container {
-    max-width: 90vw;
-    max-height: none;
-  }
-  
   .journalit-account-form {
     max-height: none;
     gap: 6px;
@@ -3721,10 +3649,6 @@ export const accountPageStylesCSS = `
     gap: 8px;
   }
   
-  .journalit-account-form-modal {
-    max-height: calc(100vh - 24px);
-  }
-
   .journalit-account-form .journalit-prop-challenge-identity,
   .journalit-account-form .journalit-prop-profile-picker__controls,
   .journalit-account-form .journalit-prop-challenge-phase-fields {
@@ -3762,7 +3686,7 @@ export const accountPageStylesCSS = `
     padding-left: 0;
   }
 
-  .journalit-account-form-modal
+  .journalit-account-form-drawer
     .journalit-account-form
     .journalit-prop-challenge-rule-fields {
     grid-template-columns: 1fr;
@@ -3813,65 +3737,26 @@ export const accountPageStylesCSS = `
   }
 }
 
-
-.modal
-  .modal-content
-  .account-dashboard-settings-modal-container
-  .account-dashboard-settings-form
-  .setting-item {
-  padding: 16px 16px 16px 20px !important;
-  border-radius: 8px !important;
-  background-color: var(--background-secondary) !important;
-  border: 1px solid var(--background-modifier-border) !important;
-  box-sizing: border-box;
-}
-
-.modal
-  .modal-content
-  .account-dashboard-settings-modal-container
-  .account-dashboard-settings-form
-  .setting-item-info {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
-
-.modal
-  .modal-content
-  .account-dashboard-settings-modal-container
-  .account-dashboard-settings-form
-  .setting-item-name {
-  margin: 0 0 3px 0;
-}
-
-.modal
-  .modal-content
-  .account-dashboard-settings-modal-container
-  .account-dashboard-settings-form
-  .setting-item-description {
-  margin: 0 0 4px 0;
-}
-
-.account-dashboard-settings-modal-container .available-account-types {
+.account-dashboard-settings-drawer .available-account-types {
   margin-top: 8px;
   padding-left: 4px;
 }
 
 
 
-.account-dashboard-settings-modal-container .account-types-container {
+.account-dashboard-settings-drawer .account-types-container {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
   align-items: center;
 }
 
-.account-dashboard-settings-modal-container .account-type-badge-container {
+.account-dashboard-settings-drawer .account-type-badge-container {
   position: relative;
   display: inline-block;
 }
 
-.account-dashboard-settings-modal-container .account-type-badge {
+.account-dashboard-settings-drawer .account-type-badge {
   display: inline-flex;
   align-items: center;
   padding: 6px 12px;
@@ -3885,76 +3770,33 @@ export const accountPageStylesCSS = `
   transition: all 0.2s ease;
 }
 
-.account-dashboard-settings-modal-container .account-type-badge:hover {
+.account-dashboard-settings-drawer .account-type-badge:hover {
   border-color: var(--color-accent);
   background: var(--background-secondary-alt);
 }
 
-.account-dashboard-settings-modal-container .journalit-account-type-delete-btn {
+.account-dashboard-settings-drawer button.journalit-icon-button.journalit-account-type-delete-btn {
   position: absolute;
-  top: -6px;
-  right: -6px;
+  top: -8px;
+  right: -8px;
+  z-index: 10;
+  min-width: 20px;
+  min-height: 20px;
   width: 20px;
   height: 20px;
-  border-radius: 50%;
-  background: var(--color-red);
-  border: 1px solid var(--background-primary);
-  color: white;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  font-size: 14px;
-  font-weight: bold;
-  line-height: 1;
-  z-index: 10;
-  font-family: system-ui, -apple-system, sans-serif;
+  padding: 0;
+  border-radius: 999px;
+  background: var(--background-primary);
+  box-shadow: var(--journalit-control-secondary-shadow);
 }
 
-.account-dashboard-settings-modal-container .journalit-account-type-delete-btn:hover {
-  background: var(--color-red-hover, #dc2626);
-  transform: scale(1.1);
-}
-
-.account-dashboard-settings-modal-container .journalit-account-type-delete-btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-  transform: none;
-}
-
-.account-dashboard-settings-modal-container .add-account-type-section {
+.account-dashboard-settings-drawer .add-account-type-section {
   display: flex;
   align-items: center;
   gap: 8px;
 }
 
-.account-dashboard-settings-modal-container .add-account-type-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  padding: 6px;
-  background: var(--interactive-accent);
-  border: 1px solid transparent;
-  border-radius: 6px;
-  color: var(--text-on-accent);
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.account-dashboard-settings-modal-container .add-account-type-btn:hover {
-  background: var(--interactive-accent-hover);
-  color: var(--text-on-accent);
-}
-
-.account-dashboard-settings-modal-container .add-account-type-btn:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-.account-dashboard-settings-modal-container .add-account-type-input {
+.account-dashboard-settings-drawer .add-account-type-input {
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -3965,43 +3807,28 @@ export const accountPageStylesCSS = `
   min-width: 200px;
 }
 
-.account-dashboard-settings-modal-container .account-type-name-input {
-  padding: 6px 8px;
-  border: 1px solid var(--border-color);
-  border-radius: 4px;
-  background: var(--background-primary);
-  color: var(--text-normal);
-  font-size: 16px;
-  outline: none;
-  transition: border-color 0.2s ease;
-}
-
-.account-dashboard-settings-modal-container .account-type-name-input:focus {
-  border-color: var(--color-accent);
-}
-
-.account-dashboard-settings-modal-container .add-account-type-buttons {
+.account-dashboard-settings-drawer .add-account-type-buttons {
   display: flex;
   gap: 6px;
 }
 
-.account-dashboard-settings-modal-container .add-account-type-confirm-btn,
-.account-dashboard-settings-modal-container .add-account-type-cancel-btn {
+.account-dashboard-settings-drawer .add-account-type-confirm-btn,
+.account-dashboard-settings-drawer .add-account-type-cancel-btn {
   flex: 1;
 }
 
-.account-dashboard-settings-modal-container .add-account-type-confirm-btn:disabled {
+.account-dashboard-settings-drawer .add-account-type-confirm-btn:disabled {
   opacity: 0.5;
 }
 
-.account-dashboard-settings-modal-container .no-account-types-container {
+.account-dashboard-settings-drawer .no-account-types-container {
   display: flex;
   flex-direction: column;
   gap: 12px;
   align-items: flex-start;
 }
 
-.account-dashboard-settings-modal-container .no-account-types {
+.account-dashboard-settings-drawer .no-account-types {
   color: var(--text-muted);
   font-style: italic;
   font-size: 16px;
@@ -4022,7 +3849,7 @@ export const accountPageStylesCSS = `
   backdrop-filter: blur(2px);
 }
 
-.account-dashboard-settings-modal-container .journalit-confirmation-panel {
+.account-dashboard-settings-drawer .journalit-confirmation-panel {
   background: var(--background-primary);
   border: 1px solid var(--border-color);
   border-radius: 8px;
@@ -4031,6 +3858,7 @@ export const accountPageStylesCSS = `
   width: 90vw;
   max-height: 80vh;
   overflow-y: auto;
+  scrollbar-gutter: stable;
   box-shadow: var(--shadow-l);
 }
 
@@ -4120,7 +3948,7 @@ export const accountPageStylesCSS = `
 }
 
 
-.account-dashboard-settings-modal-container .account-migration-modal-overlay {
+.account-dashboard-settings-drawer .account-migration-modal-overlay {
   position: fixed;
   top: 0;
   left: 0;
@@ -4135,7 +3963,7 @@ export const accountPageStylesCSS = `
 }
 
 
-.account-dashboard-settings-modal-container .account-migration-modal {
+.account-dashboard-settings-drawer .account-migration-modal {
   max-width: 600px;
 }
 
@@ -4176,62 +4004,12 @@ export const accountPageStylesCSS = `
   font-weight: 600;
 }
 
-.migration-option-group {
-  display: flex;
-  flex-direction: column;
+
+.journalit-radio-group.migration-option-group {
   gap: 12px;
-}
-
-.migration-option {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  padding: 12px;
-  border: 2px solid var(--border-color);
-  border-radius: 8px;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.migration-option:hover {
-  border-color: var(--color-accent);
-  background: var(--background-secondary);
-}
-
-.migration-option input[type="radio"] {
-  margin: 0;
-  margin-top: 2px;
-}
-
-.migration-option input[type="radio"]:checked + .migration-option-content {
-  color: var(--text-accent);
-}
-
-.migration-option.checked {
-  border-color: var(--color-accent);
-  background: var(--background-secondary);
-}
-
-.migration-option-content {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.migration-option-title {
-  font-weight: 600;
-  font-size: 14px;
-  color: var(--text-normal);
-}
-
-.migration-option-desc {
-  font-size: 16px;
-  color: var(--text-muted);
-  line-height: 1.4;
 }
 
 .target-type-select {
-  margin-top: 12px;
   padding: 12px;
   background: var(--background-secondary-alt);
   border-radius: 6px;
@@ -4248,30 +4026,30 @@ export const accountPageStylesCSS = `
 
 
 @media (max-width: 768px) {
-  .account-dashboard-settings-modal-container .account-types-container {
+  .account-dashboard-settings-drawer .account-types-container {
     flex-direction: column;
     align-items: flex-start;
   }
   
-  .account-dashboard-settings-modal-container .add-account-type-input {
+  .account-dashboard-settings-drawer .add-account-type-input {
     min-width: 100%;
   }
   
-  .account-dashboard-settings-modal-container .add-account-type-buttons {
+  .account-dashboard-settings-drawer .add-account-type-buttons {
     width: 100%;
   }
   
-  .account-dashboard-settings-modal-container .journalit-confirmation-panel {
+  .account-dashboard-settings-drawer .journalit-confirmation-panel {
     margin: 20px;
     width: calc(100vw - 40px);
     max-width: none;
   }
   
-  .account-dashboard-settings-modal-container .journalit-confirmation-panel__actions {
+  .account-dashboard-settings-drawer .journalit-confirmation-panel__actions {
     flex-direction: column;
   }
   
-  .account-dashboard-settings-modal-container .journalit-confirmation-panel__action {
+  .account-dashboard-settings-drawer .journalit-confirmation-panel__action {
     width: 100%;
   }
 }
@@ -4279,8 +4057,8 @@ export const accountPageStylesCSS = `
 
 @media (max-width: 600px) {
   .journalit-account-form input,
-  .add-event-modal-container .add-event-form input,
-  .account-dashboard-settings-modal-container .account-type-name-input {
+  .journalit-account-event-drawer .add-event-form input,
+  .account-dashboard-settings-drawer .account-type-name-input {
     font-size: 18px !important;
   }
 }
@@ -4309,5 +4087,3 @@ export const accountPageStylesCSS = `
   transform: translateX(2px);
 }
 `;
-
-

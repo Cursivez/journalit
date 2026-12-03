@@ -13,7 +13,6 @@ interface DashboardWidgetMinimalHeaderVisibilityInput {
   hasError: boolean;
 }
 
-
 export const shouldShowDashboardWidgetMinimalHeader = ({
   widgetId,
   hasDashboardData,

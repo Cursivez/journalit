@@ -1,13 +1,9 @@
-
-
-import { Notice } from 'obsidian';
 import { t } from '../lang/helpers';
 import { ErrorHandler, ErrorContext } from './errorHandler';
 import { canReadClipboardItems, readClipboardItems } from './clipboard';
-
+import { notify } from './notify';
 
 export interface PasteContext {
-  
   contextType:
     | 'trade'
     | 'drc'
@@ -18,53 +14,35 @@ export interface PasteContext {
     | 'account'
     | 'generic';
 
-  
   contextData?: {
-    
     ticker?: string;
     tradeNumber?: number;
-    
     sectionName?: string;
-    
     weekNumber?: number;
-    
     monthNumber?: number;
-    
     quarterNumber?: number;
-    
     accountId?: string;
-    
     date?: string;
   };
 
-  
   basePath?: string;
 
-  
   multiple?: boolean;
 }
 
-
 interface PasteResult {
-  
   success: boolean;
 
-  
   files: File[];
 
-  
   error?: string;
 
-  
   permissionDenied?: boolean;
 }
 
-
 export class PasteManager {
-  
   private static readonly MAX_FILE_SIZE = 10 * 1024 * 1024;
 
-  
   private static readonly SUPPORTED_FORMATS = [
     'image/png',
     'image/jpeg',
@@ -73,12 +51,10 @@ export class PasteManager {
     'image/webp',
   ];
 
-  
   public static isClipboardSupported(): boolean {
     return typeof navigator !== 'undefined' && canReadClipboardItems();
   }
 
-  
   public static async extractClipboardImages(): Promise<PasteResult> {
     if (!this.isClipboardSupported()) {
       const _context: ErrorContext = {
@@ -96,7 +72,6 @@ export class PasteManager {
     }
 
     try {
-      
       const clipboardItems = await readClipboardItems();
 
       if (!clipboardItems || clipboardItems.length === 0) {
@@ -167,7 +142,6 @@ export class PasteManager {
     } catch (error: unknown) {
       console.error('Failed to read clipboard:', error);
 
-      
       if (
         error instanceof Error &&
         (error.name === 'NotAllowedError' ||
@@ -199,7 +173,6 @@ export class PasteManager {
     }
   }
 
-  
   public static generateContextualFileName(
     context: PasteContext,
     format: string,
@@ -266,19 +239,16 @@ export class PasteManager {
       }
     }
 
-    
     const suffix = index > 0 ? `-${index}` : '';
     return `clipboard-image${suffix}-${timestamp}${extension}`;
   }
 
-  
   private static generateFileName(format: string): string {
     const timestamp = Date.now();
     const extension = this.getExtensionFromFormat(format);
     return `clipboard-image-${timestamp}${extension}`;
   }
 
-  
   private static getExtensionFromFormat(format: string): string {
     switch (format) {
       case 'image/png':
@@ -292,24 +262,21 @@ export class PasteManager {
       case 'image/webp':
         return '.webp';
       default:
-        return '.png'; 
+        return '.png';
     }
   }
 
-  
   public static findImageUploadContext(
     element: Element | null
   ): PasteContext | null {
     if (!element) return null;
 
-    
     const uploadContainer = element.closest(
       '.journalit-image-upload, .shared-forecast-image, .trade-form-metadata'
     );
 
     if (!uploadContainer) return null;
 
-    
     if (uploadContainer.classList.contains('trade-form-metadata')) {
       return {
         contextType: 'trade',
@@ -318,26 +285,23 @@ export class PasteManager {
     }
 
     if (uploadContainer.classList.contains('shared-forecast-image')) {
-      
       const section = uploadContainer.closest('[data-section-name]');
       if (section) {
         const sectionName = section.getAttribute('data-section-name');
         return {
-          contextType: 'drc', 
+          contextType: 'drc',
           contextData: { sectionName: sectionName || undefined },
           multiple: false,
         };
       }
     }
 
-    
     return {
       contextType: 'generic',
       multiple: true,
     };
   }
 
-  
   public static showPasteResult(
     result: PasteResult,
     filesProcessed: number = 0
@@ -347,7 +311,7 @@ export class PasteManager {
         filesProcessed === 1
           ? t('paste.notice.image-pasted')
           : t('paste.notice.images-pasted', { count: String(filesProcessed) });
-      new Notice(message);
+      notify(message);
     } else if (!result.success && result.error) {
       if (result.permissionDenied) {
         const context: ErrorContext = {
@@ -366,7 +330,6 @@ export class PasteManager {
     }
   }
 
-  
   public static createContextualFiles(
     files: File[],
     context: PasteContext
@@ -378,7 +341,6 @@ export class PasteManager {
         index
       );
 
-      
       return new File([file], contextualName, {
         type: file.type,
         lastModified: file.lastModified,

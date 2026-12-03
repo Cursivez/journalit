@@ -1,5 +1,3 @@
-
-
 import React, { useRef, useState } from 'react';
 import { t } from '../../../../lang/helpers';
 import { isEditableRule } from '../../../../services/propChallenge/PropChallengeRuleReview';
@@ -22,9 +20,7 @@ interface Props {
   rules: readonly PropChallengeRule[];
   currencyCode: string;
   startingBalance: number;
-  
   showPrefillTeaser: boolean;
-  
   offerCatalog: boolean;
   typedFirmName: string;
   onChange: (rules: PropChallengeRule[]) => void;

@@ -14,7 +14,6 @@ interface NativeSourceRecoveryCopyOverride {
   message?: string;
 }
 
-
 const NATIVE_SOURCE_RECOVERY_COPY_OVERRIDES: Partial<
   Record<
     string,
@@ -50,7 +49,6 @@ interface NativeSourceRecoveryNoticeProps {
   className: string;
   disabled?: boolean;
   iconSize: number;
-  
   onContinueWithSelectedSource: () => void;
   onSwitchSource: () => void;
   recovery: BrokerImportAnalyseRecovery;

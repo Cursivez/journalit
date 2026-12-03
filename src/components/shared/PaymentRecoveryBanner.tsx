@@ -5,7 +5,6 @@ import { Button } from '../ui/Button';
 import { AlertTriangle } from './icons/ObsidianIcon';
 import { paymentRecoveryMessage } from './paymentRecoveryMessage';
 
-
 export const PaymentRecoveryBanner: React.FC<{
   banner: PaymentRecoveryBannerState;
   onUpdatePaymentMethod: () => void;

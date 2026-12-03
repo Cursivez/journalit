@@ -1,5 +1,3 @@
-
-
 import type { ModalGuideIdentity } from './modalGuide/modalGuidePersistence';
 import type { ModalGuideStep } from './modalGuide/ModalGuide';
 
@@ -25,7 +23,6 @@ export const LEGACY_CHALLENGE_SETUP_GUIDE_STEPS: ModalGuideStep[] = [
     descriptionKey: 'guide.legacy-setup.assign.description',
     targetSelector: target('legacy-challenge.assign'),
     placement: 'right',
-    
     skipIfMissing: true,
   },
   {
@@ -37,14 +34,12 @@ export const LEGACY_CHALLENGE_SETUP_GUIDE_STEPS: ModalGuideStep[] = [
   },
 ];
 
-
 const CHALLENGE_PAGE_TARGET_STEP: ModalGuideStep = {
   id: 'target',
   titleKey: 'guide.merge-wizard.target.title',
   descriptionKey: 'guide.merge-wizard.target.description',
   targetSelector: target('account-merge.target'),
   placement: 'right',
-  
   skipIfMissing: true,
 };
 
@@ -59,7 +54,6 @@ const CHALLENGE_PAGE_IDENTITY_STEP: ModalGuideStep = {
 export const ACCOUNT_MERGE_CHALLENGE_PAGE_GUIDE: {
   identity: ModalGuideIdentity;
   steps: ModalGuideStep[];
-  
   freeSteps: ModalGuideStep[];
 } = {
   identity: {

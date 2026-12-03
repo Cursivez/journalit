@@ -1,5 +1,3 @@
-
-
 import React from 'react';
 import { Button } from '../../ui/Button';
 import { t } from '../../../lang/helpers';
@@ -9,7 +7,6 @@ import type { OnboardingCompletionReason } from '../../../services/onboarding/ty
 interface AwaitingCompletionStepProps {
   pending: OnboardingCompletionReason;
   busy: boolean;
-  
   signedOut: boolean;
   onSignIn: () => void | Promise<void>;
   onPrimary: () => void | Promise<void>;
@@ -48,18 +45,17 @@ export const AwaitingCompletionStep: React.FC<AwaitingCompletionStepProps> = ({
   onSkip,
 }) => {
   const copy = COPY[pending];
-  const needsSignIn = signedOut && pending !== 'first-trade';
+  const needsSignIn = signedOut && pending === 'first-sync';
+  const body =
+    signedOut && pending === 'first-import'
+      ? t('onboarding.awaiting.first-import.signed-out-body')
+      : t(copy.body);
   return (
     <div className="manual-entry-step awaiting-step">
       <div className="manual-entry-content">
         <div className="manual-entry-header">
-          <div className="explore-kicker">
-            {t('onboarding.awaiting.kicker')}
-          </div>
           <h1>{t(copy.title)}</h1>
-          <p>
-            {needsSignIn ? t('onboarding.awaiting.sign-in.body') : t(copy.body)}
-          </p>
+          <p>{needsSignIn ? t('onboarding.awaiting.sign-in.body') : body}</p>
         </div>
 
         <div className="first-trade-actions awaiting-step-actions">
@@ -85,7 +81,7 @@ export const AwaitingCompletionStep: React.FC<AwaitingCompletionStepProps> = ({
 
         <div className="manual-entry-actions">
           <Button
-            variant="text"
+            variant="plain"
             size="small"
             onClick={onSkip}
             disabled={busy}

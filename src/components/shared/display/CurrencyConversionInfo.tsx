@@ -31,7 +31,6 @@ export interface CurrencyConversionTrade {
   brokerBaseCurrencyPnl?: number | null;
   brokerBaseCurrency?: string;
   brokerBaseCurrencyPnlSource?: string;
-  
   conversionUsedManualRate?: boolean;
   conversionUsedFetchedRates?: boolean;
   conversionPartialCurrencies?: string[];
@@ -57,7 +56,6 @@ interface CurrencyConversionMetricsLike {
   manualFxRateTradeCount?: number;
 }
 
-
 function getFetchedConversionRateDate(
   rateDate: string | undefined
 ): string | null {
@@ -67,12 +65,10 @@ function getFetchedConversionRateDate(
   return rateDate;
 }
 
-
 export const ConversionSourceLines: React.FC<{
   brokerBaseCurrencyTradeCount?: number;
   manualFxRateTradeCount?: number;
   conversionRateDate?: string;
-  
   ecbTradeCount?: number;
 }> = ({
   brokerBaseCurrencyTradeCount,
@@ -84,9 +80,6 @@ export const ConversionSourceLines: React.FC<{
   const manualRateTradeCount = manualFxRateTradeCount ?? 0;
   const fetchedRateDate = getFetchedConversionRateDate(conversionRateDate);
   const hasFetchedRateDate = fetchedRateDate !== null;
-  
-  
-  
   const showEcbLine =
     ecbTradeCount !== undefined ? ecbTradeCount > 0 : hasFetchedRateDate;
 
@@ -131,7 +124,6 @@ interface ForexPnlConversionInfoProps {
   rateDate?: string;
   source?: 'automatic' | 'manual';
 }
-
 
 export const ForexPnlConversionInfo: React.FC<ForexPnlConversionInfoProps> = ({
   quoteCurrency,
@@ -191,7 +183,6 @@ export function buildCurrencyConversionMetadata(
   };
 }
 
-
 function scopedPnlByCurrency(trades: CurrencyConversionTrade[]): {
   original: Record<string, number>;
   converted: Record<string, number>;
@@ -220,7 +211,6 @@ function scopedPnlByCurrency(trades: CurrencyConversionTrade[]): {
   return { original, converted };
 }
 
-
 function countSourceTrades(
   trades: CurrencyConversionTrade[],
   predicate: (trade: CurrencyConversionTrade) => boolean
@@ -244,7 +234,6 @@ const sortedCurrencyEntries = (
   byCurrency: Record<string, number>
 ): Array<[string, number]> =>
   Object.entries(byCurrency).sort(([a], [b]) => a.localeCompare(b));
-
 
 function conversionCurrencyScope(
   metadata: ReviewCurrencyConversionMetadata,
@@ -277,8 +266,6 @@ function conversionCurrencyScope(
     unconverted: (metadata.unconvertedCurrencies || []).filter((currency) =>
       Object.prototype.hasOwnProperty.call(original, currency)
     ),
-    
-    
     partiallyConverted: Array.from(
       new Set(
         trades.flatMap((trade) => trade.conversionPartialCurrencies ?? [])
@@ -286,7 +273,6 @@ function conversionCurrencyScope(
     ),
   };
 }
-
 
 function resolveCurrencyConversionContent(
   metadata: ReviewCurrencyConversionMetadata | null | undefined,
@@ -351,10 +337,6 @@ function usedBrokerBasePnl(
   );
 }
 
-
-
-
-
 function usedManualFxRate(trade: CurrencyConversionTrade): boolean {
   return trade.conversionUsedManualRate === true;
 }
@@ -367,7 +349,6 @@ interface CurrencyConversionInfoContentProps {
   metadata: ReviewCurrencyConversionMetadata & {
     conversionBaseCurrency: string;
   };
-  
   ecbTradeCount?: number;
   originalEntries: Array<[string, number]>;
   convertedEntries: Array<[string, number]>;

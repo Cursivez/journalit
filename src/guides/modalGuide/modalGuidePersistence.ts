@@ -1,5 +1,3 @@
-
-
 import type JournalitPlugin from '../../main';
 
 export type ModalGuideStatus = 'completed' | 'skipped';
@@ -14,7 +12,6 @@ interface ModalGuidePersistedState {
 export interface ModalGuideIdentity {
   guideId: string;
   version: number;
-  
   dataKey: string;
 }
 
@@ -59,7 +56,6 @@ async function loadModalGuideState(
   const localMeta = asRecord(pluginData?.localMeta);
   return parseModalGuideState(localMeta?.[identity.dataKey], identity.guideId);
 }
-
 
 export async function shouldAutoShowModalGuide(
   plugin: JournalitPlugin,

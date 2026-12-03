@@ -193,7 +193,6 @@ function isOmissionCounts(value: unknown): value is OmissionCounts {
   );
 }
 
-
 const LEGACY_GRID_COLUMNS = 12;
 
 type GridColumns = typeof LEGACY_GRID_COLUMNS | typeof GRID_COLS.lg;
@@ -232,7 +231,6 @@ function scaleWireBreakpoints(
     xxs: breakpoints.xxs.map(convert),
   };
 }
-
 
 function inSubmittedGrid(
   artifact: AnyArtifact,
@@ -672,8 +670,6 @@ async function validateSetActiveTarget<D extends Domain>(
     settings
   );
   const artifact = projection.layouts[0];
-  
-  
   const hasNoReportedOmissions =
     artifact !== undefined &&
     Object.values(artifact.omitted_placement_counts).every(
@@ -864,7 +860,6 @@ async function materialize(
   };
 }
 
-
 class LayoutPlanner<D extends Domain> {
   constructor(
     private readonly domain: D,
@@ -877,7 +872,6 @@ class LayoutPlanner<D extends Domain> {
   ): Promise<PlannedConfigurationChange<LayoutPlanSummary>> {
     throwIfAborted(signal);
     const current = this.dependencies.getSettings();
-    
     const [baseRevision, mutation] = await Promise.all([
       revision(current),
       materialize(this.domain, current, change, this.dependencies),

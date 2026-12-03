@@ -21,13 +21,11 @@ export type TradeReviewCardField =
   | 'notes'
   | 'customFields';
 
-
 export type TradeReviewCustomFieldRef = `custom:${string}`;
 
 export type TradeReviewFieldId =
   | TradeReviewCardField
   | TradeReviewCustomFieldRef;
-
 
 export type TradeReviewFieldPlacement = 'cards' | 'visible' | 'collapsed';
 
@@ -35,10 +33,8 @@ export type TradeReviewFieldLayout = Record<
   TradeReviewFieldPlacement,
   TradeReviewFieldId[]
 > & {
-  
   hidden: TradeReviewCustomFieldRef[];
 };
-
 
 export type TradeReviewFieldGroup = TradeReviewFieldPlacement | 'hidden';
 
@@ -49,7 +45,6 @@ export type TradeReviewFieldGroups = Record<
 
 export const TRADE_REVIEW_FIELD_PLACEMENTS: readonly TradeReviewFieldPlacement[] =
   ['cards', 'visible', 'collapsed'];
-
 
 export const TRADE_REVIEW_FIELD_PLACEMENT_CONFIG_KEYS = {
   cards: 'primaryMetrics',
@@ -81,7 +76,6 @@ const TRADE_REVIEW_CHIP_FIELDS: readonly TradeReviewCardField[] = [
   'tags',
 ];
 
-
 export const TRADE_REVIEW_BUILT_IN_FIELDS: readonly TradeReviewCardField[] = [
   ...TRADE_REVIEW_METRIC_FIELDS,
   ...TRADE_REVIEW_CHIP_FIELDS,
@@ -106,7 +100,6 @@ const DEFAULT_TRADE_REVIEW_FIELD_LAYOUT: Record<
   visible: ['account', 'setup', 'mistakes', 'tags'],
   collapsed: ['thesis', 'notes', 'customFields'],
 };
-
 
 const LEGACY_FIELDS_PLACEMENT_SETS: Record<
   TradeReviewFieldPlacement,
@@ -156,7 +149,6 @@ function isTradeReviewFieldId(value: unknown): value is TradeReviewFieldId {
   );
 }
 
-
 export function canPlaceTradeReviewField(
   field: TradeReviewFieldId,
   placement: TradeReviewFieldPlacement
@@ -167,7 +159,6 @@ export function canPlaceTradeReviewField(
     isTradeReviewCustomFieldRef(field)
   );
 }
-
 
 export function parseTradeReviewFieldList(value: string): TradeReviewFieldId[] {
   return value.split(',').flatMap((field): TradeReviewFieldId[] => {
@@ -180,7 +171,6 @@ export function parseTradeReviewFieldList(value: string): TradeReviewFieldId[] {
     return isTradeReviewFieldId(normalizedField) ? [normalizedField] : [];
   });
 }
-
 
 export function resolveTradeReviewFieldLayout(
   config: TradeReviewWidgetConfig
@@ -230,7 +220,6 @@ export function resolveTradeReviewFieldLayout(
   }
   return { cards, visible, collapsed, hidden };
 }
-
 
 export function expandTradeReviewFieldGroups(
   layout: TradeReviewFieldLayout,
@@ -330,11 +319,8 @@ export interface TradeReviewQuestionConfig {
   id: string;
   label: string;
   placeholder?: string;
-  
   type?: TradeReviewQuestionType;
-  
   options?: TradeReviewChoiceOption[];
-  
   visibleWhen?: TradeReviewQuestionCondition;
 }
 
@@ -342,18 +328,12 @@ export interface TradeReviewWidgetConfig {
   defaultExpanded?: boolean;
   showReviewedTrades?: boolean;
   showOpenTrades?: boolean;
-  
   fields?: TradeReviewFieldId[];
-  
   primaryMetrics?: TradeReviewFieldId[];
-  
   classificationFields?: TradeReviewFieldId[];
-  
   moreContextFields?: TradeReviewFieldId[];
-  
   hiddenFields?: TradeReviewCustomFieldRef[];
   showImages?: boolean;
-  
   notesSections?: string[];
   winQuestions?: TradeReviewQuestionConfig[];
   lossQuestions?: TradeReviewQuestionConfig[];
@@ -495,11 +475,11 @@ export function resolveTradeReviewQuestions(
   );
 }
 
-function normalizeQuestionPart(value: string): string {
+export function normalizeQuestionPart(value: string): string {
   return value.replace(/\s+/g, ' ').trim();
 }
 
-function hasWellFormedUnicode(value: string): boolean {
+export function hasWellFormedUnicode(value: string): boolean {
   for (let index = 0; index < value.length; index += 1) {
     const codeUnit = value.charCodeAt(index);
     if (codeUnit >= 0xd800 && codeUnit <= 0xdbff) {
@@ -570,7 +550,7 @@ export function isTradeReviewQuestionConfig(
   );
 }
 
-function hasUnambiguousChoiceOptions(
+export function hasUnambiguousChoiceOptions(
   question: TradeReviewQuestionConfig
 ): boolean {
   if (question.type !== 'choice') return true;
@@ -590,7 +570,7 @@ function hasUnambiguousChoiceOptions(
   );
 }
 
-function isChoiceTradeReviewQuestion(
+export function isChoiceTradeReviewQuestion(
   question: TradeReviewQuestionConfig
 ): boolean {
   return (
@@ -599,7 +579,7 @@ function isChoiceTradeReviewQuestion(
   );
 }
 
-function hasConditionalCycle(
+export function hasConditionalCycle(
   question: TradeReviewQuestionConfig,
   questionsById: Map<string, TradeReviewQuestionConfig>
 ): boolean {
@@ -635,7 +615,6 @@ export function wouldCreateTradeReviewQuestionCycle(
   }
   return false;
 }
-
 
 export function resolveVisibleTradeReviewQuestions(
   questions: TradeReviewQuestionConfig[],
@@ -679,7 +658,6 @@ export function resolveVisibleTradeReviewQuestions(
   };
   return questions.filter(resolveVisibility);
 }
-
 
 export function resolveTradeReviewQuestionDepths(
   questions: TradeReviewQuestionConfig[]
@@ -741,212 +719,4 @@ export function orderTradeReviewQuestionsByHierarchy(
   };
   roots.forEach(appendQuestion);
   return ordered;
-}
-
-function normalizeTradeReviewQuestionForSerialization(
-  question: TradeReviewQuestionConfig
-): TradeReviewQuestionConfig | undefined {
-  const id = normalizeQuestionPart(question.id);
-  const label = normalizeQuestionPart(question.label);
-  if (!id || !label) return undefined;
-  const normalized: TradeReviewQuestionConfig = { id, label };
-  const placeholder = question.placeholder
-    ? normalizeQuestionPart(question.placeholder)
-    : '';
-  if (placeholder) normalized.placeholder = placeholder;
-  if (question.type === 'choice') {
-    normalized.type = 'choice';
-    normalized.options = (question.options ?? []).flatMap((option) => {
-      const optionId = normalizeQuestionPart(option.id);
-      const optionLabel = normalizeQuestionPart(option.label);
-      return optionId && optionLabel
-        ? [{ id: optionId, label: optionLabel }]
-        : [];
-    });
-  }
-  if (question.visibleWhen) {
-    const questionId = normalizeQuestionPart(question.visibleWhen.questionId);
-    const optionId = normalizeQuestionPart(question.visibleWhen.optionId);
-    if (questionId && optionId && questionId !== id) {
-      normalized.visibleWhen = { questionId, optionId };
-    }
-  }
-  return normalized;
-}
-
-function requiresStructuredEncoding(
-  question: TradeReviewQuestionConfig
-): boolean {
-  return question.type !== undefined || question.visibleWhen !== undefined;
-}
-
-export function serializeTradeReviewQuestions(
-  value: unknown
-): string | undefined {
-  if (!Array.isArray(value)) return undefined;
-  if (value.length === 0) return '[]';
-
-  const normalizedQuestions = value.flatMap(
-    (item: unknown): TradeReviewQuestionConfig[] => {
-      if (!isTradeReviewQuestionConfig(item)) return [];
-      const normalized = normalizeTradeReviewQuestionForSerialization(item);
-      return normalized ? [normalized] : [];
-    }
-  );
-  if (normalizedQuestions.length === 0) return undefined;
-
-  if (normalizedQuestions.some(requiresStructuredEncoding)) {
-    return `v3:${encodeURIComponent(JSON.stringify(normalizedQuestions))}`;
-  }
-
-  const questions = normalizedQuestions.map((question) => [
-    question.id,
-    question.label,
-    question.placeholder ?? '',
-  ]);
-  const requiresVersionedEncoding = questions.some((question) =>
-    question.some((part) => /[|;\\]/.test(part))
-  );
-  const serialized = questions
-    .map((question) =>
-      question
-        .map((part) =>
-          requiresVersionedEncoding ? encodeURIComponent(part) : part
-        )
-        .join('|')
-    )
-    .join(';');
-  return requiresVersionedEncoding ? `v2:${serialized}` : serialized;
-}
-
-function normalizeTradeReviewQuestionGraph(
-  value: unknown,
-  allowEmpty: boolean
-): TradeReviewQuestionConfig[] | undefined {
-  if (!Array.isArray(value) || (!allowEmpty && value.length === 0)) {
-    return undefined;
-  }
-  const questions: TradeReviewQuestionConfig[] = [];
-  const questionIds = new Set<string>();
-  for (const question of value) {
-    if (
-      !isTradeReviewQuestionConfig(question) ||
-      !hasUnambiguousChoiceOptions(question)
-    ) {
-      return undefined;
-    }
-    const questionId = normalizeQuestionPart(question.id);
-    const questionLabel = normalizeQuestionPart(question.label);
-    if (
-      !questionId ||
-      !hasWellFormedUnicode(questionId) ||
-      !questionLabel ||
-      questionIds.has(questionId)
-    ) {
-      return undefined;
-    }
-    if (question.visibleWhen) {
-      const parentId = normalizeQuestionPart(question.visibleWhen.questionId);
-      const optionId = normalizeQuestionPart(question.visibleWhen.optionId);
-      if (
-        !parentId ||
-        !hasWellFormedUnicode(parentId) ||
-        !optionId ||
-        !hasWellFormedUnicode(optionId) ||
-        parentId === questionId
-      ) {
-        return undefined;
-      }
-    }
-    const normalized = normalizeTradeReviewQuestionForSerialization(question);
-    if (!normalized) return undefined;
-    questionIds.add(questionId);
-    questions.push(normalized);
-  }
-
-  const questionsById = new Map(
-    questions.map((question) => [question.id, question])
-  );
-  for (const question of questions) {
-    const condition = question.visibleWhen;
-    if (!condition) continue;
-    const parent = questionsById.get(condition.questionId);
-    if (!parent || !isChoiceTradeReviewQuestion(parent)) return undefined;
-    if (!parent.options?.some((option) => option.id === condition.optionId)) {
-      return undefined;
-    }
-    if (hasConditionalCycle(question, questionsById)) return undefined;
-  }
-  return questions;
-}
-
-export function isValidTradeReviewQuestionGraph(value: unknown): boolean {
-  return normalizeTradeReviewQuestionGraph(value, true) !== undefined;
-}
-
-function parseStructuredTradeReviewQuestions(
-  serialized: string
-): TradeReviewQuestionConfig[] | undefined {
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(decodeURIComponent(serialized));
-  } catch {
-    return undefined;
-  }
-  return normalizeTradeReviewQuestionGraph(parsed, false);
-}
-
-export function parseTradeReviewQuestions(
-  value: string
-): TradeReviewQuestionConfig[] | undefined {
-  if (value.trim() === '[]') return [];
-  if (value.startsWith('v3:')) {
-    return parseStructuredTradeReviewQuestions(value.slice(3));
-  }
-
-  const isVersioned = value.startsWith('v2:');
-  const serializedQuestions = isVersioned ? value.slice(3) : value;
-
-  const questions = serializedQuestions
-    .split(';')
-    .flatMap((serializedQuestion): TradeReviewQuestionConfig[] => {
-      let fields = serializedQuestion.split('|').map((part) => part.trim());
-      if (isVersioned) {
-        try {
-          fields = fields.map((part) => decodeURIComponent(part));
-        } catch {
-          return [];
-        }
-      }
-      const [id = '', label = '', placeholder = ''] = fields;
-      if (!id || !label) return [];
-      return [{ id, label, placeholder: placeholder || undefined }];
-    });
-  return questions.length > 0 ? questions : undefined;
-}
-
-function toNotesSectionHeadings(value: unknown): string[] | undefined {
-  if (!Array.isArray(value)) return undefined;
-  const headings = value.filter(
-    (item): item is string => typeof item === 'string' && item.trim() !== ''
-  );
-  return headings.length > 0 ? headings : undefined;
-}
-
-
-export function serializeTradeReviewNotesSections(
-  value: unknown
-): string | undefined {
-  const headings = toNotesSectionHeadings(value);
-  return headings ? JSON.stringify(headings) : undefined;
-}
-
-export function parseTradeReviewNotesSections(
-  value: string
-): string[] | undefined {
-  try {
-    return toNotesSectionHeadings(JSON.parse(value));
-  } catch {
-    return undefined;
-  }
 }

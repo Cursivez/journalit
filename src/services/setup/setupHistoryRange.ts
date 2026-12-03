@@ -1,4 +1,3 @@
-
 export function getSetupHistoryDateRange(): {
   startDate: Date;
   endDate: Date;

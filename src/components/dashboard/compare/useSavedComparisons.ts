@@ -1,7 +1,4 @@
-
-
 import { useCallback, useState } from 'react';
-import { Notice } from 'obsidian';
 import type JournalitPlugin from '../../../main';
 import { useEventBus } from '../../../hooks/useEventBus';
 import { t } from '../../../lang/helpers';
@@ -15,9 +12,7 @@ import {
   persistSavedComparisons,
   readSavedComparisons,
 } from './savedComparisonStore';
-
-const errorMessage = (error: unknown): string =>
-  error instanceof Error ? error.message : String(error);
+import { notify, notifyError } from '../../../utils/notify';
 
 const readSaved = (plugin: JournalitPlugin | null) =>
   plugin ? readSavedComparisons(plugin) : [];
@@ -27,7 +22,6 @@ export function useSavedComparisons(plugin: JournalitPlugin | null) {
     readSaved(plugin)
   );
 
-  
   useEventBus('settings:changed', (payload) => {
     if (payload?.section === 'dashboard' || payload?.section === 'all') {
       setSaved(readSaved(plugin));
@@ -45,16 +39,13 @@ export function useSavedComparisons(plugin: JournalitPlugin | null) {
       } catch (error) {
         setSaved(previous);
         console.error('[Dashboard] Failed to save comparisons:', error);
-        new Notice(
-          t('notice.error.save-settings', { error: errorMessage(error) })
-        );
+        notifyError(t('notice.error.save-settings'), error);
         return false;
       }
     },
     [plugin]
   );
 
-  
   const saveComparison = useCallback(
     (
       name: string,
@@ -82,7 +73,7 @@ export function useSavedComparisons(plugin: JournalitPlugin | null) {
           : [...current, entry]
       ).then((written) => {
         if (written) {
-          new Notice(t('dashboard.compare.saved-notice', { name: trimmed }));
+          notify(t('dashboard.compare.saved-notice', { name: trimmed }));
         }
       });
     },

@@ -1,13 +1,7 @@
-
-
-
 export interface ExpandedPillColumnValues {
-  
   labels: string[];
-  
   lists: string[][];
 }
-
 
 export function collectExpandedPillColumn(
   lists: Iterable<readonly string[]>
@@ -27,7 +21,6 @@ export function collectExpandedPillColumn(
 
   return { labels: [...labels], lists: uniqueLists };
 }
-
 
 export function widestPillListWidth(
   lists: readonly (readonly string[])[],

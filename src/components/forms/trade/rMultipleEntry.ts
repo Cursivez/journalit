@@ -1,5 +1,3 @@
-
-
 import {
   calculateStopLossRiskAmount,
   canCalculateStopLossRiskAmount,
@@ -33,10 +31,8 @@ const isPositiveAmount = (value: unknown): value is number =>
 
 export type RMultipleEntryRisk =
   | { status: 'known'; amount: number; source: 'stop' | 'trade' | 'default' }
-  
   | { status: 'stop-unpriced' }
   | { status: 'unknown' };
-
 
 export const resolveRMultipleEntryRisk = (
   data: Partial<TradeFormData>,
@@ -54,19 +50,21 @@ export const resolveRMultipleEntryRisk = (
   if (isPositiveAmount(data.riskAmount)) {
     return { status: 'known', amount: data.riskAmount, source: 'trade' };
   }
-  if (isPositiveAmount(defaultRiskAmount) && !hasStopLossRiskBasis(data)) {
+  if (
+    !data.skipDefaultRiskAmount &&
+    isPositiveAmount(defaultRiskAmount) &&
+    !hasStopLossRiskBasis(data)
+  ) {
     return { status: 'known', amount: defaultRiskAmount, source: 'default' };
   }
   return { status: 'unknown' };
 };
-
 
 export const isRMultipleEntryStopUnpriced = (
   data: Partial<TradeFormData>
 ): boolean =>
   canCalculateStopLossRiskAmount(data) &&
   !hasAuthoritativePriceMoveMultiplier(data);
-
 
 export const applyRMultipleEntries = (
   data: Partial<TradeFormData>,
@@ -96,13 +94,11 @@ export const applyRMultipleEntries = (
   return next;
 };
 
-
 export const mergeRMultipleEntries = (
   current: TradeFormREntries | undefined,
   update: TradeFormREntries | undefined
 ): TradeFormREntries | undefined =>
   update === undefined ? current : { ...current, ...update };
-
 
 export const withoutRMultipleEntry = (
   entries: TradeFormREntries | undefined,
@@ -113,7 +109,6 @@ export const withoutRMultipleEntry = (
   delete next[field];
   return Object.keys(next).length > 0 ? next : undefined;
 };
-
 
 export const resolveRMultipleEntryDisplayValue = (
   data: Partial<TradeFormData>,
@@ -134,7 +129,6 @@ export const resolveRMultipleEntryDisplayValue = (
   return roundTo(currencyValue / risk.amount, 2);
 };
 
-
 export const hasUnconvertibleRMultipleEntry = (
   data: Partial<TradeFormData>,
   field: RMultipleEntryField
@@ -146,7 +140,6 @@ export const hasAnyUnconvertibleRMultipleEntry = (
   R_MULTIPLE_ENTRY_FIELDS.some((field) =>
     hasUnconvertibleRMultipleEntry(data, field)
   );
-
 
 export const hasRMultipleEntryValues = (
   data: Partial<TradeFormData>

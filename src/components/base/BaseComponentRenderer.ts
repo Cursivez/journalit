@@ -1,5 +1,3 @@
-
-
 import { App, TFile, WorkspaceLeaf } from 'obsidian';
 import { Root } from 'react-dom/client';
 import { createWorkspaceRoot } from '../../core/libraryGlobals';
@@ -33,12 +31,10 @@ function hasOpenFile(value: unknown): value is JournalitOpenFilePlugin {
   );
 }
 
-
 interface RootContext {
   root: Root;
   domContainer: HTMLElement;
   leafId?: string;
-  
   retainWhenDetached: boolean;
 }
 
@@ -51,7 +47,6 @@ export abstract class BaseComponentRenderer {
   constructor(app: App) {
     this.app = app;
 
-    
     this._currencyChangeHandler = () => this.reRenderAllComponents();
     window.addEventListener(
       'journalit-currency-changed',
@@ -59,7 +54,6 @@ export abstract class BaseComponentRenderer {
     );
   }
 
-  
   public abstract renderComponent(
     container: HTMLElement,
     data: unknown,
@@ -68,14 +62,8 @@ export abstract class BaseComponentRenderer {
     contextId?: string
   ): Promise<void> | void;
 
-  
-  protected reRenderAllComponents(): void {
-    // intentional
-    
-    
-  }
+  protected reRenderAllComponents(): void {}
 
-  
   public cleanup(): void {
     window.removeEventListener(
       'journalit-currency-changed',
@@ -83,31 +71,25 @@ export abstract class BaseComponentRenderer {
     );
   }
 
-  
   protected abstract getComponentClassName(): string;
 
-  
   protected abstract getWrapperClassName(): string;
 
-  
   protected abstract createReactElement(
     data: unknown,
     filePath: string,
     openNoteFn?: (path: string, createNewLeaf?: boolean) => void
   ): React.ReactElement;
 
-  
   protected getOpenNoteFunction():
     | ((path: string, createNewLeaf?: boolean) => void)
     | undefined {
     try {
-      
       const plugin = this.app.plugins?.plugins?.['journalit'];
       if (!hasOpenFile(plugin)) {
         return undefined;
       }
 
-      
       return (path: string, createNewLeaf: boolean = false) => {
         plugin.openFile(path, createNewLeaf);
       };
@@ -120,7 +102,6 @@ export abstract class BaseComponentRenderer {
     }
   }
 
-  
   protected wrapWithSharedProviders(
     element: React.ReactElement,
     privacyModeOverride?: boolean
@@ -142,14 +123,12 @@ export abstract class BaseComponentRenderer {
     return undefined;
   }
 
-  
   public unmountComponent(
     filePath: string,
     viewId: string,
     leafId?: string,
     contextId?: string
   ): boolean {
-    
     const rootIds = [
       `${filePath}-${viewId}`,
       leafId ? `${filePath}-leaf-${leafId}` : null,
@@ -163,7 +142,6 @@ export abstract class BaseComponentRenderer {
 
     let unmounted = false;
 
-    
     for (const rootId of rootIds) {
       const rootContext = this.reactRoots.get(rootId);
 
@@ -174,7 +152,6 @@ export abstract class BaseComponentRenderer {
           this.rootCreationTimes.delete(rootId);
           unmounted = true;
 
-          
           if (
             rootContext.domContainer &&
             rootContext.domContainer.isConnected
@@ -191,9 +168,7 @@ export abstract class BaseComponentRenderer {
       }
     }
 
-    
     if (!unmounted && leafId) {
-      
       for (const [id, context] of this.reactRoots.entries()) {
         if (context.leafId === leafId && id.startsWith(filePath)) {
           try {
@@ -202,7 +177,6 @@ export abstract class BaseComponentRenderer {
             this.rootCreationTimes.delete(id);
             unmounted = true;
 
-            
             if (context.domContainer && context.domContainer.isConnected) {
               context.domContainer.remove();
             }
@@ -217,7 +191,6 @@ export abstract class BaseComponentRenderer {
       }
     }
 
-    
     if (!unmounted) {
       for (const [id, context] of this.reactRoots.entries()) {
         if (id.startsWith(filePath)) {
@@ -227,7 +200,6 @@ export abstract class BaseComponentRenderer {
             this.rootCreationTimes.delete(id);
             unmounted = true;
 
-            
             if (context.domContainer && context.domContainer.isConnected) {
               context.domContainer.remove();
             }
@@ -245,7 +217,6 @@ export abstract class BaseComponentRenderer {
     return unmounted;
   }
 
-  
   public unmountContainer(container: HTMLElement): boolean {
     let unmounted = false;
 
@@ -273,7 +244,6 @@ export abstract class BaseComponentRenderer {
     return unmounted;
   }
 
-  
   public unmountAllComponents(): void {
     for (const [rootId, rootContext] of Array.from(this.reactRoots.entries())) {
       this.disposeRoot(rootId, rootContext);
@@ -294,7 +264,6 @@ export abstract class BaseComponentRenderer {
     }
   }
 
-  
   protected allowsDetachedHost(_container: HTMLElement): boolean {
     return false;
   }
@@ -315,19 +284,15 @@ export abstract class BaseComponentRenderer {
     rootContext.domContainer.remove();
   }
 
-  
   public unmountLeafComponents(leafId: string): void {
     const rootsToRemove: string[] = [];
 
-    
     for (const [rootId, rootContext] of this.reactRoots.entries()) {
       if (rootContext.leafId === leafId) {
         try {
-          
           rootContext.root.unmount();
           rootsToRemove.push(rootId);
 
-          
           if (
             rootContext.domContainer &&
             rootContext.domContainer.isConnected
@@ -343,18 +308,14 @@ export abstract class BaseComponentRenderer {
       }
     }
 
-    
     if (rootsToRemove.length > 0) {
       rootsToRemove.forEach((rootId) => this.reactRoots.delete(rootId));
 
-      
       this.cleanupLeafDomElements(leafId);
     }
   }
 
-  
   protected cleanupLeafDomElements(leafId: string): void {
-    
     const viewClass = this.getComponentClassName();
     const wrapperClass = this.getWrapperClassName();
 
@@ -365,7 +326,6 @@ export abstract class BaseComponentRenderer {
       `.${wrapperClass}[data-leaf-id="${leafId}"]`
     );
 
-    
     viewElements.forEach((el) => {
       try {
         el.remove();
@@ -377,7 +337,6 @@ export abstract class BaseComponentRenderer {
       }
     });
 
-    
     wrapperElements.forEach((el) => {
       try {
         el.remove();
@@ -390,12 +349,10 @@ export abstract class BaseComponentRenderer {
     });
   }
 
-  
   protected cleanupOrphanedDomElements(): void {
     const viewClass = this.getComponentClassName();
     const wrapperClass = this.getWrapperClassName();
 
-    
     const viewElements = window.activeDocument.querySelectorAll(
       `.${viewClass}`
     );
@@ -403,7 +360,6 @@ export abstract class BaseComponentRenderer {
       `.${wrapperClass}`
     );
 
-    
     viewElements.forEach((el) => {
       try {
         el.remove();
@@ -415,7 +371,6 @@ export abstract class BaseComponentRenderer {
       }
     });
 
-    
     wrapperElements.forEach((el) => {
       try {
         el.remove();
@@ -428,24 +383,19 @@ export abstract class BaseComponentRenderer {
     });
   }
 
-  
   protected findContainingLeaf(
     element: HTMLElement
   ): WorkspaceLeaf | undefined {
-    
     const leafEl = element.closest('.workspace-leaf');
     if (!leafEl) return undefined;
 
-    
     const leafId = leafEl.id;
 
     if (!leafId) {
-      
       const tabHeader = leafEl.querySelector('.workspace-tab-header');
       if (tabHeader) {
         const tabText = tabHeader.textContent?.trim();
 
-        
         if (tabText) {
           let matchedByTitle: WorkspaceLeaf | undefined;
 
@@ -460,7 +410,6 @@ export abstract class BaseComponentRenderer {
         }
       }
 
-      
       const fileTitleEl = leafEl.querySelector('.view-header-title-container');
       if (fileTitleEl) {
         const fileTitle = fileTitleEl.textContent?.trim();
@@ -482,7 +431,6 @@ export abstract class BaseComponentRenderer {
       return undefined;
     }
 
-    
     let matchingLeaf: WorkspaceLeaf | undefined;
 
     this.app.workspace.iterateAllLeaves((leaf) => {
@@ -494,7 +442,6 @@ export abstract class BaseComponentRenderer {
     });
 
     if (!matchingLeaf) {
-      
       this.app.workspace.iterateAllLeaves((leaf) => {
         const viewContainerEl = leaf.view?.containerEl;
         if (viewContainerEl && viewContainerEl.contains(element)) {
@@ -506,7 +453,6 @@ export abstract class BaseComponentRenderer {
     return matchingLeaf;
   }
 
-  
   protected createReactRoot(
     container: HTMLElement,
     rootId: string,
@@ -516,15 +462,12 @@ export abstract class BaseComponentRenderer {
     data: unknown,
     filePath: string
   ): RootContext {
-    
-    
     const previousRoot = this.reactRoots.get(rootId);
     if (previousRoot) {
       this.disposeRoot(rootId, previousRoot);
     }
     this.unmountDetachedRoots();
 
-    
     const reactContainer = container.createDiv({
       cls: this.getWrapperClassName(),
       attr: {
@@ -532,23 +475,18 @@ export abstract class BaseComponentRenderer {
       },
     });
 
-    
     if (leafId) {
       reactContainer.setAttribute('data-leaf-id', leafId);
     }
 
-    
     if (contextId) {
       reactContainer.setAttribute('data-context-id', contextId);
     }
 
-    
     reactContainer.setAttribute('data-protected', 'true');
 
-    
     const root = createWorkspaceRoot(reactContainer);
 
-    
     const rootContext: RootContext = {
       root,
       domContainer: reactContainer,
@@ -556,16 +494,12 @@ export abstract class BaseComponentRenderer {
       retainWhenDetached: this.allowsDetachedHost(container),
     };
 
-    
     this.reactRoots.set(rootId, rootContext);
 
-    
     this.rootCreationTimes.set(rootId, Date.now());
 
-    
     const openNote = this.getOpenNoteFunction();
 
-    
     root.render(
       this.wrapWithSharedProviders(
         this.createReactElement(data, filePath, openNote),
@@ -576,7 +510,6 @@ export abstract class BaseComponentRenderer {
     return rootContext;
   }
 
-  
   protected getDomPath(element: HTMLElement): string {
     const path: string[] = [];
     let currentNode: Element | null = element;
@@ -584,18 +517,15 @@ export abstract class BaseComponentRenderer {
     while (currentNode && currentNode !== window.activeDocument.body) {
       let selector = currentNode.nodeName.toLowerCase();
 
-      
       if (currentNode.id) {
         selector += `#${currentNode.id}`;
       } else {
-        
         if (currentNode.className) {
           for (const className of currentNode.classList) {
             selector += `.${className}`;
           }
         }
 
-        
         const siblings = currentNode.parentElement
           ? Array.from(currentNode.parentElement.children)
           : [];

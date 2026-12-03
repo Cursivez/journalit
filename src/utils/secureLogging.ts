@@ -1,6 +1,3 @@
-
-
-
 export function sanitizeString(
   value: string | null | undefined
 ): string | null | undefined {
@@ -9,9 +6,6 @@ export function sanitizeString(
 
   let output = value;
 
-  
-  
-  
   const standaloneJwtRegex = /\b([A-Za-z0-9_-]{16,}\.[A-Za-z0-9._-]{3,})\b/g;
   output = output.replace(standaloneJwtRegex, (match: string) => {
     const hasLetter = /[A-Za-z]/.test(match);
@@ -25,7 +19,6 @@ export function sanitizeString(
     return `[REDACTED:${prefix}...${suffix}]`;
   });
 
-  
   const standaloneTokenRegex = /\b(eyJ[A-Za-z0-9_-]{10,})\b/g;
   output = output.replace(standaloneTokenRegex, (match: string) => {
     const prefix = match.slice(0, 3);
@@ -33,13 +26,10 @@ export function sanitizeString(
     return `[REDACTED:${prefix}...${suffix}]`;
   });
 
-  
-  
   const embeddedJwtRegex =
     /\b([A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{3,}\.[A-Za-z0-9._-]{3,})\b/g;
   output = output.replace(embeddedJwtRegex, (match: string) => {
     if (match.includes(' ') || match.length < 20) {
-      
       return match;
     }
     const prefix = match.slice(0, 3);
@@ -47,7 +37,6 @@ export function sanitizeString(
     return `[REDACTED:${prefix}...${suffix}]`;
   });
 
-  
   const isOpaqueTokenLike =
     /^[A-Za-z0-9_.-]{24,256}$/.test(output) &&
     /[A-Za-z]/.test(output) &&
@@ -58,14 +47,12 @@ export function sanitizeString(
     return `[REDACTED:${prefix}...${suffix}]`;
   }
 
-  
   if (/^\d{6,32}$/.test(output)) {
     return '[REDACTED:ID]';
   }
 
   return output;
 }
-
 
 export function sanitizeObject(
   obj: Record<string, unknown>
@@ -114,7 +101,6 @@ export function sanitizeObject(
   return out;
 }
 
-
 export function sanitize(value: unknown): unknown {
   if (typeof value === 'string') {
     return sanitizeString(value);
@@ -131,19 +117,15 @@ export function sanitize(value: unknown): unknown {
   return value;
 }
 
-
 export const secureLog = {
-  
   error(message: string, ...args: unknown[]): void {
     console.error(sanitize(message), ...args.map((arg) => sanitize(arg)));
   },
 
-  
   warn(message: string, ...args: unknown[]): void {
     console.warn(sanitize(message), ...args.map((arg) => sanitize(arg)));
   },
 
-  
   debug(message: string, ...args: unknown[]): void {
     console.debug(sanitize(message), ...args.map((arg) => sanitize(arg)));
   },

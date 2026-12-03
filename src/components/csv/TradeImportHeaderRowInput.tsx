@@ -1,22 +1,16 @@
-
-
 import React, { useId, useRef, useState } from 'react';
 import { t } from '../../lang/helpers';
+import { Input } from '../core/Input';
 
 export const TradeImportHeaderRowInput: React.FC<{
-  
   sheetRow: number;
   disabled: boolean;
   error: string | null;
   onCommit: (sheetRow: number) => void;
-  
   onClearError: () => void;
 }> = ({ sheetRow, disabled, error, onCommit, onClearError }) => {
   const errorId = useId();
   const [draft, setDraft] = useState(() => String(sheetRow));
-  
-  
-  
   const lastCommitted = useRef(sheetRow);
 
   const commit = (onBlur: boolean) => {
@@ -36,7 +30,7 @@ export const TradeImportHeaderRowInput: React.FC<{
     <>
       <label>
         <span>{t('trade-import.label.header-row')}</span>
-        <input
+        <Input
           type="number"
           min={1}
           step={1}
@@ -44,14 +38,13 @@ export const TradeImportHeaderRowInput: React.FC<{
           disabled={disabled}
           aria-invalid={error !== null}
           aria-describedby={error ? errorId : undefined}
-          onChange={(event) => setDraft(event.target.value)}
+          onChange={(nextValue: string) => setDraft(nextValue)}
           onBlur={() => commit(true)}
           onKeyDown={(event) => {
             if (event.key === 'Enter') commit(false);
           }}
         />
       </label>
-      
       {error && (
         <p
           id={errorId}

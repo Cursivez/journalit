@@ -1,5 +1,3 @@
-
-
 import { t } from '../../../lang/helpers';
 import type { HomeSettings } from '../../../settings/types';
 import { getCurrentStreakConfig } from '../../../utils/currentStreakConfig';
@@ -9,7 +7,6 @@ import {
   DEFAULT_TOP_BREAKDOWN_CONFIG,
   getTopBreakdownDimensionLabel,
 } from '../../../utils/topBreakdownConfig';
-
 
 export const getHomeWidgetInstanceLabel = (
   home: HomeSettings | undefined,

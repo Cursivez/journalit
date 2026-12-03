@@ -1,5 +1,3 @@
-
-
 import React, { useMemo } from 'react';
 import JournalitPlugin from '../../../main';
 import {
@@ -78,7 +76,7 @@ interface TradesMonthlyWidgetProps {
 }
 
 interface MonthlyDataPoint {
-  date: string; 
+  date: string;
   originalDate?: string;
   pnl: number;
   fill: string;
@@ -86,7 +84,6 @@ interface MonthlyDataPoint {
   rMultiple?: number;
   accountSummary?: string;
 }
-
 
 const getMonthName = (monthIndex: number): string => {
   const key = `widget.header.month.${monthIndex}`;
@@ -107,7 +104,6 @@ export const TradesMonthlyWidget: React.FC<TradesMonthlyWidgetProps> = ({
   preview = false,
   previewData,
 }) => {
-  
   const {
     analyticsBasisTrades: cachedTrades,
     loading: cacheLoading,
@@ -115,7 +111,6 @@ export const TradesMonthlyWidget: React.FC<TradesMonthlyWidgetProps> = ({
     currencyConversion,
   } = useReviewTrades(filePath, plugin);
 
-  
   const trades = asReviewPeriodTrades(
     preview && previewData ? previewData.trades : cachedTrades
   );
@@ -123,15 +118,12 @@ export const TradesMonthlyWidget: React.FC<TradesMonthlyWidgetProps> = ({
 
   const height = config.height ?? 250;
 
-  
   const applyAccountCountMultiplier = false;
   const defaultRiskAmount = plugin?.settings?.trade?.defaultRiskAmount;
 
-  
   const chartData: MonthlyDataPoint[] = useMemo(() => {
     if (trades.length === 0) return [];
 
-    
     const monthlyMap = new Map<
       string,
       {
@@ -172,8 +164,8 @@ export const TradesMonthlyWidget: React.FC<TradesMonthlyWidgetProps> = ({
         }
 
         const year = event.tradingDay.getFullYear();
-        const month = event.tradingDay.getMonth(); 
-        const monthKey = `${year}-${String(month + 1).padStart(2, '0')}`; 
+        const month = event.tradingDay.getMonth();
+        const monthKey = `${year}-${String(month + 1).padStart(2, '0')}`;
         const existing = monthlyMap.get(monthKey) || {
           pnl: 0,
           tradeIds: new Set<string>(),
@@ -201,7 +193,6 @@ export const TradesMonthlyWidget: React.FC<TradesMonthlyWidgetProps> = ({
       }
     }
 
-    
     const result: MonthlyDataPoint[] = [];
     const sortedKeys = Array.from(monthlyMap.keys()).sort();
 
@@ -221,7 +212,6 @@ export const TradesMonthlyWidget: React.FC<TradesMonthlyWidgetProps> = ({
     return result;
   }, [trades, applyAccountCountMultiplier, defaultRiskAmount, plugin]);
 
-  
   if (
     noteType === 'drc' ||
     noteType === 'weekly-review' ||

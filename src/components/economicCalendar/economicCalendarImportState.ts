@@ -1,5 +1,3 @@
-
-
 import {
   importedEventIdentityFromCalendar,
   isImportedKeyEventMatch,
@@ -11,7 +9,6 @@ export type EconomicCalendarImportState =
   | 'not-imported'
   | 'imported'
   | 'update-available';
-
 
 function isSameInstant(stored: string | undefined, incoming: string): boolean {
   if (stored === incoming) return true;
@@ -26,8 +23,6 @@ function hasNewerData(
   if (!isSameInstant(existing.time, event.scheduledAt)) return true;
   if (existing.currency !== event.currency) return true;
   if (existing.impact !== event.impact) return true;
-  
-  
   if ((existing.eventType === 'holiday') !== (event.eventType === 'holiday')) {
     return true;
   }
@@ -42,7 +37,6 @@ function hasNewerData(
   }
   return false;
 }
-
 
 export function deriveEconomicCalendarImportState(
   event: EconomicCalendarEvent,

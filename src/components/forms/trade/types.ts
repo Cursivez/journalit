@@ -197,6 +197,7 @@ export interface TradeFormData {
   takeProfits?: TakeProfitTarget[];
   
   riskAmount?: number;
+  skipDefaultRiskAmount?: boolean;
   
   rMultiple?: number;
   
@@ -295,6 +296,11 @@ export interface TradeFormData {
   
   isBacktestTrade?: boolean;
 
+  isPlannedTrade?: boolean;
+  planDate?: string;
+  trigger?: string;
+  planPath?: string;
+
   
   
   tradeId?: TradeId;
@@ -323,6 +329,10 @@ export interface TradeFormData {
 
 
 export type TradeFormValue = TradeFormData[keyof TradeFormData];
+
+export type TradeImageUrlResult =
+  | { kind: 'added' | 'duplicate'; path: string }
+  | { kind: 'invalid' };
 
 
 export const DEFAULT_TRADE_FORM_DATA: TradeFormData = {
@@ -469,6 +479,7 @@ export interface TradeFormErrors {
 
   entryTime?: string;
   exitTime?: string;
+  planDate?: string;
   entryPrice?: string;
   exitPrice?: string;
   positionSize?: string;

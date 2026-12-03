@@ -1,7 +1,5 @@
 import type { TFile } from 'obsidian';
 
-
-
 export type AgentMediaType =
   | 'image/png'
   | 'image/jpeg'
@@ -25,7 +23,6 @@ export function agentMediaHashInput(
   return new TextEncoder().encode(JSON.stringify([installationId, path]));
 }
 
-
 export async function agentMediaId(
   installationId: string,
   path: string,
@@ -37,7 +34,6 @@ export async function agentMediaId(
   }
   return `media_${digest}`;
 }
-
 
 export function agentMediaType(file: TFile): AgentMediaType | undefined {
   switch (file.extension.toLowerCase()) {

@@ -11,14 +11,12 @@ import {
   LAYOUT_BUILDER_WHATS_NEW_INSERT_WIDGET_GUIDE_ID,
 } from './layoutBuilderGuideIds';
 
-
 export const isLayoutBuilderInsertWidgetWhatsNewEligible = (
   mainGuideState: PersistedGuideState | null
 ): boolean =>
   (mainGuideState?.status === 'completed' ||
     mainGuideState?.status === 'skipped') &&
   mainGuideState.guideVersion < LAYOUT_BUILDER_MAIN_GUIDE_INSERT_WIDGET_VERSION;
-
 
 export function registerLayoutBuilderWhatsNewInsertWidgetGuide(
   guideRegistry: GuideRegistry

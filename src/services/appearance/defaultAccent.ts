@@ -6,7 +6,6 @@ import { isPluginStylesheetRules } from '../../core/pluginStylesheet';
 
 const DEFAULT_ACCENT_BODY_CLASS = 'journalit-default-accent';
 
-
 const DEFAULT_ACCENT_OVERRIDDEN_PROPERTIES = [
   '--accent-h',
   '--accent-s',
@@ -59,8 +58,6 @@ const OVERRIDDEN_PROPERTY_SET: ReadonlySet<string> = new Set(
   DEFAULT_ACCENT_OVERRIDDEN_PROPERTIES
 );
 
-
-
 function declaresAccent(style: CSSStyleDeclaration): boolean {
   for (let index = 0; index < style.length; index++) {
     if (OVERRIDDEN_PROPERTY_SET.has(style[index])) return true;
@@ -72,8 +69,6 @@ function appliesToRoot(selector: string, doc: Document): boolean {
   try {
     return doc.body.matches(selector) || doc.documentElement.matches(selector);
   } catch {
-    
-    
     return false;
   }
 }
@@ -87,9 +82,6 @@ function rulesDeclareRootAccent(rules: CSSRuleList, doc: Document): boolean {
     ) {
       return true;
     }
-    
-    
-    
     if (
       'cssRules' in rule &&
       rule.cssRules instanceof CSSRuleList &&
@@ -101,11 +93,9 @@ function rulesDeclareRootAccent(rules: CSSRuleList, doc: Document): boolean {
   return false;
 }
 
-
 function hasInlineAccent(doc: Document): boolean {
   return doc.body.style.getPropertyValue('--accent-h') !== '';
 }
-
 
 function stylesheetsDeclareAccent(doc: Document): boolean {
   for (const sheet of Array.from(doc.styleSheets)) {
@@ -114,24 +104,16 @@ function stylesheetsDeclareAccent(doc: Document): boolean {
     try {
       rules = sheet.cssRules;
     } catch {
-      
-      
       continue;
     }
-    
-    
-    
     if (isPluginStylesheetRules(rules)) continue;
     if (rulesDeclareRootAccent(rules, doc)) return true;
   }
   return false;
 }
 
-
 export function startDefaultAccentBodyClass(host: JournalitPlugin): void {
   const { workspace } = host.app;
-  
-  
   
   
   const mainDoc = workspace.containerEl.doc;
@@ -160,8 +142,6 @@ export function startDefaultAccentBodyClass(host: JournalitPlugin): void {
     bodies.forEach(apply);
   };
 
-  
-  
   const scheduleEvaluate = (rescanStylesheets: boolean): void => {
     rescanPending ||= rescanStylesheets;
     if (scheduledTimer !== null) return;
@@ -170,7 +150,6 @@ export function startDefaultAccentBodyClass(host: JournalitPlugin): void {
 
   evaluate();
 
-  
   
   const inlineObserver = new MutationObserver(() => scheduleEvaluate(false));
   inlineObserver.observe(mainDoc.body, {
@@ -181,8 +160,6 @@ export function startDefaultAccentBodyClass(host: JournalitPlugin): void {
   stylesheetObserver.observe(mainDoc.head, { childList: true });
 
   host.registerEvent(workspace.on('css-change', () => scheduleEvaluate(true)));
-  
-  
   host.register(
     eventBus.subscribe('appearance:accent-source-changed', () =>
       scheduleEvaluate(false)
@@ -193,9 +170,6 @@ export function startDefaultAccentBodyClass(host: JournalitPlugin): void {
       if (payload.section === 'all') scheduleEvaluate(false);
     })
   );
-  
-  
-  
   workspace.onLayoutReady(() => {
     if (stopped) return;
     workspace.iterateAllLeaves((leaf) => {

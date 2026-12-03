@@ -1,5 +1,3 @@
-
-
 import React, {
   useCallback,
   useEffect,
@@ -18,12 +16,10 @@ import {
   showActionConfirmationModal,
   showConfirmationModal,
 } from '../../components/shared/ConfirmationModal';
-import { Notice } from 'obsidian';
 import { hasTranslation, t } from '../../lang/helpers';
 import { ErrorHandler } from '../../utils/errorHandler';
 import { formatDateDisplay } from '../../utils/dateUtils';
 import JournalitPlugin from '../../main';
-
 import {
   CustomOptionsService,
   OptionType,
@@ -40,8 +36,9 @@ import {
 import { AssetType } from '../../components/forms/trade/types';
 import { getCurrencyOptions } from '../../utils/currencyConfig';
 import { Button } from '../../components/ui/Button';
+import { Input } from '../../components/core/Input';
+import { TextArea } from '../../components/core/TextArea';
 import { IconButton } from '../../components/ui/IconButton';
-import { NoTooltipButton } from '../../components/ui/NoTooltipButton';
 import type { SymbolMapping } from '../../settings/types';
 import { LabelColorPicker } from '../../components/shared/LabelColorPicker';
 import {
@@ -57,39 +54,34 @@ import { normalizeAccountLookupKey } from '../../services/trade/core/TradeAccoun
 import { useEventBus } from '../../hooks/useEventBus';
 import { DropdownSelect } from '../../components/shared/DropdownSelect';
 import { SegmentedControl } from '../../components/shared/SegmentedControl';
+import { notify, notifyError } from '../../utils/notify';
 
 interface CustomOptionsTabProps {
   plugin: JournalitPlugin;
-  filterType?: StoredOptionType; 
-  showSymbolMappings?: boolean; 
+  filterType?: StoredOptionType;
+  showSymbolMappings?: boolean;
 }
 
 interface OptionInfo {
   text: string;
   isEditing: boolean;
   editValue: string;
-  editAssetType?: string; 
+  editAssetType?: string;
   originalAssetType?: string;
-  
   editDollarPerPoint?: string;
   editTickSize?: string;
   editTickValue?: string;
-  
   editLotSize?: string;
   editPipValue?: string;
   editPipSize?: string;
-  
   editContractSize?: string;
   editCurrency?: string;
   editCommissionRules?: CommissionRuleDraft[];
-  
   editColor?: string | null;
   editNotes?: string;
 }
 
-
 const EVENT_COLORS = ['gray', 'red', 'orange', 'yellow'] as const;
-
 
 const CUSTOM_OPTION_TYPES = [
   OptionType.INSTRUMENT,
@@ -677,16 +669,16 @@ const getAssetTypeDisplayName = (assetType: string | undefined): string => {
 
 const resetFocusState = () => {
   try {
-    
     if (window.activeDocument.activeElement instanceof HTMLElement) {
       window.activeDocument.activeElement.blur();
     }
 
     
-    const hiddenInput = window.activeDocument.body.createEl('input');
-    hiddenInput.classList.add('jl-focus-reset-input');
+    const hiddenInput = window.activeDocument.body.createDiv({
+      cls: 'jl-focus-reset-input',
+      attr: { tabindex: '-1' },
+    });
 
-    
     window.requestAnimationFrame(() => {
       hiddenInput.focus();
       window.requestAnimationFrame(() => {
@@ -706,7 +698,6 @@ const useCustomOptionsTabController = ({
   filterType,
   showSymbolMappings = false,
 }: CustomOptionsTabProps) => {
-  
   const [optionsService] = useState<CustomOptionsService>(
     plugin.optionsService
   );
@@ -782,8 +773,6 @@ const useCustomOptionsTabController = ({
     needsCommissionAccounts
   );
 
-  
-  
   const commissionAccountsByKey = new Map(
     options.account.map((name) => [normalizeAccountLookupKey(name), name])
   );
@@ -796,42 +785,31 @@ const useCustomOptionsTabController = ({
     (a, b) => a.localeCompare(b)
   );
 
-  
   useEffect(() => {
     const loadOptions = async () => {
       await reloadOptionsState();
     };
 
     void loadOptions();
-  }, [plugin, optionsService, reloadOptionsState]); 
+  }, [plugin, optionsService, reloadOptionsState]);
 
-  
   useEffect(() => {
     reloadSymbolMappings();
   }, [reloadSymbolMappings]);
 
-  
-
-  
-
-  
   const startEditing = (type: string, optionKey: string) => {
-    
     if (type === 'account_type' && optionKey.toLowerCase() === 'archived') {
       return;
     }
 
     setEditStates((prev) => {
-      
       const typeState = prev[type] || {};
-      
       const optionState = typeState[optionKey] || {
         text: optionKey,
         isEditing: false,
         editValue: optionKey,
       };
 
-      
       let editAssetType;
       const updatedOptionState = { ...optionState };
       if (type === 'instrument') {
@@ -840,14 +818,12 @@ const useCustomOptionsTabController = ({
         );
         editAssetType = instrument?.assetType || 'stock';
 
-        
         if (editAssetType === 'futures' || editAssetType === 'forex') {
           const builtInSpecs = plugin.specService.getSpecsForSymbol(
             optionKey,
             editAssetType
           );
 
-          
           const hasExistingSpecs =
             editAssetType === 'futures'
               ? instrument?.futuresData &&
@@ -889,32 +865,28 @@ const useCustomOptionsTabController = ({
           [optionKey]: {
             ...updatedOptionState,
             isEditing: true,
-            editValue: optionKey, 
-            editAssetType, 
+            editValue: optionKey,
+            editAssetType,
           },
         },
       };
     });
 
-    
     window.setTimeout(() => {
-      
       const inputElement = window.activeDocument.querySelector(
         `.option-edit-input[data-option="${CSS.escape(optionKey)}"]`
       );
       if (inputElement instanceof HTMLInputElement) {
         inputElement.focus({ preventScroll: true });
-        inputElement.select(); 
+        inputElement.select();
       }
     }, 50);
   };
 
-  
   const cancelEditing = (type: string, optionKey: string) => {
     setEditStates((prev) => {
       const typeState = prev[type] || {};
       const optionState = typeState[optionKey];
-      
       if (!optionState) return prev;
 
       return {
@@ -930,22 +902,18 @@ const useCustomOptionsTabController = ({
     });
   };
 
-  
-
-  
   const handleAddOption = async (type: string) => {
     const newValue = newOptionValues[type]?.trim();
 
     if (!newValue) {
-      new Notice(t('settings.customization.options.notice.empty-name'));
+      notifyError(t('settings.customization.options.notice.empty-name'));
       return;
     }
 
-    
     if (type === 'instrument') {
       const tickerPattern = /^[A-Z0-9.]+$/i;
       if (!tickerPattern.test(newValue)) {
-        new Notice(t('settings.customization.options.notice.invalid-ticker'));
+        notifyError(t('settings.customization.options.notice.invalid-ticker'));
         return;
       }
     }
@@ -955,13 +923,11 @@ const useCustomOptionsTabController = ({
     }
     const optionType: StoredOptionType = type;
 
-    
     resetFocusState();
 
     try {
       let success = false;
       if (optionType === OptionType.EVENT) {
-        
         success = newEventNotes
           ? await optionsService.addOrUpdateEventOption(
               newValue,
@@ -973,7 +939,6 @@ const useCustomOptionsTabController = ({
               newEventColor
             );
       } else if (optionType === OptionType.INSTRUMENT) {
-        
         let futuresData: FuturesInstrumentData | undefined = undefined;
         if (newAssetType === 'futures') {
           const dollarPerPoint = newTickerSpecs.dollarPerPoint?.trim()
@@ -999,7 +964,6 @@ const useCustomOptionsTabController = ({
           }
         }
 
-        
         let forexData: ForexInstrumentData | undefined = undefined;
         if (newAssetType === 'forex') {
           const lotSize = newTickerSpecs.lotSize?.trim()
@@ -1041,7 +1005,6 @@ const useCustomOptionsTabController = ({
             ? newTickerSpecs.currency?.trim() || undefined
             : undefined;
 
-        
         success = await optionsService.addOption(
           optionType,
           newValue,
@@ -1052,24 +1015,20 @@ const useCustomOptionsTabController = ({
           instrumentCurrency
         );
       } else {
-        
         success = await optionsService.addOption(optionType, newValue);
       }
 
       if (success) {
-        new Notice(
+        notify(
           t('settings.customization.options.notice.added', {
             newValue,
             type: getDisplayName(type),
           })
         );
-        
         setNewOptionValues((prev) => ({ ...prev, [type]: '' }));
-        
         if (optionType === OptionType.INSTRUMENT) {
           setNewTickerSpecs(createDefaultTickerSpecs());
         }
-        
         if (optionType === OptionType.EVENT) {
           setNewEventColor('gray');
           setNewEventNotes('');
@@ -1096,14 +1055,11 @@ const useCustomOptionsTabController = ({
     }
   };
 
-  
   const updateEditValue = (type: string, optionKey: string, value: string) => {
     setEditStates((prev) => {
       const typeState = prev[type] || {};
       const optionState = typeState[optionKey];
-      
       if (!optionState) {
-        
         console.warn(
           `Initializing missing edit state for ${type} - ${optionKey} during updateEditValue`
         );
@@ -1133,7 +1089,6 @@ const useCustomOptionsTabController = ({
     });
   };
 
-  
   const updateEditAssetType = (
     type: string,
     optionKey: string,
@@ -1161,7 +1116,6 @@ const useCustomOptionsTabController = ({
     });
   };
 
-  
   const updateSpecField = (
     type: string,
     optionKey: string,
@@ -1275,7 +1229,6 @@ const useCustomOptionsTabController = ({
     });
   };
 
-  
   const updateEditColor = (
     type: string,
     optionKey: string,
@@ -1322,7 +1275,6 @@ const useCustomOptionsTabController = ({
     });
   };
 
-  
   const saveOption = async (type: string, oldValueKey: string) => {
     const restoreSubmittedEdit = () => {
       const submitted = editStates[type]?.[oldValueKey];
@@ -1337,9 +1289,6 @@ const useCustomOptionsTabController = ({
         return { ...prev, [type]: restored };
       });
     };
-    
-    
-    
     let committed = false;
     const recoverFailedSave = async () => {
       if (!committed) {
@@ -1358,12 +1307,11 @@ const useCustomOptionsTabController = ({
       }
     };
     try {
-      
       if (!editStates[type] || !editStates[type][oldValueKey]) {
         console.error(
           `Cannot save option: Edit state not found for type "${type}", key "${oldValueKey}"`
         );
-        new Notice(t('common.error'));
+        notifyError(t('common.error'));
         return;
       }
 
@@ -1371,25 +1319,24 @@ const useCustomOptionsTabController = ({
       const newValue = editState.editValue;
 
       if (!newValue || newValue.trim() === '') {
-        new Notice(t('settings.customization.options.notice.empty-name'));
+        notifyError(t('settings.customization.options.notice.empty-name'));
         return;
       }
 
-      
       if (type === 'instrument') {
         const tickerPattern = /^[A-Z0-9.]+$/i;
         if (!tickerPattern.test(newValue)) {
-          new Notice(t('settings.customization.options.notice.invalid-ticker'));
+          notifyError(
+            t('settings.customization.options.notice.invalid-ticker')
+          );
           return;
         }
       }
 
-      
       let assetType: string | undefined;
       if (type === 'instrument') {
         assetType = editState.editAssetType;
         if (!assetType) {
-          
           const instrument = options['instrument'].find(
             (i) => i.name === oldValueKey
           );
@@ -1397,7 +1344,7 @@ const useCustomOptionsTabController = ({
         }
 
         if (!assetType) {
-          new Notice(
+          notifyError(
             t('settings.customization.options.notice.asset-type-required')
           );
           return;
@@ -1536,34 +1483,27 @@ const useCustomOptionsTabController = ({
       }
 
       const performUpdate = async (shouldUpdateNotes: boolean) => {
-        
         resetFocusState();
 
-        
-        
         setEditStates((prev) => {
           const newTypeState = { ...(prev[type] || {}) };
           const optionState = newTypeState[oldValueKey];
 
           if (optionState) {
-            
             delete newTypeState[oldValueKey];
-            
             newTypeState[newValue] = {
-              ...optionState, 
+              ...optionState,
               text: newValue,
               isEditing: false,
-              editValue: newValue, 
+              editValue: newValue,
             };
           }
 
           return { ...prev, [type]: newTypeState };
         });
 
-        
         let result;
         if (type === 'instrument') {
-          
           result = await optionsService.updateInstrument(
             oldValueKey,
             newValue,
@@ -1577,16 +1517,12 @@ const useCustomOptionsTabController = ({
             commissionRules
           );
         } else if (type === 'event') {
-          
           const newColor = editState.editColor || 'gray';
 
-          
           if (oldValueKey !== newValue) {
-            
             await optionsService.removeOption(OptionType.EVENT, oldValueKey);
             committed = true;
           }
-          
           const success = await optionsService.addOrUpdateEventOption(
             newValue,
             newColor,
@@ -1613,7 +1549,6 @@ const useCustomOptionsTabController = ({
             : false;
           result = { ...updateResult, success: colorSaved };
         } else {
-          
           if (!isOptionType(type)) {
             return;
           }
@@ -1633,9 +1568,8 @@ const useCustomOptionsTabController = ({
             closeEditingFor: { type, optionKey: newValue },
           });
 
-          
           if (shouldUpdateNotes && result.updatedNotes !== undefined) {
-            new Notice(
+            notify(
               t('settings.customization.options.notice.updated-with-notes', {
                 oldValue: oldValueKey,
                 newValue,
@@ -1643,7 +1577,7 @@ const useCustomOptionsTabController = ({
               })
             );
           } else {
-            new Notice(
+            notify(
               t('settings.customization.options.notice.updated', {
                 oldValue: oldValueKey,
                 newValue,
@@ -1663,7 +1597,6 @@ const useCustomOptionsTabController = ({
         }
       };
 
-      
       if (oldValueKey !== newValue) {
         const message = t(
           'settings.customization.options.confirm.rename-message',
@@ -1703,7 +1636,6 @@ const useCustomOptionsTabController = ({
           await performUpdate(false);
         }
       } else if (type === 'instrument') {
-        
         const instrument = options['instrument'].find(
           (i) =>
             i.name === oldValueKey &&
@@ -1719,10 +1651,8 @@ const useCustomOptionsTabController = ({
           currencyChanged ||
           commissionRulesChanged
         ) {
-          
           await performUpdate(false);
         } else {
-          
           setEditStates((prev) => ({
             ...prev,
             [type]: {
@@ -1758,7 +1688,6 @@ const useCustomOptionsTabController = ({
       } else if (type === 'tag' && tagColorChanged) {
         await performUpdate(false);
       } else {
-        
         setEditStates((prev) => ({
           ...prev,
           [type]: {
@@ -1784,11 +1713,9 @@ const useCustomOptionsTabController = ({
     }
   };
 
-  
   const removeOption = async (type: string, optionKey: string) => {
-    
     if (type === 'account_type' && optionKey.toLowerCase() === 'archived') {
-      new Notice(
+      notifyError(
         t('settings.customization.options.notice.cannot-delete-archived')
       );
       return;
@@ -1822,7 +1749,7 @@ const useCustomOptionsTabController = ({
       if (removed) {
         await reloadOptionsState();
 
-        new Notice(
+        notify(
           t('settings.customization.options.notice.removed', {
             option: optionKey,
           })
@@ -1845,7 +1772,6 @@ const useCustomOptionsTabController = ({
     }
   };
 
-  
   const resetOptionsType = async (type: string) => {
     try {
       const message = t(
@@ -1872,7 +1798,7 @@ const useCustomOptionsTabController = ({
       const didChange = await optionsService.resetOptionsToDefaults(optionType);
 
       if (!didChange) {
-        new Notice(
+        notify(
           t('settings.customization.options.notice.no-options-to-reset', {
             type: getDisplayName(type).toLowerCase(),
           })
@@ -1885,7 +1811,7 @@ const useCustomOptionsTabController = ({
         mergeWithPrevious: true,
       });
 
-      new Notice(
+      notify(
         t('settings.customization.options.notice.reset-success', {
           type: getDisplayName(type).toLowerCase(),
         })
@@ -1900,10 +1826,9 @@ const useCustomOptionsTabController = ({
     }
   };
 
-  
   const handleAddMapping = async () => {
     if (!newMapping.importedSymbol.trim() || !newMapping.baseSymbol.trim()) {
-      new Notice(
+      notifyError(
         t('settings.customization.options.notice.mapping-symbols-required')
       );
       return;
@@ -1916,58 +1841,53 @@ const useCustomOptionsTabController = ({
       const saved = await plugin.specService.saveMapping(
         importedSymbol,
         baseSymbol,
-        false 
+        false
       );
 
       if (!saved) {
-        new Notice(
+        notifyError(
           t('settings.customization.options.notice.mapping-add-failed')
         );
         return;
       }
 
-      
       reloadSymbolMappings();
       setNewMapping(createDefaultNewMapping());
-      new Notice(
+      notify(
         t('settings.customization.options.notice.mapping-added', {
           imported: importedSymbol,
           base: baseSymbol,
         })
       );
     } catch (error) {
-      new Notice(t('settings.customization.options.notice.mapping-add-failed'));
+      notifyError(
+        t('settings.customization.options.notice.mapping-add-failed')
+      );
       console.error(error);
     }
   };
 
-  
   const handleDeleteMapping = async (importedSymbol: string) => {
     try {
       await plugin.specService.deleteMapping(importedSymbol);
 
-      
       reloadSymbolMappings();
-      new Notice(
+      notify(
         t('settings.customization.options.notice.mapping-deleted', {
           symbol: importedSymbol,
         })
       );
     } catch (error) {
-      new Notice(
+      notifyError(
         t('settings.customization.options.notice.mapping-delete-failed')
       );
       console.error(error);
     }
   };
 
-  
   const shouldShowCategory = (type: string) => {
-    
     if (showSymbolMappings) return false;
-    
     if (filterType) return type === String(filterType);
-    
     return type !== 'account';
   };
 
@@ -2074,7 +1994,6 @@ const renderCustomOptionsTab = (
   return (
     <div className="journalit-settings-tab custom-options-settings journalit-u-max-h-full journalit-u-overflow-visible">
       <div className="custom-options-container">
-        
         {visibleOptionEntries.map(([type, typeOptions]) => (
           <div key={type} className="option-category">
             {!typeOptions || typeOptions.length === 0 ? (
@@ -2085,34 +2004,26 @@ const renderCustomOptionsTab = (
               </p>
             ) : (
               <div className="custom-options-container">
-                
                 {type === 'instrument'
-                  ? 
-                    allOptionsForType(typeOptions, OptionType.INSTRUMENT).map(
+                  ? allOptionsForType(typeOptions, OptionType.INSTRUMENT).map(
                       (instrument) => {
                         const optionKey = instrument.name;
                         const optionInfo = editStates[type]?.[optionKey];
 
-                        
                         if (!optionInfo) return null;
 
                         return optionInfo.isEditing ? (
-                          
                           <div
                             key={`${type}-${optionKey}-${instrument.assetType}`}
                             className="setting-item option-item"
                           >
                             <div className="setting-item-control journalit-u-flex-col journalit-u-items-stretch">
                               <div className="journalit-u-flex journalit-u-gap-8 journalit-u-w-full">
-                                <input
+                                <Input
                                   type="text"
                                   value={optionInfo.editValue}
-                                  onChange={(e) =>
-                                    updateEditValue(
-                                      type,
-                                      optionKey,
-                                      e.target.value
-                                    )
+                                  onChange={(value) =>
+                                    updateEditValue(type, optionKey, value)
                                   }
                                   onKeyDown={(e) => {
                                     if (e.key === 'Enter') {
@@ -2123,7 +2034,8 @@ const renderCustomOptionsTab = (
                                       cancelEditing(type, optionKey);
                                     }
                                   }}
-                                  className="option-edit-input journalit-u-flex-1"
+                                  containerClassName="journalit-u-flex-1 option-edit-field"
+                                  className="option-edit-input"
                                   data-option={optionKey}
                                   aria-label={t(
                                     'settings.customization.options.label.edit-option',
@@ -2205,7 +2117,7 @@ const renderCustomOptionsTab = (
                                     >
                                       {t('form.field.contract-size')}
                                     </label>
-                                    <input
+                                    <Input
                                       id={getCustomOptionFieldId(
                                         type,
                                         optionKey,
@@ -2214,34 +2126,35 @@ const renderCustomOptionsTab = (
                                       aria-label={t('form.field.contract-size')}
                                       type="number"
                                       value={optionInfo.editContractSize || ''}
-                                      onChange={(e) =>
+                                      onChange={(value) =>
                                         updateSpecField(
                                           type,
                                           optionKey,
                                           'editContractSize',
-                                          e.target.value
+                                          value
                                         )
                                       }
-                                      className="journalit-u-w-full"
                                       step="any"
                                     />
                                   </div>
 
                                   <div className="option-actions custom-options-cfd-actions">
-                                    <NoTooltipButton
+                                    <IconButton
+                                      tooltip={false}
                                       className="custom-options-compact-icon-button"
-                                      label={t(
+                                      ariaLabel={t(
                                         'settings.customization.options.label.save-changes'
                                       )}
                                       onClick={() =>
-                                        saveOption(type, optionKey)
+                                        void saveOption(type, optionKey)
                                       }
                                     >
                                       <Check size={16} />
-                                    </NoTooltipButton>
-                                    <NoTooltipButton
+                                    </IconButton>
+                                    <IconButton
+                                      tooltip={false}
                                       className="custom-options-compact-icon-button"
-                                      label={t(
+                                      ariaLabel={t(
                                         'settings.customization.options.label.cancel-editing'
                                       )}
                                       onClick={() =>
@@ -2249,12 +2162,11 @@ const renderCustomOptionsTab = (
                                       }
                                     >
                                       <X size={16} />
-                                    </NoTooltipButton>
+                                    </IconButton>
                                   </div>
                                 </div>
                               )}
 
-                              
                               {(optionInfo.editAssetType ||
                                 instrument.assetType) === 'futures' && (
                                 <div className="custom-options-spec-grid">
@@ -2269,7 +2181,7 @@ const renderCustomOptionsTab = (
                                     >
                                       {t('form.field.dollars-per-point')}
                                     </label>
-                                    <input
+                                    <Input
                                       id={getCustomOptionFieldId(
                                         type,
                                         optionKey,
@@ -2285,15 +2197,14 @@ const renderCustomOptionsTab = (
                                       value={
                                         optionInfo.editDollarPerPoint || ''
                                       }
-                                      onChange={(e) =>
+                                      onChange={(value) =>
                                         updateSpecField(
                                           type,
                                           optionKey,
                                           'editDollarPerPoint',
-                                          e.target.value
+                                          value
                                         )
                                       }
-                                      className="journalit-u-w-full"
                                       step="any"
                                     />
                                   </div>
@@ -2308,7 +2219,7 @@ const renderCustomOptionsTab = (
                                     >
                                       {t('form.field.tick-size')}
                                     </label>
-                                    <input
+                                    <Input
                                       id={getCustomOptionFieldId(
                                         type,
                                         optionKey,
@@ -2320,15 +2231,14 @@ const renderCustomOptionsTab = (
                                         'settings.customization.options.placeholder.tick-size'
                                       )}
                                       value={optionInfo.editTickSize || ''}
-                                      onChange={(e) =>
+                                      onChange={(value) =>
                                         updateSpecField(
                                           type,
                                           optionKey,
                                           'editTickSize',
-                                          e.target.value
+                                          value
                                         )
                                       }
-                                      className="journalit-u-w-full"
                                       step="any"
                                     />
                                   </div>
@@ -2343,7 +2253,7 @@ const renderCustomOptionsTab = (
                                     >
                                       {t('form.field.tick-value')}
                                     </label>
-                                    <input
+                                    <Input
                                       id={getCustomOptionFieldId(
                                         type,
                                         optionKey,
@@ -2355,22 +2265,20 @@ const renderCustomOptionsTab = (
                                         'settings.customization.options.placeholder.tick-value'
                                       )}
                                       value={optionInfo.editTickValue || ''}
-                                      onChange={(e) =>
+                                      onChange={(value) =>
                                         updateSpecField(
                                           type,
                                           optionKey,
                                           'editTickValue',
-                                          e.target.value
+                                          value
                                         )
                                       }
-                                      className="journalit-u-w-full"
                                       step="any"
                                     />
                                   </div>
                                 </div>
                               )}
 
-                              
                               {(optionInfo.editAssetType ||
                                 instrument.assetType) === 'forex' && (
                                 <div className="custom-options-spec-grid">
@@ -2385,7 +2293,7 @@ const renderCustomOptionsTab = (
                                     >
                                       {t('form.field.lot-size')}
                                     </label>
-                                    <input
+                                    <Input
                                       id={getCustomOptionFieldId(
                                         type,
                                         optionKey,
@@ -2397,15 +2305,14 @@ const renderCustomOptionsTab = (
                                         'settings.customization.options.placeholder.lot-size'
                                       )}
                                       value={optionInfo.editLotSize || ''}
-                                      onChange={(e) =>
+                                      onChange={(value) =>
                                         updateSpecField(
                                           type,
                                           optionKey,
                                           'editLotSize',
-                                          e.target.value
+                                          value
                                         )
                                       }
-                                      className="journalit-u-w-full"
                                       step="any"
                                     />
                                   </div>
@@ -2420,7 +2327,7 @@ const renderCustomOptionsTab = (
                                     >
                                       {t('form.field.pip-value')}
                                     </label>
-                                    <input
+                                    <Input
                                       id={getCustomOptionFieldId(
                                         type,
                                         optionKey,
@@ -2432,15 +2339,14 @@ const renderCustomOptionsTab = (
                                         'settings.customization.options.placeholder.pip-value'
                                       )}
                                       value={optionInfo.editPipValue || ''}
-                                      onChange={(e) =>
+                                      onChange={(value) =>
                                         updateSpecField(
                                           type,
                                           optionKey,
                                           'editPipValue',
-                                          e.target.value
+                                          value
                                         )
                                       }
-                                      className="journalit-u-w-full"
                                       step="any"
                                     />
                                   </div>
@@ -2457,7 +2363,7 @@ const renderCustomOptionsTab = (
                                         'settings.customization.options.field.pip-size'
                                       )}
                                     </label>
-                                    <input
+                                    <Input
                                       id={getCustomOptionFieldId(
                                         type,
                                         optionKey,
@@ -2471,15 +2377,14 @@ const renderCustomOptionsTab = (
                                         'settings.customization.options.placeholder.pip-size'
                                       )}
                                       value={optionInfo.editPipSize || ''}
-                                      onChange={(e) =>
+                                      onChange={(value) =>
                                         updateSpecField(
                                           type,
                                           optionKey,
                                           'editPipSize',
-                                          e.target.value
+                                          value
                                         )
                                       }
-                                      className="journalit-u-w-full"
                                       step="any"
                                     />
                                   </div>
@@ -2601,16 +2506,16 @@ const renderCustomOptionsTab = (
                                                     'settings.customization.options.commission.entry'
                                                   )}
                                                 </span>
-                                                <input
+                                                <Input
                                                   type="number"
                                                   value={rule.entryCommission}
-                                                  onChange={(e) =>
+                                                  onChange={(value) =>
                                                     updateCommissionRule(
                                                       type,
                                                       optionKey,
                                                       ruleIndex,
                                                       'entryCommission',
-                                                      e.target.value
+                                                      value
                                                     )
                                                   }
                                                   step="any"
@@ -2622,16 +2527,16 @@ const renderCustomOptionsTab = (
                                                     'settings.customization.options.commission.exit'
                                                   )}
                                                 </span>
-                                                <input
+                                                <Input
                                                   type="number"
                                                   value={rule.exitCommission}
-                                                  onChange={(e) =>
+                                                  onChange={(value) =>
                                                     updateCommissionRule(
                                                       type,
                                                       optionKey,
                                                       ruleIndex,
                                                       'exitCommission',
-                                                      e.target.value
+                                                      value
                                                     )
                                                   }
                                                   step="any"
@@ -2646,25 +2551,26 @@ const renderCustomOptionsTab = (
                                                   'settings.customization.options.commission.round-trip'
                                                 )}
                                               </span>
-                                              <input
+                                              <Input
                                                 type="number"
                                                 value={rule.roundTripCommission}
-                                                onChange={(e) =>
+                                                onChange={(value) =>
                                                   updateCommissionRule(
                                                     type,
                                                     optionKey,
                                                     ruleIndex,
                                                     'roundTripCommission',
-                                                    e.target.value
+                                                    value
                                                   )
                                                 }
                                                 step="any"
                                               />
                                             </label>
                                           )}
-                                          <NoTooltipButton
+                                          <IconButton
+                                            tooltip={false}
                                             className="custom-options-compact-icon-button"
-                                            label={t(
+                                            ariaLabel={t(
                                               'settings.customization.options.commission.remove-rule'
                                             )}
                                             onClick={() =>
@@ -2676,7 +2582,7 @@ const renderCustomOptionsTab = (
                                             }
                                           >
                                             <Trash size={16} />
-                                          </NoTooltipButton>
+                                          </IconButton>
                                         </div>
                                       ))}
                                     </div>
@@ -2687,18 +2593,22 @@ const renderCustomOptionsTab = (
                               {(optionInfo.editAssetType ||
                                 instrument.assetType) !== 'cfd' && (
                                 <div className="option-actions journalit-u-mt-8">
-                                  <NoTooltipButton
+                                  <IconButton
+                                    tooltip={false}
                                     className="custom-options-compact-icon-button"
-                                    label={t(
+                                    ariaLabel={t(
                                       'settings.customization.options.label.save-changes'
                                     )}
-                                    onClick={() => saveOption(type, optionKey)}
+                                    onClick={() =>
+                                      void saveOption(type, optionKey)
+                                    }
                                   >
                                     <Check size={16} />
-                                  </NoTooltipButton>
-                                  <NoTooltipButton
+                                  </IconButton>
+                                  <IconButton
+                                    tooltip={false}
                                     className="custom-options-compact-icon-button"
-                                    label={t(
+                                    ariaLabel={t(
                                       'settings.customization.options.label.cancel-editing'
                                     )}
                                     onClick={() =>
@@ -2706,13 +2616,12 @@ const renderCustomOptionsTab = (
                                     }
                                   >
                                     <X size={16} />
-                                  </NoTooltipButton>
+                                  </IconButton>
                                 </div>
                               )}
                             </div>
                           </div>
                         ) : (
-                          
                           <div
                             key={`${type}-${optionKey}-${instrument.assetType}`}
                             className="setting-item option-item"
@@ -2729,7 +2638,6 @@ const renderCustomOptionsTab = (
                                     )}
                                   </span>
                                 </div>
-                                
                                 {(instrument.assetType === 'futures' ||
                                   instrument.assetType === 'forex' ||
                                   instrument.assetType === 'cfd') &&
@@ -2876,7 +2784,6 @@ const renderCustomOptionsTab = (
                                       {instrument.currency}
                                     </div>
                                   )}
-                                
                                 {(() => {
                                   const mapping = symbolMappings.find(
                                     (m) =>
@@ -2895,7 +2802,6 @@ const renderCustomOptionsTab = (
                                   }
                                   return null;
                                 })()}
-                                
                                 {(() => {
                                   const isMapped = symbolMappings.find(
                                     (m) =>
@@ -2943,24 +2849,28 @@ const renderCustomOptionsTab = (
                             </div>
                             <div className="setting-item-control">
                               <div className="option-actions">
-                                <NoTooltipButton
-                                  label={t(
+                                <IconButton
+                                  tooltip={false}
+                                  ariaLabel={t(
                                     'settings.customization.options.label.edit-option',
                                     { option: optionKey }
                                   )}
                                   onClick={() => startEditing(type, optionKey)}
                                 >
                                   <Edit size={24} />
-                                </NoTooltipButton>
-                                <NoTooltipButton
-                                  label={t(
+                                </IconButton>
+                                <IconButton
+                                  tooltip={false}
+                                  ariaLabel={t(
                                     'settings.customization.options.label.remove-option',
                                     { option: optionKey }
                                   )}
-                                  onClick={() => removeOption(type, optionKey)}
+                                  onClick={() =>
+                                    void removeOption(type, optionKey)
+                                  }
                                 >
                                   <Trash size={24} />
-                                </NoTooltipButton>
+                                </IconButton>
                               </div>
                             </div>
                           </div>
@@ -2968,17 +2878,14 @@ const renderCustomOptionsTab = (
                       }
                     )
                   : type === 'event'
-                    ? 
-                      allOptionsForType(typeOptions, OptionType.EVENT).map(
+                    ? allOptionsForType(typeOptions, OptionType.EVENT).map(
                         (event) => {
                           const optionKey = event.name;
                           const optionInfo = editStates[type]?.[optionKey];
 
-                          
                           if (!optionInfo) return null;
 
                           return optionInfo.isEditing ? (
-                            
                             <div
                               key={`${type}-${optionKey}`}
                               className="setting-item option-item custom-options-event-item-edit"
@@ -2990,15 +2897,11 @@ const renderCustomOptionsTab = (
                             >
                               <div className="setting-item-control custom-options-event-editor">
                                 <div className="custom-options-event-editor-main">
-                                  <input
+                                  <Input
                                     type="text"
                                     value={optionInfo.editValue}
-                                    onChange={(e) =>
-                                      updateEditValue(
-                                        type,
-                                        optionKey,
-                                        e.target.value
-                                      )
+                                    onChange={(value) =>
+                                      updateEditValue(type, optionKey, value)
                                     }
                                     onKeyDown={(e) => {
                                       if (e.key === 'Enter') {
@@ -3009,7 +2912,8 @@ const renderCustomOptionsTab = (
                                         cancelEditing(type, optionKey);
                                       }
                                     }}
-                                    className="option-edit-input custom-options-event-input"
+                                    containerClassName="option-edit-field custom-options-event-input"
+                                    className="option-edit-input"
                                     data-option={optionKey}
                                     aria-label={t(
                                       'settings.customization.options.label.edit-option',
@@ -3070,7 +2974,7 @@ const renderCustomOptionsTab = (
                                       'settings.customization.options.field.default-event-notes'
                                     )}
                                   </label>
-                                  <textarea
+                                  <TextArea
                                     id={getCustomOptionFieldId(
                                       type,
                                       optionKey,
@@ -3080,12 +2984,8 @@ const renderCustomOptionsTab = (
                                       'settings.customization.options.field.default-event-notes'
                                     )}
                                     value={optionInfo.editNotes || ''}
-                                    onChange={(e) =>
-                                      updateEditNotes(
-                                        type,
-                                        optionKey,
-                                        e.target.value
-                                      )
+                                    onChange={(value) =>
+                                      updateEditNotes(type, optionKey, value)
                                     }
                                     placeholder={t(
                                       'settings.customization.options.placeholder.default-event-notes'
@@ -3094,18 +2994,20 @@ const renderCustomOptionsTab = (
                                     rows={4}
                                   />
                                   <div className="option-actions custom-options-event-actions">
-                                    <NoTooltipButton
-                                      label={t(
+                                    <IconButton
+                                      tooltip={false}
+                                      ariaLabel={t(
                                         'settings.customization.options.label.save-changes'
                                       )}
                                       onClick={() =>
-                                        saveOption(type, optionKey)
+                                        void saveOption(type, optionKey)
                                       }
                                     >
                                       <Check size={24} />
-                                    </NoTooltipButton>
-                                    <NoTooltipButton
-                                      label={t(
+                                    </IconButton>
+                                    <IconButton
+                                      tooltip={false}
+                                      ariaLabel={t(
                                         'settings.customization.options.label.cancel-editing'
                                       )}
                                       onClick={() =>
@@ -3113,13 +3015,12 @@ const renderCustomOptionsTab = (
                                       }
                                     >
                                       <X size={24} />
-                                    </NoTooltipButton>
+                                    </IconButton>
                                   </div>
                                 </div>
                               </div>
                             </div>
                           ) : (
-                            
                             <div
                               key={`${type}-${optionKey}`}
                               className="setting-item option-item"
@@ -3140,8 +3041,9 @@ const renderCustomOptionsTab = (
                               </div>
                               <div className="setting-item-control">
                                 <div className="option-actions">
-                                  <NoTooltipButton
-                                    label={t(
+                                  <IconButton
+                                    tooltip={false}
+                                    ariaLabel={t(
                                       'settings.customization.options.label.edit-option',
                                       { option: optionKey }
                                     )}
@@ -3150,48 +3052,42 @@ const renderCustomOptionsTab = (
                                     }
                                   >
                                     <Edit size={24} />
-                                  </NoTooltipButton>
-                                  <NoTooltipButton
-                                    label={t(
+                                  </IconButton>
+                                  <IconButton
+                                    tooltip={false}
+                                    ariaLabel={t(
                                       'settings.customization.options.label.remove-option',
                                       { option: optionKey }
                                     )}
                                     onClick={() =>
-                                      removeOption(type, optionKey)
+                                      void removeOption(type, optionKey)
                                     }
                                   >
                                     <Trash size={24} />
-                                  </NoTooltipButton>
+                                  </IconButton>
                                 </div>
                               </div>
                             </div>
                           );
                         }
                       )
-                    : 
-                      allOptionsForType(typeOptions, OptionType.ACCOUNT).map(
+                    : allOptionsForType(typeOptions, OptionType.ACCOUNT).map(
                         (option) => {
                           const optionInfo = editStates[type]?.[option];
 
-                          
                           if (!optionInfo) return null;
 
                           return optionInfo.isEditing ? (
-                            
                             <div
                               key={`${type}-${option}`}
                               className="setting-item option-item"
                             >
                               <div className="setting-item-control">
-                                <input
+                                <Input
                                   type="text"
                                   value={optionInfo.editValue}
-                                  onChange={(e) =>
-                                    updateEditValue(
-                                      type,
-                                      option,
-                                      e.target.value
-                                    )
+                                  onChange={(value) =>
+                                    updateEditValue(type, option, value)
                                   }
                                   onKeyDown={(e) => {
                                     if (e.key === 'Enter') {
@@ -3202,6 +3098,7 @@ const renderCustomOptionsTab = (
                                       cancelEditing(type, option);
                                     }
                                   }}
+                                  containerClassName="option-edit-field"
                                   className="option-edit-input"
                                   data-option={option}
                                   aria-label={t(
@@ -3220,27 +3117,30 @@ const renderCustomOptionsTab = (
                                   />
                                 )}
                                 <div className="option-actions">
-                                  <NoTooltipButton
-                                    label={t(
+                                  <IconButton
+                                    tooltip={false}
+                                    ariaLabel={t(
                                       'settings.customization.options.label.save-changes'
                                     )}
-                                    onClick={() => saveOption(type, option)}
+                                    onClick={() =>
+                                      void saveOption(type, option)
+                                    }
                                   >
                                     <Check size={24} />
-                                  </NoTooltipButton>
-                                  <NoTooltipButton
-                                    label={t(
+                                  </IconButton>
+                                  <IconButton
+                                    tooltip={false}
+                                    ariaLabel={t(
                                       'settings.customization.options.label.cancel-editing'
                                     )}
                                     onClick={() => cancelEditing(type, option)}
                                   >
                                     <X size={24} />
-                                  </NoTooltipButton>
+                                  </IconButton>
                                 </div>
                               </div>
                             </div>
                           ) : (
-                            
                             <div
                               key={`${type}-${option}`}
                               className="setting-item option-item"
@@ -3253,7 +3153,6 @@ const renderCustomOptionsTab = (
                                       color={tagColors[option]}
                                     />
                                   )}
-                                  
                                   {type === 'account_type' &&
                                     option.toLowerCase() === 'archived' && (
                                       <Lock
@@ -3265,7 +3164,6 @@ const renderCustomOptionsTab = (
                               </div>
                               <div className="setting-item-control">
                                 <div className="option-actions">
-                                  
                                   {type === 'account_type' &&
                                   option.toLowerCase() === 'archived' ? (
                                     <span className="custom-options-locked-label">
@@ -3275,8 +3173,9 @@ const renderCustomOptionsTab = (
                                     </span>
                                   ) : (
                                     <>
-                                      <NoTooltipButton
-                                        label={t(
+                                      <IconButton
+                                        tooltip={false}
+                                        ariaLabel={t(
                                           'settings.customization.options.label.edit-option',
                                           { option }
                                         )}
@@ -3285,18 +3184,19 @@ const renderCustomOptionsTab = (
                                         }
                                       >
                                         <Edit size={24} />
-                                      </NoTooltipButton>
-                                      <NoTooltipButton
-                                        label={t(
+                                      </IconButton>
+                                      <IconButton
+                                        tooltip={false}
+                                        ariaLabel={t(
                                           'settings.customization.options.label.remove-option',
                                           { option }
                                         )}
                                         onClick={() =>
-                                          removeOption(type, option)
+                                          void removeOption(type, option)
                                         }
                                       >
                                         <Trash size={24} />
-                                      </NoTooltipButton>
+                                      </IconButton>
                                     </>
                                   )}
                                 </div>
@@ -3308,20 +3208,18 @@ const renderCustomOptionsTab = (
               </div>
             )}
 
-            
             <div className="setting-item custom-item-add">
               <div className="setting-item-info journalit-u-flex-col journalit-u-items-stretch">
                 {type === 'instrument' ? (
-                  
                   <>
                     <div className="journalit-u-flex journalit-u-gap-8 journalit-u-w-full">
-                      <input
+                      <Input
                         type="text"
                         value={newOptionValues[type] || ''}
-                        onChange={(e) =>
+                        onChange={(value) =>
                           setNewOptionValues((prev) => ({
                             ...prev,
-                            [type]: e.target.value,
+                            [type]: value,
                           }))
                         }
                         placeholder={t(
@@ -3341,7 +3239,7 @@ const renderCustomOptionsTab = (
                             void handleAddOption(type);
                           }
                         }}
-                        className="journalit-u-flex-1"
+                        containerClassName="journalit-u-flex-1"
                       />
                       <DropdownSelect
                         className="custom-options-asset-select"
@@ -3392,17 +3290,16 @@ const renderCustomOptionsTab = (
                             {t('form.field.contract-size')}{' '}
                             {t('settings.customization.options.field.optional')}
                           </label>
-                          <input
+                          <Input
                             id="journalit-customoptionstab-3319"
                             type="number"
                             value={newTickerSpecs.contractSize}
-                            onChange={(e) =>
+                            onChange={(value) =>
                               setNewTickerSpecs((prev) => ({
                                 ...prev,
-                                contractSize: e.target.value,
+                                contractSize: value,
                               }))
                             }
-                            className="journalit-u-w-full"
                             step="any"
                           />
                         </div>
@@ -3421,7 +3318,6 @@ const renderCustomOptionsTab = (
                       </div>
                     )}
 
-                    
                     {newAssetType === 'futures' && (
                       <div className="custom-options-spec-grid">
                         <div>
@@ -3432,20 +3328,19 @@ const renderCustomOptionsTab = (
                             {t('form.field.dollars-per-point')}{' '}
                             {t('settings.customization.options.field.optional')}
                           </label>
-                          <input
+                          <Input
                             id="journalit-customoptionstab-3355"
                             type="number"
                             placeholder={t(
                               'settings.customization.options.placeholder.dollar-per-point'
                             )}
                             value={newTickerSpecs.dollarPerPoint}
-                            onChange={(e) =>
+                            onChange={(value) =>
                               setNewTickerSpecs((prev) => ({
                                 ...prev,
-                                dollarPerPoint: e.target.value,
+                                dollarPerPoint: value,
                               }))
                             }
-                            className="journalit-u-w-full"
                             step="any"
                           />
                         </div>
@@ -3457,20 +3352,19 @@ const renderCustomOptionsTab = (
                             {t('form.field.tick-size')}{' '}
                             {t('settings.customization.options.field.optional')}
                           </label>
-                          <input
+                          <Input
                             id="journalit-customoptionstab-3376"
                             type="number"
                             placeholder={t(
                               'settings.customization.options.placeholder.tick-size'
                             )}
                             value={newTickerSpecs.tickSize}
-                            onChange={(e) =>
+                            onChange={(value) =>
                               setNewTickerSpecs((prev) => ({
                                 ...prev,
-                                tickSize: e.target.value,
+                                tickSize: value,
                               }))
                             }
-                            className="journalit-u-w-full"
                             step="any"
                           />
                         </div>
@@ -3482,27 +3376,25 @@ const renderCustomOptionsTab = (
                             {t('form.field.tick-value')}{' '}
                             {t('settings.customization.options.field.optional')}
                           </label>
-                          <input
+                          <Input
                             id="journalit-customoptionstab-3397"
                             type="number"
                             placeholder={t(
                               'settings.customization.options.placeholder.tick-value'
                             )}
                             value={newTickerSpecs.tickValue}
-                            onChange={(e) =>
+                            onChange={(value) =>
                               setNewTickerSpecs((prev) => ({
                                 ...prev,
-                                tickValue: e.target.value,
+                                tickValue: value,
                               }))
                             }
-                            className="journalit-u-w-full"
                             step="any"
                           />
                         </div>
                       </div>
                     )}
 
-                    
                     {newAssetType === 'forex' && (
                       <div className="custom-options-spec-grid">
                         <div>
@@ -3513,20 +3405,19 @@ const renderCustomOptionsTab = (
                             {t('form.field.lot-size')}{' '}
                             {t('settings.customization.options.field.optional')}
                           </label>
-                          <input
+                          <Input
                             id="journalit-customoptionstab-3424"
                             type="number"
                             placeholder={t(
                               'settings.customization.options.placeholder.lot-size'
                             )}
                             value={newTickerSpecs.lotSize}
-                            onChange={(e) =>
+                            onChange={(value) =>
                               setNewTickerSpecs((prev) => ({
                                 ...prev,
-                                lotSize: e.target.value,
+                                lotSize: value,
                               }))
                             }
-                            className="journalit-u-w-full"
                             step="any"
                           />
                         </div>
@@ -3538,20 +3429,19 @@ const renderCustomOptionsTab = (
                             {t('form.field.pip-value')}{' '}
                             {t('settings.customization.options.field.optional')}
                           </label>
-                          <input
+                          <Input
                             id="journalit-customoptionstab-3445"
                             type="number"
                             placeholder={t(
                               'settings.customization.options.placeholder.pip-value'
                             )}
                             value={newTickerSpecs.pipValue}
-                            onChange={(e) =>
+                            onChange={(value) =>
                               setNewTickerSpecs((prev) => ({
                                 ...prev,
-                                pipValue: e.target.value,
+                                pipValue: value,
                               }))
                             }
-                            className="journalit-u-w-full"
                             step="any"
                           />
                         </div>
@@ -3563,20 +3453,19 @@ const renderCustomOptionsTab = (
                             {t('settings.customization.options.field.pip-size')}{' '}
                             {t('settings.customization.options.field.optional')}
                           </label>
-                          <input
+                          <Input
                             id="journalit-customoptionstab-3466"
                             type="number"
                             placeholder={t(
                               'settings.customization.options.placeholder.pip-size'
                             )}
                             value={newTickerSpecs.pipSize}
-                            onChange={(e) =>
+                            onChange={(value) =>
                               setNewTickerSpecs((prev) => ({
                                 ...prev,
-                                pipSize: e.target.value,
+                                pipSize: value,
                               }))
                             }
-                            className="journalit-u-w-full"
                             step="any"
                           />
                         </div>
@@ -3584,15 +3473,14 @@ const renderCustomOptionsTab = (
                     )}
                   </>
                 ) : type === 'event' ? (
-                  
                   <>
-                    <input
+                    <Input
                       type="text"
                       value={newOptionValues[type] || ''}
-                      onChange={(e) =>
+                      onChange={(value) =>
                         setNewOptionValues((prev) => ({
                           ...prev,
-                          [type]: e.target.value,
+                          [type]: value,
                         }))
                       }
                       placeholder={t(
@@ -3613,9 +3501,9 @@ const renderCustomOptionsTab = (
                         }
                       }}
                     />
-                    <textarea
+                    <TextArea
                       value={newEventNotes}
-                      onChange={(e) => setNewEventNotes(e.target.value)}
+                      onChange={(value) => setNewEventNotes(value)}
                       placeholder={t(
                         'settings.customization.options.placeholder.default-event-notes'
                       )}
@@ -3625,7 +3513,6 @@ const renderCustomOptionsTab = (
                       className="custom-options-event-notes-textarea"
                       rows={4}
                     />
-                    
                     <div className="custom-options-color-picker">
                       <span className="custom-options-color-label">
                         {t('settings.customization.options.field.priority')}
@@ -3658,14 +3545,13 @@ const renderCustomOptionsTab = (
                     </div>
                   </>
                 ) : (
-                  
-                  <input
+                  <Input
                     type="text"
                     value={newOptionValues[type] || ''}
-                    onChange={(e) =>
+                    onChange={(value) =>
                       setNewOptionValues((prev) => ({
                         ...prev,
-                        [type]: e.target.value,
+                        [type]: value,
                       }))
                     }
                     placeholder={t(
@@ -3701,7 +3587,6 @@ const renderCustomOptionsTab = (
               )}
             </div>
 
-            
             <div className="setting-item">
               <div className="setting-item-info">
                 <div className="setting-item-name">
@@ -3720,7 +3605,6 @@ const renderCustomOptionsTab = (
           </div>
         ))}
 
-        
         {shouldShowSymbolMappings && (
           <>
             <div className="setting-item">
@@ -3783,37 +3667,36 @@ const renderCustomOptionsTab = (
               </div>
             )}
 
-            
             <div className="setting-item custom-item-add">
               <div className="setting-item-info journalit-u-flex journalit-u-gap-8 journalit-u-w-full">
-                <input
+                <Input
                   type="text"
                   value={newMapping.importedSymbol}
-                  onChange={(e) =>
+                  onChange={(value) =>
                     setNewMapping((prev) => ({
                       ...prev,
-                      importedSymbol: e.target.value,
+                      importedSymbol: value,
                     }))
                   }
                   placeholder={t(
                     'settings.customization.options.mapping.placeholder-imported'
                   )}
-                  className="journalit-u-flex-1"
+                  containerClassName="journalit-u-flex-1"
                 />
                 <span className="custom-options-symbol-mapping-arrow">→</span>
-                <input
+                <Input
                   type="text"
                   value={newMapping.baseSymbol}
-                  onChange={(e) =>
+                  onChange={(value) =>
                     setNewMapping((prev) => ({
                       ...prev,
-                      baseSymbol: e.target.value,
+                      baseSymbol: value,
                     }))
                   }
                   placeholder={t(
                     'settings.customization.options.mapping.placeholder-base'
                   )}
-                  className="journalit-u-flex-1"
+                  containerClassName="journalit-u-flex-1"
                 />
               </div>
               <div className="setting-item-control">

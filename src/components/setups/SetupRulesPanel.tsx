@@ -1,6 +1,4 @@
-import React, { useCallback, useMemo, useState } from 'react';
-import { Notice } from 'obsidian';
-import { createRoot, type Root } from 'react-dom/client';
+import React, { useCallback, useMemo, useState, type Ref } from 'react';
 
 import type JournalitPlugin from '../../main';
 import type {
@@ -29,6 +27,9 @@ import {
   type ObsidianIconComponent,
 } from '../shared/icons/ObsidianIcon';
 import { Button } from '../ui/Button';
+import Checkbox from '../ui/Checkbox';
+import { Input } from '../core/Input';
+import { TextArea } from '../core/TextArea';
 import type { SetupRuleGroupViewModel } from './setupsViewTypes';
 import {
   buildEditableRuleGroups,
@@ -37,8 +38,15 @@ import {
   getFallbackRuleGroupId,
   getFallbackSetupRuleGroup,
 } from './setupsViewModel';
-import { JournalitModal } from '../modals/JournalitModal';
 import { DropdownSelect } from '../shared/DropdownSelect';
+import {
+  FormDrawer,
+  useFormDrawerCloseState,
+  type FormDrawerCloseHandle,
+} from '../shared/drawer/FormDrawer';
+import { DrawerBody, DrawerFooter } from '../shared/drawer/Drawer';
+import { IconButton } from '../ui/IconButton';
+import { notifyError } from '../../utils/notify';
 
 export const SetupRulesPanel: React.FC<{
   plugin: JournalitPlugin;
@@ -49,7 +57,7 @@ export const SetupRulesPanel: React.FC<{
   );
   const groups = useMemo(() => buildSetupRuleGroups(setup), [setup]);
   const handleEditRules = useCallback(() => {
-    openSetupRulesModal(plugin, setup);
+    openSetupRulesDrawer(plugin, setup);
   }, [plugin, setup]);
   const [isApplyingTemplate, setIsApplyingTemplate] = useState(false);
   const handleApplyTemplate = useCallback(async () => {
@@ -63,7 +71,7 @@ export const SetupRulesPanel: React.FC<{
         '[Journalit] Failed to apply setup playbook template:',
         error
       );
-      new Notice(t('setups.view.detail.rules.template-error'));
+      notifyError(t('setups.view.detail.rules.template-error'));
     } finally {
       setIsApplyingTemplate(false);
     }
@@ -71,21 +79,20 @@ export const SetupRulesPanel: React.FC<{
 
   return (
     <aside
-      className="journalit-setups-detail-scaffold__rules journalit-setups-rules-panel"
+      className="journalit-entity-page__section journalit-setups-rules-panel"
       ref={registerDetailRulesTarget}
     >
       <header className="journalit-setups-rules-panel__header">
-        <div>
-          <h2>{t('setups.view.detail.rules')}</h2>
-        </div>
-        <button
-          type="button"
-          className="journalit-setups-icon-button journalit-setups-detail-action-icon journalit-icon-button"
+        <h2 className="journalit-entity-page__title">
+          {t('setups.view.detail.rules')}
+        </h2>
+        <IconButton
+          className="journalit-entity-icon-button journalit-entity-detail-action-icon"
           onClick={handleEditRules}
-          aria-label={t('setups.view.detail.rules.edit')}
+          ariaLabel={t('setups.view.detail.rules.edit')}
         >
           <Edit size={15} />
-        </button>
+        </IconButton>
       </header>
 
       {groups.length === 0 ? (
@@ -105,7 +112,7 @@ export const SetupRulesPanel: React.FC<{
             <Button
               variant="primary"
               size="small"
-              className="journalit-setups-button journalit-setups-button--primary"
+              className="journalit-entity-button journalit-entity-button--primary"
               onClick={() => void handleApplyTemplate()}
               disabled={isApplyingTemplate}
             >
@@ -117,7 +124,7 @@ export const SetupRulesPanel: React.FC<{
             <Button
               variant="secondary"
               size="small"
-              className="journalit-setups-button journalit-setups-button--ghost"
+              className="journalit-entity-button journalit-entity-button--ghost"
               onClick={handleEditRules}
             >
               <Plus size={15} strokeWidth={1.9} aria-hidden="true" />
@@ -245,20 +252,20 @@ const SetupRuleGroupsEditor: React.FC<{
     </div>
     {ruleGroups.map((group) => (
       <div className="journalit-setups-rules-editor__group-name" key={group.id}>
-        <input
+        <Input
           aria-label={t('setups.view.detail.rules.field.group')}
           type="text"
+          containerClassName="journalit-setups-rules-editor__group-name-field"
           value={group.name}
-          onChange={(event) => onUpdateGroupName(group.id, event.target.value)}
+          onChange={(name) => onUpdateGroupName(group.id, name)}
         />
-        <button
-          type="button"
-          className="journalit-setups-icon-button journalit-icon-button"
+        <IconButton
+          className="journalit-entity-icon-button"
           onClick={() => onDeleteGroup(group.id)}
-          aria-label={`${t('button.delete')} ${group.name}`}
+          ariaLabel={`${t('button.delete')} ${group.name}`}
         >
           <Trash2 size={14} />
-        </button>
+        </IconButton>
       </div>
     ))}
   </section>
@@ -294,21 +301,19 @@ const SetupRuleEditorRow: React.FC<{
     <div className="journalit-setups-rules-editor-row__fields">
       <label>
         <span>{t('setups.view.detail.rules.field.label')}</span>
-        <input
+        <Input
           type="text"
           value={rule.label}
-          onChange={(event) =>
-            onUpdate(rule.draftId, 'label', event.target.value)
-          }
+          onChange={(label) => onUpdate(rule.draftId, 'label', label)}
         />
       </label>
       <label>
         <span>{t('setups.view.detail.rules.field.description')}</span>
-        <textarea
+        <TextArea
           rows={2}
           value={rule.description ?? ''}
-          onChange={(event) =>
-            onUpdate(rule.draftId, 'description', event.target.value)
+          onChange={(description) =>
+            onUpdate(rule.draftId, 'description', description)
           }
         />
       </label>
@@ -335,45 +340,38 @@ const SetupRuleEditorRow: React.FC<{
             }}
           />
         </label>
-        <label className="journalit-setups-rules-editor-row__required">
-          <input
-            type="checkbox"
-            checked={rule.required}
-            onChange={(event) =>
-              onUpdate(rule.draftId, 'required', event.target.checked)
-            }
-          />
-          <span>{t('setups.view.detail.rule.required')}</span>
-        </label>
+        <Checkbox
+          className="journalit-setups-rules-editor-row__required"
+          checked={rule.required}
+          onChange={(required) => onUpdate(rule.draftId, 'required', required)}
+          label={t('setups.view.detail.rule.required')}
+        />
       </div>
     </div>
     <div className="journalit-setups-rules-editor-row__actions">
-      <button
-        type="button"
-        className="journalit-setups-icon-button journalit-icon-button"
+      <IconButton
+        className="journalit-entity-icon-button"
         onClick={() => onMove(rule.draftId, -1)}
         disabled={isFirst}
-        aria-label={t('setups.view.detail.rules.move-up')}
+        ariaLabel={t('setups.view.detail.rules.move-up')}
       >
         <ArrowUp size={14} />
-      </button>
-      <button
-        type="button"
-        className="journalit-setups-icon-button journalit-icon-button"
+      </IconButton>
+      <IconButton
+        className="journalit-entity-icon-button"
         onClick={() => onMove(rule.draftId, 1)}
         disabled={isLast}
-        aria-label={t('setups.view.detail.rules.move-down')}
+        ariaLabel={t('setups.view.detail.rules.move-down')}
       >
         <ArrowDown size={14} />
-      </button>
-      <button
-        type="button"
-        className="journalit-setups-icon-button journalit-icon-button"
+      </IconButton>
+      <IconButton
+        className="journalit-entity-icon-button"
         onClick={() => onDelete(rule.draftId)}
-        aria-label={t('setups.view.detail.rules.delete')}
+        ariaLabel={t('setups.view.detail.rules.delete')}
       >
         <Trash2 size={14} />
-      </button>
+      </IconButton>
     </div>
   </div>
 );
@@ -383,8 +381,10 @@ SetupRuleEditorRow.displayName = 'SetupRuleEditorRow';
 const SetupRulesEditor: React.FC<{
   plugin: JournalitPlugin;
   setup: Setup;
-  onClose: () => void;
-}> = ({ plugin, setup, onClose }) => {
+  requestClose: () => void;
+  closeDrawer: () => void;
+  closeHandle: Ref<FormDrawerCloseHandle>;
+}> = ({ plugin, setup, requestClose, closeDrawer, closeHandle }) => {
   const initialRuleGroups = useMemo(
     () => buildEditableRuleGroups(setup),
     [setup]
@@ -400,6 +400,12 @@ const SetupRulesEditor: React.FC<{
   );
   const [saving, setSaving] = useState(false);
   const [validationError, setValidationError] = useState<string | null>(null);
+  const [initialDraft] = useState(() => JSON.stringify({ rules, ruleGroups }));
+  const hasUnsavedInput = useCallback(
+    () => JSON.stringify({ rules, ruleGroups }) !== initialDraft,
+    [initialDraft, ruleGroups, rules]
+  );
+  useFormDrawerCloseState(closeHandle, saving, hasUnsavedInput);
 
   const handleAddRule = useCallback(() => {
     const targetGroup = ruleGroups[0] ?? getFallbackSetupRuleGroup('entry');
@@ -521,136 +527,127 @@ const SetupRulesEditor: React.FC<{
         rules: normalizedRules,
         ruleGroups: normalizedRuleGroups,
       });
-      onClose();
+      closeDrawer();
     } catch (error) {
       console.error('[Journalit] Failed to save setup rules:', error);
-      new Notice(t('setups.view.detail.rules.save-error'));
+      notifyError(t('setups.view.detail.rules.save-error'));
     } finally {
       setSaving(false);
     }
-  }, [onClose, plugin.serviceManager, ruleGroups, rules, setup.id]);
+  }, [closeDrawer, plugin.serviceManager, ruleGroups, rules, setup.id]);
 
   return (
-    <div className="journalit-setups-rules-editor">
-      <div className="journalit-setups-rules-editor__body">
-        {validationError ? (
-          <div className="journalit-setups-rules-editor__error">
-            {validationError}
-          </div>
-        ) : null}
-        <SetupRuleGroupsEditor
-          ruleGroups={ruleGroups}
-          onAddGroup={handleAddGroup}
-          onDeleteGroup={handleDeleteGroup}
-          onUpdateGroupName={handleUpdateGroupName}
-        />
-        {rules.length === 0 ? (
-          <div className="journalit-setups-rules-editor__empty">
-            <h3>{t('setups.view.detail.rules.empty-title')}</h3>
-            <Button
-              variant="primary"
-              size="small"
-              className="journalit-setups-button journalit-setups-button--primary"
-              onClick={handleUseTemplate}
-            >
-              {t('setups.view.detail.rules.use-template')}
-            </Button>
-          </div>
-        ) : (
-          rules.map((rule, index) => {
-            const groupRules = rules.filter(
-              (candidate) => candidate.groupId === rule.groupId
-            );
-            const groupIndex = groupRules.findIndex(
-              (candidate) => candidate.draftId === rule.draftId
-            );
-            return (
-              <SetupRuleEditorRow
-                index={index}
-                isFirst={groupIndex === 0}
-                isLast={groupIndex === groupRules.length - 1}
-                key={rule.draftId}
-                rule={rule}
-                ruleGroups={ruleGroups}
-                onDelete={handleDeleteRule}
-                onMove={handleMoveRule}
-                onUpdate={handleUpdateRule}
-              />
-            );
-          })
-        )}
-      </div>
-
-      <footer className="journalit-setups-rules-editor__footer">
-        <Button
-          variant="secondary"
-          size="small"
-          className="journalit-setup-secondary-action-button"
-          onClick={handleAddRule}
-        >
-          <Plus size={14} />
-          {t('setups.view.detail.rules.add')}
-        </Button>
-        <div className="journalit-modal-actions">
-          <Button
-            variant="secondary"
-            onClick={onClose}
-            disabled={saving}
-            className="journalit-modal-actions__cancel cancel-button"
-          >
-            {t('button.cancel')}
-          </Button>
-          <Button
-            variant="primary"
-            onClick={() => {
-              void handleSave();
-            }}
-            disabled={saving}
-            className="journalit-modal-actions__primary accent-button"
-          >
-            {t('button.save')}
-          </Button>
+    <DrawerBody scroll="nested">
+      <div className="journalit-setups-rules-editor">
+        <div className="journalit-setups-rules-editor__body">
+          {validationError ? (
+            <div className="journalit-setups-rules-editor__error">
+              {validationError}
+            </div>
+          ) : null}
+          <SetupRuleGroupsEditor
+            ruleGroups={ruleGroups}
+            onAddGroup={handleAddGroup}
+            onDeleteGroup={handleDeleteGroup}
+            onUpdateGroupName={handleUpdateGroupName}
+          />
+          {rules.length === 0 ? (
+            <div className="journalit-setups-rules-editor__empty">
+              <h3>{t('setups.view.detail.rules.empty-title')}</h3>
+              <Button
+                variant="primary"
+                size="small"
+                className="journalit-entity-button journalit-entity-button--primary"
+                onClick={handleUseTemplate}
+              >
+                {t('setups.view.detail.rules.use-template')}
+              </Button>
+            </div>
+          ) : (
+            rules.map((rule, index) => {
+              const groupRules = rules.filter(
+                (candidate) => candidate.groupId === rule.groupId
+              );
+              const groupIndex = groupRules.findIndex(
+                (candidate) => candidate.draftId === rule.draftId
+              );
+              return (
+                <SetupRuleEditorRow
+                  index={index}
+                  isFirst={groupIndex === 0}
+                  isLast={groupIndex === groupRules.length - 1}
+                  key={rule.draftId}
+                  rule={rule}
+                  ruleGroups={ruleGroups}
+                  onDelete={handleDeleteRule}
+                  onMove={handleMoveRule}
+                  onUpdate={handleUpdateRule}
+                />
+              );
+            })
+          )}
         </div>
-      </footer>
-    </div>
+
+        <DrawerFooter>
+          <footer className="journalit-setups-rules-editor__footer">
+            <Button
+              variant="secondary"
+              size="small"
+              className="journalit-setup-secondary-action-button"
+              onClick={handleAddRule}
+            >
+              <Plus size={14} />
+              {t('setups.view.detail.rules.add')}
+            </Button>
+            <div className="journalit-modal-actions">
+              <Button
+                variant="secondary"
+                onClick={requestClose}
+                disabled={saving}
+                className="journalit-modal-actions__cancel cancel-button"
+              >
+                {t('button.cancel')}
+              </Button>
+              <Button
+                variant="primary"
+                onClick={() => {
+                  void handleSave();
+                }}
+                disabled={saving}
+                className="journalit-modal-actions__primary accent-button"
+              >
+                {t('button.save')}
+              </Button>
+            </div>
+          </footer>
+        </DrawerFooter>
+      </div>
+    </DrawerBody>
   );
 };
 
 SetupRulesEditor.displayName = 'SetupRulesEditor';
 
-class SetupRulesModal extends JournalitModal {
-  private root: Root | null = null;
-
-  constructor(
-    private plugin: JournalitPlugin,
-    private setup: Setup
-  ) {
-    super(plugin.app);
-  }
-
-  onOpen(): void {
-    this.contentEl.empty();
-    this.titleEl.setText(t('setups.view.detail.rules.edit'));
-    this.modalEl.addClass('journalit-setups-rules-modal');
-    this.root = createRoot(this.contentEl);
-    this.root.render(
+export function openSetupRulesDrawer(
+  plugin: JournalitPlugin,
+  setup: Setup
+): void {
+  new FormDrawer({
+    plugin,
+    key: `setup-rules:${setup.id}`,
+    title: t('setups.view.detail.rules.edit'),
+    panelClassName: 'journalit-setups-rules-drawer',
+    unsavedChangesMessage: [{ text: t('form.modal.unsaved-changes.body2') }],
+    render: (controls) => (
       <SetupRulesEditor
-        plugin={this.plugin}
-        setup={this.setup}
-        onClose={() => this.close()}
+        plugin={plugin}
+        setup={setup}
+        requestClose={controls.requestClose}
+        closeDrawer={controls.closeWithoutConfirm}
+        closeHandle={controls.closeHandle}
       />
-    );
-  }
-
-  onClose(): void {
-    this.root?.unmount();
-    this.root = null;
-    this.contentEl.empty();
-  }
-}
-
-function openSetupRulesModal(plugin: JournalitPlugin, setup: Setup): void {
-  new SetupRulesModal(plugin, setup).open();
+    ),
+  }).open();
 }
 
 function createSetupRuleId(): string {

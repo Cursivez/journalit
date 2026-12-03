@@ -1,10 +1,7 @@
-
-
 import type JournalitPlugin from '../../main';
 import type { OnboardingService } from './OnboardingService';
 
 interface SampleJournalIntegration {
-  
   explore: (origin: 'data-source' | 'first-trade') => Promise<void>;
 }
 

@@ -2,14 +2,8 @@
 
 import React, { Children, Fragment, isValidElement } from 'react';
 
-type ButtonVariant =
-  | 'primary'
-  | 'secondary'
-  | 'danger'
-  | 'plain'
-  | 'outline'
-  | 'text';
-type ButtonSize = 'small' | 'medium' | 'large' | 'sm' | 'md' | 'lg';
+type ButtonVariant = 'primary' | 'secondary' | 'danger' | 'plain' | 'link';
+type ButtonSize = 'small' | 'medium' | 'large';
 
 interface ButtonProps extends Omit<
   React.ButtonHTMLAttributes<HTMLButtonElement>,
@@ -21,6 +15,8 @@ interface ButtonProps extends Omit<
   variant?: ButtonVariant;
   size?: ButtonSize;
   fullWidth?: boolean;
+  wrapLabel?: boolean;
+  iconOnly?: boolean;
   loading?: boolean;
   className?: string;
   children: React.ReactNode;
@@ -70,6 +66,8 @@ export const Button: React.FC<ButtonProps> = ({
   variant = 'secondary',
   size = 'medium',
   fullWidth = false,
+  wrapLabel = false,
+  iconOnly = false,
   loading = false,
   className = '',
   children,
@@ -80,29 +78,13 @@ export const Button: React.FC<ButtonProps> = ({
   const baseClass = 'journalit-button';
 
   
-  const normalizedSize =
-    size === 'sm'
-      ? 'small'
-      : size === 'md'
-        ? 'medium'
-        : size === 'lg'
-          ? 'large'
-          : size;
-
-  
-  const normalizedVariant =
-    variant === 'outline'
-      ? 'secondary'
-      : variant === 'text'
-        ? 'plain'
-        : variant;
-
-  
   const buttonClasses = [
     baseClass,
-    `${baseClass}--${normalizedVariant}`,
-    `${baseClass}--${normalizedSize}`,
+    `${baseClass}--${variant}`,
+    `${baseClass}--${size}`,
     fullWidth ? `${baseClass}--full-width` : '',
+    wrapLabel ? `${baseClass}--wrap-label` : '',
+    iconOnly ? `${baseClass}--icon-only` : '',
     loading ? `${baseClass}--loading` : '',
     className,
   ]

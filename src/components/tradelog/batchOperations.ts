@@ -1,5 +1,3 @@
-
-
 import { App, TFile } from 'obsidian';
 import type { TradeData } from '../../services/trade/TradeService';
 import { eventBus } from '../../services/events/EventBus';
@@ -106,15 +104,11 @@ function publishBatchTradeChanged(filePaths: string[]): void {
   });
 }
 
-
 const DUPLICATE_EXCLUDED_FIELDS = [
-  
   'tradeId',
   'schemaVersion',
   'tradeRevision',
-  
   'path',
-  
   'backendTradeId',
   'canonicalTradeId',
   'canonicalTradeVersion',
@@ -130,17 +124,12 @@ const DUPLICATE_EXCLUDED_FIELDS = [
   'brokerBaseCurrencyPnl',
   'brokerBaseCurrency',
   'brokerBaseCurrencyPnlSource',
-  
-  
   'originalPnl',
   'originalRMultiple',
   'authoritativePnl',
   '_originalPnlWasNull',
-  
-  
   'unrealizedPriceSnapshot',
   'unrealizedPriceSnapshotTime',
-  
   'tradeImportId',
   'tradeImportVersion',
   'tradeImportAccountId',
@@ -153,14 +142,12 @@ const DUPLICATE_EXCLUDED_FIELDS = [
   'canonicalExecutionMigrationVersion',
   'executionLedgerVersion',
   'executionIds',
-  
   'lossReview',
   'tradeReview',
   'reviewed',
   'reviewedAt',
+  'reviewSkipped',
   'tradeRating',
-  
-  
   'filePath',
   'journalitSampleInstance',
   'journalitSampleEntityId',
@@ -295,7 +282,6 @@ async function rollbackCreatedDuplicateTrades(
   return survivingFilePaths.reverse();
 }
 
-
 export async function batchDuplicateTrades(
   app: App,
   tradeFilePaths: string[]
@@ -328,8 +314,6 @@ export async function batchDuplicateTrades(
         );
       }
 
-      
-      
       if (getTradeIdentityNoteType(tradeData, file.path) !== 'trade') {
         skipped++;
         continue;
@@ -344,7 +328,6 @@ export async function batchDuplicateTrades(
             suppressAutoOpen: true,
             commitEventBatch,
             creationBatch,
-            
             applyLayoutNoteSections: false,
           }
         )
@@ -417,8 +400,6 @@ export async function batchDeleteTrades(
     }
   }
 
-  
-  
   publishBatchTradeChanged(tradeFilePaths);
 
   window.setTimeout(() => {

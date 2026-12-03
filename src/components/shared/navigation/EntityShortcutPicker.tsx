@@ -12,6 +12,7 @@ import {
 import { t } from '../../../lang/helpers';
 import { resolveIcon } from '../../../utils/iconResolver';
 import { virtualItemStyle } from '../../../styles/inlineStylePolicy';
+import { IconButton } from '../../ui/IconButton';
 import { Check, Plus, Search, X } from '../icons/ObsidianIcon';
 
 const VIRTUALIZATION_THRESHOLD = 30;
@@ -175,14 +176,14 @@ export const EntityShortcutPicker: React.FC<EntityShortcutPickerProps> = ({
               autoFocus
             />
             {query && (
-              <button
+              <IconButton
                 className="journalit-nav-search-clear"
-                type="button"
-                aria-label={t('navigation.search.clear')}
+                ariaLabel={t('navigation.search.clear')}
+                tooltip={false}
                 onClick={() => setQuery('')}
               >
                 <X size={12} aria-hidden="true" />
-              </button>
+              </IconButton>
             )}
           </div>
         </div>

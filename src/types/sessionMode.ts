@@ -37,7 +37,6 @@ export type TradeGateRouteTarget =
   | { kind: 'node'; nodeId: string }
   | { kind: 'outcome'; outcome: TradeGateOutcomeType; note?: string };
 
-
 export interface TradeGateWorkflowNode {
   id: string;
   questionId: string;
@@ -212,7 +211,6 @@ export type SessionModePhaseLayouts = Record<
   SessionModeLayoutModuleId[]
 >;
 
-
 export interface UnplannedSession {
   id: string;
   reason: string;
@@ -276,7 +274,6 @@ export interface ResolvedScheduledSessionWindow extends SessionModeWindow {
   end: Date;
 }
 
-
 export interface ResolvedUnplannedSessionWindow {
   kind: 'unplanned';
   id: string;
@@ -300,7 +297,6 @@ export interface SessionModePhaseState {
   timeUntilStartMs?: number;
   timeUntilEndMs?: number;
   timeSinceEndMs?: number;
-  
   timeSinceStartMs?: number;
 }
 

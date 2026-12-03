@@ -15,7 +15,6 @@ import {
 } from '../services/accountMerge/LegacyChallengeOnboarding';
 import { openLegacyChallengeOnboardingModal } from '../components/onboarding/legacyChallenge/LegacyChallengeOnboardingModal';
 
-
 export function registerAccountDashboardWhatsNewPropChallengesGuide(
   guideRegistry: GuideRegistry
 ): void {
@@ -40,7 +39,6 @@ export function registerAccountDashboardWhatsNewPropChallengesGuide(
         placement: 'center',
       },
       {
-        
         id: 'legacy-setup',
         title: t('guide.legacy-challenge.title'),
         description: t('guide.legacy-challenge.description'),

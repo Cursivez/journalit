@@ -1,7 +1,5 @@
-
 export interface PlannedConfigurationChange<Summary, Outcome = void> {
   readonly summary: Summary;
-  
   execute(signal: AbortSignal): Promise<Outcome>;
 }
 

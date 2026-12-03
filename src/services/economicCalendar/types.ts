@@ -1,10 +1,7 @@
-
-
 import type { NewsEventImpact } from '../weekly/types';
 import type { EconomicCalendarSyncScope } from './economicCalendarScope';
 
 type EconomicCalendarImpact = NewsEventImpact;
-
 
 export type EconomicCalendarEventType = 'release' | 'holiday';
 
@@ -16,9 +13,8 @@ export interface EconomicCalendarEvent {
   category?: string;
   currency: string;
   impact: EconomicCalendarImpact;
-  
+  calendarImpact?: EconomicCalendarImpact;
   eventType: EconomicCalendarEventType;
-  
   scheduledAt: string;
   actual?: number;
   forecast?: number;
@@ -29,7 +25,6 @@ export interface EconomicCalendarEvent {
 export type EconomicCalendarFetchResult =
   | { status: 'ok'; events: EconomicCalendarEvent[] }
   | { status: 'not_entitled' }
-  
   | { status: 'signed_out' }
   | { status: 'offline' }
   | { status: 'error' };
@@ -37,17 +32,13 @@ export type EconomicCalendarFetchResult =
 export interface EconomicCalendarFetchOptions {
   weekDate?: Date;
   currencies?: string[];
-  
   impacts?: EconomicCalendarImpact[];
 }
 
 export interface EconomicCalendarImportOptions {
   weekDate?: Date;
-  
   insertScope?: EconomicCalendarSyncScope;
-  
   timeZone?: string;
-  
   respectDeletions?: boolean;
 }
 

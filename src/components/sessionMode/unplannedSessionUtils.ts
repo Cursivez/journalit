@@ -28,7 +28,6 @@ export function getUnplannedSessionsFromFile(
   );
 }
 
-
 export function resolveUnplannedSessionWindow(
   session: UnplannedSession,
   now: Date,
@@ -47,7 +46,6 @@ export function resolveUnplannedSessionWindow(
     isRunning: !session.stoppedAt && now.getTime() < implicitEnd.getTime(),
   };
 }
-
 
 export function selectRelevantUnplannedSession(
   sessions: UnplannedSession[],
@@ -73,7 +71,6 @@ export function getRunningUnplannedSession(
   return current?.kind === 'unplanned' && current.isRunning ? current : null;
 }
 
-
 export function canStartUnplannedSession(
   phaseState: SessionModePhaseState
 ): boolean {
@@ -86,7 +83,6 @@ async function getDRCService(plugin: JournalitPlugin) {
     : await plugin.serviceManager.getDRCService();
 }
 
-
 export async function resolveUnplannedSessionDrcPath(
   plugin: JournalitPlugin,
   tradingDay: Date
@@ -94,7 +90,6 @@ export async function resolveUnplannedSessionDrcPath(
   const drcService = await getDRCService(plugin);
   return drcService.resolveDRCNotePath(tradingDay);
 }
-
 
 export async function resolveCurrentSessionModePhase(
   plugin: JournalitPlugin,
@@ -116,7 +111,6 @@ type StartUnplannedSessionResult =
   | { status: 'started'; session: UnplannedSession }
   | { status: 'blocked-live' };
 
-
 export async function startUnplannedSession(params: {
   plugin: JournalitPlugin;
   reason: string;
@@ -128,9 +122,6 @@ export async function startUnplannedSession(params: {
   );
   let result: StartUnplannedSessionResult = { status: 'blocked-live' };
   await enqueueFileMutation(MUTATION_NAMESPACE, queueKey, async () => {
-    
-    
-    
     const now = params.now ?? new Date();
     const phaseState = await resolveCurrentSessionModePhase(params.plugin, now);
     if (!canStartUnplannedSession(phaseState)) return;
@@ -152,7 +143,6 @@ export async function startUnplannedSession(params: {
   });
   return result;
 }
-
 
 export async function stopUnplannedSession(params: {
   plugin: JournalitPlugin;

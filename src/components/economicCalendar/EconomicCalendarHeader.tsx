@@ -1,10 +1,9 @@
-
-
 import React from 'react';
 import { t } from '../../lang/helpers';
 import { useGuideTarget } from '../../guides/GuideRuntimeLayer';
 import { ECONOMIC_CALENDAR_SETTINGS_TARGET_ID } from '../../guides/economicCalendarGuideIds';
 import { RefreshCw, Settings2 } from '../shared/icons/ObsidianIcon';
+import { IconButton } from '../ui/IconButton';
 
 interface EconomicCalendarHeaderProps {
   refreshDisabled: boolean;
@@ -34,24 +33,20 @@ export const EconomicCalendarHeader: React.FC<EconomicCalendarHeaderProps> = ({
         </div>
       </div>
       <div className="journalit-econ-header__actions">
-        <button
-          type="button"
-          className="journalit-econ-header__refresh"
+        <IconButton
           onClick={onRefresh}
           disabled={refreshDisabled}
-          aria-label={t('view.economic-calendar.refresh')}
+          ariaLabel={t('view.economic-calendar.refresh')}
         >
           <RefreshCw size={15} aria-hidden="true" />
-        </button>
-        <button
+        </IconButton>
+        <IconButton
           ref={registerSettingsTarget}
-          type="button"
-          className="journalit-econ-header__refresh"
           onClick={onOpenSettings}
-          aria-label={t('view.economic-calendar.sync.aria')}
+          ariaLabel={t('view.economic-calendar.sync.aria')}
         >
           <Settings2 size={15} aria-hidden="true" />
-        </button>
+        </IconButton>
       </div>
     </div>
   );

@@ -1,5 +1,3 @@
-
-
 import { App, TFile, parseYaml } from 'obsidian';
 import { isMetadataCacheCurrent } from '../services/base/metadataCacheReadiness';
 
@@ -18,7 +16,9 @@ function cloneFrontmatter(
   return asRecord(cloned) ?? {};
 }
 
-function parseFrontmatterFromContent(content: string): Record<string, unknown> {
+export function parseFrontmatterFromContent(
+  content: string
+): Record<string, unknown> {
   try {
     return parseFrontmatterFromContentOrThrow(content);
   } catch {
@@ -62,7 +62,6 @@ export function waitForMetadataReparse(
     const startTimeout = () => {
       if (!settled) timer = window.setTimeout(finish, Math.max(0, timeoutMs));
     };
-    
     if (write) void write.then(startTimeout, startTimeout);
     else startTimeout();
     function finish(): void {
@@ -74,7 +73,6 @@ export function waitForMetadataReparse(
   });
 }
 
-
 export async function forceMetadataCacheRefresh(
   appInstance: App,
   file: TFile,
@@ -82,13 +80,9 @@ export async function forceMetadataCacheRefresh(
 ): Promise<void> {
   const reparsed = waitForMetadataReparse(appInstance, file, delay);
 
-  
-  
-  
   await appInstance.vault.cachedRead(file);
   await reparsed;
 }
-
 
 export async function waitForFileIndexed(
   appInstance: App,
@@ -98,7 +92,6 @@ export async function waitForFileIndexed(
   if (appInstance.metadataCache.getFileCache(file)) return;
   await waitForMetadataReparse(appInstance, file, timeoutMs);
 }
-
 
 export async function readFileContentFromDisk(
   appInstance: App,
@@ -113,7 +106,6 @@ export async function readFileContentFromDisk(
     : appInstance.vault.cachedRead(file);
 }
 
-
 export async function readCurrentFrontmatter(
   appInstance: App,
   file: TFile
@@ -124,7 +116,6 @@ export async function readCurrentFrontmatter(
   }
   return readFrontmatterFromDisk(appInstance, file);
 }
-
 
 export async function readFrontmatterFromDisk(
   appInstance: App,

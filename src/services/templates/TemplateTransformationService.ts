@@ -1,6 +1,4 @@
-
-
-import { TFile, Notice, Plugin, MarkdownView } from 'obsidian';
+import { TFile, Plugin, MarkdownView } from 'obsidian';
 import { t } from '../../lang/helpers';
 import type { ReviewTemplate } from '../../types/reviewV2';
 import { showTemplateSwitchWarning } from '../../components/modals/TemplateSwitchWarningModal';
@@ -13,11 +11,12 @@ import { generateUUID } from '../../utils/uuid';
 import { safeString } from '../../utils/safeString';
 import { parseFrontmatterFromContentOrThrow } from '../../utils/dataRefresh';
 import type { JournalitSettings } from '../../settings/types';
+import { TRADE_REVIEW_QUESTION_CONFIG_KEY_LIST } from '../../components/reviewV2/widgets/tradeReviewConfig';
 import {
   serializeTradeReviewNotesSections,
-  serializeTradeReviewQuestions,
-  TRADE_REVIEW_QUESTION_CONFIG_KEY_LIST,
-} from '../../components/reviewV2/widgets/tradeReviewConfig';
+  formatTradeReviewQuestionConfigLines,
+} from '../../components/reviewV2/widgets/tradeReviewCodeblock';
+import { notify, notifyError } from '../../utils/notify';
 
 interface JournalitPluginInstance extends Plugin {
   settings: JournalitSettings;
@@ -26,8 +25,8 @@ interface JournalitPluginInstance extends Plugin {
 
 interface ParsedWidget {
   type: 'codeblock' | 'markdown' | 'markdown-header';
-  widgetType?: string; 
-  widgetId?: string; 
+  widgetType?: string;
+  widgetId?: string;
   isMarkdownZoneContent?: boolean;
   markdownHeaderContentKey?: string;
   content: string;
@@ -39,7 +38,7 @@ interface MappedContentEntry {
 }
 
 interface MappedContent {
-  [widgetId: string]: MappedContentEntry; 
+  [widgetId: string]: MappedContentEntry;
 }
 
 const MARKDOWN_ZONE_CONTENT_KEY_PREFIX = 'markdown-zone-content-';
@@ -53,9 +52,6 @@ function formatWidgetConfigValue(
   value: unknown
 ): string | undefined {
   if (value === undefined || value === null) return undefined;
-  if (TRADE_REVIEW_QUESTION_CONFIG_KEYS.has(key)) {
-    return serializeTradeReviewQuestions(value);
-  }
   if (key === 'notesSections') {
     return serializeTradeReviewNotesSections(value);
   }
@@ -71,11 +67,27 @@ function formatWidgetConfigValue(
   return safeString(value);
 }
 
+function formatWidgetConfigLines(config: Record<string, unknown>): string[] {
+  const lines: string[] = [];
+  let questionsWritten = false;
+  for (const [key, value] of Object.entries(config)) {
+    if (TRADE_REVIEW_QUESTION_CONFIG_KEYS.has(key)) {
+      if (!questionsWritten) {
+        lines.push(...formatTradeReviewQuestionConfigLines(config));
+        questionsWritten = true;
+      }
+      continue;
+    }
+    const formattedValue = formatWidgetConfigValue(key, value);
+    if (formattedValue !== undefined) lines.push(`${key}: ${formattedValue}`);
+  }
+  return lines;
+}
+
 interface TemplateParseCursor {
   widgets: ReviewTemplate['widgets'];
   index: number;
 }
-
 
 function findSourceViews(
   plugin: JournalitPluginInstance,
@@ -93,6 +105,12 @@ function findSourceViews(
 }
 
 class LayoutSwitchConflict extends Error {}
+
+const LAYOUT_SWITCH_ATTEMPTS = 3;
+
+function normalizeLineEndings(content: string): string {
+  return content.replace(/\r\n/g, '\n');
+}
 
 function getSequentialMarkdownZoneContentKey(index: number): string {
   return `${MARKDOWN_ZONE_CONTENT_KEY_PREFIX}${index}`;
@@ -180,13 +198,10 @@ export class TemplateTransformationService {
     this.plugin = plugin;
   }
 
-  
   public generateNoteFromTemplate(
     template: ReviewTemplate,
     frontmatter: Record<string, unknown>
   ): string {
-    
-    
     const fmLines = ['---'];
     for (const [key, value] of Object.entries(frontmatter)) {
       fmLines.push(this.formatFrontmatterValue(key, value));
@@ -194,18 +209,14 @@ export class TemplateTransformationService {
     fmLines.push('---');
     fmLines.push('');
 
-    
     const widgetLines: string[] = [];
     for (const widget of template.widgets) {
       if (widget.type === 'markdown-zone') {
-        
         appendMarkdownZoneLines(
           widgetLines,
           getMarkdownZoneText(widget.config)
         );
       } else if (widget.type === 'markdown-header') {
-        
-        
         const config = widget.config as
           | { level?: number; text?: string }
           | undefined;
@@ -214,19 +225,13 @@ export class TemplateTransformationService {
         const hashes = '#'.repeat(Math.max(1, Math.min(6, level)));
         widgetLines.push(`${hashes} ${text}`);
       } else {
-        
         widgetLines.push(`\`\`\`journalit-${widget.type}`);
         if (widget.type === 'images') {
           const imageWidgetId = widget.id || `images-${generateUUID()}`;
           widgetLines.push(`id: ${imageWidgetId}`);
         }
-        
         if (widget.config && Object.keys(widget.config).length > 0) {
-          for (const [key, value] of Object.entries(widget.config)) {
-            const formattedValue = formatWidgetConfigValue(key, value);
-            if (formattedValue === undefined) continue;
-            widgetLines.push(`${key}: ${formattedValue}`);
-          }
+          widgetLines.push(...formatWidgetConfigLines(widget.config));
         }
         widgetLines.push('```');
       }
@@ -235,7 +240,6 @@ export class TemplateTransformationService {
     return [...fmLines, ...widgetLines].join('\n');
   }
 
-  
   public async applyTemplate(
     filePath: string,
     template: ReviewTemplate,
@@ -244,37 +248,26 @@ export class TemplateTransformationService {
   ): Promise<boolean> {
     const file = this.plugin.app.vault.getAbstractFileByPath(filePath);
     if (!file || !(file instanceof TFile)) {
-      new Notice(t('notice.error.file-not-found', { path: filePath }));
+      notifyError(t('notice.error.file-not-found', { path: filePath }));
       return false;
     }
 
-    
-    
-    if (findSourceViews(this.plugin, file).length > 0) {
-      new Notice(t('template.transformation.changed-in-editor'));
-      return false;
-    }
+    await this.flushSourceEditors(file);
 
-    
-    
     const content = (await this.plugin.app.vault.read(file)).replace(
       /\r\n/g,
       '\n'
     );
 
-    
     const sourceTemplate = this.getSourceTemplate(content);
     const widgets = this.parseNoteWidgets(content, sourceTemplate);
 
-    
     const mappedContent = this.mapContentToWidgets(widgets);
 
-    
     const hasContent = Object.values(mappedContent).some(
       (entry) => entry.content.trim().length > 0
     );
 
-    
     if (showWarning && hasContent) {
       const confirmed = await showTemplateSwitchWarning(
         this.plugin.app,
@@ -287,8 +280,6 @@ export class TemplateTransformationService {
       }
     }
 
-    
-    
     const transform = (rawContent: string): string => {
       const current = rawContent.replace(/\r\n/g, '\n');
       const currentTemplate = this.getSourceTemplate(current);
@@ -300,20 +291,40 @@ export class TemplateTransformationService {
       );
     };
 
-    try {
-      await this.plugin.app.vault.process(file, (current) => {
-        if (findSourceViews(this.plugin, file).length > 0)
-          throw new LayoutSwitchConflict();
-        return transform(current);
-      });
-    } catch (error) {
-      if (!(error instanceof LayoutSwitchConflict)) throw error;
-      new Notice(t('template.transformation.changed-in-editor'));
-      return false;
+    for (let attempt = 1; ; attempt++) {
+      try {
+        await this.plugin.app.vault.process(file, (current) => {
+          if (this.hasUnsavedEditorChanges(file, current)) {
+            throw new LayoutSwitchConflict();
+          }
+          return transform(current);
+        });
+        break;
+      } catch (error) {
+        if (!(error instanceof LayoutSwitchConflict)) throw error;
+        if (attempt >= LAYOUT_SWITCH_ATTEMPTS) {
+          notify(t('template.transformation.editor-busy'));
+          return false;
+        }
+        await this.flushSourceEditors(file);
+      }
     }
 
-    new Notice(t('notice.template-applied', { name: template.name }));
+    notify(t('notice.template-applied', { name: template.name }));
     return true;
+  }
+
+  private async flushSourceEditors(file: TFile): Promise<void> {
+    await Promise.all(
+      findSourceViews(this.plugin, file).map((view) => view.save())
+    );
+  }
+
+  private hasUnsavedEditorChanges(file: TFile, vaultContent: string): boolean {
+    const saved = normalizeLineEndings(vaultContent);
+    return findSourceViews(this.plugin, file).some(
+      (view) => normalizeLineEndings(view.editor.getValue()) !== saved
+    );
   }
 
   private getSourceTemplate(content: string): ReviewTemplate | undefined {
@@ -412,7 +423,6 @@ export class TemplateTransformationService {
     return undefined;
   }
 
-  
   private parseNoteWidgets(
     content: string,
     sourceTemplate: ReviewTemplate | undefined
@@ -434,7 +444,6 @@ export class TemplateTransformationService {
     for (let i = 0; i < lines.length; i++) {
       const line = lines[i];
 
-      
       if (i === 0 && line === '---') {
         inFrontmatter = true;
         continue;
@@ -447,10 +456,8 @@ export class TemplateTransformationService {
         continue;
       }
 
-      
       const codeblockMatch = line.match(/^```journalit-(\w+(?:-\w+)*)/);
       if (codeblockMatch) {
-        
         if (currentMarkdown.length > 0) {
           widgets.push({
             type: 'markdown',
@@ -467,7 +474,6 @@ export class TemplateTransformationService {
         continue;
       }
 
-      
       if (inCodeblock && line === '```') {
         widgets.push({
           type: 'codeblock',
@@ -484,21 +490,15 @@ export class TemplateTransformationService {
         continue;
       }
 
-      
       if (inCodeblock) {
         continue;
       }
 
-      
-      
-      
-      
       const isGeneratedHeader = this.isNextGeneratedMarkdownHeader(
         templateCursor,
         line
       );
       if (isGeneratedHeader && frontmatterEnded) {
-        
         if (currentMarkdown.length > 0) {
           widgets.push({
             type: 'markdown',
@@ -509,9 +509,6 @@ export class TemplateTransformationService {
           });
           currentMarkdown = [];
         }
-        
-        
-        
         widgets.push({
           type: 'markdown-header',
           content: line,
@@ -523,13 +520,11 @@ export class TemplateTransformationService {
         continue;
       }
 
-      
       if (frontmatterEnded) {
         currentMarkdown.push(line);
       }
     }
 
-    
     if (currentMarkdown.length > 0) {
       widgets.push({
         type: 'markdown',
@@ -543,7 +538,6 @@ export class TemplateTransformationService {
     return widgets;
   }
 
-  
   private mapContentToWidgets(widgets: ParsedWidget[]): MappedContent {
     const mapped: MappedContent = {};
     let markdownZoneIndex = 0;
@@ -618,22 +612,18 @@ export class TemplateTransformationService {
     return ids;
   }
 
-  
   private buildNoteFromTemplate(
     template: ReviewTemplate,
     mappedContent: MappedContent,
     originalContent: string
   ): string {
-    
     const usedKeys = new Set<string>();
 
-    
     const fmMatch = originalContent.match(/^---\n([\s\S]*?)\n---/);
     let frontmatterLines: string[] = [];
 
     if (fmMatch) {
       frontmatterLines = fmMatch[1].split('\n').filter((line) => {
-        
         return (
           !line.startsWith('templateId:') &&
           !line.startsWith('templateVersion:')
@@ -641,7 +631,6 @@ export class TemplateTransformationService {
       });
     }
 
-    
     const newFm = [
       '---',
       ...frontmatterLines,
@@ -651,7 +640,6 @@ export class TemplateTransformationService {
       '',
     ];
 
-    
     const widgetLines: string[] = [];
     const existingImageWidgetIds =
       this.extractImageWidgetIdsFromContent(originalContent);
@@ -662,7 +650,6 @@ export class TemplateTransformationService {
 
     for (const widget of template.widgets) {
       if (widget.type === 'markdown-zone') {
-        
         const resolved = resolveMarkdownZoneContent(
           widget,
           mappedContent,
@@ -684,8 +671,6 @@ export class TemplateTransformationService {
           appendMarkdownZoneLines(widgetLines, resolved.content);
         }
       } else if (widget.type === 'markdown-header') {
-        
-        
         const config = widget.config as
           | { level?: number; text?: string }
           | undefined;
@@ -696,7 +681,6 @@ export class TemplateTransformationService {
         pendingMarkdownHeaderContentKey =
           getMarkdownHeaderContentKeyFromWidget(widget);
       } else {
-        
         widgetLines.push(`\`\`\`journalit-${widget.type}`);
         if (widget.type === 'images') {
           const imageWidgetId =
@@ -706,17 +690,11 @@ export class TemplateTransformationService {
           widgetLines.push(`id: ${imageWidgetId}`);
           imageWidgetIndex += 1;
         }
-        
         if (widget.config && Object.keys(widget.config).length > 0) {
-          for (const [key, value] of Object.entries(widget.config)) {
-            const formattedValue = formatWidgetConfigValue(key, value);
-            if (formattedValue === undefined) continue;
-            widgetLines.push(`${key}: ${formattedValue}`);
-          }
+          widgetLines.push(...formatWidgetConfigLines(widget.config));
         }
         widgetLines.push('```');
 
-        
         const occurrence = (codeblockOccurrences.get(widget.type) ?? 0) + 1;
         codeblockOccurrences.set(widget.type, occurrence);
         const noteKey = `${widget.type}#${occurrence}-notes`;
@@ -728,7 +706,6 @@ export class TemplateTransformationService {
       }
     }
 
-    
     const orphanedContent: string[] = [];
     const seenOrphans = new Set<MappedContentEntry>();
     for (const [key, entry] of Object.entries(mappedContent)) {
@@ -742,7 +719,6 @@ export class TemplateTransformationService {
       }
     }
 
-    
     if (orphanedContent.length > 0) {
       widgetLines.push('');
       widgetLines.push('---');
@@ -763,7 +739,6 @@ export class TemplateTransformationService {
     return [...newFm, ...widgetLines].join('\n');
   }
 
-  
   private formatFrontmatterValue(key: string, value: unknown): string {
     if (value === null || value === undefined) {
       return `${key}: `;

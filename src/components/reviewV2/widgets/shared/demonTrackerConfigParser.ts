@@ -4,7 +4,6 @@ import {
   isDemonTrackerTrackingMethod,
 } from '../../../../types/reviewV2';
 
-
 export function parseDemonTrackerWidgetConfig(
   source: string
 ): DemonTrackerWidgetConfig {

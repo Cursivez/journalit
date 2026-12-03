@@ -20,7 +20,6 @@ interface TradeShareSnapshot {
   presentation: TradeSharePresentation;
 }
 
-
 export async function loadTradeShareSnapshot(
   plugin: JournalitPlugin,
   file: TFile,
@@ -35,13 +34,16 @@ export async function loadTradeShareSnapshot(
   ) {
     throw new Error('Trade note frontmatter is not available');
   }
-  const [accounts, setupColors] = await Promise.all([
+  const [accounts, setupColors, mistakeColors] = await Promise.all([
     plugin.serviceManager
       .getAccountPageService()
       .then((service) => service.getAllEnhancedAccounts()),
     plugin.serviceManager
       .getSetupService()
       .then((service) => service.getSetupLabelColors()),
+    plugin.serviceManager
+      .getMistakeService()
+      .then((service) => service.getMistakeLabelColors()),
   ]);
   const breakEvenBalance = resolveBreakEvenAccountBalances(
     frontmatter,
@@ -55,11 +57,10 @@ export async function loadTradeShareSnapshot(
       createDisplayPolicy(plugin.settings).currencyCode
     ),
     presentation: {
-      
-      
       breakEvenAccountCurrentBalance: breakEvenBalance,
       labelColors: {
         setups: setupColors,
+        mistakes: mistakeColors,
         tags: normalizeTradeTagColors(plugin.optionsService.getTagColors()),
       },
     },

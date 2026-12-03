@@ -9,7 +9,6 @@ import {
   shouldShowHomeBackground,
 } from './homeBackgroundUtils';
 
-
 export function HomeBackgroundSurface({
   plugin,
   mode,

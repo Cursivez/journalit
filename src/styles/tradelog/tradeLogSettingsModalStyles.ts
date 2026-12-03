@@ -1,43 +1,18 @@
-
-
 export const TRADELOG_SETTINGS_MODAL_STYLES = `
-  .tradelog-settings-modal {
-    display: flex;
-    flex-direction: column;
-    min-height: 500px;
-    max-height: min(80vh, 720px);
-    overflow: hidden;
-  }
-
-  .tradelog-settings-modal-container {
-    max-width: 500px;
-    width: 100%;
-    margin: 0 auto;
-    display: flex;
-    flex-direction: column;
-    flex: 1 1 auto;
-    height: min(70vh, 640px);
-    min-height: 0;
+  .tradelog-settings-drawer .journalit-drawer-body {
+    padding-top: 0;
   }
 
   .tradelog-settings-modal-body {
+    display: flex;
+    flex-direction: column;
     flex: 1 1 auto;
     min-height: 0;
-    overflow-y: auto;
-    overflow-x: hidden;
-    padding: 0 4px;
   }
 
-  .tradelog-settings-modal-container .journalit-visibility-editor {
-    flex: 0 0 auto;
+  .tradelog-settings-drawer .journalit-visibility-editor {
+    flex: 1 1 auto;
     min-height: 0;
-  }
-
-  .tradelog-settings-modal-container .journalit-visibility-editor__content {
-    flex: 0 0 auto;
-    min-height: 0;
-    max-height: none;
-    overflow: visible;
   }
 
   
@@ -71,27 +46,24 @@ export const TRADELOG_SETTINGS_MODAL_STYLES = `
   }
 
   
-  .tradelog-settings-modal-container .journalit-tab-nav {
+  .tradelog-settings-drawer .journalit-tab-nav {
     display: flex;
-    position: sticky;
-    top: 0;
-    z-index: 3;
+    flex: 0 0 auto;
     border-bottom: 1px solid var(--background-modifier-border);
     margin-bottom: 16px;
     justify-content: center;
     width: 100%;
     padding-top: 10px;
     padding-bottom: 0;
-    background: var(--background-primary);
   }
 
-  .tradelog-settings-modal-container .journalit-tab-wrapper {
+  .tradelog-settings-drawer .journalit-tab-wrapper {
     display: flex;
     justify-content: center;
     flex: 1;
   }
 
-  .tradelog-settings-modal-container .journalit-tab-button {
+  .tradelog-settings-drawer .journalit-tab-button {
     background: transparent;
     border: none;
     border-bottom: 2px solid transparent;
@@ -107,31 +79,31 @@ export const TRADELOG_SETTINGS_MODAL_STYLES = `
     gap: 8px;
   }
 
-  .tradelog-settings-modal-container .journalit-tab-button:hover {
+  .tradelog-settings-drawer .journalit-tab-button:hover {
     color: var(--text-normal);
     background-color: var(--background-modifier-hover);
   }
 
-  .tradelog-settings-modal-container .journalit-tab-button.journalit-tab-active {
+  .tradelog-settings-drawer .journalit-tab-button.journalit-tab-active {
     color: var(--text-normal);
     font-weight: 600;
     border-bottom-color: var(--text-accent);
   }
 
-  .tradelog-settings-modal-container .journalit-tab-count {
+  .tradelog-settings-drawer .journalit-tab-count {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     background-color: var(--background-modifier-border);
     color: var(--text-muted);
-    border-radius: 10px;
+    border-radius: var(--journalit-radius-sm);
     font-size: 11px;
     font-weight: 600;
     padding: 2px 6px;
     min-width: 20px;
   }
 
-  .tradelog-settings-modal-container .journalit-tab-button.journalit-tab-active .journalit-tab-count {
+  .tradelog-settings-drawer .journalit-tab-button.journalit-tab-active .journalit-tab-count {
     background-color: var(--interactive-accent);
     color: var(--text-on-accent);
   }
@@ -179,17 +151,10 @@ export const TRADELOG_SETTINGS_MODAL_STYLES = `
 
   
   .tradelog-settings-modal-buttons {
-    position: sticky;
-    bottom: 0;
-    z-index: 2;
     display: flex;
+    flex: 1 1 auto;
     gap: 8px;
     justify-content: flex-end;
-    margin-top: 8px;
-    padding: 8px 0 0;
-    border-top: 1px solid var(--background-modifier-border);
-    background: var(--background-primary);
-    flex: 0 0 auto;
   }
 
   .tradelog-settings-modal-buttons .reset-button {

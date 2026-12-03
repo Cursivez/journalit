@@ -58,7 +58,6 @@ interface CustomFieldActionDependencies {
     | 'reorderFields'
     | 'validateRegexPattern'
   >;
-  
   countTradesWithValue(fieldId: string, signal: AbortSignal): Promise<number>;
 }
 
@@ -67,7 +66,6 @@ function isChoice(type: CustomFieldType): boolean {
     type === CustomFieldType.DROPDOWN || type === CustomFieldType.MULTISELECT
   );
 }
-
 
 function storedValidation(
   validation: WireCustomFieldValidation
@@ -89,7 +87,6 @@ function storedValidation(
       : { pattern: validation.pattern }),
   };
 }
-
 
 function validateSettings(
   type: CustomFieldType,
@@ -189,7 +186,6 @@ function sameOptions(
   );
 }
 
-
 function changedFields(
   field: CustomFieldDefinition,
   changes: FieldChanges
@@ -230,7 +226,6 @@ function changedFields(
     changed.add('allow_create_options');
   return CHANGED_FIELD_ORDER.filter((name) => changed.has(name));
 }
-
 
 function definitionPatch(
   changes: FieldChanges,
@@ -280,7 +275,6 @@ function typeLabel(type: CustomFieldType): string {
   }
 }
 
-
 const FIELD_TYPES: ReadonlySet<string> = new Set(
   Object.values(CustomFieldType)
 );
@@ -308,7 +302,6 @@ export function createCustomFieldActions(
   const create: ActionDefinition<'custom_field.create'> = {
     async plan(input, context: ActionPlanContext) {
       throwIfAborted(context.signal);
-      
       if (!isCustomFieldType(input.type)) {
         throw new ActionPlanError('invalid_request', 'type');
       }
@@ -447,7 +440,6 @@ export function createCustomFieldActions(
                 ...stored,
                 ...definitionPatch(fields, changedFields(stored, fields)),
               }),
-              
               (fields) => {
                 if (fields.label !== undefined) {
                   validateLabel(
@@ -475,8 +467,6 @@ export function createCustomFieldActions(
     async plan(input, context: ActionPlanContext) {
       throwIfAborted(context.signal);
       const field = requireField(input.field_id);
-      
-      
       const [baseRevision, tradesWithValues] = await Promise.all([
         customFieldRevision(field),
         deps.countTradesWithValue(field.id, context.signal),
@@ -489,7 +479,6 @@ export function createCustomFieldActions(
           label: field.label,
           trades_with_values: tradesWithValues,
         },
-        
         affectedNotes: 0,
         display: {
           target: field.label,
@@ -554,7 +543,6 @@ export function createCustomFieldActions(
           const fields = service.getFields();
           if ((await customFieldOrderRevision(fields)) !== projection.revision)
             throw new ActionExecutionError('conflict', false);
-          
           const unlisted = fields.flatMap((field) =>
             requested.has(field.id) ? [] : [field.id]
           );

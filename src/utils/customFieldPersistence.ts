@@ -203,7 +203,6 @@ export function mapCustomFieldsToFrontmatter(
   return mapped;
 }
 
-
 export function hasStoredCustomFieldValue(
   frontmatter: Record<string, unknown> | undefined,
   field: Pick<CustomFieldDefinition, 'id' | 'fieldKey' | 'type'>

@@ -1,5 +1,3 @@
-
-
 import React, {
   useCallback,
   useEffect,
@@ -41,7 +39,6 @@ import { getHomeWidgetById } from './homeTypes';
 import { t } from '../../lang/helpers';
 import { DisplayPolicyProvider } from '../../contexts/DisplayPolicyContext';
 
-
 import { RecentItemsWidget } from './widgets/RecentItemsWidget';
 import { YearHeatmapWidget } from './widgets/YearHeatmapWidget';
 import { WeeklySummaryWidget } from './widgets/WeeklySummaryWidget';
@@ -58,10 +55,10 @@ import { DrawdownMonitorWidget } from './widgets/DrawdownMonitorWidget';
 import { ProfitTargetWidget } from './widgets/ProfitTargetWidget';
 import { EvalRoiWidget } from './widgets/EvalRoiWidget';
 import { ChallengeAlertsWidget } from './widgets/ChallengeAlertsWidget';
+import { MistakesCleanTradesWidget } from './widgets/MistakesCleanTradesWidget';
 import { GettingStartedWidget } from './widgets/GettingStartedWidget';
 import { KeyEventsHomeWidget } from './widgets/KeyEventsHomeWidget';
 import { Button } from '../ui/Button';
-
 
 class GridLayoutErrorBoundary extends React.Component<
   { children: React.ReactNode; isEditing: boolean },
@@ -118,15 +115,13 @@ function isWidgetRemoveEvent(
   return event instanceof CustomEvent;
 }
 
-const GRID_MARGIN = 12; 
-
+const GRID_MARGIN = 12;
 
 const validateLayoutItem = (item: Layout): Layout =>
   applyWidgetSizeConstraints(
     normalizeLayoutItem(item),
     getHomeWidgetById(item.i)
   );
-
 
 const validateLayoutsForGrid = (layouts: { [key: string]: Layout[] }) => {
   const validatedLayouts: { [key: string]: Layout[] } = {};
@@ -183,13 +178,11 @@ interface HomeResponsiveGridProps {
   onBreakpointChange: (breakpoint: string) => void;
 }
 
-
 interface GridWidgetItemProps {
   widgetId: string;
   isEditing: boolean;
   children: React.ReactNode;
 }
-
 
 const GridWidgetItem = memo<GridWidgetItemProps>(
   ({ widgetId, isEditing, children }) => {
@@ -199,9 +192,6 @@ const GridWidgetItem = memo<GridWidgetItemProps>(
 
         button.onclick = (event) => {
           event.stopPropagation();
-          
-          
-          
           button.ownerDocument.dispatchEvent(
             new CustomEvent('journalit-home-grid-remove-widget', {
               detail: { widgetId },
@@ -294,12 +284,14 @@ const HOME_WIDGET_RENDERERS = new Map<string, HomeWidgetRenderFn>(
     ),
     evalRoi: ({ plugin }) => <EvalRoiWidget plugin={plugin} />,
     challengeAlerts: ({ plugin }) => <ChallengeAlertsWidget plugin={plugin} />,
+    mistakesCleanTrades: ({ plugin }) => (
+      <MistakesCleanTradesWidget plugin={plugin} />
+    ),
     gettingStarted: ({ plugin, tradeCount }) => (
       <GettingStartedWidget plugin={plugin} tradeCount={tradeCount} />
     ),
   } satisfies Record<string, HomeWidgetRenderFn>)
 );
-
 
 const HOME_INSTANCE_WIDGET_RENDERERS: ReadonlyArray<
   readonly [prefix: string, render: HomeWidgetRenderFn]
@@ -409,7 +401,6 @@ const HomeResponsiveGrid: React.FC<HomeResponsiveGridProps> = ({
 };
 
 HomeResponsiveGrid.displayName = 'HomeResponsiveGrid';
-
 
 const computeLayoutsFromSettings = (
   plugin: JournalitPlugin | null,
@@ -662,7 +653,6 @@ function useHomeGridLayoutPersistence({
   };
 }
 
-
 const HomeGridLayoutBase: React.FC<HomeGridLayoutProps> = ({
   isEditing,
   widgets,
@@ -682,8 +672,6 @@ const HomeGridLayoutBase: React.FC<HomeGridLayoutProps> = ({
     initialWidth: 0,
   });
 
-  
-  
   type HomeLayouts = {
     lg: Layout[];
     md: Layout[];
@@ -720,7 +708,6 @@ const HomeGridLayoutBase: React.FC<HomeGridLayoutProps> = ({
     plugin,
   });
 
-  
   const handleWidthChange = useCallback(() => {}, []);
 
   const handleBreakpointChange = useCallback((breakpoint: string) => {
@@ -729,7 +716,6 @@ const HomeGridLayoutBase: React.FC<HomeGridLayoutProps> = ({
     }
   }, []);
 
-  
   const reloadLayouts = useCallback(() => {
     setLayoutState({
       plugin,
@@ -738,7 +724,6 @@ const HomeGridLayoutBase: React.FC<HomeGridLayoutProps> = ({
     });
   }, [plugin, visibleWidgets, visibleWidgetsKey]);
 
-  
   const handleLayoutChanged = useCallback(
     (payload: { view?: string }) => {
       if (payload.view === 'home') {
@@ -748,10 +733,8 @@ const HomeGridLayoutBase: React.FC<HomeGridLayoutProps> = ({
     [reloadLayouts]
   );
 
-  
   useEventBus('layout:changed', handleLayoutChanged);
 
-  
   useEffect(() => {
     setLocallyRemovedWidgets((current) => {
       const widgetsSet6 = new Set(widgets);
@@ -774,9 +757,6 @@ const HomeGridLayoutBase: React.FC<HomeGridLayoutProps> = ({
   });
 
   useEffect(() => {
-    
-    
-    
     const gridDocument =
       containerRef.current?.ownerDocument ?? window.activeDocument;
     const listener = (event: Event) => handleGridRemoveWidget(event);

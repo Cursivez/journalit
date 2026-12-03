@@ -1,5 +1,3 @@
-
-
 import type { FrontMatterCache, TFile } from 'obsidian';
 import type JournalitPlugin from '../../main';
 import { eventBus } from '../events/EventBus';
@@ -11,11 +9,8 @@ import {
 } from '../graph/graphTypes';
 import { TRADE_DATA_MAX_WAIT_MS } from './core/TradeDataChangeFeed';
 
-
 const SETTLE_MS = 1000;
-
 const MAX_WAIT_MS = TRADE_DATA_MAX_WAIT_MS;
-
 
 const UNANNOUNCED_KEYS: ReadonlySet<string> = new Set([
   JOURNALIT_DRC_PROPERTY,
@@ -25,16 +20,12 @@ const UNANNOUNCED_KEYS: ReadonlySet<string> = new Set([
 
 interface WriterClaim {
   at: number;
-  
   signature: string | null;
 }
 
 export class ExternalTradeEditWatcher {
-  
   private readonly signatures = new Map<string, string>();
-  
   private readonly changed = new Set<string>();
-  
   private readonly claims = new Map<string, WriterClaim>();
   private firstPendingAt = 0;
   private publishing = false;
@@ -51,8 +42,6 @@ export class ExternalTradeEditWatcher {
       const at = Date.now();
       for (const path of paths) {
         if (!path) continue;
-        
-        
         this.claims.set(path, {
           at,
           signature: this.changed.has(path)
@@ -91,8 +80,6 @@ export class ExternalTradeEditWatcher {
       app.metadataCache.on('changed', (file, _data, cache) => {
         if (!this.ready || file.extension !== 'md') return;
         const tracked = this.signatures.has(file.path);
-        
-        
         if (!this.isTradeNote(file.path, cache.frontmatter) && !tracked) {
           return;
         }
@@ -124,7 +111,6 @@ export class ExternalTradeEditWatcher {
     this.signatures.clear();
   }
 
-  
   private isTradeNote(
     path: string,
     frontmatter: FrontMatterCache | undefined
@@ -136,7 +122,6 @@ export class ExternalTradeEditWatcher {
     );
   }
 
-  
   private rememberProperties(file: TFile): void {
     const frontmatter =
       this.plugin.app.metadataCache.getFileCache(file)?.frontmatter;
@@ -181,9 +166,6 @@ export class ExternalTradeEditWatcher {
     }
     if (outside.length === 0) return;
 
-    
-    
-    
     this.publishing = true;
     try {
       eventBus.publish('trade:changed', {

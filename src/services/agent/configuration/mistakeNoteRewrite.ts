@@ -50,11 +50,9 @@ function classifyMistakeNote(
   return classifyTagOptionTradeKind(frontmatter, filePath);
 }
 
-
 function mistakeKey(value: string): string {
   return selectionOptionKey(value, 'mistake');
 }
-
 
 function sameMistake(entry: string, source: string): boolean {
   return mistakeKey(entry) === mistakeKey(source);
@@ -145,7 +143,6 @@ export function rewriteMistakeNote(input: {
       source: input.source,
       target: input.target,
     });
-  
   const dayRewrite = {
     field: 'mistake' as const,
     matches: (entry: string) => sameMistake(entry, input.source),

@@ -1,6 +1,5 @@
-
-
 import type { TranslationKey } from '../../../../lang/locale/en';
+import type { BrokerSyncStoppedProvider } from '../../../../services/tradeSync/brokerSyncStopped';
 import type { BrokerSyncAccountBinding } from '../../../../services/tradeSync/BrokerSyncProvider';
 import type {
   BrokerClientOperationContext,
@@ -22,7 +21,6 @@ import type {
   OAuthBrokerAccountSelection,
 } from './drafts';
 
-
 export type OAuthBrokerConnectionAccount = CTraderConnectionAccount;
 export type OAuthBrokerConnection = TradovateConnection;
 
@@ -34,7 +32,6 @@ export interface OAuthBrokerAccountConfiguration {
   job: BrokerSyncJob | null;
   created: boolean;
 }
-
 
 export interface OAuthBrokerSharedCopy {
   sourceTitle: TranslationKey;
@@ -68,14 +65,13 @@ export interface OAuthBrokerSharedCopy {
   syncPartialConnection: TranslationKey;
   syncCompleteConnection: TranslationKey;
   syncAllPartial: TranslationKey;
-  
   syncAllProviderPartial: TranslationKey;
   syncAllComplete: TranslationKey;
   docsUrl: string;
   integrationsUrl: string;
+  syncStoppedProvider?: BrokerSyncStoppedProvider;
   localAccountFieldPrefix: string;
 }
-
 
 export interface OAuthBrokerSyncCopy extends OAuthBrokerSharedCopy {
   syncAccount: TranslationKey;
@@ -94,9 +90,7 @@ export interface OAuthBrokerSyncCopy extends OAuthBrokerSharedCopy {
   claimConflict: TranslationKey;
 }
 
-
 export interface OAuthBrokerWebsiteSelectionCopy extends OAuthBrokerSharedCopy {
-  
   setupRequiredDescription: TranslationKey;
   accountSelected: TranslationKey;
   accountNotSelected: TranslationKey;
@@ -164,7 +158,6 @@ export interface OAuthBrokerSyncServiceOperations extends OAuthBrokerProjectionS
 
 interface OAuthBrokerSyncPanelAdapterBase {
   diagnostics: OAuthBrokerDiagnosticsOperations;
-  
   onCatalogLoaded: (hasConnections: boolean) => void;
   logRefreshFailed: string;
   logLocalAccountCreateFailed: string;
@@ -172,7 +165,6 @@ interface OAuthBrokerSyncPanelAdapterBase {
   localAccountNameUnavailableError: string;
   createdLocalAccountUnavailableError: string;
 }
-
 
 interface OAuthBrokerPluginSelectionAdapter extends OAuthBrokerSyncPanelAdapterBase {
   accountSelection?: 'plugin';
@@ -182,7 +174,6 @@ interface OAuthBrokerPluginSelectionAdapter extends OAuthBrokerSyncPanelAdapterB
   isClaimConflictError: (error: unknown) => boolean;
   logDiscoveryFailed: string;
 }
-
 
 interface OAuthBrokerWebsiteSelectionAdapter extends OAuthBrokerSyncPanelAdapterBase {
   accountSelection: 'website';
@@ -194,7 +185,6 @@ interface OAuthBrokerWebsiteSelectionAdapter extends OAuthBrokerSyncPanelAdapter
 export type OAuthBrokerSyncPanelAdapter =
   | OAuthBrokerPluginSelectionAdapter
   | OAuthBrokerWebsiteSelectionAdapter;
-
 
 export type OAuthBrokerPanelSelection =
   | {
@@ -227,9 +217,7 @@ export interface OAuthBrokerSyncPanelContentProps {
   refreshing: boolean;
   syncAllBusy: boolean;
   syncAllAvailable: boolean;
-  
   syncAllBlockedMessage?: string;
-  
   mappingDirty: Record<string, true>;
   restoringAccountIds: Record<string, true>;
   mappingRetryAtByAccountId: Record<string, number>;

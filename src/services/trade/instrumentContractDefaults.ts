@@ -1,7 +1,4 @@
-
-
 import type { ForexSpec, FuturesSpec } from '../../data/instrumentSpecs';
-
 
 export interface InstrumentContractFields {
   dollarPerPoint?: number;
@@ -32,7 +29,6 @@ interface InstrumentCatalogLookup {
     instrument: string
   ): { contractSize?: number } | undefined;
 }
-
 
 export const DEFAULT_OPTION_CONTRACT_SIZE = 100;
 
@@ -87,7 +83,6 @@ function cfdDefaults(
     catalog.getCfdDataForInstrument(instrument)?.contractSize;
   return contractSize !== undefined && contractSize > 0 ? { contractSize } : {};
 }
-
 
 export function resolveInstrumentContractDefaults(
   instrument: string,

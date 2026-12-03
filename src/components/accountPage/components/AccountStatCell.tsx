@@ -1,15 +1,11 @@
-
-
 import React from 'react';
 import { cssVars } from '../../../styles/inlineStylePolicy';
-
 
 export interface MetricLayoutVars {
   span: string;
   spanMd: string;
   spanSm: string;
 }
-
 
 export type MetricTile = React.ReactElement<{ layoutVars?: MetricLayoutVars }>;
 
@@ -18,11 +14,8 @@ type AccountStatTone = 'positive' | 'negative' | 'neutral';
 interface AccountStatCellProps {
   label: React.ReactNode;
   value: React.ReactNode;
-  
   tone?: AccountStatTone;
-  
   muted?: boolean;
-  
   layoutVars?: MetricLayoutVars;
 }
 
@@ -58,7 +51,6 @@ export const AccountStatCell: React.FC<AccountStatCellProps> = ({
     </div>
   );
 };
-
 
 export function statTone(value: number, masked: boolean): AccountStatTone {
   if (masked) return 'neutral';

@@ -4,6 +4,8 @@ import { parseStopLossTargets } from '../../services/trade/core/StopLossTargets'
 import { App } from 'obsidian';
 import React from 'react';
 import { TradeNote } from './TradeNote';
+import { PlannedTradeNote } from '../plannedTrade/PlannedTradeNote';
+import { planToFormData } from '../forms/trade/plannedTradeFormData';
 import type { PartialTradeFrontmatter } from '../../types/TradeFrontmatter';
 import type { TradeShareOptions } from '../share/tradeShare/tradeShareModel';
 import { TradeFormData, TradeFormOpenOptions } from '../forms/trade/types';
@@ -48,6 +50,12 @@ function normalizeFrontmatterStringArray(value: unknown): string[] {
 }
 
 interface JournalitPluginForTradeNote {
+  viewManager?: {
+    openTradeFormInEditMode: (
+      data: Partial<TradeFormData>,
+      filePath: string
+    ) => Promise<void>;
+  };
   openTradeFormInEditMode?: (
     data: Partial<TradeFormData>,
     filePath: string,
@@ -316,6 +324,18 @@ export class TradeNoteRenderer extends BaseComponentRenderer {
     filePath: string,
     _openNoteFn?: (path: string, createNewLeaf?: boolean) => void
   ): React.ReactElement {
+    if (data.type === 'planned-trade') {
+      return React.createElement(PlannedTradeNote, {
+        filePath,
+        onEditClick: (plan) =>
+          void getJournalitPlugin(
+            this.app
+          )?.viewManager?.openTradeFormInEditMode(
+            planToFormData(plan),
+            plan.path
+          ),
+      });
+    }
     const handleEditClick = (
       tradeData: Partial<TradeFormData>,
       openOptions?: TradeFormOpenOptions

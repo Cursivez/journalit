@@ -8,17 +8,8 @@ import { InvalidContextMessage } from './InvalidContextMessage';
 import { SkeletonBox } from '../../shared/SkeletonBox';
 import { Plus } from '../../shared/icons/ObsidianIcon';
 import type { KeyLevel, KeyLevels } from '../../drc/types';
-import {
-  getWeekAnchorDate,
-  getWeekStartDaySetting,
-  getWeekStringForDate,
-  parseLocalDateSafe,
-} from '../../../utils/dateUtils';
-import {
-  getCurrentLanguage,
-  t,
-  type TranslationKey,
-} from '../../../lang/helpers';
+import { t, type TranslationKey } from '../../../lang/helpers';
+import { Input } from '../../core/Input';
 import { cssVars } from '../../../styles/inlineStylePolicy';
 import { mergeClassNames } from '../../../utils/classNames';
 import { openReviewWidgetFile } from '../reviewWidgetNavigation';
@@ -28,11 +19,22 @@ import {
   shareCaptureUnwrapProps,
 } from '../../../services/share/brandedCapture';
 import {
-  isDefaultKeyLevelsGroups,
   keyLevelsGroupUpdate,
   readKeyLevelsForGroup,
   type KeyLevelsGroupKey,
 } from '../../../services/reviews/keyLevelGroups';
+import {
+  parseReviewMode,
+  readKeyLevelsAtPath,
+  resolveInheritedKeyLevelsSources,
+  type KeyLevelType,
+  type ReviewMode,
+} from './keyLevelsSources';
+import {
+  KeyLevelsGroupTabs,
+  type KeyLevelsCodeblockRef,
+} from './KeyLevelsGroupTabs';
+import { IconButton } from '../../ui/IconButton';
 
 
 const MAX_FRONTMATTER_RETRIES = 5;
@@ -50,6 +52,8 @@ interface KeyLevelsWidgetProps {
   
   showInheritedLevels?: boolean;
   
+  codeblock?: KeyLevelsCodeblockRef;
+  
   preview?: boolean;
   
   previewData?: KeyLevelsPreviewData;
@@ -59,19 +63,13 @@ interface KeyLevelsGroupBlockProps {
   filePath: string;
   plugin: JournalitPlugin;
   group: KeyLevelsGroupKey;
-  
-  showsTitle: boolean;
   showInheritedLevels: boolean;
-  
-  reportsInvalidContext: boolean;
   preview?: boolean;
   previewData?: KeyLevelsPreviewData;
 }
 
 type ImportanceLevel = 'High' | 'Medium' | 'Low' | null;
-type ReviewMode = 'drc' | 'weekly-review' | 'monthly-review';
 type KeyLevelSource = 'current' | 'weekly' | 'monthly';
-type KeyLevelType = 'support' | 'resistance';
 
 interface ImportanceMenuPosition {
   top: number;
@@ -102,17 +100,6 @@ const IMPORTANCE_MENU_WIDTH = 150;
 const IMPORTANCE_MENU_HEIGHT = 122;
 const IMPORTANCE_MENU_GAP = 4;
 const IMPORTANCE_MENU_VIEWPORT_PADDING = 8;
-
-const parseReviewMode = (value: unknown): ReviewMode | null => {
-  switch (value) {
-    case 'drc':
-    case 'weekly-review':
-    case 'monthly-review':
-      return value;
-    default:
-      return null;
-  }
-};
 
 const FlagSvg: React.FC<{ color: string; size?: number }> = ({
   color,
@@ -244,31 +231,6 @@ const mergeDisplayLevels = (
 
   return sortLevelsForType(type, result);
 };
-
-const getDateFromFrontmatter = (
-  frontmatter: Record<string, unknown>
-): Date | null => {
-  if (typeof frontmatter.date === 'string') {
-    return parseLocalDateSafe(frontmatter.date);
-  }
-
-  return getMonthAnchorDate(frontmatter);
-};
-
-const getMonthAnchorDate = (
-  frontmatter: Record<string, unknown>
-): Date | null => {
-  const year = Number(frontmatter.year);
-  const month = Number(frontmatter.month);
-  if (Number.isFinite(year) && Number.isFinite(month)) {
-    return new Date(year, month - 1, 1);
-  }
-
-  return null;
-};
-
-const getMonthLabel = (date: Date): string =>
-  date.toLocaleString(getCurrentLanguage(), { month: 'short' });
 
 
 const optionKeys: {
@@ -613,15 +575,6 @@ function useKeyLevelsWidgetModel({
     plugin.app.metadataCache,
   ]);
 
-  const getLevelsFromPath = (path: string): KeyLevels => {
-    const file = plugin.app.vault.getAbstractFileByPath(path);
-    if (!(file instanceof TFile)) return { support: [], resistance: [] };
-    return readKeyLevelsForGroup(
-      plugin.app.metadataCache.getFileCache(file)?.frontmatter,
-      group
-    );
-  };
-
   const buildDisplayLevels = async (
     mode: ReviewMode,
     frontmatter: Record<string, unknown>,
@@ -631,46 +584,25 @@ function useKeyLevelsWidgetModel({
     dependencyPaths: Set<string>;
     inheritedGroups: KeyLevelGroup[];
   }> => {
-    const date = getDateFromFrontmatter(frontmatter);
-    const monthlyDate =
-      mode === 'weekly-review'
-        ? (getMonthAnchorDate(frontmatter) ?? date)
-        : date;
     const groups: KeyLevelGroup[] = [
       { levels: currentLevels, source: 'current' },
     ];
     const nextDependencyPaths = new Set<string>([filePath]);
 
-    if (showInheritedLevels && date && mode === 'drc') {
-      const weeklyService = plugin.serviceManager
-        ? await plugin.serviceManager.getWeeklyReviewService()
-        : plugin.weeklyReviewService;
-      const weeklyPath = weeklyService?.getWeeklyReviewPath(date);
-      if (weeklyPath && weeklyPath !== filePath) {
-        nextDependencyPaths.add(weeklyPath);
+    if (showInheritedLevels) {
+      const sources = await resolveInheritedKeyLevelsSources(
+        plugin,
+        filePath,
+        mode,
+        frontmatter
+      );
+      for (const source of sources) {
+        nextDependencyPaths.add(source.path);
         groups.push({
-          levels: getLevelsFromPath(weeklyPath),
-          source: 'weekly',
-          sourcePath: weeklyPath,
-          sourceLabel: getWeekStringForDate(
-            getWeekAnchorDate(date, getWeekStartDaySetting(plugin))
-          ),
-        });
-      }
-    }
-
-    if (showInheritedLevels && monthlyDate && mode !== 'monthly-review') {
-      const monthlyService = plugin.serviceManager
-        ? await plugin.serviceManager.getMonthlyReviewService()
-        : plugin.monthlyReviewService;
-      const monthlyPath = monthlyService?.getMonthlyReviewPath(monthlyDate);
-      if (monthlyPath && monthlyPath !== filePath) {
-        nextDependencyPaths.add(monthlyPath);
-        groups.push({
-          levels: getLevelsFromPath(monthlyPath),
-          source: 'monthly',
-          sourcePath: monthlyPath,
-          sourceLabel: getMonthLabel(monthlyDate),
+          levels: readKeyLevelsAtPath(plugin, source.path, group),
+          source: source.source,
+          sourcePath: source.path,
+          sourceLabel: source.label,
         });
       }
     }
@@ -974,7 +906,7 @@ function useKeyLevelsWidgetModel({
 }
 
 const KeyLevelsGroupBlock: React.FC<KeyLevelsGroupBlockProps> = (props) => {
-  const { plugin, preview, group, showsTitle, reportsInvalidContext } = props;
+  const { plugin, preview } = props;
   const embeddedReadOnly = useReviewReadOnly();
   const readOnly = preview || embeddedReadOnly;
   const {
@@ -1011,7 +943,6 @@ const KeyLevelsGroupBlock: React.FC<KeyLevelsGroupBlockProps> = (props) => {
   }
 
   if (!isValidContext) {
-    if (!reportsInvalidContext) return null;
     return (
       <InvalidContextMessage
         widgetType={t('widget.key-levels.title')}
@@ -1092,21 +1023,22 @@ const KeyLevelsGroupBlock: React.FC<KeyLevelsGroupBlockProps> = (props) => {
             <KeyLevelsFlagIcon importance={level.importance} />
           )}
           {isEditing ? (
-            <input
+            <Input
               aria-label={
                 editing.type === 'support'
                   ? t('widget.key-levels.support')
                   : t('widget.key-levels.resistance')
               }
               ref={editInputRef}
+              type="text"
+              size="sm"
               value={editing.value}
-              onChange={(e) =>
-                setEditing((prev) =>
-                  prev ? { ...prev, value: e.target.value } : prev
-                )
+              onChange={(value) =>
+                setEditing((prev) => (prev ? { ...prev, value } : prev))
               }
               onKeyDown={(event) => void handleEditKeyDown(event)}
               onBlur={() => void commitEditing()}
+              containerClassName="key-levels-edit-field"
               className="key-levels-edit-input"
             />
           ) : canEditLevel ? (
@@ -1176,27 +1108,28 @@ const KeyLevelsGroupBlock: React.FC<KeyLevelsGroupBlockProps> = (props) => {
 
         {!readOnly && (
           <div className="key-levels-input-row" {...shareCaptureExcludeProps}>
-            <input
+            <Input
               ref={supportInputRef}
               type="text"
+              size="sm"
               value={newSupportLevel}
-              onChange={(e) => setNewSupportLevel(e.target.value)}
+              onChange={setNewSupportLevel}
               onKeyDown={(event) => void handleSupportKeyDown(event)}
               placeholder={t('widget.key-levels.price-placeholder')}
-              className="key-levels-input"
+              containerClassName="key-levels-input-field"
             />
             <FlagPicker
               value={supportImportance}
               onChange={setSupportImportance}
             />
-            <button
-              aria-label={`${t('button.add')} ${t('widget.key-levels.support')}`}
+            <IconButton
+              ariaLabel={`${t('button.add')} ${t('widget.key-levels.support')}`}
               onClick={() => void addSupportLevel()}
               disabled={!newSupportLevel.trim()}
-              className="key-levels-add-button journalit-icon-button"
+              className="key-levels-add-button"
             >
               <Plus size={16} aria-hidden="true" />
-            </button>
+            </IconButton>
           </div>
         )}
       </div>
@@ -1227,79 +1160,63 @@ const KeyLevelsGroupBlock: React.FC<KeyLevelsGroupBlockProps> = (props) => {
 
         {!readOnly && (
           <div className="key-levels-input-row" {...shareCaptureExcludeProps}>
-            <input
+            <Input
               ref={resistanceInputRef}
               type="text"
+              size="sm"
               value={newResistanceLevel}
-              onChange={(e) => setNewResistanceLevel(e.target.value)}
+              onChange={setNewResistanceLevel}
               onKeyDown={(event) => void handleResistanceKeyDown(event)}
               placeholder={t('widget.key-levels.price-placeholder')}
-              className="key-levels-input"
+              containerClassName="key-levels-input-field"
             />
             <FlagPicker
               value={resistanceImportance}
               onChange={setResistanceImportance}
             />
-            <button
-              aria-label={`${t('button.add')} ${t('widget.key-levels.resistance')}`}
+            <IconButton
+              ariaLabel={`${t('button.add')} ${t('widget.key-levels.resistance')}`}
               onClick={() => void addResistanceLevel()}
               disabled={!newResistanceLevel.trim()}
-              className="key-levels-add-button journalit-icon-button"
+              className="key-levels-add-button"
             >
               <Plus size={16} aria-hidden="true" />
-            </button>
+            </IconButton>
           </div>
         )}
       </div>
     </div>
   );
 
-  if (!showsTitle) return block;
-  return (
-    <section className="journalit-key-levels-group">
-      <h4
-        className={mergeClassNames(
-          'journalit-key-levels-group-title',
-          group === null && 'journalit-key-levels-group-title--no-group'
-        )}
-      >
-        {group ?? t('widget.key-levels.no-group')}
-      </h4>
-      {block}
-    </section>
-  );
+  return block;
 };
 
 export const KeyLevelsWidget: React.FC<KeyLevelsWidgetProps> = ({
   groups = [null],
   showInheritedLevels = true,
+  codeblock,
   ...props
 }) => {
-  
-  if (isDefaultKeyLevelsGroups(groups)) {
-    return (
-      <KeyLevelsGroupBlock
-        {...props}
-        group={null}
-        showsTitle={false}
-        showInheritedLevels={showInheritedLevels}
-        reportsInvalidContext
-      />
-    );
-  }
+  const embeddedReadOnly = useReviewReadOnly();
   return (
-    <div className="journalit-key-levels-groups">
-      {groups.map((group, index) => (
+    <KeyLevelsGroupTabs
+      plugin={props.plugin}
+      filePath={props.filePath}
+      groups={groups}
+      showInheritedLevels={showInheritedLevels}
+      codeblock={codeblock}
+      preview={Boolean(props.preview)}
+      readOnly={Boolean(props.preview) || embeddedReadOnly}
+      previewData={props.previewData}
+      renderLevels={(group) => (
         <KeyLevelsGroupBlock
-          key={group ?? ''}
           {...props}
           group={group}
-          showsTitle={group !== null || index > 0}
           showInheritedLevels={showInheritedLevels}
-          reportsInvalidContext={index === 0}
         />
-      ))}
-    </div>
+      )}
+      renderSkeleton={() => <KeyLevelsSkeleton />}
+    />
   );
 };
 

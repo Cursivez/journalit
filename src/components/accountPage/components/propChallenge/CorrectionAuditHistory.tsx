@@ -83,7 +83,6 @@ function CorrectionEntry({ audit }: { audit: Audit }) {
   );
 }
 
-
 export function CorrectionAuditHistory({
   config,
   phaseId,

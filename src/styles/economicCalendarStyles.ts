@@ -1,16 +1,18 @@
-
-
 export const ECONOMIC_CALENDAR_STYLES = `
 .journalit-economic-calendar-view-container .view-content {
   padding: 0;
   overflow: hidden;
 }
 
-.journalit-econ-calendar {
+.journalit-econ-calendar,
+.journalit-econ-impact {
   --journalit-econ-high: var(--color-red, #e53935);
   --journalit-econ-medium: var(--color-orange, #fb8c00);
   --journalit-econ-low: var(--color-yellow, #fdd835);
   --journalit-econ-none: var(--text-faint, #888888);
+}
+
+.journalit-econ-calendar {
   
   --journalit-econ-columns: 22px 62px 34px 10px minmax(0, 1fr) 62px 62px 62px;
   --journalit-econ-column-gap: 10px;
@@ -73,29 +75,6 @@ export const ECONOMIC_CALENDAR_STYLES = `
   text-transform: uppercase;
 }
 
-.journalit-econ-header__refresh {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 5px;
-  border: none;
-  border-radius: 5px;
-  background: transparent;
-  box-shadow: none;
-  color: var(--text-muted);
-  cursor: pointer;
-}
-
-.journalit-econ-header__refresh:hover:not(:disabled) {
-  background-color: var(--background-modifier-hover);
-  color: var(--text-normal);
-}
-
-.journalit-econ-header__refresh:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-
 .journalit-econ-filters {
   display: flex;
   flex-wrap: wrap;
@@ -136,32 +115,6 @@ export const ECONOMIC_CALENDAR_STYLES = `
   gap: 5px;
 }
 
-.journalit-econ-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  height: 22px;
-  padding: 0 9px;
-  border: 1px solid var(--background-modifier-border);
-  border-radius: 11px;
-  background: transparent;
-  box-shadow: none;
-  color: var(--text-muted);
-  font-size: 11px;
-  line-height: 1;
-  cursor: pointer;
-}
-
-.journalit-econ-chip:hover {
-  color: var(--text-normal);
-}
-
-.journalit-econ-chip[aria-pressed='true'] {
-  border-color: var(--interactive-accent);
-  background-color: var(--background-modifier-hover);
-  color: var(--text-normal);
-}
-
 .journalit-econ-select-all {
   display: inline-flex;
   align-items: center;
@@ -170,15 +123,6 @@ export const ECONOMIC_CALENDAR_STYLES = `
   color: var(--text-muted);
   font-size: 11px;
   cursor: pointer;
-}
-
-.journalit-econ-select-all--disabled {
-  color: var(--text-faint);
-  cursor: default;
-}
-
-.journalit-econ-select-all--disabled input {
-  cursor: default;
 }
 
 .journalit-econ-list {
@@ -274,11 +218,6 @@ export const ECONOMIC_CALENDAR_STYLES = `
   align-items: center;
 }
 
-.journalit-econ-row__checkbox {
-  margin: 0;
-  cursor: pointer;
-}
-
 .journalit-econ-row__imported-status {
   color: var(--text-faint);
 }
@@ -370,6 +309,42 @@ export const ECONOMIC_CALENDAR_STYLES = `
   height: 6px;
 }
 
+.journalit-econ-row__impact {
+  justify-self: center;
+}
+
+.journalit-econ-row button.journalit-econ-impact-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 20px;
+  height: 20px;
+  min-height: 0;
+  margin: 0 -5px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--journalit-radius-sm);
+  background: transparent;
+  box-shadow: none;
+  cursor: pointer;
+}
+
+.journalit-econ-row:hover button.journalit-econ-impact-trigger {
+  box-shadow: inset 0 0 0 1px var(--background-modifier-border);
+}
+
+.journalit-econ-row button.journalit-econ-impact-trigger:hover,
+.journalit-econ-row button.journalit-econ-impact-trigger[aria-expanded='true'] {
+  background: var(--journalit-control-overlay-hover);
+  box-shadow: inset 0 0 0 1px var(--background-modifier-border-hover);
+}
+
+.journalit-econ-row button.journalit-econ-impact-trigger:focus-visible {
+  box-shadow: 0 0 0 2px var(--background-modifier-border-focus);
+  outline: none;
+}
+
 .journalit-econ-row__name {
   display: flex;
   align-items: center;
@@ -390,7 +365,7 @@ export const ECONOMIC_CALENDAR_STYLES = `
   align-items: center;
   height: 16px;
   padding: 0 6px;
-  border-radius: 8px;
+  border-radius: var(--journalit-radius-sm);
   font-size: 9px;
   font-weight: 600;
   letter-spacing: 0.3px;
@@ -480,13 +455,15 @@ export const ECONOMIC_CALENDAR_STYLES = `
     padding: 0 5px;
   }
 
-  .journalit-econ-row .journalit-econ-impact,
+  .journalit-econ-row__impact,
   .journalit-econ-row__holiday-icon {
     grid-area: impact;
   }
 
   .journalit-econ-row__name {
+    flex-wrap: wrap;
     grid-area: name;
+    row-gap: 2px;
   }
 
   .journalit-econ-row__readings {

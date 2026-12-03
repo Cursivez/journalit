@@ -19,13 +19,16 @@ interface BackendProEntitlementState {
   isChecking: boolean;
   isPro: boolean;
   isFeatureEnabled: boolean;
-  
+  freeTradeImportAvailable: boolean;
+  trialEligible: boolean;
   entitlementStatus: SubscriptionTierRefreshStatus | null;
 }
 
 interface BackendProEntitlementRefreshState {
   isChecking: boolean;
   isFeatureEnabled: boolean;
+  freeTradeImportAvailable: boolean;
+  trialEligible: boolean;
   refreshStatus: SubscriptionTierRefreshStatus | null;
 }
 
@@ -37,6 +40,8 @@ type BackendProEntitlementRefreshAction =
       type: 'resolved';
       refreshStatus: SubscriptionTierRefreshStatus;
       isFeatureEnabled: boolean;
+      freeTradeImportAvailable: boolean;
+      trialEligible: boolean;
     };
 
 const refreshReducer = (
@@ -49,6 +54,8 @@ const refreshReducer = (
         isChecking: false,
         refreshStatus: 'signed_out',
         isFeatureEnabled: false,
+        freeTradeImportAvailable: false,
+        trialEligible: false,
       };
     case 'checking':
       return { ...state, isChecking: true };
@@ -59,6 +66,8 @@ const refreshReducer = (
         isChecking: false,
         refreshStatus: action.refreshStatus,
         isFeatureEnabled: action.isFeatureEnabled,
+        freeTradeImportAvailable: action.freeTradeImportAvailable,
+        trialEligible: action.trialEligible,
       };
   }
 };
@@ -107,6 +116,8 @@ export function useBackendProEntitlement(
             : null
           : 'signed_out',
         isFeatureEnabled: hasAuthToken && cachedTier === 'premium',
+        freeTradeImportAvailable: false,
+        trialEligible: false,
       };
     }
   );
@@ -125,7 +136,6 @@ export function useBackendProEntitlement(
     const activeWindow = window.activeWindow;
     const targetWindows = new Set<Window>([window, activeWindow]);
     const targetDocuments = new Set<Document>(
-      
       Array.from(targetWindows, (targetWindow) => targetWindow.document)
     );
     const requestRefresh = () => {
@@ -211,6 +221,11 @@ export function useBackendProEntitlement(
             isFeatureEnabled: feature
               ? result.entitlements?.features[feature]?.enabled === true
               : result.status === 'premium',
+            freeTradeImportAvailable:
+              result.entitlements?.limits.tradeImport.freeImportAvailable ===
+              true,
+            trialEligible:
+              result.entitlements?.subscription.trial.eligible === true,
           });
         })
         .catch(() => {
@@ -222,9 +237,6 @@ export function useBackendProEntitlement(
     };
 
     dispatchRefresh({ type: 'checking' });
-    
-    
-    
     window.addEventListener('journalit:subscription-changed', refresh);
     window.addEventListener('journalit:entitlements-refreshed', refresh);
     refresh();
@@ -244,17 +256,24 @@ export function useBackendProEntitlement(
   ]);
 
   return useMemo(() => {
-    const { isChecking, isFeatureEnabled, refreshStatus } = refreshState;
+    const {
+      isChecking,
+      isFeatureEnabled,
+      freeTradeImportAvailable,
+      refreshStatus,
+      trialEligible,
+    } = refreshState;
     return {
       isAuthenticated,
       isChecking,
       isPro: isAuthenticated && refreshStatus === 'premium',
       isFeatureEnabled: isAuthenticated && isFeatureEnabled,
+      freeTradeImportAvailable: isAuthenticated && freeTradeImportAvailable,
+      trialEligible: isAuthenticated && trialEligible,
       entitlementStatus: isAuthenticated ? refreshStatus : 'signed_out',
     };
   }, [isAuthenticated, refreshState]);
 }
-
 
 export function useCachedBackendProEntitlement(
   plugin: JournalitPlugin
@@ -274,6 +293,8 @@ export function useCachedBackendProEntitlement(
     isChecking: false,
     isPro,
     isFeatureEnabled: isPro,
+    freeTradeImportAvailable: false,
+    trialEligible: false,
     entitlementStatus: !isAuthenticated
       ? 'signed_out'
       : tier === 'premium'

@@ -1,5 +1,3 @@
-
-
 import React from 'react';
 import {
   BookOpen,
@@ -37,21 +35,17 @@ import {
 
 const ICON = '1.25em';
 
-
 const WEEKDAY_INITIALS = ['M', 'T', 'W', 'T', 'F'];
-
 
 const WEEK_BARS = [1.6, 1.1, 0.3, -0.3, 0.3].map((value, day) => ({
   day,
   value,
 }));
 
-
 const sampleNoise = (seed: number): number => {
   const x = Math.sin(seed * 12.9898) * 43758.5453;
   return x - Math.floor(x);
 };
-
 
 const sampleNote = () => ({
   title: t('home.widget-selector.sample-note.title'),
@@ -64,6 +58,34 @@ const sampleNote = () => ({
     [t('home.widget-selector.sample-note.task.journal'), false],
   ] as const,
 });
+
+const MISTAKE_STRIP = [
+  false,
+  true,
+  false,
+  false,
+  false,
+  true,
+  false,
+  false,
+  true,
+  false,
+  false,
+  false,
+  false,
+  true,
+  false,
+  false,
+  false,
+  true,
+  false,
+  false,
+  true,
+  false,
+  false,
+  false,
+  false,
+];
 
 const HEATMAP_WEEKS = 24;
 
@@ -141,8 +163,6 @@ const LimitRows: React.FC<{
     ))}
   </div>
 );
-
-
 
 interface HomePreviewInstance {
   label: string;
@@ -621,6 +641,41 @@ export const HOME_WIDGET_PREVIEWS: Record<
           </div>
         ))}
       </div>
+    </Mini>
+  ),
+  mistakesCleanTrades: () => (
+    <Mini>
+      <Eyebrow aside={t('home.widget.mistakes-clean.window', { count: '25' })}>
+        {t('home.widget.mistakes-clean.title')}
+      </Eyebrow>
+      <div className="journalit-wpd-clean-strip" aria-hidden="true">
+        {MISTAKE_STRIP.map((hit, index) => (
+          <span
+            key={index}
+            className={
+              hit
+                ? 'journalit-wpd-clean-cell is-hit'
+                : 'journalit-wpd-clean-cell'
+            }
+          />
+        ))}
+      </div>
+      <span className="journalit-wpd-inline journalit-wpd-align-end">
+        <span className="journalit-wpd-hero journalit-wpd-hero--sm">76%</span>
+        <span className="journalit-wpd-muted">
+          {t('home.widget.mistakes-clean.clean')}
+        </span>
+      </span>
+      <span className="journalit-wpd-muted">
+        <span className="journalit-wpd-tone--pos">
+          ↑ {t('home.widget.mistakes-clean.change', { change: '8' })}
+        </span>{' '}
+        {t('widget.stats.vs-prev')}
+      </span>
+      <span className="journalit-wpd-muted journalit-wpd-ellipsis">
+        {t('home.widget.mistakes-clean.most-frequent')}{' '}
+        <span className="journalit-wpd-strong">3× Chased entry</span>
+      </span>
     </Mini>
   ),
 };

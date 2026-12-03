@@ -1,5 +1,3 @@
-
-
 import { WorkspaceLeaf } from 'obsidian';
 import { ReactView } from './ReactView';
 import { RenderFunction } from './types';
@@ -40,8 +38,6 @@ export class OnboardingView extends ReactView {
 
   async onOpen(): Promise<void> {
     await super.onOpen();
-
-    
   }
 
   protected getRenderFunction(): RenderFunction {

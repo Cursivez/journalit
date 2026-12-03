@@ -1,7 +1,10 @@
 import type { DisplayValueOptions } from '../../../services/display/DisplayPolicy';
 import type { Lang } from '../../../lang/locale/en';
 import type { TradeLabelColors } from '../../../contexts/TradeLabelColorContext';
-import type { TradeImageLayout } from '../../../types/reviewV2';
+import type {
+  TradeImageLayout,
+  TradeMetricType,
+} from '../../../types/reviewV2';
 import {
   buildBreakEvenAccountBalanceLookup,
   resolveBreakEvenAccountBalances,
@@ -76,6 +79,7 @@ export interface TradeShareOptions {
   accountBalance: number | undefined;
   
   hideDollarAmounts: boolean;
+  verifiedOnly: boolean;
   presentation: TradeSharePresentation;
 }
 
@@ -175,4 +179,22 @@ export function tradeSharePnlValue({
         signed: true,
       };
   }
+}
+
+const VERIFIED_SHARE_METRICS: ReadonlySet<TradeMetricType> = new Set([
+  'entry',
+  'exit',
+  'size',
+  'duration',
+  'executionSummary',
+  'pnl',
+]);
+
+export function tradeShareMetrics(
+  metrics: readonly TradeMetricType[],
+  shareOptions: TradeShareOptions | undefined
+): readonly TradeMetricType[] {
+  return shareOptions?.verifiedOnly
+    ? metrics.filter((metric) => VERIFIED_SHARE_METRICS.has(metric))
+    : metrics;
 }

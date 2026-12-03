@@ -1,5 +1,3 @@
-
-
 import React, { useState } from 'react';
 import { t } from '../../../lang/helpers';
 import { cssVars } from '../../../styles/inlineStylePolicy';
@@ -50,19 +48,13 @@ import { CustomTooltip } from './AccountBalanceChartTooltip';
 
 let accountBalanceChartIdCounter = 0;
 
-
-
 interface AccountBalanceChartProps {
   account: AccountData;
   trades: readonly AccountTradeData[];
   height?: number;
-  
   currencyOverride?: string;
-  
   selectedPhaseId?: string | null;
 }
-
-
 
 interface BalanceDotContext {
   isPnlMasked: boolean;
@@ -266,19 +258,13 @@ const AccountBalanceChartSeries: React.FC<AccountBalanceChartSeriesProps> = ({
   />
 );
 
-
 function useAccountBalanceChartModel(
   account: AccountData,
   trades: readonly AccountTradeData[],
   currency: CurrencyCode,
   isBalanceMasked: boolean,
-  
   selectedPhaseId?: string | null
 ) {
-  
-  
-  
-  
   const propChallengeOverlay = React.useMemo(
     () =>
       selectedPhaseId === null
@@ -294,7 +280,6 @@ function useAccountBalanceChartModel(
   const userDateFormat = useDateFormat();
   const plugin = usePlugin();
 
-  
   const getTradingDayKey = React.useCallback((date: Date) => {
     return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
   }, []);
@@ -308,9 +293,6 @@ function useAccountBalanceChartModel(
       propChallengeOverlay,
       trades
     );
-    
-    
-    
     if (!propChallengeOverlay) return series;
     const { startMs, endMs } = propChallengeOverlay;
     return series.filter((point) => {
@@ -379,7 +361,6 @@ function useAccountBalanceChartModel(
     [balanceAxisPrecision, currency, formatValue]
   );
 
-  
   const yAxisWidth = React.useMemo(() => {
     if (!chartParams || !chartParams.ticks) return 50;
     return calculateYAxisWidth(chartParams.ticks, formatBalanceAxisTick);
@@ -470,7 +451,6 @@ export const AccountBalanceChart: React.FC<AccountBalanceChartProps> = ({
   const balanceStrokeGradientId = `${chartIdRef.current}-balance-stroke-gradient`;
   const drawdownGradientId = `${chartIdRef.current}-drawdown-gradient`;
   const { currency: globalCurrency } = useCurrency();
-  
   const currency = resolveChartCurrency(
     currencyOverride,
     account.currency,
@@ -515,22 +495,18 @@ export const AccountBalanceChart: React.FC<AccountBalanceChartProps> = ({
   );
   const animateSeries =
     isChartAnimationActive && shouldAnimateSeries(renderedChartData.length);
-  
   const showDots =
     !animateSeries || dotsReadyForSignature === transactionSignature;
-  
   
   const handleBalanceAnimationEnd = React.useCallback(
     () => setDotsReadyForSignature(transactionSignature),
     [transactionSignature]
   );
 
-  
   if (chartData.length === 0) {
     return <AccountBalanceChartEmpty height={height} />;
   }
 
-  
   const {
     domain,
     ticks,
@@ -540,10 +516,6 @@ export const AccountBalanceChart: React.FC<AccountBalanceChartProps> = ({
     drawdownFloorOffScaleBy,
     showZeroLine,
   } = chartParams!;
-  
-  
-  
-  
   const balanceBaseline =
     propChallengeOverlay?.startingBalance ?? account.initialBalance;
   const balanceColorBaseline = isBalanceMasked ? 1 : balanceBaseline;
@@ -579,12 +551,7 @@ export const AccountBalanceChart: React.FC<AccountBalanceChartProps> = ({
           stroke="var(--background-modifier-border)"
           strokeOpacity={0.5}
         />
-        <XAxis
-          dataKey="date"
-          height={18}
-          tickMargin={4} 
-          tickLine={false}
-        />
+        <XAxis dataKey="date" height={18} tickMargin={4} tickLine={false} />
         <YAxis
           tickFormatter={formatBalanceAxisTick}
           domain={domain}
@@ -614,7 +581,6 @@ export const AccountBalanceChart: React.FC<AccountBalanceChartProps> = ({
           )}
         </RechartsPortalTooltip>
 
-        
         {showZeroLine && (
           <ReferenceLine
             y={0}
@@ -625,7 +591,6 @@ export const AccountBalanceChart: React.FC<AccountBalanceChartProps> = ({
           />
         )}
 
-        
         {balanceBaseline !== 0 && (
           <ReferenceLine
             y={balanceBaseline}
@@ -645,7 +610,6 @@ export const AccountBalanceChart: React.FC<AccountBalanceChartProps> = ({
             />
           )}
 
-        
         <Area
           type="monotone"
           dataKey="displayBalance"
@@ -656,10 +620,8 @@ export const AccountBalanceChart: React.FC<AccountBalanceChartProps> = ({
           activeDot={false}
           baseValue={balanceColorBaseline}
           isAnimationActive={animateSeries}
-          
         />
 
-        
         {hasDrawdownSeries && (
           <Line
             type="stepAfter"
@@ -676,7 +638,6 @@ export const AccountBalanceChart: React.FC<AccountBalanceChartProps> = ({
           />
         )}
 
-        
         <AccountBalanceOffScaleLevels
           domain={domain}
           drawdownFloorValue={drawdownFloorValue}
@@ -686,7 +647,6 @@ export const AccountBalanceChart: React.FC<AccountBalanceChartProps> = ({
           formatValue={formatBalanceAxisTick}
         />
 
-        
         {hasDrawdownSeries && (
           <Area
             type="monotone"

@@ -16,7 +16,6 @@ export class ImageGalleryVaultWatcher {
   private pendingMetadataRefreshPaths = new Set<string>();
   private registrationInitialized = false;
   private registered = false;
-  
   private renameQueue: Promise<void> = Promise.resolve();
 
   constructor(private plugin: JournalitPlugin) {

@@ -45,38 +45,4 @@ export const SAMPLE_JOURNAL_POPOUT_STYLES = `
   gap: 6px;
   margin-top: 7px;
 }
-
-.journalit-sample-popout__button {
-  margin: 0;
-  border-radius: 6px;
-  padding: 6px 12px;
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 1;
-  cursor: pointer;
-  white-space: nowrap;
-}
-
-.journalit-sample-popout__button--primary {
-  border: none;
-  background: var(--interactive-accent);
-  color: var(--text-on-accent);
-}
-
-.journalit-sample-popout__button--primary:hover {
-  background: var(--interactive-accent-hover);
-  color: var(--text-on-accent);
-}
-
-.journalit-sample-popout__button--secondary {
-  border: 1px solid var(--background-modifier-border);
-  background: transparent;
-  color: var(--text-muted);
-}
-
-.journalit-sample-popout__button--secondary:hover {
-  border-color: var(--background-modifier-border-hover);
-  background: var(--background-secondary);
-  color: var(--text-normal);
-}
 `;

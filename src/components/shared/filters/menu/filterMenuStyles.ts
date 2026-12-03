@@ -1,4 +1,3 @@
-
 export const FILTER_MENU_STYLES = `
 .journalit-filter-menu-trigger {
   display: inline-flex;
@@ -59,6 +58,20 @@ export const FILTER_MENU_STYLES = `
   max-width: calc(100vw - 16px);
 }
 
+
+.journalit-filter-menu .journalit-filter-menu__panel--fit {
+  width: max-content;
+  min-width: 168px;
+  max-width: 264px;
+}
+
+
+.journalit-filter-menu .journalit-filter-menu-date-range {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-4-2);
+}
+
 .journalit-filter-menu .journalit-filter-menu__panel--measuring {
   visibility: hidden;
 }
@@ -109,6 +122,20 @@ export const FILTER_MENU_STYLES = `
   background-color: var(--background-modifier-hover);
 }
 
+.journalit-filter-menu .journalit-filter-menu__body {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.journalit-filter-menu .journalit-filter-menu__footer {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  gap: 1px;
+  padding-right: var(--journalit-filter-menu-scrollbar-width);
+}
+
 
 .journalit-filter-menu .journalit-filter-menu__scroll {
   display: flex;
@@ -119,6 +146,7 @@ export const FILTER_MENU_STYLES = `
   padding-right: var(--size-2-3);
   overflow-x: hidden;
   overflow-y: auto;
+  scrollbar-gutter: stable;
 }
 
 .journalit-filter-menu .journalit-filter-menu__divider {

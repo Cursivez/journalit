@@ -1,5 +1,3 @@
-
-
 import { App } from 'obsidian';
 import React, { useState } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
@@ -14,7 +12,6 @@ import { JournalitModal } from '../../../modals/JournalitModal';
 
 interface TransitionModalOptions {
   title: string;
-  
   context?: string;
   targetReachedAt?: Date;
   startedAt?: Date;
@@ -27,7 +24,6 @@ function parseInputDate(value: Date | string | undefined): Date | undefined {
   const date = value instanceof Date ? value : new Date(value);
   return Number.isNaN(date.getTime()) ? undefined : date;
 }
-
 
 const PropChallengeTransitionModalContent: React.FC<{
   context?: string;
@@ -95,10 +91,6 @@ const PropChallengeTransitionModalContent: React.FC<{
         </Button>
         <Button
           variant="primary"
-          
-          
-          
-          
           onClick={() => {
             if (dateDraftGate.confirm())
               onConfirm(at.getTime() > Date.now() ? new Date() : at);

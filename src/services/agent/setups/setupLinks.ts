@@ -4,13 +4,11 @@ import type { Setup } from '../../setup/types';
 import { configurationRevision } from '../configuration/configurationPrimitives';
 import type { AgentReviewIdentity } from '../reviews/AgentReviewReadService';
 
-
 export type SetupLinkedNote = NonNullable<
   NonNullable<ActionInput<'setup.create'>['fields']>['linked_notes']
 >[number];
 
 type SetupLinkErrorCode = 'not_found' | 'invalid_request';
-
 
 export class SetupLinkError extends Error {
   constructor(
@@ -36,20 +34,24 @@ interface SetupLinkDependencies {
   listSetups(): Promise<readonly Setup[]>;
 }
 
+export interface LinkedNoteOwner {
+  readonly linkedNotes: readonly string[];
+  readonly filePath?: string;
+}
+
 function throwIfAborted(signal: AbortSignal): void {
   if (signal.aborted) throw signal.reason;
 }
-
 
 export class SetupLinkCodec {
   constructor(private readonly dependencies: SetupLinkDependencies) {}
 
   async describe(
-    setup: Setup,
+    owner: LinkedNoteOwner,
     signal: AbortSignal
   ): Promise<SetupLinkedNote[]> {
-    if (setup.linkedNotes.length === 0) return [];
-    const sourcePath = setup.filePath ?? '';
+    if (owner.linkedNotes.length === 0) return [];
+    const sourcePath = owner.filePath ?? '';
     const [trades, setups] = await Promise.all([
       this.dependencies.listTradeFiles(),
       this.dependencies.listSetups(),
@@ -66,9 +68,8 @@ export class SetupLinkCodec {
           : []
       )
     );
-    
     const described = await Promise.all(
-      setup.linkedNotes.map(
+      owner.linkedNotes.map(
         async (linkpath, index): Promise<SetupLinkedNote> => {
           const file = this.dependencies.app.metadataCache.getFirstLinkpathDest(
             linkpath,
@@ -89,10 +90,9 @@ export class SetupLinkCodec {
     return described;
   }
 
-  
   async resolve(
     links: readonly SetupLinkedNote[],
-    current: Setup | null,
+    current: LinkedNoteOwner | null,
     sourcePath: string,
     field: string,
     signal: AbortSignal
@@ -130,7 +130,6 @@ export class SetupLinkCodec {
       }
       return this.dependencies.resolveReview(link.review, signal);
     };
-    
     const resolved = await Promise.all(
       links.map(async (link): Promise<string> => {
         if ('key' in link) {
@@ -153,7 +152,6 @@ export class SetupLinkCodec {
     return resolved;
   }
 }
-
 
 function revisionContent(setup: Setup) {
   return {
@@ -178,7 +176,6 @@ function revisionContent(setup: Setup) {
     linked_notes: setup.linkedNotes,
   };
 }
-
 
 export function setupRevision(setup: Setup): Promise<string> {
   return configurationRevision(revisionContent(setup));

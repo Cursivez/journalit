@@ -23,7 +23,6 @@ import {
 import { evaluatePropChallengePhase } from '../propChallenge/PropChallengeRuleEngine';
 import { calculateProfitFactor } from '../../utils/profitFactor';
 
-
 import { App, TFile, TFolder } from 'obsidian';
 import {
   CustomDataService,
@@ -72,7 +71,6 @@ interface AccountTradeGroupingSnapshot {
 interface AccountAggregateSnapshot {
   accountName: string;
   trades: AccountTradeData[];
-  
   excludedTrades: AccountTradeData[];
   account: AccountData;
   metrics: AccountMetrics;
@@ -124,7 +122,7 @@ import {
 import { getTradeRealizedPnlEvents } from '../../utils/tradeAnalyticsDate';
 import {
   calculateWinRateExcludingBreakeven,
-  classifyPnLWithBreakEvenSettings,
+  classifyTradePnL,
 } from '../../utils/breakEvenRange';
 import { FolderPathService } from '../core/FolderPathService';
 import { EnhancedTradeData } from '../../types/EnhancedTradeData';
@@ -166,6 +164,7 @@ import {
   repointAccountReferences,
   revertAccountReferences,
 } from './accountReferences';
+import { processFrontmatter } from '../../utils/frontmatterWrite';
 
 const ACCOUNT_DELETION_REQUIRED_ACCOUNT_ERROR =
   /At least one account is required/;
@@ -203,12 +202,9 @@ interface AccountMetadataUpdateGuard {
   reconciledUnscopedBalance?: boolean;
 }
 
-
 export type AccountMetadataExpectation = (
   current: Readonly<AccountMetadata> | undefined
 ) => void;
-
-
 
 export class AccountMetadataConflictError extends Error {
   constructor() {
@@ -218,7 +214,6 @@ export class AccountMetadataConflictError extends Error {
     this.name = 'AccountMetadataConflictError';
   }
 }
-
 
 const reportedAccountWarnings = new Set<string>();
 const warnOncePerAccount = (
@@ -304,20 +299,16 @@ export class AccountPageService extends CustomDataService {
 
   constructor(app: App, config: CustomDataServiceConfig = {}) {
     super(app, {
-      
-      
-      cacheTTL: 2 * 60 * 1000, 
+      cacheTTL: 2 * 60 * 1000,
       persistCache: true,
       namespace: config.namespace || 'accountPage',
       ...config,
     });
 
-    
     const handleTradeDataChange = () => {
       this.invalidateTradeDerivedCaches();
     };
 
-    
     this.unsubscribeTradeChanged = eventBus.subscribe(
       'trade-data:changed',
       handleTradeDataChange
@@ -361,7 +352,6 @@ export class AccountPageService extends CustomDataService {
     );
   }
 
-  
   public setPlugin(plugin: JournalitPlugin): void {
     super.setPlugin(plugin);
     this.folderPathService =
@@ -838,7 +828,7 @@ export class AccountPageService extends CustomDataService {
   ): Promise<boolean> {
     let didUpdate = false;
 
-    await this.app.fileManager.processFrontMatter(file, (frontmatter) => {
+    await processFrontmatter(this.app, file, (frontmatter) => {
       const mutationResult = this.applyAccountDeletionToMutableRecord(
         asRecord(frontmatter) ?? {},
         context
@@ -1161,9 +1151,6 @@ export class AccountPageService extends CustomDataService {
       commissionType: 'fixed',
       fees: 0,
       currency: copiedTrade.currency ?? copyMetadata.currency,
-      
-      
-      
       brokerBaseCurrencyPnl: undefined,
       brokerBaseCurrency: undefined,
       brokerBaseCurrencyPnlSource: undefined,
@@ -1415,7 +1402,6 @@ export class AccountPageService extends CustomDataService {
     }
   }
 
-  
   private resolveAccountMetadata(
     groupingSnapshot: AccountTradeGroupingSnapshot,
     canonicalAccountName: string
@@ -1544,10 +1530,6 @@ export class AccountPageService extends CustomDataService {
               ? convertedBalance.total
               : undefined;
         } else {
-          
-          
-          
-          
           accountCurrentBalanceForBreakEven = this.createAccountDataFromTrades(
             displayAccountName,
             convertedTrades,
@@ -1623,9 +1605,6 @@ export class AccountPageService extends CustomDataService {
 
       const snapshot: AccountAggregateSnapshot = {
         accountName: displayAccountName,
-        
-        
-        
         trades: convertedTrades,
         excludedTrades: conversionResult?.excludedTrades ?? [],
         account: enhancedAccount,
@@ -1656,15 +1635,11 @@ export class AccountPageService extends CustomDataService {
     }
   }
 
-  
-
   private safeParseDate(dateValue: unknown): Date | null {
-    
     if (dateValue instanceof Date && !isNaN(dateValue.getTime())) {
       return dateValue;
     }
 
-    
     if (typeof dateValue === 'string' || typeof dateValue === 'number') {
       try {
         const parsed = new Date(dateValue);
@@ -1676,7 +1651,6 @@ export class AccountPageService extends CustomDataService {
       }
     }
 
-    
     return null;
   }
 
@@ -1720,7 +1694,6 @@ export class AccountPageService extends CustomDataService {
     return this.findAccountMetadataEntry(accountName);
   }
 
-  
   private getAccountMetadata(accountName: string): AccountMetadata | undefined {
     const metadataEntry = this.findAccountMetadataEntry(accountName);
     if (!metadataEntry) {
@@ -1732,10 +1705,8 @@ export class AccountPageService extends CustomDataService {
 
     const rawMetadata = metadataEntry.metadata;
 
-    
     const metadata: AccountMetadata = {
       ...rawMetadata,
-      
       createdDate:
         rawMetadata.createdDate instanceof Date
           ? rawMetadata.createdDate
@@ -1753,7 +1724,6 @@ export class AccountPageService extends CustomDataService {
         rawMetadata.liveBalanceAdjustment
       ),
 
-      
       manualTransactions: rawMetadata.manualTransactions
         ? rawMetadata.manualTransactions.flatMap((t) => {
             if (t === null || t === undefined) return [];
@@ -1779,7 +1749,6 @@ export class AccountPageService extends CustomDataService {
               date: parsedDate,
               payoutReceipt: normalizePayoutReceipt(t.payoutReceipt, t),
             };
-            
             if (typeof transaction.id !== 'string' || !transaction.id)
               return [];
             if (!(transaction.date instanceof Date)) return [];
@@ -1799,7 +1768,6 @@ export class AccountPageService extends CustomDataService {
           })
         : undefined,
 
-      
       manualDrawdownSnapshots: rawMetadata.manualDrawdownSnapshots
         ? rawMetadata.manualDrawdownSnapshots.flatMap((s) => {
             if (s === null || s === undefined) return [];
@@ -1815,7 +1783,6 @@ export class AccountPageService extends CustomDataService {
             }
 
             const snapshot = { ...s, date: parsedDate };
-            
             if (!(snapshot.date instanceof Date)) return [];
             if (
               typeof snapshot.drawdownLimit !== 'number' ||
@@ -1826,7 +1793,6 @@ export class AccountPageService extends CustomDataService {
           })
         : undefined,
 
-      
       copyTradingPeriods: rawMetadata.copyTradingPeriods
         ? rawMetadata.copyTradingPeriods.flatMap((period) => {
             if (period === null || period === undefined) return [];
@@ -1855,14 +1821,12 @@ export class AccountPageService extends CustomDataService {
     return metadata;
   }
 
-  
   public getRevivedAccountMetadata(
     accountName: string
   ): AccountMetadata | undefined {
     return this.getAccountMetadata(accountName);
   }
 
-  
   private async saveAccountMetadata(
     accountName: string,
     updates: Partial<AccountMetadata>,
@@ -1923,8 +1887,6 @@ export class AccountPageService extends CustomDataService {
       monthlyCost: 0,
       ...existingMetadata,
       ...updates,
-      
-      
       ...(updates.propChallenge !== undefined
         ? { propChallengeQuarantine: undefined }
         : {}),
@@ -2119,8 +2081,6 @@ export class AccountPageService extends CustomDataService {
       oldAccountName,
       newAccountName
     );
-    
-    
     const ownRow = (key: string): AccountMetadata | undefined =>
       Object.prototype.hasOwnProperty.call(accountMetadata, key)
         ? accountMetadata[key]
@@ -2179,19 +2139,15 @@ export class AccountPageService extends CustomDataService {
     await this.refreshAllAccountData();
   }
 
-  
   private createAccountDataFromTrades(
     accountName: string,
     trades: AccountTradeData[],
     metadata?: AccountMetadata
   ): AccountData {
-    
-    
     const pnlContributingTrades = trades.filter((trade) =>
       isPnlContributingTrade(trade as EnhancedTradeData)
     );
 
-    
     const initialBalance = metadata?.initialBalance ?? 0;
     const liveBalanceAdjustment = getAccountBalanceAdjustment(metadata);
     const createdDate =
@@ -2256,11 +2212,11 @@ export class AccountPageService extends CustomDataService {
         maxDrawdown:
           initialBalance -
           (currentBalance < initialBalance ? currentBalance : initialBalance),
-        totalWithdrawals: 0, 
+        totalWithdrawals: 0,
       },
       transactions: [],
       dailyBalances: [],
-      notePath: '', 
+      notePath: '',
       currency: metadata?.currency,
       copyTradingPeriods: metadata?.copyTradingPeriods,
       propChallenge: metadata?.propChallenge,
@@ -2272,7 +2228,6 @@ export class AccountPageService extends CustomDataService {
       liveBalanceAdjustment
     );
 
-    
     if (
       metadata?.manualDrawdownSnapshots &&
       accountData.drawdownType === DrawdownType.MANUAL
@@ -2301,13 +2256,11 @@ export class AccountPageService extends CustomDataService {
         }
       }
       if (currentSnapshot) {
-        
         const snapshotDate =
           currentSnapshot.date instanceof Date
             ? currentSnapshot.date
             : this.safeParseDate(currentSnapshot.date);
 
-        
         accountData.currentDrawdownSnapshot = {
           date: new Date(snapshotDate || new Date()),
           drawdownLimit: currentSnapshot.drawdownLimit,
@@ -2316,16 +2269,13 @@ export class AccountPageService extends CustomDataService {
       }
     }
 
-    
     if (
       metadata?.manualDrawdownSnapshots &&
       accountData.drawdownType === DrawdownType.MANUAL
     ) {
       accountData.allDrawdownSnapshots = [...metadata.manualDrawdownSnapshots]
         .filter((s) => {
-          
           if (!s || !s.date) return false;
-          
           const parsedDate =
             s.date instanceof Date ? s.date : this.safeParseDate(s.date);
           return parsedDate && !isNaN(parsedDate.getTime());
@@ -2342,17 +2292,15 @@ export class AccountPageService extends CustomDataService {
     return accountData;
   }
 
-  
   private getAccountId(accountName: string): string {
     return `account-${accountName.replace(/[^a-zA-Z0-9]/g, '-')}`;
   }
 
   private estimateCreationDate(trades: AccountTradeData[]): Date {
     if (trades.length === 0) {
-      return new Date(); 
+      return new Date();
     }
 
-    
     const earliestTrade = trades.reduce((earliest, trade) => {
       const tradeDate =
         trade.entryTime instanceof Date
@@ -2363,24 +2311,21 @@ export class AccountPageService extends CustomDataService {
           ? earliest.entryTime
           : this.safeParseDate(earliest.entryTime);
 
-      
       if (!tradeDate) return earliest;
       if (!earliestDate) return trade;
 
       return tradeDate < earliestDate ? trade : earliest;
     });
 
-    
     const creationDate =
       earliestTrade.entryTime instanceof Date &&
       !isNaN(earliestTrade.entryTime.getTime())
         ? new Date(earliestTrade.entryTime)
         : this.safeParseDate(earliestTrade.entryTime);
 
-    
     if (!creationDate || isNaN(creationDate.getTime())) {
       const fallbackDate = new Date();
-      fallbackDate.setMonth(0, 1); 
+      fallbackDate.setMonth(0, 1);
       fallbackDate.setHours(0, 0, 0, 0);
       console.warn(
         'AccountPageService: Could not determine account creation date, using fallback'
@@ -2388,12 +2333,11 @@ export class AccountPageService extends CustomDataService {
       return fallbackDate;
     }
     creationDate.setDate(creationDate.getDate() - 1);
-    creationDate.setHours(0, 0, 0, 0); 
+    creationDate.setHours(0, 0, 0, 0);
 
     return creationDate;
   }
 
-  
   public async getAccountPageData(
     accountName: string,
     tradeTypes?: TradeType[]
@@ -2409,14 +2353,10 @@ export class AccountPageService extends CustomDataService {
     }
   }
 
-  
   public async getAccountPageDataOrThrow(
     accountName: string,
     tradeTypes?: TradeType[]
   ): Promise<AccountPageData | null> {
-    
-    
-    
     const detailTradeTypes: TradeType[] =
       tradeTypes ??
       accountDetailTradeTypes(
@@ -2438,7 +2378,6 @@ export class AccountPageService extends CustomDataService {
     };
   }
 
-  
   public async getAccountTrades(
     accountName: string,
     tradeTypes?: TradeType[]
@@ -2512,7 +2451,6 @@ export class AccountPageService extends CustomDataService {
       );
       return rMultiple === undefined ? [] : [rMultiple];
     });
-    
     const totalPnLRMultiple =
       tradeRMultiples.length > 0
         ? tradeRMultiples.reduce((sum, r) => sum + r, 0)
@@ -2526,9 +2464,6 @@ export class AccountPageService extends CustomDataService {
     }
 
     const currencies = Object.keys(pnlByCurrency).sort();
-    
-    
-    
     const isMultiCurrency =
       currencies.length > 1 ||
       currencies.some((currency) => currency !== defaultCurrency);
@@ -2537,18 +2472,20 @@ export class AccountPageService extends CustomDataService {
     const breakEvenSettings = this.plugin?.settings.trade;
     const winningTrades = trades.filter(
       (trade) =>
-        classifyPnLWithBreakEvenSettings(
+        classifyTradePnL(
           getEffectivePnL(trade),
           breakEvenSettings,
-          accountCurrentBalanceForBreakEven
+          accountCurrentBalanceForBreakEven,
+          trade
         ) === 'win'
     );
     const losingTrades = trades.filter(
       (trade) =>
-        classifyPnLWithBreakEvenSettings(
+        classifyTradePnL(
           getEffectivePnL(trade),
           breakEvenSettings,
-          accountCurrentBalanceForBreakEven
+          accountCurrentBalanceForBreakEven,
+          trade
         ) === 'loss'
     );
 
@@ -2624,16 +2561,14 @@ export class AccountPageService extends CustomDataService {
     };
   }
 
-  
   private formatTagForYAML(tagString: string): string {
     return tagString
       .trim()
-      .replace(/\s+/g, '-') 
-      .toLowerCase() 
-      .replace(/[^a-z0-9-]/g, ''); 
+      .replace(/\s+/g, '-')
+      .toLowerCase()
+      .replace(/[^a-z0-9-]/g, '');
   }
 
-  
   public async refreshAllAccountData(): Promise<void> {
     this.clearAccountSnapshots();
     await Promise.all([
@@ -2643,7 +2578,6 @@ export class AccountPageService extends CustomDataService {
     ]);
   }
 
-  
   public async addManualDeposit(
     accountName: string,
     amount: number,
@@ -2664,14 +2598,13 @@ export class AccountPageService extends CustomDataService {
       datePrecision,
       amount: amount,
       description: description || 'Manual deposit',
-      balanceAfter: 0, 
+      balanceAfter: 0,
     };
 
     await this.addManualTransaction(accountName, transaction);
     return transactionId;
   }
 
-  
   public async addManualWithdrawal(
     accountName: string,
     amount: number,
@@ -2706,9 +2639,9 @@ export class AccountPageService extends CustomDataService {
       type: TransactionType.WITHDRAWAL,
       datePrecision,
       ...(payoutReceipt ? { payoutReceipt } : {}),
-      amount: -amount, 
+      amount: -amount,
       description: description || 'Manual withdrawal',
-      balanceAfter: 0, 
+      balanceAfter: 0,
     };
 
     await this.addManualTransaction(accountName, transaction);
@@ -2721,17 +2654,13 @@ export class AccountPageService extends CustomDataService {
   ) {
     if (!this.plugin) return null;
 
-    
     const baseCurrency: string =
       accountCurrency || this.plugin.settings?.general?.currency || 'USD';
 
-    
-    
     if (trades.length === 0) {
       return null;
     }
 
-    
     if (!this.exchangeRateService) {
       this.exchangeRateService = new ExchangeRateService(this.plugin);
     }
@@ -2739,7 +2668,6 @@ export class AccountPageService extends CustomDataService {
     return this.exchangeRateService.convertTrades(trades, baseCurrency);
   }
 
-  
   public async getAccountTradesInRange(
     accountName: string,
     startDate: Date,
@@ -2754,7 +2682,6 @@ export class AccountPageService extends CustomDataService {
     });
   }
 
-  
   public async getAccountInstruments(
     accountName: string,
     tradeTypes?: TradeType[]
@@ -2764,7 +2691,6 @@ export class AccountPageService extends CustomDataService {
     return instruments.filter(Boolean);
   }
 
-  
   public async getAccountSetups(
     accountName: string,
     tradeTypes?: TradeType[]
@@ -2774,18 +2700,14 @@ export class AccountPageService extends CustomDataService {
     return setups.filter(Boolean);
   }
 
-  
-  
   private async enhanceAccountWithTransactions(
     account: AccountData,
     trades: AccountTradeData[],
     pageMetrics: AccountMetrics,
     exitEventLedger = false
   ): Promise<AccountData> {
-    
     const enhancedAccount: AccountData = {
       ...account,
-      
       currentDrawdownSnapshot: account.currentDrawdownSnapshot
         ? {
             date: new Date(account.currentDrawdownSnapshot.date),
@@ -2795,7 +2717,6 @@ export class AccountPageService extends CustomDataService {
         : undefined,
     };
 
-    
     let hasInconsistentDates = false;
     if (account.transactions && account.transactions.length > 0) {
       const initialDeposit = account.transactions.find(
@@ -2806,25 +2727,20 @@ export class AccountPageService extends CustomDataService {
       if (initialDeposit) {
         const accountCreatedDate = new Date(account.createdDate);
         const depositDate = new Date(initialDeposit.date);
-        
         const daysDifference =
           Math.abs(accountCreatedDate.getTime() - depositDate.getTime()) /
           (1000 * 60 * 60 * 24);
         if (daysDifference > 2) {
           hasInconsistentDates = true;
-          
         }
       }
     }
 
-    
     if (
       account.transactions &&
       account.transactions.length > 1 &&
       !hasInconsistentDates
     ) {
-      
-      
       const allTransactions = account.transactions.flatMap((t) => {
         const transactionDate =
           t.date instanceof Date ? t.date : this.safeParseDate(t.date);
@@ -2845,17 +2761,14 @@ export class AccountPageService extends CustomDataService {
         ];
       });
 
-      
       const metadata = this.getAccountMetadata(account.name);
       if (metadata?.manualTransactions) {
-        
         const existingTransactionIds = new Set(
           account.transactions.map((t) => t.id)
         );
         const newManualTransactions = metadata.manualTransactions.flatMap(
           (t) => {
             if (existingTransactionIds.has(t.id)) return [];
-            
             const transactionDate =
               t.date instanceof Date ? t.date : this.safeParseDate(t.date);
 
@@ -2879,19 +2792,16 @@ export class AccountPageService extends CustomDataService {
         allTransactions.push(...newManualTransactions);
       }
 
-      
       const sortedTransactions = allTransactions.sort(
         (a, b) => new Date(a.date).getTime() - new Date(b.date).getTime()
       );
 
-      
       let runningBalance = 0;
       for (const transaction of sortedTransactions) {
         runningBalance += transaction.amount;
         transaction.balanceAfter = runningBalance;
       }
 
-      
       enhancedAccount.transactions = sortedTransactions;
       this.applyLiveBalanceAdjustment(
         enhancedAccount,
@@ -2899,7 +2809,6 @@ export class AccountPageService extends CustomDataService {
         getAccountBalanceAdjustment(metadata)
       );
 
-      
       const enhancedMetrics: AccountServiceMetrics = {
         totalTrades: pageMetrics.totalTrades,
         winningTrades: pageMetrics.winningTrades,
@@ -2927,17 +2836,14 @@ export class AccountPageService extends CustomDataService {
               (t.type === TransactionType.DEPOSIT && t.amount < 0)
           )
           .reduce((sum, t) => sum + Math.abs(t.amount), 0),
-        
         isMultiCurrency: pageMetrics.isMultiCurrency,
         conversionBaseCurrency: pageMetrics.conversionBaseCurrency,
       };
 
       enhancedAccount.metrics = enhancedMetrics;
 
-      
       const dailyBalances: DailyBalanceRecord[] = [];
       if (sortedTransactions.length > 0) {
-        
         const balancesByDate = new Map<string, number>();
 
         for (const transaction of sortedTransactions) {
@@ -2945,7 +2851,6 @@ export class AccountPageService extends CustomDataService {
           const dateStr = formatLocalDateString(transactionDate);
           const year = transactionDate.getFullYear();
 
-          
           if (year < 1970 || year > 2100) {
             console.warn(
               `AccountPageService: Skipping existing transaction with corrupted date ${dateStr} - year ${year} outside valid range`
@@ -2956,7 +2861,6 @@ export class AccountPageService extends CustomDataService {
           balancesByDate.set(dateStr, transaction.balanceAfter);
         }
 
-        
         const sortedDates = Array.from(balancesByDate.keys()).sort();
         for (const dateStr of sortedDates) {
           const balance = balancesByDate.get(dateStr)!;
@@ -2971,7 +2875,6 @@ export class AccountPageService extends CustomDataService {
         }
       }
 
-      
       const finalBalancesByDate = new Map<string, DailyBalanceRecord>();
       for (const balance of dailyBalances) {
         const dateStr = formatLocalDateString(balance.date);
@@ -2990,15 +2893,12 @@ export class AccountPageService extends CustomDataService {
       return enhancedAccount;
     }
 
-    
     const transactions: AccountTransaction[] = [];
 
-    
     const metadata = this.getAccountMetadata(account.name);
 
     const manualTransactions = metadata?.manualTransactions
       ? metadata.manualTransactions.flatMap((t) => {
-          
           const transactionDate =
             t.date instanceof Date ? t.date : this.safeParseDate(t.date);
 
@@ -3014,29 +2914,25 @@ export class AccountPageService extends CustomDataService {
             {
               ...t,
               date: transactionDate,
-              balanceAfter: 0, 
+              balanceAfter: 0,
             },
           ];
         })
-      : []; 
+      : [];
 
-    
     const hasInitialDeposit = manualTransactions.some(
       (t) =>
         t.type === TransactionType.DEPOSIT &&
         t.description === 'Initial deposit'
     );
 
-    
     if (
       (!account.transactions ||
         account.transactions.length === 0 ||
         hasInconsistentDates) &&
       !hasInitialDeposit
     ) {
-      
       const initialDepositDate = new Date(account.createdDate);
-      
       initialDepositDate.setHours(0, 0, 0, 0);
 
       transactions.push({
@@ -3045,23 +2941,18 @@ export class AccountPageService extends CustomDataService {
         type: TransactionType.DEPOSIT,
         amount: account.initialBalance,
         description: 'Initial deposit',
-        balanceAfter: 0, 
+        balanceAfter: 0,
       });
     } else if (
       !hasInconsistentDates &&
       account.transactions &&
       account.transactions.length > 0
     ) {
-      
       transactions.push(...account.transactions);
     }
-    
 
-    
     transactions.push(...manualTransactions);
 
-    
-    
     const pnlContributingTrades = trades.filter((trade) =>
       isPnlContributingTrade(trade as EnhancedTradeData)
     );
@@ -3179,7 +3070,6 @@ export class AccountPageService extends CustomDataService {
             index === realizedPnlAdjustmentIndex
               ? event.pnl - realizedPnlDividendAdjustment
               : event.pnl;
-          
           if (
             amount === 0 &&
             !(exitEventLedger && hasMissedTradeOutcome(trade))
@@ -3222,16 +3112,12 @@ export class AccountPageService extends CustomDataService {
       }
     }
 
-    
     const sortedTransactions = transactions.sort(
       (a, b) => new Date(a.date).getTime() - new Date(b.date).getTime()
     );
 
-    
-    
     let runningBalance = 0;
 
-    
     const initialDepositIndex = sortedTransactions.findIndex(
       (t) =>
         t.type === TransactionType.DEPOSIT &&
@@ -3239,18 +3125,13 @@ export class AccountPageService extends CustomDataService {
     );
 
     if (initialDepositIndex >= 0) {
-      
-
       for (let i = 0; i < sortedTransactions.length; i++) {
         const transaction = sortedTransactions[i];
 
         if (i === initialDepositIndex) {
-          
           runningBalance = account.initialBalance;
           transaction.balanceAfter = runningBalance;
         } else if (i < initialDepositIndex) {
-          
-          
           if (i === 0) {
             warnOncePerAccount(
               account.name,
@@ -3261,13 +3142,11 @@ export class AccountPageService extends CustomDataService {
           runningBalance += transaction.amount;
           transaction.balanceAfter = runningBalance;
         } else {
-          
           runningBalance += transaction.amount;
           transaction.balanceAfter = runningBalance;
         }
       }
     } else {
-      
       warnOncePerAccount(
         account.name,
         'no-initial-deposit',
@@ -3279,7 +3158,6 @@ export class AccountPageService extends CustomDataService {
       }
     }
 
-    
     enhancedAccount.transactions = sortedTransactions;
     this.applyLiveBalanceAdjustment(
       enhancedAccount,
@@ -3287,7 +3165,6 @@ export class AccountPageService extends CustomDataService {
       getAccountBalanceAdjustment(metadata)
     );
 
-    
     const enhancedMetrics: AccountServiceMetrics = {
       totalTrades: pageMetrics.totalTrades,
       winningTrades: pageMetrics.winningTrades,
@@ -3319,22 +3196,18 @@ export class AccountPageService extends CustomDataService {
             (t.type === TransactionType.DEPOSIT && t.amount < 0)
         )
         .reduce((sum, t) => sum + Math.abs(t.amount), 0),
-      
       isMultiCurrency: pageMetrics.isMultiCurrency,
       conversionBaseCurrency: pageMetrics.conversionBaseCurrency,
     };
 
     enhancedAccount.metrics = enhancedMetrics;
 
-    
     const dailyBalances: DailyBalanceRecord[] = [];
     if (transactions.length > 0) {
-      
       const sortedTransactions = [...transactions].sort(
         (a, b) => new Date(a.date).getTime() - new Date(b.date).getTime()
       );
 
-      
       const balancesByDate = new Map<string, number>();
 
       for (const transaction of sortedTransactions) {
@@ -3342,7 +3215,6 @@ export class AccountPageService extends CustomDataService {
         const dateStr = formatLocalDateString(transactionDate);
         const year = transactionDate.getFullYear();
 
-        
         if (year < 1970 || year > 2100) {
           console.warn(
             `AccountPageService: Skipping transaction with corrupted date ${dateStr} - year ${year} outside valid range`
@@ -3353,7 +3225,6 @@ export class AccountPageService extends CustomDataService {
         balancesByDate.set(dateStr, transaction.balanceAfter);
       }
 
-      
       const sortedDates = Array.from(balancesByDate.keys()).sort();
       for (const dateStr of sortedDates) {
         const balance = balancesByDate.get(dateStr)!;
@@ -3368,7 +3239,6 @@ export class AccountPageService extends CustomDataService {
       }
     }
 
-    
     const finalBalancesByDate = new Map<string, DailyBalanceRecord>();
     for (const balance of dailyBalances) {
       const dateStr = formatLocalDateString(balance.date);
@@ -3387,7 +3257,6 @@ export class AccountPageService extends CustomDataService {
     return enhancedAccount;
   }
 
-  
   public async refreshAccountData(accountName?: string): Promise<void> {
     this.clearAccountSnapshots(accountName);
 
@@ -3490,7 +3359,6 @@ export class AccountPageService extends CustomDataService {
       });
   }
 
-  
   public async getReturnLedgers(
     tradeTypes?: TradeType[],
     accountNames?: readonly string[]
@@ -3510,8 +3378,6 @@ export class AccountPageService extends CustomDataService {
         )
       )
     );
-    
-    
     const resetPhases = normalizedTradeTypes.includes('regular');
     return snapshots.flatMap((snapshot) => {
       if (snapshot === null) return [];
@@ -3520,7 +3386,6 @@ export class AccountPageService extends CustomDataService {
     });
   }
 
-  
   public async getAccountNames(tradeTypes?: TradeType[]): Promise<string[]> {
     try {
       const normalizedTradeTypes =
@@ -3545,7 +3410,6 @@ export class AccountPageService extends CustomDataService {
     }
   }
 
-  
   public async getAllEnhancedAccounts(
     tradeTypes?: TradeType[]
   ): Promise<AccountData[]> {
@@ -3557,7 +3421,6 @@ export class AccountPageService extends CustomDataService {
     }
   }
 
-  
   public async getAllEnhancedAccountsOrThrow(
     tradeTypes?: TradeType[]
   ): Promise<AccountData[]> {
@@ -3574,7 +3437,6 @@ export class AccountPageService extends CustomDataService {
     );
   }
 
-  
   public async deleteAccount(
     accountName: string,
     options: { deleteAssociatedTrades?: boolean } = {},
@@ -3644,7 +3506,6 @@ export class AccountPageService extends CustomDataService {
       );
     }
 
-    
     const metadataKeysToDelete: string[] = [];
     const metadataLookupKeysToDelete = new Set<string>([
       accountLookupKey,
@@ -3691,7 +3552,6 @@ export class AccountPageService extends CustomDataService {
       throw new Error('TradeService not available');
     }
 
-    
     const allFiles = this.app.vault.getFiles();
 
     const deletedMetadataEntries: Array<{
@@ -3888,7 +3748,6 @@ export class AccountPageService extends CustomDataService {
       );
     };
 
-    
     const trades = allFiles.filter((file) => isDeletableAccountTradeFile(file));
     const accountTagToRemove = `account/${this.formatTagForYAML(accountName)}`;
     const accountTagValuesToRemove = new Set(
@@ -4204,7 +4063,6 @@ export class AccountPageService extends CustomDataService {
         );
       }
     } else {
-      
       const rollbackSnapshots: AccountDeletionRollbackSnapshot[] = [];
 
       const deletionContext: AccountDeletionRewriteContext = {
@@ -4300,9 +4158,7 @@ export class AccountPageService extends CustomDataService {
           }
 
           if (!extractedTradeData) {
-            await forceMetadataCacheRefresh(this.app, trade).catch(() => {
-              // intentional
-            });
+            await forceMetadataCacheRefresh(this.app, trade).catch(() => {});
             extractedTradeData = await tradeService.extractTradeData(trade);
             if (!isExtractedTradeData(extractedTradeData)) {
               extractedTradeData = null;
@@ -4463,7 +4319,6 @@ export class AccountPageService extends CustomDataService {
       }
     }
 
-    
     try {
       this.clearAccountSnapshots();
       await Promise.all([
@@ -4472,8 +4327,6 @@ export class AccountPageService extends CustomDataService {
         this.clearCacheWithPrefix('accountTrades:'),
       ]);
 
-      
-      
       if (this.plugin?.tradeService) {
         await Promise.all([
           this.plugin.tradeService.clearCacheWithPrefix('trade:all-trades'),
@@ -4579,15 +4432,11 @@ export class AccountPageService extends CustomDataService {
       accountNames: deletedAccountAliases,
     });
 
-    
-    
-
     logger.debug(
       `Account "${accountName}" has been successfully deleted and all references removed`
     );
   }
 
-  
   public async updateManualTransaction(
     accountName: string,
     transactionId: string,
@@ -4637,7 +4486,7 @@ export class AccountPageService extends CustomDataService {
       ...existingTransaction,
       ...updates,
       date: updates.date ? new Date(updates.date) : existingTransaction.date,
-      balanceAfter: 0, 
+      balanceAfter: 0,
     };
     if (
       existingTransaction.payoutReceipt &&
@@ -4657,7 +4506,6 @@ export class AccountPageService extends CustomDataService {
       };
     }
 
-    
     if (updates.amount !== undefined) {
       if (!Number.isFinite(updates.amount))
         throw new Error('Transaction amount must be finite');
@@ -4674,7 +4522,6 @@ export class AccountPageService extends CustomDataService {
         throw new Error('Withdrawal amount must be positive');
       }
 
-      
       if (existingTransaction.type === TransactionType.WITHDRAWAL) {
         updatedTransaction.amount = -Math.abs(updates.amount);
       }
@@ -4693,7 +4540,6 @@ export class AccountPageService extends CustomDataService {
     });
   }
 
-  
   public async deleteManualTransaction(
     accountName: string,
     transactionId: string,
@@ -4733,7 +4579,6 @@ export class AccountPageService extends CustomDataService {
     });
   }
 
-  
   public async addPriorPayout(
     accountName: string,
     payout: Omit<PropChallengePriorPayout, 'id'>
@@ -4771,7 +4616,6 @@ export class AccountPageService extends CustomDataService {
     });
   }
 
-  
   private changePriorPayouts(
     accountName: string,
     change: (config: PropChallengeConfig) => PropChallengeConfig
@@ -4787,13 +4631,11 @@ export class AccountPageService extends CustomDataService {
     });
   }
 
-  
   public getManualTransactions(accountName: string): AccountTransaction[] {
     const metadata = this.getAccountMetadata(accountName);
     return metadata?.manualTransactions || [];
   }
 
-  
   private async addManualTransaction(
     accountName: string,
     transaction: AccountTransaction
@@ -4863,15 +4705,12 @@ export class AccountPageService extends CustomDataService {
     });
   }
 
-  
   private generateTransactionId(): string {
     return `manual-${Date.now()}-${Math.random().toString(36).slice(2, 11)}`;
   }
 
-  
   public destroy(): void {
     this.mutationsClosed = true;
-    
     if (this.unsubscribeTradeChanged) {
       this.unsubscribeTradeChanged();
     }

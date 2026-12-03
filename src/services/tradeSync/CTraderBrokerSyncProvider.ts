@@ -1,5 +1,3 @@
-
-
 import { CTraderBrokerSyncClient } from './CTraderBrokerSyncClient';
 import { brokerProviderUnavailableReason } from './http';
 import type {
@@ -28,8 +26,6 @@ export class CTraderBrokerSyncProvider implements BrokerSyncProvider {
   async listSyncEnabledAccountBindings(): Promise<BrokerSyncAccountBinding[]> {
     if (this.unavailableForSession) return [];
     try {
-      
-      
       const status = await this.client.getCTraderConnections({
         interactiveEntitlement: false,
       });
@@ -51,7 +47,6 @@ export class CTraderBrokerSyncProvider implements BrokerSyncProvider {
         allowCTraderDisabled: true,
       });
       if (reason !== null) {
-        
         if (reason === 'disabled') this.unavailableForSession = true;
         return [];
       }

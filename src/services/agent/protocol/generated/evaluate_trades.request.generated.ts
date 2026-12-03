@@ -9,9 +9,9 @@ export type DirectionValues = ("long" | "short")[]
 
 export type StatusValues = ("open" | "partially_closed" | "closed" | "win" | "loss" | "breakeven" | "cancelled")[]
 
-export type TradeTypeValues = ("regular" | "missed" | "backtest")[]
+export type TradeNoteTypeValues = ("regular" | "missed" | "backtest" | "planned")[]
 
-export type ReviewStatusValues = ("reviewed" | "unreviewed")[]
+export type ReviewStatusValues = ("reviewed" | "unreviewed" | "skipped")[]
 
 export type RatingValues = ("5" | "4" | "3" | "2" | "1" | "unrated")[]
 
@@ -56,7 +56,11 @@ mistakes?: StringValues
 directions?: DirectionValues
 status?: StatusValues
 pnl?: NumberRange
-trade_types?: TradeTypeValues
+trade_types?: TradeNoteTypeValues
+
+plan_statuses?: ("open" | "taken" | "missed" | "not_triggered" | "cancelled")[]
+
+has_plan?: boolean
 review_status?: ReviewStatusValues
 ratings?: RatingValues
 market_bias?: MarketBiasValues

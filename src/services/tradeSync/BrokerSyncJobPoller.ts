@@ -1,5 +1,3 @@
-
-
 import type JournalitPlugin from '../../main';
 import { createTradeProjectionOwnershipGuard } from './TradeProjectionOwnership';
 import {
@@ -49,7 +47,6 @@ export class BrokerSyncJobPoller {
     return this.provider.startSync(connectionId, operation);
   }
 
-  
   async waitForCompletion(
     connectionId: string,
     jobId: string,

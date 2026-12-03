@@ -1,8 +1,6 @@
 export const SESSION_MODE_EMPTY_GUIDE_ID = 'session-mode.empty';
-
 export const SESSION_MODE_PREPARATION_GUIDE_ID = 'session-mode.preparation';
 export const SESSION_MODE_LIVE_GUIDE_ID = 'session-mode.live';
-
 export const SESSION_MODE_SETTINGS_GUIDE_ID = 'session-mode.settings';
 
 export const SESSION_MODE_HEADER_TARGET_ID = 'session-mode.header';

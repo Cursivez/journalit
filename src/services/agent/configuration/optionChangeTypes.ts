@@ -7,7 +7,6 @@ type CreateAction =
   | 'event.create';
 type CreateValue<Id extends CreateAction> = ActionInput<Id>['values'][number];
 
-
 export type OptionCatalogChange =
   | ({ kind: 'create_tag' } & CreateValue<'tag.create'>)
   | ({ kind: 'create_mistake' } & CreateValue<'mistake.create'>)
@@ -31,7 +30,6 @@ export type OptionCatalogChange =
 
 type CreatedChange<Id extends CreateAction> =
   ActionSummary<Id>['created'][number]['change'];
-
 
 export type OptionChangeSummary =
   | CreatedChange<'tag.create'>

@@ -1,5 +1,3 @@
-
-
 import { ApiClient } from '../../backend/ApiClient';
 
 const USAGE_ENDPOINT = '/api/v1/mcp/usage';
@@ -14,12 +12,9 @@ const USAGE_KEYS = [
 ] as const;
 
 export interface McpUsage {
-  
   readonly consumed: number;
   readonly entitlementClass: 'free' | 'pro';
-  
   readonly enforcement: boolean;
-  
   readonly limit: number;
   readonly resetAt: Date;
 }
@@ -42,7 +37,6 @@ function utcSecond(value: unknown): Date | null {
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
-
 
 function parseMcpUsage(record: unknown): McpUsage | null {
   if (!isRecord(record)) return null;
@@ -75,7 +69,6 @@ function parseMcpUsage(record: unknown): McpUsage | null {
     resetAt,
   };
 }
-
 
 export async function fetchMcpUsage(): Promise<McpUsage | null> {
   if (!ApiClient.getAuthToken()) return null;

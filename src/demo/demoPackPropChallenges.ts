@@ -1,11 +1,8 @@
-
-
 import type {
   PropChallengeConfig,
   PropChallengePhase,
 } from '../services/propChallenge/types';
 import type { DemoAccountName } from './demoPackCore';
-
 
 interface SampleChallengeDay {
   netPnl: number;
@@ -13,7 +10,6 @@ interface SampleChallengeDay {
 
 interface SampleChallengePayout {
   id: string;
-  
   afterDayIndex: number;
   amount: number;
   description: string;
@@ -21,19 +17,14 @@ interface SampleChallengePayout {
 
 interface SampleChallengeScript {
   account: DemoAccountName;
-  
   contracts: number;
-  
   days: SampleChallengeDay[];
-  
   firstPhaseDays: number;
-  
   payouts?: SampleChallengePayout[];
 }
 
 const pnl = (...values: number[]): SampleChallengeDay[] =>
   values.map((netPnl) => ({ netPnl }));
-
 
 const READY_TO_ADVANCE_SCRIPT: SampleChallengeScript = {
   account: 'Example Evaluation',
@@ -42,13 +33,11 @@ const READY_TO_ADVANCE_SCRIPT: SampleChallengeScript = {
   days: pnl(340, -160, 480, 260, -120, 520, 380, -90, 560, 300, 450, -140, 530),
 };
 
-
 const PAYOUT_READY_SCRIPT: SampleChallengeScript = {
   account: 'Example Funded',
   contracts: 4,
   firstPhaseDays: 7,
   days: pnl(
-    
     380,
     520,
     450,
@@ -56,7 +45,6 @@ const PAYOUT_READY_SCRIPT: SampleChallengeScript = {
     480,
     390,
     420,
-    
     600,
     620,
     580,
@@ -84,7 +72,6 @@ const PAYOUT_READY_SCRIPT: SampleChallengeScript = {
   ],
 };
 
-
 const FAILED_SCRIPT: SampleChallengeScript = {
   account: 'Example Failed Challenge',
   contracts: 5,
@@ -102,7 +89,6 @@ interface PhaseWindow {
   startedAt: Date;
   completedAt?: Date;
 }
-
 
 export function createReadyToAdvanceChallenge(
   evaluation: PhaseWindow
@@ -161,9 +147,6 @@ export function createReadyToAdvanceChallenge(
       ],
       payoutPolicy: {
         version: 1,
-        
-        
-        
         source: 'manual',
         cycle: { kind: 'calendar_days', days: 14, anchor: 'first_trade' },
         availability: {
@@ -194,7 +177,6 @@ export function createReadyToAdvanceChallenge(
     phases,
   };
 }
-
 
 export function createPayoutReadyChallenge(
   firstPhase: PhaseWindow,
@@ -279,7 +261,6 @@ export function createPayoutReadyChallenge(
   };
 }
 
-
 export function createFailedChallenge(
   combine: PhaseWindow,
   breachedAt: Date
@@ -334,10 +315,6 @@ export function createFailedChallenge(
             breachAction: 'suspend_until_next_session',
           },
         ],
-        
-        
-        
-        
         completedAt: breachedAt.toISOString(),
         failure: {
           ruleId: 'sample-topstep-drawdown',

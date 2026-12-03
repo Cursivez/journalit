@@ -1,8 +1,6 @@
 export const HOME_MAIN_GUIDE_ID = 'home.main';
 export const HOME_MAIN_GUIDE_VERSION = 8;
-
 export const HOME_CUSTOMIZE_GUIDE_ID = 'home.customize';
-
 export const HOME_MAIN_GUIDE_MERGED_MODES_VERSION = 5;
 export const HOME_WHATS_NEW_DASHBOARD_TOGGLE_GUIDE_ID =
   'home.whatsNew.dashboardToggle';

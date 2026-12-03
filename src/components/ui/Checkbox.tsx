@@ -1,27 +1,19 @@
-
-
-import React from 'react';
-import { Check } from '../shared/icons/ObsidianIcon';
+import React, { useId } from 'react';
+import { Check, Minus } from '../shared/icons/ObsidianIcon';
 
 interface CheckboxProps {
-  
   checked: boolean;
-  
   onChange: (checked: boolean) => void;
-  
   id?: string;
-  
   ariaLabel?: string;
   ariaLabelledBy?: string;
   ariaDescribedBy?: string;
-  
   disabled?: boolean;
-  
-  label?: string;
-  
+  label?: React.ReactNode;
+  description?: React.ReactNode;
   className?: string;
+  indeterminate?: boolean;
 }
-
 
 const Checkbox: React.FC<CheckboxProps> = ({
   checked,
@@ -32,16 +24,19 @@ const Checkbox: React.FC<CheckboxProps> = ({
   ariaDescribedBy,
   disabled = false,
   label,
+  description,
   className = '',
+  indeterminate = false,
 }) => {
+  const mixed = indeterminate && !checked;
+  const generatedId = useId();
   const toggleCheckbox = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!disabled) {
       onChange(e.target.checked);
     }
   };
 
-  const checkboxId =
-    id || `checkbox-${Math.random().toString(36).substring(2, 9)}`;
+  const checkboxId = id ?? `checkbox-${generatedId}`;
 
   return (
     <div
@@ -53,8 +48,13 @@ const Checkbox: React.FC<CheckboxProps> = ({
         id={checkboxId}
         className="jl-checkbox-input"
         checked={checked}
+        ref={(input) => {
+          if (input) input.indeterminate = mixed;
+        }}
         onChange={toggleCheckbox}
-        aria-label={ariaLabel || label}
+        aria-label={
+          ariaLabel ?? (typeof label === 'string' ? label : undefined)
+        }
         aria-labelledby={ariaLabelledBy}
         aria-describedby={ariaDescribedBy}
         disabled={disabled}
@@ -63,14 +63,24 @@ const Checkbox: React.FC<CheckboxProps> = ({
       <label htmlFor={checkboxId} className="jl-checkbox-label">
         <div
           className="jl-checkbox-box"
-          data-checked={checked ? 'true' : 'false'}
+          data-checked={checked || mixed ? 'true' : 'false'}
         >
           {checked && (
             <Check size={10} className="jl-checkbox-check" aria-hidden="true" />
           )}
+          {mixed && (
+            <Minus size={10} className="jl-checkbox-check" aria-hidden="true" />
+          )}
         </div>
 
-        {label && <span className="jl-checkbox-text">{label}</span>}
+        {label !== undefined && label !== null && label !== false && (
+          <span className="jl-checkbox-text">
+            {label}
+            {description ? (
+              <span className="jl-checkbox-description">{description}</span>
+            ) : null}
+          </span>
+        )}
       </label>
     </div>
   );

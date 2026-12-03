@@ -1,12 +1,9 @@
-
-
 import React, { useId } from 'react';
 import { SelectProps } from './types';
 import { DropdownSelect } from '../shared/DropdownSelect';
 import { t } from '../../lang/helpers';
 
 const EMPTY_SELECT_OPTIONS: SelectProps['options'] = [];
-
 
 export const Select: React.FC<SelectProps> = ({
   className = '',

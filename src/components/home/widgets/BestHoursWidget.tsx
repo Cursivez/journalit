@@ -1,5 +1,3 @@
-
-
 import React, { memo, useMemo } from 'react';
 import { useDashboardData } from '../../dashboard/context/DashboardDataContext';
 import { useFilteredByPeriod } from '../context/HomePeriodContext';
@@ -277,7 +275,6 @@ function BestHoursNoWindow({
 }: {
   sampledBucketCount: number;
 }) {
-  
   const canCompare = sampledBucketCount >= 2;
   return (
     <>
@@ -296,7 +293,6 @@ function BestHoursNoWindow({
     </>
   );
 }
-
 
 function BestHoursHero({
   isPnlMasked,
@@ -352,14 +348,11 @@ const BestHoursWidgetComponent: React.FC = () => {
   const { dashboardData } = useDashboardData();
   const plugin = usePlugin();
   const { currency: liveCurrency } = useCurrency();
-  
-  
   const currency = dashboardData?.currency ?? liveCurrency;
   const { formatValue, shouldMask } = useDisplayFormatter();
   const [hoveredBucket, setHoveredBucket] = React.useState<string | null>(null);
   const tradeSettings = plugin?.settings?.trade;
 
-  
   const filteredTrades = useFilteredByPeriod(dashboardData?.trades);
   const pnlContributingTrades = useMemo(
     () =>
@@ -393,7 +386,6 @@ const BestHoursWidgetComponent: React.FC = () => {
     [bucketStats, displayRMultiples]
   );
 
-  
   const { maxPnL, minPnL } = useMemo(() => {
     const averages = bucketStats.flatMap((s) => {
       const average = getBucketDisplayAverage(s, displayRMultiples);
@@ -406,7 +398,6 @@ const BestHoursWidgetComponent: React.FC = () => {
     };
   }, [bucketStats, displayRMultiples]);
 
-  
   const hoveredStats = useMemo(() => {
     if (!hoveredBucket) return null;
     return bucketStats.find((s) => s.bucket.id === hoveredBucket) || null;
@@ -443,7 +434,6 @@ const BestHoursWidgetComponent: React.FC = () => {
         />
       </div>
 
-      
       <div className="journalit-home-best-hours__hero">
         <BestHoursHero
           isPnlMasked={isPnlMasked}

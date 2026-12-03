@@ -1,6 +1,5 @@
-import React, { useCallback, useMemo, useRef, useState } from 'react';
-import { App, Notice, TFile } from 'obsidian';
-import { createRoot, Root } from 'react-dom/client';
+import React, { useCallback, useMemo, useRef, useState, type Ref } from 'react';
+import { App, TFile } from 'obsidian';
 
 import type JournalitPlugin from '../../main';
 import type { Setup, SetupData, SetupStatus } from '../../services/setup/types';
@@ -19,6 +18,7 @@ import { NoteFilePicker } from '../shared/NoteFilePicker';
 import { Button } from '../ui/Button';
 import { LabelColorPicker } from '../shared/LabelColorPicker';
 import { ComboBox } from '../core/ComboBox';
+import { Input } from '../core/Input';
 import { Tooltip } from '../shared/Tooltip';
 
 import { OptionType } from '../../services/options/CustomOptionsService';
@@ -31,17 +31,14 @@ import {
   normalizedEquals,
   normalizeOptionKey,
 } from '../../utils/stringNormalization';
-import { JournalitModal } from '../modals/JournalitModal';
+import {
+  FormDrawer,
+  useFormDrawerCloseState,
+  type FormDrawerCloseHandle,
+} from '../shared/drawer/FormDrawer';
+import { DrawerBody, DrawerFooter } from '../shared/drawer/Drawer';
 import { DropdownSelect } from '../shared/DropdownSelect';
-
-interface CreateSetupModalProps {
-  app: App;
-  plugin: JournalitPlugin;
-  setup?: Setup;
-  onClose: () => void;
-  onSave: (setup: Setup) => void;
-  onDelete?: (setup: Setup) => void;
-}
+import { notify, notifyError } from '../../utils/notify';
 
 type CreateSetupFormState = {
   name: string;
@@ -133,7 +130,7 @@ function useSetupTagPersistence(
             },
           }));
           console.error('Failed to save setup tag option:', error);
-          new Notice(t('setups.create.error.tag-save-failed'));
+          notifyError(t('setups.create.error.tag-save-failed'));
         } finally {
           pendingSavesRef.current.delete(operation);
         }
@@ -166,43 +163,6 @@ const DEFAULT_SETUP_TIMEFRAME_OPTIONS = [
   '4h',
   '1D',
 ];
-
-class CreateSetupModal extends JournalitModal {
-  private root: Root | null = null;
-  private container: HTMLDivElement;
-
-  constructor(private props: CreateSetupModalProps) {
-    super(props.app);
-    this.titleEl.setText(
-      props.setup ? t('setups.edit.title') : t('setups.create.title')
-    );
-  }
-
-  onOpen(): void {
-    this.contentEl.empty();
-    this.modalEl.addClass('journalit-create-setup-modal');
-    this.container = this.contentEl.createDiv({
-      cls: 'create-setup-modal-container',
-    });
-    this.root = createRoot(this.container);
-    this.root.render(
-      <CreateSetupModalContent
-        plugin={this.props.plugin}
-        setup={this.props.setup}
-        onSave={this.props.onSave}
-        onDelete={this.props.onDelete}
-        onModalClose={() => this.close()}
-      />
-    );
-  }
-
-  onClose(): void {
-    this.root?.unmount();
-    this.root = null;
-    this.contentEl.empty();
-    this.props.onClose();
-  }
-}
 
 function CreateSetupErrorMessage({ message }: { message: string | null }) {
   if (!message) return null;
@@ -286,8 +246,8 @@ function CreateSetupLinkedNotesField({
               <div key={path} className="create-setup-linked-notes__item">
                 <span className="create-setup-linked-notes__path">{path}</span>
                 <Button
-                  variant="outline"
-                  size="sm"
+                  variant="secondary"
+                  size="small"
                   onClick={() => onRemoveLinkedNote(path)}
                   disabled={isSaving}
                   aria-label={t('setups.create.linked-notes.remove')}
@@ -351,9 +311,19 @@ const CreateSetupModalContent: React.FC<{
   onSave: (setup: Setup) => void;
   onDelete?: (setup: Setup) => void;
   onModalClose: () => void;
-}> = ({ plugin, setup, onSave, onDelete, onModalClose }) => {
+  onRequestClose: () => void;
+  closeHandle?: Ref<FormDrawerCloseHandle>;
+}> = ({
+  plugin,
+  setup,
+  onSave,
+  onDelete,
+  onModalClose,
+  onRequestClose,
+  closeHandle,
+}) => {
   const isEditMode = Boolean(setup);
-  const [modalState, setModalState] = useState<CreateSetupModalState>({
+  const [modalState, setModalState] = useState<CreateSetupModalState>(() => ({
     form: {
       name: setup?.name ?? '',
       status: setup?.status ?? 'active',
@@ -372,9 +342,15 @@ const CreateSetupModalContent: React.FC<{
     isSaving: false,
     formError: null,
     confirmRename: false,
-  });
+  }));
   const { form, showNotePicker, isSaving, formError, confirmRename } =
     modalState;
+  const [initialForm] = useState(() => modalState.form);
+  const hasUnsavedInput = useCallback(
+    () => JSON.stringify(form) !== JSON.stringify(initialForm),
+    [form, initialForm]
+  );
+  useFormDrawerCloseState(closeHandle, isSaving, hasUnsavedInput);
   const [availableTagOptions, setAvailableTagOptions] = useState(() =>
     plugin.optionsService.getOptions(OptionType.TAG)
   );
@@ -525,7 +501,7 @@ const CreateSetupModalContent: React.FC<{
       const savedSetup = setup
         ? await setupService.updateSetup(setup.id, input)
         : await setupService.createSetup(input);
-      new Notice(
+      notify(
         t(isEditMode ? 'setups.edit.success' : 'setups.create.success', {
           name: savedSetup.name,
         })
@@ -538,7 +514,7 @@ const CreateSetupModalContent: React.FC<{
           ? error.message
           : t('setups.create.error.failed');
       setModalState((current) => ({ ...current, formError: message }));
-      new Notice(
+      notifyError(
         t(
           isEditMode ? 'setups.edit.error.failed' : 'setups.create.error.failed'
         )
@@ -561,68 +537,72 @@ const CreateSetupModalContent: React.FC<{
     try {
       const setupService = await plugin.serviceManager.getSetupService();
       await setupService.deleteSetup(setup.id);
-      new Notice(t('setups.edit.delete.success', { name: setup.name }));
+      notify(t('setups.edit.delete.success', { name: setup.name }));
       onDelete?.(setup);
       onModalClose();
     } catch (error) {
       const message =
         error instanceof Error ? error.message : t('setups.edit.delete.error');
       setModalState((current) => ({ ...current, formError: message }));
-      new Notice(t('setups.edit.delete.error'));
+      notifyError(t('setups.edit.delete.error'));
     } finally {
       setModalState((current) => ({ ...current, isSaving: false }));
     }
   };
 
   return (
-    <div className="create-setup-form">
-      <CreateSetupErrorMessage message={formError} />
+    <DrawerBody>
+      <div className="create-setup-form">
+        <CreateSetupErrorMessage message={formError} />
 
-      {confirmRename && setup ? (
-        <CreateSetupRenameWarning
-          message={t('setups.edit.rename-warning.message', {
-            oldName: setup.name,
-            newName: form.name.trim(),
-          })}
+        {confirmRename && setup ? (
+          <CreateSetupRenameWarning
+            message={t('setups.edit.rename-warning.message', {
+              oldName: setup.name,
+              newName: form.name.trim(),
+            })}
+          />
+        ) : null}
+
+        <CreateSetupFields
+          form={form}
+          isSaving={isSaving}
+          preferredSessionOptions={preferredSessionOptions}
+          getPreferredSessionLabel={getPreferredSessionLabel}
+          preferredTimeframeOptions={preferredTimeframeOptions}
+          preferredTickerOptions={preferredTickerOptions}
+          tagOptions={tagOptions}
+          onSaveTag={saveTag}
+          onChange={updateForm}
         />
-      ) : null}
 
-      <CreateSetupFields
-        form={form}
-        isSaving={isSaving}
-        preferredSessionOptions={preferredSessionOptions}
-        getPreferredSessionLabel={getPreferredSessionLabel}
-        preferredTimeframeOptions={preferredTimeframeOptions}
-        preferredTickerOptions={preferredTickerOptions}
-        tagOptions={tagOptions}
-        onSaveTag={saveTag}
-        onChange={updateForm}
-      />
+        <CreateSetupLinkedNotesField
+          linkedNotes={form.linkedNotes}
+          files={markdownFiles}
+          showNotePicker={showNotePicker}
+          isSaving={isSaving}
+          onShowNotePicker={() =>
+            setModalState((current) => ({ ...current, showNotePicker: true }))
+          }
+          onHideNotePicker={() =>
+            setModalState((current) => ({ ...current, showNotePicker: false }))
+          }
+          onAddLinkedNote={handleAddLinkedNote}
+          onRemoveLinkedNote={handleRemoveLinkedNote}
+        />
 
-      <CreateSetupLinkedNotesField
-        linkedNotes={form.linkedNotes}
-        files={markdownFiles}
-        showNotePicker={showNotePicker}
-        isSaving={isSaving}
-        onShowNotePicker={() =>
-          setModalState((current) => ({ ...current, showNotePicker: true }))
-        }
-        onHideNotePicker={() =>
-          setModalState((current) => ({ ...current, showNotePicker: false }))
-        }
-        onAddLinkedNote={handleAddLinkedNote}
-        onRemoveLinkedNote={handleRemoveLinkedNote}
-      />
-
-      <CreateSetupModalActions
-        confirmRename={confirmRename}
-        isEditMode={isEditMode}
-        isSaving={isSaving}
-        onCancel={onModalClose}
-        onDelete={() => void handleDelete()}
-        onSave={() => void handleCreate()}
-      />
-    </div>
+        <DrawerFooter>
+          <CreateSetupModalActions
+            confirmRename={confirmRename}
+            isEditMode={isEditMode}
+            isSaving={isSaving}
+            onCancel={onRequestClose}
+            onDelete={() => void handleDelete()}
+            onSave={() => void handleCreate()}
+          />
+        </DrawerFooter>
+      </div>
+    </DrawerBody>
   );
 };
 
@@ -655,14 +635,19 @@ const CreateSetupFields: React.FC<{
   <>
     <div className="setting-item create-setup-name-row">
       <div className="setting-item-info">
-        <div className="setting-item-name">{t('setups.create.field.name')}</div>
+        <div id="journalit-create-setup-name" className="setting-item-name">
+          {t('setups.create.field.name')}
+        </div>
       </div>
       <div className="setting-item-control">
-        <input
+        <Input
+          variant="modal"
           type="text"
+          containerClassName="create-setup-name-field"
           value={form.name}
-          onChange={(event) => onChange('name', event.target.value)}
+          onChange={(name) => onChange('name', name)}
           placeholder={t('setups.create.placeholder.name')}
+          aria-labelledby="journalit-create-setup-name"
           disabled={isSaving}
         />
       </div>
@@ -924,13 +909,23 @@ export function openCreateSetupModal(
   setup?: Setup,
   onDelete?: (setup: Setup) => void
 ): void {
-  new CreateSetupModal({
-    app: plugin.app,
+  new FormDrawer({
     plugin,
-    setup,
-    onClose: () => {},
-    onSave,
-    onDelete,
+    key: setup ? `edit-setup:${setup.id}` : 'create-setup',
+    title: setup ? t('setups.edit.title') : t('setups.create.title'),
+    panelClassName: 'journalit-create-setup-drawer',
+    unsavedChangesMessage: [{ text: t('form.modal.unsaved-changes.body2') }],
+    render: (controls) => (
+      <CreateSetupModalContent
+        plugin={plugin}
+        setup={setup}
+        onSave={onSave}
+        onDelete={onDelete}
+        onModalClose={controls.closeWithoutConfirm}
+        onRequestClose={controls.requestClose}
+        closeHandle={controls.closeHandle}
+      />
+    ),
   }).open();
 }
 

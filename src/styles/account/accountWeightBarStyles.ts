@@ -1,5 +1,3 @@
-
-
 export const ACCOUNT_WEIGHT_BAR_STYLES = `
 
 

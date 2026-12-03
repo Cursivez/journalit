@@ -1,5 +1,3 @@
-
-
 import type { App } from 'obsidian';
 
 export function normalizeSecretStorageValue(

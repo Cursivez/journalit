@@ -1,8 +1,6 @@
 import { normalizeAccountLookupKey } from '../trade/core/TradeAccountIdentity';
 
-
 export const MAX_FAVORITE_ACCOUNTS = 50;
-
 
 export function resolveFavoriteAccounts(value: unknown): string[] {
   if (!Array.isArray(value)) return [];
@@ -11,7 +9,6 @@ export function resolveFavoriteAccounts(value: unknown): string[] {
   );
   return [...new Set(names)];
 }
-
 
 export function repointFavoriteAccounts(
   favorites: unknown,
@@ -34,7 +31,6 @@ export function repointFavoriteAccounts(
   }
   return next;
 }
-
 
 export function removeFavoriteAccounts(
   favorites: unknown,

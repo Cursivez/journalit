@@ -1,7 +1,6 @@
 import type JournalitPlugin from '../../main';
 import { BackendSecretStorage } from './BackendSecretStorage';
 
-
 export async function clearPersistedBackendAuthSession(
   plugin: JournalitPlugin,
   requestAuthToken: string | null

@@ -15,9 +15,7 @@ import type { RecentPeriod } from '../shared/filters/recentPeriod';
 
 export interface FilterState {
   dateRange: [Date | null, Date | null];
-  
   datePreset?: DatePresetSelection;
-  
   recentPeriod?: RecentPeriod;
   accounts: string[];
   accountPhases: AccountPhaseScope[];

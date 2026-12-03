@@ -25,7 +25,6 @@ function resolveEmbeddedReviewInternalLinkPath(
   return linkedFile instanceof TFile ? linkedFile.path : null;
 }
 
-
 export function EmbeddedReviewMarkdown({
   markdown,
   sourcePath,
@@ -37,9 +36,6 @@ export function EmbeddedReviewMarkdown({
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const renderKey = `${sourcePath}\n${markdown}`;
-  
-  
-  
   const [renderedKey, setRenderedKey] = useState<string | null>(null);
   useEffect(() => {
     const container = ref.current;

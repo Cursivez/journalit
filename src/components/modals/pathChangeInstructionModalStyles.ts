@@ -1,4 +1,3 @@
-
 export const PATH_CHANGE_INSTRUCTION_MODAL_STYLES = `
   .journalit-confirmation-modal .path-change-instruction-content {
     font-family: var(--default-font);

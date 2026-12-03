@@ -16,7 +16,6 @@ type TradeLogDrilldownOverrides = Partial<
   >
 >;
 
-
 export function createDashboardTradeLogDrilldownFilters(
   filters: FilterState,
   overrides: TradeLogDrilldownOverrides = {}
@@ -24,16 +23,9 @@ export function createDashboardTradeLogDrilldownFilters(
   return {
     ...createTradeLogFilters(),
     analyticsDateBasis: overrides.analyticsDateBasis,
-    
-    
-    
-    
-    
-    
     dateRange: overrides.dateRange
       ? [...overrides.dateRange]
       : [...filters.dateRange],
-    
     datePreset: overrides.dateRange ? undefined : filters.datePreset,
     tradeTypes: [...filters.tradeTypes],
     statuses: [...filters.statuses],
@@ -48,8 +40,6 @@ export function createDashboardTradeLogDrilldownFilters(
     marketBias: [...filters.marketBias],
     customFieldFilters: { ...filters.customFieldFilters },
     exclusions: cloneFilterExclusions(filters.exclusions),
-    
-    
     matchModes: {
       ...cloneFilterMatchModes(filters.matchModes),
       ...(overrides.setups ? { setups: 'any' as const } : {}),

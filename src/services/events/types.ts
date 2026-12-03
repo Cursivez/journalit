@@ -3,6 +3,7 @@
 import { UnifiedFilters } from '../../components/shared/filters/types';
 import type { TradeCommittedPayload } from '../trade/core/tradeCoreTypes';
 import type { TradeJournalCommit } from '../trade/core/TradeJournalFields';
+import type { TradeLogColumnId } from '../../settings/types';
 
 export type { TradeCommittedPayload } from '../trade/core/tradeCoreTypes';
 
@@ -15,7 +16,6 @@ export interface TradeChangedPayload {
     | 'deleted'
     | 'batch'
     | 'relocated'
-    | 'loss-review-updated'
     | 'trade-review-updated'
     | 'review-status-updated';
   filePaths?: string[];
@@ -40,6 +40,14 @@ export interface TradeApplyingInPlacePayload {
   keys: string[];
 }
 
+
+interface TradeLogColumnPreviewPayload {
+  preview: {
+    columnVisibility: Partial<Record<TradeLogColumnId, boolean>>;
+    columnOrder: TradeLogColumnId[];
+    expandedMode: boolean;
+  } | null;
+}
 
 interface TradeFormOpenedPayload {
   mode: 'create' | 'edit';
@@ -106,6 +114,14 @@ interface SetupChangedPayload {
   filePath?: string;
   filePaths?: string[];
   timestamp?: number;
+}
+
+interface MistakeChangedPayload {
+  action: 'created' | 'updated' | 'deleted' | 'archived' | 'batch';
+  mistakeId?: string;
+  filePath?: string;
+  filePaths?: string[];
+  timestamp: number;
 }
 
 
@@ -200,6 +216,7 @@ export interface EventMap {
   'missed-trade:changed': MissedTradeChangedPayload;
   
   'missed-trade-data:changed': TradeDataChangedPayload;
+  'planned-trade-data:changed': TradeDataChangedPayload;
   'backtest-trade:changed': BacktestTradeChangedPayload;
 
   
@@ -215,8 +232,12 @@ export interface EventMap {
   'image-gallery:changed': void;
   'filter:changed': FilterChangedPayload;
   'tradelog:filters-updated': void;
+  'mistakes:filters-changed': void;
+  'setups:filters-changed': void;
+  'tradelog:column-preview': TradeLogColumnPreviewPayload;
   
   'dashboard:view-requested': void;
+  'home:period-requested': void;
   'review:filter-sync': ReviewFilterSyncPayload;
   'data:changed': DataChangedPayload;
 
@@ -236,8 +257,13 @@ export interface EventMap {
   
   'setup:changed': SetupChangedPayload;
 
+  'mistake:changed': MistakeChangedPayload;
+
   
   'account:changed': AccountChangedPayload;
+  'public-name:changed': { publicName: string | null };
+
+  'verified-share:changed': void;
 
   
   'widgets:changed': WidgetsChangedPayload;

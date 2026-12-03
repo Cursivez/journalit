@@ -1,4 +1,3 @@
-
 export const accountLinkModalStyles = `
   .account-link-modal {
     padding: 16px;
@@ -66,59 +65,10 @@ export const accountLinkModalStyles = `
     color: var(--text-normal);
   }
 
-  .account-link-modal .link-option-group {
+  .account-link-modal .custom-name-input {
     display: flex;
     flex-direction: column;
     gap: 8px;
-  }
-
-  .account-link-modal .link-option {
-    display: flex;
-    align-items: center;
-    padding: 8px 12px;
-    border-radius: 4px;
-    cursor: pointer;
-    transition: background-color 0.1s ease;
-  }
-
-  .account-link-modal .link-option:hover {
-    background-color: var(--background-modifier-hover);
-  }
-
-  .account-link-modal .link-option input[type="radio"] {
-    margin-right: 10px;
-    cursor: pointer;
-  }
-
-  .account-link-modal .link-option span {
-    flex: 1;
-    font-size: 0.9rem;
-  }
-
-  .account-link-modal .custom-name-input,
-  .account-link-modal .existing-account-select {
-    margin-left: 32px;
-    margin-top: 8px;
-    margin-bottom: 12px;
-  }
-
-  .account-link-modal .modal-input,
-  .account-link-modal .modal-select {
-    width: 100%;
-    padding: 8px 10px;
-    border: 1px solid var(--background-modifier-border);
-    border-radius: 4px;
-    background-color: var(--background-primary);
-    color: var(--text-normal);
-    font-size: 0.9rem;
-    min-height: 36px;
-  }
-
-  .account-link-modal .modal-input:focus,
-  .account-link-modal .modal-select:focus {
-    border-color: var(--interactive-accent);
-    box-shadow: 0 0 0 2px color-mix(in srgb, var(--interactive-accent) 20%, transparent);
-    outline: none;
   }
 
   .account-link-modal .modal-actions {

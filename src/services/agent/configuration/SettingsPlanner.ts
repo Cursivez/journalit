@@ -20,9 +20,7 @@ import {
 } from './settingsConfiguration';
 
 export interface SettingsChangePlanSummary {
-  
   base_revision: string;
-  
   resulting_revision: string;
   change: SettingsChangeSummary;
   settings: SettingsProjection;
@@ -32,22 +30,17 @@ export interface PlannedSettingsChange extends PlannedConfigurationChange<
   SettingsChangePlanSummary,
   SettingsExecution
 > {
-  
   readonly previous: Readonly<Record<string, unknown>>;
 }
 
-
 export interface SettingsExecution {
-  
   readonly restorable: boolean;
 }
 
 interface SettingsPlannerDependencies {
   getSettings(): RawOwnedSettings;
-  
   saveSettings(settings: RawOwnedSettings): Promise<void>;
 }
-
 
 export class SettingsPlanner {
   constructor(private readonly dependencies: SettingsPlannerDependencies) {}
@@ -58,7 +51,6 @@ export class SettingsPlanner {
   ): Promise<PlannedSettingsChange> {
     throwIfAborted(signal);
     const snapshot = copyOwnedSettings(this.dependencies.getSettings());
-    
     const applied = applySettingsChange(snapshot, change);
     const [baseRevision, resultingRevision, settings] = await Promise.all([
       settingsGroupRevision(snapshot, change.kind),
@@ -102,7 +94,6 @@ export class SettingsPlanner {
       throw new SettingsConfigurationError('conflict');
     }
     throwIfAborted(signal);
-    
     if (
       !settingsGroupsEqual(
         captured,

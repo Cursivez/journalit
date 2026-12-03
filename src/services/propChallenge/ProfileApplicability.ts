@@ -158,9 +158,6 @@ function matchPurchase(
 ): ProfileApplicability | undefined {
   if (!purchaseDate)
     return { kind: 'needs_purchase_date', sourceUrl, cutoffDate };
-  
-  
-  
   if (
     !isPurchaseDate(purchaseDate) ||
     purchaseDate > formatLocalDateString(now) ||

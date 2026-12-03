@@ -1,5 +1,3 @@
-
-
 import { useCurrency } from '../../../contexts/CurrencyContext';
 import { useDisplayFormatter } from '../../../hooks/useDisplayPolicy';
 import { t } from '../../../lang/helpers';
@@ -36,13 +34,11 @@ interface ChallengeScorecards {
   formatPercent: (value: number | undefined) => string;
   formatDuration: (days: number | undefined) => string;
   formatFirmNet: (firm: FirmStats['firms'][number]) => string;
-  
   hideFailureSignal: boolean;
 }
 
 const signClass = (value: number): string =>
   value >= 0 ? ' is-positive' : ' is-negative';
-
 
 function deriveReturnSignals(
   stats: ChallengeStats,
@@ -60,10 +56,6 @@ function deriveReturnSignals(
     singleCurrencyTotals.totalCosts > 0
       ? (netPayouts / singleCurrencyTotals.totalCosts) * 100
       : undefined;
-  
-  
-  
-  
   const roiHasNoCostBasis = Boolean(
     singleCurrencyTotals &&
     singleCurrencyTotals.totalCosts === 0 &&
@@ -84,7 +76,6 @@ export function useChallengeScorecards(
 
   const monetaryOutcomesMasked = shouldMask('pnl');
   const returnMetricsMasked = shouldMask('returnPercent');
-  
   const outcomeCountsMasked = shouldMask('metric');
   const { singleCurrencyTotals, netClass, roi, roiHasNoCostBasis, roiClass } =
     deriveReturnSignals(stats, monetaryOutcomesMasked, returnMetricsMasked);
@@ -165,9 +156,6 @@ export function useChallengeScorecards(
     days === undefined
       ? EM_DASH
       : t('account-dashboard.prop.phases.days', {
-          
-          
-          
           count: formatValue({ kind: 'metric', value: days, precision: 0 }),
         });
 

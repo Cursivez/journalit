@@ -7,9 +7,10 @@ import React, {
   useState,
 } from 'react';
 import { createPortal } from 'react-dom';
-import { Notice } from 'obsidian';
 import type JournalitPlugin from '../../main';
 import { FastDateTimeInput } from '../core/FastDateTimeInput';
+import { Input } from '../core/Input';
+import { TextArea } from '../core/TextArea';
 import { DateDraftGateContext, useDateDraftGate } from '../core/DateDraftGate';
 import type { Trade } from '../dashboard/utils/dataUtils';
 import { useDisplayFormatter } from '../../hooks/useDisplayPolicy';
@@ -47,6 +48,8 @@ import { cssVars } from '../../styles/inlineStylePolicy';
 import { eventBus } from '../../services/events/EventBus';
 import { SectionErrorBoundary } from '../shared/SectionErrorBoundary';
 import { Button } from '../ui/Button';
+import { IconButton } from '../ui/IconButton';
+import { notifyError } from '../../utils/notify';
 
 interface SessionLogPanelProps {
   plugin: JournalitPlugin;
@@ -175,7 +178,6 @@ const resolveSessionLogTagLabels = ({
   };
 };
 
-
 const isFilteredEmptyLog = ({
   showFilters,
   filterTagId,
@@ -224,7 +226,6 @@ const withSessionLogPanelDefaults = (props: SessionLogPanelProps) => ({
   readOnly: props.readOnly ?? false,
 });
 
-
 const showsAddNoteButton = ({
   readOnly,
   showComposerToggle,
@@ -234,7 +235,6 @@ const showsAddNoteButton = ({
   showComposerToggle: boolean;
   isComposerVisible: boolean;
 }): boolean => !readOnly && showComposerToggle && !isComposerVisible;
-
 
 const timelineEdgeLabels = (newestFirst: boolean) =>
   newestFirst
@@ -382,7 +382,6 @@ interface SessionLogComposerProps {
     onKeyDown: (event: React.KeyboardEvent<HTMLInputElement>) => void;
     onSubmit: () => void;
     submitDisabled: boolean;
-    
     onHide: (() => void) | undefined;
   };
   timestamp: {
@@ -463,49 +462,48 @@ const SessionLogComposer: React.FC<SessionLogComposerProps> = ({
   <div className="journalit-session-log-composer" {...shareCaptureExcludeProps}>
     <div className="journalit-session-log-composer-bar">
       <SessionLogComposerTagMenu {...tagMenu} />
-      <input
+      <Input
         ref={input.ref}
         type="text"
+        containerClassName="journalit-session-log-composer-field"
+        className="journalit-session-log-composer-input"
         value={input.text}
         placeholder={t('session-log.placeholder.entry-short')}
-        onChange={(event) => input.onTextChange(event.target.value)}
+        onChange={input.onTextChange}
         onKeyDown={input.onKeyDown}
       />
-      <button
+      <IconButton
         ref={timestamp.buttonRef}
-        type="button"
         className={
           timestamp.enabled
-            ? 'journalit-icon-button journalit-session-log-icon-button is-active'
-            : 'journalit-icon-button journalit-session-log-icon-button'
+            ? 'journalit-session-log-icon-button is-active'
+            : 'journalit-session-log-icon-button'
         }
         onClick={timestamp.onToggle}
-        aria-label={
+        ariaLabel={
           timestamp.enabled
             ? t('session-log.action.auto-time')
             : t('session-log.action.set-time')
         }
       >
         <Clock size={16} />
-      </button>
-      <button
-        type="button"
-        className="journalit-session-log-icon-button journalit-session-log-send-button journalit-icon-button"
+      </IconButton>
+      <IconButton
+        className="journalit-session-log-icon-button journalit-session-log-send-button"
         onClick={input.onSubmit}
         disabled={input.submitDisabled}
-        aria-label={t('session-log.action.add-entry')}
+        ariaLabel={t('session-log.action.add-entry')}
       >
         <Send size={16} />
-      </button>
+      </IconButton>
       {input.onHide && (
-        <button
-          type="button"
-          className="journalit-session-log-icon-button journalit-icon-button"
+        <IconButton
+          className="journalit-session-log-icon-button"
           onClick={input.onHide}
-          aria-label={t('session-log.action.hide-composer')}
+          ariaLabel={t('session-log.action.hide-composer')}
         >
           <X size={16} />
-        </button>
+        </IconButton>
       )}
     </div>
     {timestamp.enabled && (
@@ -525,7 +523,6 @@ const SessionLogComposer: React.FC<SessionLogComposerProps> = ({
   </div>
 );
 
-
 function renderEmptyTimeline({
   isFilteredEmpty,
   newestFirst,
@@ -537,7 +534,6 @@ function renderEmptyTimeline({
 }: {
   isFilteredEmpty: boolean;
   newestFirst: boolean;
-  
   isComposerCollapsed: boolean;
   filterControl: React.ReactNode;
   addNoteButton: React.ReactNode;
@@ -567,13 +563,14 @@ function renderEmptyTimeline({
           {...shareCaptureExcludeProps}
         >
           {isFilteredEmpty && (
-            <button
-              type="button"
-              className="journalit-button journalit-button--plain journalit-button--small take-profit-add-button journalit-session-log-clear-filter-button"
+            <Button
+              variant="plain"
+              size="small"
+              className="take-profit-add-button journalit-session-log-clear-filter-button"
               onClick={onClearFilter}
             >
               {t('session-log.filter.clear')}
-            </button>
+            </Button>
           )}
           {addNoteButton}
         </div>
@@ -917,7 +914,7 @@ export const SessionLogPanel: React.FC<SessionLogPanelProps> = React.memo(
         ? manualTimestamp
         : getDefaultEntryTimestamp(timestampSessionWindow);
       if (Number.isNaN(timestamp.getTime())) {
-        new Notice(t('session-log.notice.invalid-timestamp'));
+        notifyError(t('session-log.notice.invalid-timestamp'));
         return;
       }
       isSubmittingEntryRef.current = true;
@@ -1030,17 +1027,18 @@ export const SessionLogPanel: React.FC<SessionLogPanelProps> = React.memo(
       showComposerToggle,
       isComposerVisible,
     }) ? (
-      <button
+      <Button
+        variant="plain"
+        size="small"
         ref={addButtonRef}
-        type="button"
-        className="journalit-button journalit-button--plain journalit-button--small take-profit-add-button journalit-session-log-add-button"
+        className="take-profit-add-button journalit-session-log-add-button"
         {...shareCaptureExcludeProps}
         onClick={showComposer}
         aria-label={t('session-log.action.add-entry')}
         aria-expanded={false}
       >
         + {t('session-log.action.add-note')}
-      </button>
+      </Button>
     ) : null;
 
     const toggleManualTimestamp = () => {
@@ -1164,15 +1162,14 @@ export const SessionLogPanel: React.FC<SessionLogPanelProps> = React.memo(
                                 {formatTime(entry.timestamp, use24HourTime)}
                               </span>
                             </div>
-                            <button
-                              type="button"
-                              className="journalit-session-log-icon-button journalit-icon-button"
+                            <IconButton
+                              className="journalit-session-log-icon-button"
                               onClick={() => void openTrade(entry.tradePath)}
-                              aria-label={t('session-log.action.open-trade')}
+                              ariaLabel={t('session-log.action.open-trade')}
                               {...shareCaptureExcludeProps}
                             >
                               <ExternalLink size={14} />
-                            </button>
+                            </IconButton>
                           </div>
                           <div className="journalit-session-log-entry__text">
                             {entry.eventType === 'entry'
@@ -1256,37 +1253,35 @@ export const SessionLogPanel: React.FC<SessionLogPanelProps> = React.memo(
                                 </div>
                               )}
                             </div>
-                            <textarea
+                            <TextArea
+                              containerClassName="journalit-session-log-edit-field"
+                              className="journalit-session-log-edit-textarea"
                               aria-label={t('session-log.action.edit')}
                               value={editText}
                               rows={1}
-                              onChange={(event) =>
-                                setEditText(event.target.value)
-                              }
+                              onChange={setEditText}
                             />
                             <div
                               className="journalit-session-log-edit-actions"
                               {...shareCaptureExcludeProps}
                             >
-                              <button
-                                type="button"
-                                className="custom-options-compact-icon-button journalit-session-log-edit-icon-button journalit-icon-button"
+                              <IconButton
+                                className="custom-options-compact-icon-button journalit-session-log-edit-icon-button"
                                 onClick={() => void saveEdit()}
-                                aria-label={t('session-log.action.save')}
+                                ariaLabel={t('session-log.action.save')}
                               >
                                 <Check size={16} aria-hidden="true" />
-                              </button>
-                              <button
-                                type="button"
-                                className="custom-options-compact-icon-button journalit-session-log-edit-icon-button journalit-icon-button"
+                              </IconButton>
+                              <IconButton
+                                className="custom-options-compact-icon-button journalit-session-log-edit-icon-button"
                                 onClick={() => {
                                   setEditingId(null);
                                   setIsEditTagMenuOpen(false);
                                 }}
-                                aria-label={t('session-log.action.cancel')}
+                                ariaLabel={t('session-log.action.cancel')}
                               >
                                 <X size={16} aria-hidden="true" />
-                              </button>
+                              </IconButton>
                             </div>
                           </div>
                         ) : (
@@ -1324,17 +1319,15 @@ export const SessionLogPanel: React.FC<SessionLogPanelProps> = React.memo(
                                         {t('session-log.action.classify')}
                                       </Button>
                                     )}
-                                  <button
-                                    type="button"
-                                    className="journalit-session-log-action-button journalit-session-log-action-button--icon journalit-icon-button"
+                                  <IconButton
+                                    className="journalit-session-log-action-button journalit-session-log-action-button--icon"
                                     onClick={() => beginEdit(entry)}
-                                    aria-label={t('session-log.action.edit')}
+                                    ariaLabel={t('session-log.action.edit')}
                                   >
                                     <Edit size={16} />
-                                  </button>
-                                  <button
-                                    type="button"
-                                    className="journalit-session-log-action-button journalit-session-log-action-button--icon journalit-icon-button"
+                                  </IconButton>
+                                  <IconButton
+                                    className="journalit-session-log-action-button journalit-session-log-action-button--icon"
                                     onClick={() =>
                                       void deleteSessionLogEntry({
                                         plugin,
@@ -1349,10 +1342,10 @@ export const SessionLogPanel: React.FC<SessionLogPanelProps> = React.memo(
                                           );
                                         })
                                     }
-                                    aria-label={t('session-log.action.delete')}
+                                    ariaLabel={t('session-log.action.delete')}
                                   >
                                     <Trash2 size={16} />
-                                  </button>
+                                  </IconButton>
                                 </div>
                               )}
                             </div>

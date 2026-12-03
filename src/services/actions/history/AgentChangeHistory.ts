@@ -1,4 +1,6 @@
-import type { ActionId } from '../ActionTypes';
+import type { ActionId, ActionTitleKey } from '../ActionTypes';
+import { hasTranslation } from '../../../lang/helpers';
+import type { TranslationKey } from '../../../lang/locale/en';
 import { agentActionCatalog } from '../../agent/protocol/generated/manifest.generated';
 import type { ActionCall } from '../ActionBatchService';
 import { createdItemsGuarded, readCreatedItems } from './createdItemInverses';
@@ -11,12 +13,12 @@ import {
   type InverseItemGuard,
 } from './actionInverses';
 
-
 interface AgentChangeAction {
   readonly action: ActionId;
   readonly title: string;
   readonly target: string;
   readonly changes: readonly string[];
+  readonly titleKey?: ActionTitleKey;
   readonly outcome: 'applied' | 'failed' | 'not_attempted';
   readonly inverse: ActionInverse | null;
 }
@@ -24,17 +26,13 @@ interface AgentChangeAction {
 export interface AgentChangeUndo {
   readonly at: number;
   readonly outcome: 'undone' | 'failed';
-  
   readonly undoneActions: readonly number[];
-  
   readonly reason?: 'in_use';
 }
-
 
 export interface AgentChangeBatch {
   readonly id: string;
   readonly committedAt: number;
-  
   readonly installationId: string;
   readonly actions: readonly AgentChangeAction[];
   readonly undo?: AgentChangeUndo;
@@ -75,7 +73,6 @@ function isString(value: unknown): value is string {
   return typeof value === 'string';
 }
 
-
 function readInverse(value: unknown): ActionInverse | null {
   if (!isRecord(value) || !Array.isArray(value.calls)) return null;
   const calls: ActionCall[] = [];
@@ -111,7 +108,6 @@ function readInverse(value: unknown): ActionInverse | null {
     : null;
 }
 
-
 function readItemGuard(value: unknown): InverseItemGuard | undefined | null {
   if (value === undefined) return undefined;
   if (!isRecord(value)) return null;
@@ -126,6 +122,15 @@ function readItemGuard(value: unknown): InverseItemGuard | undefined | null {
     : null;
 }
 
+function isActionTitleKey(key: TranslationKey): key is ActionTitleKey {
+  return key.startsWith('agent-action.title.');
+}
+
+function readTitleKey(value: unknown): ActionTitleKey | undefined {
+  return isString(value) && hasTranslation(value) && isActionTitleKey(value)
+    ? value
+    : undefined;
+}
 
 function readBatches(value: unknown): AgentChangeBatch[] {
   if (!isRecord(value) || !Array.isArray(value.batches)) return [];
@@ -159,6 +164,7 @@ function readBatches(value: unknown): AgentChangeBatch[] {
         title: action.title,
         target: action.target,
         changes,
+        titleKey: readTitleKey(action.titleKey),
         outcome: action.outcome,
         inverse: action.inverse === null ? null : readInverse(action.inverse),
       });
@@ -191,7 +197,6 @@ function readBatches(value: unknown): AgentChangeBatch[] {
   });
 }
 
-
 export class AgentChangeHistory {
   private batches: AgentChangeBatch[] = [];
   private loaded: Promise<void> | null = null;
@@ -199,11 +204,9 @@ export class AgentChangeHistory {
 
   constructor(private readonly storage: HistoryStorage) {}
 
-  
   load(): Promise<void> {
     this.loaded ??= this.storage.load().then(
       (value) => {
-        
         this.batches = [...this.batches, ...readBatches(value)].slice(
           0,
           MAX_BATCHES
@@ -252,7 +255,6 @@ export class AgentChangeHistory {
     try {
       await this.storage.save(this.batches);
     } catch (error) {
-      
       console.warn(
         '[Journalit] Could not save the agent change history:',
         error

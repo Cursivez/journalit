@@ -4,7 +4,6 @@ import {
 } from '../services/trade/core/StopLossTargets';
 import { safeString } from './safeString';
 
-
 type ParsedTradeDividend<TTime = string | Date | null | undefined> = {
   time: TTime;
   amount?: number | null;
@@ -77,7 +76,6 @@ export function parseTradeDividendTransactions<TTime>(
   }));
 }
 
-
 export function parseTradeFinancialFields(
   frontmatter: Record<string, unknown>
 ): {
@@ -94,7 +92,6 @@ export function parseTradeFinancialFields(
   const dividends = parseTradeDividendTransactions(frontmatter.dividends);
 
   return {
-    
     rMultiple: parseOptionalNumber(frontmatter.rMultiple),
     riskAmount: parseOptionalNumber(frontmatter.riskAmount),
     stopLosses: parseStopLossTargets(frontmatter.stopLosses),
@@ -102,7 +99,6 @@ export function parseTradeFinancialFields(
     directPnL: parseOptionalNumber(frontmatter.directPnL),
     dividends,
 
-    
     commission: parseRequiredNumber(frontmatter.commission),
     swap: parseRequiredNumber(frontmatter.swap),
     fees: parseRequiredNumber(frontmatter.fees),

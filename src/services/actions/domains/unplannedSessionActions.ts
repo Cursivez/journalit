@@ -20,11 +20,9 @@ type UnplannedSessionActionId =
   | 'session.start_unplanned'
   | 'session.stop_unplanned';
 
-
 interface UnplannedSessionActionDependencies {
   now(): Date;
   resolvePhase(now: Date): Promise<SessionModePhaseState>;
-  
   tradingDay(now: Date): string;
   start(
     reason: string
@@ -32,7 +30,6 @@ interface UnplannedSessionActionDependencies {
     | { status: 'started'; session: UnplannedSession }
     | { status: 'blocked-live' }
   >;
-  
   stop(
     session: Pick<ResolvedUnplannedSessionWindow, 'id' | 'start'>
   ): Promise<string | null>;
@@ -71,7 +68,6 @@ export function createUnplannedSessionActions(
           } catch {
             throw new ActionExecutionError('write_failed', true);
           }
-          
           if (started.status !== 'started') {
             throw new ActionExecutionError('conflict', false);
           }
@@ -117,7 +113,6 @@ export function createUnplannedSessionActions(
           } catch {
             throw new ActionExecutionError('write_failed', true);
           }
-          
           if (stoppedAt === null) {
             throw new ActionExecutionError('not_found', false);
           }

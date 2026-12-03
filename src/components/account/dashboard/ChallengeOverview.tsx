@@ -150,7 +150,6 @@ type PhaseNameStats = ReturnType<
 >['phaseNames'][number];
 type FirmNameStats = ReturnType<typeof aggregatePropFirmStats>['firms'][number];
 
-
 function collapsePhaseRows(
   phaseNames: readonly PhaseNameStats[],
   elevatedName: string | undefined

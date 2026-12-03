@@ -1,39 +1,23 @@
-
-
 import React from 'react';
 import { Ghost, Plus } from './icons/ObsidianIcon';
 import { t } from '../../lang/helpers';
 import { Button } from '../ui/Button';
 
 interface EmptyStateProps {
-  
   message?: string;
-  
   className?: string;
-  
   iconSize?: number;
-  
   subMessage?: string;
-  
   actionButtonText?: string;
-  
   actionIcon?: React.ReactNode;
-  
   onActionButtonClick?: () => void;
-  
   actionButtonRef?: React.Ref<HTMLButtonElement>;
-  
   secondaryActionButtonText?: string;
-  
+  secondaryActionIcon?: React.ReactNode;
   onSecondaryActionButtonClick?: () => void;
-  
   additionalAction?: React.ReactNode;
-  
   actionsLayout?: 'row' | 'stacked';
 }
-
-
-
 
 export const EmptyState: React.FC<EmptyStateProps> = ({
   message = t('shared.empty-state.message'),
@@ -45,6 +29,7 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
   onActionButtonClick,
   actionButtonRef,
   secondaryActionButtonText,
+  secondaryActionIcon,
   onSecondaryActionButtonClick,
   additionalAction,
   actionsLayout = 'row',
@@ -88,7 +73,12 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
                 className="journalit-empty-state-secondary-action-button"
                 onClick={onSecondaryActionButtonClick}
               >
-                <Plus size={16} className="journalit-empty-state-action-icon" />
+                {secondaryActionIcon ?? (
+                  <Plus
+                    size={16}
+                    className="journalit-empty-state-action-icon"
+                  />
+                )}
                 {secondaryActionButtonText}
               </Button>
             )}

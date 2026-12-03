@@ -31,7 +31,6 @@ export function isOpaqueId(value: unknown): value is string {
   );
 }
 
-
 export function compareCodePoints(left: string, right: string): number {
   const leftPoints = Array.from(left, (value) => value.codePointAt(0) ?? 0);
   const rightPoints = Array.from(right, (value) => value.codePointAt(0) ?? 0);
@@ -58,7 +57,6 @@ export async function configurationRevision(value: unknown): Promise<string> {
   const bytes = new TextEncoder().encode(
     JSON.stringify(canonicalizeConfigurationValue(value))
   );
-  
   const digest = await crypto.subtle.digest('SHA-256', bytes);
   const hex = Array.from(new Uint8Array(digest), (byte) =>
     byte.toString(16).padStart(2, '0')

@@ -1,6 +1,5 @@
 
 import React, { useEffect, useState } from 'react';
-import { Notice } from 'obsidian';
 import type JournalitPlugin from '../../main';
 import { t } from '../../lang/helpers';
 import { DEFAULT_SETTINGS } from '../../settings/types';
@@ -14,6 +13,8 @@ import { writeClipboardPendingPng } from '../../utils/clipboard';
 import { saveShareImage } from '../../services/share/saveShareImage';
 import { cssVars } from '../../styles/inlineStylePolicy';
 import { Button } from '../ui/Button';
+import Checkbox from '../ui/Checkbox';
+import { notify, notifyError } from '../../utils/notify';
 
 
 const CARD_WIDTH = 720;
@@ -33,29 +34,16 @@ function useLayoutSize(element: HTMLElement | null) {
   return size;
 }
 
-export const ShareComposer: React.FC<{
-  plugin: JournalitPlugin;
-  hasContent: boolean;
-  children: React.ReactNode;
-  renderCard: (
-    ref: React.RefCallback<HTMLDivElement>,
-    hideDollarAmounts: boolean
-  ) => React.ReactNode;
-  copiedMessage: string;
-  failedMessage: string;
-  allowHideDollarAmounts?: boolean;
-  hideDollarAmountsHint?: string;
-}> = ({
-  plugin,
-  hasContent,
-  children,
-  renderCard,
-  copiedMessage,
-  failedMessage,
-  allowHideDollarAmounts,
-  hideDollarAmountsHint,
-}) => {
-  const [exporting, setExporting] = useState<'copy' | 'download' | null>(null);
+export interface ShareHideDollarAmounts {
+  canHideDollarAmounts: boolean;
+  hideDollarAmounts: boolean;
+  changeHideDollarAmounts: (hide: boolean) => void;
+}
+
+export function useShareHideDollarAmounts(
+  plugin: JournalitPlugin,
+  allowHideDollarAmounts?: boolean
+): ShareHideDollarAmounts {
   const canHideDollarAmounts =
     allowHideDollarAmounts ?? Boolean(plugin.settings.trade.displayRMultiples);
   const [hideDollarPreference, setHideDollarAmounts] = useState(
@@ -78,17 +66,50 @@ export const ShareComposer: React.FC<{
       })
       .catch((error: unknown) => {
         console.error('[Journalit] Failed to save share preference:', error);
-        new Notice(
-          t('notice.error.save-settings', {
-            error: error instanceof Error ? error.message : String(error),
-          })
-        );
+        notifyError(t('notice.error.save-settings'), error);
       });
   };
+  return { canHideDollarAmounts, hideDollarAmounts, changeHideDollarAmounts };
+}
+
+export const ShareComposer: React.FC<{
+  plugin: JournalitPlugin;
+  hasContent: boolean;
+  children: React.ReactNode;
+  renderCard: (
+    ref: React.RefCallback<HTMLDivElement>,
+    hideDollarAmounts: boolean
+  ) => React.ReactNode;
+  copiedMessage: string;
+  failedMessage: string;
+  allowHideDollarAmounts?: boolean;
+  hideDollarAmountsHint?: string;
+  exportPending?: boolean;
+  hideDollars?: ShareHideDollarAmounts;
+}> = ({
+  plugin,
+  hasContent,
+  children,
+  renderCard,
+  copiedMessage,
+  failedMessage,
+  allowHideDollarAmounts,
+  hideDollarAmountsHint,
+  exportPending = false,
+  hideDollars,
+}) => {
+  const [exporting, setExporting] = useState<'copy' | 'download' | null>(null);
+  const ownHideDollars = useShareHideDollarAmounts(
+    plugin,
+    allowHideDollarAmounts
+  );
+  const { canHideDollarAmounts, hideDollarAmounts, changeHideDollarAmounts } =
+    hideDollars ?? ownHideDollars;
   const [frame, setFrame] = useState<HTMLDivElement | null>(null);
   const [card, setCard] = useState<HTMLDivElement | null>(null);
   const [preview, setPreview] = useState<HTMLDivElement | null>(null);
-  const [cardLoading, setCardLoading] = useState(true);
+  const [cardContentLoading, setCardLoading] = useState(true);
+  const cardLoading = cardContentLoading || exportPending;
   useEffect(() => {
     if (!card) return;
     return observeShareLoadingContent(card, setCardLoading);
@@ -125,11 +146,11 @@ export const ShareComposer: React.FC<{
           );
     void exported
       .then(() => {
-        if (action === 'copy') new Notice(copiedMessage);
+        if (action === 'copy') notify(copiedMessage);
       })
       .catch((error: unknown) => {
         console.error(`[Journalit] Failed to ${action} share card:`, error);
-        new Notice(
+        notifyError(
           action === 'copy' ? failedMessage : t('share.download-failed')
         );
       })
@@ -137,7 +158,7 @@ export const ShareComposer: React.FC<{
   };
 
   return (
-    <div className="journalit-review-share-layout">
+    <div className="journalit-review-share-layout journalit-share-composer">
       <div ref={setPreview} className="journalit-review-share-preview">
         <div
           className="journalit-review-share-preview-box"
@@ -154,45 +175,39 @@ export const ShareComposer: React.FC<{
       </div>
       <div className="journalit-review-share-controls">
         {children}
-        <label
-          className={`journalit-review-share-option${canHideDollarAmounts ? '' : ' is-disabled'}`}
+        <Checkbox
+          className="journalit-review-share-option"
+          checked={hideDollarAmounts}
+          disabled={!canHideDollarAmounts || exporting !== null}
+          onChange={changeHideDollarAmounts}
+          label={t('share.review.hide-dollar-amounts')}
+          description={
+            hideDollarAmountsHint ??
+            (canHideDollarAmounts
+              ? t('share.review.hide-dollar-amounts-hint')
+              : t('share.review.hide-dollar-amounts-needs-r'))
+          }
+        />
+      </div>
+      <div className="journalit-review-share-export-actions">
+        <Button
+          variant="primary"
+          fullWidth
+          onClick={() => exportCard('copy')}
+          loading={exporting === 'copy' || (cardLoading && hasContent)}
+          disabled={exporting !== null || cardLoading || !hasContent}
         >
-          <input
-            type="checkbox"
-            checked={hideDollarAmounts}
-            disabled={!canHideDollarAmounts || exporting !== null}
-            onChange={() => changeHideDollarAmounts(!hideDollarAmounts)}
-          />
-          <span className="journalit-review-share-option-text">
-            <span>{t('share.review.hide-dollar-amounts')}</span>
-            <span className="journalit-review-share-option-hint">
-              {hideDollarAmountsHint ??
-                (canHideDollarAmounts
-                  ? t('share.review.hide-dollar-amounts-hint')
-                  : t('share.review.hide-dollar-amounts-needs-r'))}
-            </span>
-          </span>
-        </label>
-        <div className="journalit-review-share-export-actions">
-          <Button
-            variant="primary"
-            fullWidth
-            onClick={() => exportCard('copy')}
-            loading={exporting === 'copy' || (cardLoading && hasContent)}
-            disabled={exporting !== null || cardLoading || !hasContent}
-          >
-            {t('share.review.copy')}
-          </Button>
-          <Button
-            variant="secondary"
-            fullWidth
-            onClick={() => exportCard('download')}
-            loading={exporting === 'download'}
-            disabled={exporting !== null || cardLoading || !hasContent}
-          >
-            {t('share.download')}
-          </Button>
-        </div>
+          {t('share.review.copy')}
+        </Button>
+        <Button
+          variant="secondary"
+          fullWidth
+          onClick={() => exportCard('download')}
+          loading={exporting === 'download'}
+          disabled={exporting !== null || cardLoading || !hasContent}
+        >
+          {t('share.download')}
+        </Button>
       </div>
     </div>
   );

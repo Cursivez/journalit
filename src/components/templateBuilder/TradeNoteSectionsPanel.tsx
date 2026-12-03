@@ -1,5 +1,3 @@
-
-
 import React from 'react';
 import { t } from '../../lang/helpers';
 import type { TradeNoteBodySection } from '../../types/reviewV2';
@@ -8,6 +6,9 @@ import { ReorderControls } from '../shared/ReorderControls';
 import { Plus, X } from '../shared/icons/ObsidianIcon';
 import { DropdownSelect } from '../shared/DropdownSelect';
 import { Button } from '../ui/Button';
+import { Input } from '../core/Input';
+import { TextArea } from '../core/TextArea';
+import { IconButton } from '../ui/IconButton';
 
 const HEADER_LEVELS = [1, 2, 3, 4, 5, 6];
 
@@ -80,37 +81,35 @@ export const TradeNoteSectionsPanel: React.FC<TradeNoteSectionsPanelProps> = ({
                       })
                     }
                   />
-                  <input
+                  <Input
                     type="text"
+                    size="sm"
                     value={section.text}
                     disabled={!canEdit}
-                    onChange={(e) =>
-                      update(index, { ...section, text: e.target.value })
-                    }
+                    onChange={(text) => update(index, { ...section, text })}
                     aria-label={t(
                       'templateEditor.widget.header-text-placeholder'
                     )}
                     placeholder={t(
                       'templateEditor.widget.header-text-placeholder'
                     )}
-                    className="template-input template-input--compact template-trade-note-section__input"
+                    containerClassName="template-trade-note-section__input"
                   />
                 </div>
               ) : (
                 <div className="template-trade-note-section__fields">
-                  <textarea
+                  <TextArea
                     value={section.text}
                     disabled={!canEdit}
-                    onChange={(e) =>
-                      update(index, { ...section, text: e.target.value })
-                    }
+                    onChange={(text) => update(index, { ...section, text })}
                     aria-label={t(
                       'templateEditor.widget.markdown-zone-text-label'
                     )}
                     placeholder={t(
                       'template.editor.note-sections-zone-placeholder'
                     )}
-                    className="template-input template-widget-config-textarea template-trade-note-section__input"
+                    containerClassName="template-trade-note-section__input"
+                    className="template-widget-config-textarea"
                     rows={3}
                   />
                 </div>
@@ -124,15 +123,14 @@ export const TradeNoteSectionsPanel: React.FC<TradeNoteSectionsPanelProps> = ({
                   onMoveDown={() => move(index, 1)}
                   buttonClassName="template-section-move-button"
                 />
-                <button
-                  type="button"
-                  className="template-section-action template-section-remove journalit-icon-button"
-                  aria-label={`${t('button.remove')}: ${getSectionLabel(section)}`}
+                <IconButton
+                  className="template-section-action template-section-remove"
+                  ariaLabel={`${t('button.remove')}: ${getSectionLabel(section)}`}
                   disabled={!canEdit}
                   onClick={() => remove(index)}
                 >
                   <X size={12} aria-hidden="true" />
-                </button>
+                </IconButton>
               </div>
             </div>
           ))}

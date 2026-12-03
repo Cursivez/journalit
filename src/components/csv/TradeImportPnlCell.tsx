@@ -1,5 +1,3 @@
-
-
 import React from 'react';
 import { PnLValue } from '../shared/display/DisplayValue';
 import {
@@ -11,17 +9,9 @@ import type { ClassifiedPreviewTrade } from '../../services/tradeImport/types';
 export const TradeImportPnlCell: React.FC<{
   item: ClassifiedPreviewTrade;
   breakEven: BreakEvenRangeSettings;
-  
   accountCurrency: string | undefined;
 }> = ({ item, breakEven, accountCurrency }) => {
   const { preview, tradeData } = item;
-  
-  
-  
-  
-  
-  
-  
   const value = preview.closeOnly
     ? item.closeProfitLoss
     : typeof tradeData.authoritativePnl === 'number'
@@ -41,7 +31,6 @@ export const TradeImportPnlCell: React.FC<{
   return (
     <PnLValue
       value={value}
-      
       currencyCode={preview.currency ?? accountCurrency}
       fallback="—"
       tone={tone}

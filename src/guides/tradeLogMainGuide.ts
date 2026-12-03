@@ -11,7 +11,6 @@ import {
   TRADE_LOG_VIEW_SELECTOR_TARGET_ID,
 } from './tradeLogGuideIds';
 
-
 export function registerTradeLogMainGuide(guideRegistry: GuideRegistry): void {
   guideRegistry.registerGuide({
     id: TRADE_LOG_MAIN_GUIDE_ID,

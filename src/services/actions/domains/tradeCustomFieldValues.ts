@@ -7,22 +7,18 @@ import { serializeCustomFieldValue } from '../../../utils/customFieldPersistence
 import { ActionPlanError } from '../ActionErrors';
 import type { ActionInput } from '../ActionTypes';
 
-
 type WireCustomFieldChange = NonNullable<
   ActionInput<'trade.update'>['custom_fields']
 >[number];
-
 
 export interface CustomFieldCatalog {
   getField(fieldId: string): CustomFieldDefinition | undefined;
   getFieldOptions(fieldId: string): string[];
 }
 
-
 export interface CustomFieldChange {
   readonly field: CustomFieldDefinition;
   readonly value: unknown;
-  
   readonly createdOptions: readonly string[];
 }
 
@@ -42,7 +38,6 @@ function validCalendarDate(year: string, month: string, day: string): boolean {
 function validClock(hours: string, minutes: string, seconds = '0'): boolean {
   return Number(hours) <= 23 && Number(minutes) <= 59 && Number(seconds) <= 59;
 }
-
 
 function matchesType(type: CustomFieldType, value: unknown): boolean {
   switch (type) {
@@ -75,7 +70,6 @@ function matchesType(type: CustomFieldType, value: unknown): boolean {
     }
   }
 }
-
 
 export function resolveCustomFieldChanges(
   changes: readonly WireCustomFieldChange[],
@@ -123,7 +117,6 @@ export function resolveCustomFieldChanges(
     return { field: definition, value, createdOptions };
   });
 }
-
 
 export function customFieldValuesAfter(
   current: Readonly<Record<string, unknown>> | undefined,

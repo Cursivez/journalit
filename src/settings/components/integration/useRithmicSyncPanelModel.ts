@@ -1,7 +1,4 @@
-
-
 import { useCallback, useEffect, useMemo, useReducer } from 'react';
-import { Notice } from 'obsidian';
 import { t } from '../../../lang/helpers';
 import type JournalitPlugin from '../../../main';
 import { TradeProjectionClient } from '../../../services/tradeSync/TradeProjectionClient';
@@ -26,6 +23,7 @@ import {
 } from '../../../services/tradeSync/TradeSyncRateLimit';
 import type {
   RithmicConnection,
+  RithmicConnectionAccount,
   RithmicConnections,
 } from '../../../services/tradeSync/types';
 import { logger } from '../../../utils/logger';
@@ -40,6 +38,7 @@ import {
   type BrokerSyncAllEligibility,
   type BrokerSyncAllSummary,
 } from './brokerSyncKit/useBrokerSyncAll';
+import { createBrokerLocalAccount } from './brokerSyncKit/createBrokerLocalAccount';
 import { useConnectionBusyState } from './brokerSyncKit/useConnectionBusyState';
 import { useMappingUpdateQueue } from './brokerSyncKit/useMappingUpdateQueue';
 import { withRateLimitRetry } from './brokerSyncKit/rateLimitRetry';
@@ -57,12 +56,12 @@ import type {
   RithmicSyncPanelContentProps,
 } from './RithmicSyncPanelContent';
 import { recordBrokerPanelHandoff } from '../../../services/tradeOperations/recordBrokerPanelHandoff';
+import { notify, notifyError } from '../../../utils/notify';
 
 interface RithmicPanelState {
   statusState: RithmicStatusState;
   vaultId: string;
   localAccounts: LocalAccountOption[];
-  
   accountMappings: Record<string, string>;
   mappingDirty: Record<string, true>;
   mappingRetryAtByAccountId: Record<string, number>;
@@ -114,7 +113,6 @@ function connectionCanSync(connection: RithmicConnection): boolean {
 function connectionRequiresWebsite(connection: RithmicConnection): boolean {
   return !connectionCanSync(connection) && connection.status !== 'pending';
 }
-
 
 function connectionSyncAllEligibility(
   connection: RithmicConnection,
@@ -208,7 +206,7 @@ export function useRithmicSyncPanelModel(
         }
         logger.error('Rithmic connections refresh failed', error);
         if (noteRefreshFailure(Boolean(options?.background))) {
-          new Notice(t('trade-sync.rithmic.status-failed'));
+          notifyError(t('trade-sync.rithmic.status-failed'));
         }
         patchState((current) =>
           current.statusState.kind === 'loaded'
@@ -267,6 +265,39 @@ export function useRithmicSyncPanelModel(
     []
   );
 
+  const createLocalAccount = useCallback(
+    async (connectionId: string, account: RithmicConnectionAccount) => {
+      const dataOwnership = state.dataOwnership;
+      if (!dataOwnership?.isCurrent()) {
+        patchState(INITIAL_PANEL_STATE);
+        void refresh();
+        return;
+      }
+      markConnectionBusy(connectionId, true);
+      try {
+        const { accountName, accounts } = await createBrokerLocalAccount(
+          plugin,
+          account.displayName ?? account.canonicalAccountId,
+          'Rithmic account name is unavailable',
+          'Created Rithmic local account is unavailable'
+        );
+        if (!dataOwnership.isCurrent()) return;
+        const createdAccount = accounts.find(
+          (localAccount) => localAccount.name === accountName
+        );
+        if (!createdAccount) return;
+        patchState({ localAccounts: accounts });
+        updateMapping(account.canonicalAccountId, createdAccount.id);
+      } catch (error) {
+        logger.error('Rithmic local account creation failed', error);
+        notifyError(t('trade-sync.import.notice.create-account-failed'));
+      } finally {
+        markConnectionBusy(connectionId, false);
+      }
+    },
+    [markConnectionBusy, plugin, refresh, state.dataOwnership, updateMapping]
+  );
+
   const syncConnection = useCallback(
     async (connectionId: string) => {
       const connection = loadedRithmicStatus(
@@ -298,7 +329,7 @@ export function useRithmicSyncPanelModel(
           (account) => !state.accountMappings[account.canonicalAccountId]
         )
       ) {
-        new Notice(t('trade-sync.rithmic.mapping-required'));
+        notify(t('trade-sync.rithmic.mapping-required'));
         return;
       }
       markConnectionBusy(connectionId, true);
@@ -371,12 +402,10 @@ export function useRithmicSyncPanelModel(
         }
         await Promise.all(pendingUpdates.values());
         assertOwnership();
-        
-        
         const triggersRemoteSync =
           connection.status === 'setup_required' || syncableAccounts.length > 0;
         if (!triggersRemoteSync) {
-          new Notice(t('notice.sync-mapping.updated'));
+          notify(t('notice.sync-mapping.updated'));
         } else {
           const result = await plugin
             .ensureTradeProjectionSyncService()
@@ -413,7 +442,7 @@ export function useRithmicSyncPanelModel(
         await refresh();
       } catch (error) {
         logger.error('Rithmic connection synchronization failed', error);
-        new Notice(
+        notifyError(
           isTradeSyncRateLimitError(error)
             ? tradeSyncRateLimitMessage(error.retryAt, error.action)
             : rithmicSyncErrorMessage(
@@ -520,5 +549,6 @@ export function useRithmicSyncPanelModel(
     syncConnection,
     syncAll,
     updateMapping,
+    createLocalAccount,
   };
 }

@@ -6,7 +6,6 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import { Notice } from 'obsidian';
 import { showConfirmationModal } from '../../../components/shared/ConfirmationModal';
 import { ReorderControls } from '../../../components/shared/ReorderControls';
 import { moveItemByDirection } from '../../../utils/reorderUtils';
@@ -36,6 +35,7 @@ import {
 import { t } from '../../../lang/helpers';
 import { ReviewFieldEditor } from './ReviewFieldEditor';
 import { ReviewFieldGroupHeader } from './ReviewFieldGroupHeader';
+import { notifyError } from '../../../utils/notify';
 
 interface ReviewFieldsManagerProps {
   plugin: JournalitPlugin;
@@ -325,7 +325,7 @@ const useReviewFieldsManagerController = ({
       debouncedRemeasure();
     } catch (error) {
       console.error('Failed to add custom review field group:', error);
-      new Notice(
+      notifyError(
         t('settings.customization.review-fields.groups.error.save-failed')
       );
     }
@@ -353,7 +353,7 @@ const useReviewFieldsManagerController = ({
       debouncedRemeasure();
     } catch (error) {
       console.error('Failed to rename custom review field group:', error);
-      new Notice(
+      notifyError(
         t('settings.customization.review-fields.groups.error.save-failed')
       );
     }
@@ -413,7 +413,7 @@ const useReviewFieldsManagerController = ({
 
       const labelValidation = validateLabelForField(field.label, field.id);
       if (labelValidation) {
-        new Notice(
+        notifyError(
           t('settings.customization.custom-fields.error.cannot-save', {
             error: labelValidation,
           })
@@ -423,7 +423,7 @@ const useReviewFieldsManagerController = ({
 
       const keyValidation = validateFieldKey(field.fieldKey);
       if (keyValidation) {
-        new Notice(
+        notifyError(
           t('settings.customization.custom-fields.error.cannot-save', {
             error: keyValidation,
           })
@@ -440,7 +440,7 @@ const useReviewFieldsManagerController = ({
         return acc;
       }, []);
       if (existingKeys.includes(field.fieldKey)) {
-        new Notice(
+        notifyError(
           t('settings.customization.custom-fields.error.cannot-save', {
             error: t(
               'settings.customization.custom-fields.error.duplicate-key'
@@ -465,7 +465,9 @@ const useReviewFieldsManagerController = ({
         debouncedRemeasure();
       } catch (error) {
         console.error('Failed to save custom review field:', error);
-        new Notice(t('settings.customization.review-fields.error.save-failed'));
+        notifyError(
+          t('settings.customization.review-fields.error.save-failed')
+        );
       }
     },
     [
@@ -822,14 +824,14 @@ export const ReviewFieldsManager: React.FC<ReviewFieldsManagerProps> = ({
                         />
                         <Button
                           variant="primary"
-                          size="sm"
+                          size="small"
                           onClick={() => void handleSaveGroupName()}
                         >
                           {t('button.save')}
                         </Button>
                         <Button
                           variant="plain"
-                          size="sm"
+                          size="small"
                           onClick={() => void handleCancelGroupEdit()}
                         >
                           {t('button.cancel')}
@@ -892,8 +894,8 @@ export const ReviewFieldsManager: React.FC<ReviewFieldsManagerProps> = ({
                                   buttonClassName="custom-fields-reorder-button"
                                 />
                                 <Button
-                                  variant="outline"
-                                  size="sm"
+                                  variant="secondary"
+                                  size="small"
                                   onClick={() => handleEditField(field)}
                                   aria-label={`${t('validation.edit')}: ${field.label}`}
                                   className="custom-fields-edit-button"

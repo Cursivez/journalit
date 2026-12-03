@@ -1,7 +1,11 @@
-
-
 import { createContext } from 'react';
-import type { EntryTransaction, ExitTransaction } from './types';
+import type { EntryTransaction, ExitTransaction, TradeFormData } from './types';
+import {
+  getTradingDay,
+  getTradingDayRange,
+} from '../../../utils/tradingDayUtils';
+
+type TradingDayPlugin = Parameters<typeof getTradingDay>[1];
 
 type ExecutionRow = EntryTransaction | ExitTransaction;
 
@@ -29,6 +33,30 @@ export function resolveExecutionDay(
   return row?.time ?? row?.blankTimeDate ?? defaultDay;
 }
 
+export function tradeFormInitialDataForDay(
+  day: Date,
+  plugin?: TradingDayPlugin,
+  now: Date = new Date()
+): Pick<TradeFormData, 'entryTime' | 'entries' | 'exits'> {
+  const blankTimeDate = startOfCalendarDay(day);
+  const clockOnDay = new Date(blankTimeDate);
+  clockOnDay.setHours(
+    now.getHours(),
+    now.getMinutes(),
+    now.getSeconds(),
+    now.getMilliseconds()
+  );
+  let time: Date | undefined;
+  if (getTradingDay(clockOnDay, plugin).getTime() !== blankTimeDate.getTime()) {
+    time = getTradingDayRange(blankTimeDate, plugin).end;
+    time.setSeconds(0, 0);
+  }
+  return {
+    entryTime: time ?? blankTimeDate,
+    entries: [{ time, blankTimeDate, price: 0, size: 0 }],
+    exits: [{ time: time && new Date(time), blankTimeDate, price: 0, size: 0 }],
+  };
+}
 
 export function blankTimeDateFor(
   day: Date,
@@ -38,7 +66,6 @@ export function blankTimeDateFor(
     ? undefined
     : startOfCalendarDay(day);
 }
-
 
 export function blankTimeDateForNewRow(
   previousRow: ExecutionRow | undefined,
@@ -83,7 +110,6 @@ function moveRowsOnDay<T extends ExecutionRow>(
   return moved ? next : rows;
 }
 
-
 export function moveExecutionsOnDay(
   rows: ExecutionRows,
   fromDay: Date,
@@ -117,7 +143,6 @@ function addCalendarDays(date: Date, days: number): Date {
 }
 
 function calendarDaysBetween(from: Date, to: Date): number {
-  
   return Math.round(
     (startOfCalendarDay(to).getTime() - startOfCalendarDay(from).getTime()) /
       86_400_000
@@ -143,7 +168,6 @@ function shiftRowsByDays<T extends ExecutionRow>(
   });
 }
 
-
 export function applyExecutionDayEdit(
   edited: ExecutionRows,
   list: keyof ExecutionRows,
@@ -159,7 +183,6 @@ export function applyExecutionDayEdit(
     exits: shiftRowsByDays(edited.exits, days, defaultDay, undefined),
   };
 }
-
 
 export const BacktestSessionDayContext = createContext<Date | undefined>(
   undefined

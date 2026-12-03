@@ -1,6 +1,5 @@
 import type { SessionModeWindow } from '../../types/sessionMode';
 
-
 export function normalizePreferredSessionIds(
   preferences: readonly string[],
   sessionWindows: readonly SessionModeWindow[]

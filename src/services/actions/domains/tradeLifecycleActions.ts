@@ -47,7 +47,6 @@ interface TradeLifecycleDependencies {
   writer: Pick<TradeNoteWriter, 'update' | 'delete'>;
 }
 
-
 class TradeLookup {
   constructor(private readonly deps: TradeLifecycleDependencies) {}
 
@@ -78,7 +77,6 @@ class TradeLookup {
     );
   }
 
-  
   async current(
     planned: AgentTradeIdentityRecord,
     revision: TradeRevision,
@@ -106,7 +104,6 @@ class TradeLookup {
   }
 }
 
-
 class TradeSetTypeAction implements ActionDefinition<'trade.set_type'> {
   private readonly lookup: TradeLookup;
 
@@ -131,7 +128,6 @@ class TradeSetTypeAction implements ActionDefinition<'trade.set_type'> {
     ]);
     if (!current) throw new ActionPlanError('not_found', 'trade_id');
     if (isTradeExecutionOwnedBySync(current)) {
-      
       throw new ActionPlanError('unsupported_capability', 'trade_id');
     }
     const account = await this.resolveAccount(input, signal, (code) => {
@@ -144,8 +140,6 @@ class TradeSetTypeAction implements ActionDefinition<'trade.set_type'> {
         { requireAccount: true }
       )
     ) {
-      
-      
       throw new ActionPlanError(
         'invalid_request',
         input.trade_type === 'regular' &&
@@ -234,7 +228,6 @@ class TradeSetTypeAction implements ActionDefinition<'trade.set_type'> {
       ) {
         throw new ActionExecutionError('conflict', false);
       }
-      
       throw new ActionExecutionError('outcome_unknown', false);
     }
     const converted = await this.lookup
@@ -263,7 +256,6 @@ class TradeSetTypeAction implements ActionDefinition<'trade.set_type'> {
   }
 }
 
-
 function convertedTrade(current: TradeData, account: string | undefined) {
   const next: TradeData = { ...current };
   if (account !== undefined) {
@@ -272,7 +264,6 @@ function convertedTrade(current: TradeData, account: string | undefined) {
   }
   return next;
 }
-
 
 class TradeDeleteAction implements ActionDefinition<'trade.delete'> {
   private readonly lookup: TradeLookup;
@@ -332,8 +323,6 @@ class TradeDeleteAction implements ActionDefinition<'trade.delete'> {
       throw new ActionExecutionError('conflict', false);
     }
     try {
-      
-      
       await this.deps.writer.delete(
         planned.file.path,
         planned.tradeType,

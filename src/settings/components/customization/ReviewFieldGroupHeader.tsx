@@ -56,8 +56,8 @@ export const ReviewFieldGroupHeader: React.FC<ReviewFieldGroupHeaderProps> = ({
             buttonClassName="custom-fields-reorder-button"
           />
           <Button
-            variant="outline"
-            size="sm"
+            variant="secondary"
+            size="small"
             onClick={() => onRenameGroup(group)}
             aria-label={`${t('validation.edit')}: ${group.name}`}
             className="custom-review-field-group-icon-button"
@@ -65,8 +65,8 @@ export const ReviewFieldGroupHeader: React.FC<ReviewFieldGroupHeaderProps> = ({
             <Edit size={14} aria-hidden="true" />
           </Button>
           <Button
-            variant="outline"
-            size="sm"
+            variant="secondary"
+            size="small"
             onClick={() => onDeleteGroup(group)}
             aria-label={`${t('button.delete')}: ${group.name}`}
             className="custom-review-field-group-icon-button"
@@ -75,7 +75,7 @@ export const ReviewFieldGroupHeader: React.FC<ReviewFieldGroupHeaderProps> = ({
           </Button>
           <Button
             variant="primary"
-            size="sm"
+            size="small"
             onClick={() => onAddField(group.id)}
             aria-label={`${t(
               'settings.customization.review-fields.add-button'

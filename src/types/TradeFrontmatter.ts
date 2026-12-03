@@ -1,23 +1,16 @@
-
-
 import { TradeFormData } from '../components/forms/trade/types';
 import { LossReviewData, TradeReviewData } from '../services/backend/types';
 
-
 interface TradeFrontmatter extends TradeFormData {
-  
   tradeStatus?: string;
+  breakEvenRangeAtClose?: unknown;
 
-  
   _originalPnlWasNull?: boolean;
 
-  
   hasExplicitExitPrice?: boolean;
 
-  
   notes?: string;
 
-  
   mtComment?: string;
   lastBrokerSyncAt?: string;
 
@@ -30,7 +23,6 @@ interface TradeFrontmatter extends TradeFormData {
   canonicalAccountDisplayName?: string;
   canonicalProjectionSchemaVersion?: number;
 }
-
 
 export type PartialTradeFrontmatter = Partial<TradeFrontmatter> & {
   pnl?: number;

@@ -19,11 +19,9 @@ interface Props {
   currencyCode: string;
   disabled: boolean;
   existingAccount: boolean;
-  
   showPicker?: boolean;
   onChange: (config: PropChallengeConfig) => void;
 }
-
 
 const isSavedProfileMissing = (
   existingAccount: boolean,
@@ -159,7 +157,6 @@ export function PersonalProfileLibrary({
   const selectedId = showPicker ? pickedId : appliedId;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  
   const [saved, setSaved] = useState(false);
   const profiles = plugin?.settings.personalPropFirmProfiles ?? [];
   const selected = profiles.find((profile) => profile.id === selectedId);
@@ -235,10 +232,6 @@ export function PersonalProfileLibrary({
           onApply={() =>
             void execute(async () => {
               if (!plugin || !selected) return;
-              
-              
-              
-              
               onChange(
                 replacePropChallengeWithProfile(
                   value,

@@ -1,5 +1,3 @@
-
-
 import React, { useMemo, useCallback } from 'react';
 import { AVAILABLE_METRICS, MetricDefinition } from './TopSection/types';
 import {
@@ -70,8 +68,6 @@ const UnifiedComponentSelectorBase: React.FC<UnifiedComponentSelectorProps> = ({
     []
   );
 
-  
-  
   const items = useMemo<WidgetDrawerItem[]>(() => {
     const widgetsInUse = new Set(activeWidgets);
     const metricsInUse = new Set(activeMetrics);
@@ -96,12 +92,6 @@ const UnifiedComponentSelectorBase: React.FC<UnifiedComponentSelectorProps> = ({
     ];
   }, [activeMetrics, activeWidgets]);
 
-  
-  
-  
-  
-  
-  
   const handleAddMetric = useCallback(
     async (metric: MetricDefinition) => {
       if (!plugin) return;
@@ -199,8 +189,6 @@ const UnifiedComponentSelectorBase: React.FC<UnifiedComponentSelectorProps> = ({
     [handleAddMetric, handleAddWidget]
   );
 
-  
-  
   const handleRemove = useCallback(
     async (itemId: string) => {
       if (!plugin) return;

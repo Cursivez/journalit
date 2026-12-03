@@ -1,5 +1,3 @@
-
-
 import React, { useId, useMemo, useState } from 'react';
 import { useDisplayFormatter } from '../../../../hooks/useDisplayPolicy';
 import { t } from '../../../../lang/helpers';
@@ -14,6 +12,7 @@ import type {
 import { AlertTriangle } from '../../../shared/icons/ObsidianIcon';
 import { SegmentedProgress } from '../../../shared/SegmentedProgress';
 import type { PropChallengePhaseEvaluationResult } from './usePropChallengeCockpitState';
+import { Input } from '../../../core/Input';
 
 interface Props {
   currency: string;
@@ -22,7 +21,6 @@ interface Props {
   phase: PropChallengePhase;
   policy: PropChallengePayoutPolicy;
 }
-
 
 const Notice: React.FC<{
   tone: 'warning' | 'danger' | 'info';
@@ -65,7 +63,6 @@ function UnavailablePayout() {
     </section>
   );
 }
-
 
 function PayoutImpactNotices({
   impact,
@@ -117,8 +114,6 @@ const CalculatedPayoutCard: React.FC<Props> = ({
 }) => {
   const { formatValue } = useDisplayFormatter();
   const titleId = useId();
-  
-  
   const [draft, setDraft] = useState<string | null>(null);
   const requestInput = draft ?? payout.availableAmount?.toFixed(2) ?? '';
   const requestedAmount = Number.parseFloat(requestInput);
@@ -141,8 +136,6 @@ const CalculatedPayoutCard: React.FC<Props> = ({
       ? t('common.unknown')
       : formatValue({ kind: 'pnl', value, currencyCode: currency });
 
-  
-  
   const gates = [
     ...payout.requirements.map((requirement) => requirement.satisfied),
     ...(payout.lifetimeQualifyingDays
@@ -151,8 +144,6 @@ const CalculatedPayoutCard: React.FC<Props> = ({
   ];
   const metCount = gates.filter(Boolean).length;
 
-  
-  
   return (
     <>
       <section aria-labelledby={titleId} className="journalit-prop-payout-head">
@@ -193,10 +184,10 @@ const CalculatedPayoutCard: React.FC<Props> = ({
             {t('account.prop-challenge.payout.preview-amount')}:{' '}
             {t('account.prop-challenge.payout.gross-withdrawals')}
           </span>
-          <input
+          <Input
             max={payout.availableAmount ?? undefined}
             min={payout.minimumRequest}
-            onChange={(event) => setDraft(event.target.value)}
+            onChange={(nextValue: string) => setDraft(nextValue)}
             step="0.01"
             type="number"
             value={requestInput}

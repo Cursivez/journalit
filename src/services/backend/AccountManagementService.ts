@@ -1,7 +1,7 @@
-
-
 import JournalitPlugin from '../../main';
 import { ApiClient } from './ApiClient';
+import { ApiError } from '../../types/errors';
+import { logger } from '../../utils/logger';
 import {
   BackendIntegrationSettings,
   AccountInfo,
@@ -36,7 +36,6 @@ interface ApiAccountInfo {
 export class AccountManagementService {
   private plugin: JournalitPlugin;
 
-  
   private get settings(): BackendIntegrationSettings {
     if (!this.plugin.settings.backendIntegration) {
       console.error(
@@ -51,8 +50,6 @@ export class AccountManagementService {
 
   constructor(plugin: JournalitPlugin, _settings: BackendIntegrationSettings) {
     this.plugin = plugin;
-    
-    
   }
 
   private restoreRecord<T>(
@@ -213,7 +210,6 @@ export class AccountManagementService {
     }
   }
 
-  
   private migrateHomeAccountProgress(
     previousDisplayName: string | undefined,
     nextDisplayName: string
@@ -228,7 +224,6 @@ export class AccountManagementService {
     );
   }
 
-  
   getAccountDisplayName(accountId: string): string {
     if (
       this.settings.accountMapping &&
@@ -237,11 +232,9 @@ export class AccountManagementService {
       return this.settings.accountMapping[accountId];
     }
 
-    
     return `Account-${accountId}`;
   }
 
-  
   async createAccountMapping(
     accountId: string,
     displayName: string,
@@ -320,7 +313,6 @@ export class AccountManagementService {
     });
   }
 
-  
   async updateAccountMappings(accounts: AccountInfo[]): Promise<void> {
     if (!this.settings.accountMapping) {
       this.settings.accountMapping = {};
@@ -436,7 +428,6 @@ export class AccountManagementService {
     }
   }
 
-  
   async fetchUserAccounts(options?: {
     status?: 'active' | 'ignored';
   }): Promise<AccountInfo[]> {
@@ -452,7 +443,6 @@ export class AccountManagementService {
         return [];
       }
 
-      
       const accounts = response.accounts || [];
 
       const transformedAccounts = accounts.map((account): AccountInfo => ({
@@ -482,14 +472,12 @@ export class AccountManagementService {
     }
   }
 
-  
   async updateAccountDisplayName(
     accountId: string,
     displayName: string,
     _userId: string
   ): Promise<boolean> {
     try {
-      
       const url = ApiClient.buildUrl(
         `/api/v1/mt-accounts/${encodeURIComponent(accountId)}`
       );
@@ -507,7 +495,6 @@ export class AccountManagementService {
         'update account display name'
       );
 
-      
       await this.createAccountMapping(accountId, displayName);
 
       return true;
@@ -517,21 +504,28 @@ export class AccountManagementService {
     }
   }
 
-  
   async unlinkMtAccount(accountId: string): Promise<void> {
     try {
       const url = ApiClient.buildUrl(
         `/api/v1/mt-accounts/${encodeURIComponent(accountId)}/unlink`
       );
-      const response = await ApiClient.makeRequest<{
-        success?: boolean;
-        message?: string;
-      }>(url, { method: 'POST' }, 'unlink MT account', 0, {
-        propagateErrors: true,
-      });
-
-      if (!response) {
-        throw new Error('Backend did not confirm MT account unlink');
+      try {
+        const response = await ApiClient.makeRequest<{
+          success?: boolean;
+          message?: string;
+        }>(url, { method: 'POST' }, 'unlink MT account', 0, {
+          propagateErrors: true,
+        });
+        if (!response) {
+          throw new Error('Backend did not confirm MT account unlink');
+        }
+      } catch (error) {
+        if (!(error instanceof ApiError && error.statusCode === 404)) {
+          throw error;
+        }
+        logger.debug(
+          `MT account ${accountId} is not on the backend; treating it as unlinked`
+        );
       }
 
       ApiClient.invalidateCache('/api/v1/mt-accounts');
@@ -612,8 +606,6 @@ export class AccountManagementService {
     }
   }
 
-  
-
   async getAccountTrades(
     accountId: string,
     userId: string,
@@ -621,7 +613,6 @@ export class AccountManagementService {
     offset: number = 0
   ): Promise<unknown[]> {
     try {
-      
       const url = ApiClient.buildUrl(
         `/api/v1/mt-accounts/${encodeURIComponent(accountId)}/trades`,
         {
@@ -647,7 +638,6 @@ export class AccountManagementService {
     }
   }
 
-  
   checkForNewAccounts(accountIds: Set<string>): string[] {
     const newAccounts: string[] = [];
 

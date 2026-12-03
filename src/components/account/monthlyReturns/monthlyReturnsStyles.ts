@@ -1,6 +1,3 @@
-
-
-
 export const MONTHLY_RETURNS_STYLES = `
   .journalit-monthly-returns {
     
@@ -54,6 +51,7 @@ export const MONTHLY_RETURNS_STYLES = `
   .journalit-monthly-returns-scroll {
     container: journalit-monthly-returns / inline-size;
     overflow-x: auto;
+    overflow-y: hidden;
     
     margin: 0 8px 8px;
   }

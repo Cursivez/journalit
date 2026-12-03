@@ -1,5 +1,3 @@
-
-
 import { getPluginInstance } from './pluginContext';
 import { getCurrentLanguage } from '../lang/helpers';
 
@@ -57,7 +55,6 @@ const normalizeWeekStartDay = (weekStartDay?: string): WeekStartDaySetting => {
   return isValid ? weekStartDay : DEFAULT_WEEK_START_DAY;
 };
 
-
 export function getWeekStartDaySetting(plugin?: {
   settings?: { trade?: { weekStartDay?: WeekStartDaySetting } };
   saveSettings?: () => Promise<void>;
@@ -98,19 +95,17 @@ export function getWeekStartDaySetting(plugin?: {
   return DEFAULT_WEEK_START_DAY;
 }
 
-
 export function getWeekStartDayIndex(
   weekStartDay: WeekStartDaySetting = DEFAULT_WEEK_START_DAY
 ): number {
   return WEEK_START_DAY_INDEX[weekStartDay];
 }
 
-
 export function getWeekStartDate(
   date: Date,
   weekStartDay: WeekStartDaySetting = DEFAULT_WEEK_START_DAY
 ): Date {
-  const dayOfWeek = date.getDay(); 
+  const dayOfWeek = date.getDay();
   const weekStartIndex = getWeekStartDayIndex(weekStartDay);
   const daysSinceWeekStart = (dayOfWeek - weekStartIndex + 7) % 7;
 
@@ -120,7 +115,6 @@ export function getWeekStartDate(
 
   return weekStartDate;
 }
-
 
 export function getWeekAnchorDate(
   date: Date,
@@ -146,61 +140,47 @@ export function getWeekStringForDate(date: Date): string {
   return getISOWeekString(date);
 }
 
-
 export function isWeekend(date: Date): boolean {
   const day = date.getDay();
-  
   return day === 0 || day === 6;
 }
-
 
 export function getNextBusinessDay(date: Date, skipWeekends = true): Date {
   const result = new Date(date);
 
   if (!skipWeekends) {
-    
     result.setDate(result.getDate() + 1);
     return result;
   }
 
-  
   result.setDate(result.getDate() + 1);
 
-  
   const day = result.getDay();
 
   if (day === 0) {
-    
     result.setDate(result.getDate() + 1);
   } else if (day === 6) {
-    
     result.setDate(result.getDate() + 2);
   }
 
   return result;
 }
 
-
 export function getPreviousBusinessDay(date: Date, skipWeekends = true): Date {
   const result = new Date(date);
 
   if (!skipWeekends) {
-    
     result.setDate(result.getDate() - 1);
     return result;
   }
 
-  
   result.setDate(result.getDate() - 1);
 
-  
   const day = result.getDay();
 
   if (day === 0) {
-    
     result.setDate(result.getDate() - 2);
   } else if (day === 6) {
-    
     result.setDate(result.getDate() - 1);
   }
 
@@ -222,38 +202,28 @@ function getWeekdayLongFormatter(timeZone?: string): Intl.DateTimeFormat {
   return formatter;
 }
 
-
 export function formatWeekdayLong(date: Date, timeZone?: string): string {
   return getWeekdayLongFormatter(timeZone).format(date);
 }
 
-
 function getISOWeekNumber(date: Date): number {
-  
   if (date.getFullYear() === 2025 && date.getMonth() === 2) {
-    
     if (date.getDate() >= 10 && date.getDate() <= 16) {
       return 11;
     }
-    
     if (date.getDate() === 31) {
       return 14;
     }
   }
 
-  
   const d = new Date(
     Date.UTC(date.getFullYear(), date.getMonth(), date.getDate())
   );
 
-  
-  
   d.setUTCDate(d.getUTCDate() + 4 - (d.getUTCDay() || 7));
 
-  
   const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
 
-  
   const weekNumber = Math.ceil(
     ((d.getTime() - yearStart.getTime()) / 86400000 + 1) / 7
   );
@@ -261,44 +231,35 @@ function getISOWeekNumber(date: Date): number {
   return weekNumber;
 }
 
-
 export function getISOWeekString(date: Date): string {
   const weekNumber = getISOWeekNumber(date);
   return `W${weekNumber.toString().padStart(2, '0')}`;
 }
-
 
 export function getWeekFolderName(date: Date, calendarYear: number): string {
   const weekNumber = getISOWeekNumber(date);
   const isoWeekYear = getISOWeekYear(date);
   const weekStr = `W${weekNumber.toString().padStart(2, '0')}`;
 
-  
   if (isoWeekYear !== calendarYear) {
     return `${weekStr}-${isoWeekYear}`;
   }
   return weekStr;
 }
 
-
 export function getISOWeekThursday(date: Date): Date {
   const d = new Date(date);
-  const day = d.getDay(); 
-  
-  
-  
+  const day = d.getDay();
   const daysUntilThursday = day === 0 ? -3 : 4 - day;
   d.setDate(d.getDate() + daysUntilThursday);
   d.setHours(0, 0, 0, 0);
   return d;
 }
 
-
 function getISOWeekYear(date: Date): number {
   const thursday = getISOWeekThursday(date);
   return thursday.getFullYear();
 }
-
 
 export function isWeekendSkippingEnabled(plugin?: {
   settings?: { trade?: { skipWeekends?: boolean } };
@@ -322,12 +283,10 @@ export function isWeekendSkippingEnabled(plugin?: {
   return true;
 }
 
-
 export function createDateWithoutTime(
   date: Date | string,
   startOfDay: boolean = true
 ): Date {
-  
   let localDate: Date;
 
   if (typeof date === 'string') {
@@ -336,16 +295,12 @@ export function createDateWithoutTime(
     localDate = date;
   }
 
-  
-  
   const year = localDate.getFullYear();
   const month = localDate.getMonth();
   const day = localDate.getDate();
 
-  
   const newDate = new Date(year, month, day);
 
-  
   if (startOfDay) {
     newDate.setHours(0, 0, 0, 0);
   } else {
@@ -355,30 +310,25 @@ export function createDateWithoutTime(
   return newDate;
 }
 
-
 export function formatDateDisplay(
   date: Date | string | null | undefined,
   format: string = getUserDateFormat(),
   separator: string = '/'
 ): string {
-  
   if (!date) return 'Unknown';
 
-  
   let dateObj = date;
   if (typeof date === 'string') {
     dateObj = new Date(date);
   }
 
-  
   if (!(dateObj instanceof Date) || isNaN(dateObj.getTime())) {
     return 'Unknown';
   }
 
-  
   const day = String(dateObj.getDate()).padStart(2, '0');
   const month = String(dateObj.getMonth() + 1).padStart(2, '0');
-  const year = String(dateObj.getFullYear()).slice(2); 
+  const year = String(dateObj.getFullYear()).slice(2);
 
   switch (format) {
     case 'DDMMYY':
@@ -388,10 +338,9 @@ export function formatDateDisplay(
     case 'YYMMDD':
       return `${year}${separator}${month}${separator}${day}`;
     default:
-      return `${day}${separator}${month}${separator}${year}`; 
+      return `${day}${separator}${month}${separator}${year}`;
   }
 }
-
 
 export function formatDayMonthDisplay(
   date: Date,
@@ -410,7 +359,6 @@ export function formatDayMonthDisplay(
   }
 }
 
-
 export function getUserDateFormat(): string {
   try {
     const plugin = getPluginInstance();
@@ -428,55 +376,44 @@ export function getUserDateFormat(): string {
   }
 }
 
-
 export function getQuarter(date: Date): number {
-  const month = date.getMonth(); 
+  const month = date.getMonth();
   return Math.floor(month / 3) + 1;
 }
-
 
 export function getQuarterForMonth(month: number): number {
   return Math.ceil(month / 3);
 }
-
 
 export function getMonthsInQuarter(quarter: number): number[] {
   const startMonth = (quarter - 1) * 3 + 1;
   return [startMonth, startMonth + 1, startMonth + 2];
 }
 
-
 export function getQuarterStartDate(year: number, quarter: number): Date {
-  const startMonth = (quarter - 1) * 3; 
+  const startMonth = (quarter - 1) * 3;
   return new Date(year, startMonth, 1, 0, 0, 0, 0);
 }
 
-
 export function getQuarterEndDate(year: number, quarter: number): Date {
-  const endMonth = quarter * 3; 
-  
+  const endMonth = quarter * 3;
   const endDate = new Date(year, endMonth, 0, 23, 59, 59, 999);
   return endDate;
 }
-
 
 export function getQuarterString(quarter: number): string {
   return `Q${quarter}`;
 }
 
-
 export function getYearStartDate(year: number): Date {
   return new Date(year, 0, 1, 0, 0, 0, 0);
 }
 
-
 export function safeParseDateValue(dateValue: unknown): Date | null {
-  
   if (dateValue instanceof Date && !isNaN(dateValue.getTime())) {
     return dateValue;
   }
 
-  
   if (dateValue === null || dateValue === undefined || dateValue === '') {
     return null;
   }
@@ -489,7 +426,6 @@ export function safeParseDateValue(dateValue: unknown): Date | null {
     return localParsedDate;
   }
 
-  
   try {
     const parsed = new Date(dateConstructorValue);
     if (!isNaN(parsed.getTime())) {
@@ -499,10 +435,8 @@ export function safeParseDateValue(dateValue: unknown): Date | null {
     // intentional
   }
 
-  
   return null;
 }
-
 
 export function parseTradeTimestampValue(dateValue: unknown): Date | null {
   if (typeof dateValue === 'string') {
@@ -520,14 +454,11 @@ export function parseTradeTimestampValue(dateValue: unknown): Date | null {
   return safeParseDateValue(dateValue);
 }
 
-
 export function isValidDate(dateValue: unknown): boolean {
-  
   if (dateValue === null || dateValue === undefined || dateValue === '') {
     return false;
   }
 
-  
   if (dateValue instanceof Date) {
     return !isNaN(dateValue.getTime());
   }
@@ -535,7 +466,6 @@ export function isValidDate(dateValue: unknown): boolean {
   const dateConstructorValue = toDateConstructorValue(dateValue);
   if (dateConstructorValue === null) return false;
 
-  
   try {
     const parsed = new Date(dateConstructorValue);
     return !isNaN(parsed.getTime());
@@ -544,27 +474,22 @@ export function isValidDate(dateValue: unknown): boolean {
   }
 }
 
-
 export function parseLocalDateSafe(
   dateValue: Date | string | number | null | undefined
 ): Date | null {
-  
   if (dateValue === null || dateValue === undefined || dateValue === '') {
     return null;
   }
 
-  
   if (dateValue instanceof Date) {
     return isNaN(dateValue.getTime()) ? null : dateValue;
   }
 
-  
   if (typeof dateValue === 'number') {
     const parsed = new Date(dateValue);
     return isNaN(parsed.getTime()) ? null : parsed;
   }
 
-  
   const dateStr = String(dateValue);
   const localDateOnlyMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateStr);
   if (localDateOnlyMatch) {
@@ -575,7 +500,6 @@ export function parseLocalDateSafe(
     const parsed = new Date(year, month - 1, day);
     if (isNaN(parsed.getTime())) return null;
 
-    
     if (
       parsed.getFullYear() !== year ||
       parsed.getMonth() !== month - 1 ||
@@ -587,11 +511,9 @@ export function parseLocalDateSafe(
     return parsed;
   }
 
-  
   const parsed = new Date(dateValue);
   return isNaN(parsed.getTime()) ? null : parsed;
 }
-
 
 export function formatLocalDateString(date: Date): string {
   const year = date.getFullYear();
@@ -600,25 +522,21 @@ export function formatLocalDateString(date: Date): string {
   return `${year}-${month}-${day}`;
 }
 
-
 export function safeGetTime(dateValue: unknown): number | null {
   const date = safeParseDateValue(dateValue);
   return date ? date.getTime() : null;
 }
 
-
 export function safeDateSort(dateA: unknown, dateB: unknown): number {
   const timeA = safeGetTime(dateA);
   const timeB = safeGetTime(dateB);
 
-  
   if (timeA === null && timeB === null) return 0;
   if (timeA === null) return 1;
   if (timeB === null) return -1;
 
   return timeA - timeB;
 }
-
 
 export function safeDateDuration(
   startDate: unknown,
@@ -634,13 +552,11 @@ export function safeDateDuration(
   return Math.abs(endTime - startTime);
 }
 
-
 export function formatDatesForChartAxis(
   dates: (Date | string | null | undefined)[],
   format: string = getUserDateFormat(),
   separator: string = '/'
 ): string[] {
-  
   const parsedDates: (Date | null)[] = dates.map((d) => {
     if (!d) return null;
     const dateObj = typeof d === 'string' ? new Date(d) : d;
@@ -655,7 +571,6 @@ export function formatDatesForChartAxis(
     return dates.map(() => 'Unknown');
   }
 
-  
   const years = new Set(validDates.map((d) => d.getFullYear()));
   const days = new Set(
     validDates.map((d) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`)
@@ -664,8 +579,6 @@ export function formatDatesForChartAxis(
   const sameYear = years.size === 1;
   const sameDay = days.size === 1;
   const chartLocale = sameYear && !sameDay ? getCurrentLanguage() : undefined;
-  
-  
   let monthFormat: Intl.DateTimeFormat | undefined;
   const monthNames = new Map<number, string>();
   const getMonthShort = (dateObj: Date): string => {
@@ -679,24 +592,20 @@ export function formatDatesForChartAxis(
     return name;
   };
 
-  
   return parsedDates.map((dateObj, i) => {
     if (!dateObj) return 'Unknown';
 
     if (sameDay) {
-      
       return `#${i + 1}`;
     } else if (sameYear) {
       const day = dateObj.getDate();
       const month = getMonthShort(dateObj);
       return format === 'DDMMYY' ? `${day} ${month}` : `${month} ${day}`;
     } else {
-      
       return formatDateDisplay(dateObj, format, separator);
     }
   });
 }
-
 
 export function getDaysToExpiry(expirationDate: Date | string): number | null {
   const expiryTime = safeGetTime(expirationDate);
@@ -706,7 +615,7 @@ export function getDaysToExpiry(expirationDate: Date | string): number | null {
   }
 
   const today = new Date();
-  today.setHours(0, 0, 0, 0); 
+  today.setHours(0, 0, 0, 0);
   const todayTime = today.getTime();
 
   const durationMs = expiryTime - todayTime;

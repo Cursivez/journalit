@@ -72,7 +72,6 @@ interface PropChallengeActionDependencies {
   now?: () => Date;
 }
 
-
 export function createPropChallengeActions(
   deps: PropChallengeActionDependencies
 ): Pick<ActionDefinitions, PropChallengeActionId> {
@@ -123,7 +122,6 @@ export function createPropChallengeActions(
       deps.getAvailableAccountTypes()
     );
 
-  
   const writePlanned = async (
     source: PropChallengeSource,
     next: PropChallengeConfig,
@@ -148,7 +146,6 @@ export function createPropChallengeActions(
     return accountRevision(name, storedMetadata(name));
   };
 
-  
   const writeCosts = async (
     source: PropChallengeSource,
     change: (config: PropChallengeConfig) => PropChallengeConfig
@@ -305,8 +302,6 @@ export function createPropChallengeActions(
       if (next === source.config || !phase) {
         throw new ActionPlanError('conflict', 'account_id');
       }
-      
-      
       const accountType = stageAccountType(
         getCurrentPropChallengePhase(source.config)?.stage
       );
@@ -414,8 +409,6 @@ export function createPropChallengeActions(
               (item) => item.id === cost.id
             );
             if (!current) throw new ActionExecutionError('not_found', false);
-            
-            
             if (costItemSnapshot(current) !== baseItem) {
               throw new ActionExecutionError('conflict', false);
             }
@@ -511,8 +504,6 @@ export function createPropChallengeActions(
                 (item) => item.id === payout.id
               );
               if (!current) throw new ActionExecutionError('not_found', false);
-              
-              
               if (priorPayoutItemSnapshot(current) !== baseItem) {
                 throw new ActionExecutionError('conflict', false);
               }
@@ -527,7 +518,6 @@ export function createPropChallengeActions(
       },
     };
 
-  
   const floorContext = (
     source: PropChallengeSource,
     ruleId: string | undefined
@@ -693,7 +683,6 @@ export function createPropChallengeActions(
       const account = accounts.byId(input.account_id);
       if (!account) throw new ActionPlanError('not_found', 'account_id');
       const metadata = account.metadata;
-      
       if (!metadata) throw new ActionPlanError('invalid_request', 'account_id');
       const baseRevision = await accountRevision(account.name, metadata);
       if (baseRevision !== input.expected_revision) {
@@ -730,8 +719,6 @@ export function createPropChallengeActions(
       if (issue !== null) {
         throw new ActionPlanError('invalid_request', 'challenge.phases');
       }
-      
-      
       const current = getCurrentPropChallengePhase(config);
       const before = existing
         ? getCurrentPropChallengePhase(existing)

@@ -1,6 +1,5 @@
 import { t } from '../../../../lang/helpers';
 
-
 export function payoutRequirementLabel(kind: string): string {
   switch (kind) {
     case 'qualifying_days':

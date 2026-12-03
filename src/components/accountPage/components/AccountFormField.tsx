@@ -1,5 +1,3 @@
-
-
 import React, { useId } from 'react';
 import { t } from '../../../lang/helpers';
 
@@ -10,17 +8,14 @@ type AccountFormFieldProps = {
   className?: string;
 } & (
   | {
-      
       labelFor?: undefined;
       children: React.ReactNode;
     }
   | {
-      
       labelFor: 'input';
       children: (controlId: string) => React.ReactNode;
     }
   | {
-      
       labelFor: 'group';
       children: (labelId: string) => React.ReactNode;
     }

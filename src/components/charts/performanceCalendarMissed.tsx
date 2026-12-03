@@ -1,5 +1,3 @@
-
-
 import React from 'react';
 import { useCurrency } from '../../contexts/CurrencyContext';
 import { useDisplayFormatter } from '../../hooks/useDisplayPolicy';
@@ -16,17 +14,12 @@ import type { Trade } from '../dashboard/utils/dataUtils';
 
 export interface MissedTotals {
   count: number;
-  
   pnl: number | null;
-  
   rMultiple: number | null;
-  
   hasUnknownR: boolean;
 }
 
-
 export type MissedTradesByDate = Map<string, MissedTotals>;
-
 
 export function addMissedTrade(
   missedByDate: MissedTradesByDate,
@@ -75,7 +68,6 @@ export function addMissedTrade(
   }
 }
 
-
 export function sumMissedTotals(
   days: ReadonlyArray<MissedTotals | null>
 ): MissedTotals | null {
@@ -95,7 +87,6 @@ export function sumMissedTotals(
   return sum;
 }
 
-
 export const TradeAndMissedCounts: React.FC<{
   tradeCount: number;
   missedCount: number;
@@ -109,14 +100,12 @@ export const TradeAndMissedCounts: React.FC<{
   </>
 );
 
-
 export const MissedTradesMarker: React.FC = () => (
   <span
     className="journalit-dashboard-calendar-missed-marker"
     aria-hidden="true"
   />
 );
-
 
 export const MissedOnlySummary: React.FC<{
   totals: MissedTotals;

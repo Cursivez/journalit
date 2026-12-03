@@ -1,5 +1,3 @@
-
-
 import {
   TFile,
   type App,
@@ -12,15 +10,10 @@ import { eventBus } from '../../events/EventBus';
 import { textFingerprint } from '../../../utils/textFingerprint';
 import type { Unsubscribe } from '../../events/types';
 
-
 const TRADE_DATA_QUIET_DELAY_MS = 0;
-
 const TRADE_DATA_BURST_DELAY_MS = 250;
-
 const BURST_WINDOW_MS = 500;
-
 export const TRADE_DATA_MAX_WAIT_MS = 2000;
-
 
 const NOT_A_TRADE = 0;
 
@@ -29,11 +22,8 @@ type TradeNotePredicate = (
   frontmatter: FrontMatterCache | undefined
 ) => boolean;
 
-
 interface TradeDataFeedKind {
-  
   readonly changedEvent: 'trade-data:changed' | 'missed-trade-data:changed';
-  
   subscribeToWriters(onChange: (paths: string[]) => void): Unsubscribe;
 }
 
@@ -61,7 +51,6 @@ const FEED_KINDS = {
 } satisfies Record<string, TradeDataFeedKind>;
 
 export class TradeDataChangeFeed {
-  
   private readonly announced = new Map<string, number>();
   private readonly pendingPaths = new Set<string>();
   private pendingAll = false;
@@ -72,7 +61,6 @@ export class TradeDataChangeFeed {
 
   private readonly kind: TradeDataFeedKind;
 
-  
   constructor(
     private readonly app: App,
     kind: keyof typeof FEED_KINDS,
@@ -82,7 +70,6 @@ export class TradeDataChangeFeed {
     this.kind = FEED_KINDS[kind];
   }
 
-  
   public startWhenReady(plugin: Plugin, ready: Promise<unknown>): void {
     let unloaded = false;
     plugin.register(() => {
@@ -152,7 +139,6 @@ export class TradeDataChangeFeed {
     this.announce(file.path, NOT_A_TRADE);
   }
 
-  
   private handleRename(file: TAbstractFile, oldPath: string): void {
     if (!(file instanceof TFile) || file.extension !== 'md') return;
     const frontmatter = this.app.metadataCache.getFileCache(file)?.frontmatter;
@@ -164,7 +150,6 @@ export class TradeDataChangeFeed {
     this.announce(file.path, current);
   }
 
-  
   private handleWriterChange(paths: string[]): void {
     if (paths.length === 0) {
       this.pendingAll = true;
@@ -180,10 +165,6 @@ export class TradeDataChangeFeed {
           )
         : NOT_A_TRADE;
       const previous = this.announced.get(path);
-      
-      
-      
-      
       const changed = !file
         ? previous !== NOT_A_TRADE
         : previous === undefined
@@ -208,7 +189,6 @@ export class TradeDataChangeFeed {
     this.schedule();
   }
 
-  
   private schedule(): void {
     const now = performance.now();
     const inBurst = now - this.lastChangeAt < BURST_WINDOW_MS;
@@ -234,14 +214,11 @@ export class TradeDataChangeFeed {
     const publish = () => {
       if (!this.stopped) eventBus.publish(changedEvent, { filePaths });
     };
-    
-    
     const indexesApplied = this.whenIndexesCurrent();
     if (indexesApplied) void indexesApplied.then(publish);
     else publish();
   }
 }
-
 
 function fingerprint(frontmatter: FrontMatterCache | undefined): number {
   return textFingerprint(JSON.stringify(frontmatter ?? null));

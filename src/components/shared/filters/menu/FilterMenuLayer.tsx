@@ -1,5 +1,3 @@
-
-
 import React, {
   type RefObject,
   useCallback,
@@ -49,7 +47,6 @@ function resolveLayout(element: HTMLElement | null): FilterMenuLayout {
     : 'cascade';
 }
 
-
 function resolveOpenNodes(
   entries: FilterMenuEntry[],
   openPath: string[]
@@ -79,18 +76,19 @@ interface FilterMenuPanelProps extends DateRangePickerLifecycle {
   frame: PanelFrameProps;
   navigation: PanelNavigation;
   entries: FilterMenuEntry[];
+  footerEntries: FilterMenuEntry[];
   title: React.ReactNode;
   canReset: boolean;
   onReset: () => void;
   onClear: (node: FilterMenuValuesNode) => void;
 }
 
-
 const FilterMenuPanel: React.FC<FilterMenuPanelProps> = ({
   node,
   frame,
   navigation,
   entries,
+  footerEntries,
   title,
   canReset,
   onReset,
@@ -105,6 +103,7 @@ const FilterMenuPanel: React.FC<FilterMenuPanelProps> = ({
         {...navigation}
         title={title}
         entries={entries}
+        footerEntries={footerEntries}
         canReset={canReset}
         onReset={onReset}
       />
@@ -147,17 +146,18 @@ const FilterMenuPanel: React.FC<FilterMenuPanelProps> = ({
 
 interface FilterMenuLayerProps {
   entries: FilterMenuEntry[];
+  footerEntries: FilterMenuEntry[];
   title: React.ReactNode;
   canReset: boolean;
   onReset: () => void;
   triggerRef: RefObject<HTMLElement | null>;
-  
   onClose: (restoreFocus: boolean) => void;
   guideTour: FilterMenuGuideTour | null;
 }
 
 export const FilterMenuLayer: React.FC<FilterMenuLayerProps> = ({
   entries,
+  footerEntries,
   title,
   canReset,
   onReset,
@@ -182,7 +182,6 @@ export const FilterMenuLayer: React.FC<FilterMenuLayerProps> = ({
   const anchorRefs = useRef(new Map<string, HTMLElement>());
   const hoverTimerRef = useRef<number | null>(null);
   const dateRangeEditingRef = useRef(false);
-  
   const pendingFocusDepthRef = useRef<number | null>(0);
   const [state, dispatch] = useReducer(
     filterMenuReducer,
@@ -190,11 +189,14 @@ export const FilterMenuLayer: React.FC<FilterMenuLayerProps> = ({
     (trigger) => createFilterMenuState(resolveLayout(trigger.current))
   );
   const { layout, positions } = state;
-  
   const openPath = guideTour?.path ?? state.openPath;
+  const allEntries = useMemo(
+    () => [...entries, ...footerEntries],
+    [entries, footerEntries]
+  );
   const openNodes = useMemo(
-    () => resolveOpenNodes(entries, openPath),
-    [entries, openPath]
+    () => resolveOpenNodes(allEntries, openPath),
+    [allEntries, openPath]
   );
 
   const clearHoverTimer = useCallback(() => {
@@ -228,9 +230,6 @@ export const FilterMenuLayer: React.FC<FilterMenuLayerProps> = ({
   const scheduleHover = useCallback(
     (depth: number, id: string | null) => {
       if (layout === 'drilldown') return;
-      
-      
-      
       if (dateRangeEditingRef.current || calendarSurfaceRef.current) return;
       clearHoverTimer();
       if ((openPath[depth] ?? null) === id) return;
@@ -257,7 +256,6 @@ export const FilterMenuLayer: React.FC<FilterMenuLayerProps> = ({
     []
   );
 
-  
   const closeLevel = useCallback(
     (depth: number) => {
       if (depth === 0) {
@@ -280,7 +278,6 @@ export const FilterMenuLayer: React.FC<FilterMenuLayerProps> = ({
 
   const handlePanelKeyDown = useCallback(
     (depth: number, event: React.KeyboardEvent<HTMLDivElement>) => {
-      
       const formKind = openNodes[depth - 1]?.kind;
       if (formKind === 'date-range' || formKind === 'form') return;
       const panel = event.currentTarget;
@@ -361,7 +358,7 @@ export const FilterMenuLayer: React.FC<FilterMenuLayerProps> = ({
     openPath,
     visibleDepths,
     positions,
-    contentKey: entries,
+    contentKey: allEntries,
     triggerRef,
     panelRefs,
     anchorRefs,
@@ -384,8 +381,6 @@ export const FilterMenuLayer: React.FC<FilterMenuLayerProps> = ({
       ref={layerRef}
       className="journalit-filter-menu"
       {...{ [ESCAPE_DELEGATE_ATTRIBUTE]: 'true' }}
-      
-      
       {...(guideTour ? {} : SUSPEND_VIEW_GUIDES_MENU_PROPS)}
     >
       {visibleDepths.map((depth) => {
@@ -395,6 +390,7 @@ export const FilterMenuLayer: React.FC<FilterMenuLayerProps> = ({
             key={node ? node.id : 'root'}
             node={node}
             entries={entries}
+            footerEntries={footerEntries}
             frame={{
               depth,
               layout,
@@ -414,7 +410,6 @@ export const FilterMenuLayer: React.FC<FilterMenuLayerProps> = ({
                     }
                   : node?.kind === 'form'
                     ? () => {
-                        
                         clearHoverTimer();
                         dateRangeEditingRef.current = true;
                       }

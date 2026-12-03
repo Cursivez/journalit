@@ -27,7 +27,6 @@ interface PlannedPriceTargetListProps {
   amountMax?: number;
   rows: PlannedPriceTargetRow[];
   emptyState?: string;
-  
   listError?: string;
   footer?: React.ReactNode;
   onPriceChange: (index: number, value: number | undefined) => void;

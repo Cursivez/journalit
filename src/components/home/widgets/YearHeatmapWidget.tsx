@@ -1,5 +1,3 @@
-
-
 import React, { useRef, useState, useEffect, useMemo, useReducer } from 'react';
 import { ChevronRight, X } from '../../shared/icons/ObsidianIcon';
 import JournalitPlugin from '../../../main';
@@ -19,24 +17,20 @@ interface YearHeatmapWidgetProps {
   plugin: JournalitPlugin;
 }
 
-
 const calculateMaxWeeks = (containerWidth: number): number | undefined => {
-  
   const availableWidth = containerWidth - 64;
-  const weekWidth = 14; 
+  const weekWidth = 14;
 
-  
   const fittableWeeks = Math.floor(availableWidth / weekWidth);
 
-  
   if (fittableWeeks >= 52) {
-    return undefined; 
+    return undefined;
   } else if (fittableWeeks >= 26) {
-    return 26; 
+    return 26;
   } else if (fittableWeeks >= 13) {
-    return 13; 
+    return 13;
   } else {
-    return Math.max(8, fittableWeeks); 
+    return Math.max(8, fittableWeeks);
   }
 };
 
@@ -53,17 +47,14 @@ const YearHeatmapWidgetComponent: React.FC<YearHeatmapWidgetProps> = ({
     'heatmap'
   );
 
-  
   const currentYear = new Date().getFullYear();
   const [selectedYear, setSelectedYear] = useState(currentYear);
 
-  
   const { dashboardData } = useDashboardData();
   const analyticsDateBasis =
     plugin?.settings?.trade?.analyticsDateBasis ?? 'entry';
   const allowReviewNavigation = analyticsDateBasis === 'entry';
 
-  
   const availableYears = useMemo(() => {
     if (!dashboardData?.trades || dashboardData.trades.length === 0) {
       return [currentYear];
@@ -82,7 +73,6 @@ const YearHeatmapWidgetComponent: React.FC<YearHeatmapWidgetProps> = ({
       }
     }
 
-    
     yearsSet.add(currentYear);
     return Array.from(yearsSet).sort((a, b) => b - a);
   }, [dashboardData?.trades, currentYear, analyticsDateBasis, plugin]);
@@ -103,7 +93,6 @@ const YearHeatmapWidgetComponent: React.FC<YearHeatmapWidgetProps> = ({
 
   useEffect(() => {}, []);
 
-  
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
@@ -115,7 +104,6 @@ const YearHeatmapWidgetComponent: React.FC<YearHeatmapWidgetProps> = ({
         const width = entry.contentRect.width;
         const newMaxWeeks = calculateMaxWeeks(width);
 
-        
         if (debounceTimer) window.clearTimeout(debounceTimer);
         debounceTimer = window.setTimeout(() => {
           setMaxWeeks(newMaxWeeks);
@@ -125,7 +113,6 @@ const YearHeatmapWidgetComponent: React.FC<YearHeatmapWidgetProps> = ({
 
     resizeObserver.observe(container);
 
-    
     const initialWidth = container.getBoundingClientRect().width;
     setMaxWeeks(calculateMaxWeeks(initialWidth));
 
@@ -141,7 +128,6 @@ const YearHeatmapWidgetComponent: React.FC<YearHeatmapWidgetProps> = ({
     }
 
     try {
-      
       const drcService = await plugin.serviceManager.getDRCService();
       await drcService.openDRC(date);
     } catch (error) {
@@ -149,8 +135,6 @@ const YearHeatmapWidgetComponent: React.FC<YearHeatmapWidgetProps> = ({
     }
   };
 
-  
-  
   const getHeaderText = () => {
     if (maxWeeks === null) return '';
 
@@ -171,38 +155,30 @@ const YearHeatmapWidgetComponent: React.FC<YearHeatmapWidgetProps> = ({
     }
   };
 
-  
   const handleYearSelect = (year: number) => {
     setSelectedYear(year);
     setViewMode('heatmap');
   };
 
-  
   const getSkeletonHeaderWidth = () => {
     if (maxWeeks === null) return '95px';
-    if (!maxWeeks) return '100px'; 
-    if (maxWeeks <= 13) return '90px'; 
-    if (maxWeeks <= 26) return '95px'; 
+    if (!maxWeeks) return '100px';
+    if (maxWeeks <= 13) return '90px';
+    if (maxWeeks <= 26) return '95px';
     return '100px';
   };
 
-  
   const skeletonColumns = maxWeeks ?? 26;
 
-  
   if (!dashboardData || maxWeeks === null) {
     return (
       <div ref={containerRef} className="journalit-home-heatmap">
-        
         <div className="journalit-home-heatmap__loading-header">
           <SkeletonText width={getSkeletonHeaderWidth()} height="11px" />
         </div>
 
-        
         <div className="journalit-home-heatmap__loading-center">
-          
           <div className="journalit-home-heatmap__loading-grid">
-            
             <div className="journalit-home-heatmap__loading-labels">
               {['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'].map((day) => (
                 <SkeletonBox
@@ -213,7 +189,6 @@ const YearHeatmapWidgetComponent: React.FC<YearHeatmapWidgetProps> = ({
                 />
               ))}
             </div>
-            
             <div className="journalit-home-heatmap__loading-columns">
               {Array.from({ length: skeletonColumns }).map((_, colIndex) => (
                 <div
@@ -237,11 +212,9 @@ const YearHeatmapWidgetComponent: React.FC<YearHeatmapWidgetProps> = ({
     );
   }
 
-  
   if (viewMode === 'year-selector') {
     return (
       <div ref={containerRef} className="journalit-home-heatmap">
-        
         <div className="journalit-home-heatmap__expanded-header">
           <span className="journalit-home-widget__eyebrow">
             {t('home.widget.heatmap.select-year')}
@@ -255,7 +228,6 @@ const YearHeatmapWidgetComponent: React.FC<YearHeatmapWidgetProps> = ({
           </button>
         </div>
 
-        
         <div className="journalit-home-heatmap__year-selector">
           <div className="journalit-home-heatmap__year-buttons">
             {availableYears.map((year) => (
@@ -277,7 +249,6 @@ const YearHeatmapWidgetComponent: React.FC<YearHeatmapWidgetProps> = ({
     );
   }
 
-  
   return (
     <div
       ref={containerRef}
@@ -292,9 +263,8 @@ const YearHeatmapWidgetComponent: React.FC<YearHeatmapWidgetProps> = ({
         }
       }}
     >
-      
       <div className="journalit-home-heatmap__header">
-        <span className="journalit-home-widget__eyebrow">
+        <span className="journalit-home-widget__eyebrow journalit-cap-label">
           {getHeaderText()}
           <CurrencyConversionInfo
             metadata={buildCurrencyConversionMetadata(dashboardData?.metrics)}
@@ -320,8 +290,6 @@ const YearHeatmapWidgetComponent: React.FC<YearHeatmapWidgetProps> = ({
           }
           height="100%"
           maxWeeks={maxWeeks}
-          
-          
           rollingMode={maxWeeks !== undefined && selectedYear === currentYear}
         />
       </div>

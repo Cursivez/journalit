@@ -268,7 +268,6 @@ function decodeSuccess(
   return { ticket: value.ticket, expiresAt: value.expiresAt };
 }
 
-
 const GATEWAY_STATUSES: ReadonlySet<number> = new Set([502, 503, 504]);
 
 function decodeKnownError(
@@ -278,9 +277,6 @@ function decodeKnownError(
   try {
     value = parseResponseObject(response);
   } catch (error) {
-    
-    
-    
     if (GATEWAY_STATUSES.has(response.status)) throw transportError();
     throw error;
   }

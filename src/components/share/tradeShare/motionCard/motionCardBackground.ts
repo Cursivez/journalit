@@ -1,6 +1,4 @@
-
 import type { Lang } from '../../../../lang/locale/en';
-
 
 const MAX_ANIMATED_FRAMES = 900;
 const MAX_ANIMATED_FRAME_EDGE = 1280;
@@ -9,7 +7,6 @@ const RGBA_BYTES = 4;
 
 const MIN_FRAME_SECONDS = 0.02;
 const DEFAULT_FRAME_SECONDS = 0.1;
-
 const MAX_SOUND_BYTES = 300 * 1024 * 1024;
 const MAX_SOUND_SECONDS = 600;
 export const MOTION_CARD_SAMPLE_RATE = 48_000;
@@ -24,12 +21,9 @@ export interface MotionBackground {
   readonly name: string;
   readonly width: number;
   readonly height: number;
-  
   readonly seconds: number | null;
   readonly audio: AudioBuffer | null;
-  
   frameNow(time: number): CanvasImageSource;
-  
   frameAt(time: number): Promise<CanvasImageSource>;
   startPreview(): void;
   restartPreview(): void;
@@ -44,8 +38,6 @@ const IDLE_PREVIEW = {
 };
 
 async function loadStill(blob: Blob, name: string): Promise<MotionBackground> {
-  
-  
   const url = URL.createObjectURL(blob);
   const image = createEl('img');
   image.src = url;
@@ -105,8 +97,6 @@ async function decodeAnimatedFrames(
     if (count < 2) return frames;
     const total = Math.min(count, MAX_ANIMATED_FRAMES);
     let endsAt = 0;
-    
-    
     for (let index = 0; index < total; index++) {
       throwIfCancelled(signal);
       const { image } = await decoder.decode({ frameIndex: index });
@@ -172,7 +162,6 @@ async function decodeSound(blob: Blob, seconds: number) {
     const context = new OfflineAudioContext(2, 1, MOTION_CARD_SAMPLE_RATE);
     return await context.decodeAudioData(await blob.arrayBuffer());
   } catch {
-    
     return null;
   }
 }
@@ -198,8 +187,6 @@ async function loadVideo(
   name: string,
   signal: AbortSignal
 ): Promise<MotionBackground> {
-  
-  
   const url = URL.createObjectURL(blob);
   const video = createEl('video');
   video.muted = true;
@@ -215,7 +202,6 @@ async function loadVideo(
     video.load();
     URL.revokeObjectURL(url);
   };
-  
   signal.addEventListener('abort', release, { once: true });
   try {
     await new Promise<void>((resolve, reject) => {
@@ -246,7 +232,6 @@ async function loadVideo(
   signal.removeEventListener('abort', release);
   const play = () => {
     video.play().catch((error: unknown) => {
-      
       if (error instanceof Error && error.name === 'AbortError') return;
       console.error('[Journalit] Card background did not play:', error);
     });

@@ -15,7 +15,6 @@ interface TradeFormNavigationOptions {
   applySavedLayout: (layout: TradeFormLayoutSettings) => void;
 }
 
-
 export function useTradeFormNavigation({
   initialTab,
   canShowDetailsTab,
@@ -26,7 +25,6 @@ export function useTradeFormNavigation({
   applySavedLayout,
 }: TradeFormNavigationOptions) {
   const [activeTab, setActiveTab] = useState(initialTab);
-  
   const effectiveActiveTab: TradeFormTab =
     (activeTab === 'details' && !canShowDetailsTab) ||
     (activeTab === 'advanced' && !canShowAdvancedTab)

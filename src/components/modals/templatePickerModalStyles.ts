@@ -1,5 +1,3 @@
-
-
 export const TEMPLATE_PICKER_MODAL_STYLES = `
 
 .journalit-template-picker-modal .template-picker-container {
@@ -31,6 +29,7 @@ export const TEMPLATE_PICKER_MODAL_STYLES = `
   max-height: 60vh;
   min-height: 200px;
   overflow-y: auto;
+  scrollbar-gutter: stable;
   padding-right: 4px;
 }
 

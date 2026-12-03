@@ -17,7 +17,6 @@ export interface GraphTarget {
 }
 
 export interface GraphIndex {
-  
   nestedVaultRoots: string[];
   frontmatterByPath: Map<string, Record<string, unknown>>;
   readErrors: Array<{ filePath: string; message: string }>;

@@ -1,5 +1,10 @@
 import { logger } from '../utils/logger';
 import { normalizeExpectancyBenchmark } from './expectancyBenchmark';
+import {
+  normalizeRollingBiasWinRatePeriod,
+  normalizeRollingStatsWindows,
+  normalizeRollingWinLossPeriod,
+} from './dashboardRollingWindows';
 import { normalizeSavedComparisons } from '../components/dashboard/compare/dashboardComparison';
 import {
   normalizeStoredPersonalProfiles,
@@ -11,7 +16,7 @@ import {
 } from '../services/propChallenge/PropChallengeStorageCompatibility';
 
 
-import { App, Notice, PluginManifest } from 'obsidian';
+import { App, PluginManifest } from 'obsidian';
 import {
   JournalitSettings,
   DEFAULT_SETTINGS,
@@ -20,12 +25,14 @@ import {
   type EconomicCalendarImpact,
   type EconomicCalendarSettings,
   resolveTradeFormLayoutSettings,
+  resolveBuiltInReviewLayoutEdition,
   QUICK_LINK_ACTIONS,
   QuickLinkAction,
   SidebarNavItem,
   type EntityShortcut,
 } from './types';
 import { isEconomicCalendarCurrency } from '../services/economicCalendar/economicCalendarScope';
+import { normalizeImpactOverrides } from '../services/economicCalendar/impactOverrides';
 import {
   DEFAULT_TRADING_DAY_CUTOFF_TIME,
   TRADING_DAY_CUTOFF_END_OF_DAY_MIGRATION_VERSION,
@@ -82,6 +89,7 @@ import {
 } from '../demo/DemoManifest';
 import { sanitizeAccountAgentIds } from '../services/agent/identity/accountIdentityStore';
 import { isCanonicalNonNilUuid } from '../utils/uuid';
+import { notify } from '../utils/notify';
 
 
 const BACKUP_FILENAME = 'data.backup.json';
@@ -183,6 +191,7 @@ function normalizeEconomicCalendarSettings(
     
     includeHolidays: record.includeHolidays !== false,
     autoImport: record.autoImport === true,
+    impactOverrides: normalizeImpactOverrides(record.impactOverrides),
   };
 }
 
@@ -1109,7 +1118,7 @@ export class SettingsManager {
     if (recoveredFromBackup) {
       
       this.plugin.app.workspace.onLayoutReady(() => {
-        new Notice(t('notice.info.settings-recovered'), 10000);
+        notify(t('notice.info.settings-recovered'), 'long');
       });
     }
 
@@ -2009,6 +2018,15 @@ export class SettingsManager {
           saved.dashboard.ratingPerformanceMetric,
           defaults.dashboard?.ratingPerformanceMetric || 'net'
         ),
+        rollingStatsWindows: normalizeRollingStatsWindows(
+          saved.dashboard.rollingStatsWindows
+        ),
+        rollingWinLossRatioPeriod: normalizeRollingWinLossPeriod(
+          saved.dashboard.rollingWinLossRatioPeriod
+        ),
+        rollingBiasWinRatePeriod: normalizeRollingBiasWinRatePeriod(
+          saved.dashboard.rollingBiasWinRatePeriod
+        ),
         savedComparisons: normalizeSavedComparisons(
           saved.dashboard.savedComparisons
         ),
@@ -2162,6 +2180,15 @@ export class SettingsManager {
           [],
       };
     }
+
+    merged.reviewV2 = {
+      ...merged.reviewV2,
+      customWidgetTypes: merged.reviewV2?.customWidgetTypes ?? [],
+      builtInLayoutEdition: resolveBuiltInReviewLayoutEdition(
+        saved.reviewV2?.builtInLayoutEdition,
+        existingInstall
+      ),
+    };
 
     
     if (saved.templates) {

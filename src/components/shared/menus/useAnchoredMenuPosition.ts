@@ -108,8 +108,6 @@ export function useAnchoredMenuPosition({
         0,
         Math.min(maxHeight, openUpward ? spaceAbove : spaceBelow)
       );
-      
-      
       const measuredHeight = menuRef.current?.getBoundingClientRect().height;
       const menuHeight = measuredHeight
         ? Math.min(measuredHeight, clampedMaxHeight)

@@ -1,5 +1,3 @@
-
-
 import React from 'react';
 import { EmptyState } from '../../shared/EmptyState';
 import { Import } from '../../shared/icons/ObsidianIcon';
@@ -77,7 +75,6 @@ export const DashboardContent: React.FC<DashboardContentProps> = React.memo(
   }) => {
     const plugin = usePlugin();
 
-    
     const handleOpenTradeForm = () => {
       if (!plugin || !plugin.app) return;
       const drawer = new TradeFormDrawer({ app: plugin.app, plugin });
@@ -89,15 +86,12 @@ export const DashboardContent: React.FC<DashboardContentProps> = React.memo(
       void plugin.viewManager.openCSVImportView();
     };
 
-    
-    
     const compareSource = useDashboardCompareData();
     const compareIsEmpty =
       compareSource === null ||
       (compareSource.dashboardSnapshot !== null &&
         hasNoTrades(compareSource.dashboardSnapshot.data));
 
-    
     if (
       !isLoading &&
       dashboardData &&
@@ -126,9 +120,7 @@ export const DashboardContent: React.FC<DashboardContentProps> = React.memo(
 
     return (
       <>
-        
         <div className="journalit-dashboard-unified-container">
-          
           <GuideTargetContainer
             className="journalit-dashboard-section-wrapper"
             targetId={DASHBOARD_METRICS_SECTION_TARGET_ID}
@@ -136,7 +128,6 @@ export const DashboardContent: React.FC<DashboardContentProps> = React.memo(
             <TopSection isEditing={isEditing} />
           </GuideTargetContainer>
 
-          
           <GuideTargetContainer
             className="journalit-dashboard-section-wrapper"
             targetId={DASHBOARD_BOTTOM_SECTION_TARGET_ID}
@@ -145,7 +136,6 @@ export const DashboardContent: React.FC<DashboardContentProps> = React.memo(
           </GuideTargetContainer>
         </div>
 
-        
         {showUnifiedSelector && (
           <UnifiedComponentSelector
             activeMetrics={activeMetrics}

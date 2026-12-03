@@ -13,7 +13,6 @@ function marketBiasDirectionLabel(bias: MarketBiasDirection): string {
   }
 }
 
-
 export function tradeBiasAlignmentLabel(alignment: TradeBiasAlignment): string {
   switch (alignment) {
     case 'with':
@@ -27,7 +26,6 @@ export function tradeBiasAlignmentLabel(alignment: TradeBiasAlignment): string {
   }
 }
 
-
 export function tradeMarketBiasCellLabel(bias: TradeMarketBias): string | null {
   switch (bias.alignment) {
     case 'none':
@@ -40,7 +38,6 @@ export function tradeMarketBiasCellLabel(bias: TradeMarketBias): string | null {
       return t('tradelog.bias.cell.against');
   }
 }
-
 
 export function tradeMarketBiasHoverLines(bias: TradeMarketBias): string[] {
   if (bias.bias === null) return [];
@@ -72,7 +69,6 @@ export function tradeMarketBiasHoverLines(bias: TradeMarketBias): string[] {
       ]
     : [first];
 }
-
 
 export function tradeMarketBiasLabel(bias: TradeMarketBias): string | null {
   switch (bias.alignment) {

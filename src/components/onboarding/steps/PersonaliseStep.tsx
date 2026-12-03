@@ -1,5 +1,3 @@
-
-
 import React, { useId, useState } from 'react';
 import { Button } from '../../ui/Button';
 import { t } from '../../../lang/helpers';
@@ -19,7 +17,6 @@ export interface PersonaliseAnswers {
 
 interface PersonaliseStepProps {
   initial: OnboardingAnswers;
-  
   askAssetFocus: boolean;
   busy: boolean;
   onContinue: (answers: PersonaliseAnswers) => void | Promise<void>;
@@ -130,9 +127,6 @@ export const PersonaliseStep: React.FC<PersonaliseStepProps> = ({
     <div className="feature-selection-step choose-path-step choose-path-step-no-graphic personalise-step">
       <div className="feature-content-wrapper">
         <div className="feature-left">
-          <div className="explore-kicker">
-            {t('onboarding.personalise.kicker')}
-          </div>
           <div className="step-header explore-header">
             <h2>{t('onboarding.personalise.title')}</h2>
             <p className="step-subtitle">

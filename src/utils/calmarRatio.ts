@@ -22,7 +22,6 @@ type CalmarResult =
   | { value: number; reason?: never }
   | { value?: never; reason: CalmarUnavailableReason };
 
-
 export function calculateCalmarRatio(
   analytics: ReturnType<typeof analyzeDrawdown>,
   capitalBasis: DrawdownCapitalBasis | undefined
@@ -44,7 +43,6 @@ export function calculateCalmarRatio(
   let start = Infinity;
   let end = -Infinity;
   for (const point of analytics.points) {
-    
     if (point.basisValue === null || point.basisValue <= 0)
       return { reason: 'non-positive-equity' };
     const realizedAt = point.realizedAtMs;
@@ -55,7 +53,6 @@ export function calculateCalmarRatio(
   }
 
   const days = (end - start) / DAY_MS;
-  
   if (days < 1) return { reason: 'short-history' };
   const endingEquity =
     analytics.points[analytics.points.length - 1].basisValue!;

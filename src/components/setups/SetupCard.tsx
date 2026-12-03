@@ -54,11 +54,16 @@ const setupCardClassName = (
     .filter(Boolean)
     .join(' ');
 
-const lastTradedLabel = (metrics: SetupViewModel['metrics']): string =>
-  metrics.totalTrades > 0
-    ? formatRelativeDateLabel(metrics.lastTradeDate)
-    : t('setups.view.date.never');
-
+const lastTradedLabel = ({
+  metrics,
+  tradedOutsideRange,
+}: SetupViewModel): string => {
+  if (metrics.totalTrades > 0)
+    return `${t('setups.view.metric.last-traded')}: ${formatRelativeDateLabel(metrics.lastTradeDate)}`;
+  return tradedOutsideRange
+    ? t('setups.view.metric.not-in-range')
+    : `${t('setups.view.metric.last-traded')}: ${t('setups.view.date.never')}`;
+};
 
 const SetupCardHeaderMeta: React.FC<{
   tags: string[];
@@ -218,9 +223,7 @@ export const SetupCard: React.FC<{
       <div className="journalit-setup-card__footer">
         <span className="journalit-setup-card__reviewed">
           <Calendar size={14} aria-hidden="true" />
-          <span>
-            {t('setups.view.metric.last-traded')}: {lastTradedLabel(metrics)}
-          </span>
+          <span>{lastTradedLabel(viewModel)}</span>
         </span>
         <span className="journalit-setup-card__trades">
           <SetupTradeCount count={metrics.totalTrades} />

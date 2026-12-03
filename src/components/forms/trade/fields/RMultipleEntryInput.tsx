@@ -1,5 +1,3 @@
-
-
 import React from 'react';
 import { NumberInput } from '../../../core/NumberInput';
 import {
@@ -47,8 +45,6 @@ export function RMultipleEntryInput({
   const storedCurrencyValue = data[field];
   const hasTypedR = data.rEntries !== undefined && field in data.rEntries;
 
-  
-  
   let hint: string | null;
   if (risk.status === 'known') {
     hint = hideDollarAmounts
@@ -67,8 +63,6 @@ export function RMultipleEntryInput({
     !hasTypedR &&
     typeof storedCurrencyValue === 'number'
   ) {
-    
-    
     hint = t('form.r-entry.saved-without-risk', {
       amount: formatValue({
         kind: 'pnl',
@@ -93,7 +87,6 @@ export function RMultipleEntryInput({
         placeholder={placeholder}
       />
       {!error && hint && <span className="calculated-risk-hint">{hint}</span>}
-      
       {risk.status === 'unknown' && data.rEntries?.[field] !== undefined && (
         <RiskAmountActions />
       )}

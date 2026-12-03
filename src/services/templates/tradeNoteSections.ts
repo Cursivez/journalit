@@ -1,5 +1,3 @@
-
-
 import type JournalitPlugin from '../../main';
 import type { TradeNoteBodySection } from '../../types/reviewV2';
 import { resolveDefaultTradeTemplate } from './defaultTradeTemplateMetadata';
@@ -16,7 +14,6 @@ function renderTradeNoteSections(
       const level = Math.max(1, Math.min(6, Math.round(section.level)));
       lines.push(`${'#'.repeat(level)} ${text}`);
     } else {
-      
       if (!section.text.trim()) continue;
       lines.push(section.text.trimEnd(), '');
     }
@@ -24,7 +21,6 @@ function renderTradeNoteSections(
   while (lines.length > 0 && lines[lines.length - 1] === '') lines.pop();
   return lines.join('\n');
 }
-
 
 export function getDefaultTradeNoteSectionsMarkdown(
   plugin: JournalitPlugin

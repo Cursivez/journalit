@@ -1,5 +1,3 @@
-
-
 import React, { memo, useState, useCallback, useMemo, useReducer } from 'react';
 import { TFile } from 'obsidian';
 import { FolderOpen } from '../../shared/icons/ObsidianIcon';

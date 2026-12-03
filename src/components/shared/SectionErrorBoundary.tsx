@@ -3,7 +3,6 @@ import { t } from '../../lang/helpers';
 import { Button } from '../ui/Button';
 
 interface SectionErrorBoundaryProps {
-  
   name: string;
   children: React.ReactNode;
 }
@@ -11,7 +10,6 @@ interface SectionErrorBoundaryProps {
 interface SectionErrorBoundaryState {
   hasError: boolean;
 }
-
 
 export class SectionErrorBoundary extends React.Component<
   SectionErrorBoundaryProps,
@@ -39,7 +37,6 @@ export class SectionErrorBoundary extends React.Component<
     );
   }
 }
-
 
 export function SectionErrorFallback({
   onRetry,

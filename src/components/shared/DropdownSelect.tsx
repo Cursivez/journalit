@@ -17,10 +17,9 @@ import {
 interface DropdownSelectOption {
   value: string;
   label: string;
-  
   group?: string;
-  
   description?: string;
+  leading?: React.ReactNode;
 }
 
 interface DropdownSelectProps {
@@ -28,31 +27,25 @@ interface DropdownSelectProps {
   value: string;
   options: DropdownSelectOption[];
   onChange: (value: string) => void;
-  
   onBeforeChange?: (value: string) => boolean;
+  onOpen?: () => void;
   ariaLabel: string;
   
   ariaLabelledBy?: string;
   ariaDescribedBy?: string;
   placeholder?: string;
   disabled?: boolean;
-  
   invalid?: boolean;
   className?: string;
   leadingContent?: React.ReactNode;
   triggerRef?: React.Ref<HTMLButtonElement>;
-  
   menuWidth?: 'trigger' | 'content';
-  
   showOptionTooltips?: boolean;
-  
   showSelectionIndicator?: boolean;
-  
   variant?: 'field' | 'button';
-  
   width?: 'fill' | 'content';
+  trigger?: { className: string; content: React.ReactNode };
 }
-
 
 function DropdownSelectSummary({
   text,
@@ -82,12 +75,59 @@ function DropdownSelectSummary({
   );
 }
 
+function DropdownSelectDefaultTrigger({
+  leadingContent,
+  text,
+  sizerLabels,
+  isOpen,
+}: {
+  leadingContent: React.ReactNode;
+  text: string;
+  sizerLabels: ReadonlyArray<string | undefined> | null;
+  isOpen: boolean;
+}) {
+  return (
+    <>
+      {leadingContent}
+      <DropdownSelectSummary text={text} sizerLabels={sizerLabels} />
+      <ChevronDown
+        size={14}
+        className={`journalit-dropdown-select__chevron${isOpen ? ' is-open' : ''}`}
+        aria-hidden="true"
+      />
+    </>
+  );
+}
+
+function dropdownSelectRootClassName({
+  hasCustomTrigger,
+  variant,
+  width,
+  className,
+}: {
+  hasCustomTrigger: boolean;
+  variant: DropdownSelectProps['variant'];
+  width: DropdownSelectProps['width'];
+  className: string | undefined;
+}): string {
+  return [
+    'journalit-dropdown-select',
+    hasCustomTrigger && 'journalit-dropdown-select--custom',
+    variant === 'button' && 'journalit-dropdown-select--button',
+    width === 'content' && 'journalit-dropdown-select--content',
+    className,
+  ]
+    .filter(Boolean)
+    .join(' ');
+}
+
 export function DropdownSelect({
   id,
   value,
   options,
   onChange,
   onBeforeChange,
+  onOpen,
   ariaLabel,
   ariaLabelledBy,
   ariaDescribedBy,
@@ -102,6 +142,7 @@ export function DropdownSelect({
   showOptionTooltips = true,
   showSelectionIndicator = true,
   variant = 'field',
+  trigger,
 }: DropdownSelectProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
@@ -138,14 +179,14 @@ export function DropdownSelect({
 
   const openMenu = useCallback(
     (index = selectedIndex) => {
-      
       if (!options.length) return;
       typeaheadBufferRef.current = '';
       lastTypeaheadAtRef.current = 0;
       setActiveIndex(index);
       setIsOpen(true);
+      onOpen?.();
     },
-    [options.length, selectedIndex]
+    [onOpen, options.length, selectedIndex]
   );
   const menuPosition = useAnchoredMenuPosition({
     isOpen,
@@ -165,7 +206,6 @@ export function DropdownSelect({
         onBeforeChange &&
         !onBeforeChange(option.value)
       ) {
-        
         closeMenu(false);
         return;
       }
@@ -236,14 +276,19 @@ export function DropdownSelect({
   return (
     <div
       ref={rootRef}
-      className={`journalit-dropdown-select${variant === 'button' ? ' journalit-dropdown-select--button' : ''}${width === 'content' ? ' journalit-dropdown-select--content' : ''}${className ? ` ${className}` : ''}`}
+      className={dropdownSelectRootClassName({
+        hasCustomTrigger: trigger !== undefined,
+        variant,
+        width,
+        className,
+      })}
     >
       <button
         id={id}
         ref={setTriggerRef}
         type="button"
         aria-describedby={ariaDescribedBy}
-        className="journalit-dropdown-select__trigger"
+        className={trigger?.className ?? 'journalit-dropdown-select__trigger'}
         {...(ariaLabelledBy
           ? { 'aria-labelledby': ariaLabelledBy }
           : { 'aria-label': ariaLabel })}
@@ -263,20 +308,20 @@ export function DropdownSelect({
           }
         }}
       >
-        {leadingContent}
-        <DropdownSelectSummary
-          text={selectedLabel ?? placeholder ?? ariaLabel}
-          sizerLabels={
-            width === 'content'
-              ? [placeholder, ...options.map((option) => option.label)]
-              : null
-          }
-        />
-        <ChevronDown
-          size={14}
-          className={`journalit-dropdown-select__chevron${isOpen ? ' is-open' : ''}`}
-          aria-hidden="true"
-        />
+        {trigger ? (
+          trigger.content
+        ) : (
+          <DropdownSelectDefaultTrigger
+            leadingContent={leadingContent}
+            text={selectedLabel ?? placeholder ?? ariaLabel}
+            sizerLabels={
+              width === 'content'
+                ? [placeholder, ...options.map((option) => option.label)]
+                : null
+            }
+            isOpen={isOpen}
+          />
+        )}
       </button>
       {isOpen &&
         createPortal(
@@ -322,13 +367,13 @@ export function DropdownSelect({
                     className={`journalit-dropdown-select__option${option.description ? ' journalit-dropdown-select__option--described' : ''}${selected ? ' is-selected' : ''}`}
                     role="option"
                     
-                    
                     aria-label={showOptionTooltips ? option.label : undefined}
                     aria-selected={selected}
                     tabIndex={index === activeIndex ? 0 : -1}
                     onMouseEnter={() => setActiveIndex(index)}
                     onClick={() => selectOption(index)}
                   >
+                    {option.leading}
                     {option.description ? (
                       <span className="journalit-dropdown-select__option-text">
                         <span className="journalit-dropdown-select__option-label">

@@ -1,5 +1,4 @@
 import { useRef, useState } from 'react';
-import { Notice } from 'obsidian';
 import type JournalitPlugin from '../../../../main';
 import { t } from '../../../../lang/helpers';
 import { eventBus } from '../../../../services/events/EventBus';
@@ -11,6 +10,7 @@ import {
   readTradeFormEntryPreferences,
   type TradeFormEntryPreferences,
 } from '../tradeFormEntryPreferences';
+import { notify, notifyError } from '../../../../utils/notify';
 
 interface TradeFormLayoutSaveOptions {
   plugin: JournalitPlugin;
@@ -18,7 +18,6 @@ interface TradeFormLayoutSaveOptions {
   onSave?: (layout: TradeFormLayoutSettings) => void;
   savingStateRef?: { current: boolean };
 }
-
 
 export function useTradeFormLayoutSave({
   plugin,
@@ -29,7 +28,6 @@ export function useTradeFormLayoutSave({
   const [isSaving, setIsSaving] = useState(false);
   const saveInFlightRef = useRef(false);
 
-  
   const saveLayout = async (
     layout: TradeFormLayoutSettings,
     entry: TradeFormEntryPreferences
@@ -48,7 +46,6 @@ export function useTradeFormLayoutSave({
       try {
         await plugin.saveSettings();
       } catch (error) {
-        
         if (trade.tradeFormLayout === resolvedLayout) {
           trade.tradeFormLayout = previousLayout;
         }
@@ -68,12 +65,12 @@ export function useTradeFormLayoutSave({
         section: 'trade',
         source: 'trade-form-layout',
       });
-      new Notice(t('form.layout.saved'));
+      notify(t('form.layout.saved'));
       onSave?.(resolvedLayout);
     } catch (error) {
       console.error('Failed to save trade form layout settings:', error);
       const message = error instanceof Error ? error.message : String(error);
-      new Notice(t('notice.error.save-settings', { error: message }));
+      notifyError(t('notice.error.save-settings'), message);
     } finally {
       saveInFlightRef.current = false;
       if (savingStateRef) savingStateRef.current = false;

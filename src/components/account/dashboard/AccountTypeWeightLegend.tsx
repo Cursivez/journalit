@@ -1,20 +1,16 @@
-
-
 import React from 'react';
 import { AccountTypeWeightData } from './weightUtils';
 import { t } from '../../../lang/helpers';
 import { cssVars } from '../../../styles/inlineStylePolicy';
 import { useDisplayFormatter } from '../../../hooks/useDisplayPolicy';
 
-
 interface AccountTypeWeightLegendProps {
-  weightData: AccountTypeWeightData[]; 
-  className?: string; 
-  dotSize?: number; 
-  showPercentages?: boolean; 
-  maxItemsPerRow?: number; 
+  weightData: AccountTypeWeightData[];
+  className?: string;
+  dotSize?: number;
+  showPercentages?: boolean;
+  maxItemsPerRow?: number;
 }
-
 
 const LegendItem: React.FC<{
   data: AccountTypeWeightData;
@@ -40,33 +36,34 @@ const LegendItem: React.FC<{
         aria-hidden="true"
       />
       <span className="legend-text">
-        <span className="legend-type-name">{data.displayName}</span>
+        <span className="legend-type-name journalit-cap-label">
+          {data.displayName}
+        </span>
         {showPercentage && (
-          <span className="legend-percentage">{formattedPercent}</span>
+          <span className="legend-percentage journalit-cap-label">
+            {formattedPercent}
+          </span>
         )}
       </span>
     </div>
   );
 };
 
-
 export const AccountTypeWeightLegend: React.FC<
   AccountTypeWeightLegendProps
 > = ({
   weightData,
   className = '',
-  dotSize = 12,
+  dotSize = 11,
   showPercentages = true,
   maxItemsPerRow: _maxItemsPerRow = 6,
 }) => {
   const { formatValue } = useDisplayFormatter();
 
-  
   if (!weightData || weightData.length === 0) {
     return null;
   }
 
-  
   const orderedData = weightData;
 
   return (

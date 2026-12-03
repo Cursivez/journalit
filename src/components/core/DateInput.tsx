@@ -26,7 +26,6 @@ const DATE_PLACEHOLDER_KEYS = {
   year: 'datepicker.placeholder.year',
 } satisfies Record<DateSegment, Parameters<typeof t>[0]>;
 
-
 export function DateInput({
   label,
   initialValue,
@@ -34,6 +33,7 @@ export function DateInput({
   minDate,
   onPickerOpen,
   onPickerClose,
+  disabled = false,
 }: {
   label: string;
   initialValue: Date | null;
@@ -41,14 +41,13 @@ export function DateInput({
   minDate?: Date;
   onPickerOpen?: (surface: DatePickerSurface) => void;
   onPickerClose?: () => void;
+  disabled?: boolean;
 }) {
   const [draft, setDraft] = useState(() => dateToDraft(initialValue));
   const [showIncomplete, setShowIncomplete] = useState(false);
   const lastValid = useRef(initialValue);
   const containerRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
-  
-  
   const pickerRef = useRef<DatePickerSurface | null>(null);
   const segmentRefs = useRef<
     Partial<Record<DateSegment, HTMLInputElement | null>>
@@ -58,9 +57,6 @@ export function DateInput({
   const format = getUserDateFormat();
   const order = dateSegmentOrder(format);
   const result = resolveDateDraft(draft);
-  
-  
-  
   const error = dateInputError(result, showIncomplete, false);
 
   const update = (next: DateDraft, deferShortYear = false) => {
@@ -151,6 +147,7 @@ export function DateInput({
                   inputMode="numeric"
                   autoComplete="off"
                   spellCheck={false}
+                  disabled={disabled}
                   className="segment-input journalit-fast-datetime__segment"
                   data-segment={field}
                   data-year-extended={
@@ -172,7 +169,6 @@ export function DateInput({
                       { ...draft, [field]: value },
                       field === 'year' && value.length === 2
                     );
-                    
                     if (
                       value.length === DATE_SEGMENT_LENGTHS[field] &&
                       /^\d+$/.test(value) &&
@@ -220,6 +216,7 @@ export function DateInput({
           type="button"
           className="clickable-icon journalit-fast-datetime__calendar-button"
           aria-label={t('datetime.aria.open-picker')}
+          disabled={disabled}
           onClick={(event) => {
             event.preventDefault();
             openPicker();

@@ -6,7 +6,7 @@ import { normalizeAccountLookupKey } from '../../trade/core/TradeAccountIdentity
 import { isAccountAgentId } from './accountIdentityStore';
 import type { SetupService } from '../../setup/SetupService';
 import type { Setup } from '../../setup/types';
-import { normalizeSetupKey } from '../../setup/setupIdentity';
+import { normalizeEntityKey } from '../../noteEntity/entityKey';
 import { normalizeSetupReadError } from '../../setup/setupReadErrors';
 import {
   compareSetupIdentityOrder,
@@ -92,7 +92,6 @@ export class AgentEntityIdentityService {
     );
   }
 
-  
   public async getOrCreateSetupIds(
     currentSetupRefs: readonly string[]
   ): Promise<ReadonlyMap<string, string | null>> {
@@ -131,7 +130,6 @@ export class AgentEntityIdentityService {
     return (await this.resolveSetupRecord(agentId))?.name ?? null;
   }
 
-  
   public async resolveSetupIds(
     agentIds: readonly string[]
   ): Promise<ReadonlyMap<string, string | null>> {
@@ -249,10 +247,10 @@ export class AgentEntityIdentityService {
 
   private findSetupRefCandidates(setups: Setup[], raw: string): Setup[] {
     const trimmed = raw.trim();
-    const normalized = normalizeSetupKey(trimmed);
+    const normalized = normalizeEntityKey(trimmed);
     return setups.filter(
       (setup) =>
-        setup.name === trimmed || normalizeSetupKey(setup.name) === normalized
+        setup.name === trimmed || normalizeEntityKey(setup.name) === normalized
     );
   }
 }

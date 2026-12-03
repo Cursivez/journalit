@@ -79,8 +79,6 @@ interface ClassifiedCatalog<Entry> {
 
 function safeIdentity(value: unknown): string | undefined {
   if (typeof value !== 'string') return undefined;
-  
-  
   if (value.includes('/') || value.includes('\\')) return undefined;
   return Array.from(value).slice(0, OPTION_NAME_LIMIT).join('');
 }

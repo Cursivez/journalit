@@ -1,5 +1,3 @@
-
-
 import type { App } from 'obsidian';
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { showConfirmationModal } from '../../../../components/shared/ConfirmationModal';
@@ -12,7 +10,8 @@ import {
   Trash2,
 } from '../../../../components/shared/icons/ObsidianIcon';
 import { Button } from '../../../../components/ui/Button';
-import { NoTooltipButton } from '../../../../components/ui/NoTooltipButton';
+import { Input } from '../../../../components/core/Input';
+import { IconButton } from '../../../../components/ui/IconButton';
 import { TradeGateSimulator } from '../../../../components/sessionMode/TradeGateSimulator';
 import { t } from '../../../../lang/helpers';
 import type {
@@ -44,7 +43,6 @@ interface TradeGateSectionProps {
   app: App;
   questions: TradeGateQuestion[];
   workflows: TradeGateWorkflow[];
-  
   getLatestTradeGate: () => {
     questions: TradeGateQuestion[];
     workflows: TradeGateWorkflow[];
@@ -62,7 +60,6 @@ interface TradeGateSectionActionsParams {
   expandedWorkflowId: string | null;
   setExpandedWorkflowId: React.Dispatch<React.SetStateAction<string | null>>;
 }
-
 
 function createTradeGateSectionActions({
   app,
@@ -85,7 +82,6 @@ function createTradeGateSectionActions({
     await persistTradeGate(next.questions, next.workflows);
   };
 
-  
   const openNodeEditor = (
     workflowId: string,
     nodeId: string,
@@ -112,7 +108,6 @@ function createTradeGateSectionActions({
     });
   };
 
-  
   const openLibraryQuestionEditor = (questionId: string | null) => {
     const { questions: latestQuestions, workflows: latestWorkflows } =
       getLatestTradeGate();
@@ -185,7 +180,6 @@ function createTradeGateSectionActions({
     });
   };
 
-  
   const addQuestionToWorkflow = async (
     workflowId: string,
     questionId: string
@@ -214,7 +208,6 @@ function createTradeGateSectionActions({
     await persistTradeGate(nextQuestions, nextWorkflows);
   };
 
-  
   const createQuestionInWorkflow = (workflowId: string) => {
     const { questions: latestQuestions, workflows: latestWorkflows } =
       getLatestTradeGate();
@@ -235,8 +228,6 @@ function createTradeGateSectionActions({
           { workflowId, nodeId: pendingNodeId },
           {
             ...result,
-            
-            
             createdNodes: [
               { id: pendingNodeId, questionId: result.question.id },
               ...result.createdNodes,
@@ -263,7 +254,6 @@ function createTradeGateSectionActions({
     });
   };
 
-  
   const addWorkflow = async () => {
     const latest = getLatestTradeGate();
     if (latest.workflows.length === 0) {
@@ -374,11 +364,11 @@ export function TradeGateSection({
           </div>
         </div>
         <div className="setting-item-control">
-          <Button size="sm" onClick={openLibrary}>
+          <Button size="small" onClick={openLibrary}>
             <BookOpen size={15} aria-hidden="true" />
             {t('settings.session-mode.trade-gate.library-title')}
           </Button>
-          <Button size="sm" onClick={() => void addWorkflow()}>
+          <Button size="small" onClick={() => void addWorkflow()}>
             <Plus size={15} aria-hidden="true" />
             {t('button.add')}
           </Button>
@@ -422,7 +412,6 @@ interface TradeGateWorkflowEditorProps {
   updateWorkflow: (updates: Partial<TradeGateWorkflow>) => Promise<void>;
   removeWorkflow: () => Promise<void>;
 }
-
 
 function buildStartChoices(
   workflow: TradeGateWorkflow,
@@ -502,7 +491,7 @@ function TradeGateWorkflowEditor({
         {isExpanded && (
           <>
             <Button
-              size="sm"
+              size="small"
               className={`journalit-session-mode-trade-gate-simulate-button${isSimulatorOpen ? ' is-active' : ''}`}
               aria-label={t('settings.session-mode.trade-gate.simulation.show')}
               aria-controls={simulationRegionId}
@@ -511,19 +500,20 @@ function TradeGateWorkflowEditor({
             >
               <Play size={15} aria-hidden="true" />
             </Button>
-            <Button size="sm" onClick={openQuestionPicker}>
+            <Button size="small" onClick={openQuestionPicker}>
               <Plus size={15} aria-hidden="true" />
               {t('settings.session-mode.trade-gate.add-question')}
             </Button>
           </>
         )}
-        <NoTooltipButton
-          label={t('button.delete')}
+        <IconButton
+          tooltip={false}
+          ariaLabel={t('button.delete')}
           className="journalit-session-mode-delete-window-button"
           onClick={() => void removeWorkflow()}
         >
           <Trash2 size={24} aria-hidden="true" />
-        </NoTooltipButton>
+        </IconButton>
       </div>
 
       {isExpanded && (
@@ -626,12 +616,12 @@ function TradeGateWorkflowNameInput({
   };
 
   return (
-    <input
+    <Input
       type="text"
       defaultValue={workflow.name}
       placeholder={t('settings.session-mode.trade-gate.name')}
-      onChange={(event) => updateName(event.target.value)}
-      className="setting-input journalit-settings-input journalit-session-mode-trade-gate-workflow-name-input"
+      onChange={updateName}
+      containerClassName="journalit-session-mode-trade-gate-workflow-name-input"
       aria-label={t('settings.session-mode.trade-gate.name')}
     />
   );

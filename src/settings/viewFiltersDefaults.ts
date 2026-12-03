@@ -13,10 +13,15 @@ import type {
   UnifiedFilters,
 } from '../components/shared/filters/types';
 import type {
+  PlanLinkFilter,
   TradeLogFilters,
   TradeStatus,
   TradeType,
 } from '../services/tradelog/types';
+import {
+  isPlanStatus,
+  type PlanStatus,
+} from '../services/plannedTrade/plannedTradeModel';
 import {
   cloneFilterExclusions,
   createFilterExclusions,
@@ -130,7 +135,19 @@ export const getActiveTradeTypeSelection = (
 export const getTradeTypeFilterActiveCount = (
   tradeTypes: TradeType[] | undefined,
   defaultTradeTypes: TradeType[]
-): number => getActiveTradeTypeSelection(tradeTypes, defaultTradeTypes).length;
+): number => {
+  if (tradeTypes?.length && sanitizeTradeTypes(tradeTypes).length === 0) {
+    return 1;
+  }
+  const defaultSelectsPlanned = defaultTradeTypes.includes('planned');
+  const selectsPlanned = tradeTypes?.length
+    ? tradeTypes.includes('planned')
+    : defaultSelectsPlanned;
+  return (
+    getActiveTradeTypeSelection(tradeTypes, defaultTradeTypes).length +
+    (selectsPlanned === defaultSelectsPlanned ? 0 : 1)
+  );
+};
 
 export const normalizeDashboardTradeTypes = (
   tradeTypes?: TradeType[]
@@ -143,12 +160,44 @@ export const normalizeDashboardTradeTypes = (
 
 const normalizeReviewTradeTypes = normalizeDashboardTradeTypes;
 
+const DEFAULT_TRADELOG_TRADE_TYPES: TradeType[] = [
+  ...DEFAULT_ALL_TRADE_TYPES,
+  'planned',
+];
+
 export const normalizeTradeLogTradeTypes = (
   tradeTypes?: TradeType[]
 ): TradeType[] => {
   const sanitized = sanitizeTradeTypes(tradeTypes);
-  return sanitized.length > 0 ? sanitized : [...DEFAULT_ALL_TRADE_TYPES];
+  const planned = tradeTypes?.includes('planned') === true;
+  if (sanitized.length === 0) {
+    return planned ? ['planned'] : [...DEFAULT_TRADELOG_TRADE_TYPES];
+  }
+  return planned ? [...sanitized, 'planned'] : sanitized;
 };
+
+export const migrateLegacyDefaultTradeLogTradeTypes = (
+  tradeTypes: TradeType[]
+): TradeType[] => {
+  if (tradeTypes.includes('planned')) return tradeTypes;
+  return sanitizeTradeTypes(tradeTypes).length ===
+    DEFAULT_ALL_TRADE_TYPES.length
+    ? [...DEFAULT_TRADELOG_TRADE_TYPES]
+    : tradeTypes;
+};
+
+const PLAN_LINK_FILTERS: readonly PlanLinkFilter[] = ['linked', 'unlinked'];
+
+const normalizePlanLinkFilters = (value: unknown): PlanLinkFilter[] => {
+  if (!Array.isArray(value)) return [];
+  const selected = PLAN_LINK_FILTERS.filter((filter) => value.includes(filter));
+  return selected.length === PLAN_LINK_FILTERS.length ? [] : selected;
+};
+
+const normalizePlanStatusFilters = (value: unknown): PlanStatus[] =>
+  Array.isArray(value)
+    ? [...new Set(value.filter((status) => isPlanStatus(status)))]
+    : [];
 
 const normalizeAccountPhaseScopes = (
   accountPhases: unknown
@@ -215,11 +264,13 @@ const DEFAULT_DASHBOARD_FILTERS: FilterState = {
 const DEFAULT_TRADELOG_FILTERS: TradeLogFilters = {
   dateRange: [null, null],
   viewLevel: 'trades',
-  tradeTypes: [...DEFAULT_ALL_TRADE_TYPES],
+  tradeTypes: [...DEFAULT_TRADELOG_TRADE_TYPES],
   statuses: [],
   reviewStatus: [],
   ratings: [],
   marketBias: [],
+  planLinks: [],
+  planStatuses: [],
   accounts: [],
   accountPhases: [],
   directions: [],
@@ -289,6 +340,8 @@ export const createTradeLogFilters = (): TradeLogFilters => ({
   reviewStatus: [...DEFAULT_TRADELOG_FILTERS.reviewStatus],
   ratings: [...DEFAULT_TRADELOG_FILTERS.ratings],
   marketBias: [...DEFAULT_TRADELOG_FILTERS.marketBias],
+  planLinks: [...DEFAULT_TRADELOG_FILTERS.planLinks],
+  planStatuses: [...DEFAULT_TRADELOG_FILTERS.planStatuses],
   accounts: [...DEFAULT_TRADELOG_FILTERS.accounts],
   accountPhases: DEFAULT_TRADELOG_FILTERS.accountPhases.map((scope) => ({
     ...scope,
@@ -413,6 +466,8 @@ export const normalizeTradeLogFilters = (
       : defaults.reviewStatus,
     ratings: normalizeRatingFilters(filters?.ratings),
     marketBias: normalizeTradeBiasFilters(filters?.marketBias),
+    planLinks: normalizePlanLinkFilters(filters?.planLinks),
+    planStatuses: normalizePlanStatusFilters(filters?.planStatuses),
     accounts: filters?.accounts ? [...filters.accounts] : defaults.accounts,
     accountPhases: normalizeAccountPhaseScopes(filters?.accountPhases),
     directions: filters?.directions

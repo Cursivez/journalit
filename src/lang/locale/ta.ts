@@ -16,7 +16,7 @@ const ta: Lang = {
   'tradelog.export.mobile':
     'கைபேசியில் கோப்பு பெட்டகத்தின் மூலக் கோப்புறையில் சேமிக்கப்படும்.',
   'tradelog.export.saved': 'ஏற்றுமதி பெட்டகத்தில் சேமிக்கப்பட்டது: {filename}',
-  'tradelog.export.failed': 'வர்த்தகங்களை ஏற்றுமதி செய்ய முடியவில்லை. மீண்டும் முயலவும்.',
+  'tradelog.export.failed': 'வர்த்தகங்களை ஏற்றுமதி செய்ய முடியவில்லை.',
   'tradelog.export.empty':
     'ஏற்றுமதி செய்ய பொருந்தும் வர்த்தகங்களோ தெரியும் தரவு நெடுவரிசைகளோ இல்லை.',
   'tradelog.export.guide':
@@ -35,6 +35,11 @@ const ta: Lang = {
   'trade-import.recovery.bybit-header.message':
     'தேர்ந்தெடுத்த தலைப்பு Bybit வர்த்தக வரலாற்றுடன் பொருந்தவில்லை. தலைப்பு வரிசையைச் சரிபார்க்கவும் அல்லது ஆர்டர் விலைகள் மட்டுமல்லாமல் நிறைவேற்றப்பட்ட விலைகள் மற்றும் அளவுகளுடன் வர்த்தகங்களை ஏற்றுமதி செய்யவும். மற்றொரு வடிவத்தை இணைக்க, {manualSource} என்பதை வெளிப்படையாகத் தேர்ந்தெடுக்கவும்.',
   'update.installed.title': 'புதியவை',
+  'settings.general.announcements': 'அறிவிப்புகளைக் காட்டு',
+  'settings.general.announcements-desc':
+    'விற்பனைகள், புதிய அம்சங்கள் போன்ற Journalit செய்திகள் அவ்வப்போது ஒரு சிறிய அட்டையில். அணைத்தால், Journalit அறிவிப்புகளைப் பதிவிறக்காது.',
+  'announcements.card.aria-label': 'Journalit அறிவிப்பு',
+  'announcements.card.hide': 'இந்த அறிவிப்பை மறை',
   'settings.general.available-update-notifications':
     'புதுப்பிப்பு நினைவூட்டல்களைக் காட்டு',
   'settings.general.available-update-notifications-desc':
@@ -71,18 +76,9 @@ const ta: Lang = {
   'account.prop-challenge.rule.comparison': 'ஒப்பீடு',
   'templateEditor.widget.session-log.hide-empty-outside':
     'அமர்வுக்கு வெளியேயான பதிவு காலியாக இருந்தால் மறை',
-  'templateEditor.widget.key-levels.groups': 'குழுக்கள்',
-  'templateEditor.widget.key-levels.add-group': 'குழுவைச் சேர்',
-  'templateEditor.widget.key-levels.group-placeholder': 'குழுவின் பெயர், எ.கா. NQ',
-  'templateEditor.widget.key-levels.group-name': 'குழுவின் பெயர்',
-  'templateEditor.widget.key-levels.remove-group': 'குழுவை அகற்று',
   'templateEditor.widget.key-levels.inherited': 'வாராந்திர மற்றும் மாதாந்திர நிலைகள்',
   'templateEditor.widget.key-levels.inherited-show': 'காட்டு',
   'templateEditor.widget.key-levels.inherited-hide': 'மறை',
-  'templateEditor.widget.key-levels.inherits-from': 'இதிலிருந்து பெறுகிறது',
-  'templateEditor.widget.key-levels.inherits-weekly': 'வாரம்: {groups}',
-  'templateEditor.widget.key-levels.inherits-monthly': 'மாதம்: {groups}',
-  'templateEditor.widget.key-levels.no-widget': 'Key Levels விட்ஜெட் இல்லை',
   'widget.mfeScatter.name': 'MFE மற்றும் ஈட்டிய லாபம்/நஷ்டம்',
   'widget.mfeScatter.description': 'அதிகபட்ச திறந்த லாபம் vs இறுதி P&L',
   'widget.excursionScatter.y': 'ஈட்டிய லாபம்/நஷ்டம் ({unit})',
@@ -95,6 +91,40 @@ const ta: Lang = {
   'widget.maeScatter.description': 'அதிகபட்ச திறந்த நஷ்டம் vs இறுதி P&L',
   'widget.maeScatter.empty':
     'இந்த அலகில் பயன்படுத்தக்கூடிய MAE கொண்ட மூடப்பட்ட வர்த்தகங்கள் இல்லை.',
+  'widget.mfeBars.name': 'விடப்பட்ட MFE',
+  'widget.mfeBars.description':
+    'ஒவ்வொரு வர்த்தகத்தின் சிறந்த திறந்த லாபத்தில் எவ்வளவு தக்கவைக்கப்பட்டது',
+  'widget.mfeBars.empty': 'MFE கொண்ட போதுமான வர்த்தகங்கள் இன்னும் இல்லை',
+  'widget.idealExitBars.name': 'விடப்பட்ட சிறந்த வெளியேறும்',
+  'widget.idealExitBars.description':
+    'ஒவ்வொரு வர்த்தகத்தின் சிறந்த வெளியேறலில் எவ்வளவு தக்கவைக்கப்பட்டது',
+  'widget.idealExitBars.empty':
+    'சிறந்த வெளியேறும் கொண்ட போதுமான வர்த்தகங்கள் இன்னும் இல்லை',
+  'widget.leftOnTable.realized': 'ஈட்டியது',
+  'widget.leftOnTable.left': 'விடப்பட்டது',
+  'widget.leftOnTable.reference.mfe': 'MFE {amount}',
+  'widget.leftOnTable.reference.ideal': 'சிறந்த வெளியேறும் {amount}',
+  'widget.leftOnTable.loss.mfe': 'லாபத்தில் இருந்தது, நஷ்டத்தில் மூடப்பட்டது',
+  'widget.leftOnTable.loss.ideal':
+    'சிறந்த வெளியேறும் லாபமாக இருந்தது, நஷ்டத்தில் மூடப்பட்டது',
+  'widget.leftOnTable.beat': '{amount} அதிகம்',
+  'widget.leftOnTable.kept': '{percent} தக்கவைத்தது, {amount} விடப்பட்டது',
+  'widget.setupExitBars.name': 'Setup வாரியாக விடப்பட்டது',
+  'widget.setupExitBars.description':
+    'ஒவ்வொரு setup-ம் விட்ட தொகை, எவ்வளவு முறை முன்கூட்டியே வெளியேறினீர்கள்.',
+  'widget.setupExitBars.empty': 'Setup மற்றும் MFE உள்ள {count} வர்த்தகங்கள் தேவை',
+  'widget.setupExits.left': 'விடப்பட்டது {amount}',
+  'widget.setupExits.mfe': 'MFE',
+  'widget.setupExits.ideal': 'சிறந்த வெளியேற்றம்',
+  'widget.setupExits.shown': '{total} setups-இல் {shown}',
+  'widget.setupExits.trades': 'வர்த்தகங்கள்: {count}',
+  'widget.setupExits.ideal-coverage':
+    '{total} வர்த்தகங்களில் {count} இல் சிறந்த வெளியேற்றம்',
+  'widget.setupExits.early':
+    'முன்கூட்டிய வெளியேற்றம் {percent} ({total} இல் {early})',
+  'widget.setupExits.no-ideal': 'சிறந்த வெளியேற்றத் தரவு இல்லை',
+  'widget.setupExits.no-mfe': 'MFE தரவு இல்லை',
+  'widget.setupExits.kept': 'MFE இல் {percent} பெற்றீர்கள்',
 
   'trade-sync.tradovate.status.setup-required': 'கணக்கை அமைக்க வேண்டும்',
   'trade-sync.tradovate.status.connecting': 'இணைக்கிறது',
@@ -327,8 +357,7 @@ const ta: Lang = {
     'இந்தக் காட்சிக்கு இதுவரை எந்த வழிகாட்டியும் பதிவு செய்யப்படவில்லை ({viewType}).',
   'notice.guide.unavailable-in-current-state':
     'இந்தக் காட்சியின் வழிகாட்டி அதன் தற்போதைய நிலையில் கிடைக்கவில்லை.',
-  'notice.guide.replay-failed':
-    'வழிகாட்டியைத் தொடங்குவதில் தோல்வி. மீண்டும் முயற்சிக்கவும்.',
+  'notice.guide.replay-failed': 'வழிகாட்டியைத் தொடங்குவதில் தோல்வி.',
   'notice.guide.replay-started': 'இந்தக் காட்சிக்கு வழிகாட்டி மீண்டும் தொடங்கப்பட்டது.',
   'template.switch-title': 'தளவமைப்பை மாற்றவும்',
   'template.switch-review-title': '{type} தளவமைப்பை மாற்றவும்',
@@ -341,8 +370,10 @@ const ta: Lang = {
   'template.review-type.review': 'மதிப்பாய்வு',
   'template.builder.select-template': 'திருத்துவதற்கு தளவமைப்பைத் தேர்ந்தெடுக்கவும்',
   'template.builder.loading': 'தளவமைப்பு உருவாக்கியை ஏற்றுகிறது...',
-  'template.builder.create-from-sidebar':
-    'அல்லது பக்கப்பட்டியில் இருந்து புதிய ஒன்றை உருவாக்கவும்',
+  'template.builder.empty-subtitle':
+    'கீழே ஒரு தளவமைப்பைத் தேர்ந்தெடுக்கவும், அல்லது அதன் அருகிலுள்ள மெனுவிலிருந்து புதியதை உருவாக்கவும்.',
+  'builder.picker.placeholder': 'தளவமைப்பைத் தேர்ந்தெடுக்கவும்',
+  'builder.picker.actions': 'தளவமைப்பு செயல்கள்',
   'template.builder.snippet-coming-soon': 'துணுக்கு எடிட்டர் விரைவில்',
   'template.preview.empty': 'இந்த தளவமைப்பில் விட்ஜெட்டுகள் இல்லை',
   'template.preview.summary': '{type} தளவமைப்பு - {count} விட்ஜெட்டுகள்',
@@ -353,6 +384,8 @@ const ta: Lang = {
     'Markdown மண்டலம் ({id}) - பயனர்கள் இங்கே எழுதுகிறார்கள்',
   'template.preview.widget.game-performance-desc': 'மன/தொழில்நுட்ப தர விநியோகங்கள்',
   'template.preview.widget.unknown-desc': 'அறியப்படாத விட்ஜெட் வகை',
+  'template.preview.widget.unpicked-desc':
+    'இங்கே பார்க்க ஒரு விட்ஜெட்டைத் தேர்ந்தெடுக்கவும்',
   'template.section.forecast': 'முன்னறிவிப்பு',
   'template.section.performance': 'செயல்திறன்',
   'template.section.review': 'மதிப்பாய்வு',
@@ -394,16 +427,15 @@ const ta: Lang = {
   'template-builder.modal.delete.warning': 'இந்தச் செயலைச் செயல்தவிர்க்க முடியாது.',
   'template-builder.modal.delete.cancel': 'ரத்து',
   'template-builder.modal.delete.confirm': 'நீக்கு',
-  'tradelog.settings.modal.unsaved-changes.body1':
-    'நெடுவரிசை அமைப்புகளில் நீங்கள் சேமிக்கப்படாத மாற்றங்கள் உள்ளன.',
+  'tradelog.settings.modal.unsaved-changes.body1': 'சேமிக்கப்படாத மாற்றங்கள் உள்ளன.',
   'tradelog.settings.modal.unsaved-changes.body2':
     'சேமிக்காமல் மூட விரும்புகிறீர்களா?',
   'notice.trade-updated': '{type} புதுப்பிக்கப்பட்டது: {path}',
   'notice.trade-created': '{type} உருவாக்கப்பட்டது: {path}',
   'notice.new-trade-created':
     'புதிய டிரேட் உருவாக்கப்பட்டது: {instrument} {direction}',
-  'notice.error.trade-update-failed': '{type}: {error}ஐப் புதுப்பிக்க முடியவில்லை',
-  'notice.error.trade-create-failed': '{type}: {error} ஐ உருவாக்க முடியவில்லை',
+  'notice.error.trade-update-failed': '{type}ஐப் புதுப்பிக்க முடியவில்லை.',
+  'notice.error.trade-create-failed': '{type} ஐ உருவாக்க முடியவில்லை.',
   'form.section.trade-details': 'டிரேட் விவரங்கள்',
   'form.section.trading-costs': 'டிரேடிங் செலவுகள்',
   'form.section.risk-management': 'ரிஸ்க் மேலாண்மை',
@@ -420,15 +452,15 @@ const ta: Lang = {
   'form.tab.advanced': 'மேம்பட்டவை',
   'form.import-shortcut.open': 'டிரேட்களை இறக்கு',
   'form.manual-import-nudge.title.one':
-    'குறிப்பு: நீங்கள் {count} வர்த்தகத்தைக் கைமுறையாகச் சேர்த்துள்ளீர்கள்',
+    'நீங்கள் {count} வர்த்தகங்களைக் கைமுறையாக உள்ளிட்டுள்ளீர்கள்',
   'form.manual-import-nudge.title.few':
-    'குறிப்பு: நீங்கள் {count} வர்த்தகங்களைக் கைமுறையாகச் சேர்த்துள்ளீர்கள்',
+    'நீங்கள் {count} வர்த்தகங்களைக் கைமுறையாக உள்ளிட்டுள்ளீர்கள்',
   'form.manual-import-nudge.title.many':
-    'குறிப்பு: நீங்கள் {count} வர்த்தகங்களைக் கைமுறையாகச் சேர்த்துள்ளீர்கள்',
+    'நீங்கள் {count} வர்த்தகங்களைக் கைமுறையாக உள்ளிட்டுள்ளீர்கள்',
   'form.manual-import-nudge.title.other':
-    'குறிப்பு: நீங்கள் {count} வர்த்தகங்களைக் கைமுறையாகச் சேர்த்துள்ளீர்கள்',
+    'நீங்கள் {count} வர்த்தகங்களைக் கைமுறையாக உள்ளிட்டுள்ளீர்கள்',
   'form.manual-import-nudge.body':
-    'டிரேட் இறக்குமதி உங்கள் புரோக்கர் அல்லது விரிதாள் வரலாற்றை ஒவ்வொன்றாக அல்லாமல் ஒரே தொகுப்பாகக் கொண்டு வர முடியும்.',
+    'அவற்றை உங்கள் புரோக்கர் அல்லது விரிதாளிலிருந்து இறக்குமதி செய்யுங்கள். முடிவு செய்வதற்கு முன் உங்கள் வர்த்தகங்களை இலவசமாக முன்னோட்டம் பாருங்கள்.',
   'form.manual-import-nudge.cta': 'என் வர்த்தகங்களை முன்னோட்டமிடு',
   'form.manual-import-nudge.dismiss': 'இப்போது வேண்டாம்',
   'form.layout.customize': 'படிவத்தைத் தனிப்பயனாக்கு',
@@ -475,6 +507,9 @@ const ta: Lang = {
     'பங்கு மற்றும் கிரிப்டோ வர்த்தகங்களுக்கான பரிவர்த்தனை புலம்.',
   'form.layout.item.direct-pnl-toggle-desc':
     'ஒரு வர்த்தகத்தை வெளியேறும் விலைக்குப் பதிலாக மொத்த P&L உள்ளிடுவதற்கு மாற்றவும்.',
+  'form.layout.item.trade-status': 'திறந்த/மூடிய நிலை',
+  'form.layout.item.trade-status-desc':
+    'முடிவாக உள்ளிட்ட வர்த்தகத்தை இன்னும் திறந்ததாகக் குறிக்கவும். மறைத்தால், வர்த்தகங்கள் மூடியதாகச் சேமிக்கப்படும்.',
   'form.layout.manual-fx-rate': 'FX விகிதம் மேலெழுதப்பட்டது',
   'form.layout.result-r': 'முடிவு ஆர்',
   'form.layout.mae-mfe-entry': 'MAE / MFE உள்ளிடும் முறை',
@@ -518,11 +553,29 @@ const ta: Lang = {
     'டேக் ப்ராபிட் அளவு 0-ஐ விட அதிகமாக இருக்க வேண்டும்.',
   'trade.validation.take-profit-total-size-range':
     'டேக் ப்ராபிட் அளவுகள் போசிஷன் அளவை மீறக்கூடாது.',
+  'form.risk.unit': 'ஆபத்துத் தொகையின் அலகு',
+  'form.risk.amount-percent': 'ஆபத்துத் தொகை (சதவீதம்)',
+  'form.risk.based-on': 'ஆபத்தைக் கணக்கிடும் அடிப்படை',
+  'form.risk.choose-account-balance': 'கணக்கு இருப்பைத் தேர்ந்தெடுக்கவும்',
+  'form.risk.choose-balance': 'ஆபத்தைக் கணக்கிட ஓர் இருப்பைத் தேர்ந்தெடுக்கவும்.',
+  'form.risk.select-account': 'ஆபத்தைக் கணக்கிட ஒரு கணக்கைத் தேர்ந்தெடுக்கவும்.',
+  'form.risk.loading-balances': 'கணக்கு இருப்புகள் ஏற்றப்படுகின்றன…',
+  'form.risk.balance-unavailable':
+    'ஆபத்தைக் கணக்கிட இந்தக் கணக்கில் நேர்மறை இருப்பு இல்லை.',
+  'form.risk.currency-mismatch':
+    'வர்த்தகத்தின் நாணயத்தில் உள்ள கணக்கு இருப்பைப் பயன்படுத்தவும்.',
+  'form.risk.invalid-amount':
+    'செல்லுபடியாகும் ஆபத்துத் தொகையைத் தரும் சதவீதத்தை உள்ளிடவும்.',
+  'form.risk.one-risk-amount': 'வர்த்தகத்திற்கு ஓர் ஆபத்துத் தொகை.',
+  'form.risk.account-balance': 'கணக்கு இருப்பு: {balance}',
   'form.field.risk-amount': 'ரிஸ்க் தொகை',
   'form.field.profit-loss': 'லாபம்/நஷ்டம்',
   'form.field.total-pnl': 'டிரேட் P&L',
   'form.field.total-pnl-r': 'டிரேட் P&L (R)',
   'form.field.direct-pnl-r-placeholder': 'எ.கா. 2 அல்லது -1',
+  'form.field.trade-status': 'நிலை',
+  'form.field.trade-status.closed': 'மூடப்பட்டது',
+  'form.field.trade-status.open': 'திறந்துள்ளது',
   'form.field.mae-placeholder-r': 'R-இல் அதிகபட்ச டிராடவுன்',
   'form.field.mfe-placeholder-r': 'R-இல் அதிகபட்ச லாபம்',
   'form.r-entry.one-r': '1R என்பது {amount}',
@@ -901,7 +954,7 @@ const ta: Lang = {
     '{count} தனிப்பயன் புலங்கள் வெற்றிகரமாக இறக்குமதி செய்யப்பட்டன',
 
   'notice.csv-template-deleted': 'வார்ப்புரு "{name}" நீக்கப்பட்டது',
-  'notice.csv-template-delete-failed': 'வார்ப்புருவை நீக்க முடியவில்லை: {error}',
+  'notice.csv-template-delete-failed': 'வார்ப்புருவை நீக்க முடியவில்லை.',
   'notice.csv-template-imported':
     'வார்ப்புரு "{name}" வெற்றிகரமாக இறக்குமதி செய்யப்பட்டது',
   'notice.csv-missing-fields':
@@ -925,29 +978,20 @@ const ta: Lang = {
 
   'notice.error.open-journalit':
     'Journalitஐத் திறக்க முடியவில்லை. Obsidian ஐ மீண்டும் ஏற்ற முயற்சிக்கவும்.',
-  'notice.error.open-drc': 'DRC: {error}ஐ திறக்க முடியவில்லை',
-  'notice.error.open-trade-log': 'டிரேட் பதிவைத் திறக்க முடியவில்லை: {error}',
-  'notice.error.open-csv-import': 'Trade Import: {error}ஐ திறக்க முடியவில்லை',
-  'notice.error.open-account-dashboard': 'கணக்குகளைத் திறக்க முடியவில்லை: {error}',
+  'notice.error.open-drc': 'DRCஐ திறக்க முடியவில்லை.',
+  'notice.error.open-trade-log': 'டிரேட் பதிவைத் திறக்க முடியவில்லை.',
+  'notice.error.open-csv-import': 'Trade Importஐ திறக்க முடியவில்லை.',
+  'notice.error.open-account-dashboard': 'கணக்குகளைத் திறக்க முடியவில்லை.',
   'notice.error.open-trade-form-edit':
-    'திருத்த பயன்முறையில் டிரேட் படிவத்தைத் திறக்க முடியவில்லை: {error}',
-  'notice.error.open-weekly-review':
-    'வாராந்திர மதிப்பாய்வைத் திறக்க முடியவில்லை: {error}',
-  'notice.error.open-monthly-review':
-    'மாதாந்திர மதிப்பாய்வைத் திறக்க முடியவில்லை: {error}',
-  'notice.error.open-quarterly-review':
-    'காலாண்டு மதிப்பாய்வைத் திறக்க முடியவில்லை: {error}',
-  'notice.error.open-yearly-review':
-    'வருடாந்திர மதிப்பாய்வைத் திறக்க முடியவில்லை: {error}',
-  'notice.error.open-onboarding':
-    'ஆன்போர்டிங் ஓட்டத்தைத் திறக்க முடியவில்லை. விவரங்களுக்கு கன்சோலைச் சரிபார்க்கவும்.',
+    'திருத்த பயன்முறையில் டிரேட் படிவத்தைத் திறக்க முடியவில்லை.',
+  'notice.error.open-weekly-review': 'வாராந்திர மதிப்பாய்வைத் திறக்க முடியவில்லை.',
+  'notice.error.open-monthly-review': 'மாதாந்திர மதிப்பாய்வைத் திறக்க முடியவில்லை.',
+  'notice.error.open-quarterly-review': 'காலாண்டு மதிப்பாய்வைத் திறக்க முடியவில்லை.',
+  'notice.error.open-yearly-review': 'வருடாந்திர மதிப்பாய்வைத் திறக்க முடியவில்லை.',
+  'notice.error.open-onboarding': 'ஆன்போர்டிங் ஓட்டத்தைத் திறக்க முடியவில்லை.',
 
-  'notice.error.open-release-notes':
-    'வெளியீட்டுக் குறிப்புகளைத் திறக்க முடியவில்லை: {error}',
-  'notice.error.open-layout-builder':
-    'தளவமைப்பு உருவாக்கியைத் திறக்க முடியவில்லை: {error}',
-  'notice.error.switch-template': 'தளவமைப்பை மாற்ற முடியவில்லை: {error}',
-  'notice.error.switch-template-generic': 'தளவமைப்பை மாற்ற முடியவில்லை',
+  'notice.error.open-layout-builder': 'தளவமைப்பு உருவாக்கியைத் திறக்க முடியவில்லை.',
+  'notice.error.switch-template': 'தளவமைப்பை மாற்ற முடியவில்லை.',
 
   'notice.error.no-template-support': 'இந்த குறிப்பு வகை தளவமைப்புகளை ஆதரிக்காது.',
   'notice.error.no-templates': 'இந்தக் குறிப்பு வகைக்கான தளவமைப்புகள் எதுவும் இல்லை.',
@@ -955,31 +999,28 @@ const ta: Lang = {
     'இன்ஸ்ட்ருமென்ட்டைச் சேர்க்கும்போது சொத்து வகை தேவை',
   'notice.error.column-required':
     'குறைந்தது ஒரு நெடுவரிசையாவது தெரியும்படி இருக்க வேண்டும்',
-  'notice.error.save-settings': 'அமைப்புகளைச் சேமிப்பதில் பிழை: {error}',
+  'notice.error.save-settings': 'அமைப்புகளைச் சேமிப்பதில் பிழை.',
   'notice.error.sign-in-vault': 'உங்கள் vault ஐ பதிவு செய்ய உள்நுழையவும்.',
   'notice.error.sign-in-sync': 'தானியங்கு ஒத்திசைவைப் பயன்படுத்த உள்நுழையவும்.',
   'notice.error.restore-auth':
     'அங்கீகாரத்தை மீட்டெடுக்க முடியவில்லை. அமைப்புகள் → அங்கீகாரத்திலிருந்து மீண்டும் உள்நுழையவும்.',
-  'notice.error.export-settings':
-    'அமைப்புகளை ஏற்றுமதி செய்ய முடியவில்லை. விவரங்களுக்கு கன்சோலைச் சரிபார்க்கவும்.',
-  'notice.error.import-settings': 'அமைப்புகளை இறக்குமதி செய்ய முடியவில்லை: {error}',
-  'notice.error.reset-settings':
-    'அமைப்புகளை மீட்டமைக்க முடியவில்லை. விவரங்களுக்கு கன்சோலைச் சரிபார்க்கவும்.',
+  'notice.error.export-settings': 'அமைப்புகளை ஏற்றுமதி செய்ய முடியவில்லை.',
+  'notice.error.import-settings': 'அமைப்புகளை இறக்குமதி செய்ய முடியவில்லை.',
+  'notice.error.reset-settings': 'அமைப்புகளை மீட்டமைக்க முடியவில்லை.',
 
   'notice.error.cannot-change-folder-during-sync':
     'ஒத்திசைவு செயலில் இருக்கும்போது கோப்புறை பாதையை மாற்ற முடியாது. ஒத்திசைவு முடிவடையும் வரை காத்திருக்கவும்.',
   'notice.error.file-not-found': 'கோப்பு கிடைக்கவில்லை: {path}',
 
-  'notice.error.mark-reviewed':
-    'மதிப்பாய்வு செய்யப்பட்ட டிரேட்களைக் குறிப்பதில் பிழை: {error}',
-  'notice.error.add-setups': 'Setups-ஐ சேர்ப்பதில் பிழை: {error}',
-  'notice.error.add-tags': 'குறிச்சொற்களைச் சேர்ப்பதில் பிழை: {error}',
-  'notice.error.add-mistakes': 'தவறுகளைச் சேர்ப்பதில் பிழை: {error}',
-  'notice.error.delete-trades': 'டிரேடை நீக்குவதில் பிழை: {error}',
-  'notice.error.duplicate-trades': 'டிரேடை நகலெடுப்பதில் பிழை: {error}',
+  'notice.error.mark-reviewed': 'மதிப்பாய்வு செய்யப்பட்ட டிரேட்களைக் குறிப்பதில் பிழை.',
+  'notice.error.add-setups': 'Setups-ஐ சேர்ப்பதில் பிழை.',
+  'notice.error.add-tags': 'குறிச்சொற்களைச் சேர்ப்பதில் பிழை.',
+  'notice.error.add-mistakes': 'தவறுகளைச் சேர்ப்பதில் பிழை.',
+  'notice.error.delete-trades': 'டிரேடை நீக்குவதில் பிழை.',
+  'notice.error.duplicate-trades': 'டிரேடை நகலெடுப்பதில் பிழை.',
   'notice.error.cannot-delete-builtin': 'உள்ளமைக்கப்பட்ட தளவமைப்புகளை நீக்க முடியாது',
   'notice.error.duplicate-to-customize': 'தனிப்பயனாக்க இந்த தளவமைப்பை நகலெடுக்கவும்',
-  'notice.error.sign-out': 'வெளியேற முடியவில்லை. மீண்டும் முயற்சிக்கவும்.',
+  'notice.error.sign-out': 'வெளியேற முடியவில்லை.',
   'notice.error.open-upgrade-modal':
     'பிரீமியம் அம்சம் கோரப்பட்டது, ஆனால் மேம்படுத்தல் உரையாடல் ஏற்றப்படவில்லை.',
 
@@ -1251,15 +1292,14 @@ const ta: Lang = {
   'tradelog.batch.clear.aria': 'தேர்வை அழி',
 
   'tradelog.batch.clear.label': 'அழி',
-  'tradelog.settings.active-columns': 'செயலில் உள்ள நெடுவரிசைகள்',
-  'tradelog.settings.available-columns': 'கிடைக்கும் நெடுவரிசைகள்',
+  'tradelog.settings.tab-active': 'செயலில்',
+  'tradelog.settings.tab-hidden': 'மறைக்கப்பட்டவை',
   'tradelog.settings.active-desc':
-    'நெடுவரிசைகளை மறுவரிசைப்படுத்த இழுக்கவும். அகற்ற X ஐ கிளிக் செய்யவும்.',
-  'tradelog.settings.available-desc':
-    'உங்கள் அட்டவணையில் அதைச் சேர்க்க ஒரு நெடுவரிசையைக் கிளிக் செய்யவும்.',
+    'மறுவரிசைப்படுத்த இழுக்கவும். மறைக்க கண் ஐகானைக் கிளிக் செய்யவும்.',
+  'tradelog.settings.available-desc': 'உங்கள் அட்டவணையில் காட்ட ஒன்றைக் கிளிக் செய்யவும்.',
   'tradelog.settings.no-active':
-    'செயலில் உள்ள நெடுவரிசைகள் இல்லை. கிடைக்கும் தாவலில் இருந்து நெடுவரிசைகளைச் சேர்க்கவும்.',
-  'tradelog.settings.all-active': 'அனைத்து நெடுவரிசைகளும் செயலில் உள்ளன.',
+    'எதுவும் செயலில் இல்லை. மறைக்கப்பட்டவை தாவலில் இருந்து காட்டவும்.',
+  'tradelog.settings.all-active': 'எதுவும் மறைக்கப்படவில்லை.',
   'tradelog.settings.expanded-view': 'விரிவாக்கப்பட்ட பார்வை',
   'tradelog.settings.expanded-view-desc':
     'குறிச்சொற்கள், Setups மற்றும் தவறுகளை பிள் பேட்ஜ்களாகக் காட்டு',
@@ -1665,8 +1705,7 @@ const ta: Lang = {
     'கணக்கு உருவாக்கப்பட்ட தேதி {date} க்கு புதுப்பிக்கப்பட்டது',
   'account.header.notice.update-failed-log':
     'கணக்கு உருவாக்கப்பட்ட தேதியைப் புதுப்பிக்க முடியவில்லை:',
-  'account.header.notice.update-failed':
-    'தேதியைப் புதுப்பிக்க முடியவில்லை: {error}',
+  'account.header.notice.update-failed': 'தேதியைப் புதுப்பிக்க முடியவில்லை.',
   'ribbon.open-journalit': 'திற Journalit',
 
   'view.dashboard': 'டாஷ்போர்டு',
@@ -1708,7 +1747,12 @@ const ta: Lang = {
   'view.economic-calendar.retry': 'மீண்டும் முயற்சி செய்',
   'view.economic-calendar.select-all': 'அனைத்தையும் தேர்ந்தெடு',
   'view.economic-calendar.select-aria': '{event} ஐத் தேர்ந்தெடு',
-  'view.economic-calendar.impact-aria': 'தாக்கம்: {impact}',
+  'view.economic-calendar.impact-change-aria':
+    '{impact} தாக்கம். மாற்ற கிளிக் செய்யவும்.',
+  'view.economic-calendar.impact-changed-aria':
+    '{impact} தாக்கம், நீங்கள் அமைத்தது (நாள்காட்டி: {calendarImpact}). மாற்ற கிளிக் செய்யவும்.',
+  'view.economic-calendar.impact-calendar-default': 'நாள்காட்டி இயல்புநிலை',
+  'view.economic-calendar.impact-save-failed': 'தாக்கத்தைச் சேமிக்க முடியவில்லை.',
   'view.economic-calendar.forecast': 'முன்னறிவிப்பு',
   'view.economic-calendar.previous': 'முந்தையது',
   'view.economic-calendar.actual': 'உண்மையானது',
@@ -1723,6 +1767,9 @@ const ta: Lang = {
     'இந்த வடிப்பான்கள் இந்த நாட்காட்டியை மட்டுமே மாற்றும்',
   'economicCalendar.guide.main.filters.description':
     'நாணயம் மற்றும் தாக்க வடிப்பான்கள் இங்கே நீங்கள் பார்க்கும் மற்றும் தேர்ந்தெடுக்கும் நிகழ்வுகளைச் சுருக்கும். அவை உங்கள் தானியங்கி இறக்குமதி விதிகளை மாற்றாது.',
+  'economicCalendar.guide.impact.title': 'உங்கள் சொந்த தாக்கத்தை அமைக்கவும்',
+  'economicCalendar.guide.impact.description':
+    'ஒரு நிகழ்வின் தாக்கப் புள்ளியைக் கிளிக் செய்து அதை மாற்றவும். அந்த நிகழ்வின் ஒவ்வொரு எதிர்கால வெளியீட்டுக்கும் Journalit இதை நினைவில் வைக்கும்.',
   'economicCalendar.guide.main.settings.title':
     'அமைப்புகளில் தானியங்கி இறக்குமதியை உள்ளமைக்கவும்',
   'economicCalendar.guide.main.settings.description':
@@ -1761,6 +1808,13 @@ const ta: Lang = {
   'settings.economic-calendar.include-holidays': 'விடுமுறைகளைச் சேர்',
   'settings.economic-calendar.include-holidays-desc':
     'தேர்ந்தெடுத்த நாணயங்களுக்கான பொது மற்றும் வங்கி விடுமுறைகளை இறக்குமதி செய்.',
+  'settings.economic-calendar.impact-overrides': 'உங்கள் தாக்க நிலைகள்',
+  'settings.economic-calendar.impact-overrides-desc':
+    'நாள்காட்டியில் நீங்கள் தாக்கத்தை மாற்றிய நிகழ்வுகள். நாள்காட்டியின் தாக்கத்தை மீண்டும் பயன்படுத்த ஒன்றை மீட்டமைக்கவும்.',
+  'settings.economic-calendar.impact-overrides-reset-all': 'அனைத்தையும் மீட்டமை',
+  'settings.economic-calendar.impact-overrides-reset': 'மீட்டமை',
+  'settings.economic-calendar.impact-overrides-reset-aria':
+    '{event} இன் தாக்கத்தை மீட்டமை',
   'settings.economic-calendar.open-view': 'பொருளாதார நாட்காட்டியைத் திற',
   'settings.economic-calendar.open-view-desc':
     'இந்த வார நிகழ்வுகளைப் பார்த்து தேர்ந்தெடுத்தவற்றை இறக்குமதி செய்.',
@@ -1787,7 +1841,6 @@ const ta: Lang = {
     'பின்வரும் உள்ளடக்கம் புதிய தளவமைப்பிற்கு பொருந்தவில்லை.',
   'template.transformation.orphaned-content.desc2':
     'மேலே மதிப்பாய்வு செய்து ஒருங்கிணைக்கவும் அல்லது தேவை இல்லை என்றால் நீக்கவும்.',
-  'template.editor.loading': 'தளவமைப்பை ஏற்றுகிறது...',
   'template.editor.built-in': 'உள்ளமைக்கப்பட்ட',
   'template.editor.unsaved-changes': 'சேமிக்கப்படாத மாற்றங்கள்',
 
@@ -1886,9 +1939,11 @@ const ta: Lang = {
   'csv.export-template.button.copied': 'நகலெடுக்கப்பட்டது!',
   'csv.export-template.button.copy': 'கிளிப்போர்டுக்கு நகலெடுக்கவும்',
   'csv.mapper.field.symbol': 'சின்னம்',
-  'csv.mapper.field.direction': 'திசை (Long/Short)',
+  'csv.mapper.field.direction': 'திசை (Long/Short, Call/Put)',
   'csv.mapper.field.entry-time': 'நுழைவு நேரம்',
   'csv.mapper.field.exit-time': 'வெளியேறும் நேரம்',
+  'csv.mapper.field.entry-date': 'நுழைவு தேதி',
+  'csv.mapper.field.exit-date': 'வெளியேறும் தேதி',
   'csv.mapper.field.entry-price': 'நுழைவு விலை',
   'csv.mapper.field.exit-price': 'வெளியேறும் விலை',
   'csv.mapper.field.quantity': 'அளவு',
@@ -1902,6 +1957,10 @@ const ta: Lang = {
   'csv.mapper.help.order-id': 'பகுதி நிரப்புகளை ஒருங்கிணைக்கப் பயன்படுகிறது',
   'csv.mapper.help.asset-types': 'stock, options, futures, forex, crypto',
   'csv.mapper.help.status': 'டிரேட் நிலை: திறந்த அல்லது மூடப்பட்டது',
+  'csv.mapper.help.entry-date':
+    'நேரம் தனி நெடுவரிசையில் இருக்கும்போது தேதி நெடுவரிசை; அந்த நெடுவரிசையை நுழைவு நேரமாக இணைக்கவும்',
+  'csv.mapper.help.exit-date':
+    'வெளியேறும் நேரத்திலிருந்து தனியாக இருக்கும் வெளியேறும் தேதி; இணைக்காவிட்டால் நுழைவு தேதி பயன்படும்',
   'csv.mapper.category.required': 'தேவையான புலங்கள்',
   'csv.mapper.category.optional-core': 'விருப்ப மைய புலங்கள்',
   'csv.mapper.category.identifiers': 'அடையாளங்காட்டிகள்',
@@ -1924,6 +1983,10 @@ const ta: Lang = {
   'image.uploader.paste-title': 'கிளிப்போர்டிலிருந்து மீடியாவை ஒட்டவும் (Ctrl+V)',
   'image.uploader.pasting': 'ஒட்டுகிறது...',
   'image.uploader.paste': 'ஒட்டு',
+  'image.uploader.drop-or': 'படத்தை இழுத்து விடவும் அல்லது',
+  'image.uploader.drop-release': 'சேர்க்க விடவும்',
+  'image.uploader.upload': 'பதிவேற்று',
+  'image.uploader.paste-link': 'படத்தின் அல்லது விளக்கப்படத்தின் இணைப்பை ஒட்டவும்',
   'image.uploader.url-placeholder': 'மீடியா URL அல்லது கோப்பு பாதையை ஒட்டவும்...',
   'image.uploader.url-input-aria': 'மீடியா URL உள்ளீடு',
   'image.uploader.file-upload-aria': 'கோப்பிலிருந்து பதிவேற்றவும்',
@@ -2187,6 +2250,11 @@ const ta: Lang = {
   'settings.reviews.template-builder-desc':
     'பார்வைக்கு உங்கள் தளவமைப்புகளை உருவாக்கவும், திருத்தவும் மற்றும் நிர்வகிக்கவும். பில்டர் வியூ பிரிவுகளை இழுத்து விடவும், விருப்பங்களை உள்ளமைக்கவும் மற்றும் நிகழ்நேரத்தில் உங்கள் தளவமைப்புகளை முன்னோட்டமிடவும் அனுமதிக்கிறது.',
   'settings.reviews.open-builder': 'தளவமைப்பு உருவாக்கியைத் திறக்கவும்',
+  'settings.reviews.open-location': 'மதிப்பாய்வு குறிப்புகளைத் திறக்கும் இடம்',
+  'settings.reviews.open-location-desc':
+    'வலதுபுற பலகம் உங்கள் தற்போதைய காட்சியை மதிப்பாய்வுக்கு அருகில் தெரியும்படி வைக்கும்.',
+  'settings.reviews.open-location.tab': 'புதிய தாவல்',
+  'settings.reviews.open-location.right-pane': 'வலதுபுற பலகம்',
   'settings.general.review-links-new-tab':
     'மதிப்பாய்வு விட்ஜெட் இணைப்புகளை புதிய தாவல்களில் திறக்கவும்',
   'settings.general.review-links-new-tab-desc':
@@ -2276,7 +2344,7 @@ const ta: Lang = {
     '"{name}" என்பது முன்பதிவு செய்யப்பட்ட கணக்கு வகைப் பெயர்',
   'account.settings.notice.type-added':
     'கணக்கு வகை "{name}" வெற்றிகரமாக சேர்க்கப்பட்டது',
-  'account.settings.notice.add-error': 'கணக்கு வகையைச் சேர்ப்பதில் பிழை: {error}',
+  'account.settings.notice.add-error': 'கணக்கு வகையைச் சேர்ப்பதில் பிழை.',
   'account.settings.notice.cannot-delete-archived':
     '"காப்பகப்படுத்தப்பட்ட" கணக்கு வகையை நீக்க முடியாது - இது கணக்குகளை காப்பகப்படுத்துவதற்கு ஒதுக்கப்பட்டுள்ளது',
   'account.settings.notice.analyze-error':
@@ -2285,17 +2353,16 @@ const ta: Lang = {
     '"{name}" ஐ நீக்க முடியாது - அதில் {count} தொடர்புடைய கணக்குகள் உள்ளன. இடம்பெயர்தல் அம்சம் விரைவில்.',
   'account.settings.notice.saved':
     'கணக்கு டாஷ்போர்டு அமைப்புகள் வெற்றிகரமாக சேமிக்கப்பட்டன',
-  'account.settings.notice.save-error': 'அமைப்புகளைச் சேமிப்பதில் பிழை: {error}',
+  'account.settings.notice.save-error': 'அமைப்புகளைச் சேமிப்பதில் பிழை.',
   'account.settings.notice.migration-target-required':
     'மறுஒதுக்கீட்டிற்கான இலக்கு கணக்கு வகையைத் தேர்ந்தெடுக்கவும்',
-  'account.settings.notice.migration-failed': 'இடம்பெயர்வு தோல்வி: {error}',
+  'account.settings.notice.migration-failed': 'இடம்பெயர்வு தோல்வி.',
   'account.settings.notice.type-deleted':
     'கணக்கு வகை "{name}" வெற்றிகரமாக நீக்கப்பட்டது',
   'account.settings.notice.type-deleted-with-cleanup':
     'கணக்கு வகை "{name}" வெற்றிகரமாக நீக்கப்பட்டது (சுத்தம் செய்யப்பட்டது: {actions})',
-  'account.settings.notice.migration-error': 'இடம்பெயர்வின் போது பிழை: {error}',
-  'account.settings.notice.delete-error': 'கணக்கு வகையை நீக்குவதில் பிழை: {error}',
-  'account.settings.notice.operation-failed': '{operation} தோல்வி: {error}',
+  'account.settings.notice.migration-error': 'இடம்பெயர்வின் போது பிழை.',
+  'account.settings.notice.delete-error': 'கணக்கு வகையை நீக்குவதில் பிழை.',
   'account.settings.notice.migration-no-targets':
     'கணக்குகளை மாற்ற முடியாது - வேறு கணக்கு வகைகள் இல்லை. முதலில் புதிய கணக்கு வகையை உருவாக்கவும்.',
   'account.settings.notice.type-deleted-migrated':
@@ -2387,8 +2454,6 @@ const ta: Lang = {
   'trade-sync.trial.title': 'உங்கள் டிரேட் ஜர்னலை தானியங்குபடுத்துங்கள்',
   'trade-sync.trial.description':
     'Journalit Pro மூலம் வாரத்தில் 7 மணிநேரம் வரை சேமிக்கவும்.',
-  'trade-sync.trial.benefit.sync': 'தானியங்கி டிரேட் ஒத்திசைவு',
-  'trade-sync.trial.benefit.import': 'எங்கிருந்தும் இறக்குமதி டிரேட்',
   'trade-sync.trial.cta': 'உங்கள் 14 நாள் இலவச சோதனையைத் தொடங்கவும்',
   'trade-sync.trial.existing-subscriber': 'ஏற்கனவே குழுசேர்ந்துள்ளதா? உள்நுழைக',
   'trade-sync.trial.eligibility':
@@ -2450,7 +2515,7 @@ const ta: Lang = {
     'ஒத்திசைவு முடிந்தது: {total} டிரேட் செயலாக்கப்பட்டது ({newFiles} புதியது, {updated} புதுப்பிக்கப்பட்டது) {accounts} கணக்கு(கள்) முழுவதும்',
   'backend.notice.sync-complete-no-trades':
     'ஒத்திசைவு முடிந்தது - புதிய டிரேட்கள் எதுவும் இல்லை',
-  'backend.notice.sync-failed': 'ஒத்திசைவு தோல்வி: {error}',
+  'backend.notice.sync-failed': 'ஒத்திசைவு தோல்வி.',
 
   'backend.accounts.linked': 'இணைக்கப்பட்ட MT கணக்குகள்',
   'backend.accounts.linked-desc':
@@ -2476,7 +2541,6 @@ const ta: Lang = {
   'backend.accounts.relink': 'மீண்டும் இணைக்கவும்',
   'backend.accounts.relink-success': 'MetaTrader கணக்கு மீண்டும் இணைக்கப்பட்டது',
   'backend.accounts.ignored.title': 'இணைக்கப்படாத கணக்குகள்',
-  'backend.accounts.ignored.count': '{count} மறைக்கப்பட்டுள்ளது',
   'backend.accounts.ignored.empty': 'இணைக்கப்படாத கணக்குகள் இல்லை.',
   'backend.accounts.ignored-at': 'இணைக்கப்படவில்லை',
 
@@ -2493,17 +2557,7 @@ const ta: Lang = {
   'backend.section.setup.title': 'Setup & கட்டமைப்பு',
   'backend.section.sync.title': 'ஒத்திசைவு அமைப்புகள்',
   'backend.section.accounts.title': 'கணக்கு மேலாண்மை',
-  'settings.auth.feature.csv-import': 'Trade Import',
-  'settings.auth.feature.ai-mapping': 'AI CSV மேப்பிங்',
-  'settings.auth.feature.trade-sync': 'டிரேட் ஒத்திசைவு',
-  'settings.auth.feature.economic-calendar': 'பொருளாதார நாட்காட்டி',
-  'settings.auth.feature.basic-tracking': 'அடிப்படை டிரேட் கண்காணிப்பு',
 
-  'settings.auth.feature.manual-entry': 'கைமுறை டிரேட் நுழைவு',
-  'settings.auth.feature.analytics-reviews': 'பகுப்பாய்வு மற்றும் மதிப்பாய்வுகள்',
-  'settings.auth.feature.ai-tool-calls-free': 'மாதத்திற்கு 100 AI கருவி அழைப்புகள்',
-  'settings.auth.feature.ai-tool-calls-pro': 'கூடுதல் AI கருவி அழைப்புகள்',
-  'settings.auth.feature.priority-support': 'முன்னுரிமை ஆதரவு',
   'backend.sync.just-now': 'இப்போதுதான்',
   'backend.sync.minutes-ago': '{count} நிமிடத்திற்கு முன்பு',
   'backend.sync.hours-ago': '{count} மணிநேரத்திற்கு முன்பு',
@@ -2533,7 +2587,7 @@ const ta: Lang = {
 
   'csv.results.broker': 'தரகர்: {broker}',
 
-  'csv.results.errors-header': 'பிழைகளைக் காண கிளிக் செய்யவும் ({count})',
+  'csv.results.errors-title': 'பிழைகள்',
   'csv.results.discord-note':
     'விருப்பத்தேர்வு: உங்களுக்கு உதவி தேவைப்பட்டால், அறிக்கையை நகலெடு என்பதைக் கிளிக் செய்து Discord இல் ஒட்டவும்.',
 
@@ -2566,13 +2620,6 @@ const ta: Lang = {
   'upgrade.feature-message':
     '{featureName} என்பது ஒரு ப்ரோ அம்சமாகும். மேம்பட்ட ஆட்டோமேஷன் மற்றும் அம்சங்களைத் திறக்க மேம்படுத்தவும்.',
   'upgrade.benefits-title': 'புரோ அம்சங்கள் அடங்கும்:',
-  'upgrade.benefit.csv': 'AI-உதவி நெடுவரிசை மேப்பிங்குடன் CSV இறக்குமதி',
-  'upgrade.benefit.economic-calendar':
-    'தானியங்கி வாராந்திர நிகழ்வு இறக்குமதிகளுடன் பொருளாதார நாட்காட்டி',
-  'upgrade.benefit.trade-sync': 'ஆதரிக்கப்படும் தரகர்களுக்கான Trade Sync',
-  'upgrade.benefit.multi-account': 'பல கணக்கு ஆதரவு',
-  'upgrade.benefit.ai-tool-calls':
-    'இணைக்கப்பட்ட AI ஆப்களுக்கு மாதத்திற்கு கூடுதல் AI கருவி அழைப்புகள்',
   'upgrade.prop-profiles.message-firms':
     'உங்கள் சேலஞ்சை முன்கூட்டியே நிரப்ப {count} ப்ராப் நிறுவனங்களின் விதிகளை Journalit தயாராக வைத்திருக்கிறது.',
   'upgrade.prop-profiles.message-firm':
@@ -2619,8 +2666,7 @@ const ta: Lang = {
     'இந்த MT கணக்கு ஏற்கனவே தேர்ந்தெடுக்கப்பட்ட Obsidian கணக்குடன் இணைக்கப்பட்டுள்ளது',
   'settings.account-linking.error.service-manager': 'சேவை மேலாளர் கிடைக்கவில்லை',
   'settings.account-linking.error.backend-service': 'பின்தள சேவை கிடைக்கவில்லை',
-  'settings.account-linking.error.relink-failed':
-    'கணக்கை மீண்டும் இணைப்பதில் தோல்வி: {error}',
+  'settings.account-linking.error.relink-failed': 'கணக்கை மீண்டும் இணைப்பதில் தோல்வி.',
   'account.type.demo': 'டெமோ',
   'account.type.evaluation': 'மதிப்பீடு',
   'account.type.funded': 'Funded',
@@ -2720,10 +2766,6 @@ const ta: Lang = {
     'உங்கள் முதல் கணக்கை இங்கே உருவாக்கவும்',
   'account-dashboard.guide.empty.create.description':
     'Journalit கண்காணிக்க விரும்பும் முதல் கணக்கை உருவாக்க இந்தப் பொத்தானைக் கிளிக் செய்யவும்.',
-  'account-dashboard.guide.empty.after-create.title':
-    'நீங்கள் சேமித்த பிறகு, Journalit கணக்குப் பக்கத்தைத் திறக்கும்',
-  'account-dashboard.guide.empty.after-create.description':
-    'அடிப்படை கணக்கு விவரங்களை பூர்த்தி செய்து சேமிக்கவும். குறிப்பிட்ட கணக்கிற்கான கணக்குப் பக்கத்தில் அடுத்த வழிகாட்டி எடுக்கப்படும்.',
   'account-dashboard.guide.main.intro.title': 'இவை உங்கள் கணக்குகள்',
   'account-dashboard.guide.main.intro.description':
     'எல்லா கணக்குகளையும் ஒரே இடத்தில் ஒப்பிட இந்தப் பக்கத்தைப் பயன்படுத்தவும். Prop சவால்கள் அதே கணக்குக் குழுக்களில் இருக்கும்; அவற்றின் கட்டமும் விதி முன்னேற்றமும் ஒவ்வொரு அட்டையிலும் நேரடியாகக் காட்டப்படும்.',
@@ -2857,7 +2899,8 @@ const ta: Lang = {
   'share.motion.verified': 'சரிபார்க்கப்பட்டது',
   'share.motion.self-reported': 'சுய அறிக்கை',
   'share.motion.imported': 'கோப்பிலிருந்து இறக்குமதி',
-  'share.motion.demo': 'டெமோ',
+  'share.motion.sim': 'சிம்',
+  'share.motion.prop-firm': 'ப்ராப் நிறுவனம்',
   'share.motion.live': 'நேரடி',
   'share.motion.length': 'நீளம்',
   'share.motion.length-auto': 'பின்னணியைப் போல',
@@ -2895,6 +2938,93 @@ const ta: Lang = {
     'பகிரப்பட்ட படங்களில் டாலர் தொகைகளை மறை',
   'settings.general.hide-dollar-amounts-in-shares-desc':
     'R மடங்குகள் இயக்கத்தில் இருக்கும்போது, டிரேட் ஸ்கிரீன்ஷாட்கள் மற்றும் மதிப்பாய்வு அட்டைகள் அபாயம், கட்டணங்கள், கமிஷன்கள் மற்றும் MAE/MFE ஆகியவற்றை டாலரில் காட்டாது.',
+  'settings.general.verified-share-marks': 'பகிர்ந்த டிரேடுகளைச் சரிபார்',
+  'settings.general.verified-share-marks-desc':
+    'ப்ரோக்கரிலிருந்து ஒத்திசைக்கப்பட்ட டிரேடுகளின் படங்களில் QR குறியீட்டைச் சேர்க்கிறது. இது journalit.co இல் ஒரு பக்கத்தைத் திறக்கும்; அங்கு யாரும் டிரேடை ப்ரோக்கர் பதிவுடன் ஒப்பிடலாம். Journalit Pro தேவை.',
+  'settings.general.public-alias': 'பொது மாற்றுப்பெயர்',
+  'settings.general.public-alias-desc':
+    'நீங்கள் பகிரும் டிரேடுகள் மற்றும் டெம்ப்ளேட்டுகளில் உள்ள @பெயர்.',
+  'settings.general.public-alias-hint':
+    '3–30 எழுத்துகள்: எழுத்துகள், எண்கள், _ மற்றும் .',
+  'settings.general.public-alias-signed-out': 'மாற்றுப்பெயரை அமைக்க உள்நுழைக.',
+  'settings.general.verified-links': 'சரிபார்க்கப்பட்ட இணைப்புகள்',
+  'settings.general.verified-links-desc':
+    'உங்கள் பகிரப்பட்ட படங்களின் இணைப்புகள். ஒன்றைத் திரும்பப் பெற ரத்து செய்யுங்கள்.',
+  'settings.general.verified-links-empty': 'இன்னும் சரிபார்க்கப்பட்ட இணைப்புகள் இல்லை.',
+  'settings.general.verified-links-error':
+    'உங்கள் சரிபார்க்கப்பட்ட இணைப்புகளை ஏற்ற முடியவில்லை.',
+  'settings.general.verified-links-signed-out':
+    'உங்கள் சரிபார்க்கப்பட்ட இணைப்புகளைப் பார்க்க உள்நுழையவும்.',
+  'settings.general.verified-links-retry': 'மீண்டும் முயலவும்',
+  'settings.general.verified-links-open': 'திற',
+  'settings.general.verified-links-revoke': 'ரத்து செய்',
+  'settings.general.verified-links-confirm': 'உறுதிப்படுத்து',
+  'settings.general.verified-links-revoked': 'ரத்து செய்யப்பட்டது',
+  'settings.general.verified-links-more': 'பழையவற்றைக் காட்டு',
+  'settings.general.verified-links-amount-hidden': 'தொகை மறைக்கப்பட்டது',
+  'settings.general.verified-links-revoke-failed':
+    'இணைப்பை ரத்து செய்ய முடியவில்லை. மீண்டும் முயலவும்.',
+  'share.verified.qr': 'சரிபார்க்க QR குறியீடு',
+  'share.verified.qr-hint':
+    'ப்ரோக்கர் பதிவின்படி இந்த டிரேடைக் காட்டும் journalit.co பக்கத்தைத் திறக்கும்.',
+  'share.verified.qr-hint-note':
+    'தரகர் பதிவிலிருந்து இந்த வர்த்தகத்தைக் காட்டும் journalit.co பக்கத்தைத் திறக்கும். R, அபாயம், செலவுகள், கணக்கு போன்ற தரகர் பதிவால் உறுதிப்படுத்த முடியாத மதிப்புகள் காட்டப்படாது.',
+  'share.verified.qr-unavailable':
+    'Journalit இப்போது இந்த மதிப்புகளை உறுதிப்படுத்த முடியவில்லை, எனவே படத்தில் QR குறியீடு இல்லை.',
+  'share.verified.show-alias': 'என் புனைப்பெயரைக் காட்டு',
+  'share.verified.alias-loading': 'உங்கள் புனைப்பெயர் சரிபார்க்கப்படுகிறது',
+  'share.verified.alias-unavailable':
+    'உங்கள் புனைப்பெயரைச் சரிபார்க்க முடியவில்லை. இணைப்பில் இருக்கும்போது மீண்டும் முயலவும்.',
+  'share.verified.alias-missing':
+    'பகிர்ந்தவர் யார் என்பதைக் காட்ட ஒரு புனைப்பெயரைச் சேர்க்கவும். உங்கள் மின்னஞ்சல் ஒருபோதும் காட்டப்படாது.',
+  'share.verified.alias-shown': '{alias} எனக் காட்டப்படும்',
+  'share.verified.alias-set': 'மாற்றுப்பெயர் அமை',
+  'share.verified.alias-change': 'புனைப்பெயரை மாற்று',
+  'share.verified.alias-save': 'புனைப்பெயரைச் சேமி',
+  'share.verified.alias-error-length': '3 முதல் 30 எழுத்துகளைப் பயன்படுத்தவும்.',
+  'share.verified.alias-error-characters':
+    'ஆங்கில எழுத்துகள், எண்கள், அடிக்கோடுகள், புள்ளிகளைப் பயன்படுத்தவும். புள்ளி தொடக்கத்திலோ முடிவிலோ மற்றொரு புள்ளிக்கு அருகிலோ இருக்கக்கூடாது.',
+  'share.verified.alias-error-reserved':
+    'இந்தப் புனைப்பெயர் ஒதுக்கப்பட்டது. Journalit, சரிபார்ப்பு அல்லது பணியாளர்களைக் குறிப்பிடாத ஒன்றைத் தேர்ந்தெடுக்கவும்.',
+  'share.verified.alias-error-taken':
+    'இந்தப் புனைப்பெயரையோ மிக ஒத்த ஒன்றையோ ஏற்கெனவே ஒருவர் பயன்படுத்துகிறார்.',
+  'share.verified.alias-error-failed':
+    'உங்கள் புனைப்பெயரைச் சேமிக்க முடியவில்லை. மீண்டும் முயலவும்.',
+  'share.verified.review.partial': '{total} இல் {verified} சரிபார்க்கப்பட்டது',
+  'share.verified.review.firms.one': '{count} ப்ராப் நிறுவனம்',
+  'share.verified.review.firms.few': '{count} ப்ராப் நிறுவனங்கள்',
+  'share.verified.review.firms.many': '{count} ப்ராப் நிறுவனங்கள்',
+  'share.verified.review.firms.other': '{count} ப்ராப் நிறுவனங்கள்',
+  'share.verified.review.accounts.one': '{count} கணக்கு',
+  'share.verified.review.accounts.few': '{count} கணக்குகள்',
+  'share.verified.review.accounts.many': '{count} கணக்குகள்',
+  'share.verified.review.accounts.other': '{count} கணக்குகள்',
+  'share.verified.review.trades.one': '{count} வர்த்தகம்',
+  'share.verified.review.trades.few': '{count} வர்த்தகங்கள்',
+  'share.verified.review.trades.many': '{count} வர்த்தகங்கள்',
+  'share.verified.review.trades.other': '{count} வர்த்தகங்கள்',
+  'share.verified.review.account-unnamed': 'தரகர் கணக்கு',
+  'share.verified.review.qr-hint':
+    'தரகர் பதிவிலிருந்து இந்தக் காலத்தின் தரகர்-ஒத்திசைவு வர்த்தகங்களை எண்ணும் journalit.co பக்கத்தைத் திறக்கும். மதிப்பாய்வின் குறிப்புகளும் விட்ஜெட்களும் சரிபார்க்கப்படுவதில்லை.',
+  'share.verified.review.qr-none':
+    'இந்தக் காலத்தில் தரகர்-ஒத்திசைவு வர்த்தகம் எதுவும் இல்லை, எனவே படத்தில் QR குறியீடு இல்லை.',
+  'share.verified.review.qr-not-started':
+    'இந்தக் காலம் இன்னும் தொடங்கவில்லை, எனவே சரிபார்க்க வர்த்தகங்கள் இல்லை, படத்தில் QR குறியீடு இல்லை.',
+  'share.verified.review.qr-invalid-period':
+    'இந்த மதிப்பாய்வின் தேதிகளை Journalit ஆல் சரிபார்க்க முடியவில்லை, எனவே படத்தில் QR குறியீடு இல்லை.',
+  'share.verified.review.qr-differs':
+    'இந்தக் காலத்தின் புரோக்கர் பதிவு இந்த வால்ட்டில் உள்ள டிரேடுகளுடன் பொருந்தவில்லை, எனவே படத்தில் QR குறியீடு இல்லை.',
+  'share.verified.review.qr-missing-trades':
+    'இந்த மதிப்பாய்வு இந்தக் காலத்தின் புரோக்கர் பதிவிலிருந்து {trades} விடுபட்டுள்ளது, எனவே படத்தில் QR குறியீடு இல்லை.',
+  'share.verified.review.qr-extra-trades':
+    'இந்தக் காலத்தின் புரோக்கர் பதிவில் இந்த மதிப்பாய்வில் கணக்கிடப்பட்ட {trades} இல்லை, எனவே படத்தில் QR குறியீடு இல்லை.',
+  'settings.general.verified-links-review-day': 'தினசரி மதிப்பாய்வு',
+  'settings.general.verified-links-review-week': 'வாராந்திர மதிப்பாய்வு',
+  'settings.general.verified-links-review-month': 'மாதாந்திர மதிப்பாய்வு',
+  'settings.general.verified-links-review-quarter': 'காலாண்டு மதிப்பாய்வு',
+  'settings.general.verified-links-review-year': 'ஆண்டு மதிப்பாய்வு',
+  'settings.general.verified-links-review-trades':
+    '{total} இல் {verified} வர்த்தகங்கள் சரிபார்க்கப்பட்டன',
   'share.review.hide-dollar-amounts': 'டாலர் தொகைகளை மறை',
   'share.review.hide-dollar-amounts-hint':
     'அபாயம், கட்டணங்கள் மற்றும் பிற டாலர் மதிப்புகளைத் தவிர்க்கும்.',
@@ -2951,8 +3081,7 @@ const ta: Lang = {
     'Journalit காட்சி வரவேற்புச் செய்தியில் காட்ட விருப்பப் பெயர் (எ.கா., "குட் மார்னிங், அலெக்ஸ்")',
   'settings.general.display-name-placeholder': 'புதிய காட்சி பெயரைச் சேர்...',
   'settings.general.display-name-aria': 'வரவேற்பு செய்திக்கான காட்சி பெயர்',
-  'settings.general.display-name-save-failed':
-    'காட்சிப் பெயரைச் சேமிப்பதில் தோல்வி. மீண்டும் முயற்சிக்கவும்.',
+  'settings.general.display-name-save-failed': 'காட்சிப் பெயரைச் சேமிப்பதில் தோல்வி.',
   'settings.general.privacy-mode': 'தனியுரிமை பயன்முறை',
   'settings.general.privacy-mode-desc':
     'சேமித்த தரவை மாற்றாமல் UI இல் உணர்திறன் டிரேட், கணக்கு, விலை மற்றும் செயல்திறன் மதிப்புகளை மறைக்கவும்.',
@@ -2977,7 +3106,7 @@ const ta: Lang = {
   'settings.general.home-widget-opacity-desc':
     'படத்துடன் கூடிய விட்ஜெட் பின்னணி: 0% முழுமையாக ஒளிபுகும், 100% ஒளிபுகாது. தற்போதைய தீமுக்குப் பொருந்தும்; வெளிர் மற்றும் அடர் தீம்களின் மதிப்புகள் தனித்தனியாகச் சேமிக்கப்படும்.',
   'settings.general.home-widget-opacity-save-failed':
-    'விட்ஜெட் ஒளிபுகாமையைச் சேமிக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.',
+    'விட்ஜெட் ஒளிபுகாமையைச் சேமிக்க முடியவில்லை.',
   'settings.general.home-background': 'முகப்பு பின்னணி படம்',
   'settings.general.home-background-desc':
     'உங்கள் முகப்பு விட்ஜெட்டுகளுக்குப் பின்னால் காட்டப்பட்டுள்ளது.',
@@ -3012,16 +3141,15 @@ const ta: Lang = {
     'அனைத்து பட பாதைகளும் ஏற்கனவே தற்போதைய கோப்புறை இருப்பிடத்துடன் பொருந்துகின்றன',
   'settings.general.folder-updated':
     'ஜர்னல் கோப்புறை பாதை புதுப்பிக்கப்பட்டது. புதிய டிரேட்கள் இதில் உருவாக்கப்படும்: {path}',
-  'settings.general.folder-update-failed':
-    'பாதையைப் புதுப்பிக்க முடியவில்லை: {error}',
+  'settings.general.folder-update-failed': 'பாதையைப் புதுப்பிக்க முடியவில்லை.',
   'settings.general.update-image-paths-success':
     '{count} டிரேட்டில் படப் பாதைகள் வெற்றிகரமாகப் புதுப்பிக்கப்பட்டன',
   'settings.general.update-image-paths-no-update':
     'பட பாதைகள் புதுப்பிக்க தேவையில்லை',
   'settings.general.update-image-paths-errors':
-    '{failed} பிழைகளுடன் {updated} டிரேட் புதுப்பிக்கப்பட்டது. விவரங்களுக்கு கன்சோலைச் சரிபார்க்கவும்.',
+    '{failed} பிழைகளுடன் {updated} டிரேட் புதுப்பிக்கப்பட்டது.',
   'settings.general.update-image-paths-failed':
-    'பட பாதைகளை புதுப்பிக்க முடியவில்லை. விவரங்களுக்கு கன்சோலைச் சரிபார்க்கவும்.',
+    'பட பாதைகளை புதுப்பிக்க முடியவில்லை.',
   'settings.general.auto-open-trades': 'உருவாக்கப்பட்ட டிரேட்களைத் தானாகத் திற',
   'settings.general.auto-open-trades-desc':
     'டிரேட் குறிப்புகள் உருவாக்கப்பட்ட பிறகு, புதிய தாவலில் தானாகத் திறக்கவும்',
@@ -3113,7 +3241,7 @@ const ta: Lang = {
     'ஒரு டிரேட் நாளின் முடிவை வரையறுக்கும் நேரம். இந்த நேரத்திற்குப் பிந்தைய டிரேட்கள் அடுத்த நாளுடன் தொகுக்கப்படும். (24-மணிநேர வடிவம், எ.கா., 23:30க்கு 11:30 PM)',
   'settings.general.break-even-threshold-mode': 'Breakeven த்ரெஷோல்ட் வகை',
   'settings.general.break-even-threshold-mode-desc':
-    'நிலையான P&L வரம்பினால் Breakeven தீர்மானிக்கப்படுகிறதா அல்லது ஒவ்வொரு டிரேட் கணக்கின் தற்போதைய இருப்பின் சதவீதத்தால் தீர்மானிக்கப்படுகிறதா என்பதைத் தேர்வுசெய்யவும்.',
+    'இனிமேல் மூடப்படும் வர்த்தகங்களில் இந்த வரம்பு சேமிக்கப்படும். ஏற்கெனவே மூடப்பட்டு வரம்பு சேமிக்கப்படாத வர்த்தகங்கள் இந்த அமைப்புகளையே பயன்படுத்தும்.',
   'settings.general.break-even-mode-fixed': 'நிலையான தொகை வரம்பு',
   'settings.general.break-even-mode-percent': 'நடப்புக் கணக்கு இருப்பின் சதவீதம்',
   'settings.general.break-even-percent': 'Breakeven சதவீதம்',
@@ -3125,8 +3253,19 @@ const ta: Lang = {
   'settings.general.break-even-min-aria': 'பிரேக் ஈவன் வரம்பு குறைந்தபட்சம்',
   'settings.general.break-even-max-aria': 'பிரேக் ஈவன் வரம்பு அதிகபட்சம்',
   'settings.general.default-risk': 'இயல்புநிலை ஆபத்து அளவு',
-  'settings.general.default-risk-desc':
-    'ஆர்-மல்டிபிள் கணக்கீடுகளுக்குப் பயன்படுத்தப்படும் இயல்புநிலை ஆபத்துத் தொகை (கணக்கு நாணயத்தில்). ஒரு டிரேட்டுக்கு கைமுறையாக நுழைவதற்கு காலியாக விடவும்.',
+  'settings.general.default-risk-desc': 'கணக்கின் நாணயத்தில் நிலையான தொகை.',
+  'settings.general.default-risk-percent-desc':
+    'கணக்கு இருப்பின் சதவீதம். ஒன்றுக்கு மேற்பட்ட கணக்குகள் இருந்தால் வர்த்தகத்தில் ஓர் இருப்பைத் தேர்ந்தெடுக்கவும்.',
+  'settings.general.default-risk-percent': 'இயல்புநிலை ஆபத்து (சதவீதம்)',
+  'settings.general.default-risk-rule': 'இயல்புநிலை ஆபத்து விதி',
+  'settings.general.default-risk-rule-desc':
+    'புதிய வர்த்தகங்களுக்குப் பொருந்தும். சேமிக்கும்போது ஆபத்துத் தொகை நிலைப்படுத்தப்படும்.',
+  'settings.general.default-risk-fixed': 'நிலையான தொகை',
+  'settings.general.default-risk-percent-option': 'இருப்பின் சதவீதம்',
+  'settings.general.default-risk-account-preview': 'கணக்கு முன்னோட்டம்',
+  'settings.general.default-risk-account-preview-desc':
+    'முன்னோட்டத்திற்குத் தேர்ந்தெடுத்த கணக்கு சேமிக்கப்படாது.',
+  'settings.general.default-risk-choose-account': 'கணக்கைத் தேர்ந்தெடுக்கவும்',
   'settings.general.display-r-multiples': 'காட்சி ஆர்-மல்டிபிள்ஸ்',
   'settings.general.display-r-multiples-desc':
     'செருகுநிரல் முழுவதும் நாணயத் தொகைகளுக்குப் பதிலாக R-multiple மதிப்புகளைக் (ரிஸ்க்-டு-ரிவார்ட் விகிதங்கள்) காட்டு',
@@ -3438,7 +3577,7 @@ const ta: Lang = {
   'settings.customization.custom-fields.error.duplicate-key':
     'இந்த frontmatter விசையுடன் ஒரு புலம் ஏற்கனவே உள்ளது',
   'settings.customization.custom-fields.error.save-failed':
-    'புலத்தைச் சேமிக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.',
+    'புலத்தைச் சேமிக்க முடியவில்லை.',
   'settings.customization.custom-fields.notice.import-summary':
     'மொத்தம் {totalCount} இல் {validCount} செல்லுபடியாகும் புலங்கள் இறக்குமதி செய்யப்பட்டன',
   'settings.customization.custom-fields.delete.confirm-message':
@@ -3545,9 +3684,9 @@ const ta: Lang = {
   'settings.customization.custom-fields.saved-options.description':
     'தனிப்பயன் புலங்களுக்காக பயனர்கள் உருவாக்கிய விருப்பங்களை நிர்வகிக்கவும்',
   'settings.customization.custom-fields.saved-options.delete-error':
-    'விருப்பத்தை நீக்குவதில் தோல்வி. மீண்டும் முயற்சிக்கவும்.',
+    'விருப்பத்தை நீக்குவதில் தோல்வி.',
   'settings.customization.custom-fields.saved-options.clear-error':
-    'விருப்பங்களை அழிக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.',
+    'விருப்பங்களை அழிக்க முடியவில்லை.',
   'settings.customization.custom-fields.option.delete-confirm':
     '"{optionName}" என்ற விருப்பத்தை நிச்சயமாக நீக்க விரும்புகிறீர்களா?',
   'settings.customization.custom-fields.option.clear-confirm':
@@ -3580,7 +3719,7 @@ const ta: Lang = {
   'settings.customization.review-fields.field-summary':
     'வகை: {type} • மதிப்பாய்வுகள்: {reviews}',
   'settings.customization.review-fields.error.save-failed':
-    'மதிப்பாய்வு புலத்தைச் சேமிப்பதில் தோல்வி. மீண்டும் முயற்சிக்கவும்.',
+    'மதிப்பாய்வு புலத்தைச் சேமிப்பதில் தோல்வி.',
   'settings.customization.review-fields.delete.confirm-message':
     'தனிப்பயன் மதிப்பாய்வு புலம் "{fieldLabel}" ஐ நிச்சயமாக நீக்க விரும்புகிறீர்களா?',
   'settings.customization.review-fields.reset.confirm-message':
@@ -3717,10 +3856,8 @@ const ta: Lang = {
     'இது பொதுவாக ஒரு நிமிடத்திற்கும் குறைவாகவே ஆகும்',
   'onboarding.activation.success.title': 'உள்நுழைவு முடிந்தது!',
 
-  'onboarding.notice.complete-failed':
-    'ஆன்போர்டிங் நிறைவைச் சேமிக்க முடியவில்லை. பிறகு முயற்சிக்கவும்.',
+  'onboarding.notice.complete-failed': 'ஆன்போர்டிங் நிறைவைச் சேமிக்க முடியவில்லை.',
   'onboarding.notice.completed': 'உங்கள் ஜர்னல் தயாராக உள்ளது. ஆன்போர்டிங் நிறைவடைந்தது.',
-  'onboarding.familiarity.kicker': 'ஒரு சிறிய கேள்வி',
   'onboarding.familiarity.title': 'இதற்கு முன் Obsidian பயன்படுத்தியிருக்கிறீர்களா?',
   'onboarding.familiarity.subtitle':
     'Journalit Obsidian-க்குள் இயங்குகிறது. இது உங்களுக்குப் புதிதென்றால், தேவையானதை மட்டும் காட்டுவோம்.',
@@ -3729,7 +3866,6 @@ const ta: Lang = {
   'onboarding.familiarity.option.no.label': 'இல்லை, Obsidian எனக்குப் புதிது',
   'onboarding.familiarity.option.no.description':
     'ஒரே ஒரு சிறிய திரை, சுற்றுலா இல்லை.',
-  'onboarding.orientation.kicker': 'Obsidian-க்குப் புதியவர்',
   'onboarding.orientation.title': 'தெரிந்துகொள்ள வேண்டிய நான்கு விஷயங்கள்',
   'onboarding.orientation.subtitle': 'Journalit பயன்படுத்த இது மட்டுமே போதும்.',
   'onboarding.orientation.inside.title': 'Journalit Obsidian-க்குள் இயங்குகிறது',
@@ -3750,10 +3886,9 @@ const ta: Lang = {
   'onboarding.orientation.privacy.body':
     'குறிப்புகள், ஸ்கிரீன்ஷாட்கள் மற்றும் மதிப்பாய்வுகள் உங்கள் சொந்தக் கோப்புகள். நீங்கள் இறக்குமதி அல்லது ஒத்திசைக்கும் டிரேட்கள் மட்டுமே Journalit சேவையகங்கள் வழியாகச் செல்லும்.',
   'onboarding.orientation.continue': 'புரிந்தது',
-  'onboarding.data-source.kicker': 'உங்கள் வர்த்தகங்கள்',
   'onboarding.data-source.title': 'உங்கள் வர்த்தகங்கள் இப்போது எங்கே உள்ளன?',
   'onboarding.data-source.subtitle':
-    'உங்கள் வரலாறு உங்கள் Edge-இன் ஒரு பகுதி. அதைக் கொண்டு வாருங்கள்; புதிய டிரேட்கள் சேர மாதக்கணக்கில் காத்திருக்காமல், முதல் நாளிலிருந்தே உங்கள் புள்ளிவிவரங்கள் அர்த்தமுள்ளதாக இருக்கும்.',
+    'உங்கள் வரலாற்றைக் கொண்டு வாருங்கள்; முதல் நாளிலிருந்தே உங்கள் புள்ளிவிவரங்கள் அர்த்தமுள்ளதாக இருக்கும்.',
   'onboarding.data-source.option.broker.label': 'என் புரோக்கர் அல்லது தளத்தில்',
   'onboarding.data-source.option.broker.description':
     'அதை இணைக்கவும், அல்லது அதன் ஏற்றுமதியை இறக்குமதி செய்யவும்.',
@@ -3768,7 +3903,6 @@ const ta: Lang = {
     'இன்னும் எங்கும் இல்லை, ஒரு மாதிரியைப் பார்க்கிறேன்',
   'onboarding.data-source.option.sample.description':
     'உங்கள் வர்த்தகங்களைச் சேர்க்கும் முன் தயாராக உள்ள ஒரு பதிவேட்டைப் பாருங்கள்.',
-  'onboarding.broker.kicker': 'உங்கள் புரோக்கர்',
   'onboarding.broker.title': 'எந்தப் புரோக்கர் அல்லது தளம்?',
   'onboarding.awaiting.sign-in.action': 'தொடர உள்நுழையவும்',
   'onboarding.awaiting.sign-in.body':
@@ -3789,7 +3923,6 @@ const ta: Lang = {
   'onboarding.broker.loading': 'ஆதரிக்கப்படும் புரோக்கர்கள் சரிபார்க்கப்படுகின்றன...',
   'onboarding.broker.offline':
     'முழுப் பட்டியலை ஏற்ற முடியவில்லை. ஆதரிக்கப்படும் புரோக்கரை இணைக்கலாம் அல்லது கோப்பை இறக்குமதி செய்யலாம்.',
-  'onboarding.personalise.kicker': 'உங்கள் ஜர்னலை அமைக்கவும்',
   'onboarding.personalise.title': 'சில விரைவான தேர்வுகள்',
   'onboarding.personalise.subtitle':
     'உங்கள் பதில்களின் அடிப்படையில் Journalit-ஐத் தனிப்பயனாக்குகிறோம்.',
@@ -3812,7 +3945,6 @@ const ta: Lang = {
   'onboarding.personalise.asset.crypto': 'கிரிப்டோ',
   'onboarding.personalise.asset.options': 'ஆப்ஷன்ஸ்',
   'onboarding.personalise.asset.mixed': 'கலவை',
-  'onboarding.first-trade.kicker': 'கிட்டத்தட்ட முடிந்தது',
   'onboarding.first-trade.title': 'உங்கள் முதல் வர்த்தகத்தைச் சேர்க்கவும்',
   'onboarding.first-trade.subtitle':
     'உங்கள் ஜர்னல் தயார். ஒரு வர்த்தகத்தைப் பதிவு செய்யுங்கள்; Journalit அதிலிருந்து வேலை செய்யத் தொடங்கும்.',
@@ -3829,7 +3961,6 @@ const ta: Lang = {
   'onboarding.preparing-sample.failed.body':
     'மீண்டும் முயற்சிக்கலாம் அல்லது வேறு வழியில் தொடங்கலாம்.',
   'onboarding.preparing-sample.retry': 'மீண்டும் முயற்சி',
-  'onboarding.sample-exploring.kicker': 'மாதிரி பதிவேடு',
   'onboarding.sample-exploring.title': 'நீங்கள் மாதிரி பதிவேட்டை ஆராய்கிறீர்கள்',
   'onboarding.sample-exploring.body':
     'நிதானமாகப் பாருங்கள். மாதிரியிலிருந்து வெளியேறியதும் இங்கிருந்து தொடர்வோம்: உங்கள் பதிவேட்டைத் தனிப்பயனாக்கி முதல் வர்த்தகத்தைச் சேர்ப்போம்.',
@@ -3838,7 +3969,6 @@ const ta: Lang = {
     'மாதிரி பதிவேட்டை மீட்டெடுக்க முடியவில்லை',
   'onboarding.sample-exploring.failed.body':
     'மீதமுள்ளதை நீக்க மாதிரியிலிருந்து வெளியேறி, பின்னர் உங்கள் பதிவேட்டை அமைப்பதைத் தொடருங்கள்.',
-  'onboarding.awaiting.kicker': 'உங்கள் முதல் வர்த்தகங்களுக்காகக் காத்திருக்கிறோம்',
   'onboarding.awaiting.first-sync.title': 'புரோக்கர் இணைப்பை முடிக்கவும்',
   'onboarding.awaiting.first-sync.body':
     'அமைப்புகள் > Trade Sync இல் இணைப்பை முடிக்கவும். உங்கள் முதல் வர்த்தகங்கள் ஒத்திசைந்ததும், இந்த அமைவு தானாக மூடப்படும்.',
@@ -3854,10 +3984,8 @@ const ta: Lang = {
   'onboarding.awaiting.change-route': 'வேறு வழியைத் தேர்வு செய்',
   'onboarding.notice.personalise-failed':
     'உங்கள் அமைவுத் தேர்வுகளைப் பயன்படுத்த முடியவில்லை. பின்னர் அமைப்புகளில் மாற்றலாம்.',
-  'onboarding.notice.trade-sync-open-failed':
-    'Trade Syncஐத் திறக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.',
-  'onboarding.notice.skip-failed':
-    'ஆன்போர்டிங் ஸ்கிப்பைச் சேமிக்க முடியவில்லை. பிறகு முயற்சிக்கவும்.',
+  'onboarding.notice.trade-sync-open-failed': 'Trade Syncஐத் திறக்க முடியவில்லை.',
+  'onboarding.notice.skip-failed': 'ஆன்போர்டிங் ஸ்கிப்பைச் சேமிக்க முடியவில்லை.',
 
   'widget.goals.title.daily': 'தினசரி இலக்குகள்',
   'widget.goals.title.weekly': 'வாராந்திர இலக்குகள்',
@@ -3970,6 +4098,12 @@ const ta: Lang = {
   'widget.review-context-fields.source-empty':
     'இந்த பெற்றோர் மதிப்பாய்வில் இன்னும் மரபுரிமை மதிப்புகள் நிரப்பப்படவில்லை.',
   'widget.review-context-fields.input-placeholder': '{field} சேர்க்கவும்',
+  'widget.review-context-fields.expand-all': 'அனைத்து கால அளவுகளையும் விரிவாக்கு',
+  'widget.review-context-fields.collapse-all': 'கால அளவுகளைச் சுருக்கு',
+  'widget.review-context-fields.show-all': 'அனைத்து {count} காட்டு',
+  'widget.review-context-fields.show-less': 'குறைவாகக் காட்டு',
+  'widget.review-context-fields.show-source': '{source} காட்டு',
+  'widget.review-context-fields.hide-source': '{source} மறை',
 
   'widget.review.title': 'செயல்திறன் மதிப்பாய்வு',
   'widget.review.mental-game': 'Mental Game',
@@ -3998,9 +4132,25 @@ const ta: Lang = {
   'widget.market-bias.neutral': 'நடுநிலை',
   'widget.market-bias.short': 'Short',
   'widget.market-bias.row-aria': '{row} க்கான சார்பு',
-  'widget.market-bias.save-failed':
-    'உங்கள் சார்பைச் சேமிக்க முடியவில்லை. மீண்டும் முயலவும்.',
+  'widget.market-bias.save-failed': 'உங்கள் சார்பைச் சேமிக்க முடியவில்லை.',
   'widget.market-bias.invalid-context':
+    'இந்த விட்ஜெட் DRC மற்றும் வாராந்திர மதிப்பாய்வுகளில் மட்டுமே கிடைக்கும்',
+  'widget.trade-plans.name': 'டிரேட் திட்டங்கள்',
+  'widget.trade-plans.description':
+    'அந்த நாள் அல்லது வாரத்தில் எடுக்க விரும்பும் டிரேடுகளைத் திட்டமிட்டு, ஒவ்வொன்றின் முடிவையும் குறிக்கவும்',
+  'widget.trade-plans.title.day': 'டிரேட் திட்டங்கள்',
+  'widget.trade-plans.title.week': 'வாரத்திற்கான டிரேட் திட்டங்கள்',
+  'widget.trade-plans.add': 'திட்டம் சேர்',
+  'widget.trade-plans.link-trade': 'டிரேடை இணை',
+  'widget.trade-plans.empty.day': 'இந்த நாளுக்குத் திட்டங்கள் இல்லை',
+  'widget.trade-plans.empty.week': 'இந்த வாரத்திற்குத் திட்டங்கள் இல்லை',
+  'widget.trade-plans.more-setups': 'மேலும் {count}: {setups}',
+  'widget.trade-plans.planned-on': '{day} அன்று திட்டமிடப்பட்டது',
+  'widget.trade-plans.level.entry': 'நுழைவு {price}',
+  'widget.trade-plans.level.stop': 'ஸ்டாப் {price}',
+  'widget.trade-plans.level.target': 'இலக்கு {price}',
+  'widget.trade-plans.open-plan': '{name} திட்டத்தைத் திற',
+  'widget.trade-plans.invalid-context':
     'இந்த விட்ஜெட் DRC மற்றும் வாராந்திர மதிப்பாய்வுகளில் மட்டுமே கிடைக்கும்',
   'templateEditor.widget.market-bias.bias-for': 'சார்பு எதற்கு',
   'templateEditor.widget.market-bias.bias-for.overall': 'ஒரே ஒட்டுமொத்த சார்பு',
@@ -4055,7 +4205,7 @@ const ta: Lang = {
   'widget.images.placeholder': 'மீடியா URL அல்லது கோப்பு பாதையை ஒட்டவும்...',
   'widget.images.placeholder-add-more': 'மேலும் மீடியாவைச் சேர்...',
   'widget.images.notice-remove-failed':
-    'இந்தக் குறிப்பிலிருந்து மீடியாவை அகற்ற முடியவில்லை. மீண்டும் முயற்சிக்கவும்.',
+    'இந்தக் குறிப்பிலிருந்து மீடியாவை அகற்ற முடியவில்லை.',
   'widget.mark-reviewed.name': 'Reviewed எனக் குறி',
   'widget.mark-reviewed.description':
     'நேர முத்திரையுடன் மதிப்பாய்வு முடிந்தது எனக் குறிக்க பேனர்',
@@ -4292,6 +4442,18 @@ const ta: Lang = {
   'widget.trade-review.image-alt-prefix': 'டிரேட் மதிப்பாய்வு படம்',
   'widget.trade-review.no-image': 'டிரேட் படம் இல்லை',
   'widget.trade-review.placeholder.default': 'உங்கள் எண்ணங்களை எழுதுங்கள்...',
+  'widget.trade-review.step-count': 'கேள்வி {current} / {total}',
+  'widget.trade-review.step-follow-up': 'தொடர் கேள்வி',
+  'widget.trade-review.previous-question': 'முந்தைய கேள்வி',
+  'widget.trade-review.next-question': 'அடுத்த கேள்வி',
+  'widget.trade-review.done-answering': 'கேள்விகளை முடி',
+  'widget.trade-review.edit-answer': 'பதிலைத் திருத்து: {question}',
+  'widget.trade-review.no-answer': 'பதில் இல்லை',
+  'widget.trade-review.summary': 'சுருக்கம்',
+  'widget.trade-review.finish': 'முடி',
+  'widget.trade-review.back-to-summary': 'சுருக்கத்திற்குத் திரும்பு',
+  'widget.trade-review.not-answered-count': 'பதிலளிக்கப்படாதவை: {count}',
+  'widget.trade-review.all-answered': 'அனைத்திற்கும் பதிலளிக்கப்பட்டது',
 
   'widget.trade-review.open-trade-note': 'டிரேட் குறிப்பைத் திறக்கவும்',
 
@@ -4556,7 +4718,7 @@ const ta: Lang = {
   'account.add-event.error.invalid-date': 'தவறான தேதி வடிவம்',
   'account.add-event.error.future-date':
     'பரிவர்த்தனை தேதி எதிர்காலத்தில் இருக்க முடியாது',
-  'account.add-event.error.failed': 'பரிவர்த்தனையைச் சேர்ப்பதில் பிழை: {error}',
+  'account.add-event.error.failed': 'பரிவர்த்தனையைச் சேர்ப்பதில் பிழை.',
   'account.add-event.confirm.title': 'பரிவர்த்தனையை உறுதிப்படுத்தவும்',
   'account.add-event.confirm.message':
     '{date} இல் "{account}" கணக்கில் {amount} இன் {type} ஐச் சேர்க்கவா?',
@@ -4591,8 +4753,8 @@ const ta: Lang = {
   'account.edit-event.button.deleting': 'நீக்குகிறது...',
   'account.edit-event.success.update': '{type} வெற்றிகரமாக புதுப்பிக்கப்பட்டது',
   'account.edit-event.success.delete': '{type} வெற்றிகரமாக நீக்கப்பட்டது',
-  'account.edit-event.error.update': 'பரிவர்த்தனையைப் புதுப்பிப்பதில் பிழை: {error}',
-  'account.edit-event.error.delete': 'பரிவர்த்தனையை நீக்குவதில் பிழை: {error}',
+  'account.edit-event.error.update': 'பரிவர்த்தனையைப் புதுப்பிப்பதில் பிழை.',
+  'account.edit-event.error.delete': 'பரிவர்த்தனையை நீக்குவதில் பிழை.',
   'account.edit-event.delete-confirm.title': '{type} ஐ நீக்கு',
   'account.edit-event.delete-confirm.message':
     '{amount} இன் {type} ஐ {date} இலிருந்து நிச்சயமாக நீக்க விரும்புகிறீர்களா?',
@@ -4700,9 +4862,9 @@ const ta: Lang = {
   'account.edit.error.drawdown-required':
     'Drawdown தொகை 0 ஐ விட அதிகமாக இருக்க வேண்டும்',
   'account.edit.error.future-date': 'உருவாக்கும் தேதி எதிர்காலத்தில் இருக்க முடியாது',
-  'account.edit.error.update-failed': 'கணக்கைப் புதுப்பிப்பதில் பிழை: {error}',
+  'account.edit.error.update-failed': 'கணக்கைப் புதுப்பிப்பதில் பிழை.',
   'account.edit.error.service-unavailable': 'கணக்கு சேவை கிடைக்கவில்லை',
-  'account.edit.error.delete-failed': 'கணக்கை நீக்குவதில் பிழை: {error}',
+  'account.edit.error.delete-failed': 'கணக்கை நீக்குவதில் பிழை.',
   'account.edit.success.updated': '"{name}" கணக்கு வெற்றிகரமாக புதுப்பிக்கப்பட்டது',
   'account.edit.success.updated-with-references':
     'கணக்கு "{oldName}" இலிருந்து "{newName}" க்கு புதுப்பிக்கப்பட்டது மற்றும் அனைத்து குறிப்பு குறிப்புகளும் புதுப்பிக்கப்பட்டன',
@@ -4724,6 +4886,7 @@ const ta: Lang = {
   'templateEditor.built-in-notice':
     'உள்ளமைக்கப்பட்ட தளவமைப்புகளைத் திருத்த முடியாது. இந்த தளவமைப்பை நகலெடுக்கவும் அல்லது தனிப்பயனாக்க புதிய ஒன்றை உருவாக்கவும்.',
   'templateEditor.unsaved-changes': 'சேமிக்கப்படாத மாற்றங்கள்',
+  'templateEditor.split.resize': 'திருத்தி மற்றும் முன்னோட்டத்தின் அளவை மாற்று',
   'templateEditor.field.template-name': 'தளவமைப்பு பெயர்',
   'templateEditor.field.widgets': 'விட்ஜெட்டுகள் ({count})',
   'templateEditor.button.add-widget': '+ விட்ஜெட்டைச் சேர்க்கவும்',
@@ -4739,8 +4902,8 @@ const ta: Lang = {
   'templateEditor.widget.show-rating-column': 'மதிப்பீட்டு நெடுவரிசையைக் காட்டு',
   'image.uploader.too-many-files':
     'ஒரே நேரத்தில் அதிகபட்சம் {count} கோப்புகளைச் சேர்க்கலாம்.',
-  'template.transformation.changed-in-editor':
-    'சேமிக்கப்படாத மாற்றங்களைப் பாதுகாக்க, ஒவ்வொரு பலகத்திலும் இந்தக் குறிப்பை வாசிப்புக் காட்சிக்கு மாற்றி மீண்டும் முயலவும்.',
+  'template.transformation.editor-busy':
+    'இந்தக் குறிப்பு இன்னும் திருத்தப்பட்டுக் கொண்டிருந்ததால் தளவமைப்பு மாற்றப்படவில்லை. மீண்டும் முயற்சிக்கவும்.',
   'templateEditor.widget.option.max-images': 'அதிகபட்ச படங்கள்',
   'templateEditor.widget.option.no-limit': 'வரம்பு இல்லை',
   'templateEditor.widget.option.layout': 'தளவமைப்பு',
@@ -5165,7 +5328,6 @@ const ta: Lang = {
   'calendar.month.november': 'நவம்பர்',
   'calendar.month.december': 'டிசம்பர்',
 
-  'shared.collapsible.active-filters': '{count} செயலில் உள்ள வடிப்பான்கள்',
   'filter.modal.no-setup': 'இல்லை Setup',
   'filter.modal.no-tags': 'குறிச்சொற்கள் இல்லை',
   'filter.modal.no-mistakes': 'தவறுகள் இல்லை',
@@ -5353,6 +5515,21 @@ const ta: Lang = {
   'widget.key-levels.importance.medium': 'நடுத்தர',
   'widget.key-levels.importance.low': 'குறைந்த',
   'widget.key-levels.no-group': 'குழு இல்லை',
+  'widget.key-levels.groups.add': 'குழு',
+  'widget.key-levels.groups.new': 'புதிய குழு',
+  'widget.key-levels.groups.name': 'குழுவின் பெயர்',
+  'widget.key-levels.groups.options': '{name} க்கான விருப்பங்கள்',
+  'widget.key-levels.groups.rename': 'மறுபெயரிடு',
+  'widget.key-levels.groups.move-left': 'இடப்புறம் நகர்த்து',
+  'widget.key-levels.groups.move-right': 'வலப்புறம் நகர்த்து',
+  'widget.key-levels.groups.delete': 'குழுவை நீக்கு',
+  'widget.key-levels.groups.delete-title': '“{name}” ஐ நீக்கவா?',
+  'widget.key-levels.groups.delete-message':
+    'இந்தக் குறிப்பில் உள்ள அதன் நிலைகள் ({count}) நீக்கப்படும்.',
+  'widget.key-levels.groups.all': 'அனைத்தும் {count}',
+  'widget.key-levels.groups.name-taken': '“{name}” என்ற குழு ஏற்கனவே உள்ளது.',
+  'widget.key-levels.groups.changed':
+    'இந்த முக்கிய நிலைகள் விட்ஜெட் குறிப்பில் மாறியுள்ளது. மீண்டும் முயலவும்.',
   'manual-drawdown.notice.deleted': 'ஸ்னாப்ஷாட் நீக்கப்பட்டது',
   'manual-drawdown.notice.updated': 'ஸ்னாப்ஷாட் புதுப்பிக்கப்பட்டது',
   'manual-drawdown.notice.added': 'ஸ்னாப்ஷாட் சேர்க்கப்பட்டது',
@@ -5494,6 +5671,11 @@ const ta: Lang = {
     'தேர்ந்தெடுக்கவும் அல்லது புதியதைச் சேர்க்க தட்டச்சு செய்யவும்...',
   'combobox.aria.remove-item': 'அகற்று {item}',
   'combobox.add-option': '"{value}" சேர்',
+  'trade-form.instrument.your-symbols': 'உங்கள் குறியீடுகள்',
+  'trade-form.instrument.library': 'Journalit நூலகம்',
+  'trade-form.instrument.tick-value': 'ஒரு டிக்கிற்கு {value}',
+  'trade-form.instrument.pip-size': 'பிப் {value}',
+  'trade-form.instrument.cfd-broker-size': 'ஒப்பந்த அளவு உங்கள் தரகரிடமிருந்து',
   'error.render-component': 'வழங்குவதில் பிழை {component}: {error}',
   'error.session-expired':
     'உங்கள் அமர்வு காலாவதியானது. செருகுநிரல் அமைப்புகளில் மீண்டும் உள்நுழையவும்.',
@@ -5528,8 +5710,7 @@ const ta: Lang = {
     'இந்த புலத்தின் பெயர் ஏற்கனவே உள்ள புலத்துடன் முரண்படுகிறது. தயவுசெய்து வேறு பெயரைத் தேர்ந்தெடுக்கவும்.',
   'error.settings.invalid-field-name':
     'தவறான புலத்தின் பெயர். புலத்தின் பெயர்களில் எழுத்துக்கள், எண்கள் மற்றும் அடிக்கோடுகள் மட்டுமே இருக்க முடியும்.',
-  'error.settings.save-failed':
-    'உங்கள் மாற்றங்களைச் சேமிக்க முடியவில்லை. உங்கள் அமைப்புகளைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.',
+  'error.settings.save-failed': 'உங்கள் மாற்றங்களைச் சேமிக்க முடியவில்லை.',
   'error.settings.load-failed':
     'தனிப்பயன் புல அமைப்புகளை ஏற்ற முடியவில்லை. உங்கள் தனிப்பயன் புலங்கள் சரியாகக் காட்டப்படாமல் போகலாம்.',
   'error.settings.import-failed':
@@ -5556,8 +5737,7 @@ const ta: Lang = {
     'மீட்டமைக்க விருப்பங்கள் இல்லை. வகை ஏற்கனவே காலியாக உள்ளது.',
   'error.options.reset-failed':
     'விருப்பங்களை மீட்டமைக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.',
-  'error.options.save-failed':
-    'விருப்ப மாற்றங்களைச் சேமிக்க முடியவில்லை. உங்கள் அமைப்புகளைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.',
+  'error.options.save-failed': 'விருப்ப மாற்றங்களைச் சேமிக்க முடியவில்லை.',
   'error.options.generic':
     'விருப்பங்களை நிர்வகிக்கும் போது பிழை ஏற்பட்டது. மீண்டும் முயற்சிக்கவும்.',
   'error.clipboard.permission-denied':
@@ -5589,15 +5769,6 @@ const ta: Lang = {
     'இதை செயல்தவிர்க்க முடியாது (ஆனால் நீங்கள் மீண்டும் மாறலாம்).',
   'modal.template-switch.button.switch': 'தளவமைப்பை மாற்றவும்',
 
-  'release-notes.title': 'வெளியீட்டு குறிப்புகள்',
-  'release-notes.loading-plugin': 'செருகுநிரலை ஏற்றுகிறது...',
-
-  'release-notes.no-content': 'வெளியீட்டு குறிப்புகள் எதுவும் கிடைக்கவில்லை',
-  'release-notes.current-version': 'நடப்பு: v{version}',
-  'release-notes.version': 'பதிப்பு {version}',
-  'release-notes.link.docs': 'ஆவணங்கள்',
-  'release-notes.link.discord': 'Discord',
-  'release-notes.link.github': 'கிட்ஹப்',
   'skeleton.tradelog.loading': 'டிரேட் தரவை ஏற்றுகிறது',
   'skeleton.dashboard-widget.loading': 'விட்ஜெட் தரவை ஏற்றுகிறது',
   'skeleton.account-page.loading': 'கணக்குப் பக்கத்தை ஏற்றுகிறது',
@@ -5643,15 +5814,14 @@ const ta: Lang = {
   'navigation.items.nav-session-mode': 'அமர்வு முறை',
   'navigation.items.nav-position-size': 'போசிஷன் சைஸ் கால்குலேட்டர்',
   'notice.error.open-navigation-sidebar':
-    'வழிசெலுத்தல் பக்கப்பட்டியைத் திறக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.',
+    'வழிசெலுத்தல் பக்கப்பட்டியைத் திறக்க முடியவில்லை.',
   'navigation.setting.open': 'வழிசெலுத்தல் பக்கப்பட்டியைத் திற',
   'navigation.setting.open.desc':
     'Obsidian இன் பக்கப்பட்டி சரிந்தால் அதை இப்போது வெளிப்படுத்தவும்.',
   'navigation.setting.open.button': 'பக்கப்பட்டியைத் திற',
   'calendar.setting.open': 'காலெண்டரைத் திற',
   'calendar.setting.open.button': 'காலெண்டரைத் திற',
-  'notice.error.open-calendar-sidebar':
-    'காலெண்டரைத் திறக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.',
+  'notice.error.open-calendar-sidebar': 'காலெண்டரைத் திறக்க முடியவில்லை.',
   'navigation.setting.tab-behavior': 'வழிசெலுத்தல் தாவல் நடத்தை',
   'navigation.setting.tab-behavior.desc':
     'Journalit பக்கப்பட்டிகளிலிருந்து காட்சிகள் மற்றும் மதிப்பாய்வுகளை எவ்வாறு திறப்பது',
@@ -5856,12 +6026,8 @@ const ta: Lang = {
     'தேவையான ஒவ்வொரு புலமும் மேப் செய்யப்பட்டுள்ளதா, தேர்ந்தெடுக்கப்பட்ட தேதி வடிவம் உங்கள் கோப்புடன் பொருந்துகிறதா மற்றும் எண் நெடுவரிசைகளில் சரியான டிரேட் மதிப்புகள் உள்ளதா எனச் சரிபார்க்கவும்.',
   'trade-import.notice.complete':
     'Trade Import முடிந்தது: {written} எழுதப்பட்டது அல்லது புதுப்பிக்கப்பட்டது, {duplicateCount} நகல், {failedCount} தோல்வி',
-  'trade-import.gate.brand-left': 'டிரேட்',
-  'trade-import.gate.brand-right': 'இறக்கு',
-  'trade-import.gate.sign-in.title': 'உங்கள் டிரேட் வரலாற்றை இலவசமாக முன்னோட்டமிடவும்',
-  'trade-import.gate.sign-in':
-    'உங்கள் கோப்பை பகுப்பாய்வு செய்ய உள்நுழையவும் அல்லது இலவச Journalit கணக்கை உருவாக்கவும். நீங்கள் டிரேட்களை இறக்குமதி செய்யும் போது மட்டுமே புரோ தேவைப்படுகிறது.',
-  'trade-import.gate.sign-in.cta': 'இலவச மாதிரிக்காட்சிக்கு உள்நுழையவும்',
+  'trade-import.free-offer.first-import': 'உங்கள் முதல் இறக்குமதி இலவசம்',
+  'trade-import.free-offer.no-card': 'கார்டு தேவையில்லை',
 
   'trade-import.step.select': 'பதிவேற்று',
   'trade-import.step.privacy': 'தனியுரிமை குறிப்பு',
@@ -6010,10 +6176,15 @@ const ta: Lang = {
     'இது Tradovate Performance ஏற்றுமதியாகத் தெரிகிறது. உங்கள் செயல்படுத்தல்களைத் துல்லியமாக மீளமைக்க Journalit Orders அறிக்கையை இறக்குமதி செய்கிறது. Tradovate-இல் Reports > Orders சென்று CSV-ஐப் பதிவிறக்கவும்.',
   'trade-import.preview.tradovate-performance.guide':
     'Tradovate ஏற்றுமதி வழிகாட்டியைப் பார்க்கவும்',
+  'trade-import.preview.ninjatrader-fills.title': 'தவறான NinjaTrader ஏற்றுமதி',
+  'trade-import.preview.ninjatrader-fills.message':
+    'இது NinjaTrader Fills ஏற்றுமதி போல் தெரிகிறது. அதற்குப் பதிலாக Orders டேப்பை ஏற்றுமதி செய்யவும், அல்லது உங்கள் கணக்கு Tradovate உடன் இணைக்கப்பட்டிருந்தால் Tradovate ஒத்திசைவை இணைக்கவும்.',
+  'trade-import.preview.ninjatrader-fills.guide':
+    'NinjaTrader ஏற்றுமதி வழிகாட்டியைப் பார்க்கவும்',
   'trade-import.preview.metatrader-statement.title':
     'ஆதரிக்கப்படாத MetaTrader அறிக்கை',
   'trade-import.preview.metatrader-statement.message':
-    'Journalit அசல் MetaTrader கணக்கு வரலாறு அறிக்கையை இறக்குமதி செய்கிறது. MetaTrader-ஐ ஆங்கிலத்திற்கு மாற்றி, Account History / History-ஐத் திறந்து, Save as Report என்பதைத் தேர்ந்தெடுத்து, திருத்தவோ மாற்றவோ செய்யாமல் அசல் .html அல்லது .htm கோப்பைப் பதிவேற்றவும்.',
+    'கணினியில் Account History (MT4) அல்லது Toolbox > History (MT5) பகுதியில் உள்ள பட்டியலில் வலது கிளிக் செய்யவும். Save as Report (MT4) அல்லது Report (MT5) என்பதைத் தேர்ந்தெடுக்கவும். அசல் .html அல்லது .htm கோப்பை (MT5 எனில் .xlsx கோப்பையும்) திருத்தவோ வடிவத்தை மாற்றவோ செய்யாமல் பதிவேற்றவும். கோப்பு நிராகரிக்கப்பட்டால், MetaTrader மொழியை ஆங்கிலத்திற்கு மாற்றி அறிக்கையை மீண்டும் ஏற்றுமதி செய்யவும்.',
   'trade-import.preview.metatrader-statement.guide':
     'MetaTrader ஏற்றுமதி வழிகாட்டியைப் பார்க்கவும்',
   'trade-import.preview.tradingview-export.title': 'தவறான TradingView ஏற்றுமதி',
@@ -6048,7 +6219,16 @@ const ta: Lang = {
   'trade-import.pro-gate.subtitle':
     'அவற்றை வர்த்தகக் குறிப்புகளாக உங்கள் வால்ட்டில் எழுத PRO-ஐ செயல்படுத்துங்கள்.',
   'trade-import.pro-gate.cta': 'PRO-ஐ செயல்படுத்து',
-  'trade-import.preview.diagnostics': 'மதிப்பாய்வு விவரங்கள் ({count})',
+  'trade-import.trial-gate.title.one':
+    'இந்த வர்த்தகத்தை 14 நாள் இலவச சோதனையுடன் இறக்குமதி செய்யுங்கள்',
+  'trade-import.trial-gate.title.few':
+    'இந்த {count} வர்த்தகங்களை 14 நாள் இலவச சோதனையுடன் இறக்குமதி செய்யுங்கள்',
+  'trade-import.trial-gate.title.many':
+    'இந்த {count} வர்த்தகங்களை 14 நாள் இலவச சோதனையுடன் இறக்குமதி செய்யுங்கள்',
+  'trade-import.trial-gate.title.other':
+    'இந்த {count} வர்த்தகங்களை 14 நாள் இலவச சோதனையுடன் இறக்குமதி செய்யுங்கள்',
+  'trade-import.trial-gate.cta': '14 நாள் இலவச சோதனையைத் தொடங்கு',
+  'trade-import.preview.diagnostics': 'மதிப்பாய்வு விவரங்கள்',
   'trade-import.preview.affected-rows': 'பாதிக்கப்பட்ட வரிசைகள்: {count}',
   'trade-import.table.status': 'நிலை',
   'trade-import.table.symbol': 'சின்னம்',
@@ -6086,7 +6266,7 @@ const ta: Lang = {
   'trade-import.server-deletion.blocked-broker-history':
     'இந்தக் கணக்கில் ப்ரோக்கர் ஒத்திசைவு வரலாறு உள்ளதால் இங்கே நீக்க முடியாது. பதிலாக தனித்தனி இறக்குமதிகளை நீக்கவும்.',
   'trade-import.server-deletion.failed':
-    'Journalit சர்வரிலிருந்து நீக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.',
+    'Journalit சர்வரிலிருந்து நீக்க முடியவில்லை.',
   'trade-import.server-deletion.notice':
     'சர்வரில் நீக்கப்பட்ட பிறகு குப்பைக்கு நகர்த்தப்பட்ட டிரேட் குறிப்புகள்: {count}',
   'trade-import.server-deletion.account.title': 'சர்வர் கணக்கை நீக்கவா?',
@@ -6131,6 +6311,26 @@ const ta: Lang = {
     '{count} டிரேட்களை இறக்குமதி செய்ய PRO ஐ செயல்படுத்தவும்',
   'trade-import.action.activate-pro.other':
     '{count} டிரேட்களை இறக்குமதி செய்ய PRO ஐ செயல்படுத்தவும்',
+  'trade-import.action.importing-count.one':
+    '{count} வர்த்தகங்கள் இறக்குமதி செய்யப்படுகின்றன…',
+  'trade-import.action.importing-count.few':
+    '{count} வர்த்தகங்கள் இறக்குமதி செய்யப்படுகின்றன…',
+  'trade-import.action.importing-count.many':
+    '{count} வர்த்தகங்கள் இறக்குமதி செய்யப்படுகின்றன…',
+  'trade-import.action.importing-count.other':
+    '{count} வர்த்தகங்கள் இறக்குமதி செய்யப்படுகின்றன…',
+  'trade-import.action.sign-in-to-import.one':
+    '{count} வர்த்தகங்களை இறக்குமதி செய்ய உள்நுழையவும்',
+  'trade-import.action.sign-in-to-import.few':
+    '{count} வர்த்தகங்களை இறக்குமதி செய்ய உள்நுழையவும்',
+  'trade-import.action.sign-in-to-import.many':
+    '{count} வர்த்தகங்களை இறக்குமதி செய்ய உள்நுழையவும்',
+  'trade-import.action.sign-in-to-import.other':
+    '{count} வர்த்தகங்களை இறக்குமதி செய்ய உள்நுழையவும்',
+  'trade-import.notice.signed-out-rate-limited':
+    'இந்த மணிநேரத்திற்கான முன்னோட்ட வரம்பை அடைந்துவிட்டீர்கள். தொடர்ந்து இறக்குமதி செய்ய உள்நுழையவும்.',
+  'trade-import.notice.signed-out-file-too-large':
+    '{size} MB-க்கு மேற்பட்ட கோப்புகளுக்கு கணக்கு தேவை. இந்தக் கோப்பை முன்னோட்டமிட உள்நுழையவும்.',
   'trade-import.action.cancel-preview': 'முன்னோட்டத்தை ரத்துசெய்',
   'trade-import.broker.manual': 'கைமுறை மேப்பிங்',
   'trade-import.source.title': 'இந்த டிரேடுகள் எங்கிருந்து வந்தவை?',
@@ -6146,6 +6346,16 @@ const ta: Lang = {
     'கோப்பு வடிவம் தானாகப் படிக்கப்படும், மேப்பிங் தேவையில்லை.',
   'trade-import.source.guide': 'எப்படி ஏற்றுமதி செய்வது',
   'trade-import.source.change': 'மாற்று',
+  'trade-import.recovery.wrong-source.title':
+    'இது {source} கோப்பு போல் தெரியவில்லை',
+  'trade-import.recovery.wrong-source.suggested-message':
+    'இது {source} ஏற்றுமதி போல் தெரிகிறது.',
+  'trade-import.recovery.wrong-source.suggested-action':
+    '{source} ஆக இறக்குமதி செய்',
+  'trade-import.recovery.wrong-source.manual-message':
+    'இதை உங்கள் சொந்த விரிதாளாக இறக்குமதி செய்து நெடுவரிசைகளைப் பொருத்தவும்.',
+  'trade-import.recovery.wrong-source.manual-action':
+    'சொந்த விரிதாளாக இறக்குமதி செய்',
   'trade-import.recovery.rithmic-order-history.title':
     'ஆதரிக்கப்படாத Rithmic வடிவம்',
   'trade-import.recovery.rithmic-order-history.message':
@@ -6301,6 +6511,15 @@ const ta: Lang = {
   'setups.guide.empty.create-setup.description':
     'முதலில் ஒரு Setup-ஐ உருவாக்கவும். அது இருந்த பிறகு, இந்த வழிகாட்டி வழக்கமான Setup ஒத்திகையுடன் தொடரும்.',
 
+  'setups.guide.switcher.title': 'Setups மற்றும் தவறுகள்',
+  'setups.guide.switcher.description':
+    'இங்கே Setups மற்றும் தவறுகளுக்கு இடையே மாறுங்கள். எந்தப் பழக்கங்கள் உங்களுக்குப் பணம் இழக்கச் செய்கின்றன என்பதைத் தவறுகள் காட்டும்.',
+  'setups.guide.whats-new.mistakes.switcher.title': 'புதியது: தவறுகள்',
+  'setups.guide.whats-new.mistakes.switcher.description':
+    'Setups மற்றும் தவறுகளுக்கு இடையே மாற இந்த சுவிட்சைப் பயன்படுத்துங்கள். தவறுகளுக்கு இப்போது தனிப் பக்கம் உள்ளது.',
+  'setups.guide.whats-new.mistakes.page.title': 'தவறுகள் என்ன காட்டுகின்றன',
+  'setups.guide.whats-new.mistakes.page.description':
+    'டிரேடுகளில் நீங்கள் குறிக்கும் தவறுகளை அவற்றின் செலவின்படி தவறுகள் வரிசைப்படுத்துகிறது; ஒவ்வொன்றுக்கும் மீட்புத் திட்டத்துடன் ஒரு பக்கம் உண்டு. பக்கப்பட்டியிலிருந்தும் இதைத் திறக்கலாம்.',
   'setups.guide.intro.title': 'Setupsக்கு வரவேற்கிறோம்',
   'setups.guide.intro.description':
     'இந்தக் காட்சி உங்கள் Setup பிளேபுக்குகள், இணைக்கப்பட்ட டிரேட்கள், குறிப்புகள், ஸ்கிரீன் ஷாட்கள் மற்றும் விதிகளை ஒரே இடத்தில் கொண்டுவருகிறது.',
@@ -6406,24 +6625,16 @@ const ta: Lang = {
   'setups.view.metric.trade-count': 'டிரேட் எண்ணிக்கை',
   'setups.view.metric.share-of-trades': 'டிரேட்களில் பங்கு',
   'setups.view.metric.share-of-trades-value': 'டிரேட்களில் {share}',
-  'setups.view.overview.outcome.aria': 'எண்ண வேண்டிய டிரேட்கள்',
-  'setups.view.overview.outcome.all': 'அனைத்தும்',
-  'setups.view.overview.outcome.wins': 'லாபம்',
-  'setups.view.overview.outcome.losses': 'நஷ்டம்',
-  'setups.view.overview.outcome.count.wins': 'லாப டிரேட்கள்: {count}',
-  'setups.view.overview.outcome.count.losses': 'நஷ்ட டிரேட்கள்: {count}',
   'setups.view.overview.outcome.largest': 'மிகப்பெரியது',
-  'setups.view.overview.outcome.metric.wins': '{metric} · லாப டிரேட்கள்',
-  'setups.view.overview.outcome.metric.losses': '{metric} · நஷ்ட டிரேட்கள்',
-  'setups.view.overview.outcome.share.wins': 'லாப டிரேட்களில் {share}',
-  'setups.view.overview.outcome.share.losses': 'நஷ்ட டிரேட்களில் {share}',
-  'setups.view.overview.outcome.empty.wins': 'இந்த Setupகளுடன் லாப டிரேட்கள் இல்லை',
-  'setups.view.overview.outcome.empty.losses':
-    'இந்த Setupகளுடன் நஷ்ட டிரேட்கள் இல்லை',
+  'setups.view.overview.outcome.count': '{statuses}: {count}',
+  'setups.view.overview.outcome.metric': '{metric} · {statuses}',
+  'setups.view.overview.outcome.share': 'கணக்கிடப்பட்ட டிரேட்களில் {share}',
+  'setups.view.overview.outcome.empty':
+    'இந்த செட்அப்களுடன் எந்த டிரேடும் நிலை வடிகட்டியுடன் பொருந்தவில்லை',
   'setups.view.overview.outcome.empty-submessage':
-    'ஒவ்வொரு டிரேடையும் பார்க்க அனைத்தும் என்பதற்கு மாறவும்.',
+    'ஒவ்வொரு டிரேடையும் பார்க்க நிலை வடிகட்டியை அழிக்கவும்.',
   'setups.view.overview.outcome.privacy-submessage':
-    'லாப அல்லது நஷ்ட டிரேட்களை எண்ண தனியுரிமை பயன்முறையை அணைக்கவும்.',
+    'விளக்கப்படத்தை நிலை மூலம் வடிகட்ட தனியுரிமை பயன்முறையை முடக்கவும்.',
   'setups.view.metric.times-seen': 'தோன்றிய முறைகள்',
   'setups.view.times-seen.taken': 'எடுத்தவை',
   'setups.view.times-seen.missed': 'தவறவிட்டவை',
@@ -6445,6 +6656,7 @@ const ta: Lang = {
   'setups.view.metric.win-rate': 'Win Rate',
   'setups.view.metric.profit-factor': 'Profit Factor',
   'setups.view.metric.last-traded': 'கடைசியாக டிரேட் செய்யப்பட்டது',
+  'setups.view.metric.not-in-range': 'இந்த வரம்பில் டிரேடுகள் இல்லை',
   'setups.view.metric.expected-value': 'எதிர்பார்த்த மதிப்பு',
 
   'setups.view.status.active': 'செயலில்',
@@ -6562,9 +6774,6 @@ const ta: Lang = {
   'setups.view.detail.brief.health': 'Setup ஆரோக்கியம்',
   'setups.view.detail.brief.profile': 'சுயவிவரம்',
   'setups.view.detail.brief.linked-notes': 'இணைக்கப்பட்ட குறிப்புகள் ({count})',
-  'setups.view.detail.brief.linked-notes-modal.title': 'இணைக்கப்பட்ட குறிப்புகள்',
-  'setups.view.detail.brief.linked-notes-modal.subtitle':
-    'குறிப்புகள் {name} உடன் இணைக்கப்பட்டுள்ளன.',
   'setups.view.detail.brief.screenshots': 'ஸ்கிரீன்ஷாட்கள் ({count})',
   'setups.view.detail.brief.view-all': 'அனைத்தையும் பார்க்கவும்',
   'setups.view.detail.brief.no-screenshots': 'இன்னும் ஸ்கிரீன்ஷாட்கள் இணைக்கப்படவில்லை.',
@@ -6577,9 +6786,18 @@ const ta: Lang = {
   'setups.view.detail.brief.health.notes': 'குறிப்புகள்',
   'setups.view.detail.brief.health.screenshots': 'ஸ்கிரீன்ஷாட்கள்',
   'setups.view.detail.brief.health.trades': 'டிரேட்கள்',
-  'setups.view.detail.brief.count.rules': '{count} விதிகள்',
-  'setups.view.detail.brief.count.notes': '{count} குறிப்புகள்',
-  'setups.view.detail.brief.count.images': '{count} படங்கள்',
+  'setups.view.detail.brief.count.rules.one': '{count} விதி',
+  'setups.view.detail.brief.count.rules.few': '{count} விதிகள்',
+  'setups.view.detail.brief.count.rules.many': '{count} விதிகள்',
+  'setups.view.detail.brief.count.rules.other': '{count} விதிகள்',
+  'setups.view.detail.brief.count.notes.one': '{count} குறிப்பு',
+  'setups.view.detail.brief.count.notes.few': '{count} குறிப்புகள்',
+  'setups.view.detail.brief.count.notes.many': '{count} குறிப்புகள்',
+  'setups.view.detail.brief.count.notes.other': '{count} குறிப்புகள்',
+  'setups.view.detail.brief.count.images.one': '{count} படம்',
+  'setups.view.detail.brief.count.images.few': '{count} படங்கள்',
+  'setups.view.detail.brief.count.images.many': '{count} படங்கள்',
+  'setups.view.detail.brief.count.images.other': '{count} படங்கள்',
   'setups.view.detail.brief.more': '+{count} மேலும்',
 
   'setups.view.detail.brief.profile.direction': 'திசை',
@@ -6590,7 +6808,10 @@ const ta: Lang = {
   'setups.view.detail.brief.direction.short': 'Short',
   'setups.view.detail.brief.direction.both': 'இரண்டும்',
   'setups.view.detail.attention.title': 'கவனம் தேவை',
-  'setups.view.detail.attention.count': '{count} உருப்படிகள்',
+  'setups.view.detail.attention.count.one': '{count} உருப்படிகள்',
+  'setups.view.detail.attention.count.few': '{count} உருப்படிகள்',
+  'setups.view.detail.attention.count.many': '{count} உருப்படிகள்',
+  'setups.view.detail.attention.count.other': '{count} உருப்படிகள்',
   'setups.view.detail.attention.empty': 'Setup-இல் சிக்கல்கள் எதுவும் இல்லை.',
   'setups.view.detail.attention.show-more': '+{count} மேலும்',
   'setups.view.detail.attention.show-less': 'குறைவாகக் காட்டு',
@@ -6657,6 +6878,24 @@ const ta: Lang = {
   'trade-sync.tradovate.never': 'ஒருபோதும் இல்லை',
 
   'trade-sync.source.rithmic': 'Rithmic',
+  'trade-sync.sync-stopped.title': 'ஒத்திசைவு நிறுத்தப்பட்டது',
+  'trade-sync.sync-stopped.reconnect': 'மீண்டும் இணைக்கவும்',
+  'trade-sync.sync-stopped.until-reconnect':
+    'நீங்கள் மீண்டும் இணைக்கும் வரை {connection} இலிருந்து புதிய வர்த்தகங்கள் ஒத்திசைக்கப்படாது.',
+  'trade-sync.sync-stopped.not-listed':
+    'இந்தக் கணக்கு இனி {broker} இல் காட்டப்படவில்லை. நீங்கள் இன்னும் பயன்படுத்தினால், மீண்டும் இணைக்கவும்.',
+  'trade-sync.sync-stopped.tradovate.renewal-exhausted':
+    'Tradovate இனி Journalit உள்நுழைவைப் புதுப்பிக்க அனுமதிக்கவில்லை.',
+  'trade-sync.sync-stopped.tradovate.signed-out':
+    'Tradovate உங்கள் கணக்கிலிருந்து Journalit ஐ வெளியேற்றியது.',
+  'trade-sync.sync-stopped.ctrader.approve-again':
+    'Journalit அணுகலை மீண்டும் அங்கீகரிக்க cTrader கேட்கிறது.',
+  'trade-sync.sync-stopped.rithmic.agreements':
+    'Rithmic அதன் ஒப்பந்தங்களை ஏற்கும்படி கேட்கிறது. R|Trader இல் ஒருமுறை உள்நுழைந்து அவற்றை ஏற்கவும்.',
+  'trade-sync.sync-stopped.rithmic.invalid-credentials':
+    'சேமித்த பயனர்பெயர் அல்லது கடவுச்சொல்லை Rithmic நிராகரித்தது.',
+  'trade-sync.sync-stopped.rithmic.log-in-again':
+    'மீண்டும் உள்நுழையுமாறு Rithmic கேட்கிறது.',
   'trade-sync.source.rithmic.description':
     'மேகக்கணியில் Rithmic டிரேட்களை ஒத்திசைத்து, இந்த vault இல் அவற்றைத் திட்டமிடுங்கள்.',
   'trade-sync.rithmic.plugin-sync-description':
@@ -6715,6 +6954,8 @@ const ta: Lang = {
     'இந்த இணைப்பிற்கு Rithmic ஒத்திசைவு முடக்கப்பட்டுள்ளது. அதை Journalit.co இல் நிர்வகிக்கவும்.',
   'trade-sync.rithmic.error.sync-failed':
     'Rithmic ஒத்திசைவு தோல்வியடைந்தது. Journalit.co இல் இணைப்பைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.',
+  'trade-sync.rithmic.error.history-no-data':
+    'இந்த இணைப்புக்கு Rithmic கடந்த வர்த்தகங்கள் எதையும் வழங்கவில்லை, எனவே பழையவை எதுவும் இறக்குமதி செய்யப்படவில்லை. அடுத்த ஒத்திசைவில் Journalit மீண்டும் கேட்கும்.',
   'trade-sync.rithmic.error.stream-attention':
     'நிலையான Rithmic இணைப்பில் கவனம் தேவை. நிலையைப் புதுப்பித்து மீண்டும் ஒப்பிடுங்கள்.',
   'trade-sync.broker.mapping-unsaved-hint':
@@ -6814,7 +7055,7 @@ const ta: Lang = {
   'session-mode.unplanned.notice.none-running':
     'திட்டமிடப்படாத அமர்வு எதுவும் நடக்கவில்லை.',
   'session-mode.unplanned.notice.failed':
-    'திட்டமிடப்படாத அமர்வைப் புதுப்பிக்க முடியவில்லை. விவரங்களுக்கு கன்சோலைப் பார்க்கவும்.',
+    'திட்டமிடப்படாத அமர்வைப் புதுப்பிக்க முடியவில்லை.',
   'session-mode.ended.stat.trades': 'டிரேட்கள்',
   'session-mode.ended.stat.notes': 'குறிப்புகள்',
   'session-mode.ended.stat.gate-checks': 'கேட் சரிபார்க்கிறது',
@@ -7230,8 +7471,7 @@ const ta: Lang = {
   'settings.gallery-folders.remove-aria': 'கேலரி கோப்புறையை அகற்று {path}',
   'settings.gallery-folders.not-a-folder':
     'மீடியா கோப்பைக் காட்டிலும் கோப்புறையைத் தேர்ந்தெடுக்கவும்.',
-  'settings.gallery-folders.save-failed':
-    'கேலரி கோப்புறைகளைச் சேமிப்பதில் தோல்வி. மீண்டும் முயற்சிக்கவும்.',
+  'settings.gallery-folders.save-failed': 'கேலரி கோப்புறைகளைச் சேமிப்பதில் தோல்வி.',
   'tradelog.guide.gallery-grouping.title': 'ஜர்னல் நுழைவு மூலம் ஊடகத்தைக் குழுவாக்கு',
   'tradelog.guide.gallery-grouping.description':
     'குழுவானது ஒவ்வொரு டிரேட், மதிப்பாய்வு அல்லது உள்ளமைக்கப்பட்ட கோப்புறையை ஒன்றாக வைத்திருக்கிறது. தனித்தனி பயன்முறை ஒவ்வொரு ஊடகத்தையும் அதன் சொந்த அட்டையாகக் காட்டுகிறது.',
@@ -7502,7 +7742,7 @@ const ta: Lang = {
   'sample.notice.removed': 'மாதிரி பதிவேடு அகற்றப்பட்டது.',
   'sample.notice.removed-preserved':
     'மாதிரி பதிவேடு அகற்றப்பட்டது. உரிமையை நிரூபிக்க முடியாத {count} கோப்புகள் பாதுகாக்கப்பட்டன.',
-  'sample.notice.error': 'மாதிரி பதிவேட்டு செயல்பாடு தோல்வியடைந்தது: {error}',
+  'sample.notice.error': 'மாதிரி பதிவேட்டு செயல்பாடு தோல்வியடைந்தது.',
   'command.open-sample-journal': 'மாதிரி பதிவேட்டைத் திறக்கவும்',
   'command.exit-sample-journal': 'மாதிரி பதிவேட்டிலிருந்து வெளியேறவும்',
   'command.reset-sample-journal': 'மாதிரி பதிவேட்டை மீட்டமைக்கவும்',
@@ -7601,6 +7841,20 @@ const ta: Lang = {
   'form.field.prop-challenge-phase.none': 'இப்போது கட்டம் இல்லை',
   'dashboard.filter.accounts.phase-now': 'இப்போது',
   'home.widget.eval-roi.name': 'மதிப்பீட்டு வருவாய்',
+  'home.widget.mistakes-clean.name': 'சுத்தமான வர்த்தகங்கள்',
+  'home.widget.mistakes-clean.description':
+    'உங்கள் கடைசி 25 வர்த்தகங்களில் தவறு இல்லாதவற்றின் பங்கு மற்றும் உங்கள் அடிக்கடி நிகழும் தவறு',
+  'home.widget.mistakes-clean.title': 'சுத்தமான வர்த்தகங்கள்',
+  'home.widget.mistakes-clean.window': 'கடைசி {count} வர்த்தகங்கள்',
+  'home.widget.mistakes-clean.clean': 'சுத்தம்',
+  'home.widget.mistakes-clean.change': '{change}%',
+  'home.widget.mistakes-clean.most-frequent': 'அடிக்கடி நிகழும் தவறு:',
+  'home.widget.mistakes-clean.strip-label':
+    'கடைசி {total} வர்த்தகங்களில் {clean} தவறு இல்லை, பழையது முதலில்',
+  'home.widget.mistakes-clean.empty-trades': 'இன்னும் வர்த்தகங்கள் இல்லை',
+  'home.widget.mistakes-clean.empty-mistakes':
+    'சுத்தமான வர்த்தகங்களைக் கண்காணிக்க உங்கள் வர்த்தகங்களில் தவறுகளைக் குறியிடுங்கள்',
+  'home.widget.mistakes-clean.unable-to-load': 'தவறுகளை ஏற்ற முடியவில்லை',
   'home.widget.challenge-alerts.name': 'சவால் எச்சரிக்கைகள்',
   'home.widget.challenge-alerts.description':
     'தோல்வி, தேர்ச்சி அல்லது பணம் பெறத் தயாரான கணக்குகள்',
@@ -8667,6 +8921,9 @@ const ta: Lang = {
   'actions.value.cleared': 'அழிக்கப்பட்டது',
   'actions.trade.set.account_id': 'கணக்கு: {value}',
   'actions.trade.set.setup_id': 'செட்டப்: {value}',
+  'actions.trade.set.setup_ids': 'செட்டப்கள்: {value}',
+  'actions.trade.review-answer.set': 'டிரேட் மதிப்பாய்வு பதில்: {question}',
+  'actions.trade.review-answer.clear': 'டிரேட் மதிப்பாய்வு பதிலை அழி: {question}',
   'actions.trade.set.stop_loss': 'ஸ்டாப் லாஸ்: {value}',
   'actions.trade.thesis.set': 'கருதுகோளைப் புதுப்பி',
   'actions.trade.thesis.clear': 'கருதுகோளை அகற்று',
@@ -8754,6 +9011,14 @@ const ta: Lang = {
   'actions.setup.field.playbook': 'பிளேபுக்',
   'actions.setup.field.rules': 'விதிகள்',
   'actions.setup.field.linked_notes': 'இணைக்கப்பட்ட குறிப்புகள்',
+  'actions.mistake.target': 'தவறு {name}',
+  'actions.mistake.update': 'புதுப்பி: {fields}',
+  'actions.mistake.field.status': 'நிலை',
+  'actions.mistake.field.color': 'நிறம்',
+  'actions.mistake.field.tags': 'குறிச்சொற்கள்',
+  'actions.mistake.field.plan_items': 'சரிசெய்யும் திட்டம்',
+  'actions.mistake.field.notes': 'குறிப்புகள்',
+  'actions.mistake.field.linked_notes': 'இணைக்கப்பட்ட குறிப்புகள்',
   'actions.trade.set.direction': 'திசை: {value}',
   'actions.trade.set.direct_pnl': 'நேரடி P&L: {value}',
   'actions.trade.set.commission': 'கமிஷன்: {value}',
@@ -8798,6 +9063,7 @@ const ta: Lang = {
   'actions.trade.create.new-instrument': '{instrument} ஐக் கருவிகளில் சேர்',
   'actions.trade.set-type': 'வகையை மாற்று: {source} இலிருந்து {target}',
   'actions.trade.delete': 'வர்த்தகக் குறிப்பைக் குப்பைக்கு நகர்த்து',
+  'actions.trade.repair-property': 'பண்பைச் சரிசெய்: {name}',
   'actions.trade.custom-fields': 'தனிப்பயன் புலங்கள்: {labels}',
   'actions.custom-field.create': 'புலம் {label} உருவாக்கு ({type})',
   'actions.custom-field.field.label': 'லேபிள்',
@@ -8813,6 +9079,8 @@ const ta: Lang = {
   'actions.dashboard-comparison.field.name': 'பெயர்',
   'actions.dashboard-comparison.field.a': 'வடிகட்டி A',
   'actions.dashboard-comparison.field.b': 'வடிகட்டி B',
+  'actions.verified-share.revoke':
+    'பொது சரிபார்ப்புப் பக்கத்தை அனைவருக்கும் திரும்பப் பெறு',
   'actions.dashboard-comparison.delete': 'டாஷ்போர்டு வடிகட்டி மெனுவிலிருந்து அகற்று',
   'actions.session-log-tag.create': 'குறிச்சொல் {short} {label} உருவாக்கு',
   'actions.session-log-tag.field.label': 'பெயர்',
@@ -8945,6 +9213,8 @@ const ta: Lang = {
   'agent-action.title.trade.update': 'வர்த்தகத்தைப் புதுப்பி',
   'agent-action.title.trade.set_type': 'வர்த்தக வகையை மாற்று',
   'agent-action.title.trade.delete': 'வர்த்தகத்தை நீக்கு',
+  'agent-action.title.trade.repair_properties':
+    'வர்த்தகக் குறிப்பின் பண்புகளைச் சரிசெய்',
   'agent-action.title.review.create': 'மதிப்பாய்வை உருவாக்கு',
   'agent-action.title.review.update': 'மதிப்பாய்வைப் புதுப்பி',
   'agent-action.title.review.add_session_log_entries':
@@ -8977,6 +9247,7 @@ const ta: Lang = {
   'agent-action.title.mistake.rename': 'தவறை மறுபெயரிடு',
   'agent-action.title.mistake.merge': 'தவறுகளை இணை',
   'agent-action.title.mistake.delete': 'தவறை நீக்கு',
+  'agent-action.title.mistake.update': 'தவறு பக்கத்தைப் புதுப்பி',
   'agent-action.title.account_type.create': 'கணக்கு வகைகளை உருவாக்கு',
   'agent-action.title.account_type.rename': 'கணக்கு வகையை மறுபெயரிடு',
   'agent-action.title.account_type.move': 'கணக்கு வகையை நகர்த்து',
@@ -9039,6 +9310,7 @@ const ta: Lang = {
   'agent-action.title.custom_field.reorder': 'தனிப்பயன் புலங்களை மறுவரிசைப்படுத்து',
   'agent-action.title.dashboard_comparison.create': 'டாஷ்போர்டு ஒப்பீட்டைச் சேமி',
   'agent-action.title.dashboard_comparison.update': 'டாஷ்போர்டு ஒப்பீட்டைப் புதுப்பி',
+  'agent-action.title.verified_share.revoke': 'சரிபார்க்கப்பட்ட இணைப்பை ரத்து செய்',
   'agent-action.title.dashboard_comparison.delete': 'டாஷ்போர்டு ஒப்பீட்டை நீக்கு',
   'agent-action.title.session_log_tag.create':
     'அமர்வுப் பதிவுக் குறிச்சொல்லை உருவாக்கு',
@@ -9076,7 +9348,12 @@ const ta: Lang = {
   'agent-approval.hide': 'இப்போதைக்கு மறை',
   'agent-approval.details': 'விவரங்கள்',
   'agent-approval.hide-details': 'விவரங்களை மறை',
-  'agent-approval.approved': 'அங்கீகரிக்கப்பட்டது. தொடருமாறு முகவரிடம் கேளுங்கள்.',
+  'agent-approval.applying': 'அங்கீகரிக்கப்பட்டது. பயன்படுத்தப்படுகிறது…',
+  'agent-approval.applied': 'அங்கீகரிக்கப்பட்டு பயன்படுத்தப்பட்டது.',
+  'agent-approval.partially-applied':
+    'அங்கீகரிக்கப்பட்டது, ஆனால் சில மாற்றங்களைச் செய்ய முடியவில்லை. எவை என்பதை முகவர் பார்க்கலாம்.',
+  'agent-approval.failed':
+    'அங்கீகரிக்கப்பட்டது, ஆனால் மாற்றங்களைச் செய்ய முடியவில்லை. ஏன் என்பதை முகவர் பார்க்கலாம்.',
   'agent-approval.denied': 'மறுக்கப்பட்டது. முகவர் இந்த மாற்றங்களைச் செய்யாது.',
   'agent-approval.expired':
     'அந்தக் கோரிக்கை காலாவதியானது. மீண்டும் முயலுமாறு முகவரிடம் கேளுங்கள்.',
@@ -9221,6 +9498,20 @@ const ta: Lang = {
   'dashboard.rolling_bias.with_bias': 'சார்புடன்',
   'dashboard.rolling_bias.against_bias': 'சார்புக்கு எதிராக',
   'dashboard.rolling_bias.before_period_legend': 'கோடிட்டவை: முந்தைய டிரேடுகள்',
+  'widget.biasPnl.name': 'சார்புடன் vs எதிராக P&L',
+  'widget.biasPnl.description':
+    'உங்கள் சார்புடன் எடுத்த டிரேடுகள் மற்றும் அதற்கு எதிராக எடுத்தவற்றின் மொத்த P&L',
+  'dashboard.bias_pnl.tooltip.trades': 'டிரேடுகள்: {count} · சராசரி {average}',
+  'dashboard.bias_pnl.empty':
+    'லாங் அல்லது ஷார்ட் சார்புடன் டிரேடுகள் இன்னும் இல்லை. உங்கள் தினசரி மதிப்பாய்வின் தினசரி சார்பு விட்ஜெட்டில் சார்பை அமைக்கவும்.',
+  'widget.bias-check.question': 'உங்கள் சார்பு நிறைவேறியதா?',
+  'widget.bias-check.outcome.played-out': 'நிறைவேறியது',
+  'widget.bias-check.outcome.mixed': 'பகுதியளவு',
+  'widget.bias-check.outcome.not-played-out': 'இல்லை',
+  'widget.bias-check.row-aria': '{row} க்கான சார்பு முடிவு',
+  'widget.bias-check.save-failed':
+    'உங்கள் பதிலைச் சேமிக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.',
+  'templateEditor.widget.option.bias-check': 'சார்பு நிறைவேறியதா எனக் கேள்',
   'widget.rolling-bias-win-rate.name': 'சார்பு வாரியான ரோலிங் வெற்றி விகிதம்',
   'widget.rolling-bias-win-rate.description':
     'உங்கள் சந்தை சார்புடனும் அதற்கு எதிராகவும் எடுக்கப்பட்ட டிரேடுகளின் ரோலிங் வெற்றி விகிதம்',
@@ -9250,6 +9541,405 @@ const ta: Lang = {
   'tradelog.bias.filter.neutral': 'நடுநிலை சார்பு',
   'tradelog.bias.filter.none': 'சார்பு இல்லை',
   'filter.menu.market-bias': 'சார்பு',
+  'form.trade-type.planned': 'திட்டமிட்ட வர்த்தகம்',
+  'form.trade-type.planned-desc':
+    'நீங்கள் எடுக்கத் திட்டமிடும் வர்த்தகம். வெளியேற்றங்கள் அல்லது P&L இல்லை, உங்கள் புள்ளிவிவரங்களில் சேராது',
+  'planned-trade.badge': 'திட்டம்',
+  'planned-trade.form.section': 'திட்ட விவரங்கள்',
+  'planned-trade.form.planned-on': 'திட்டமிட்ட நாள்',
+  'planned-trade.form.entry': 'திட்டமிட்ட நுழைவு',
+  'planned-trade.form.entry-placeholder': 'நுழைவு விலை',
+  'planned-trade.form.size': 'திட்டமிட்ட அளவு',
+  'planned-trade.form.size-placeholder': 'விருப்பத்தேர்வு',
+  'planned-trade.form.trigger-placeholder':
+    'இந்த வர்த்தகத்தை எடுக்க என்ன நடக்க வேண்டும்?',
+  'planned-trade.trigger': 'தூண்டுதல்',
+  'planned-trade.metric.entry': 'நுழைவு',
+  'planned-trade.metric.size': 'அளவு {size}',
+  'planned-trade.metric.stop': 'ஸ்டாப்',
+  'planned-trade.metric.targets': 'இலக்குகள்',
+  'planned-trade.metric.r': 'திட்டமிட்ட R',
+  'planned-trade.metric.r-subtitle': 'இலக்குகள் வரை',
+  'planned-trade.metric.reward': 'வெகுமதி',
+  'planned-trade.metric.risking': '{amount} அபாயத்தில்',
+  'planned-trade.no-outcome': 'இன்னும் முடிவு இல்லை',
+  'planned-trade.reopen': 'மீண்டும் திற',
+  'planned-trade.pick-in-trade-log': 'டிரேட் பதிவில் வர்த்தகத்தைத் தேர்ந்தெடுக்கவும்',
+  'planned-trade.unlink-trade': '{trade} இணைப்பை நீக்கு',
+  'planned-trade.pick.banner':
+    '{plan} க்கான வர்த்தகத்தைத் தேர்ந்தெடுக்கவும். இணைக்க அதன் வரிசையைத் தேர்ந்தெடுக்கவும்.',
+  'planned-trade.pick.back': 'திட்டத்துக்குத் திரும்பு',
+  'planned-trade.pick.back-to-review': 'மதிப்பாய்வுக்குத் திரும்பு',
+  'planned-trade.pick.empty': 'பொருந்தும் வர்த்தகம் இன்னும் இல்லை',
+  'planned-trade.pick.empty-hint':
+    'இந்தத் திட்டத்தின் டிக்கர் மற்றும் திசையுடன், அதன் தேதியிலிருந்து இணைக்கப்படாத வர்த்தகங்கள் மட்டுமே காட்டப்படுகின்றன. கீழே வர்த்தகத்தைச் சேர்த்தால் அது இந்தத் திட்டத்துடன் இணைக்கப்படும்.',
+  'planned-trade.pick.add-trade': 'வர்த்தகத்தைச் சேர்',
+  'planned-trade.pick.show-all-unlinked': 'இணைக்கப்படாத எல்லா வர்த்தகங்களையும் காட்டு',
+  'planned-trade.pick.link-failed': 'வர்த்தகத்தை இணைக்க முடியவில்லை.',
+  'planned-trade.pick.plan-missing': 'திட்டம் நீக்கப்பட்டதால் வர்த்தகம் இணைக்கப்படவில்லை.',
+  'planned-trade.pick.empty-all-hint':
+    'இணைக்கப்படாத டிரேடுகள் எதுவும் இல்லை. கீழே டிரேடைச் சேர்த்தால் அது இந்தத் திட்டத்துடன் இணைக்கப்படும்.',
+  'planned-trade.pick.already-linked':
+    '{trade} ஏற்கனவே வேறொரு திட்டத்துடன் இணைக்கப்பட்டுள்ளது. அந்தத் திட்டத்தைத் திறந்து, முதலில் அதன் திட்டப் பட்டியில் இணைப்பை நீக்கவும்.',
+  'planned-trade.notice.linked': '{trade} திட்டத்துடன் இணைக்கப்பட்டது',
+  'planned-trade.linked.missed': 'தவறவிட்ட வர்த்தகம்',
+  'planned-trade.status.open': 'திறந்தது',
+  'planned-trade.status.taken': 'எடுக்கப்பட்டது',
+  'planned-trade.status.missed': 'தவறவிட்டது',
+  'planned-trade.status.not-triggered': 'தூண்டப்படவில்லை',
+  'planned-trade.status.cancelled': 'ரத்து செய்யப்பட்டது',
+  'planned-trade.status.not-triggered-short': 'தூண்டவில்லை',
+  'tradelog.planned-pnl': 'திட்டமிட்ட வெகுமதி',
+  'planned-trade.notice.created': 'திட்டம் உருவாக்கப்பட்டது',
+  'planned-trade.notice.updated': 'திட்டம் புதுப்பிக்கப்பட்டது',
+  'planned-trade.notice.updated-unlinked':
+    'திட்டம் புதுப்பிக்கப்பட்டது, ஆனால் {count} இணைக்கப்பட்ட வர்த்தகங்கள் இன்னும் பழைய குறிப்பை இணைக்கின்றன. அவற்றை வர்த்தகத்திலிருந்து மீண்டும் இணைக்கவும்.',
+  'planned-trade.notice.outcome-failed': 'முடிவை அமைக்க முடியவில்லை.',
+  'planned-trade.validation.date-required':
+    'இந்தத் திட்டம் எழுதப்பட்ட நாளைத் தேர்ந்தெடுக்கவும்',
+  'planned-trade.validation.size-needed':
+    'அளவின்படி ஸ்டாப் அல்லது இலக்குகளை மூட திட்டமிட்ட அளவை உள்ளிடவும்',
+  'planned-trade.validation.stop-below-entry':
+    'லாங்கிற்கு ஸ்டாப்பை திட்டமிட்ட நுழைவுக்குக் கீழே வைக்கவும்',
+  'planned-trade.validation.stop-above-entry':
+    'ஷார்ட்டிற்கு ஸ்டாப்பை திட்டமிட்ட நுழைவுக்கு மேலே வைக்கவும்',
+  'planned-trade.validation.target-above-entry':
+    'லாங்கிற்கு இலக்கை திட்டமிட்ட நுழைவுக்கு மேலே வைக்கவும்',
+  'planned-trade.validation.target-below-entry':
+    'ஷார்ட்டிற்கு இலக்கை திட்டமிட்ட நுழைவுக்குக் கீழே வைக்கவும்',
+  'planned-trade.button.add': 'திட்டத்தைச் சேர்',
+  'planned-trade.button.update': 'திட்டத்தைப் புதுப்பி',
+  'tradelog.type.planned': 'திட்டமிடப்பட்டவை',
+  'filter.plan.linked': 'திட்டத்துடன் இணைக்கப்பட்டவை',
+  'filter.menu.plan-outcome': 'திட்ட முடிவு',
+  'planned-trade.plan': 'திட்டம்',
+  'planned-trade.plan-field-desc':
+    'ஒரு வர்த்தகத்தை அது நிறைவேற்றும் திட்டமிட்ட வர்த்தகத்துடன் இணைக்கவும்.',
+  'planned-trade.no-plan': 'திட்டம் இல்லை',
+  'planned-trade.deleted-plan-option': '{name} (நீக்கப்பட்டது)',
+  'planned-trade.notice.link-failed':
+    'சேமிக்கப்பட்டது, ஆனால் திட்டத்தை இணைக்க முடியவில்லை.',
+  'planned-trade.vs.title': 'திட்டம் மற்றும் செயல்படுத்தல்',
+  'planned-trade.vs.desc': 'இணைக்கப்பட்ட திட்டம், வர்த்தகம் செய்ததுடன்.',
+  'planned-trade.vs.actual': 'உண்மை',
+  'planned-trade.vs.difference': 'வேறுபாடு',
+  'planned-trade.vs.plan-charts': 'திட்ட வரைபடங்கள் · {count}',
+  'planned-trade.vs.plan-chart-alt': 'திட்ட வரைபடம் {n}',
+  'planned-trade.vs.charts': 'விளக்கப்படங்கள்',
+  'planned-trade.vs.more-charts': 'திட்டத்தின் மேலும் {count} விளக்கப்படங்களைக் காட்டு',
+  'planned-trade.vs.plan-deleted':
+    'இணைக்கப்பட்ட திட்டம் நீக்கப்பட்டது, எனவே அதன் வரைபடங்களும் திட்ட ஒப்பீடும் இனி இங்கே காட்டப்படாது.',
+  'planned-trade.vs.remove-link': 'இணைப்பை அகற்று',
+  'planned-trade.notice.unlink-failed': 'திட்ட இணைப்பை அகற்ற முடியவில்லை.',
+  'planned-trade.vs.as-planned': 'திட்டப்படி',
+  'planned-trade.vs.different': 'வேறுபட்டது',
+  'planned-trade.vs.target': 'இலக்கு',
+  'planned-trade.vs.target-n': 'இலக்கு {n}',
+  'planned-trade.vs.size': 'அளவு',
+  'planned-trade.vs.result': 'முடிவு',
+  'planned-trade.vs.above-plan': 'திட்டத்தை விட {amount} அதிகம்',
+  'planned-trade.vs.below-plan': 'திட்டத்தை விட {amount} குறைவு',
+  'agent-action.title.trade.create_plan': 'திட்டமிட்ட வர்த்தகத்தை உருவாக்கு',
+  'agent-action.title.trade.set_plan_outcome': 'திட்டமிட்ட வர்த்தகத்தின் முடிவை அமை',
+  'agent-action.title.trade.update-plan': 'திட்டமிட்ட வர்த்தகத்தைப் புதுப்பி',
+  'agent-action.title.trade.delete-plan': 'திட்டமிட்ட வர்த்தகத்தை நீக்கு',
+  'actions.trade.create-plan': '{date} க்கு {direction} {instrument} திட்டமிடு',
+  'actions.trade.plan-outcome': 'முடிவு: {outcome}',
+  'actions.trade.delete-plan': 'திட்டக் குறிப்பை குப்பைக்கு நகர்த்து',
+  'actions.trade.set.plan_date': 'திட்டத் தேதி: {value}',
+  'actions.trade.set.trigger': 'தூண்டுதல்: {value}',
+  'actions.trade.set.planned_entry': 'திட்டமிட்ட நுழைவு: {value}',
+  'actions.trade.set.planned_size': 'திட்டமிட்ட அளவு: {value}',
+  'actions.trade.set.plan_trade_id': 'திட்டம்: {value}',
+  'navigation.items.nav-mistakes': 'தவறுகள்',
+  'home.quick-links.mistakes': 'தவறுகள்',
+  'command.open-mistakes': 'தவறுகளைத் திற',
+  'mistakes.view.title': 'தவறுகள்',
+  'mistakes.guide.intro.title': 'தவறுகளுக்கு வரவேற்கிறோம்',
+  'mistakes.guide.intro.description':
+    'தவறு என்பது ஒரு டிரேடில் நீங்கள் குறிக்கும் ஒன்று, உதாரணமாக ஸ்டாப்பை நகர்த்துவது. ஒவ்வொரு தவறும் உங்களுக்கு எவ்வளவு செலவாகிறது, அது குறைகிறதா என்பதை இந்தப் பக்கம் காட்டுகிறது.',
+  'mistakes.guide.switcher.title': 'Setups மற்றும் தவறுகள்',
+  'mistakes.guide.switcher.description':
+    'இங்கே Setups மற்றும் தவறுகளுக்கு இடையே மாறுங்கள். இரண்டும் இந்த டேபிலேயே திறக்கும்.',
+  'mistakes.guide.create.title': 'உங்கள் முதல் தவறை உருவாக்குங்கள்',
+  'mistakes.guide.create.description':
+    'ஒரு தவறைச் சேர்த்து, அது நடந்த டிரேடுகளில் குறியிடுங்கள். அந்த டிரேடுகளிலிருந்து இந்தப் பக்கம் நிரம்பும்.',
+  'mistakes.guide.filter.title': 'டிரேடுகளைத் தேர்ந்தெடுங்கள்',
+  'mistakes.guide.filter.description':
+    'உங்கள் எல்லா டிரேடுகளையும், கடைசி 25, 50 அல்லது 100 டிரேடுகளை மட்டும், அல்லது ஒரு தேதி வரம்பைப் பார்த்து, தவறு குறிச்சொல், திசை அல்லது செட்அப் மூலம் வடிகட்டுங்கள்.',
+  'mistakes.guide.tiles.title': 'சுருக்கம்',
+  'mistakes.guide.tiles.description':
+    'தவறுள்ள டிரேடுகள் என்ன ஈட்டின, எத்தனை முறை தவறு செய்கிறீர்கள், எந்தத் தவறுகள் திரும்ப நடக்கின்றன.',
+  'mistakes.guide.chart.title': 'தவறுகள் உங்களுக்கு எவ்வளவு செலவாகின்றன',
+  'mistakes.guide.chart.description':
+    'தவறுள்ள டிரேடுகள் இல்லாத அதே டிரேடுகளுடன் உங்கள் P&L. கோடுகளுக்கு இடையிலான இடைவெளியே செலவு.',
+  'mistakes.guide.cost-list.title': 'செலவின்படி உங்கள் தவறுகள்',
+  'mistakes.guide.cost-list.description':
+    'ஒவ்வொரு தவறும் அதன் டிரேடுகளின் செலவின்படி வரிசைப்படுத்தப்பட்டுள்ளது. ஒன்றைத் திறந்து, மீட்புத் திட்டத்துடன் அதன் பக்கத்தைப் பாருங்கள்.',
+  'mistakes.view.open-as-markdown': 'Markdown ஆகத் திற',
+  'mistakes.view.open-as-mistake': 'Journalit தவறாகத் திற',
+  'mistakes.view.loading': 'தவறுகள் ஏற்றப்படுகின்றன…',
+  'mistakes.view.error.title': 'தவறுகளை ஏற்ற முடியவில்லை',
+  'mistakes.view.error.load-failed': 'தவறுத் தரவை ஏற்ற முடியவில்லை.',
+  'mistakes.view.error.not-found': 'இந்தத் தவறு இப்போது இல்லை.',
+  'mistakes.view.action.retry': 'மீண்டும் முயற்சி',
+  'entity.switcher.aria': 'செட்அப் மற்றும் தவறுகளுக்கு இடையே மாறு',
+  'mistakes.view.action.new': 'புதிய தவறு',
+  'mistakes.view.empty.title': 'இன்னும் தவறுகள் இல்லை',
+  'mistakes.view.empty.detail':
+    'ட்ரேடை பதிவு செய்யும்போது அல்லது மறுபார்வை செய்யும்போது தவறைச் சேர்க்கவும், அல்லது சரிசெய்யும் திட்டத்தைத் தொடங்க இங்கே ஒன்றை உருவாக்கவும்.',
+  'mistakes.view.empty.open-trade-log': 'ட்ரேட் பதிவேட்டைத் திற',
+  'mistakes.view.overview.filtered-empty.title':
+    'இந்த வடிப்பான்களுக்குப் பொருந்தும் ட்ரேடுகள் இல்லை',
+  'mistakes.view.overview.filtered-empty.detail':
+    'உங்கள் தவறுகளின் செலவைப் பார்க்க வடிப்பான்களை மாற்றவும் அல்லது மீட்டமைக்கவும்.',
+  'mistakes.view.status.active': 'செயலில்',
+  'mistakes.view.status.archived': 'காப்பகப்படுத்தப்பட்டது',
+  'mistakes.view.plan.title': 'சரிசெய்யும் திட்டம்',
+  'mistakes.view.plan.progress': '{total} இல் {done} முடிந்தது',
+  'mistakes.view.plan.edit': 'திட்டத்தைத் திருத்து',
+  'mistakes.view.plan.empty.title': 'இன்னும் சரிசெய்யும் திட்டம் இல்லை',
+  'mistakes.view.plan.example.pause': 'அது நடந்ததும் இடைவேளை எடுங்கள்',
+  'mistakes.view.plan.example.check': 'அடுத்த நுழைவை உங்கள் விதிகளுடன் சரிபாருங்கள்',
+  'mistakes.view.plan.example.note': 'அதைத் தூண்டியது என்ன என்று எழுதுங்கள்',
+  'mistakes.view.plan.empty.action': 'திட்டத்தை எழுது',
+  'mistakes.view.plan.hint': 'ஒரு வரிக்கு ஒரு உறுதிமொழி. காலி வரிகள் நீக்கப்படும்.',
+  'mistakes.view.plan.placeholder': 'எ.கா. ஒரு அமர்வுக்கு அதிகபட்சம் 3 ட்ரேடுகள்',
+  'mistakes.view.plan.add': 'உருப்படியைச் சேர்',
+  'mistakes.view.plan.remove': 'உருப்படியை நீக்கு',
+  'mistakes.view.plan.error.save': 'சரிசெய்யும் திட்டத்தைச் சேமிக்க முடியவில்லை.',
+  'mistakes.view.detail.back': 'பின்செல்',
+  'mistakes.view.detail.action.view-trades': 'இந்தத் தவறுள்ள ட்ரேடுகளைப் பார்',
+  'mistakes.view.detail.action.edit': 'தவறைத் திருத்து',
+  'mistakes.view.ago.trades.zero': 'சமீபத்திய ட்ரேடில்',
+  'mistakes.view.ago.trades.one': '1 ட்ரேடுக்கு முன்',
+  'mistakes.view.ago.trades.other': '{count} ட்ரேடுகளுக்கு முன்',
+  'mistakes.view.ago.days.zero': 'சமீபத்திய வர்த்தக நாளில்',
+  'mistakes.view.ago.days.one': '1 வர்த்தக நாளுக்கு முன்',
+  'mistakes.view.ago.days.other': '{count} வர்த்தக நாட்களுக்கு முன்',
+  'mistakes.create.title': 'தவறை உருவாக்கு',
+  'mistakes.edit.title': 'தவறைத் திருத்து',
+  'mistakes.create.field.name': 'பெயர்',
+  'mistakes.create.placeholder.name': 'அளவுக்கு மீறிய வர்த்தகம்',
+  'mistakes.create.field.status': 'நிலை',
+  'mistakes.create.field.color': 'நிறம்',
+  'mistakes.create.field.tags': 'குறிச்சொற்கள்',
+  'mistakes.create.placeholder.tags': 'ஒழுக்கம், உணர்ச்சிகள்',
+  'mistakes.create.field.linked-notes': 'இணைக்கப்பட்ட குறிப்புகள்',
+  'mistakes.create.field.linked-notes-desc':
+    'இந்தத் தவறை அல்லது அதை நீங்கள் கையாளும் விதத்தை விவரிக்கும் குறிப்புகளை இணைக்கவும்.',
+  'mistakes.create.linked-notes.add': '+ குறிப்பை இணை',
+  'mistakes.create.linked-notes.remove': 'இணைக்கப்பட்ட குறிப்பை நீக்கு',
+  'mistakes.create.linked-notes.picker-title': 'ஒரு குறிப்பைத் தேர்ந்தெடு',
+  'mistakes.create.linked-notes.no-notes': 'Markdown குறிப்புகள் எதுவும் இல்லை.',
+  'mistakes.create.button.create': 'தவறை உருவாக்கு',
+  'mistakes.create.success': 'தவறு "{name}" உருவாக்கப்பட்டது',
+  'mistakes.create.error.name-required': 'தவறின் பெயர் தேவை',
+  'mistakes.create.error.save': 'தவறைச் சேமிக்க முடியவில்லை.',
+  'mistakes.create.error.tag-save-failed':
+    'உங்கள் உலகளாவிய குறிச்சொல் பட்டியலில் குறிச்சொல்லைச் சேமிக்க முடியவில்லை.',
+  'mistakes.edit.button.save': 'மாற்றங்களைச் சேமி',
+  'mistakes.edit.success': 'தவறு "{name}" புதுப்பிக்கப்பட்டது',
+  'mistakes.edit.delete.button': 'தவறை நீக்கு',
+  'mistakes.edit.delete.title': 'தவறை நீக்கு',
+  'mistakes.edit.delete.message':
+    '"{name}" ஐ நீக்கவா? இந்தக் குறி உங்கள் ட்ரேடுகளிலிருந்தும் தினசரி மறுபார்வைகளிலிருந்தும் நீக்கப்படும். இதைத் திரும்பப் பெற முடியாது.',
+  'mistakes.edit.delete.confirm': 'நீக்கு',
+  'mistakes.edit.delete.success': 'தவறு "{name}" நீக்கப்பட்டது',
+  'mistakes.edit.delete.error': 'தவறை நீக்க முடியவில்லை.',
+  'mistakes.view.detail.calendar.legend.clean': 'சுத்தம்',
+  'mistakes.view.detail.calendar.legend.none': 'டிரேடுகள் இல்லை',
+  'mistakes.view.detail.calendar.range.half': 'கடந்த 6 மாதங்கள்',
+  'mistakes.view.detail.calendar.range.quarter': 'கடந்த 3 மாதங்கள்',
+  'mistakes.view.detail.calendar.range.weeks': 'கடந்த {count} வாரங்கள்',
+  'mistakes.view.detail.calendar.range.year': 'கடந்த 12 மாதங்கள்',
+  'mistakes.view.detail.calendar.summary':
+    '{traded} டிரேடிங் நாட்களில் {hit} நாட்களில்',
+  'mistakes.view.detail.calendar.tip.clean.one': '1 டிரேட், இது இல்லை',
+  'mistakes.view.detail.calendar.tip.clean.other':
+    '{trades} டிரேடுகள், எதிலும் இது இல்லை',
+  'mistakes.view.detail.calendar.tip.hit':
+    '{trades} டிரேடுகளில் {times} இல் இருந்தது',
+  'mistakes.view.detail.calendar.tip.none': 'டிரேடுகள் இல்லை',
+  'mistakes.view.detail.calendar.title': 'உங்கள் நாட்காட்டியில்',
+  'mistakes.view.detail.calendar.weekday':
+    'அதிகமாக {weekday}: {trades} டிரேடுகளில் {times}',
+  'mistakes.view.detail.calendar.weekday.mon': 'திங்கள்',
+  'mistakes.view.detail.calendar.weekday.tue': 'செவ்வாய்',
+  'mistakes.view.detail.calendar.weekday.wed': 'புதன்',
+  'mistakes.view.detail.calendar.weekday.thu': 'வியாழன்',
+  'mistakes.view.detail.calendar.weekday.fri': 'வெள்ளி',
+  'mistakes.view.detail.calendar.weekday.sat': 'சனி',
+  'mistakes.view.detail.calendar.weekday.sun': 'ஞாயிறு',
+  'mistakes.view.detail.calendar.weekday.none': 'எந்த நாளும் தனித்துத் தெரியவில்லை',
+  'mistakes.view.detail.chart.repeats': 'ஒவ்வொரு 10 டிரேடுகளுக்கும் எத்தனை முறை',
+  'mistakes.view.detail.chart.empty.title': 'இன்னும் போதுமான டிரேடுகள் இல்லை',
+  'mistakes.view.detail.chart.empty.detail':
+    'விளக்கப்படம் {needed} டிரேடுகளில் தொடங்கும். உங்களிடம் {count} உள்ளன.',
+  'mistakes.view.detail.chart.in-window.one': 'உங்கள் கடைசி {count} டிரேடுகளில்',
+  'mistakes.view.detail.chart.in-window.few': 'உங்கள் கடைசி {count} டிரேடுகளில்',
+  'mistakes.view.detail.chart.in-window.many': 'உங்கள் கடைசி {count} டிரேடுகளில்',
+  'mistakes.view.detail.chart.in-window.other': 'உங்கள் கடைசி {count} டிரேடுகளில்',
+  'mistakes.view.detail.chart.in-all.one': 'உங்கள் {count} டிரேடில்',
+  'mistakes.view.detail.chart.in-all.few': 'உங்கள் அனைத்து {count} டிரேடுகளில்',
+  'mistakes.view.detail.chart.in-all.many': 'உங்கள் அனைத்து {count} டிரேடுகளில்',
+  'mistakes.view.detail.chart.in-all.other': 'உங்கள் அனைத்து {count} டிரேடுகளில்',
+  'mistakes.view.detail.chart.latest': 'சமீபத்தியது',
+  'mistakes.view.detail.chart.average': 'சராசரி',
+  'mistakes.view.detail.chart.average-per-block': 'சராசரி {count}',
+  'mistakes.view.detail.never.title': 'இன்னும் எந்த டிரேடிலும் குறிக்கப்படவில்லை',
+  'mistakes.view.detail.never.detail':
+    'ஒரு டிரேடில் {name} என்று குறியுங்கள், அதன் பதிவு இங்கே தோன்றும்.',
+  'mistakes.view.detail.never.detail-trades':
+    'உங்கள் {count} டிரேடுகளில் எதிலும் இது இல்லை. ஒரு டிரேடில் {name} என்று குறியுங்கள், அதன் பதிவு இங்கே தோன்றும்.',
+  'mistakes.view.detail.stat.clean': 'சுத்தம்',
+  'mistakes.view.detail.stat.cost': 'செலவு',
+  'mistakes.view.detail.stat.each-time': 'ஒவ்வொரு முறையும் செலவு',
+  'mistakes.view.detail.stat.since': 'கடந்த முறையிலிருந்து',
+  'mistakes.view.detail.stat.since.value': '{count} சுத்தம்',
+  'mistakes.view.detail.stat.with': '{name} உடன்',
+  'mistakes.view.detail.times.one': '1 முறை',
+  'mistakes.view.detail.times.other': '{count} முறை',
+  'mistakes.view.detail.together.title': 'இதனுடன் தோன்றுபவை',
+  'mistakes.view.detail.together.alone': 'எப்போதும் தனியாக.',
+  'mistakes.view.detail.trend.up': 'அதிகமாக நடக்கிறது',
+  'mistakes.view.detail.trend.down': 'குறைவாக நடக்கிறது',
+  'mistakes.view.detail.trend.flat': 'வழக்கம் போல',
+  'mistakes.view.detail.usual.about': 'வழக்கமாக சுமார் {count}',
+  'mistakes.view.detail.usual.after':
+    '{count} டிரேடுகளுக்குப் பிறகு வழக்கம் தெரியும்',
+  'mistakes.view.detail.usual.none': 'வழக்கமாக ஒருமுறையும் இல்லை',
+  'mistakes.view.detail.usual.range': 'வழக்கமாக {low}–{high}',
+  'mistakes.view.detail.usual.under-one': 'வழக்கமாக ஒருமுறைக்கும் குறைவு',
+  'mistakes.view.detail.action.gallery': 'இந்தத் தவறுள்ள ஸ்கிரீன்ஷாட்களைப் பார்',
+  'mistakes.view.window.aria': 'பகுப்பாய்வு காலம்',
+  'mistakes.view.filter.aria': 'தவறுகளை வடிகட்டு',
+  'mistakes.view.overview.window.one': 'கடைசி {count} ட்ரேடுகள்',
+  'mistakes.view.overview.window.few': 'கடைசி {count} ட்ரேடுகள்',
+  'mistakes.view.overview.window.many': 'கடைசி {count} ட்ரேடுகள்',
+  'mistakes.view.overview.window.other': 'கடைசி {count} ட்ரேடுகள்',
+  'mistakes.view.overview.window.all': 'எல்லா நேரமும்',
+  'mistakes.view.detail.chart.in-range.one': 'வரம்பின் {count} டிரேடுகளில்',
+  'mistakes.view.detail.chart.in-range.few': 'வரம்பின் {count} டிரேடுகளில்',
+  'mistakes.view.detail.chart.in-range.many': 'வரம்பின் {count} டிரேடுகளில்',
+  'mistakes.view.detail.chart.in-range.other': 'வரம்பின் {count} டிரேடுகளில்',
+  'mistakes.view.overview.tile.pnl': 'தவறுடன் கூடிய ட்ரேடுகளின் P&L',
+  'mistakes.view.overview.tile.leaks': 'மீண்டும் வரும் இழப்புகள்',
+  'mistakes.view.overview.tile.average': 'தவறுடன் கூடிய ட்ரேடின் சராசரி',
+  'mistakes.view.overview.tile.share': 'தவறுடன் கூடிய ட்ரேடுகள்',
+  'mistakes.view.overview.chart.title': 'தவறுகள் உங்களுக்கு எவ்வளவு செலவாகின்றன',
+  'mistakes.view.overview.chart.subtitle':
+    'தவறு இருந்த ட்ரேடுகள் இல்லாமல் அதே ட்ரேடுகளுடன் உங்கள் P&L',
+  'mistakes.view.overview.chart.actual': 'உங்கள் P&L',
+  'mistakes.view.overview.chart.clean': 'தவறுடன் கூடிய ட்ரேடுகள் இல்லாமல்',
+  'mistakes.view.overview.chart.gap.lost': 'தவறுகளால் இழப்பு',
+  'mistakes.view.overview.chart.gap.made': 'தவறுகளால் லாபம்',
+  'mistakes.view.overview.chart.tooltip.trade': 'ட்ரேட் {index} · {date}',
+  'mistakes.view.overview.chart.tooltip.this-trade':
+    'இந்த ட்ரேட்: {mistakes} ({pnl})',
+  'mistakes.view.overview.list.empty': 'செயலில் உள்ள தவறுகள் இல்லை.',
+  'mistakes.view.overview.list.show-all': 'அனைத்து {count} ஐயும் காட்டு',
+  'mistakes.view.overview.list.show-fewer': 'குறைவாகக் காட்டு',
+  'mistakes.view.overview.list.unseen': '{count} சமீபத்தில் காணப்படவில்லை',
+  'mistakes.view.overview.list.archived': '{count} காப்பகப்படுத்தப்பட்டவை',
+  'mistakes.view.overview.column.mistake': 'தவறு',
+  'mistakes.view.overview.column.repeats': 'மீண்டும் வருதல்',
+  'mistakes.view.overview.column.repeats-span':
+    'கடைசி {count} ட்ரேடுகள் · ஒவ்வொரு {size}க்கும்',
+  'mistakes.view.overview.column.repeats-span-all':
+    'எல்லா {count} ட்ரேடுகளும் · ஒவ்வொரு {size}க்கும்',
+  'mistakes.view.overview.column.times': 'முறைகள்',
+  'mistakes.view.overview.column.pnl': 'P&L',
+  'mistakes.view.overview.column.seen': 'கடைசியாக',
+  'mistakes.view.overview.repeats.sr':
+    'ஒவ்வொரு {size} ட்ரேடுகளுக்கும் முறைகள், பழையது முதலில்: {values}',
+  'mistakes.view.overview.repeats.tip.one': '{size} ட்ரேடுகளில் 1 முறை',
+  'mistakes.view.overview.repeats.tip.other': '{size} ட்ரேடுகளில் {count} முறை',
+  'mistakes.view.overview.repeats.tip.latest': 'சமீபத்திய ட்ரேடுகள்',
+  'mistakes.view.overview.repeats.tip.ago': '{from}–{to} ட்ரேடுகளுக்கு முன்',
+  'mistakes.view.overview.repeats.tip.average': 'சராசரி {count}',
+  'mistakes.view.overview.times.more': 'வழக்கத்தை விட அதிகம்',
+  'mistakes.view.overview.times.less': 'வழக்கத்தை விட குறைவு',
+  'mistakes.view.overview.usual.about': 'வழக்கமாக சுமார் {count}',
+  'mistakes.view.overview.usual.under-one': 'வழக்கமாக 1 முறைக்கும் குறைவு',
+  'mistakes.view.overview.usual.zero': 'வழக்கமாக இல்லை',
+  'mistakes.view.overview.usual.unknown': 'இன்னும் வழக்கமான அளவு இல்லை',
+  'mistakes.view.overview.seen.never': 'ஒருபோதும் இல்லை',
+  'mistakes.view.overview.seen.latest': 'கடைசி ட்ரேட்',
+  'agent.notice.unreadable-trade-note-at':
+    'Journalit AI கருவிகள் "{note}" வர்த்தகக் குறிப்பைத் தவிர்க்கின்றன: அதன் பண்புகள் வரி {line} ({field}) இல் சரியான YAML அல்ல. வர்த்தகத்தை மீண்டும் சேர்க்க அந்த வரியைச் சரிசெய்யவும். அல்லது அதைச் சரிசெய்ய உங்கள் AI முகவரிடம் கேளுங்கள்.',
+  'agent.notice.unreadable-trade-note':
+    'Journalit AI கருவிகள் "{note}" வர்த்தகக் குறிப்பைத் தவிர்க்கின்றன: அதன் பண்புகள் சரியான YAML அல்ல. வர்த்தகத்தை மீண்டும் சேர்க்க அவற்றைச் சரிசெய்யவும். அல்லது அதைச் சரிசெய்ய உங்கள் AI முகவரிடம் கேளுங்கள்.',
+  'agent.notice.duplicate-trade-property':
+    'Journalit AI கருவிகள் "{note}" வர்த்தகக் குறிப்பைத் தவிர்க்கின்றன: அதன் "{field}" பண்பு ஒன்றுக்கு மேற்பட்ட முறை உள்ளது (வரி {line}). சரிசெய்ய கடைசி மதிப்பை வைத்திருங்கள், அல்லது கூடுதல் வரியை நீங்களே நீக்குங்கள்.',
+  'agent.notice.trade-note-problems.title.one':
+    '{count} வர்த்தகக் குறிப்பைப் படிக்க முடியவில்லை',
+  'agent.notice.trade-note-problems.title.few':
+    '{count} வர்த்தகக் குறிப்புகளைப் படிக்க முடியவில்லை',
+  'agent.notice.trade-note-problems.title.many':
+    '{count} வர்த்தகக் குறிப்புகளைப் படிக்க முடியவில்லை',
+  'agent.notice.trade-note-problems.title.other':
+    '{count} வர்த்தகக் குறிப்புகளைப் படிக்க முடியவில்லை',
+  'agent.notice.trade-note-problems.duplicate': '{field} ஒன்றுக்கு மேல் உள்ளது',
+  'agent.notice.trade-note-problems.unreadable': 'பண்புகளைப் படிக்க முடியவில்லை',
+  'agent.notice.trade-note-problems.unreadable-at': 'வரி {line} இல் தவறான பண்பு',
+  'agent.notice.trade-note-problems.fix': 'சரிசெய்',
+  'agent.notice.trade-note-problems.fix-all': 'அனைத்தையும் சரிசெய்',
+  'agent.notice.trade-note-problems.open': 'திற',
+  'agent.notice.trade-note-problems.fix-aria':
+    'கடைசி மதிப்பை வைத்து "{note}" ஐச் சரிசெய்',
+  'agent.notice.trade-note-problems.open-aria': '"{note}" ஐத் திற',
+  'agent.notice.trade-note-problems.fix-failed':
+    'சரிசெய்ய முடியவில்லை, குறிப்பைத் திற',
+  'filter.modal.review-status.skipped': 'மதிப்பாய்வு தவிர்க்கப்பட்டது',
+  'tradelog.batch.skip-review.label': 'மதிப்பாய்வைத் தவிர்',
+  'tradelog.batch.skip-review.aria': 'தேர்ந்தெடுத்த டிரேடுகளின் மதிப்பாய்வைத் தவிர்',
+  'tradelog.batch.skipping-review': 'தவிர்க்கிறது...',
+  'tradelog.batch.mark-unreviewed.label': 'மதிப்பாய்வு செய்யாததாகக் குறி',
+  'tradelog.batch.mark-unreviewed.aria':
+    'தேர்ந்தெடுத்த தவிர்க்கப்பட்ட டிரேடுகளை மதிப்பாய்வு செய்யாததாகக் குறி',
+  'tradelog.batch.skip-review-confirm.title.one':
+    '{count} டிரேடின் மதிப்பாய்வைத் தவிர்க்கவா?',
+  'tradelog.batch.skip-review-confirm.title.few':
+    '{count} டிரேடுகளின் மதிப்பாய்வைத் தவிர்க்கவா?',
+  'tradelog.batch.skip-review-confirm.title.many':
+    '{count} டிரேடுகளின் மதிப்பாய்வைத் தவிர்க்கவா?',
+  'tradelog.batch.skip-review-confirm.title.other':
+    '{count} டிரேடுகளின் மதிப்பாய்வைத் தவிர்க்கவா?',
+  'tradelog.batch.skip-review-confirm.message':
+    'இவை மதிப்பாய்வு செய்யப்படாத பட்டியலிலிருந்தும் மதிப்பாய்வு எண்ணிக்கைகளிலிருந்தும் நீங்கும். Trade Log, புள்ளிவிவரங்கள் மற்றும் டாஷ்போர்டுகளில் இருக்கும்.',
+  'notice.undo': 'செயல்தவிர்',
+  'notice.skip-review.one': '{count} டிரேடின் மதிப்பாய்வு தவிர்க்கப்பட்டது.',
+  'notice.skip-review.few': '{count} டிரேடுகளின் மதிப்பாய்வு தவிர்க்கப்பட்டது.',
+  'notice.skip-review.many': '{count} டிரேடுகளின் மதிப்பாய்வு தவிர்க்கப்பட்டது.',
+  'notice.skip-review.other': '{count} டிரேடுகளின் மதிப்பாய்வு தவிர்க்கப்பட்டது.',
+  'notice.mark-unreviewed.one': '{count} டிரேட் மதிப்பாய்வு செய்யாததாகக் குறிக்கப்பட்டது.',
+  'notice.mark-unreviewed.few':
+    '{count} டிரேடுகள் மதிப்பாய்வு செய்யாததாகக் குறிக்கப்பட்டன.',
+  'notice.mark-unreviewed.many':
+    '{count} டிரேடுகள் மதிப்பாய்வு செய்யாததாகக் குறிக்கப்பட்டன.',
+  'notice.mark-unreviewed.other':
+    '{count} டிரேடுகள் மதிப்பாய்வு செய்யாததாகக் குறிக்கப்பட்டன.',
+  'notice.error.skip-review': 'மதிப்பாய்வைத் தவிர்ப்பதில் பிழை.',
+  'notice.error.mark-unreviewed': 'மதிப்பாய்வு செய்யாததாகக் குறிப்பதில் பிழை.',
+  'actions.trade.review-skipped.skip': 'மதிப்பாய்வைத் தவிர்',
+  'actions.trade.review-skipped.unskip':
+    'மதிப்பாய்வு செய்யாததாகக் குறி (இனி தவிர்க்கப்படவில்லை)',
+  'plan-feature.unlimited-trades-accounts': 'வரம்பற்ற வர்த்தகங்களும் கணக்குகளும்',
+  'plan-feature.analytics': 'பகுப்பாய்வு முகப்புப் பலகை',
+  'plan-feature.trade-sync': 'ஆதரிக்கப்படும் தரகர்களுக்கான தானியங்கி வர்த்தக ஒத்திசைவு',
+  'plan-feature.trade-import':
+    'தரகர் ஏற்றுமதிக் கோப்புகள் மற்றும் அறிக்கைகளிலிருந்து வர்த்தக இறக்குமதி',
+  'plan-feature.economic-calendar': 'வாராந்திர நிகழ்வு இறக்குமதியுடன் பொருளாதார நாட்காட்டி',
+  'plan-feature.multi-account-sync': 'பல கணக்குகளை ஒத்திசைக்கும் வசதி',
+  'plan-feature.mcp-free': 'மாதத்திற்கு 100 MCP கருவி அழைப்புகள்',
+  'plan-feature.mcp-pro': 'மாதத்திற்கு 1,000 MCP கருவி அழைப்புகள்',
+  'plan-feature.manual-entry': 'கைமுறை டிரேட் நுழைவு',
+  'plan-feature.ai-csv-mapping': 'AI CSV மேப்பிங்',
+  'plan-feature.priority-support': 'முன்னுரிமை ஆதரவு',
+  'plan-feature.verified-pnl': 'சரிபார்க்கப்பட்ட P&L பேட்ஜ் மற்றும் பகிர்வு இணைப்புகள்',
+  'onboarding.awaiting.first-import.signed-out-body':
+    'கணக்கு இல்லாமலே உங்கள் டிரேட்களை முன்னோட்டம் பாருங்கள். உங்கள் முதல் இறக்குமதி இலவசம்; சேமிக்கும்போது மட்டுமே உள்நுழைய வேண்டும்.',
 };
 
 export default ta;

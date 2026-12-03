@@ -2,7 +2,6 @@ import type JournalitPlugin from '../../main';
 import type { JournalitSettings } from '../../settings/types';
 import type { TradeImportCapabilities, TradeImportDestination } from './types';
 
-
 export function resolveTradeImportDestination(
   settings: Pick<JournalitSettings, 'csvImportDestinations'>,
   capabilities: Pick<TradeImportCapabilities, 'destinations' | 'brokers'>,
@@ -16,7 +15,6 @@ export function resolveTradeImportDestination(
     'live'
   );
 }
-
 
 export async function rememberTradeImportDestination(
   plugin: Pick<JournalitPlugin, 'settings' | 'saveSettings'>,

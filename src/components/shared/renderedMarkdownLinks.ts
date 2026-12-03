@@ -1,8 +1,6 @@
 import { Keymap, type App, type Component, type HoverParent } from 'obsidian';
 
 
-
-
 function getInternalLink(
   event: MouseEvent
 ): { link: HTMLAnchorElement; linktext: string } | null {
@@ -26,7 +24,6 @@ export function registerRenderedMarkdownLinks({
   component: Component;
   container: HTMLElement;
   sourcePath: string;
-  
   openPlainClickInNewTab?: () => boolean;
 }): void {
   const hoverParent: HoverParent = { hoverPopover: null };

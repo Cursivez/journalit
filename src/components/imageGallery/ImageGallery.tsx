@@ -96,6 +96,7 @@ const IMAGE_GALLERY_CHANGE_EVENTS: EventName[] = [
   'account:changed',
   'folder-path:changed',
   'image-gallery:changed',
+  'planned-trade-data:changed',
 ];
 
 

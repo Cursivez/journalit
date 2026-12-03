@@ -1,5 +1,5 @@
 import type { Trade } from '../../dashboard/utils/dataUtils';
-import { classifyPnLWithBreakEvenSettings } from '../../../utils/breakEvenRange';
+import { classifyTradePnL } from '../../../utils/breakEvenRange';
 import type { BreakEvenRangeSettings } from '../../../utils/breakEvenRange';
 import {
   getEffectivePnL,
@@ -29,7 +29,6 @@ export interface BucketStats {
   bucket: TimeBucket;
   netPnl: number;
   averagePnl: number | null;
-  
   averageR: number | null;
   tradeCount: number;
   distinctDayCount: number;
@@ -116,10 +115,11 @@ const buildEntryObservations = (
     if (!occurredAt) return [];
 
     const pnl = getEffectivePnL(trade);
-    const rawOutcome = classifyPnLWithBreakEvenSettings(
+    const rawOutcome = classifyTradePnL(
       pnl,
       breakEvenSettings,
-      trade.breakEvenAccountCurrentBalance
+      trade.breakEvenAccountCurrentBalance,
+      trade
     );
 
     return [
@@ -267,7 +267,6 @@ export const aggregateEntryTimeBuckets = ({
     }),
   };
 };
-
 
 export const getBucketDisplayAverage = (
   bucket: BucketStats,

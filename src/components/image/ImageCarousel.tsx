@@ -1,5 +1,3 @@
-
-
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ImageCarouselProps, ImageNavigationContext } from '../../types/image';
 import { FullscreenPortal } from './FullscreenPortal';
@@ -21,10 +19,7 @@ import {
   shareLoadingProps,
 } from '../../services/share/brandedCapture';
 
-
-
 type ClickHandler = (e: React.MouseEvent) => void;
-
 
 const CarouselOverlayControls: React.FC<{
   onDelete?: ClickHandler;
@@ -90,7 +85,6 @@ const CarouselOverlayControls: React.FC<{
 
 interface CarouselSelection {
   imagePath: string | null;
-  
   fallbackPath: string | null;
 }
 
@@ -105,7 +99,6 @@ const selectionAt = (
 
 const indexOfPath = (images: readonly string[], path: string | null) =>
   path ? images.indexOf(path) : -1;
-
 
 const currentCarouselIndex = (
   images: readonly string[],
@@ -172,7 +165,6 @@ const CarouselCurrentMedia: React.FC<{
     />
   );
 };
-
 
 const CarouselThumbnails: React.FC<{
   thumbnailsRef: React.RefObject<HTMLDivElement | null>;
@@ -491,8 +483,6 @@ const LazyThumbnail: React.FC<LazyThumbnailProps> = React.memo(
   }) => {
     const thumbnailRef = useRef<HTMLButtonElement>(null);
     const [isVisible, setIsVisible] = useState(isActive);
-    
-    
     const [isPdfExport, setIsPdfExport] = useState(false);
     const [isImageSettled, setIsImageSettled] = useState(false);
     const app = getApp();
@@ -513,7 +503,6 @@ const LazyThumbnail: React.FC<LazyThumbnailProps> = React.memo(
       const element = thumbnailRef.current;
       if (!element) return;
 
-      
       if (isInShareEagerMediaArea(element)) {
         setIsVisible(true);
         return;
@@ -548,7 +537,6 @@ const LazyThumbnail: React.FC<LazyThumbnailProps> = React.memo(
         })}
       >
         {!shouldRenderPreview ? (
-          
           <span
             className="journalit-carousel-thumbnail-media"
             {...shareLoadingProps}

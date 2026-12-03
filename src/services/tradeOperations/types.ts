@@ -37,7 +37,6 @@ export interface TradeOperationResult {
   accountNames: string[];
   brokerLabels: string[];
   partial: boolean;
-  
   providerPartialOnly: boolean;
 }
 

@@ -43,7 +43,6 @@ export interface AnalyticsDateTradeLike {
   fees?: number | null;
   rebate?: number | null;
   dividends?: Array<{ amount?: number | null }>;
-  
   conversionPnlFactor?: number;
   originalPnlBeforeConversion?: number | null;
 }
@@ -195,9 +194,7 @@ const isMeaningfulExitTimeCandidate = (exit: {
   return exit.size === undefined || exit.size === null || exit.size > 0;
 };
 
-
 const TRADING_DAY_SPAN_MARGIN_MS = 3 * 24 * 60 * 60 * 1000;
-
 
 export function mayTradeFallInWindow(
   trade: AnalyticsDateTradeLike,
@@ -242,7 +239,6 @@ export function getTradeAnalyticsTradingDay(
   }
 
   if (isDateOnlyTimestampValue(getAnalyticsDateRawValue(trade, basis))) {
-    
     const tradingDay = new Date(analyticsDate);
     tradingDay.setHours(0, 0, 0, 0);
     return tradingDay;
@@ -250,7 +246,6 @@ export function getTradeAnalyticsTradingDay(
 
   return getTradingDay(analyticsDate, plugin);
 }
-
 
 export function getTradeFirstRealizedTradingDay(
   trade: AnalyticsDateTradeLike,
@@ -266,7 +261,6 @@ export function getTradeFirstRealizedTradingDay(
   return first ?? getTradeAnalyticsTradingDay(trade, basis, plugin);
 }
 
-
 export function getMissedTradeTradingDay(
   trade: AnalyticsDateTradeLike,
   basis: AnalyticsDateBasis,
@@ -279,7 +273,6 @@ export function getMissedTradeTradingDay(
       : null)
   );
 }
-
 
 export function getMissedTradeFrontmatterTradingDay(
   frontmatter: Omit<AnalyticsDateTradeLike, '_originalPnlWasNull'>,
@@ -380,18 +373,12 @@ export function getTradeRealizedPnlEvents(
     ];
   }
 
-  
-  
-  
   const conversionPnlFactor =
     typeof trade.conversionPnlFactor === 'number' &&
     Number.isFinite(trade.conversionPnlFactor) &&
     trade.conversionPnlFactor > 0
       ? trade.conversionPnlFactor
       : 1;
-  
-  
-  
   const toTradeCurrencyCost = (
     value: number | null | undefined
   ): number | undefined =>
@@ -501,7 +488,6 @@ export function getTradeRealizedPnlEvents(
   return events;
 }
 
-
 export function getAllocatedRealizedPnlEvents(
   trade: BrokerPnlTrade,
   basis: AnalyticsDateBasis,
@@ -545,7 +531,6 @@ export function getAllocatedRealizedPnlEvents(
   }));
 }
 
-
 export function getProjectedRealizedEventTrades<
   T extends ProjectableRealizedTrade,
 >(
@@ -574,10 +559,6 @@ export function getProjectedRealizedEventTrades<
         exitPrice: event.execution?.price ?? trade.exitPrice,
         hasExplicitExitPrice:
           event.execution !== undefined ? true : trade.hasExplicitExitPrice,
-        
-        
-        
-        
         entryPrice: getWeightedAverageEntryPrice(trade) ?? trade.entryPrice,
         entries: undefined,
         exits: event.execution ? [event.execution] : undefined,

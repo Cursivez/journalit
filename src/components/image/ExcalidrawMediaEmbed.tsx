@@ -38,9 +38,6 @@ export const ExcalidrawMediaEmbed: React.FC<ExcalidrawMediaEmbedProps> = ({
     const component = new Component();
     component.load();
 
-    
-    
-    
     const rendering = MarkdownRenderer.render(
       getApp(),
       toObsidianEmbed(file.path, embedWidth),
@@ -48,7 +45,6 @@ export const ExcalidrawMediaEmbed: React.FC<ExcalidrawMediaEmbedProps> = ({
       file.path,
       component
     );
-    
     markShareLoadingUntil(container, rendering);
 
     return () => {

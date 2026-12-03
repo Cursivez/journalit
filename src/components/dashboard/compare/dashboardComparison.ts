@@ -1,11 +1,8 @@
-
-
 import type { FilterState } from '../dashboardTypes';
 import { areRecentPeriodsEqual } from '../../shared/filters/recentPeriod';
 import { normalizeDashboardFilters } from '../../../settings/viewFiltersDefaults';
 
 type SharedDates = 'dateRange' | 'datePreset' | 'recentPeriod';
-
 
 export type DashboardComparisonFilters = Omit<FilterState, SharedDates>;
 
@@ -16,9 +13,7 @@ export interface SavedDashboardComparison {
   b: DashboardComparisonFilters;
 }
 
-
 export const COMPARE_LOW_SAMPLE_TRADES = 30;
-
 
 export const SAVED_COMPARISON_NAME_MAX_LENGTH = 80;
 
@@ -34,7 +29,6 @@ export const toComparisonFilters = (
   return rest;
 };
 
-
 export const withSharedDateRange = (
   filters: DashboardComparisonFilters,
   dates: Pick<FilterState, SharedDates>
@@ -45,7 +39,6 @@ export const withSharedDateRange = (
     datePreset: dates.datePreset,
     recentPeriod: dates.recentPeriod,
   });
-
 
 export const sameDateRange = (
   a: FilterState | null,
@@ -64,7 +57,6 @@ export const sameDateRange = (
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
-
 export const normalizeComparisonFilters = (
   value: unknown
 ): DashboardComparisonFilters =>
@@ -75,7 +67,6 @@ export const normalizeComparisonFilters = (
         : null
     )
   );
-
 
 export const normalizeSavedComparisons = (
   value: unknown

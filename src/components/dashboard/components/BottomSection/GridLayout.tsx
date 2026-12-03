@@ -107,12 +107,15 @@ import { PerformanceCalendar } from '../DashboardWidgets/PerformanceCalendar';
 import { DailyPerformanceChart } from '../DashboardWidgets/DailyPerformanceChart';
 import { TradesChart } from '../DashboardWidgets/TradesChart';
 import { ExcursionScatter } from '../DashboardWidgets/ExcursionScatter';
+import { LeftOnTableChart } from '../DashboardWidgets/LeftOnTableChart';
+import { SetupExitChart } from '../DashboardWidgets/SetupExitChart';
 import { DrawdownChart } from '../DashboardWidgets/DrawdownChart';
 import { DirectionalDrawdownChart } from '../DashboardWidgets/DirectionalDrawdownChart';
 import { RecentTradesWidget } from '../DashboardWidgets/RecentTradesWidget';
 import { RollingWinLossRatioChart } from '../DashboardWidgets/RollingWinLossRatioChart';
 import { RollingStatsChart } from '../DashboardWidgets/RollingStatsChart';
 import { RollingBiasWinRateChart } from '../DashboardWidgets/RollingBiasWinRateChart';
+import { BiasPnlChart } from '../DashboardWidgets/BiasPnlChart';
 import { WeekdayPerformanceChart } from '../DashboardWidgets/WeekdayPerformanceChart';
 import { HourlyPerformanceChart } from '../DashboardWidgets/HourlyPerformanceChart';
 import { TickerPerformanceChart } from '../DashboardWidgets/TickerPerformanceChart';
@@ -230,6 +233,13 @@ const DASHBOARD_WIDGET_RENDERERS = new Map<string, DashboardWidgetRenderFn>(
     maeScatter: (dateFormat) => (
       <ExcursionScatter excursion="mae" dateFormat={dateFormat} />
     ),
+    mfeBars: (dateFormat) => (
+      <LeftOnTableChart reference="mfe" dateFormat={dateFormat} />
+    ),
+    idealExitBars: (dateFormat) => (
+      <LeftOnTableChart reference="ideal" dateFormat={dateFormat} />
+    ),
+    setupExitBars: (dateFormat) => <SetupExitChart dateFormat={dateFormat} />,
     drawdownChart: (dateFormat) => <DrawdownChart dateFormat={dateFormat} />,
     longDrawdownChart: (dateFormat) => (
       <DirectionalDrawdownChart
@@ -274,6 +284,7 @@ const DASHBOARD_WIDGET_RENDERERS = new Map<string, DashboardWidgetRenderFn>(
     rollingBiasWinRate: (dateFormat) => (
       <RollingBiasWinRateChart dateFormat={dateFormat} />
     ),
+    biasPnl: (dateFormat) => <BiasPnlChart dateFormat={dateFormat} />,
     weekdayPerformance: (dateFormat) => (
       <WeekdayPerformanceChart dateFormat={dateFormat} />
     ),

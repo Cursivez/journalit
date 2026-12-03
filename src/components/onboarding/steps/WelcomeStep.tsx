@@ -1,5 +1,3 @@
-
-
 import React, { useMemo } from 'react';
 import { Button } from '../../ui/Button';
 import { SharedPnLChart } from '../../charts/SharedPnLChart';
@@ -108,7 +106,7 @@ export const WelcomeStep: React.FC<WelcomeStepProps> = ({ onNext, onSkip }) => {
       </div>
 
       <Button
-        variant="text"
+        variant="plain"
         size="small"
         onClick={onSkip}
         className="skip-button"

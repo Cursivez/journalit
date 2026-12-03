@@ -1,5 +1,3 @@
-
-
 import React, { useMemo } from 'react';
 import type JournalitPlugin from '../../../main';
 import type {
@@ -13,7 +11,6 @@ import {
   type GameGradeWidgetConfig,
 } from './GameGradeWidget';
 
-
 interface MentalMonthlyGameData {
   month: number;
   year: number;
@@ -25,7 +22,6 @@ interface MentalMonthlyGameData {
 interface MentalGamePreviewData {
   weeks: WeeklyGamePerformance[];
   noteType?: GameGradePreviewData['noteType'];
-  
   monthlyData?: MentalMonthlyGameData[];
 }
 
@@ -47,7 +43,6 @@ const toGameGradeMonth = (month: MentalMonthlyGameData): GameGradeMonth => ({
 
 export const MentalGameWidget: React.FC<MentalGameWidgetProps> = React.memo(
   ({ previewData, ...props }) => {
-    
     const gamePreviewData = useMemo<GameGradePreviewData | undefined>(
       () =>
         previewData && {

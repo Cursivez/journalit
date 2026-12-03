@@ -1,21 +1,13 @@
-
-
 import React from 'react';
 import { t } from '../../lang/helpers';
 
 interface ToggleSwitchProps {
-  
   checked: boolean;
-  
   onChange: (checked: boolean) => void | Promise<void>;
-  
   id?: string;
-  
   ariaLabel?: string;
-  
   disabled?: boolean;
 }
-
 
 const ToggleSwitch: React.FC<ToggleSwitchProps> = ({
   checked,

@@ -2,8 +2,6 @@ import type { PropChallengeRule } from '../../propChallenge/types';
 import { normalizePropChallengeRule } from '../../propChallenge/normalization';
 import { isRecord } from './configurationPrimitives';
 
-
-
 const toSnake = (key: string): string =>
   key.replace(/[A-Z]/g, (letter) => `_${letter.toLowerCase()}`);
 const toCamel = (key: string): string =>
@@ -30,18 +28,15 @@ function convertRecord(
   );
 }
 
-
 export function ruleToWire(rule: PropChallengeRule): Record<string, unknown> {
   const { id, ...settings } = rule;
   return { rule_id: id, ...convertRecord(settings, toSnake) };
 }
 
-
 export function ruleFromWire(
   wire: Readonly<Record<string, unknown>>,
   id: string
 ): PropChallengeRule | null {
-  
   const settings = convertRecord(wire, toCamel);
   delete settings.ruleId;
   return normalizePropChallengeRule({ ...settings, id });

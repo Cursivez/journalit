@@ -1,15 +1,12 @@
-
-
 import {
   deleteTradeImportAccountsFromServer,
   findServerImportAccountsForLocalAccount,
   type ServerImportAccount,
 } from '../../../services/tradeImport/tradeImportServerDeletion';
-import { App, Notice } from 'obsidian';
-import {
-  AccountFormModal,
-  type AccountFormCloseProps,
-} from './AccountFormModal';
+import { App } from 'obsidian';
+import type { AccountFormCloseProps } from './accountFormClose';
+import { FormDrawer } from '../../shared/drawer/FormDrawer';
+import { DrawerBody, DrawerFooter } from '../../shared/drawer/Drawer';
 import React, {
   useState,
   useEffect,
@@ -18,7 +15,6 @@ import React, {
   useImperativeHandle,
   useRef,
 } from 'react';
-import { createRoot, Root } from 'react-dom/client';
 import JournalitPlugin from '../../../main';
 import {
   AccountData,
@@ -80,7 +76,6 @@ import {
 } from '../../../services/account/accountDefinitionRules';
 import { DisplayPolicyProvider } from '../../../contexts/DisplayPolicyContext';
 import { SegmentedControl } from '../../shared/SegmentedControl';
-import { ModalEscapeProvider } from '../../shared/disclosureEscape';
 import { PropChallengeSettingsSection } from './propChallenge/PropChallengeSettingsSection';
 import { DropdownSelect } from '../../shared/DropdownSelect';
 import { Tooltip } from '../../shared/Tooltip';
@@ -97,7 +92,6 @@ import {
   nextCopyTradingPeriods,
 } from '../../../utils/accountCopyTrading';
 import { formatAccountTypeLabel } from '../../../utils/accountTypeLabel';
-import { suspendViewGuidesWhileOpen } from '../../../guides/suspendViewGuides';
 import type { AccountTradeData } from '../../../services/accountPage/types';
 import {
   evaluatePropChallengePhase,
@@ -108,6 +102,9 @@ import {
   getAccountLiveBalanceInput,
 } from '../../../services/propChallenge/PropChallengeBalance';
 import { AccountMetadataConflictError } from '../../../services/accountPage/AccountPageService';
+import { Input } from '../../core/Input';
+import { createDomCheckbox } from '../../ui/domControls';
+import { notify, notifyError } from '../../../utils/notify';
 
 export const EDIT_ACCOUNT_MODAL_STYLES = `
         .journalit-account-form .journalit-manage-snapshots-button {
@@ -132,7 +129,6 @@ const DRAWDOWN_TYPE_OPTIONS: Array<{
   },
   { value: DrawdownType.MANUAL, labelKey: 'account.drawdown.manual' },
 ];
-
 
 const EDIT_DEFINITION_ISSUE_MESSAGES: Record<
   AccountDefinitionIssue,
@@ -166,7 +162,6 @@ interface EditAccountModalProps {
   plugin: JournalitPlugin;
   account: AccountData;
   trades: readonly AccountTradeData[];
-  onClose: () => void;
   onSave: () => void;
 }
 
@@ -195,59 +190,6 @@ interface EditAccountFormState {
   propChallenge?: PropChallengeConfig;
 }
 
-
-class EditAccountModal extends AccountFormModal {
-  private props: EditAccountModalProps;
-  private container: HTMLDivElement;
-  private root: Root | null = null;
-
-  constructor(props: EditAccountModalProps) {
-    super(props.app);
-    this.titleEl.setText(t('account.edit.title'));
-    this.props = props;
-  }
-
-  onOpen() {
-    const { contentEl } = this;
-    contentEl.empty();
-    this.modalEl.addClass('journalit-account-form-modal');
-    suspendViewGuidesWhileOpen(this.modalEl);
-
-    
-    this.container = contentEl.createDiv({
-      cls: 'journalit-account-form-container',
-    });
-
-    
-    this.renderComponent();
-  }
-
-  onClose() {
-    
-    if (this.root) {
-      this.root.unmount();
-      this.root = null;
-    }
-    this.props.onClose();
-  }
-
-  private renderComponent() {
-    this.root = createRoot(this.container);
-    this.root.render(
-      <ModalEscapeProvider app={this.app} scope={this.scope}>
-        <CurrencyProvider>
-          <EditAccountModalTree
-            {...this.props}
-            onModalClose={this.closeWithoutConfirm}
-            onRequestClose={() => this.close()}
-            closeHandle={this.closeHandle}
-          />
-        </CurrencyProvider>
-      </ModalEscapeProvider>
-    );
-  }
-}
-
 type EditAccountSetter = React.Dispatch<
   React.SetStateAction<EditAccountFormState>
 >;
@@ -268,12 +210,13 @@ const AccountIdentityFields: React.FC<AccountIdentityFieldsProps> = ({
   <div className="setting-item two-column">
     <AccountFormField label={t('account.form.field.name')} labelFor="input">
       {(controlId) => (
-        <input
+        <Input
+          variant="modal"
           id={controlId}
           type="text"
           value={editAccount.name}
-          onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
-            const name = e.target.value;
+          onChange={(nextValue: string) => {
+            const name = nextValue;
             setEditAccount((currentAccount) => ({ ...currentAccount, name }));
           }}
           placeholder={t('account.form.placeholder.name')}
@@ -399,12 +342,13 @@ const AccountBalanceFields: React.FC<AccountBalanceFieldsProps> = ({
         description={t('account.form.field.live-balance-desc')}
         optional
       >
-        <input
+        <Input
+          variant="modal"
           aria-label={t('account.form.field.live-balance')}
           type="number"
           value={editAccount.liveBalance}
-          onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
-            const liveBalance = e.target.value;
+          onChange={(nextValue: string) => {
+            const liveBalance = nextValue;
             setEditAccount((currentAccount) => ({
               ...currentAccount,
               liveBalance,
@@ -456,14 +400,15 @@ const PropChallengeAccountBasics: React.FC<
         </>
       }
     >
-      <input
+      <Input
+        variant="modal"
         type="number"
         value={editAccount.liveBalance}
         aria-label={t('account.form.field.live-balance')}
-        onChange={(event) =>
+        onChange={(nextValue: string) =>
           setEditAccount((current) => ({
             ...current,
-            liveBalance: event.target.value,
+            liveBalance: nextValue,
           }))
         }
         step="100"
@@ -748,8 +693,6 @@ const ProfitTargetSection: React.FC<EditAccountFieldProps> = ({
               editAccount.profitTarget === 0 ? '' : editAccount.profitTarget
             }
             onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
-              
-              
               if (e.target.value === '') return;
               const profitTarget = parseFloat(e.target.value) || 0;
               setEditAccount((currentAccount) => ({
@@ -852,13 +795,13 @@ const CopyTradingSection: React.FC<CopyTradingSectionProps> = ({
           checked={editAccount.copyTradingEnabled && !isActiveCopyBase}
           onChange={(checked) => {
             if (checked && isActiveCopyBase) {
-              new Notice(
+              notifyError(
                 t('account.copy-trading.error.base-account-is-copied')
               );
               return;
             }
             if (checked && account.metrics.totalTrades > 0) {
-              new Notice(t('account.copy-trading.existing-trades-warning'));
+              notify(t('account.copy-trading.existing-trades-warning'));
             }
             setEditAccount((currentAccount) => ({
               ...currentAccount,
@@ -935,8 +878,6 @@ const CopyTradingSection: React.FC<CopyTradingSectionProps> = ({
                 step="0.1"
                 value={editAccount.copyTradingMultiplier}
                 onChange={(e) => {
-                  
-                  
                   const multiplier = Number(e.target.value);
                   if (e.target.value === '' || !Number.isFinite(multiplier)) {
                     return;
@@ -1014,8 +955,6 @@ const CopyTradingSection: React.FC<CopyTradingSectionProps> = ({
   );
 };
 
-
-
 const useEditAccountModalController = ({
   app,
   plugin,
@@ -1023,7 +962,7 @@ const useEditAccountModalController = ({
   trades,
   onSave,
   onModalClose,
-}: Omit<EditAccountModalProps, 'onClose'> & { onModalClose: () => void }) => {
+}: EditAccountModalProps & { onModalClose: () => void }) => {
   const dateDraftGate = useDateDraftGate();
   const [isSaving, setIsSaving] = useState(false);
   const [customAccountTypes, setCustomAccountTypes] = useState<string[]>([]);
@@ -1033,8 +972,6 @@ const useEditAccountModalController = ({
     (period) => !period.endDate
   );
 
-  
-  
   const [initialForm] = useState<EditAccountFormState>(() => ({
     name: account.name,
     accountType: resolveAvailableAccountType(
@@ -1084,8 +1021,6 @@ const useEditAccountModalController = ({
     snapshotsEdited ||
     JSON.stringify(editAccount) !== JSON.stringify(initialForm);
 
-  
-  
   const refreshAccountTypes = useCallback(() => {
     const optionsService = plugin.optionsService;
     if (!optionsService) return;
@@ -1095,22 +1030,18 @@ const useEditAccountModalController = ({
 
     if (types.length === 0) return;
 
-    
     setEditAccount((prev) => {
       const accountType = resolveAvailableAccountType(prev.accountType, types);
       return accountType === prev.accountType ? prev : { ...prev, accountType };
     });
   }, [plugin.optionsService]);
 
-  
   useEffect(() => {
     refreshAccountTypes();
   }, [refreshAccountTypes]);
 
-  
   useEventBus('options:changed', refreshAccountTypes);
 
-  
   useEffect(() => {
     try {
       const metadata = plugin.settings.account?.accountMetadata?.[account.name];
@@ -1118,7 +1049,6 @@ const useEditAccountModalController = ({
         metadata?.manualDrawdownSnapshots &&
         Array.isArray(metadata.manualDrawdownSnapshots)
       ) {
-        
         const validSnapshots = metadata.manualDrawdownSnapshots.flatMap(
           (snapshot) => {
             if (snapshot === null || snapshot === undefined) return [];
@@ -1147,7 +1077,6 @@ const useEditAccountModalController = ({
 
         setManualSnapshots(validSnapshots);
 
-        
         const skippedCount =
           metadata.manualDrawdownSnapshots.length - validSnapshots.length;
         if (skippedCount > 0) {
@@ -1254,16 +1183,15 @@ const useEditAccountModalController = ({
 
       const trimmedName = editAccount.name.trim();
 
-      
       if (!trimmedName) {
-        new Notice(t('account.edit.error.name-required'));
+        notifyError(t('account.edit.error.name-required'));
         return;
       }
 
       if (editAccount.propChallenge) {
         const timelineError = validatePhaseTimeline(editAccount.propChallenge);
         if (timelineError) {
-          new Notice(timelineError);
+          notifyError(timelineError);
           return;
         }
       }
@@ -1285,7 +1213,7 @@ const useEditAccountModalController = ({
       });
       const validatedCreatedDate = editAccount.createdDate;
       if (definitionIssue || !validatedCreatedDate) {
-        new Notice(
+        notifyError(
           EDIT_DEFINITION_ISSUE_MESSAGES[definitionIssue ?? 'invalid-date']()
         );
         return;
@@ -1298,15 +1226,15 @@ const useEditAccountModalController = ({
             plugin.settings.account?.accountMetadata
           )
         ) {
-          new Notice(t('account.copy-trading.error.base-account-is-copied'));
+          notifyError(t('account.copy-trading.error.base-account-is-copied'));
           return;
         }
         if (!editAccount.copyTradingBaseAccount) {
-          new Notice(t('account.copy-trading.error.base-required'));
+          notifyError(t('account.copy-trading.error.base-required'));
           return;
         }
         if (!isValidCopyTradingMultiplier(editAccount.copyTradingMultiplier)) {
-          new Notice(t('account.copy-trading.error.multiplier-range'));
+          notifyError(t('account.copy-trading.error.multiplier-range'));
           return;
         }
         if (
@@ -1314,12 +1242,11 @@ const useEditAccountModalController = ({
           !editAccount.copyTradingStartDate &&
           !editAccount.copyTradingPeriods.some((period) => !period.endDate)
         ) {
-          new Notice(t('account.copy-trading.error.start-date-required'));
+          notifyError(t('account.copy-trading.error.start-date-required'));
           return;
         }
       }
 
-      
       const nameChanged = account.name !== trimmedName;
       let renameConfirmed = false;
       let effectiveAccountName = trimmedName;
@@ -1327,7 +1254,7 @@ const useEditAccountModalController = ({
       if (nameChanged) {
         const nameExists = await checkAccountNameExists(trimmedName);
         if (nameExists) {
-          new Notice(
+          notifyError(
             t('account.edit.error.name-exists', { name: trimmedName })
           );
           return;
@@ -1339,7 +1266,7 @@ const useEditAccountModalController = ({
         );
 
         if (nameChangeAction === 'cancel') {
-          return; 
+          return;
         }
 
         if (nameChangeAction === 'keep-old-name') {
@@ -1352,7 +1279,6 @@ const useEditAccountModalController = ({
 
       const effectiveNameChanged = account.name !== effectiveAccountName;
 
-      
       const effectiveInitialBalance =
         editAccount.propChallenge?.phases[0]?.startingBalance ??
         editAccount.initialBalance;
@@ -1360,7 +1286,6 @@ const useEditAccountModalController = ({
         account.initialBalance !== effectiveInitialBalance;
 
       if (effectiveNameChanged && initialBalanceChanged) {
-        
         const shouldProceedWithBalance =
           await showInitialBalanceChangeConfirmation(
             account.initialBalance,
@@ -1374,7 +1299,6 @@ const useEditAccountModalController = ({
             effectiveInitialBalance
           );
         } else {
-          
           setEditAccount((prev) => ({
             ...prev,
             initialBalance: account.initialBalance,
@@ -1387,7 +1311,6 @@ const useEditAccountModalController = ({
           );
         }
       } else if (effectiveNameChanged) {
-        
         await performUpdate(
           renameConfirmed,
           effectiveAccountName,
@@ -1395,7 +1318,6 @@ const useEditAccountModalController = ({
           effectiveInitialBalance
         );
       } else if (initialBalanceChanged) {
-        
         const shouldProceedWithBalance =
           await showInitialBalanceChangeConfirmation(
             account.initialBalance,
@@ -1409,11 +1331,9 @@ const useEditAccountModalController = ({
             effectiveInitialBalance
           );
         } else {
-          
           return;
         }
       } else {
-        
         await performUpdate(
           false,
           effectiveAccountName,
@@ -1423,10 +1343,9 @@ const useEditAccountModalController = ({
       }
     } catch (error) {
       console.error('Error updating account:', error);
-      new Notice(
-        t('account.edit.error.update-failed', {
-          error: error instanceof Error ? error.message : String(error),
-        })
+      notifyError(
+        t('account.edit.error.update-failed'),
+        getErrorMessage(error)
       );
     } finally {
       setIsSaving(false);
@@ -1454,11 +1373,9 @@ const useEditAccountModalController = ({
     initialBalance: number
   ) => {
     try {
-      
       const oldCreatedDate = new Date(account.createdDate);
       const newCreatedDate = new Date(createdDate);
 
-      
       oldCreatedDate.setHours(0, 0, 0, 0);
       newCreatedDate.setHours(0, 0, 0, 0);
 
@@ -1467,7 +1384,6 @@ const useEditAccountModalController = ({
 
       let effectiveCreatedDate = createdDate;
       if (creationDateChanged) {
-        
         const shouldProceed = await showCreationDateChangeConfirmation(
           account.name,
           oldCreatedDate,
@@ -1475,7 +1391,6 @@ const useEditAccountModalController = ({
         );
 
         if (!shouldProceed) {
-          
           setEditAccount((prev) => ({
             ...prev,
             createdDate: account.createdDate,
@@ -1492,10 +1407,9 @@ const useEditAccountModalController = ({
       );
     } catch (error) {
       console.error('Error in performUpdate:', error);
-      new Notice(
-        t('account.edit.error.update-failed', {
-          error: error instanceof Error ? error.message : String(error),
-        })
+      notifyError(
+        t('account.edit.error.update-failed'),
+        getErrorMessage(error)
       );
     }
   };
@@ -1509,15 +1423,10 @@ const useEditAccountModalController = ({
     try {
       const parsedLiveBalance = parseLiveBalanceInput(editAccount.liveBalance);
       if (parsedLiveBalance === undefined) {
-        new Notice(t('account.edit.error.invalid-live-balance'));
+        notifyError(t('account.edit.error.invalid-live-balance'));
         return;
       }
 
-      
-      
-      
-      
-      
       const effectiveInitialBalance = initialBalance;
       const firstPhase = editAccount.propChallenge?.phases[0];
       let effectivePropChallenge =
@@ -1532,7 +1441,6 @@ const useEditAccountModalController = ({
             }
           : editAccount.propChallenge;
 
-      
       const baseCurrentBalanceWithoutAdjustment =
         (account.lifetimeBalance ?? account.currentBalance) -
         (account.liveBalanceAdjustment ?? 0);
@@ -1565,7 +1473,6 @@ const useEditAccountModalController = ({
         current &&
         originalPhase.id === current.id &&
         originalPhase.startingBalance !== current.startingBalance;
-      
       if (
         effectivePropChallenge &&
         (!liveBalanceUntouched || baselineChanged)
@@ -1575,7 +1482,7 @@ const useEditAccountModalController = ({
           ['regular']
         );
         if (!fresh) {
-          new Notice(t('account.edit.error.service-unavailable'));
+          notifyError(t('account.edit.error.service-unavailable'));
           return;
         }
         if (
@@ -1635,7 +1542,6 @@ const useEditAccountModalController = ({
         createdDate,
       };
 
-      
       if (plugin.accountPageService) {
         const metadataUpdates = {
           accountType: updateData.accountType,
@@ -1701,7 +1607,6 @@ const useEditAccountModalController = ({
         }
       }
 
-      
       if (shouldUpdateNotes && account.name !== accountName) {
         if (plugin.optionsService) {
           await rewriteAccountReferenceNotes(
@@ -1712,22 +1617,19 @@ const useEditAccountModalController = ({
         }
       }
 
-      
       onSave();
 
-      
       if (shouldUpdateNotes && account.name !== accountName) {
-        new Notice(
+        notify(
           t('account.edit.success.updated-with-references', {
             oldName: account.name,
             newName: accountName,
           })
         );
       } else {
-        new Notice(t('account.edit.success.updated', { name: accountName }));
+        notify(t('account.edit.success.updated', { name: accountName }));
       }
 
-      
       const { aliases: accountAliases, mappedAccountIds } =
         buildAccountChangeAliases(accountName, account.name);
       const changedAccountNames = new Set(accountAliases);
@@ -1762,11 +1664,12 @@ const useEditAccountModalController = ({
         );
       }
 
-      onModalClose(); 
+      onModalClose();
     } catch (error) {
       console.error('Error updating account:', error);
-      new Notice(
-        t('account.edit.error.update-failed', { error: getErrorMessage(error) })
+      notifyError(
+        t('account.edit.error.update-failed'),
+        getErrorMessage(error)
       );
     }
   };
@@ -1953,20 +1856,14 @@ const useEditAccountModalController = ({
         const tradeDeleteOption = container.createDiv({
           cls: 'journalit-confirmation-content__checkbox',
         });
-        const tradeDeleteCheckbox = tradeDeleteOption.createEl('input', {
-          type: 'checkbox',
-        });
-        tradeDeleteCheckbox.addEventListener('change', () => {
-          deleteAssociatedTrades = tradeDeleteCheckbox.checked;
-        });
-        tradeDeleteOption.createEl('label', {
-          text: t('account.edit.modal.delete.delete-associated-trades'),
+        createDomCheckbox(tradeDeleteOption, {
+          id: 'journalit-delete-account-trades',
+          label: t('account.edit.modal.delete.delete-associated-trades'),
+          onChange: (checked) => {
+            deleteAssociatedTrades = checked;
+          },
         });
 
-        
-        
-        
-        
         const serverDeleteSlot = container.createDiv();
         let closed = false;
         void serverAccountsLookup.then((accounts) => {
@@ -1975,14 +1872,9 @@ const useEditAccountModalController = ({
           const serverDeleteOption = serverDeleteSlot.createDiv({
             cls: 'journalit-confirmation-content__checkbox',
           });
-          const serverDeleteCheckbox = serverDeleteOption.createEl('input', {
-            type: 'checkbox',
-          });
-          serverDeleteCheckbox.addEventListener('change', () => {
-            deleteServerTrades = serverDeleteCheckbox.checked;
-          });
-          serverDeleteOption.createEl('label', {
-            text: t('account.edit.modal.delete.delete-server-trades', {
+          createDomCheckbox(serverDeleteOption, {
+            id: 'journalit-delete-account-server-trades',
+            label: t('account.edit.modal.delete.delete-server-trades', {
               count: String(
                 accounts.reduce(
                   (total, serverAccount) => total + serverAccount.tradeCount,
@@ -1990,6 +1882,9 @@ const useEditAccountModalController = ({
                 )
               ),
             }),
+            onChange: (checked) => {
+              deleteServerTrades = checked;
+            },
           });
         });
 
@@ -2040,7 +1935,6 @@ const useEditAccountModalController = ({
     try {
       setIsSaving(true);
 
-      
       const deleteChoice = await showDeleteAccountConfirmation(
         account.name,
         findServerImportAccountsForLocalAccount(plugin, {
@@ -2050,11 +1944,9 @@ const useEditAccountModalController = ({
       );
 
       if (!deleteChoice.proceed) {
-        return; 
+        return;
       }
 
-      
-      
       if (
         deleteChoice.serverAccountIds.length > 0 &&
         !(await deleteTradeImportAccountsFromServer(
@@ -2065,39 +1957,32 @@ const useEditAccountModalController = ({
         return;
       }
 
-      
       if (plugin.accountPageService) {
         await plugin.accountPageService.deleteAccount(account.name, {
           deleteAssociatedTrades: deleteChoice.deleteAssociatedTrades,
         });
 
-        new Notice(t('account.edit.success.deleted', { name: account.name }));
+        notify(t('account.edit.success.deleted', { name: account.name }));
 
-        
-        
         if (plugin.viewManager) {
           await plugin.viewManager.closeAccountPageViews(account.name);
 
-          
           window.setTimeout(() => {
             void plugin.viewManager.navigateToAccountDashboard();
-          }, 200); 
+          }, 200);
         }
 
-        
-
-        
         onSave();
 
-        
         onModalClose();
       } else {
-        new Notice(t('account.edit.error.service-unavailable'));
+        notifyError(t('account.edit.error.service-unavailable'));
       }
     } catch (error) {
       console.error('Error deleting account:', error);
-      new Notice(
-        t('account.edit.error.delete-failed', { error: getErrorMessage(error) })
+      notifyError(
+        t('account.edit.error.delete-failed'),
+        getErrorMessage(error)
       );
     } finally {
       setIsSaving(false);
@@ -2173,9 +2058,7 @@ export const EditAccountModalContent: React.FC<
     onModalClose,
   });
 
-  
   useImperativeHandle(closeHandle, () => ({
-    
     closeState: () =>
       isSaving
         ? 'saving'
@@ -2184,15 +2067,10 @@ export const EditAccountModalContent: React.FC<
           : 'clean',
   }));
 
-  
   const discardedChallengeRef = useRef<PropChallengeConfig | undefined>(
     undefined
   );
 
-  
-  
-  
-  
   const openChallengeSetup = async () => {
     if (
       hasUnsavedEdits() &&
@@ -2220,12 +2098,6 @@ export const EditAccountModalContent: React.FC<
       void openChallengeSetup();
       return;
     }
-    
-    
-    
-    
-    
-    
     if (editAccount.propChallenge) {
       discardedChallengeRef.current = editAccount.propChallenge;
     }
@@ -2233,10 +2105,6 @@ export const EditAccountModalContent: React.FC<
       const restored = enabled
         ? (current.propChallenge ?? discardedChallengeRef.current)
         : undefined;
-      
-      
-      
-      
       const restoredStage = restored
         ? getCurrentPropChallengePhase(restored)?.stage
         : undefined;
@@ -2262,150 +2130,146 @@ export const EditAccountModalContent: React.FC<
 
   return (
     <DateDraftGateContext.Provider value={dateDraftGate}>
-      <div className="journalit-account-form">
-        <AccountIdentityFields
-          editAccount={editAccount}
-          setEditAccount={setEditAccount}
-          customAccountTypes={customAccountTypes}
-          isSaving={isSaving}
-        />
+      <DrawerBody>
+        <div className="journalit-account-form">
+          <AccountIdentityFields
+            editAccount={editAccount}
+            setEditAccount={setEditAccount}
+            customAccountTypes={customAccountTypes}
+            isSaving={isSaving}
+          />
 
-        
-        <PropChallengeToggleField
-          checked={Boolean(editAccount.propChallenge)}
-          disabled={isSaving}
-          onChange={handlePropChallengeToggle}
-        />
+          <PropChallengeToggleField
+            checked={Boolean(editAccount.propChallenge)}
+            disabled={isSaving}
+            onChange={handlePropChallengeToggle}
+          />
 
-        {editAccount.propChallenge ? (
-          <PropChallengeAccountBasics
+          {editAccount.propChallenge ? (
+            <PropChallengeAccountBasics
+              account={account}
+              editAccount={editAccount}
+              setEditAccount={setEditAccount}
+              isSaving={isSaving}
+            />
+          ) : (
+            <>
+              <AccountBalanceFields
+                account={account}
+                editAccount={editAccount}
+                setEditAccount={setEditAccount}
+                isSaving={isSaving}
+                isPropChallenge={false}
+              />
+
+              <MonthlyCostField
+                editAccount={editAccount}
+                setEditAccount={setEditAccount}
+                isSaving={isSaving}
+              />
+
+              <DrawdownSection
+                app={app}
+                account={account}
+                editAccount={editAccount}
+                setEditAccount={setEditAccount}
+                manualSnapshots={manualSnapshots}
+                setManualSnapshots={setManualSnapshots}
+                showSnapshotManager={showSnapshotManager}
+                setShowSnapshotManager={setShowSnapshotManager}
+                isSaving={isSaving}
+              />
+
+              <ProfitTargetSection
+                editAccount={editAccount}
+                setEditAccount={setEditAccount}
+                isSaving={isSaving}
+              />
+            </>
+          )}
+
+          {editAccount.propChallenge && (
+            <DisplayPolicyProvider privacyModeOverride={false}>
+              <PropChallengeSettingsSection
+                existingAccount
+                value={editAccount.propChallenge}
+                currencyCode={editAccount.currency}
+                disabled={isSaving}
+                accountType={editAccount.accountType}
+                onChange={(propChallenge) =>
+                  setEditAccount((current) => ({ ...current, propChallenge }))
+                }
+                onAccountTypeChange={(accountType) =>
+                  setEditAccount((current) => ({ ...current, accountType }))
+                }
+                monthlyCostField={
+                  <MonthlyCostField
+                    editAccount={editAccount}
+                    setEditAccount={setEditAccount}
+                    isSaving={isSaving}
+                  />
+                }
+              />
+            </DisplayPolicyProvider>
+          )}
+
+          <CopyTradingSection
             account={account}
+            plugin={plugin}
             editAccount={editAccount}
             setEditAccount={setEditAccount}
             isSaving={isSaving}
           />
-        ) : (
-          <>
-            <AccountBalanceFields
-              account={account}
-              editAccount={editAccount}
-              setEditAccount={setEditAccount}
-              isSaving={isSaving}
-              isPropChallenge={false}
-            />
 
-            <MonthlyCostField
-              editAccount={editAccount}
-              setEditAccount={setEditAccount}
-              isSaving={isSaving}
-            />
-
-            <DrawdownSection
-              app={app}
-              account={account}
-              editAccount={editAccount}
-              setEditAccount={setEditAccount}
-              manualSnapshots={manualSnapshots}
-              setManualSnapshots={setManualSnapshots}
-              showSnapshotManager={showSnapshotManager}
-              setShowSnapshotManager={setShowSnapshotManager}
-              isSaving={isSaving}
-            />
-
-            <ProfitTargetSection
-              editAccount={editAccount}
-              setEditAccount={setEditAccount}
-              isSaving={isSaving}
-            />
-          </>
-        )}
-
-        {editAccount.propChallenge && (
-          <DisplayPolicyProvider privacyModeOverride={false}>
-            <PropChallengeSettingsSection
-              existingAccount
-              value={editAccount.propChallenge}
-              currencyCode={editAccount.currency}
-              disabled={isSaving}
-              accountType={editAccount.accountType}
-              onChange={(propChallenge) =>
-                setEditAccount((current) => ({ ...current, propChallenge }))
-              }
-              onAccountTypeChange={(accountType) =>
-                setEditAccount((current) => ({ ...current, accountType }))
-              }
-              monthlyCostField={
-                <MonthlyCostField
-                  editAccount={editAccount}
-                  setEditAccount={setEditAccount}
-                  isSaving={isSaving}
-                />
-              }
-            />
-          </DisplayPolicyProvider>
-        )}
-
-        
-        <CopyTradingSection
-          account={account}
-          plugin={plugin}
-          editAccount={editAccount}
-          setEditAccount={setEditAccount}
-          isSaving={isSaving}
-        />
-
-        <div className="journalit-modal-actions journalit-account-form-actions">
-          <Button
-            variant="danger"
-            onClick={() => void handleDeleteAccount()}
-            disabled={isSaving}
-            className="journalit-account-form-actions__delete"
-          >
-            {t('account.edit.button.delete')}
-          </Button>
-          <Button
-            variant="plain"
-            onClick={onRequestClose}
-            disabled={isSaving}
-            className="journalit-modal-actions__cancel"
-          >
-            {t('button.cancel')}
-          </Button>
-          <Button
-            variant="primary"
-            onClick={() => void handleSave()}
-            disabled={isSaving}
-            className="journalit-modal-actions__primary"
-          >
-            {isSaving
-              ? t('account.edit.button.saving')
-              : t('account.edit.button.save')}
-          </Button>
+          <DrawerFooter>
+            <div className="journalit-modal-actions journalit-account-form-actions">
+              <Button
+                variant="danger"
+                onClick={() => void handleDeleteAccount()}
+                disabled={isSaving}
+                className="journalit-account-form-actions__delete"
+              >
+                {t('account.edit.button.delete')}
+              </Button>
+              <Button
+                variant="plain"
+                onClick={onRequestClose}
+                disabled={isSaving}
+                className="journalit-modal-actions__cancel"
+              >
+                {t('button.cancel')}
+              </Button>
+              <Button
+                variant="primary"
+                onClick={() => void handleSave()}
+                disabled={isSaving}
+                className="journalit-modal-actions__primary"
+              >
+                {isSaving
+                  ? t('account.edit.button.saving')
+                  : t('account.edit.button.save')}
+              </Button>
+            </div>
+          </DrawerFooter>
         </div>
-      </div>
+      </DrawerBody>
     </DateDraftGateContext.Provider>
   );
 };
 
-
 export async function openEditAccountModal(
-  app: App,
   plugin: JournalitPlugin,
   account: AccountData,
   onSave: () => void
 ): Promise<void> {
   try {
-    
-    
     const regular = await plugin.accountPageService.getAccountPageDataOrThrow(
       account.name,
       ['regular']
     );
-    const modal = new EditAccountModal({
-      app,
+    const props: EditAccountModalProps = {
+      app: plugin.app,
       plugin,
-      
-      
       account: regular?.account ?? {
         ...account,
         currentBalance: 0,
@@ -2414,12 +2278,30 @@ export async function openEditAccountModal(
         dailyBalances: [],
       },
       trades: regular?.trades ?? [],
-      onClose: () => {}, 
       onSave,
-    });
-    modal.open();
+    };
+    new FormDrawer({
+      plugin,
+      key: 'edit-account',
+      title: t('account.edit.title'),
+      panelClassName: 'journalit-account-form-drawer',
+      unsavedChangesMessage: [
+        { text: t('account.form.unsaved-changes.body') },
+        { text: t('form.modal.unsaved-changes.body2') },
+      ],
+      render: (controls) => (
+        <CurrencyProvider>
+          <EditAccountModalTree
+            {...props}
+            onModalClose={controls.closeWithoutConfirm}
+            onRequestClose={controls.requestClose}
+            closeHandle={controls.closeHandle}
+          />
+        </CurrencyProvider>
+      ),
+    }).open();
   } catch (error) {
     console.error('Error loading account for editing:', error);
-    new Notice(t('account.edit.error.service-unavailable'));
+    notifyError(t('account.edit.error.service-unavailable'));
   }
 }

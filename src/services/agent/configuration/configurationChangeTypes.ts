@@ -4,7 +4,6 @@ import type {
   ActionSummary,
 } from '../../actions/ActionTypes';
 
-
 type ChangeInput<Id extends ActionId> = Omit<
   ActionInput<Id>,
   'expected_revision'
@@ -12,27 +11,24 @@ type ChangeInput<Id extends ActionId> = Omit<
 type ChangeSummaryOf<Id extends ActionId> =
   ActionSummary<Id> extends { change: infer Change } ? Change : never;
 
-
 type SettingsActionId = Extract<ActionId, `settings.${string}`>;
 type SettingsKindOf<Id> = Id extends `settings.${infer Kind}` ? Kind : never;
 export type SettingsKind = SettingsKindOf<SettingsActionId>;
-export type SettingsChange = {
-  [Kind in SettingsKind]: { kind: Kind } & ChangeInput<`settings.${Kind}`>;
-}[SettingsKind];
-
+export type SettingsChangeOf<Kinds extends SettingsKind> = {
+  [Kind in Kinds]: { kind: Kind } & ChangeInput<`settings.${Kind}`>;
+}[Kinds];
+export type SettingsChange = SettingsChangeOf<SettingsKind>;
 export type SettingsChangeSummary =
   ChangeSummaryOf<'settings.set_analytics_calculation'>;
 export type SettingsProjection =
   ActionSummary<'settings.set_analytics_calculation'>['settings'];
 
+type SessionWorkflowKind = 'create' | 'update' | 'delete' | 'delete_question';
+export type SessionWorkflowChangeOf<Kinds extends SessionWorkflowKind> = {
+  [Kind in Kinds]: { kind: Kind } & ChangeInput<`session_workflow.${Kind}`>;
+}[Kinds];
 export type SessionWorkflowChange =
-  | ({ kind: 'create' } & ChangeInput<'session_workflow.create'>)
-  | ({ kind: 'update' } & ChangeInput<'session_workflow.update'>)
-  | ({ kind: 'delete' } & ChangeInput<'session_workflow.delete'>)
-  | ({
-      kind: 'delete_question';
-    } & ChangeInput<'session_workflow.delete_question'>);
-
+  SessionWorkflowChangeOf<SessionWorkflowKind>;
 export type SessionWorkflowChangeSummary =
   | ChangeSummaryOf<'session_workflow.create'>
   | ChangeSummaryOf<'session_workflow.delete'>
@@ -42,13 +38,16 @@ export type WireTradeGateWorkflow =
 export type WireTradeGateQuestion =
   ActionInput<'session_workflow.create'>['questions'][number];
 
-export type ReviewTemplateChange =
-  | ({ kind: 'create' } & ChangeInput<'review_template.create'>)
-  | ({ kind: 'duplicate' } & ChangeInput<'review_template.duplicate'>)
-  | ({ kind: 'update' } & ChangeInput<'review_template.update'>)
-  | ({ kind: 'delete' } & ChangeInput<'review_template.delete'>)
-  | ({ kind: 'set_default' } & ChangeInput<'review_template.set_default'>);
-
+type ReviewTemplateKind =
+  | 'create'
+  | 'duplicate'
+  | 'update'
+  | 'delete'
+  | 'set_default';
+export type ReviewTemplateChangeOf<Kinds extends ReviewTemplateKind> = {
+  [Kind in Kinds]: { kind: Kind } & ChangeInput<`review_template.${Kind}`>;
+}[Kinds];
+export type ReviewTemplateChange = ReviewTemplateChangeOf<ReviewTemplateKind>;
 export type ReviewTemplateChangeSummary =
   | ChangeSummaryOf<'review_template.create'>
   | ChangeSummaryOf<'review_template.delete'>
@@ -67,13 +66,16 @@ type LayoutKind =
 type LayoutActionId<Surface extends LayoutSurface> =
   `${Surface}_layout.${LayoutKind}`;
 
-type LayoutChangeOf<Surface extends LayoutSurface> = {
-  [Kind in LayoutKind]: { kind: Kind } & ChangeInput<
-    Extract<`${Surface}_layout.${Kind}`, ActionId>
-  >;
-}[LayoutKind];
+export type LayoutChangeOf<
+  Surfaces extends LayoutSurface,
+  Kinds extends LayoutKind,
+> = {
+  [Surface in Surfaces]: {
+    [Kind in Kinds]: { kind: Kind } & ChangeInput<`${Surface}_layout.${Kind}`>;
+  }[Kinds];
+}[Surfaces];
 export type LayoutChange<Surface extends LayoutSurface = LayoutSurface> =
-  Surface extends LayoutSurface ? LayoutChangeOf<Surface> : never;
+  LayoutChangeOf<Surface, LayoutKind>;
 export type LayoutChangeSummary<Surface extends LayoutSurface = LayoutSurface> =
   Surface extends LayoutSurface
     ? ChangeSummaryOf<Extract<LayoutActionId<Surface>, ActionId>>

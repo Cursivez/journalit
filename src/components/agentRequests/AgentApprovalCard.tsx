@@ -1,5 +1,3 @@
-
-
 import React, { useId, useState } from 'react';
 import { t } from '../../lang/helpers';
 import { Button } from '../ui/Button';
@@ -7,6 +5,7 @@ import type { PendingApproval } from '../../services/actions/ActionBatchService'
 import {
   Check,
   ChevronDown,
+  Clock,
   ChevronLeft,
   ChevronRight,
   X,
@@ -17,13 +16,18 @@ import {
   summarizeAgentActions,
   useAgentActionDetailMask,
 } from './AgentActionList';
+import { IconButton } from '../ui/IconButton';
 
-export type AgentApprovalOutcome = 'approved' | 'denied' | 'expired';
+export type AgentApprovalOutcome =
+  | 'applying'
+  | 'applied'
+  | 'partially_applied'
+  | 'failed'
+  | 'denied'
+  | 'expired';
 
 interface AgentApprovalCardProps {
-  
   readonly requests: readonly PendingApproval[];
-  
   readonly outcome: AgentApprovalOutcome | null;
   readonly onDecide: (
     previewId: string,
@@ -34,8 +38,14 @@ interface AgentApprovalCardProps {
 
 function outcomeMessage(outcome: AgentApprovalOutcome): string {
   switch (outcome) {
-    case 'approved':
-      return t('agent-approval.approved');
+    case 'applying':
+      return t('agent-approval.applying');
+    case 'applied':
+      return t('agent-approval.applied');
+    case 'partially_applied':
+      return t('agent-approval.partially-applied');
+    case 'failed':
+      return t('agent-approval.failed');
     case 'denied':
       return t('agent-approval.denied');
     case 'expired':
@@ -47,13 +57,17 @@ function outcomeMessage(outcome: AgentApprovalOutcome): string {
   }
 }
 
+const OutcomeIcon: React.FC<{ outcome: AgentApprovalOutcome }> = ({
+  outcome,
+}) => {
+  if (outcome === 'applied') return <Check size={14} aria-hidden="true" />;
+  if (outcome === 'applying') return <Clock size={14} aria-hidden="true" />;
+  return <XCircle size={14} aria-hidden="true" />;
+};
+
 const Outcome: React.FC<{ outcome: AgentApprovalOutcome }> = ({ outcome }) => (
   <p className={`journalit-agent-approval-outcome is-${outcome}`} role="status">
-    {outcome === 'approved' ? (
-      <Check size={14} aria-hidden="true" />
-    ) : (
-      <XCircle size={14} aria-hidden="true" />
-    )}
+    <OutcomeIcon outcome={outcome} />
     <span>{outcomeMessage(outcome)}</span>
   </p>
 );
@@ -69,7 +83,6 @@ export const AgentApprovalCard: React.FC<AgentApprovalCardProps> = ({
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [expandedId, setExpandedId] = useState<string | null>(null);
 
-  
   const foundIndex = requests.findIndex(
     (request) => request.previewId === selectedId
   );
@@ -103,40 +116,37 @@ export const AgentApprovalCard: React.FC<AgentApprovalCardProps> = ({
         </span>
         {requests.length > 1 && (
           <span className="journalit-agent-approval-pager">
-            <button
-              type="button"
-              className="journalit-agent-approval-icon-button journalit-icon-button"
-              aria-label={t('agent-approval.previous')}
+            <IconButton
+              className="journalit-agent-approval-icon-button"
+              ariaLabel={t('agent-approval.previous')}
               disabled={index === 0}
               onClick={() => show(index - 1)}
             >
               <ChevronLeft size={14} aria-hidden="true" />
-            </button>
+            </IconButton>
             <span className="journalit-agent-approval-position">
               {t('agent-approval.position', {
                 index: String(index + 1),
                 total: String(requests.length),
               })}
             </span>
-            <button
-              type="button"
-              className="journalit-agent-approval-icon-button journalit-icon-button"
-              aria-label={t('agent-approval.next')}
+            <IconButton
+              className="journalit-agent-approval-icon-button"
+              ariaLabel={t('agent-approval.next')}
               disabled={index === requests.length - 1}
               onClick={() => show(index + 1)}
             >
               <ChevronRight size={14} aria-hidden="true" />
-            </button>
+            </IconButton>
           </span>
         )}
-        <button
-          type="button"
-          className="journalit-agent-approval-icon-button journalit-icon-button"
-          aria-label={t('agent-approval.hide')}
+        <IconButton
+          className="journalit-agent-approval-icon-button"
+          ariaLabel={t('agent-approval.hide')}
           onClick={onDismiss}
         >
           <X size={14} aria-hidden="true" />
-        </button>
+        </IconButton>
       </header>
 
       {outcome && <Outcome outcome={outcome} />}

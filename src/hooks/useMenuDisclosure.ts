@@ -1,5 +1,3 @@
-
-
 import {
   useCallback,
   useEffect,
@@ -12,7 +10,6 @@ import {
 } from 'react';
 import { ESCAPE_DELEGATE_ATTRIBUTE } from '../views/escapeKeySuppression';
 import { useCloseOnOutsideMouseDown } from './useCloseOnOutsideMouseDown';
-
 
 export interface MenuDisclosureMenuProps {
   ref: RefObject<HTMLDivElement | null>;
@@ -42,17 +39,12 @@ export function useMenuDisclosure(options?: {
     if (returnFocus) triggerRef.current?.focus();
   }, []);
 
-  
-  
   const [outsideRoots] = useState(() => [containerRef, menuRef]);
   useCloseOnOutsideMouseDown(outsideRoots, () => close(false), isOpen);
 
   useEffect(() => {
     if (!isOpen) return;
 
-    
-    
-    
     const doc = menuRef.current?.ownerDocument ?? window.activeDocument;
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return;
@@ -84,9 +76,6 @@ export function useMenuDisclosure(options?: {
 
   const handleMenuKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
     if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
-    
-    
-    
     
     const menuView = menuRef.current?.ownerDocument.defaultView;
     const ElementCtor = menuView?.HTMLElement ?? HTMLElement;

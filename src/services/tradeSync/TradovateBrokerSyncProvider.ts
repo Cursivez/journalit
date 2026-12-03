@@ -1,5 +1,3 @@
-
-
 import { TradovateBrokerSyncClient } from './TradovateBrokerSyncClient';
 import { brokerProviderUnavailableReason } from './http';
 import type {
@@ -26,8 +24,6 @@ export class TradovateBrokerSyncProvider implements BrokerSyncProvider {
 
   async listSyncEnabledAccountBindings(): Promise<BrokerSyncAccountBinding[]> {
     try {
-      
-      
       const status = await this.client.getTradovateConnections({
         interactiveEntitlement: false,
       });
@@ -45,8 +41,6 @@ export class TradovateBrokerSyncProvider implements BrokerSyncProvider {
       }
       return bindings;
     } catch (error) {
-      
-      
       if (
         brokerProviderUnavailableReason(error, {
           allowTradovateDisabled: true,

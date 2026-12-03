@@ -1,5 +1,3 @@
-
-
 import { TransactionType } from '../../../services/account/types';
 import type {
   AccountData,
@@ -24,7 +22,6 @@ interface AccountCostSummary {
   oneTimeCosts: number;
 }
 
-
 export function calculateAccountCostSummary(
   account: AccountData,
   asOf: Date = new Date()
@@ -43,7 +40,6 @@ export function calculateAccountCostSummary(
   };
 }
 
-
 export function calculateNetCashFlow(account: AccountData): number {
   return manualCashTransactions(account).reduce((total, transaction) => {
     return isWithdrawal(transaction)
@@ -51,7 +47,6 @@ export function calculateNetCashFlow(account: AccountData): number {
       : total + transaction.amount;
   }, 0);
 }
-
 
 function manualCashTransactions(account: AccountData): AccountTransaction[] {
   return (account.transactions || []).filter(
@@ -67,7 +62,6 @@ function isWithdrawal(transaction: AccountTransaction): boolean {
     transaction.type === TransactionType.WITHDRAWAL || transaction.amount < 0
   );
 }
-
 
 export function calculatePhaseWithdrawals(
   phase: PropChallengePhase,
@@ -88,10 +82,6 @@ export function calculatePhaseWithdrawals(
   return transactions
     .filter(
       (transaction) =>
-        
-        
-        
-        
         transaction.type === TransactionType.WITHDRAWAL &&
         transaction.description !== 'Initial deposit' &&
         doesPhaseOwnTransaction(

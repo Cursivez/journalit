@@ -1,7 +1,4 @@
-
-
 import { t } from '../lang/helpers';
-
 
 export enum CustomFieldType {
   TEXT = 'text',
@@ -13,12 +10,10 @@ export enum CustomFieldType {
   TIME = 'time',
 }
 
-
 export interface DropdownOption {
   value: string;
   label: string;
 }
-
 
 interface CustomFieldValidation {
   required?: boolean;
@@ -26,7 +21,7 @@ interface CustomFieldValidation {
   maxLength?: number;
   min?: number;
   max?: number;
-  pattern?: string; 
+  pattern?: string;
 }
 
 export type CustomFieldTradeLogMultiselectCollapsedDisplay = 'count' | 'values';
@@ -54,41 +49,35 @@ export function isDiscreteCustomFieldFilterable(
   );
 }
 
-
 export interface CustomFieldDefinition {
-  id: string; 
-  label: string; 
-  fieldKey: string; 
+  id: string;
+  label: string;
+  fieldKey: string;
   type: CustomFieldType;
   validation?: CustomFieldValidation;
-  options?: DropdownOption[]; 
-  allowCreateOptions?: boolean; 
+  options?: DropdownOption[];
+  allowCreateOptions?: boolean;
   placeholder?: string;
   helperText?: string;
   tradeLog?: CustomFieldTradeLogSettings;
-  order: number; 
+  order: number;
 }
-
 
 export interface CustomFieldsData {
   fields: CustomFieldDefinition[];
 }
 
-
 export interface CustomFieldValues {
-  [fieldId: string]: unknown; 
+  [fieldId: string]: unknown;
 }
-
 
 export interface CustomFieldOptionsStorage {
-  [fieldId: string]: string[]; 
+  [fieldId: string]: string[];
 }
-
 
 export const DEFAULT_CUSTOM_FIELDS_DATA: CustomFieldsData = {
   fields: [],
 };
-
 
 export const CANONICAL_PROJECTION_CUSTOM_FIELD_MIGRATION_KEYS = [
   'canonicalTradeId',
@@ -160,6 +149,7 @@ export const RESERVED_FRONTMATTER_KEYS = new Set([
   'tradeReview',
   'reviewed',
   'reviewedAt',
+  'reviewSkipped',
   'tradeRating',
   'exchange',
   'optionType',
@@ -199,8 +189,6 @@ export const RESERVED_FRONTMATTER_KEYS = new Set([
   'mfePrice',
   'unrealizedPriceSnapshot',
   'unrealizedPriceSnapshotTime',
-  
-  
   'originalCurrency',
   'unrealizedPnlConversionRate',
   'riskAmount',
@@ -214,22 +202,19 @@ export const RESERVED_FRONTMATTER_KEYS = new Set([
   ...CUSTOM_FIELD_KEY_MIGRATION_KEYS,
 ]);
 
-
 export function generateFieldId(): string {
   return `custom_field_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
 }
-
 
 export function labelToFieldKey(label: string): string {
   return label
     .toLowerCase()
     .trim()
-    .replace(/[^a-z0-9\s]/gi, '') 
-    .replace(/\s+/g, '_') 
-    .replace(/_{2,}/g, '_') 
-    .replace(/^_+|_+$/g, ''); 
+    .replace(/[^a-z0-9\s]/gi, '')
+    .replace(/\s+/g, '_')
+    .replace(/_{2,}/g, '_')
+    .replace(/^_+|_+$/g, '');
 }
-
 
 export function validateFieldKey(fieldKey: string): string | null {
   if (!fieldKey || fieldKey.trim() === '') {
@@ -240,7 +225,6 @@ export function validateFieldKey(fieldKey: string): string | null {
     return t('validation.custom-field.key-conflict');
   }
 
-  
   if (!/^[a-z][a-z0-9_]*$/i.test(fieldKey)) {
     return t('validation.custom-field.key-format');
   }
@@ -258,19 +242,15 @@ export function validateFieldLabel(label: string): string | null {
   return null;
 }
 
-
 export function generateUniqueFieldKey(
   label: string,
   existingKeys: string[] = []
 ): string {
   let baseKey = labelToFieldKey(label);
 
-  
   if (!baseKey || RESERVED_FRONTMATTER_KEYS.has(baseKey)) {
     baseKey = 'custom_field';
   }
-  
-  
   if (/^\d/.test(baseKey)) {
     baseKey = `field_${baseKey}`;
   }
@@ -279,7 +259,6 @@ export function generateUniqueFieldKey(
   let counter = 1;
   const existingKeySet = new Set(existingKeys);
 
-  
   while (
     existingKeySet.has(fieldKey) ||
     RESERVED_FRONTMATTER_KEYS.has(fieldKey)
@@ -290,7 +269,6 @@ export function generateUniqueFieldKey(
 
   return fieldKey;
 }
-
 
 export function createDefaultFieldDefinition(
   type: CustomFieldType,
@@ -306,10 +284,9 @@ export function createDefaultFieldDefinition(
     fieldKey,
     type,
     validation: {},
-    order: Date.now(), 
+    order: Date.now(),
   };
 }
-
 
 export function validateCustomFieldValue(
   value: unknown,
@@ -334,7 +311,6 @@ export function validateCustomFieldValue(
     return null;
   };
 
-  
   const getAllValidOptions = (): string[] => {
     const predefinedOptions = (definition.options || []).flatMap((opt) => {
       const option = normalizeComparableOption(opt.value);
@@ -346,11 +322,9 @@ export function validateCustomFieldValue(
       return option === null ? [] : [option];
     });
 
-    
     return [...new Set([...predefinedOptions, ...persistedOptions])];
   };
 
-  
   if (
     validation.required &&
     (value === undefined || value === null || value === '')
@@ -358,7 +332,6 @@ export function validateCustomFieldValue(
     return t('validation.custom-field.required', { label: definition.label });
   }
 
-  
   if (value === undefined || value === null || value === '') {
     return null;
   }
@@ -427,11 +400,9 @@ export function validateCustomFieldValue(
           label: definition.label,
         });
       }
-      
       if (definition.allowCreateOptions) {
         break;
       }
-      
       const validDropdownOptions = getAllValidOptions();
       const validDropdownOptionSet = new Set(validDropdownOptions);
       if (
@@ -451,11 +422,9 @@ export function validateCustomFieldValue(
           label: definition.label,
         });
       }
-      
       if (definition.allowCreateOptions) {
         break;
       }
-      
       const validMultiselectOptions = getAllValidOptions();
       const validMultiselectOptionSet = new Set(validMultiselectOptions);
       if (validMultiselectOptionSet.size > 0) {
@@ -493,12 +462,10 @@ export function validateCustomFieldValue(
     }
 
     case CustomFieldType.TIME: {
-      
       if (typeof value !== 'string') {
         return t('validation.custom-field.time', { label: definition.label });
       }
 
-      
       const sanitizedTime = value.trim().toLowerCase();
 
       if (sanitizedTime === '') {
@@ -507,11 +474,9 @@ export function validateCustomFieldValue(
           : null;
       }
 
-      
       let isValidTime = false;
       let normalizedTime = '';
 
-      
       const time24Pattern =
         /^([0-1]?[0-9]|2[0-3]):([0-5][0-9])(?::([0-5][0-9]))?$/;
       const time24Match = sanitizedTime.match(time24Pattern);
@@ -523,7 +488,6 @@ export function validateCustomFieldValue(
         const seconds = time24Match[3] || '00';
         normalizedTime = `${hours}:${minutes}:${seconds}`;
       } else {
-        
         const time12Pattern =
           /^(1[0-2]|0?[1-9]):([0-5][0-9])(?::([0-5][0-9]))?\s*(am|pm)$/;
         const time12Match = sanitizedTime.match(time12Pattern);
@@ -535,7 +499,6 @@ export function validateCustomFieldValue(
           const seconds = time12Match[3] || '00';
           const ampm = time12Match[4];
 
-          
           if (ampm === 'pm' && hours !== 12) {
             hours += 12;
           } else if (ampm === 'am' && hours === 12) {
@@ -552,7 +515,6 @@ export function validateCustomFieldValue(
         });
       }
 
-      
       const [hours, minutes, seconds] = normalizedTime.split(':').map(Number);
       if (hours > 23 || minutes > 59 || seconds > 59) {
         return t('validation.custom-field.time-values', {

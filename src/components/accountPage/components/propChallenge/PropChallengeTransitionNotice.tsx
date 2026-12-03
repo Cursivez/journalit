@@ -1,7 +1,4 @@
-
-
 import React, { useState } from 'react';
-import { Notice } from 'obsidian';
 import { useAccountPageData } from '../../context/AccountPageDataContext';
 import { usePlugin } from '../../../../hooks/usePlugin';
 import { useDisplayFormatter } from '../../../../hooks/useDisplayPolicy';
@@ -33,6 +30,7 @@ import {
 } from './propChallengeLifecycleActions';
 import { payoutRequirementLabel } from './payoutRequirementLabel';
 import type { PropChallengeCockpitState } from './usePropChallengeCockpitState';
+import { notifyError } from '../../../../utils/notify';
 
 const TONE: Record<PropChallengeNotice['kind'], string> = {
   phase_failed: 'is-failed',
@@ -59,7 +57,6 @@ interface NoticeContent {
   description?: string;
   extraDescription?: string;
   primary: NoticeAction & { destructive?: boolean };
-  
   secondaryLabel: string;
   middleAction?: NoticeAction;
 }
@@ -102,7 +99,6 @@ const phaseFailedContent: NoticeContentBuilder = (notice, { lifecycle }) => ({
   },
   secondaryLabel: t('account.prop-challenge.notice.keep-open'),
 });
-
 
 function unknownAccountActions(
   notice: PropChallengeNotice,
@@ -283,13 +279,14 @@ function TransitionNoticeActions({
 export const PropChallengeTransitionNotice: React.FC<{
   state: PropChallengeCockpitState | null;
 }> = ({ state }) => {
-  const { accountPageData, refreshData } = useAccountPageData();
+  const { accountPageData, accountPageService, refreshData } =
+    useAccountPageData();
   const plugin = usePlugin();
   const { formatValue, shouldMask } = useDisplayFormatter();
   const { currency: globalCurrency } = useCurrency();
   const [busy, setBusy] = useState(false);
 
-  if (!plugin?.accountPageService || !accountPageData || !state) return null;
+  if (!plugin || !accountPageData || !state) return null;
   const account = accountPageData.account;
   const notices = derivePropChallengeNotices({
     config: state.challenge,
@@ -308,8 +305,6 @@ export const PropChallengeTransitionNotice: React.FC<{
   const money = (value: number) =>
     formatValue({ kind: 'pnl', value, currencyCode: currency });
   const moneyMasked = shouldMask('pnl');
-  
-  
   if (moneyMasked && notice.kind !== 'unknown_account') return null;
   const context = {
     plugin,
@@ -327,7 +322,7 @@ export const PropChallengeTransitionNotice: React.FC<{
       await work();
     } catch (error) {
       console.error('Failed to apply prop challenge notice action:', error);
-      new Notice(t('account.prop-challenge.notice.error'));
+      notifyError(t('account.prop-challenge.notice.error'));
     } finally {
       setBusy(false);
     }
@@ -336,7 +331,7 @@ export const PropChallengeTransitionNotice: React.FC<{
   const dismiss = () =>
     run(async () => {
       await savePropChallengeConfig({
-        accountPageService: plugin.accountPageService,
+        accountPageService,
         accountName: account.name,
         accountId: account.accountId,
         config: dismissPropChallengeNotice(
@@ -385,7 +380,7 @@ export const PropChallengeTransitionNotice: React.FC<{
       );
       if (next === state.challenge) return;
       await savePropChallengeConfig({
-        accountPageService: plugin.accountPageService,
+        accountPageService,
         accountName: account.name,
         accountId: account.accountId,
         config: next,

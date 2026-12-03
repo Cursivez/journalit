@@ -1,5 +1,3 @@
-
-
 import React from 'react';
 import { BaseWidget, BaseWidgetProps } from './BaseWidget';
 import {
@@ -16,7 +14,7 @@ import { usePlugin } from '../../../../hooks/usePlugin';
 import { useDisplayFormatter } from '../../../../hooks/useDisplayPolicy';
 import { calculateEffectiveRMultiple } from '../../../../utils/formatting';
 import {
-  classifyPnLWithBreakEvenSettings,
+  classifyTradePnL,
   normalizeBreakEvenRange,
 } from '../../../../utils/breakEvenRange';
 import {
@@ -315,10 +313,11 @@ export const HourlyPerformanceChart = React.memo<BaseWidgetProps>(
                   bucket.trades += 1;
                 }
 
-                const outcome = classifyPnLWithBreakEvenSettings(
+                const outcome = classifyTradePnL(
                   event.pnl,
                   breakEvenSettings,
-                  trade.breakEvenAccountCurrentBalance
+                  trade.breakEvenAccountCurrentBalance,
+                  trade
                 );
                 if (outcome === 'win') {
                   bucket.wins += 1;
@@ -419,7 +418,6 @@ export const HourlyPerformanceChart = React.memo<BaseWidgetProps>(
 
           if (compare) {
             const b = buildHourlyData(compare.data);
-            
             const compareInR = useRMultiples && b.useRMultiples;
             const valueOf = (item: HourlyPerformanceDataPoint | undefined) =>
               !item || item.pnlEvents === 0

@@ -33,14 +33,9 @@ interface TradeFormGuideStepDefinition {
   orbOnly?: boolean;
 }
 
-
 const getGuidePortalTarget = (doc: Document): Element => {
   const tradeFormDrawer = doc.querySelector('.journalit-trade-form-drawer');
 
-  
-  
-  
-  
   
   return tradeFormDrawer ?? doc.body;
 };
@@ -86,8 +81,6 @@ export function useTradeFormGuide({
   isCustomizing,
   onLeaveCustomization,
 }: TradeFormGuideModelOptions) {
-  
-  
   const isTargetPresent = useCallback(
     (selector: string) =>
       selector === CUSTOMIZATION_PAGE_SELECTOR ? isCustomizing : true,
@@ -155,8 +148,6 @@ export function useTradeFormGuide({
     ownerDocument
   );
 
-  
-  
   const moveToStep = useCallback(
     async (direction: 1 | -1) => {
       const next = findNavigableModalGuideStep(
@@ -174,8 +165,6 @@ export function useTradeFormGuide({
     [stepIndex, isTargetPresent, onLeaveCustomization]
   );
 
-  
-  
   const customizationOpened = () => setStepIndex(1);
   const customizationClosed = () => setStepIndex(2);
 
@@ -202,7 +191,6 @@ export function useTradeFormGuide({
   }, [moveToStep]);
 
   const handleSkip = useCallback(() => {
-    
     finish('skipped');
   }, [finish]);
 

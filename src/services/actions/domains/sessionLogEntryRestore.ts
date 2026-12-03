@@ -8,7 +8,6 @@ type EntryFields = EntryUpdateInput['fields'];
 type ChangedField =
   ActionSummary<'review.update_session_log_entry'>['changed_fields'][number];
 
-
 export function restoringEntryUpdate(
   review: EntryUpdateInput['review'],
   previous: SessionLogEntry,
@@ -27,7 +26,6 @@ export function restoringEntryUpdate(
           fields.tag_id = previous.tagId;
           break;
         case 'text':
-          
           if (previous.text.trim() !== previous.text || previous.text === '') {
             return null;
           }
@@ -48,8 +46,6 @@ export function restoringEntryUpdate(
         }
       : null;
   } catch (error) {
-    
-    
     if (error instanceof ActionPlanError) return null;
     console.warn('[Journalit] Could not capture a session log change:', error);
     return null;

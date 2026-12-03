@@ -1,5 +1,3 @@
-
-
 import React from 'react';
 import { NumberInput } from '../../../core/NumberInput';
 import { FastDateTimeInput } from '../../../core/FastDateTimeInput';
@@ -8,21 +6,16 @@ import { getPricePrecision } from '../utils';
 import { t } from '../../../../lang/helpers';
 
 interface OptionsFieldsProps {
-  
   data: Partial<TradeFormData>;
-  
   errors: TradeFormErrors;
-  
   onChange: (field: keyof TradeFormData, value: TradeFormValue) => void;
 }
-
 
 const OptionsFieldsComponent: React.FC<OptionsFieldsProps> = ({
   data,
   errors,
   onChange,
 }) => {
-  
   const pricePrecision = getPricePrecision(data.assetType);
   return (
     <>

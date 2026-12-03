@@ -1,5 +1,3 @@
-
-
 import React from 'react';
 import { TFile } from 'obsidian';
 import { ChevronLeft, ChevronRight } from '../shared/icons/ObsidianIcon';
@@ -46,10 +44,10 @@ interface TradeItem {
   ticker: string;
   tradeNumber: number;
   isActive: boolean;
-  pnl: number; 
-  isMissedTrade: boolean; 
-  isBacktestTrade: boolean; 
-  isOpen: boolean; 
+  pnl: number;
+  isMissedTrade: boolean;
+  isBacktestTrade: boolean;
+  isOpen: boolean;
 }
 
 const getTimelineItemPrefix = (item: TradeItem): string =>
@@ -99,20 +97,15 @@ export const TradeTimeline: React.FC<TradeTimelineProps> = ({
   currentTradePath,
   onTradeClick,
 }) => {
-  
   const plugin = usePlugin();
 
-  
   const currentTradeDate = React.useMemo(() => {
     try {
       const app = plugin?.app;
       if (!app?.metadataCache) return null;
 
-      
       let currentFile = trades.find((file) => file.path === currentTradePath);
 
-      
-      
       if (!currentFile) {
         const abstractFile = app.vault.getAbstractFileByPath(currentTradePath);
         if (abstractFile instanceof TFile) {
@@ -124,7 +117,6 @@ export const TradeTimeline: React.FC<TradeTimelineProps> = ({
         return null;
       }
 
-      
       const cache = app.metadataCache.getFileCache(currentFile);
       return getTradeTimelineDate(cache?.frontmatter, currentTradePath);
     } catch (error) {
@@ -133,10 +125,8 @@ export const TradeTimeline: React.FC<TradeTimelineProps> = ({
     }
   }, [trades, currentTradePath, plugin]);
 
-  
   const sameDayTrades = React.useMemo(() => {
     if (!currentTradeDate || !plugin) {
-      
       return trades;
     }
 
@@ -146,13 +136,11 @@ export const TradeTimeline: React.FC<TradeTimelineProps> = ({
 
       return trades.filter((file) => {
         try {
-          
           const cache = app.metadataCache.getFileCache(file);
           const tradeDate = getTradeTimelineDate(cache?.frontmatter, file.path);
 
           if (!tradeDate) return false;
 
-          
           return isSameTradingDay(currentTradeDate, tradeDate, plugin);
         } catch (error) {
           console.warn(`Error checking trade date for ${file.path}:`, error);
@@ -165,24 +153,19 @@ export const TradeTimeline: React.FC<TradeTimelineProps> = ({
     }
   }, [trades, currentTradeDate, plugin]);
 
-  
   const tradesByTicker = React.useMemo(() => {
-    
     const items: TradeItem[] = sameDayTrades.map((file) => {
-      
       const tickerMatch = file.path.match(
         /([A-Z0-9-]+)-[0-9]{6}-[TMB]\d+\.md$/
       );
       const numberMatch = file.path.match(/[TMB](\d+)\.md$/);
       const typeMatch = file.path.match(/-([TMB])\d+\.md$/);
 
-      
       const ticker = tickerMatch ? tickerMatch[1] : t('common.unknown');
       const tradeNumber = numberMatch ? parseInt(numberMatch[1], 10) : 0;
       const isMissedTrade = typeMatch ? typeMatch[1] === 'M' : false;
       const isBacktestTrade = typeMatch ? typeMatch[1] === 'B' : false;
 
-      
       let pnl = 0;
       let isOpen = false;
       try {
@@ -227,7 +210,6 @@ export const TradeTimeline: React.FC<TradeTimelineProps> = ({
                   : undefined,
             });
 
-            
             isOpen = isTradeOpenWithContext({
               tradeStatus: getStringField(frontmatter, 'tradeStatus'),
               exitTime: getStringField(frontmatter, 'exitTime'),
@@ -245,7 +227,6 @@ export const TradeTimeline: React.FC<TradeTimelineProps> = ({
           }
         }
       } catch {
-        
         pnl = 0;
         isOpen = false;
       }
@@ -262,7 +243,6 @@ export const TradeTimeline: React.FC<TradeTimelineProps> = ({
       };
     });
 
-    
     const byTicker: Record<string, TradeItem[]> = {};
     items.forEach((item) => {
       if (!byTicker[item.ticker]) {
@@ -271,7 +251,6 @@ export const TradeTimeline: React.FC<TradeTimelineProps> = ({
       byTicker[item.ticker].push(item);
     });
 
-    
     Object.keys(byTicker).forEach((ticker) => {
       byTicker[ticker].sort((a, b) => a.tradeNumber - b.tradeNumber);
     });
@@ -293,7 +272,7 @@ export const TradeTimeline: React.FC<TradeTimelineProps> = ({
   );
 
   if (chronologicalItems.length === 0) {
-    return null; 
+    return null;
   }
 
   if (chronologicalItems.length <= 1) {

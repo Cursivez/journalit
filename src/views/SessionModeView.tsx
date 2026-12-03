@@ -89,6 +89,7 @@ import type {
 import type { SessionLogTimelineEntry } from '../types/sessionLog';
 import { SETTINGS_TAB_IDS } from '../settings/types';
 import { normalizeSessionModePhaseLayouts } from '../utils/sessionModeLayout';
+import { IconButton } from '../components/ui/IconButton';
 
 export const SESSION_MODE_VIEW_TYPE = 'journalit-session-mode-view';
 
@@ -656,14 +657,13 @@ const SessionModeHeaderDRCButton: React.FC<{
   };
 
   return (
-    <button
-      type="button"
-      className="journalit-session-mode-drc-header-button journalit-icon-button"
+    <IconButton
+      className="journalit-session-mode-drc-header-button"
       onClick={() => void openDRC()}
-      aria-label={t('session-mode.ended.action.open-drc')}
+      ariaLabel={t('session-mode.ended.action.open-drc')}
     >
       <ArrowUpRightFromSquare size={13} aria-hidden="true" />
-    </button>
+    </IconButton>
   );
 };
 

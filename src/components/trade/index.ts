@@ -1,3 +1,1 @@
-
-
 export { TradeNoteProcessor } from './TradeNoteProcessor';

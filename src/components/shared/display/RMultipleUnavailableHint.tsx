@@ -1,12 +1,9 @@
-
-
 import React from 'react';
 import { useDisplayPolicy } from '../../../hooks/useDisplayPolicy';
 import { isRMultipleUnavailable } from '../../../services/display/DisplayPolicy';
 import { t } from '../../../lang/helpers';
 import { HelpTooltipContent } from '../HelpTooltipContent';
 import { Tooltip } from '../Tooltip';
-
 
 export const TradeRUnavailableMessage: React.FC = () => (
   <HelpTooltipContent
@@ -15,7 +12,6 @@ export const TradeRUnavailableMessage: React.FC = () => (
     example={t('common.r-missing.fix')}
   />
 );
-
 
 export const TradeRUnavailableHint: React.FC<{
   value: number | null | undefined;
@@ -31,8 +27,6 @@ export const TradeRUnavailableHint: React.FC<{
     return <>{children}</>;
   }
 
-  
-  
   return (
     <Tooltip
       content={<TradeRUnavailableMessage />}
@@ -44,7 +38,6 @@ export const TradeRUnavailableHint: React.FC<{
     </Tooltip>
   );
 };
-
 
 export const WithTradeRUnavailableNote: React.FC<{
   value: number | null | undefined;
@@ -63,7 +56,6 @@ export const WithTradeRUnavailableNote: React.FC<{
     </>
   );
 };
-
 
 export const getRCoverageMessage = (
   tradesWithR: number,

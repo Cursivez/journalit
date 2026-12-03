@@ -1,5 +1,3 @@
-
-
 import type JournalitPlugin from '../../../../main';
 import type { TradeLogService } from '../../../../services/tradelog/TradeLogService';
 import {
@@ -11,11 +9,8 @@ import type { LoadedFilterMenuOptions } from './filterMenuState';
 interface LoadTradeFilterMenuOptionsInput {
   plugin: JournalitPlugin;
   tradeLogService: TradeLogService;
-  
   fallbackAccounts?: string[];
-  
   loadImageTags?: () => Promise<DropdownOption[]>;
-  
   logPrefix: string;
 }
 

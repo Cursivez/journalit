@@ -27,12 +27,13 @@ import type { ViewImageResult } from './view_image.result.generated';
 export const agentContractManifest = {
   "version": "1.0.0",
   "protocol_major": 1,
-  "digest": "sha256:875454ba57910b0cafcb178da23cca2d1650209393157f3298cfdda44c3e01f5",
+  "digest": "sha256:ce5ca15d61599238eba0b2a73dc4ff415aa7b0d75eb765e47df14f0fa006555d",
   "schemas": [
     "actions_accounts",
     "actions_custom_fields",
     "actions_dashboard_comparisons",
     "actions_layouts",
+    "actions_mistakes",
     "actions_options",
     "actions_prop_challenges",
     "actions_review_templates",
@@ -42,6 +43,7 @@ export const agentContractManifest = {
     "actions_settings",
     "actions_setups",
     "actions_trades",
+    "actions_verified_shares",
     "analytics",
     "analyze_behavior",
     "apply_changes",
@@ -55,6 +57,7 @@ export const agentContractManifest = {
     "get_trade",
     "inspect_configuration",
     "inspect_journal",
+    "mistakes",
     "navigate_journalit",
     "query_trades",
     "relay",
@@ -118,6 +121,7 @@ export const agentContractManifest = {
     "mistake.delete",
     "mistake.merge",
     "mistake.rename",
+    "mistake.update",
     "prop_challenge.add_cost",
     "prop_challenge.add_prior_payout",
     "prop_challenge.advance",
@@ -176,11 +180,15 @@ export const agentContractManifest = {
     "tag.set_color",
     "trade.add_images",
     "trade.create",
+    "trade.create_plan",
     "trade.delete",
     "trade.remove_images",
+    "trade.repair_properties",
     "trade.set_image_annotations",
+    "trade.set_plan_outcome",
     "trade.set_type",
-    "trade.update"
+    "trade.update",
+    "verified_share.revoke"
   ]
 } as const;
 
@@ -224,11 +232,32 @@ export const agentActionCatalog = [
     "title": "Change trade type"
   },
   {
+    "id": "trade.create_plan",
+    "domain": "trades",
+    "scope": "trades:write",
+    "approval": "standard",
+    "title": "Create planned trade"
+  },
+  {
+    "id": "trade.set_plan_outcome",
+    "domain": "trades",
+    "scope": "trades:write",
+    "approval": "standard",
+    "title": "Set planned trade outcome"
+  },
+  {
     "id": "trade.delete",
     "domain": "trades",
     "scope": "trades:write",
     "approval": "always",
     "title": "Delete trade"
+  },
+  {
+    "id": "trade.repair_properties",
+    "domain": "trades",
+    "scope": "trades:write",
+    "approval": "standard",
+    "title": "Repair trade note properties"
   },
   {
     "id": "trade.add_images",
@@ -418,6 +447,13 @@ export const agentActionCatalog = [
     "scope": "configuration:write",
     "approval": "always",
     "title": "Delete mistake"
+  },
+  {
+    "id": "mistake.update",
+    "domain": "mistakes",
+    "scope": "configuration:write",
+    "approval": "standard",
+    "title": "Update mistake page"
   },
   {
     "id": "account_type.create",
@@ -915,6 +951,13 @@ export const agentActionCatalog = [
     "scope": "configuration:write",
     "approval": "standard",
     "title": "Delete a saved Dashboard comparison"
+  },
+  {
+    "id": "verified_share.revoke",
+    "domain": "verified_shares",
+    "scope": "configuration:write",
+    "approval": "always",
+    "title": "Revoke verified share link"
   }
 ] as const;
 

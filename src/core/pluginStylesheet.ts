@@ -5,23 +5,18 @@ import type { Root } from 'react-dom/client';
 
 import { getPluginInstance } from '../utils/pluginContext';
 
-
 const PLUGIN_STYLESHEET_MARKER_SELECTOR = '.journalit-stylesheet-marker';
-
 
 const MISSING_STYLESHEET_GRACE_MS = 3000;
 
-
 export function isPluginStylesheetRules(rules: CSSRuleList): boolean {
   const firstRule = rules.item(0);
-  
   return (
     firstRule !== null &&
     'selectorText' in firstRule &&
     firstRule.selectorText === PLUGIN_STYLESHEET_MARKER_SELECTOR
   );
 }
-
 
 const appliedDocuments = new WeakSet<Document>();
 
@@ -32,7 +27,6 @@ function isPluginStylesheetApplied(doc: Document): boolean {
     try {
       rules = sheet.cssRules;
     } catch {
-      
       continue;
     }
     if (isPluginStylesheetRules(rules)) {
@@ -42,7 +36,6 @@ function isPluginStylesheetApplied(doc: Document): boolean {
   }
   return false;
 }
-
 
 function waitForPluginStylesheet(
   doc: Document,
@@ -66,7 +59,6 @@ function waitForPluginStylesheet(
     };
     const onAbort = (): void => finish(false);
     
-    
     const observer = new MutationObserver(() => {
       if (isPluginStylesheetApplied(doc)) finish(true);
     });
@@ -86,10 +78,8 @@ function waitForPluginStylesheet(
   });
 }
 
-
 const documentWaits = new WeakMap<Document, Promise<boolean>>();
 const pluginUnloaded = new AbortController();
-
 
 export function stopWaitingForPluginStylesheet(): void {
   pluginUnloaded.abort();
@@ -107,7 +97,6 @@ function whenPluginStylesheetApplied(doc: Document): Promise<boolean> {
   }
   return wait;
 }
-
 
 export function holdRendersUntilPluginStylesheet(
   root: Root,

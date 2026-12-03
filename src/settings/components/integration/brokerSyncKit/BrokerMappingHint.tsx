@@ -1,5 +1,3 @@
-
-
 import React from 'react';
 import { t } from '../../../../lang/helpers';
 
@@ -16,7 +14,6 @@ export const BrokerInlineHint: React.FC<BrokerInlineHintProps> = ({
 );
 
 BrokerInlineHint.displayName = 'BrokerInlineHint';
-
 
 export const BrokerUnsavedMappingHint: React.FC = () => (
   <BrokerInlineHint message={t('trade-sync.broker.mapping-unsaved-hint')} />

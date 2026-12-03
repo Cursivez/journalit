@@ -1,18 +1,20 @@
 import React, {
   useCallback,
   useEffect,
+  useEffectEvent,
+  useId,
   useMemo,
   useRef,
   useState,
   useImperativeHandle,
 } from 'react';
 import type JournalitPlugin from '../../../main';
-import { Notice } from 'obsidian';
+import { Scope, type App } from 'obsidian';
+import { TradeEditableMedia } from '../../trade/components/TradeEditableMedia';
 import { getTradeMediaOwner } from '../../../services/trade/core/TradeMediaOwnership';
 import {
   isEditingTradeReviewField,
   TradeReviewEditableValue,
-  TradeReviewEditableMedia,
   useTradeReviewJournalEditing,
   type TradeReviewJournalSaveHandle,
 } from './TradeReviewInlineEditing';
@@ -32,31 +34,30 @@ import { calculateEffectiveRMultiple } from '../../../utils/formatting';
 import {
   getEffectivePnL,
   getExecutionFillPrices,
-  isTradeOpenWithContext,
 } from '../../../utils/tradeStatusUtils';
-import { classifyPnLWithBreakEvenSettings } from '../../../utils/breakEvenRange';
-import type { JournalitSettings } from '../../../settings/types';
 import { getTradeDirectionDisplayKind } from '../../../services/trade/core/TradeDirection';
-import { hasUnknownCanonicalPnL } from '../../../services/trade/core/CanonicalProjectionFields';
-import { cssVars } from '../../../styles/inlineStylePolicy';
 import { useReviewReadOnly } from '../ReviewReadOnlyContext';
+import { usePdfExportRender } from '../PdfExportRenderContext';
+import { useShareCardRender } from '../ShareCardRenderContext';
 
 import { t } from '../../../lang/helpers';
-import { ChevronDown, CornerDownRight } from '../../shared/icons/ObsidianIcon';
+import {
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  Check,
+  ArrowUpRightFromSquare,
+  Pencil,
+} from '../../shared/icons/ObsidianIcon';
+import { IconButton } from '../../ui/IconButton';
+import { SegmentedProgress } from '../../shared/SegmentedProgress';
+import { TextArea } from '../../core/TextArea';
 import { StickyHeaderPortal, useStickyHeader } from '../../shared/StickyHeader';
 import { keepReviewItemHeaderInPlaceOnCollapse } from './shared/reviewScrollUtils';
 import { ReviewWidgetSkeleton } from './shared/ReviewWidgetSkeleton';
 import { openReviewWidgetFile } from '../reviewWidgetNavigation';
 import {
-  getTradeReviewQuestionIdCandidates,
-  getTradeReviewQuestionKnownLabels,
-  getTradeReviewQuestionLabel,
-  isLegacySupplementalTradeReviewQuestionId,
-} from '../../../services/trade/core/TradeReviewMarkdownCodec';
-import {
-  getAllLocalizedDefaultTradeReviewQuestionLabels,
   orderTradeReviewQuestionsByHierarchy,
-  resolveTradeReviewQuestions,
   resolveTradeReviewQuestionDepths,
   resolveVisibleTradeReviewQuestions,
   expandTradeReviewFieldGroups,
@@ -65,10 +66,21 @@ import {
   isTradeReviewCustomFieldRef,
   resolveTradeReviewFieldLayout,
   type TradeReviewCardField,
+  type TradeReviewChoiceOption,
   type TradeReviewFieldId,
   type TradeReviewQuestionConfig,
   type TradeReviewWidgetConfig,
 } from './tradeReviewConfig';
+import {
+  getTradeReviewAnswerOptionId,
+  getTradeReviewAnswerText,
+  getTradeReviewOutcome,
+  getTradeReviewQuestionOrder,
+  getTradeReviewQuestionsForOutcome,
+  getTradeReviewSelectedOptionId,
+  includeLegacyAnsweredTradeReviewQuestions,
+  type TradeReviewTradeOutcome,
+} from './tradeReviewAnswers';
 import { shareCaptureExcludeProps } from '../../../services/share/brandedCapture';
 import { partitionMarkdownSectionsByHeading } from '../../../utils/markdownSectionExtractor';
 import { formatDateDisplay } from '../../../utils/dateUtils';
@@ -78,6 +90,9 @@ import {
 } from '../../../utils/localizedDateTime';
 import { TradeReviewMarkdownText } from './TradeReviewMarkdownText';
 import { Button } from '../../ui/Button';
+import { cssVars } from '../../../styles/inlineStylePolicy';
+import { useStickyFooterEdgeOffset } from './shared/useStickyFooterEdgeOffset';
+import { notifyError } from '../../../utils/notify';
 
 const RESOLVED_SAVE_PROMISE = Promise.resolve();
 
@@ -320,21 +335,26 @@ function sameCalendarDay(a: Date, b: Date): boolean {
   );
 }
 
-function formatTradeTime(trade: ReviewTrade): string {
+function TradeTimeRange({ trade }: { trade: ReviewTrade }) {
   const entryDate = parseDate(trade.entryTime ?? trade.entries?.[0]?.time);
   const exitDate = parseDate(
     trade.exitTime ?? trade.exits?.[trade.exits.length - 1]?.time
   );
-  if (!entryDate && !exitDate) return t('common.na');
-  if (entryDate && !exitDate) {
-    return `${formatLocalizedDateTime(entryDate)} → ${t('widget.trade-review.time.open')}`;
-  }
-  if (!entryDate && exitDate) return `— → ${formatLocalizedDateTime(exitDate)}`;
-  if (!entryDate || !exitDate) return t('common.na');
-  if (sameCalendarDay(entryDate, exitDate)) {
-    return `${formatLocalizedTime(entryDate)} → ${formatLocalizedTime(exitDate)}`;
-  }
-  return `${formatLocalizedDateTime(entryDate)} → ${formatLocalizedDateTime(exitDate)}`;
+  if (!entryDate && !exitDate) return <>{t('common.na')}</>;
+  const format =
+    entryDate && exitDate && sameCalendarDay(entryDate, exitDate)
+      ? formatLocalizedTime
+      : formatLocalizedDateTime;
+  return (
+    <>
+      <span className="journalit-trade-review-card-time-part">
+        {entryDate ? format(entryDate) : '—'} →
+      </span>{' '}
+      <span className="journalit-trade-review-card-time-part">
+        {exitDate ? format(exitDate) : t('widget.trade-review.time.open')}
+      </span>
+    </>
+  );
 }
 
 function formatDuration(trade: ReviewTrade): string {
@@ -391,50 +411,13 @@ function getTradeKey(trade: ReviewTrade, index: number): string {
   return String(trade.tradeId ?? trade.id ?? trade.path ?? `trade-${index}`);
 }
 
-function getOutcome(
-  trade: ReviewTrade,
-  breakEvenSettings?: JournalitSettings['trade']
-): 'win' | 'loss' | 'breakeven' | 'unknown' | 'open' | 'cancelled' {
-  if (trade.tradeStatus === 'CANCELLED') return 'cancelled';
-  const isOpen = isTradeOpenWithContext({
-    tradeStatus: trade.tradeStatus,
-    exitTime: trade.exitTime,
-    exitPrice: trade.exitPrice,
-    pnl: trade.pnl,
-    useDirectPnLInput: trade.useDirectPnLInput,
-    exits: trade.exits,
-    entries: trade.entries,
-  });
-  if (isOpen) return 'open';
-  if (hasUnknownCanonicalPnL(trade)) {
-    return 'unknown';
-  }
-  const pnl = getEffectivePnL(trade);
-  if (pnl === null) return 'breakeven';
-  const outcome = classifyPnLWithBreakEvenSettings(
-    pnl,
-    breakEvenSettings,
-    trade.breakEvenAccountCurrentBalanceTotal ??
-      trade.breakEvenAccountCurrentBalance
-  );
-  return outcome === 'unknown' ? 'breakeven' : outcome;
-}
-
-function getQuestions(
-  config: TradeReviewWidgetConfig,
-  outcome: ReturnType<typeof getOutcome>
-): TradeReviewQuestionConfig[] {
-  if (outcome === 'cancelled' || outcome === 'unknown') return [];
-  return resolveTradeReviewQuestions(config, outcome);
-}
-
 function getDisplayQuestions(
   config: TradeReviewWidgetConfig,
-  outcome: ReturnType<typeof getOutcome>,
+  outcome: TradeReviewTradeOutcome,
   isOutcomeMasked: boolean
 ): TradeReviewQuestionConfig[] {
   if (isOutcomeMasked) return [];
-  return getQuestions(config, outcome);
+  return getTradeReviewQuestionsForOutcome(config, outcome);
 }
 
 function getPreferredOutcomeLabel({
@@ -445,7 +428,7 @@ function getPreferredOutcomeLabel({
   currency,
   formatValue,
 }: {
-  outcome: ReturnType<typeof getOutcome>;
+  outcome: TradeReviewTradeOutcome;
   displayRMultiples: boolean;
   effectiveR: number | undefined;
   pnl: number | null;
@@ -469,93 +452,6 @@ function getPreferredOutcomeLabel({
   }
 
   return formatValue({ kind: 'pnl', value: pnl, currencyCode: currency });
-}
-
-function getReviewText(
-  review: TradeReviewData | undefined,
-  question: TradeReviewQuestionConfig,
-  allQuestions: TradeReviewQuestionConfig[] = [question]
-): string {
-  const questionIds = getTradeReviewQuestionIdCandidates(question.id);
-  for (const questionId of questionIds) {
-    const textAreas = review?.sections?.[questionId]?.textAreas;
-    if (!textAreas) continue;
-    const answer = textAreas[questionId] ?? Object.values(textAreas)[0];
-    if (answer) return answer;
-  }
-  const stableLabels = [
-    ...getAllLocalizedDefaultTradeReviewQuestionLabels(question.id),
-    ...getTradeReviewQuestionKnownLabels(question.id),
-  ];
-  for (const label of stableLabels) {
-    const answer = review?.sections?.[label]?.textAreas?.[label];
-    if (answer) return answer;
-  }
-
-  const reservedLabels = new Set<string>();
-  for (const candidateQuestion of allQuestions) {
-    if (candidateQuestion.id === question.id) continue;
-    const labels = [
-      ...getAllLocalizedDefaultTradeReviewQuestionLabels(candidateQuestion.id),
-      ...getTradeReviewQuestionKnownLabels(candidateQuestion.id),
-    ];
-    for (const label of labels) {
-      reservedLabels.add(label.trim().toLocaleLowerCase());
-    }
-  }
-  if (reservedLabels.has(question.label.trim().toLocaleLowerCase())) return '';
-  const answer =
-    review?.sections?.[question.label]?.textAreas?.[question.label];
-  if (answer) return answer;
-  return '';
-}
-
-function getReviewChoiceOptionId(
-  review: TradeReviewData | undefined,
-  question: TradeReviewQuestionConfig
-): string | undefined {
-  for (const questionId of getTradeReviewQuestionIdCandidates(question.id)) {
-    const optionId = review?.sections?.[questionId]?.choiceOptionId;
-    if (optionId) return optionId;
-  }
-  return undefined;
-}
-
-function includeLegacyAnsweredQuestions(
-  questions: TradeReviewQuestionConfig[],
-  review: TradeReviewData | undefined
-): TradeReviewQuestionConfig[] {
-  if (!review) return questions;
-  const consumedIds = new Set(
-    questions.flatMap((question) => [
-      ...getTradeReviewQuestionIdCandidates(question.id),
-      question.label,
-    ])
-  );
-  const legacyQuestions = Object.entries(review.sections).flatMap(
-    ([sectionId, section]): TradeReviewQuestionConfig[] => {
-      if (
-        consumedIds.has(sectionId) ||
-        !isLegacySupplementalTradeReviewQuestionId(sectionId)
-      ) {
-        return [];
-      }
-      const answer =
-        section.textAreas?.[sectionId] ??
-        (section.textAreas ? Object.values(section.textAreas)[0] : undefined);
-      if (!answer?.trim()) return [];
-      return [
-        {
-          id: sectionId,
-          label:
-            section.label?.trim() || getTradeReviewQuestionLabel(sectionId),
-        },
-      ];
-    }
-  );
-  return legacyQuestions.length > 0
-    ? [...questions, ...legacyQuestions]
-    : questions;
 }
 
 
@@ -1144,11 +1040,13 @@ function buildFactValues({
 
 const TradeReviewQuestionInput = React.memo(function TradeReviewQuestionInput({
   question,
+  labelId,
   persistedValue,
   onDraftChange,
   onFocusLeave,
 }: {
   question: TradeReviewQuestionConfig;
+  labelId: string;
   persistedValue: string;
   onDraftChange: (question: TradeReviewQuestionConfig, value: string) => void;
   
@@ -1173,9 +1071,10 @@ const TradeReviewQuestionInput = React.memo(function TradeReviewQuestionInput({
   }, [persistedValue]);
 
   return (
-    <textarea
+    <TextArea
       ref={textareaRef}
       className="journalit-trade-review-textarea"
+      aria-labelledby={labelId}
       defaultValue={persistedValue}
       readOnly={readOnly}
       spellCheck={false}
@@ -1186,10 +1085,10 @@ const TradeReviewQuestionInput = React.memo(function TradeReviewQuestionInput({
       onFocus={() => {
         isFocusedRef.current = true;
       }}
-      onChange={(event) => {
+      onChange={(value) => {
         if (readOnly) return;
         hasLocalDraftRef.current = true;
-        onDraftChange(question, event.target.value);
+        onDraftChange(question, value);
       }}
       onKeyDownCapture={(event) => {
         if (event.key !== 'Tab') return;
@@ -1219,46 +1118,53 @@ const TradeReviewQuestionInput = React.memo(function TradeReviewQuestionInput({
   );
 });
 
-function TradeReviewChoiceInput({
+function TradeReviewChoiceOptions({
   question,
-  value,
-  selectedOptionId,
-  onSelect,
+  labelId,
+  isSelected,
+  onPick,
 }: {
   question: TradeReviewQuestionConfig;
-  value: string;
-  selectedOptionId?: string;
-  onSelect: (question: TradeReviewQuestionConfig, value: string) => void;
+  labelId: string;
+  isSelected: (option: TradeReviewChoiceOption) => boolean;
+  onPick: (option: TradeReviewChoiceOption) => void;
 }) {
   const readOnly = useReviewReadOnly();
-  const selectedValue = value.trim();
   return (
     <div
-      className="journalit-trade-review-choice-options"
-      role="group"
-      aria-label={question.label}
+      className="journalit-trade-review-step-options"
+      role="radiogroup"
+      aria-labelledby={labelId}
     >
-      {(question.options ?? []).map((option) => {
-        const optionLabel = option.label.trim();
-        if (!optionLabel) return null;
-        const selected = selectedOptionId
-          ? selectedOptionId === option.id
-          : selectedValue === optionLabel;
+      {pickableTradeReviewOptions(question).map((option, index) => {
+        const selected = isSelected(option);
         return (
-          <button
+          <Button
             key={option.id}
-            type="button"
-            className={`journalit-trade-review-choice-option${selected ? ' is-selected' : ''}`}
-            aria-pressed={selected}
+            variant="secondary"
+            role="radio"
+            aria-checked={selected}
             disabled={readOnly}
-            onClick={() => onSelect(question, selected ? '' : optionLabel)}
+            className={`journalit-trade-review-step-option${selected ? ' is-selected' : ''}`}
+            onClick={() => onPick(option)}
           >
-            {option.label}
-          </button>
+            <kbd className="journalit-trade-review-step-key">
+              {String.fromCharCode(65 + index)}
+            </kbd>
+            <span className="journalit-trade-review-step-option-text">
+              {option.label}
+            </span>
+          </Button>
         );
       })}
     </div>
   );
+}
+
+function pickableTradeReviewOptions(
+  question: TradeReviewQuestionConfig
+): TradeReviewChoiceOption[] {
+  return (question.options ?? []).filter((option) => option.label.trim());
 }
 
 function shouldRetainTradeReviewChoiceDraft({
@@ -1275,8 +1181,8 @@ function shouldRetainTradeReviewChoiceDraft({
   saveInFlight: boolean;
 }): boolean {
   if (saveInFlight) return true;
-  const persistedOptionId = getReviewChoiceOptionId(review, question);
-  const persistedValue = getReviewText(review, question, questions);
+  const persistedOptionId = getTradeReviewAnswerOptionId(review, question);
+  const persistedValue = getTradeReviewAnswerText(review, question, questions);
   const persistedMatches = draft.optionId
     ? persistedOptionId === draft.optionId
     : persistedOptionId === undefined &&
@@ -1393,17 +1299,76 @@ function useTradeReviewChoiceDrafts({
   return { choiceDrafts, handleChoiceSelect };
 }
 
-function TradeReviewQuestions({
+function useFocusStepOnOpen(
+  position: TradeReviewPosition | null,
+  stepRef: React.RefObject<HTMLDivElement | null>,
+  focusOnOpenRef: React.RefObject<boolean>,
+  lastEditedRef: React.RefObject<string | null>
+) {
+  useEffect(() => {
+    if (!focusOnOpenRef.current) return;
+    focusOnOpenRef.current = false;
+    const step = stepRef.current;
+    const edited = position?.kind === 'summary' ? lastEditedRef.current : null;
+    if (position?.kind !== 'question') lastEditedRef.current = null;
+    const entry = edited
+      ? Array.from(
+          step?.querySelectorAll<HTMLElement>('[data-question-id]') ?? []
+        ).find((element) => element.dataset.questionId === edited)
+      : undefined;
+    (
+      entry ??
+      step?.querySelector<HTMLElement>(
+        'textarea, button[role="radio"], .journalit-trade-review-summary-finish'
+      )
+    )?.focus({ preventScroll: true });
+  }, [position, stepRef, focusOnOpenRef, lastEditedRef]);
+}
+
+function groupTradeReviewThreads(
+  visibleQuestions: TradeReviewQuestionConfig[],
+  questionDepths: Map<string, number>
+): TradeReviewQuestionConfig[][] {
+  const threads: TradeReviewQuestionConfig[][] = [];
+  for (const question of visibleQuestions) {
+    if ((questionDepths.get(question.id) ?? 0) === 0 || threads.length === 0) {
+      threads.push([question]);
+    } else {
+      threads[threads.length - 1].push(question);
+    }
+  }
+  return threads;
+}
+
+function resolveShownTradeReviewStep(
+  position: TradeReviewPosition | null,
+  visibleQuestions: TradeReviewQuestionConfig[],
+  isAnswered: (question: TradeReviewQuestionConfig) => boolean
+): {
+  shown: TradeReviewPosition;
+  active: TradeReviewQuestionConfig | undefined;
+} {
+  const firstOpen = visibleQuestions.find((question) => !isAnswered(question));
+  const shown: TradeReviewPosition =
+    position ??
+    (firstOpen ? { kind: 'question', id: firstOpen.id } : { kind: 'done' });
+  const active =
+    shown.kind === 'question'
+      ? (visibleQuestions.find((question) => question.id === shown.id) ??
+        firstOpen)
+      : undefined;
+  return { shown, active };
+}
+
+function useTradeReviewQuestionSaves({
   plugin,
   tradePath,
-  questions,
-  review,
+  orderedQuestions,
   ref,
 }: {
   plugin: JournalitPlugin;
   tradePath?: string;
-  questions: TradeReviewQuestionConfig[];
-  review: TradeReviewData | undefined;
+  orderedQuestions: TradeReviewQuestionConfig[];
   ref?: React.Ref<TradeReviewQuestionSaveHandle>;
 }) {
   const readOnly = useReviewReadOnly();
@@ -1418,12 +1383,16 @@ function TradeReviewQuestions({
     >
   >({});
   const saveQueueRef = useRef<Promise<void>>(RESOLVED_SAVE_PROMISE);
-  const orderedQuestions = useMemo(
-    () => orderTradeReviewQuestionsByHierarchy(questions),
-    [questions]
+  const inFlightSaveCountsRef = useRef<Map<string, number>>(new Map());
+  const [settledSaveCount, setSettledSaveCount] = useState(0);
+  const isSaving = useCallback(
+    (questionId: string) =>
+      pendingSavesRef.current[questionId] !== undefined ||
+      inFlightSaveCountsRef.current.has(questionId),
+    []
   );
-  const questionDepths = useMemo(
-    () => resolveTradeReviewQuestionDepths(orderedQuestions),
+  const questionOrder = useMemo(
+    () => getTradeReviewQuestionOrder(orderedQuestions),
     [orderedQuestions]
   );
 
@@ -1438,26 +1407,25 @@ function TradeReviewQuestions({
           question.label,
           value,
           'user-input',
-          orderedQuestions.map(({ id, label }) => ({
-            id,
-            label,
-            depth: questionDepths.get(id) ?? 0,
-            knownLabels: getAllLocalizedDefaultTradeReviewQuestionLabels(id),
-          })),
-          question.type === 'choice'
-            ? question.options?.find(
-                (option) => option.label.trim() === value.trim()
-              )?.id
-            : undefined
+          questionOrder,
+          getTradeReviewSelectedOptionId(question, value)
         );
       };
 
-      saveQueueRef.current = saveQueueRef.current
-        .catch(() => undefined)
-        .then(commit);
-      return saveQueueRef.current;
+      const save = saveQueueRef.current.catch(() => undefined).then(commit);
+      saveQueueRef.current = save;
+      const counts = inFlightSaveCountsRef.current;
+      counts.set(question.id, (counts.get(question.id) ?? 0) + 1);
+      const settle = () => {
+        const remaining = (counts.get(question.id) ?? 1) - 1;
+        if (remaining <= 0) counts.delete(question.id);
+        else counts.set(question.id, remaining);
+        setSettledSaveCount((count) => count + 1);
+      };
+      void save.then(settle, settle);
+      return save;
     },
-    [orderedQuestions, plugin.tradeService, questionDepths, tradePath, readOnly]
+    [questionOrder, plugin.tradeService, tradePath, readOnly]
   );
 
   const flushPendingSaves = useCallback(async () => {
@@ -1539,11 +1507,140 @@ function TradeReviewQuestions({
     [flushQuestionSave]
   );
 
+  return {
+    commitQuestionSave,
+    flushPendingSaves,
+    isSaving,
+    saveOnFocusLeave,
+    scheduleQuestionSave,
+    settledSaveCount,
+  };
+}
+
+type TextDrafts = Record<string, string>;
+
+function pruneSettledTextDrafts(
+  current: TextDrafts,
+  review: TradeReviewData | undefined,
+  questions: TradeReviewQuestionConfig[],
+  isSaving: (questionId: string) => boolean
+): TextDrafts {
+  const questionsById = new Map(
+    questions.map((question) => [question.id, question])
+  );
+  const entries = Object.entries(current).filter(([questionId, draft]) => {
+    const question = questionsById.get(questionId);
+    if (!question) return false;
+    if (isSaving(questionId)) return true;
+    return (
+      getTradeReviewAnswerText(review, question, questions).trim() !==
+      draft.trim()
+    );
+  });
+  return entries.length === Object.keys(current).length
+    ? current
+    : Object.fromEntries(entries);
+}
+
+function useTradeReviewTextDrafts({
+  review,
+  questions,
+  isSaving,
+  settledSaveCount,
+}: {
+  review: TradeReviewData | undefined;
+  questions: TradeReviewQuestionConfig[];
+  isSaving: (questionId: string) => boolean;
+  settledSaveCount: number;
+}): {
+  textDrafts: TextDrafts;
+  setTextDraft: (questionId: string, value: string) => void;
+} {
+  const [textDrafts, setTextDrafts] = useState<TextDrafts>({});
+  const setTextDraft = useCallback((questionId: string, value: string) => {
+    setTextDrafts((current) => ({ ...current, [questionId]: value }));
+  }, []);
+  useEffect(() => {
+    setTextDrafts((current) =>
+      pruneSettledTextDrafts(current, review, questions, isSaving)
+    );
+  }, [isSaving, questions, review, settledSaveCount]);
+  return { textDrafts, setTextDraft };
+}
+
+export function TradeReviewQuestions({
+  plugin,
+  tradePath,
+  questions,
+  review,
+  ref,
+}: {
+  plugin: JournalitPlugin;
+  tradePath?: string;
+  questions: TradeReviewQuestionConfig[];
+  review: TradeReviewData | undefined;
+  ref?: React.Ref<TradeReviewQuestionSaveHandle>;
+}) {
+  const readOnly = useReviewReadOnly();
+  const shareCardRender = useShareCardRender();
+  const pdfExportRender = usePdfExportRender();
+  const capture = shareCardRender || pdfExportRender;
+  const orderedQuestions = useMemo(
+    () => orderTradeReviewQuestionsByHierarchy(questions),
+    [questions]
+  );
+  const questionDepths = useMemo(
+    () => resolveTradeReviewQuestionDepths(orderedQuestions),
+    [orderedQuestions]
+  );
+
+  const {
+    commitQuestionSave,
+    flushPendingSaves,
+    isSaving,
+    saveOnFocusLeave,
+    scheduleQuestionSave,
+    settledSaveCount,
+  } = useTradeReviewQuestionSaves({
+    plugin,
+    tradePath,
+    orderedQuestions,
+    ref,
+  });
+
   const { choiceDrafts, handleChoiceSelect } = useTradeReviewChoiceDrafts({
     review,
     questions: orderedQuestions,
     commitQuestionSave,
   });
+
+  const { textDrafts, setTextDraft } = useTradeReviewTextDrafts({
+    review,
+    questions,
+    isSaving,
+    settledSaveCount,
+  });
+  const [position, setPosition] = useState<TradeReviewPosition | null>(null);
+  const [editing, setEditing] = useState(false);
+  const pickTimerRef = useRef<number | undefined>(undefined);
+  const focusOnOpenRef = useRef(false);
+  const lastEditedRef = useRef<string | null>(null);
+  const stepRef = useRef<HTMLDivElement | null>(null);
+  const labelId = useId();
+  const handleTextDraftChange = useCallback(
+    (question: TradeReviewQuestionConfig, value: string) => {
+      setPosition(
+        (current) => current ?? { kind: 'question', id: question.id }
+      );
+      setTextDraft(question.id, value);
+      scheduleQuestionSave(question, value);
+    },
+    [scheduleQuestionSave, setTextDraft]
+  );
+
+  useEffect(() => () => window.clearTimeout(pickTimerRef.current), []);
+
+  useFocusStepOnOpen(position, stepRef, focusOnOpenRef, lastEditedRef);
 
   if (questions.length === 0) {
     return null;
@@ -1551,82 +1648,569 @@ function TradeReviewQuestions({
 
   const getEffectiveAnswer = (question: TradeReviewQuestionConfig): string =>
     choiceDrafts[question.id]?.value ??
-    getReviewText(review, question, questions);
+    textDrafts[question.id] ??
+    getTradeReviewAnswerText(review, question, questions);
 
   const getEffectiveOptionId = (
     question: TradeReviewQuestionConfig
   ): string | undefined => {
     const draft = choiceDrafts[question.id];
-    return draft ? draft.optionId : getReviewChoiceOptionId(review, question);
+    return draft
+      ? draft.optionId
+      : getTradeReviewAnswerOptionId(review, question);
   };
+
+  const isAnswered = (question: TradeReviewQuestionConfig): boolean =>
+    getEffectiveAnswer(question).trim() !== '';
 
   const visibleQuestions = resolveVisibleTradeReviewQuestions(
     orderedQuestions,
     getEffectiveAnswer,
     getEffectiveOptionId
   );
-  return (
-    <div className="journalit-trade-review-questions">
-      {visibleQuestions.map((question) => {
-        const depth = questionDepths.get(question.id) ?? 0;
-        const isFollowUp = depth > 0;
-        const visualDepth = Math.min(depth, 4);
-        const followUpIndicator = isFollowUp ? (
-          <CornerDownRight
-            size={16}
-            aria-hidden="true"
-            className="journalit-trade-review-follow-up-icon"
-          />
-        ) : null;
-        if (question.type === 'choice') {
-          return (
-            <div
-              key={question.id}
-              className={`journalit-trade-review-question${isFollowUp ? ' is-follow-up' : ''}`}
-              style={cssVars({
-                '--journalit-trade-review-follow-up-depth':
-                  visualDepth.toString(),
-              })}
-            >
-              {followUpIndicator}
-              <span className="journalit-trade-review-question-label">
-                {question.label}
-              </span>
-              <TradeReviewChoiceInput
-                question={question}
-                value={getEffectiveAnswer(question)}
-                selectedOptionId={getEffectiveOptionId(question)}
-                onSelect={handleChoiceSelect}
-              />
-            </div>
-          );
+
+  const moveTo = (next: TradeReviewPosition) => {
+    window.clearTimeout(pickTimerRef.current);
+    void flushPendingSaves();
+    focusOnOpenRef.current = next.kind !== 'done';
+    if (next.kind !== 'question') setEditing(false);
+    setPosition(next);
+  };
+  const openQuestion = (id: string) => moveTo({ kind: 'question', id });
+  const showSummary = () => moveTo({ kind: 'summary' });
+  const editQuestion = (id: string) => {
+    setEditing(true);
+    lastEditedRef.current = id;
+    openQuestion(id);
+  };
+
+  const { shown, active } = resolveShownTradeReviewStep(
+    readOnly || capture ? { kind: 'done' } : position,
+    visibleQuestions,
+    isAnswered
+  );
+
+  const threads = groupTradeReviewThreads(visibleQuestions, questionDepths);
+
+  if (shown.kind === 'done' || visibleQuestions.length === 0) {
+    return (
+      <TradeReviewAnsweredDigest
+        threads={threads}
+        readOnly={readOnly || capture}
+        getAnswer={getEffectiveAnswer}
+        onEdit={editQuestion}
+      />
+    );
+  }
+
+  if (!active) {
+    return (
+      <TradeReviewSummary
+        stepRef={stepRef}
+        threads={threads}
+        getAnswer={getEffectiveAnswer}
+        onBack={() =>
+          openQuestion(visibleQuestions[visibleQuestions.length - 1].id)
         }
-        return (
-          <label
-            key={question.id}
-            className={`journalit-trade-review-question${isFollowUp ? ' is-follow-up' : ''}`}
-            
-            {...(getReviewText(review, question, questions).trim()
-              ? {}
-              : shareCaptureExcludeProps)}
-            style={cssVars({
-              '--journalit-trade-review-follow-up-depth':
-                visualDepth.toString(),
-            })}
+        onForward={() => openQuestion(visibleQuestions[0].id)}
+        onEdit={editQuestion}
+        onFinish={() => moveTo({ kind: 'done' })}
+      />
+    );
+  }
+
+  return (
+    <TradeReviewQuestionStep
+      app={plugin.app}
+      stepRef={stepRef}
+      labelId={labelId}
+      active={active}
+      threads={threads}
+      visibleQuestions={visibleQuestions}
+      editing={editing}
+      persistedText={
+        textDrafts[active.id] ??
+        getTradeReviewAnswerText(review, active, questions)
+      }
+      pickTimerRef={pickTimerRef}
+      isAnswered={isAnswered}
+      getEffectiveAnswer={getEffectiveAnswer}
+      getEffectiveOptionId={getEffectiveOptionId}
+      onOpenQuestion={openQuestion}
+      onShowSummary={showSummary}
+      onPin={() => {
+        if (position === null) setPosition({ kind: 'question', id: active.id });
+      }}
+      onChoiceSelect={handleChoiceSelect}
+      onTextDraftChange={handleTextDraftChange}
+      onFocusLeave={saveOnFocusLeave}
+    />
+  );
+}
+
+function useAdvanceShortcutWhileTyping(
+  app: App,
+  stepRef: React.RefObject<HTMLDivElement | null>,
+  onAdvance: () => void
+): {
+  onFocus: (event: React.FocusEvent<HTMLDivElement>) => void;
+  onBlur: () => void;
+} {
+  const [typing, setTyping] = useState(false);
+  const advance = useEffectEvent(onAdvance);
+  useEffect(() => {
+    if (!typing) return;
+    const scope = new Scope(app.scope);
+    scope.register(['Mod'], 'Enter', () => {
+      const step = stepRef.current;
+      const focused = step?.ownerDocument.activeElement;
+      if (!step || !focused || focused.tagName !== 'TEXTAREA') return true;
+      if (!step.contains(focused)) return true;
+      advance();
+      return false;
+    });
+    app.keymap.pushScope(scope);
+    return () => app.keymap.popScope(scope);
+  }, [app, stepRef, typing]);
+  return {
+    onFocus: (event) => setTyping(event.target.tagName === 'TEXTAREA'),
+    onBlur: () => setTyping(false),
+  };
+}
+
+function TradeReviewQuestionStep({
+  app,
+  stepRef,
+  labelId,
+  active,
+  threads,
+  visibleQuestions,
+  editing,
+  persistedText,
+  pickTimerRef,
+  isAnswered,
+  getEffectiveAnswer,
+  getEffectiveOptionId,
+  onOpenQuestion,
+  onShowSummary,
+  onPin,
+  onChoiceSelect,
+  onTextDraftChange,
+  onFocusLeave,
+}: {
+  app: App;
+  stepRef: React.RefObject<HTMLDivElement | null>;
+  labelId: string;
+  active: TradeReviewQuestionConfig;
+  threads: TradeReviewQuestionConfig[][];
+  visibleQuestions: TradeReviewQuestionConfig[];
+  editing: boolean;
+  persistedText: string;
+  pickTimerRef: React.RefObject<number | undefined>;
+  isAnswered: (question: TradeReviewQuestionConfig) => boolean;
+  getEffectiveAnswer: (question: TradeReviewQuestionConfig) => string;
+  getEffectiveOptionId: (
+    question: TradeReviewQuestionConfig
+  ) => string | undefined;
+  onOpenQuestion: (id: string) => void;
+  onShowSummary: () => void;
+  onPin: () => void;
+  onChoiceSelect: (question: TradeReviewQuestionConfig, value: string) => void;
+  onTextDraftChange: (
+    question: TradeReviewQuestionConfig,
+    value: string
+  ) => void;
+  onFocusLeave: () => void;
+}) {
+  const advanceRef = useRef<() => void>(() => undefined);
+  const index = visibleQuestions.indexOf(active);
+  const threadIndex = threads.findIndex((thread) => thread.includes(active));
+  const isFollowUp = threads[threadIndex][0] !== active;
+
+  const thread = threads[threadIndex];
+  const next = editing
+    ? thread.slice(thread.indexOf(active) + 1).find((q) => !isAnswered(q))
+    : visibleQuestions[index + 1];
+  const advance = () => {
+    if (next) onOpenQuestion(next.id);
+    else onShowSummary();
+  };
+  const back = () => {
+    const previous = visibleQuestions[index - 1];
+    if (previous) onOpenQuestion(previous.id);
+    else onShowSummary();
+  };
+  useEffect(() => {
+    advanceRef.current = advance;
+  });
+
+  const pin = onPin;
+
+  const pick = (option: TradeReviewChoiceOption) => {
+    pin();
+    onChoiceSelect(active, option.label.trim());
+    window.clearTimeout(pickTimerRef.current);
+    pickTimerRef.current = window.setTimeout(
+      () => advanceRef.current(),
+      TRADE_REVIEW_PICK_ADVANCE_MS
+    );
+  };
+
+  const selectedOptionId = getEffectiveOptionId(active);
+  const selectedLabel = getEffectiveAnswer(active).trim();
+  const isSelected = (option: TradeReviewChoiceOption) =>
+    selectedOptionId
+      ? selectedOptionId === option.id
+      : selectedLabel === option.label.trim();
+
+  const typingShortcut = useAdvanceShortcutWhileTyping(app, stepRef, advance);
+
+  const onKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (
+      active.type !== 'choice' ||
+      event.key.length !== 1 ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.altKey
+    ) {
+      return;
+    }
+    const option =
+      pickableTradeReviewOptions(active)[
+        event.key.toUpperCase().charCodeAt(0) - 65
+      ];
+    if (option) {
+      event.preventDefault();
+      pick(option);
+    }
+  };
+
+  return (
+    <div
+      ref={stepRef}
+      className="journalit-trade-review-step"
+      onKeyDown={onKeyDown}
+      onFocus={typingShortcut.onFocus}
+      onBlur={typingShortcut.onBlur}
+    >
+      <TradeReviewStepProgress
+        threads={threads}
+        isAnswered={isAnswered}
+        currentThread={threadIndex}
+        count={`${t('widget.trade-review.step-count', {
+          current: String(threadIndex + 1),
+          total: String(threads.length),
+        })}${isFollowUp ? ` · ${t('widget.trade-review.step-follow-up')}` : ''}`}
+        onBack={back}
+        onForward={advance}
+        forwardIsDone={!next}
+        forwardLabel={
+          next
+            ? t('widget.trade-review.next-question')
+            : editing
+              ? t('widget.trade-review.back-to-summary')
+              : t('widget.trade-review.done-answering')
+        }
+      />
+
+      <h3 id={labelId} className="journalit-trade-review-step-label">
+        {active.label}
+      </h3>
+
+      {active.type === 'choice' ? (
+        <TradeReviewChoiceOptions
+          question={active}
+          labelId={labelId}
+          isSelected={isSelected}
+          onPick={pick}
+        />
+      ) : (
+        <div
+          className="journalit-trade-review-step-field"
+          {...(isAnswered(active) ? {} : shareCaptureExcludeProps)}
+        >
+          <TradeReviewQuestionInput
+            key={active.id}
+            question={active}
+            labelId={labelId}
+            persistedValue={persistedText}
+            onDraftChange={onTextDraftChange}
+            onFocusLeave={onFocusLeave}
+          />
+        </div>
+      )}
+    </div>
+  );
+}
+
+function answerParagraphs(answer: string): { offset: number; text: string }[] {
+  const paragraphs: { offset: number; text: string }[] = [];
+  const separator = /\n\s*\n/g;
+  let offset = 0;
+  for (const match of answer.matchAll(separator)) {
+    paragraphs.push({ offset, text: answer.slice(offset, match.index) });
+    offset = match.index + match[0].length;
+  }
+  paragraphs.push({ offset, text: answer.slice(offset) });
+  return paragraphs;
+}
+
+function TradeReviewStepProgress({
+  threads,
+  isAnswered,
+  currentThread,
+  count,
+  onBack,
+  onForward,
+  forwardLabel,
+  forwardIsDone = false,
+}: {
+  threads: TradeReviewQuestionConfig[][];
+  isAnswered: (question: TradeReviewQuestionConfig) => boolean;
+  currentThread: number;
+  count: string;
+  onBack: () => void;
+  onForward: () => void;
+  forwardLabel: string;
+  forwardIsDone?: boolean;
+}) {
+  return (
+    <div className="journalit-trade-review-step-progress">
+      <IconButton
+        ariaLabel={t('widget.trade-review.previous-question')}
+        tooltip={false}
+        className="journalit-trade-review-step-nav is-back"
+        onClick={onBack}
+        {...shareCaptureExcludeProps}
+      >
+        <ChevronLeft size={16} />
+      </IconButton>
+      <span className="journalit-trade-review-step-count">{count}</span>
+      <SegmentedProgress
+        className="journalit-trade-review-step-bar"
+        steps={threads.map((thread, i) => ({
+          key: thread[0].id,
+          met: thread.every(isAnswered),
+          current: i === currentThread,
+        }))}
+      />
+      <IconButton
+        ariaLabel={forwardLabel}
+        tooltip={false}
+        className={`journalit-trade-review-step-nav is-forward${forwardIsDone ? ' is-done' : ''}`}
+        onClick={onForward}
+        {...shareCaptureExcludeProps}
+      >
+        {forwardIsDone ? <Check size={16} /> : <ChevronRight size={16} />}
+      </IconButton>
+    </div>
+  );
+}
+
+function TradeReviewSummary({
+  stepRef,
+  threads,
+  getAnswer,
+  onBack,
+  onForward,
+  onEdit,
+  onFinish,
+}: {
+  stepRef: React.Ref<HTMLDivElement>;
+  threads: TradeReviewQuestionConfig[][];
+  getAnswer: (question: TradeReviewQuestionConfig) => string;
+  onBack: () => void;
+  onForward: () => void;
+  onEdit: (id: string) => void;
+  onFinish: () => void;
+}) {
+  const isAnswered = (question: TradeReviewQuestionConfig) =>
+    getAnswer(question).trim() !== '';
+  const openCount = threads.flat().filter((q) => !isAnswered(q)).length;
+  const { footerRef, edgeOffset, statusBarClearance } =
+    useStickyFooterEdgeOffset();
+  return (
+    <div
+      ref={stepRef}
+      className="journalit-trade-review-step journalit-trade-review-summary"
+    >
+      <TradeReviewStepProgress
+        threads={threads}
+        isAnswered={isAnswered}
+        currentThread={-1}
+        count={t('widget.trade-review.summary')}
+        onBack={onBack}
+        onForward={onForward}
+        forwardLabel={t('widget.trade-review.next-question')}
+      />
+      <ol className="journalit-trade-review-summary-list">
+        {threads.map((thread, i) => (
+          <li
+            key={thread[0].id}
+            className="journalit-trade-review-summary-thread"
           >
-            {followUpIndicator}
-            <span className="journalit-trade-review-question-label">
-              {question.label}
+            <span
+              className="journalit-trade-review-summary-number"
+              aria-hidden="true"
+            >
+              {i + 1}
             </span>
-            <TradeReviewQuestionInput
-              question={question}
-              persistedValue={getReviewText(review, question, questions)}
-              onDraftChange={scheduleQuestionSave}
-              onFocusLeave={saveOnFocusLeave}
+            <div className="journalit-trade-review-summary-items">
+              {thread.map((question, k) => {
+                const answer = getAnswer(question).trim();
+                return (
+                  <Button
+                    key={question.id}
+                    variant="plain"
+                    data-question-id={question.id}
+                    className={`journalit-trade-review-summary-entry${k > 0 ? ' is-follow-up' : ''}${answer ? '' : ' is-empty'}`}
+                    onClick={() => onEdit(question.id)}
+                    {...(answer ? {} : shareCaptureExcludeProps)}
+                  >
+                    <span className="journalit-trade-review-summary-question">
+                      {question.label}
+                    </span>
+                    <span className="journalit-trade-review-summary-answer">
+                      {answer
+                        ? answerParagraphs(answer).map((paragraph) => (
+                            <span key={paragraph.offset}>{paragraph.text}</span>
+                          ))
+                        : t('widget.trade-review.no-answer')}
+                    </span>
+                    <Pencil
+                      size={14}
+                      className="journalit-trade-review-summary-edit"
+                      {...shareCaptureExcludeProps}
+                    />
+                  </Button>
+                );
+              })}
+            </div>
+          </li>
+        ))}
+      </ol>
+      <div
+        ref={footerRef}
+        className="journalit-trade-review-summary-footer"
+        style={cssVars({
+          '--journalit-trade-review-summary-footer-edge-offset': `${edgeOffset}px`,
+          '--journalit-trade-review-summary-footer-status-bar': `${statusBarClearance}px`,
+        })}
+        {...shareCaptureExcludeProps}
+      >
+        <span className="journalit-trade-review-summary-open">
+          {openCount === 0
+            ? t('widget.trade-review.all-answered')
+            : t('widget.trade-review.not-answered-count', {
+                count: String(openCount),
+              })}
+        </span>
+        <Button
+          variant="primary"
+          className="journalit-trade-review-summary-finish"
+          onClick={onFinish}
+        >
+          {t('widget.trade-review.finish')}
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+type TradeReviewPosition =
+  | { kind: 'question'; id: string }
+  | { kind: 'summary' }
+  | { kind: 'done' };
+
+const TRADE_REVIEW_PICK_ADVANCE_MS = 220;
+
+function TradeReviewAnsweredDigest({
+  threads,
+  readOnly,
+  getAnswer,
+  onEdit,
+}: {
+  threads: TradeReviewQuestionConfig[][];
+  readOnly: boolean;
+  getAnswer: (question: TradeReviewQuestionConfig) => string;
+  onEdit: (id: string) => void;
+}) {
+  const shown = threads.flatMap((thread) => {
+    const kept = readOnly
+      ? thread.filter((question) => getAnswer(question).trim())
+      : thread;
+    return kept.length > 0 ? [kept] : [];
+  });
+  if (shown.length === 0) return null;
+
+  const entry = (question: TradeReviewQuestionConfig) => {
+    const answer = getAnswer(question).trim();
+    const empty = (
+      <span className="journalit-trade-review-digest-empty">
+        {t('widget.trade-review.no-answer')}
+      </span>
+    );
+    return (
+      <div
+        key={question.id}
+        className="journalit-trade-review-digest-entry"
+        {...(answer ? {} : shareCaptureExcludeProps)}
+      >
+        <div className="journalit-trade-review-digest-head">
+          <p className="journalit-trade-review-digest-question">
+            {question.label}
+          </p>
+          {readOnly ? null : (
+            <IconButton
+              ariaLabel={t('widget.trade-review.edit-answer', {
+                question: question.label,
+              })}
+              tooltip={false}
+              className="journalit-trade-review-digest-edit"
+              onClick={() => onEdit(question.id)}
+              {...shareCaptureExcludeProps}
+            >
+              <Pencil size={14} />
+            </IconButton>
+          )}
+        </div>
+        {question.type === 'choice' ? (
+          <div className="journalit-trade-review-digest-branch">
+            <span
+              className="journalit-trade-review-digest-elbow"
+              aria-hidden="true"
             />
-          </label>
-        );
-      })}
+            {answer ? (
+              <span className="journalit-trade-review-digest-pick">
+                {answer}
+              </span>
+            ) : (
+              empty
+            )}
+          </div>
+        ) : (
+          <div className="journalit-trade-review-digest-answer">
+            {answer
+              ? answerParagraphs(answer).map((paragraph) => (
+                  <p key={paragraph.offset}>{paragraph.text}</p>
+                ))
+              : empty}
+          </div>
+        )}
+      </div>
+    );
+  };
+
+  return (
+    <div className="journalit-trade-review-digest">
+      {shown.map((thread) => (
+        <div
+          key={thread[0].id}
+          className="journalit-trade-review-digest-thread"
+        >
+          {thread.map(entry)}
+        </div>
+      ))}
     </div>
   );
 }
@@ -1695,14 +2279,14 @@ const TradeReviewCardBody: React.FC<{
     <div className="journalit-trade-review-card-body">
       {showMedia &&
         (canUpload && trade.path ? (
-          <TradeReviewEditableMedia
+          <TradeEditableMedia
             plugin={plugin}
             tradePath={trade.path}
-            editing={editing}
+            trackUpload={editing.trackUpload}
             empty={images.length === 0}
           >
             {renderMedia}
-          </TradeReviewEditableMedia>
+          </TradeEditableMedia>
         ) : (
           (renderMedia() ?? (
             <div
@@ -1735,22 +2319,6 @@ const TradeReviewCardBody: React.FC<{
         questions={questions}
         review={review}
       />
-
-      <div
-        className="journalit-trade-review-actions"
-        {...shareCaptureExcludeProps}
-      >
-        {trade.path && (
-          <Button
-            variant="secondary"
-            size="small"
-            className="journalit-trade-review-secondary-action"
-            onClick={() => void openReviewWidgetFile(plugin, trade.path!)}
-          >
-            {t('widget.trade-review.open-trade-note')}
-          </Button>
-        )}
-      </div>
     </div>
   );
 };
@@ -1764,6 +2332,7 @@ function TradeReviewCardHeader({
   isReviewed,
   onToggleExpanded,
   onToggleReviewed,
+  onOpenNote,
   outcomeClass,
   preferredOutcome,
   title,
@@ -1775,12 +2344,14 @@ function TradeReviewCardHeader({
   isReviewed: boolean;
   onToggleExpanded: () => void;
   onToggleReviewed: (event: React.MouseEvent<HTMLButtonElement>) => void;
+  onOpenNote?: () => void;
   outcomeClass: string;
   preferredOutcome: string;
   title: string;
   trade: ReviewTrade;
 }) {
   const readOnly = useReviewReadOnly();
+  const labelId = useId();
   return (
     <div
       ref={headerRef}
@@ -1791,28 +2362,45 @@ function TradeReviewCardHeader({
         type="button"
         className="journalit-native-button journalit-native-button--unstyled journalit-trade-review-card-header-toggle"
         aria-expanded={isExpanded}
+        aria-labelledby={`${labelId}-title ${labelId}-time ${labelId}-outcome`}
         onClick={onToggleExpanded}
+      />
+      <span
+        className="journalit-weekly-drc-accordion-indicator journalit-trade-review-card-chevron"
+        aria-hidden="true"
       >
-        <span
-          className="journalit-weekly-drc-accordion-indicator journalit-trade-review-card-chevron"
-          aria-hidden="true"
+        <ChevronDown size={16} />
+      </span>
+      <span
+        id={`${labelId}-title`}
+        className="journalit-trade-review-card-title"
+      >
+        {title ||
+          t('widget.trade-review.fallback-title', {
+            index: String(index + 1),
+          })}
+      </span>
+      <span id={`${labelId}-time`} className="journalit-trade-review-card-time">
+        <TradeTimeRange trade={trade} />
+      </span>
+      <span
+        id={`${labelId}-outcome`}
+        className={`journalit-trade-review-card-outcome ${outcomeClass}`}
+      >
+        {preferredOutcome}
+      </span>
+      {onOpenNote ? (
+        <IconButton
+          ariaLabel={t('widget.trade-review.open-trade-note')}
+          className="journalit-trade-review-open-note"
+          onClick={onOpenNote}
+          onKeyDown={(event) => event.stopPropagation()}
+          {...shareCaptureExcludeProps}
         >
-          <ChevronDown size={16} />
-        </span>
-        <span className="journalit-trade-review-card-title">
-          {title ||
-            t('widget.trade-review.fallback-title', {
-              index: String(index + 1),
-            })}
-        </span>
-        <span className="journalit-trade-review-card-time">
-          {formatTradeTime(trade)}
-        </span>
-        <span className={`journalit-trade-review-card-outcome ${outcomeClass}`}>
-          {preferredOutcome}
-        </span>
-        <span className="journalit-trade-review-card-header-spacer" />
-      </button>
+          <ArrowUpRightFromSquare size={13} aria-hidden="true" />
+        </IconButton>
+      ) : null}
+      <span className="journalit-trade-review-card-header-spacer" />
       <button
         type="button"
         className={`journalit-weekly-drc-mark-reviewed-button ${isReviewed ? 'journalit-weekly-drc-mark-reviewed-button--reviewed' : ''}`}
@@ -1974,7 +2562,7 @@ function resolveCardFieldConfig(config: TradeReviewWidgetConfig) {
   };
 }
 
-function outcomeClassName(outcome: ReturnType<typeof getOutcome>): string {
+function outcomeClassName(outcome: TradeReviewTradeOutcome): string {
   if (outcome === 'open') return '';
   if (outcome === 'win') return 'journalit-trade-review-card-outcome--positive';
   if (outcome === 'loss')
@@ -2073,10 +2661,10 @@ const TradeReviewCard: React.FC<{
   const isPriceMasked = shouldMask('price');
   const currency =
     typeof trade.currency === 'string' ? trade.currency : globalCurrency;
-  const outcome = getOutcome(trade, plugin.settings.trade);
+  const outcome = getTradeReviewOutcome(trade, plugin.settings.trade);
   const review = trade.tradeReview;
   const isOutcomeMasked = isPnlMasked || isRMasked;
-  const questions = includeLegacyAnsweredQuestions(
+  const questions = includeLegacyAnsweredTradeReviewQuestions(
     getDisplayQuestions(config, outcome, isOutcomeMasked),
     isOutcomeMasked ? undefined : review
   );
@@ -2153,7 +2741,7 @@ const TradeReviewCard: React.FC<{
       }, 0);
     })()
       .catch((error: unknown) => {
-        new Notice(error instanceof Error ? error.message : String(error));
+        notifyError(error instanceof Error ? error.message : String(error));
       })
       .finally(() => {
         journalTransitionRef.current = false;
@@ -2178,7 +2766,7 @@ const TradeReviewCard: React.FC<{
       .flushPendingSaves()
       .then(applyExpansion)
       .catch((error: unknown) => {
-        new Notice(error instanceof Error ? error.message : String(error));
+        notifyError(error instanceof Error ? error.message : String(error));
       })
       .finally(() => {
         journalTransitionRef.current = false;
@@ -2218,6 +2806,10 @@ const TradeReviewCard: React.FC<{
   );
 
   const title = tradeReviewCardTitle(trade, showInstrument);
+  const tradePath = trade.path;
+  const openNote = tradePath
+    ? () => void openReviewWidgetFile(plugin, tradePath)
+    : undefined;
   const stickyHeader = useStickyHeader({
     containerRef: cardRef,
     enabled: enableStickyHeader && isExpanded,
@@ -2233,6 +2825,7 @@ const TradeReviewCard: React.FC<{
         isReviewed={isReviewed}
         onToggleExpanded={toggleExpansion}
         onToggleReviewed={handleToggleReviewed}
+        onOpenNote={openNote}
         outcomeClass={outcomeClass}
         preferredOutcome={preferredOutcome}
         title={title}
@@ -2249,6 +2842,7 @@ const TradeReviewCard: React.FC<{
           isReviewed={isReviewed}
           onToggleExpanded={toggleExpansion}
           onToggleReviewed={handleToggleReviewed}
+          onOpenNote={openNote}
           outcomeClass={outcomeClass}
           preferredOutcome={preferredOutcome}
           title={title}
@@ -2359,7 +2953,8 @@ export const TradeReviewWidget: React.FC<TradeReviewWidgetProps> = React.memo(
       const withOpenFilter =
         config.showOpenTrades === false
           ? trades.filter(
-              (trade) => getOutcome(trade, plugin.settings.trade) !== 'open'
+              (trade) =>
+                getTradeReviewOutcome(trade, plugin.settings.trade) !== 'open'
             )
           : trades;
       return config.showReviewedTrades === false

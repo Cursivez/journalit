@@ -26,10 +26,13 @@ export function planTradeMutation<TData extends TradeMutationInput>(params: {
     allowClosedTradeWithoutExitTimeInDirectPnlMode: true,
     allowEmptyAccount: params.allowEmptyAccount,
   });
-  const normalizedData = applyDefaultRiskAmount(
-    validation.normalizedData,
-    params.defaultRiskAmount
-  );
+  const normalizedData =
+    params.mode === 'create'
+      ? applyDefaultRiskAmount(
+          validation.normalizedData,
+          params.defaultRiskAmount
+        )
+      : validation.normalizedData;
   const financials = calculateTradeMutationFinancials(normalizedData, {
     isOpen: validation.isOpen,
     financialFieldsChanged: params.financialFieldsChanged,

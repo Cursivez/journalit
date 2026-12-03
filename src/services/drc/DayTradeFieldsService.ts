@@ -1,5 +1,3 @@
-
-
 import { TFile } from 'obsidian';
 import type JournalitPlugin from '../../main';
 import { eventBus } from '../events/EventBus';
@@ -32,21 +30,17 @@ export type { DayTradeFieldChange } from './dayTradeFields';
 interface CreatedDay {
   day: string;
   drcFile: TFile;
-  
   paths: string[];
 }
 
 interface DayTradeFieldApplyResult {
   changed: number;
-  
   failedPaths: string[];
 }
-
 
 function changesJournalValues(patch: TradeJournalPatch): boolean {
   return hasTradeJournalChanges({ ...patch, dayFieldSources: undefined });
 }
-
 
 function tagsToAssign(
   values: ReadonlyArray<{ ref: DayTradeFieldRef; value: unknown }>
@@ -88,7 +82,6 @@ export class DayTradeFieldsService {
     this.unsubscribes.push(() => metadataCache.offref(ref));
   }
 
-  
   private async reconcileSources(
     path: string,
     frontmatter: Record<string, unknown>
@@ -101,7 +94,6 @@ export class DayTradeFieldsService {
     );
     if (stale.dayFieldSources === undefined) return;
     try {
-      
       await this.plugin.tradeService.updateTradeJournalFieldsFromCurrent(
         path,
         reconcileDayFieldSources
@@ -121,7 +113,6 @@ export class DayTradeFieldsService {
     this.pendingCreated.clear();
   }
 
-  
   public getDayTradePaths(day: string): string[] {
     const { app, serviceManager } = this.plugin;
     const folderPathService = serviceManager.getFolderPathService();
@@ -153,7 +144,6 @@ export class DayTradeFieldsService {
     );
   }
 
-  
   public async applyRuleChanges(
     day: string,
     tradePaths: string[],
@@ -168,8 +158,6 @@ export class DayTradeFieldsService {
     const assignTags = tagsToAssign(
       resolved.map((change) => ({ ref: change.ref, value: change.next }))
     );
-    
-    
     const outcomes = await Promise.allSettled(
       tradePaths.map(async (path) => {
         let visible = false;
@@ -212,7 +200,6 @@ export class DayTradeFieldsService {
     this.pendingCreated.clear();
     if (!paths.length) return;
 
-    
     const pathsByDay = new Map<string, string[]>();
     for (const path of paths) {
       const file = this.plugin.app.vault.getAbstractFileByPath(path);
@@ -236,12 +223,6 @@ export class DayTradeFieldsService {
         this.resolveCreatedDay(drcService, day, dayPaths)
       )
     );
-    
-    
-    
-    
-    
-    
     const writes: Promise<void>[] = [];
     for (const created of days
       .filter((entry): entry is CreatedDay => entry !== null)
@@ -264,7 +245,6 @@ export class DayTradeFieldsService {
     await Promise.all(writes);
   }
 
-  
   private async resolveCreatedDay(
     drcService: DRCService,
     day: string,

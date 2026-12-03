@@ -1,4 +1,3 @@
-import { Notice } from 'obsidian';
 import type JournalitPlugin from '../../main';
 import { t } from '../../lang/helpers';
 import { getTradeProjectionOwnerId } from '../tradeSync/TradeProjectionOwnership';
@@ -6,6 +5,7 @@ import type { TradeProjectionSyncResult } from '../tradeSync/types';
 import { shouldAnnounceSyncCompletion } from './presentationPolicy';
 import { buildProjectionSyncOperationResult } from './resultBuilders';
 import type { TradeOperationResult } from './types';
+import { notify } from '../../utils/notify';
 
 export function recordBrokerPanelHandoff(
   plugin: JournalitPlugin,
@@ -20,7 +20,7 @@ export function recordBrokerPanelHandoff(
   });
   if (builtResult.trades.length === 0) {
     if (showSyncNotifications) {
-      new Notice(message || t('trade-handoff.title.sync'));
+      notify(message || t('trade-handoff.title.sync'));
     }
     return builtResult;
   }
@@ -29,7 +29,7 @@ export function recordBrokerPanelHandoff(
     .record(builtResult);
   if (!operationResult) {
     if (showSyncNotifications) {
-      new Notice(message || t('trade-handoff.title.sync'));
+      notify(message || t('trade-handoff.title.sync'));
     }
     return builtResult;
   }

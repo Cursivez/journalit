@@ -1,5 +1,3 @@
-
-
 import { ApiClient } from '../backend/ApiClient';
 import { ApiError } from '../../types/errors';
 import {
@@ -20,9 +18,7 @@ export interface TradeImportHistoryEntry {
   updatedCount: number;
   skippedCount: number;
   failedCount: number;
-  
   liveTradeCount: number;
-  
   deletableTradeCount: number;
 }
 
@@ -33,7 +29,6 @@ interface TradeImportHistoryPage {
 
 export interface TradeImportDeletionResult {
   deletedTradeIds: string[];
-  
   keptTradeCount: number;
 }
 
@@ -47,7 +42,6 @@ interface ServerDeletedTradesPage {
   nextCursor: number;
   hasMore: boolean;
 }
-
 
 type TradeImportAccountDeletionBlock = 'broker_connected' | 'broker_history';
 

@@ -1,5 +1,3 @@
-
-
 import { useMemo } from 'react';
 import { PartialTradeFrontmatter } from '../../../types/TradeFrontmatter';
 import {
@@ -14,7 +12,10 @@ import {
   getWeightedAverageEntryPrice,
   isTradeOpenWithContext,
 } from '../../../utils/tradeStatusUtils';
-import { classifyPnLWithBreakEvenSettings } from '../../../utils/breakEvenRange';
+import {
+  classifyPnLWithBreakEvenSettings,
+  classifyTradePnL,
+} from '../../../utils/breakEvenRange';
 import {
   calculateDirectionalPriceDiff,
   calculateTotalDividends,
@@ -79,15 +80,14 @@ export const useTradeMetrics = ({
   const breakEvenThresholdPercent = breakEvenRange?.breakEvenThresholdPercent;
   const breakEvenRangeMin = breakEvenRange?.breakEvenRangeMin;
   const breakEvenRangeMax = breakEvenRange?.breakEvenRangeMax;
+  const { breakEvenRangeAtClose } = data;
 
-  
   const metrics = useMemo(() => {
-    
     const isOpenTrade = isTradeOpenWithContext({
       tradeStatus: data.tradeStatus,
       exitTime: data.exitTime,
-      exitPrice: data.exitPrice, 
-      pnl: data._originalPnlWasNull ? null : data.pnl, 
+      exitPrice: data.exitPrice,
+      pnl: data._originalPnlWasNull ? null : data.pnl,
       useDirectPnLInput: data.useDirectPnLInput,
       exits: data.exits,
       entries: data.entries,
@@ -111,7 +111,6 @@ export const useTradeMetrics = ({
       exitPrice
     );
 
-    
     if (isOpenTrade) {
       const realizedPnL =
         getCurrentRealizedPnL(
@@ -205,17 +204,15 @@ export const useTradeMetrics = ({
     const percentChange =
       entryPrice > 0 && priceDiff !== null ? (priceDiff / entryPrice) * 100 : 0;
 
-    
     let duration = '';
     if (data.entryTime && data.exitTime) {
       const durationMs = safeDateDuration(data.entryTime, data.exitTime);
-      
       if (durationMs !== null && durationMs >= 0) {
         duration = formatDuration(durationMs);
       }
     }
 
-    const outcome = classifyPnLWithBreakEvenSettings(
+    const outcome = classifyTradePnL(
       pnl,
       {
         breakEvenRangeMin,
@@ -223,7 +220,8 @@ export const useTradeMetrics = ({
         breakEvenThresholdMode,
         breakEvenThresholdPercent,
       },
-      breakEvenAccountCurrentBalance
+      breakEvenAccountCurrentBalance,
+      { breakEvenRangeAtClose }
     );
 
     const normalizedOutcome = outcome === 'unknown' ? 'breakeven' : outcome;
@@ -272,11 +270,8 @@ export const useTradeMetrics = ({
     breakEvenThresholdMode,
     breakEvenThresholdPercent,
     breakEvenAccountCurrentBalance,
+    breakEvenRangeAtClose,
   ]);
-
-  
-
-  
 
   return {
     metrics,

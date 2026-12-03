@@ -1,4 +1,3 @@
-
 export const TRADE_IMPORT_SOURCE_STYLES = `
 
 .journalit-csv-import .journalit-trade-import-source-step {
@@ -133,6 +132,10 @@ export const TRADE_IMPORT_SOURCE_STYLES = `
   .journalit-csv-import .journalit-trade-import-source-summary,
   .journalit-csv-import .journalit-trade-import-sync-suggestion {
     flex-wrap: wrap;
+  }
+
+  .journalit-csv-import .journalit-trade-import-sync-suggestion__text {
+    flex-basis: 180px;
   }
 }
 `;

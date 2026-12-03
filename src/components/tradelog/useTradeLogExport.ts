@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Notice, type WorkspaceLeaf } from 'obsidian';
+import { type WorkspaceLeaf } from 'obsidian';
 import type JournalitPlugin from '../../main';
 import { t } from '../../lang/helpers';
 import type { TradeLogService } from '../../services/tradelog/TradeLogService';
@@ -10,6 +10,7 @@ import { queryTradeLog } from './tradeLogQuery';
 import { buildTradeLogExport } from './tradeLogExport';
 import { offerTradeLogExport } from './saveTradeLogExport';
 import { CurrencyCode } from '../../utils/currencyConfig';
+import { notifyError } from '../../utils/notify';
 
 export function useTradeLogExport({
   plugin,
@@ -43,7 +44,6 @@ export function useTradeLogExport({
     const controller = new AbortController();
     controllerRef.current = controller;
     setIsExporting(true);
-    
     const settingsSnapshot = { ...tradeSettings };
     try {
       const data = await queryTradeLog(
@@ -77,7 +77,7 @@ export function useTradeLogExport({
       );
     } catch (error) {
       console.error('Failed to export Trade Log:', error);
-      if (!controller.signal.aborted) new Notice(t('tradelog.export.failed'));
+      if (!controller.signal.aborted) notifyError(t('tradelog.export.failed'));
     } finally {
       controllerRef.current = null;
       setIsExporting(false);

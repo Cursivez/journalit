@@ -1,15 +1,25 @@
+import {
+  getDefaultRiskMode,
+  getDefaultRiskPercent,
+  readRiskBalanceAccounts,
+} from './trade/core/TradeRiskBalance';
 
 
+import { getBuiltInReviewLayoutEdition } from '../settings/types';
+import { createTradeReviewAnswerSource } from './agent/reviews/tradeReviewQuestions';
+import { fetchBreakEvenAccountBalanceLookup } from './trade/core/BreakEvenAccountBalance';
 import { App, TFile } from 'obsidian';
 import { TradeNoteWriter } from './trade/TradeNoteWriter';
 import { TradeService } from './trade/TradeService';
 import { lazyLoad } from '../utils/dynamicImport';
 import JournalitPlugin from '../main';
 import { BackendSecretStorage } from './backend/BackendSecretStorage';
+import { logger } from '../utils/logger';
 import { scheduleIdle, scheduleSequence } from '../utils/deferredExecution';
 
 
 import { SetupService } from './setup/SetupService';
+import { MistakeService } from './mistake/MistakeService';
 import { DRCService } from './drc/DRCService';
 import { WeeklyReviewService } from './weekly/WeeklyReviewService';
 import { MonthlyReviewService } from './monthly/MonthlyReviewService';
@@ -24,6 +34,8 @@ import { CustomDataService } from './base/CustomDataService';
 import { BackendIntegrationService } from './backend';
 import { OnboardingService } from './onboarding/OnboardingService';
 import { MissedTradeService } from './missedTrade/MissedTradeService';
+import { PlannedTradeService } from './plannedTrade/PlannedTradeService';
+import { PLANNED_TRADE_NOTE_TYPE } from './plannedTrade/plannedTradeModel';
 import { BacktestTradeService } from './backtestTrade/BacktestTradeService';
 import { AccountPageService } from './accountPage';
 import { FolderPathService } from './core/FolderPathService';
@@ -36,6 +48,7 @@ import { PropFirmProfileCatalogService } from './propChallenge/PropFirmProfileCa
 import {
   AgentEntityIdentityService,
   AgentTradeIdentityService,
+  AgentTradeIndex,
 } from './agent/identity';
 import { AgentToolRegistry } from './agent/AgentToolRegistry';
 import { AgentResultCache } from './agent/AgentResultCache';
@@ -68,6 +81,12 @@ import { downloadAgentImageUpload } from './agent/media/agentImageUploads';
 import { readSessionLogEntries } from './sessionLog/sessionLogEntries';
 import { createSessionLogTagActions } from './actions/domains/sessionLogTagActions';
 import { createDashboardComparisonActions } from './actions/domains/dashboardComparisonActions';
+import { createVerifiedShareActions } from './actions/domains/verifiedShareActions';
+import { VerifiedShareClient } from './share/VerifiedShareClient';
+import {
+  type VerifiedSharePage,
+  VerifiedSharesUnavailableError,
+} from './agent/configuration/verifiedShareConfiguration';
 import type {
   DashboardFilterIdentities,
   WireFilterResolver,
@@ -99,6 +118,9 @@ import { persistSessionLogTags } from './sessionLog/sessionLogTagCatalog';
 import { TradeCreateAction } from './actions/domains/tradeCreateAction';
 import type { ActionDefinitions } from './actions/ActionTypes';
 import { createTradeLifecycleActions } from './actions/domains/tradeLifecycleActions';
+import { createTradeRepairActions } from './actions/domains/tradeRepairActions';
+import { UnreadableTradeNoteTracker } from './agent/identity/unreadableTradeNotes';
+import { createTradePlanActions } from './actions/domains/tradePlanActions';
 import { resolveInstrumentContractDefaults } from './trade/instrumentContractDefaults';
 import { ExchangeRateService } from './exchangeRate/ExchangeRateService';
 import { resolveForexQuoteCurrency } from '../utils/forexCurrency';
@@ -171,6 +193,7 @@ import type {
 import { createOptionActions } from './actions/domains/optionActions';
 import { createConfigurationActions } from './actions/domains/configurationActions';
 import { createSetupActions } from './actions/domains/setupActions';
+import { createMistakeActions } from './actions/domains/mistakeActions';
 import { SetupLinkCodec, setupRevision } from './agent/setups/setupLinks';
 import { lazyAction } from './actions/lazyAction';
 import { hasStoredCustomFieldValue } from '../utils/customFieldPersistence';
@@ -201,6 +224,7 @@ import {
   AgentRelaySessionService,
   AgentRelayTicketClient,
 } from './agent/relay';
+import { readHomePeriodSelection } from '../settings/homePeriod';
 
 function configurationValuesEqual(left: unknown, right: unknown): boolean {
   return (
@@ -223,9 +247,11 @@ function withoutConfigurationEntries<T>(
 
 interface LazyServices {
   setupService: SetupService;
+  mistakeService: MistakeService;
   drcService: DRCService;
   weeklyReviewService: WeeklyReviewService;
   missedTradeService: MissedTradeService;
+  plannedTradeService: PlannedTradeService;
   backtestTradeService: BacktestTradeService;
   monthlyReviewService: MonthlyReviewService;
   quarterlyReviewService: QuarterlyReviewService;
@@ -307,6 +333,7 @@ export class ServiceManager {
   private _agentImageAnnotationService: ImageGalleryService | null = null;
   private agentTradeReadImageGalleryUnsubscribeFns: Unsubscribe[] = [];
   private _agentToolRegistry: AgentToolRegistry | null = null;
+  private readonly unreadableTradeNotes = new UnreadableTradeNoteTracker();
   private _agentResultCache: AgentResultCache | null = null;
   private _sessionWorkflowPlanner: SessionWorkflowPlanner | null = null;
   private _reviewTemplatePlanner: ReviewTemplatePlanner | null = null;
@@ -390,6 +417,8 @@ export class ServiceManager {
         return this.getTradeService();
       case 'setupService':
         return await this.getSetupService();
+      case 'mistakeService':
+        return await this.getMistakeService();
       case 'drcService':
         return await this.getDRCService();
       case 'weeklyReviewService':
@@ -410,6 +439,8 @@ export class ServiceManager {
         return this.getReviewContextInheritanceService();
       case 'missedTradeService':
         return await this.getMissedTradeService();
+      case 'plannedTradeService':
+        return await this.getPlannedTradeService();
       case 'backtestTradeService':
         return await this.getBacktestTradeService();
       case 'accountPageService':
@@ -530,9 +561,35 @@ export class ServiceManager {
   }
 
   
+  private listVerifiedShares(
+    before: string | null
+  ): Promise<VerifiedSharePage> {
+    return this.requestVerifiedShares((client) => client.list(before));
+  }
+
+  private async requestVerifiedShares<T>(
+    request: (client: VerifiedShareClient) => Promise<T>
+  ): Promise<T> {
+    if (!BackendSecretStorage.getAuthToken(this.plugin)) {
+      throw new VerifiedSharesUnavailableError(true);
+    }
+    try {
+      return await request(new VerifiedShareClient());
+    } catch (error) {
+      logger.debug('Verified share links unavailable', error);
+      throw new VerifiedSharesUnavailableError(false);
+    }
+  }
+
   private createLazyTradeActions(): Pick<
     ActionDefinitions,
-    'trade.create' | 'trade.update' | 'trade.set_type' | 'trade.delete'
+    | 'trade.create'
+    | 'trade.update'
+    | 'trade.set_type'
+    | 'trade.delete'
+    | 'trade.repair_properties'
+    | 'trade.create_plan'
+    | 'trade.set_plan_outcome'
   > {
     let identities: Promise<
       readonly [AgentTradeIdentityService, AgentEntityIdentityService]
@@ -560,6 +617,7 @@ export class ServiceManager {
       instruments: this.createTradeInstrumentCatalog(),
       getGlobalCurrency: () => this.plugin.settings.general?.currency || 'USD',
       forexRates: this.createForexRateLookup(),
+      getRiskAccounts: () => readRiskBalanceAccounts(this.plugin),
     };
     const lifecycle = async () => {
       const [tradeIdentityService, entityIdentityService] =
@@ -571,16 +629,36 @@ export class ServiceManager {
         writer: this.getTradeNoteWriter(),
       });
     };
+    const plans = async () => {
+      const [tradeIdentityService, entityIdentityService] =
+        await loadIdentities();
+      return createTradePlanActions({
+        getPlannedTradeService: () => this.getPlannedTradeService(),
+        tradeIdentityService,
+        entityIdentityService,
+        tradeService: this.getTradeService(),
+        instruments: details.instruments,
+        getAvailableTags: labels.getAvailableTags,
+      });
+    };
     return {
       'trade.create': lazyAction(async () => {
         const [tradeIdentityService, entityIdentityService] =
           await loadIdentities();
         return new TradeCreateAction({
+          getPercentRiskDefault: () =>
+            getDefaultRiskMode(this.plugin.settings.trade.defaultRiskMode) ===
+            'percent'
+              ? getDefaultRiskPercent(
+                  this.plugin.settings.trade.defaultRiskPercent
+                )
+              : undefined,
           tradeIdentityService,
           entityIdentityService,
           customFields: this.getCustomFieldsService(),
           writer: this.getTradeNoteWriter(),
           tradeService: this.getTradeService(),
+          getPlannedTradeService: () => this.getPlannedTradeService(),
           ...details,
           ...labels,
         });
@@ -588,22 +666,50 @@ export class ServiceManager {
       'trade.update': lazyAction(async () => {
         const [tradeIdentityService, entityIdentityService] =
           await loadIdentities();
-        return new TradeUpdateAction({
-          tradeIdentityService,
-          entityIdentityService,
-          customFields: this.getCustomFieldsService(),
-          tradeService: this.getTradeService(),
-          writer: this.getTradeNoteWriter(),
-          ...details,
-          ...labels,
-        });
+        return (await plans()).routeUpdate(
+          new TradeUpdateAction({
+            tradeIdentityService,
+            entityIdentityService,
+            customFields: this.getCustomFieldsService(),
+            tradeService: this.getTradeService(),
+            writer: this.getTradeNoteWriter(),
+            tradeReview: createTradeReviewAnswerSource({
+              resolveReviewFile: async (review, signal) =>
+                (await this.getAgentReviewReadService()).resolveFile(
+                  review,
+                  signal
+                ),
+              readContent: (file) => this.app.vault.read(file),
+              readFrontmatter: (file) => readCurrentFrontmatter(this.app, file),
+              tradeSettings: () => this.plugin.settings.trade,
+              balanceLookup: () =>
+                fetchBreakEvenAccountBalanceLookup(this.plugin),
+            }),
+            ...details,
+            ...labels,
+          })
+        );
       }),
-      'trade.set_type': lazyAction(
-        async () => (await lifecycle())['trade.set_type']
+      'trade.set_type': lazyAction(async () =>
+        (await plans()).routeSetType((await lifecycle())['trade.set_type'])
       ),
-      'trade.delete': lazyAction(
-        async () => (await lifecycle())['trade.delete']
+      'trade.delete': lazyAction(async () =>
+        (await plans()).routeDelete((await lifecycle())['trade.delete'])
       ),
+      'trade.create_plan': lazyAction(
+        async () => (await plans())['trade.create_plan']
+      ),
+      'trade.set_plan_outcome': lazyAction(
+        async () => (await plans())['trade.set_plan_outcome']
+      ),
+      'trade.repair_properties': lazyAction(async () => {
+        const [tradeIdentityService] = await loadIdentities();
+        return createTradeRepairActions({
+          app: this.app,
+          tradeIdentityService,
+          unreadableNotes: this.unreadableTradeNotes,
+        })['trade.repair_properties'];
+      }),
     };
   }
 
@@ -625,6 +731,7 @@ export class ServiceManager {
         resolveImageUrl: (url, sourcePath) =>
           resolveImageInput(this.app, url, sourcePath),
         downloadImageUpload: (uploadId) => downloadAgentImageUpload(uploadId),
+        getPlannedTradeService: () => this.getPlannedTradeService(),
       }));
     return {
       'trade.add_images': lazyAction(
@@ -731,6 +838,26 @@ export class ServiceManager {
     );
   }
 
+  public getMistakeService(): Promise<MistakeService> {
+    return this.lazyService(
+      'mistakeService',
+      'Mistake service',
+      async () => {
+        const tradeService = this.getTradeService();
+        const service = await lazyLoad(
+          () =>
+            new MistakeService(this.app, tradeService, {
+              namespace: 'mistake',
+            }),
+          'MistakeService'
+        );
+        service.setPlugin(this.plugin);
+        return service;
+      },
+      (service) => this.cleanupDataService(service)
+    );
+  }
+
   
   public getDRCService(): Promise<DRCService> {
     return this.lazyService(
@@ -798,6 +925,28 @@ export class ServiceManager {
         ),
       (service) => this.cleanupDataService(service)
     );
+  }
+
+  public getPlannedTradeService(): Promise<PlannedTradeService> {
+    return this.lazyService(
+      'plannedTradeService',
+      'Planned trade service',
+      () =>
+        lazyLoad(
+          () =>
+            new PlannedTradeService(
+              this.app,
+              this.plugin,
+              this.getFolderPathService()
+            ),
+          'PlannedTradeService'
+        ),
+      (service) => service.cleanup()
+    );
+  }
+
+  public getLoadedPlannedTradeService(): PlannedTradeService | null {
+    return this.lazyServices.plannedTradeService ?? null;
   }
 
   
@@ -1093,17 +1242,24 @@ export class ServiceManager {
       'agentTradeIdentityService',
       'Agent trade identity',
       async () => {
-        const missedTradeService = await this.getMissedTradeService();
+        const tradeService = this.getTradeService();
         return lazyLoad(
           () =>
             new AgentTradeIdentityService(
               this.app,
-              missedTradeService,
-              this.getFolderPathService()
+              new AgentTradeIndex({
+                app: this.app,
+                folderPathService: this.getFolderPathService(),
+                whenVaultReady: () => tradeService.waitForTradeDataReady(),
+                readTradeDataRow: (file, frontmatter) =>
+                  tradeService.readTradeDataRow(file, frontmatter),
+              }),
+              this.unreadableTradeNotes
             ),
           'AgentTradeIdentityService'
         );
-      }
+      },
+      (service) => service.dispose()
     );
   }
 
@@ -1210,14 +1366,12 @@ export class ServiceManager {
         
         
         if (!isOpen()) throw cancelledInitialization(AGENT_TRADE_READ);
-        const tradeService = this.getTradeService();
         const customFieldsService = this.getCustomFieldsService();
         const service = await lazyLoad(
           () =>
             new AgentTradeReadService({
               plugin: this.plugin,
               tradeIdentityService,
-              tradeService,
               entityIdentityService,
               setupService,
               drcService,
@@ -1229,7 +1383,7 @@ export class ServiceManager {
                 }
                 return this._agentTradeReadImageGalleryService;
               },
-              readFrontmatter: (file) => readCurrentFrontmatter(this.app, file),
+              getPlannedTradeService: () => this.getPlannedTradeService(),
             }),
           'AgentTradeReadService'
         );
@@ -1281,6 +1435,11 @@ export class ServiceManager {
               plugin: this.plugin,
               tradeService,
               getTradeReadService: () => this.getAgentTradeReadService(),
+              listMistakeNames: async () => {
+                const mistakeService = await this.getMistakeService();
+                const mistakes = await mistakeService.listExistingMistakes();
+                return mistakes.map(({ name }) => name);
+              },
               identityService,
             }),
           'AgentAnalyticsReadService'
@@ -1347,7 +1506,7 @@ export class ServiceManager {
 
   public getAgentToolRegistry(): AgentToolRegistry {
     if (!this._agentToolRegistry) {
-      const registry = new AgentToolRegistry();
+      const registry = new AgentToolRegistry(this.unreadableTradeNotes);
       registry.register({
         tool: 'apply_changes',
         handler: createApplyChangesHandler({
@@ -1363,8 +1522,8 @@ export class ServiceManager {
             currency: this.plugin.settings.general?.currency,
             ...this.plugin.settings.trade,
           }),
-          getTradeData: () =>
-            this.getTradeService().getTradeData({ fresh: true }),
+          getTradeData: async () =>
+            (await this.getAgentTradeIdentityService()).readTradeDataRows(),
           getAccountCatalog: async () =>
             (await this.getAccountPageService()).getAccountCatalogOrThrow(),
           getOrCreateAccountId: async (name) =>
@@ -1409,7 +1568,9 @@ export class ServiceManager {
             defaultYearly: this.plugin.settings.templates?.defaultYearly,
           }),
           getBuiltInReviewTemplates: () =>
-            ReviewTemplateService.getBuiltInTemplateSnapshot(),
+            ReviewTemplateService.getBuiltInTemplateSnapshot(
+              getBuiltInReviewLayoutEdition(this.plugin.settings)
+            ),
           getReviewWidgetCatalog: () => WIDGET_REGISTRY,
           getDashboardLayoutSettings: () => ({
             layouts: this.plugin.settings.dashboard?.layouts,
@@ -1425,6 +1586,8 @@ export class ServiceManager {
             topBreakdowns: this.plugin.settings.home?.topBreakdowns,
           }),
           getHomeWidgetCatalog: () => AVAILABLE_HOME_WIDGETS,
+          getHomePeriod: () =>
+            readHomePeriodSelection(this.plugin.uiStateManager.getState()),
           getOrCreateAccountId: async (name) =>
             (await this.getAgentEntityIdentityService()).getOrCreateAccountId(
               name
@@ -1463,6 +1626,18 @@ export class ServiceManager {
             this.readAgentPropChallengeSources(signal),
           getSavedDashboardComparisons: () => readSavedComparisons(this.plugin),
           dashboardFilterIdentities: this.createDashboardFilterIdentities(),
+          listVerifiedShares: (before) => this.listVerifiedShares(before),
+          getPublicName: () =>
+            this.requestVerifiedShares((client) => client.getPublicName()),
+          readMistakes: async () =>
+            (await this.getMistakeService()).listExistingMistakes(),
+          readMistakeTrades: async () => {
+            const tradeService = this.getTradeService();
+            await tradeService.waitForTradeDataReady();
+            return (await this.getMistakeService()).getMistakeTrades();
+          },
+          describeMistakeLinks: (mistake, signal) =>
+            this.createSetupLinkCodec().describe(mistake, signal),
         }),
       });
       registry.register({
@@ -1687,7 +1862,10 @@ export class ServiceManager {
           defaultQuarterly: this.plugin.settings.templates?.defaultQuarterly,
           defaultYearly: this.plugin.settings.templates?.defaultYearly,
         }),
-        getBuiltIns: () => ReviewTemplateService.getBuiltInTemplateSnapshot(),
+        getBuiltIns: () =>
+          ReviewTemplateService.getBuiltInTemplateSnapshot(
+            getBuiltInReviewLayoutEdition(this.plugin.settings)
+          ),
         getCatalog: () => WIDGET_REGISTRY,
         saveSettings: async (settings) => {
           const previousReviewV2 = this.plugin.settings.reviewV2;
@@ -2183,11 +2361,6 @@ export class ServiceManager {
   }
 
   
-  public getActionBatchServiceIfInitialized(): ActionBatchService | null {
-    return this.lazyServices.actionBatchService ?? null;
-  }
-
-  
   public openAgentActivity(): void {
     
     if (this.agentRequestsModal) return;
@@ -2435,6 +2608,30 @@ export class ServiceManager {
     };
   }
 
+  private createLazyMistakeActions(): ReturnType<typeof createMistakeActions> {
+    let loaded: Promise<ReturnType<typeof createMistakeActions>> | null = null;
+    const load = () =>
+      (loaded ??= this.getMistakeService().then(
+        (mistakeService) =>
+          createMistakeActions({
+            readMistakes: () => mistakeService.listExistingMistakes(),
+            mistakeService,
+            links: this.createSetupLinkCodec(),
+            getTagCatalog: () =>
+              this.getOptionsServiceSync().getOptions(OptionType.TAG),
+          }),
+        (error: unknown) => {
+          loaded = null;
+          throw error;
+        }
+      ));
+    return {
+      'mistake.update': lazyAction(
+        async () => (await load())['mistake.update']
+      ),
+    };
+  }
+
   
   
   public getAgentChangeHistory(): AgentChangeHistory {
@@ -2672,8 +2869,16 @@ export class ServiceManager {
                     this.getTradeService().getCurrentTradeMutationRevision(
                       path
                     ),
-                  runSerializedTradeWrite: (path, write) =>
-                    this.getTradeService().runSerializedNoteWrite(path, write),
+                  runSerializedTradeWrite: async (path, write) =>
+                    this.app.metadataCache.getCache(path)?.frontmatter?.type ===
+                    PLANNED_TRADE_NOTE_TYPE
+                      ? (
+                          await this.getPlannedTradeService()
+                        ).runSerializedWrite(write)
+                      : this.getTradeService().runSerializedNoteWrite(
+                          path,
+                          write
+                        ),
                   getAvailableTags: () =>
                     this.getOptionsServiceSync().getOptions(OptionType.TAG),
                   readOwnAnnotations: async (file) =>
@@ -2690,6 +2895,11 @@ export class ServiceManager {
                       changes,
                       guard
                     ),
+                }),
+                ...createVerifiedShareActions({
+                  list: (before) => this.listVerifiedShares(before),
+                  revoke: (code) => new VerifiedShareClient().revoke(code),
+                  now: () => new Date(),
                 }),
                 ...createDashboardComparisonActions({
                   getSaved: () => readSavedComparisons(this.plugin),
@@ -2724,8 +2934,13 @@ export class ServiceManager {
                   async () =>
                     new ReviewUpdateAction(await loadReviewDependencies())
                 ),
-                ...createOptionActions(this.createOptionCatalogPlanner()),
+                ...createOptionActions(
+                  this.createOptionCatalogPlanner(),
+                  async (change) =>
+                    (await this.getMistakeService()).syncCatalogNotes(change)
+                ),
                 ...this.createLazySetupActions(),
+                ...this.createLazyMistakeActions(),
                 ...createConfigurationActions({
                   settings: () => this.getSettingsPlanner(),
                   dashboardLayouts: () => this.getDashboardLayoutPlanner(),
@@ -2745,6 +2960,7 @@ export class ServiceManager {
                       title: action.title,
                       target: action.display.target,
                       changes: [...action.display.changes],
+                      titleKey: action.display.titleKey,
                       outcome: action.outcome,
                       inverse:
                         action.outcome === 'applied'
@@ -2932,6 +3148,11 @@ export class ServiceManager {
       delete this.lazyServices.setupService;
     }
 
+    if (this.lazyServices.mistakeService) {
+      await this.cleanupDataService(this.lazyServices.mistakeService);
+      delete this.lazyServices.mistakeService;
+    }
+
     if (this.lazyServices.monthlyReviewService) {
       await this.cleanupDataService(this.lazyServices.monthlyReviewService);
       delete this.lazyServices.monthlyReviewService;
@@ -2950,6 +3171,11 @@ export class ServiceManager {
     if (this.lazyServices.missedTradeService) {
       await this.cleanupDataService(this.lazyServices.missedTradeService);
       delete this.lazyServices.missedTradeService;
+    }
+
+    if (this.lazyServices.plannedTradeService) {
+      this.lazyServices.plannedTradeService.cleanup();
+      delete this.lazyServices.plannedTradeService;
     }
 
     if (this.lazyServices.backtestTradeService) {
@@ -2971,6 +3197,11 @@ export class ServiceManager {
       await CustomDataService.unloadSharedIndexManager();
     } catch (error) {
       console.error('Error cleaning up CustomDataService:', error);
+    }
+
+    if (this.lazyServices.agentTradeIdentityService) {
+      this.lazyServices.agentTradeIdentityService.dispose();
+      delete this.lazyServices.agentTradeIdentityService;
     }
 
     if (this.lazyServices.weeklyReviewService) {

@@ -1,5 +1,3 @@
-
-
 export const VIEW_ACTIONS_STYLES = `
   .journalit-view-actions {
     --journalit-view-actions-time: 160ms;

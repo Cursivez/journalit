@@ -1,5 +1,3 @@
-
-
 import React, { useState } from 'react';
 import { BaseWidget, BaseWidgetProps } from './BaseWidget';
 import { PerformanceCalendar as SharedPerformanceCalendar } from '../../../charts/PerformanceCalendar';
@@ -9,7 +7,6 @@ import {
   COMPARE_SIDES,
   type CompareSide,
 } from '../../compare/CompareCharts';
-
 
 const CalendarSideSwitch: React.FC<{
   side: CompareSide;
@@ -38,7 +35,6 @@ const CalendarSideSwitch: React.FC<{
   </div>
 );
 
-
 const PerformanceCalendarComponent: React.FC<BaseWidgetProps> = () => {
   const [side, setSide] = useState<CompareSide>('a');
   return (
@@ -63,6 +59,5 @@ const PerformanceCalendarComponent: React.FC<BaseWidgetProps> = () => {
     </BaseWidget>
   );
 };
-
 
 export const PerformanceCalendar = React.memo(PerformanceCalendarComponent);

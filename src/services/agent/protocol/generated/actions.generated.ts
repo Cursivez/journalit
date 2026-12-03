@@ -1,6 +1,8 @@
 
 
 
+export type SetupIdList = string[]
+
 export type StopLossList = PlannedTarget[]
 
 export type TakeProfitList = PlannedTarget[]
@@ -43,6 +45,10 @@ field_id: string
 value: ((string | number | string[]) | null)
 }[]
 
+export type LabelList = string[]
+
+export type PlanItems = PlanItem[]
+
 export type SettingsFavoriteAccounts = string[]
 
 export type SettingsFavoriteAccounts1 = string[]
@@ -52,8 +58,6 @@ export type BoundedJSONArray = ((string | number | boolean | null) | BoundedJSON
 export type WidgetPlacements = WidgetPlacement[]
 
 export type WorkflowQuestions = TradeGateQuestion[]
-
-export type LabelList = string[]
 
 export type PreferenceList = string[]
 
@@ -71,7 +75,7 @@ export type DashboardStatusValues = ("open" | "win" | "loss" | "breakeven" | "ca
 
 export type TradeTypeValues = ("regular" | "missed" | "backtest")[]
 
-export type ReviewStatusValues = ("reviewed" | "unreviewed")[]
+export type ReviewStatusValues = ("reviewed" | "unreviewed" | "skipped")[]
 
 export type RatingValues = ("5" | "4" | "3" | "2" | "1" | "unrated")[]
 
@@ -101,10 +105,25 @@ input: TradeSetTypeInput
 summary: TradeSetTypeSummary
 result: TradeSetTypeResult
 }
+"trade.create_plan": {
+input: TradeCreatePlanInput
+summary: TradeCreatePlanSummary
+result: TradeCreatePlanResult
+}
+"trade.set_plan_outcome": {
+input: TradeSetPlanOutcomeInput
+summary: TradeSetPlanOutcomeSummary
+result: TradeSetPlanOutcomeResult
+}
 "trade.delete": {
 input: TradeDeleteInput
 summary: TradeDeleteSummary
 result: TradeDeleteResult
+}
+"trade.repair_properties": {
+input: TradeRepairPropertiesInput
+summary: TradeRepairPropertiesSummary
+result: TradeRepairPropertiesResult
 }
 "trade.add_images": {
 input: TradeAddImagesInput
@@ -240,6 +259,11 @@ result: MistakeMergeResult
 input: MistakeDeleteInput
 summary: MistakeDeleteResult
 result: MistakeDeleteResult
+}
+"mistake.update": {
+input: MistakeUpdateInput
+summary: MistakeUpdateSummary
+result: MistakeUpdateResult
 }
 "account_type.create": {
 input: AccountTypeCreateInput
@@ -596,6 +620,11 @@ input: DashboardComparisonDeleteInput
 summary: DashboardComparisonDeleteSummary
 result: DashboardComparisonDeleteResult
 }
+"verified_share.revoke": {
+input: VerifiedShareRevokeInput
+summary: VerifiedShareRevokeSummary
+result: VerifiedShareRevokeResult
+}
 }
 
 export interface TradeCreateInput {
@@ -629,12 +658,14 @@ contract_size?: number
 
 leverage_ratio?: number
 setup_id?: string
+setup_ids?: SetupIdList
 account_id?: string
 stop_loss?: number
 stop_losses?: StopLossList
 take_profit?: number
 take_profits?: TakeProfitList
 risk_amount?: number
+risk_from_balance?: RiskFromBalance
 ideal_exits?: IdealExitList
 
 mae?: number
@@ -675,6 +706,10 @@ thesis?: string
 rating?: (0.5 | 1 | 1.5 | 2 | 2.5 | 3 | 3.5 | 4 | 4.5 | 5)
 
 notes?: string
+
+plan_trade_id?: string
+
+account_ids?: string[]
 }
 
 export interface Executions {
@@ -702,6 +737,12 @@ price: number
 close_percent?: number
 
 size?: number
+}
+
+export interface RiskFromBalance {
+percent: number
+
+account_id?: string
 }
 
 export interface IdealExit {
@@ -732,6 +773,8 @@ executions?: Executions
 entry_time?: string
 status: ("open" | "partially_closed" | "closed")
 pnl: (number | null)
+
+risk_amount?: (number | null)
 }
 export interface TradeCreateResult {
 trade_id: string
@@ -753,6 +796,7 @@ remove_executions?: true
 ideal_exits?: IdealExitList
 dividends?: DividendList
 custom_fields?: CustomFieldChanges
+review_answers?: TradeReviewAnswers
 }
 export interface FieldChanges {
 
@@ -782,11 +826,14 @@ leverage_ratio?: (number | null)
 entry_time?: string
 
 exit_time?: string
+
 setup_id?: (string | null)
+setup_ids?: SetupIdList
 account_id?: (string | null)
 stop_loss?: (number | null)
 take_profit?: (number | null)
 risk_amount?: (number | null)
+risk_from_balance?: RiskFromBalance
 
 mae?: (number | null)
 
@@ -822,9 +869,21 @@ thesis?: (string | null)
 
 reviewed?: boolean
 
+review_skipped?: boolean
+
 rating?: ((0.5 | 1 | 1.5 | 2 | 2.5 | 3 | 3.5 | 4 | 4.5 | 5) | null)
 
 notes?: string
+
+plan_date?: string
+
+trigger?: (string | null)
+
+planned_entry?: (number | null)
+
+planned_size?: (number | null)
+
+plan_trade_id?: (string | null)
 }
 
 export interface OptionContract1 {
@@ -833,6 +892,20 @@ strike: number
 expiration: string
 
 contract_size?: number
+}
+
+export interface TradeReviewAnswers {
+review: ReviewIdentity
+
+answers: {
+
+question_id: string
+answer: string
+}[]
+}
+export interface ReviewIdentity {
+period: ("day" | "week" | "month" | "quarter" | "year")
+period_start: string
 }
 
 export interface TradeUpdateSummary {
@@ -852,6 +925,7 @@ remove_executions?: true
 ideal_exits?: IdealExitList
 dividends?: DividendList
 custom_fields?: CustomFieldChanges
+review_answers?: TradeReviewAnswers
 }
 export interface TradeUpdateResult {
 trade_id: string
@@ -874,16 +948,96 @@ export interface TradeSetTypeResult {
 trade_id: string
 trade_revision: number
 }
+
+export interface TradeCreatePlanInput {
+
+instrument: string
+asset_type: ("stock" | "futures" | "forex" | "crypto" | "options" | "cfd")
+direction: ("long" | "short")
+
+plan_date: string
+account_id?: string
+setup_id?: string
+
+planned_entry?: number
+
+planned_size?: number
+stop_losses?: StopLossList
+take_profits?: TakeProfitList
+
+trigger?: string
+tags?: LabelBatch
+}
+
+export interface TradeCreatePlanSummary {
+
+instrument: string
+asset_type: ("stock" | "futures" | "forex" | "crypto" | "options" | "cfd")
+direction: ("long" | "short")
+
+plan_date: string
+}
+export interface TradeCreatePlanResult {
+trade_id: string
+trade_revision: number
+}
+
+export interface TradeSetPlanOutcomeInput {
+trade_id: string
+
+outcome: ("open" | "taken" | "missed" | "not_triggered" | "cancelled")
+}
+export interface TradeSetPlanOutcomeSummary {
+trade_id: string
+base_revision: number
+
+source_outcome: ("open" | "taken" | "missed" | "not_triggered" | "cancelled")
+
+target_outcome: ("open" | "taken" | "missed" | "not_triggered" | "cancelled")
+}
+export interface TradeSetPlanOutcomeResult {
+trade_id: string
+trade_revision: number
+}
 export interface TradeDeleteInput {
 trade_id: string
 }
 export interface TradeDeleteSummary {
 trade_id: string
-trade_type: ("regular" | "missed" | "backtest")
+
+trade_type: ("regular" | "missed" | "backtest" | "planned")
 base_revision: number
 }
 export interface TradeDeleteResult {
 trade_id: string
+}
+export interface TradeRepairPropertiesInput {
+
+path: string
+
+properties: PropertyRepair[]
+}
+export interface PropertyRepair {
+name: string
+
+value?: (string | number | boolean | null)
+}
+export interface TradeRepairPropertiesSummary {
+path: string
+
+properties: PropertyRepairChange[]
+}
+export interface PropertyRepairChange {
+name: string
+
+before: string
+
+after: string
+}
+export interface TradeRepairPropertiesResult {
+path: string
+
+trade_id?: string
 }
 
 export interface TradeAddImagesInput {
@@ -974,10 +1128,6 @@ media_ids: string[]
 export interface ReviewCreateInput {
 review: ReviewIdentity
 content: Content
-}
-export interface ReviewIdentity {
-period: ("day" | "week" | "month" | "quarter" | "year")
-period_start: string
 }
 export interface Content {
 summary?: string
@@ -1591,6 +1741,49 @@ affected_review_count: number
 affected_note_count: number
 message: string
 }
+export interface MistakeUpdateInput {
+
+name: string
+
+expected_revision: string
+fields: MistakeFields
+}
+
+export interface MistakeFields {
+
+status?: ("active" | "archived")
+color?: (string | null)
+tags?: LabelList
+plan_items?: PlanItems
+
+notes?: string
+
+linked_notes?: ({
+trade_id: string
+} | {
+review: ReviewIdentity
+} | {
+setup_id: string
+} | {
+key: string
+})[]
+}
+export interface PlanItem {
+label: string
+done: boolean
+}
+export interface MistakeUpdateSummary {
+
+name: string
+base_revision: string
+
+changed_fields: ("status" | "color" | "tags" | "plan_items" | "notes" | "linked_notes")[]
+}
+export interface MistakeUpdateResult {
+
+name: string
+revision: string
+}
 export interface AccountTypeCreateInput {
 
 values: CreateAccountTypeValue[]
@@ -1858,7 +2051,7 @@ message: string
 export interface SettingsSetRiskDisplaySummary {
 action: "set_risk_display"
 
-changed_fields: ("default_risk_amount" | "display_r_multiples" | "hide_dollar_amounts_in_shares" | "hide_dollar_amounts_in_r_mode" | "mae_mfe_input_mode" | "mae_mfe_display_unit")[]
+changed_fields: ("default_risk_amount" | "default_risk_mode" | "default_risk_percent" | "display_r_multiples" | "hide_dollar_amounts_in_shares" | "hide_dollar_amounts_in_r_mode" | "verified_share_marks" | "mae_mfe_input_mode" | "mae_mfe_display_unit")[]
 message: string
 }
 export interface SettingsSetBreakEvenSummary {
@@ -1882,7 +2075,7 @@ message: string
 export interface SettingsSetEconomicCalendarSummary {
 action: "set_economic_calendar"
 
-changed_fields: ("auto_import" | "currencies" | "impacts" | "include_holidays")[]
+changed_fields: ("auto_import" | "currencies" | "impacts" | "include_holidays" | "impact_overrides")[]
 message: string
 }
 export interface SettingsSetSessionScheduleSummary {
@@ -1945,11 +2138,17 @@ export interface SettingsRiskDisplay {
 revision: string
 default_risk_amount: number
 
+default_risk_mode?: ("fixed" | "percent")
+
+default_risk_percent?: number
+
 display_r_multiples: boolean
 
 hide_dollar_amounts_in_shares: boolean
 
 hide_dollar_amounts_in_r_mode?: boolean
+
+verified_share_marks?: boolean
 mae_mfe_input_mode: ("price" | "dollar")
 mae_mfe_display_unit: ("dollar" | "ticks")
 }
@@ -2003,6 +2202,18 @@ currencies: ("AUD" | "CAD" | "CHF" | "EUR" | "GBP" | "JPY" | "NZD" | "USD")[]
 impacts: ("none" | "low" | "medium" | "high")[]
 
 include_holidays: boolean
+
+impact_overrides?: SettingsCalendarImpactOverride[]
+}
+
+export interface SettingsCalendarImpactOverride {
+
+source: string
+
+event: string
+
+currency: string
+impact: ("none" | "low" | "medium" | "high")
 }
 
 export interface SettingsSessionSchedule {
@@ -2096,11 +2307,17 @@ export interface SettingsRiskDisplayValues {
 
 default_risk_amount?: number
 
+default_risk_mode?: ("fixed" | "percent")
+
+default_risk_percent?: number
+
 display_r_multiples?: boolean
 
 hide_dollar_amounts_in_shares?: boolean
 
 hide_dollar_amounts_in_r_mode?: boolean
+
+verified_share_marks?: boolean
 
 mae_mfe_input_mode?: ("price" | "dollar")
 
@@ -2210,6 +2427,8 @@ currencies?: ("AUD" | "CAD" | "CHF" | "EUR" | "GBP" | "JPY" | "NZD" | "USD")[]
 impacts?: ("none" | "low" | "medium" | "high")[]
 
 include_holidays?: boolean
+
+impact_overrides?: SettingsCalendarImpactOverride[]
 }
 export interface SettingsSetEconomicCalendarResult {
 
@@ -3455,4 +3674,21 @@ name: string
 }
 export interface DashboardComparisonDeleteResult {
 comparison_id: string
+}
+
+export interface VerifiedShareRevokeInput {
+
+code: string
+}
+export interface VerifiedShareRevokeSummary {
+
+code: string
+instrument?: string
+created_at?: string
+already_revoked: boolean
+}
+export interface VerifiedShareRevokeResult {
+
+code: string
+revoked_at: string
 }

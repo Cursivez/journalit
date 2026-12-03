@@ -64,7 +64,6 @@ export function PropChallengeField(
   const id = useId();
   const labelId = `${id}-label`;
   const descriptionId = `${id}-description`;
-  
   const control = (() => {
     switch (props.kind) {
       case 'input':

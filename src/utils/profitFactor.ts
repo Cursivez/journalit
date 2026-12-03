@@ -1,4 +1,3 @@
-
 export function calculateProfitFactor(
   grossProfit: number,
   grossLossAbs: number

@@ -1,5 +1,3 @@
-
-
 import { t } from '../../../../lang/helpers';
 import {
   formatDateDisplay,
@@ -20,7 +18,6 @@ export interface PropChallengeLedgerHelp {
   description: string;
   example: string;
 }
-
 
 export function propChallengeRuleDescription(
   rule: ExecutablePropChallengeRule | PropChallengeRuleEvaluation
@@ -112,7 +109,6 @@ function drawdownHelp(
       : params
   );
 }
-
 
 export function propChallengeRuleHelp(
   rule: PropChallengeRuleEvaluation,
@@ -245,7 +241,6 @@ export function propChallengeRuleHelp(
     }
   }
 }
-
 
 export function propChallengePayoutRequirementHelp(
   requirement: PropChallengePayoutRequirement,

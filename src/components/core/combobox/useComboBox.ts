@@ -7,7 +7,6 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from 'react';
-import { Notice } from 'obsidian';
 import { t } from '../../../lang/helpers';
 import { useAnchoredMenuPosition } from '../../shared/menus/useAnchoredMenuPosition';
 import { usePopupDismiss } from '../../shared/menus/usePopupDismiss';
@@ -15,7 +14,9 @@ import {
   getComboBoxItems,
   normalizeComboBoxOptions,
   type ComboBoxItem,
+  type ComboBoxSuggestion,
 } from './comboBoxOptions';
+import { notifyError } from '../../../utils/notify';
 
 interface ComboBoxBaseProps {
   options: readonly string[];
@@ -26,12 +27,13 @@ interface ComboBoxBaseProps {
   placeholder?: string;
   error?: string;
   helperText?: string;
-  
   onSaveOption?: (option: string) => void | Promise<void>;
   required?: boolean;
   disabled?: boolean;
   portalDropdown?: boolean;
-  
+  getSuggestions?: (query: string) => readonly ComboBoxSuggestion[];
+  suggestionsHeading?: string;
+  optionsHeading?: string;
   favorites?: {
     values: readonly string[];
     onToggle: (value: string) => void;
@@ -66,7 +68,6 @@ const activeItemIndex = (
   );
 };
 
-
 const comboBoxInputValue = (
   props: ComboBoxProps,
   editingQuery: string | null,
@@ -76,7 +77,6 @@ const comboBoxInputValue = (
   if (props.isMulti || !props.value) return '';
   return getOptionLabel(props.value);
 };
-
 
 export function useComboBox(props: ComboBoxProps) {
   const {
@@ -110,6 +110,10 @@ export function useComboBox(props: ComboBoxProps) {
     isMulti: props.isMulti === true,
     allowCreate,
     getOptionLabel,
+    suggestions:
+      isOpen && query?.trim() && props.getSuggestions
+        ? props.getSuggestions(query)
+        : undefined,
   });
   const activeIndex = activeItemIndex(items, isOpen, active);
   const activeId = activeIndex < 0 ? undefined : `${listId}-${activeIndex}`;
@@ -146,7 +150,6 @@ export function useComboBox(props: ComboBoxProps) {
   });
 
   useLayoutEffect(() => {
-    
     if (!activeId || !active?.keyboard) return;
     const list = popupRef.current;
     const option = list?.ownerDocument.getElementById(activeId);
@@ -171,14 +174,13 @@ export function useComboBox(props: ComboBoxProps) {
       close();
     }
     const saveOption = props.onSaveOption;
-    if (item.kind === 'create' && saveOption) {
-      
+    if (item.kind !== 'option' && saveOption) {
       void (async () => {
         try {
           await saveOption(item.value);
         } catch (saveError) {
           console.error('Failed to save combobox option:', saveError);
-          new Notice(t('error.options.save-failed'));
+          notifyError(t('error.options.save-failed'));
         }
       })();
     }
@@ -222,7 +224,6 @@ export function useComboBox(props: ComboBoxProps) {
     }
     if (event.ctrlKey || event.metaKey || event.shiftKey) return;
     if (favorites && isOpen && event.altKey && event.key === 'Enter') {
-      
       event.preventDefault();
       event.stopPropagation();
       const item = items[activeIndex];
@@ -259,17 +260,15 @@ export function useComboBox(props: ComboBoxProps) {
         items[activeIndex] ??
         items.find(
           (candidate) =>
-            candidate.kind === 'option' &&
+            candidate.kind !== 'create' &&
             (candidate.label.toLocaleLowerCase() === search ||
               candidate.value.toLocaleLowerCase() === search)
         ) ??
         items.find((candidate) => candidate.kind === 'create');
       if (item) select(item);
     }
-    
   };
 
-  
   if (disabled && open) close();
 
   return {
@@ -291,7 +290,6 @@ export function useComboBox(props: ComboBoxProps) {
     select,
     remove,
     onKeyDown,
-    
     keyShortcuts: favorites ? 'Alt+Enter' : undefined,
     changeQuery,
     clear,

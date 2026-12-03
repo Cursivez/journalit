@@ -1,57 +1,57 @@
 import React, { useCallback, useState } from 'react';
 import { t } from '../../../../lang/helpers';
-import { resolveImageInput } from '../../../../utils/imageMediaUtils';
-import { getApp } from '../../../../utils/obsidian';
+import type { TradeImageUrlResult } from '../types';
+import { Input } from '../../../core/Input';
 
 interface TradeAttachmentUrlInputProps {
-  sourcePath: string;
-  hasImage: (imagePath: string) => boolean;
-  onAddImagePath: (imagePath: string) => void | Promise<void>;
+  onAddImageUrl: (url: string) => Promise<TradeImageUrlResult>;
 }
 
 export const TradeAttachmentUrlInput: React.FC<
   TradeAttachmentUrlInputProps
-> = ({ sourcePath, hasImage, onAddImagePath }) => {
+> = ({ onAddImageUrl }) => {
   const [imageUrl, setImageUrl] = useState('');
   const [urlError, setUrlError] = useState<string | null>(null);
+  const [isResolving, setIsResolving] = useState(false);
 
-  const handleAdd = useCallback(() => {
+  const handleAdd = useCallback(async () => {
     const url = imageUrl.trim();
-    if (!url) return;
+    if (!url || isResolving) return;
 
-    let resolvedPath: string;
-    try {
-      resolvedPath = resolveImageInput(getApp(), url, sourcePath);
-    } catch {
-      setUrlError(t('image.uploader.error-invalid-url'));
-      return;
-    }
-
-    if (hasImage(resolvedPath)) {
-      setUrlError(t('form.field.image-duplicate-error'));
-      return;
-    }
-
-    void onAddImagePath(resolvedPath);
-    setImageUrl('');
+    setIsResolving(true);
     setUrlError(null);
-  }, [hasImage, imageUrl, onAddImagePath, sourcePath]);
+    try {
+      const resolved = await onAddImageUrl(url);
+      if (resolved.kind === 'invalid') {
+        setUrlError(t('image.uploader.error-invalid-url'));
+      } else if (resolved.kind === 'duplicate') {
+        setUrlError(t('form.field.image-duplicate-error'));
+      } else {
+        setImageUrl('');
+      }
+    } finally {
+      setIsResolving(false);
+    }
+  }, [imageUrl, isResolving, onAddImageUrl]);
 
   return (
     <>
       <div className="journalit-image-url-container">
-        <input
+        <Input
           type="text"
-          className={`journalit-image-url-input${urlError ? ' has-error' : ''}`}
+          containerClassName="journalit-image-url-field"
+          className={`journalit-image-url-input${urlError ? ' error' : ''}`}
+          aria-invalid={urlError ? true : undefined}
+          disabled={isResolving}
           value={imageUrl}
-          onChange={(event) => {
-            setImageUrl(event.target.value);
+          onChange={(nextValue: string) => {
+            setImageUrl(nextValue);
             setUrlError(null);
           }}
           onKeyDown={(event) => {
             if (event.key !== 'Enter') return;
             event.preventDefault();
-            handleAdd();
+            void handleAdd();
           }}
           placeholder={t('form.field.image-url-placeholder')}
           aria-label={t('image.uploader.url-input-aria')}
@@ -59,8 +59,8 @@ export const TradeAttachmentUrlInput: React.FC<
         <button
           type="button"
           className={`journalit-image-url-button${imageUrl.trim() ? ' is-active' : ''}`}
-          onClick={handleAdd}
-          disabled={!imageUrl.trim()}
+          onClick={() => void handleAdd()}
+          disabled={isResolving || !imageUrl.trim()}
         >
           {t('button.add')}
         </button>

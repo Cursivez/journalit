@@ -1,5 +1,3 @@
-
-
 import React, { useState } from 'react';
 import { DropdownSelect } from '../../../shared/DropdownSelect';
 import { BaseWidget, BaseWidgetProps } from './BaseWidget';
@@ -19,7 +17,6 @@ import { CompareLegend, CompareTag } from '../../compare/CompareCharts';
 
 type TradesChartPoint = ReturnType<typeof prepareTradesChartData>[number];
 
-
 const plottedValue = (
   point: TradesChartPoint,
   displayRMultiples: boolean
@@ -29,7 +26,6 @@ const plottedValue = (
     ? point.rMultiple
     : null;
 };
-
 
 const CompareTradesMultiples: React.FC<{
   a: TradesChartPoint[];
@@ -87,7 +83,6 @@ const CompareTradesMultiples: React.FC<{
   );
 };
 
-
 const TRADE_LIMITS = [25, 50, 75, 100] as const;
 type TradeLimit = (typeof TRADE_LIMITS)[number];
 
@@ -103,7 +98,6 @@ const parseTradeLimit = (value: number): TradeLimit | null => {
   }
 };
 
-
 const TradesChartComponent: React.FC<BaseWidgetProps> = ({ dateFormat }) => {
   const plugin = usePlugin();
   const defaultRiskAmount = plugin?.settings?.trade?.defaultRiskAmount;
@@ -112,7 +106,6 @@ const TradesChartComponent: React.FC<BaseWidgetProps> = ({ dateFormat }) => {
   return (
     <BaseWidget dateFormat={dateFormat} skeletonType="bar-chart">
       {(data, _userDateFormat, filters, compare) => {
-        
         const limitedChartData = (source: typeof data) =>
           prepareTradesChartData(source.trades, defaultRiskAmount, plugin)
             .slice(-selectedLimit)
@@ -131,14 +124,12 @@ const TradesChartComponent: React.FC<BaseWidgetProps> = ({ dateFormat }) => {
             )
           : data.trades.slice(-selectedLimit);
 
-        
         const currencyOverride = data.metrics.isMultiCurrency
           ? data.metrics.conversionBaseCurrency
           : undefined;
 
         return (
           <div className="journalit-dashboard-trades-chart">
-            
             <div className="journalit-dashboard-trades-chart__header">
               <div className="journalit-dashboard-trades-chart__title">
                 {t('widget.tradesChart.name')}
@@ -170,7 +161,6 @@ const TradesChartComponent: React.FC<BaseWidgetProps> = ({ dateFormat }) => {
               </div>
             </div>
 
-            
             {compare ? (
               <CompareTradesMultiples
                 a={chartData}
@@ -207,6 +197,5 @@ const TradesChartComponent: React.FC<BaseWidgetProps> = ({ dateFormat }) => {
     </BaseWidget>
   );
 };
-
 
 export const TradesChart = React.memo(TradesChartComponent);

@@ -165,7 +165,6 @@ function removeVacatedMediaLines(
   return cleanedLines.join('\n');
 }
 
-
 export function removeTradeNoteMediaReferences(
   notes: string | undefined,
   removedMediaPaths: ReadonlySet<string>,
@@ -215,7 +214,6 @@ function normalizeVaultMediaPath(path: string): string {
   return segments.join('/');
 }
 
-
 export function snapshotTradeNoteMediaReferenceResolutions(
   content: string,
   resolveMediaPath: (target: string) => string | undefined,
@@ -239,7 +237,6 @@ export function snapshotTradeNoteMediaReferenceResolutions(
 
   return resolutions;
 }
-
 
 export function rewriteTradeNoteMediaReferences(
   content: string,

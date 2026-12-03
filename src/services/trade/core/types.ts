@@ -44,7 +44,6 @@ export interface TradeMutationInput {
   instrument?: string;
   assetType?: string;
   account?: string[];
-  
   clearAccountAssignment?: boolean;
   setup?: string[];
   mistake?: string[];
@@ -98,6 +97,7 @@ export interface TradeMutationInput {
   tradeReview?: unknown;
   reviewed?: boolean;
   reviewedAt?: string;
+  reviewSkipped?: boolean;
   tradeRating?: number;
   notes?: string;
   mtComment?: string;
@@ -125,9 +125,7 @@ export interface TradeMutationInput {
   canonicalBroker?: string;
   canonicalAccountDisplayName?: string;
   canonicalProjectionSchemaVersion?: number;
-  
   canonicalProjectionClearFields?: CanonicalProjectionClearField[];
-  
   clearUnsetFields?: readonly string[];
   tradeId?: string;
   schemaVersion?: number;
@@ -140,7 +138,6 @@ export interface TradeMutationInput {
   [key: string]: unknown;
 }
 
-
 export type TradeNoteKind = 'trade' | 'backtest-trade';
 
 export interface ExistingTradePathContext {
@@ -149,7 +146,6 @@ export interface ExistingTradePathContext {
   existingTicker?: string;
   existingType?: string;
   isMissedTrade?: boolean;
-  
   targetKind?: TradeNoteKind;
 }
 

@@ -1,7 +1,4 @@
-
-
 import type { GoalDirection, GoalType } from '../../../settings/types';
-
 
 export const GOAL_HEADER_KEYS = {
   atLeast: {
@@ -28,7 +25,6 @@ const AVERAGED_GOAL_TYPES: ReadonlySet<GoalType> = new Set([
   'expectancy',
 ]);
 
-
 export function aggregateGoalAccountTargets(
   type: GoalType,
   targets: readonly number[]
@@ -38,7 +34,6 @@ export function aggregateGoalAccountTargets(
   if (!AVERAGED_GOAL_TYPES.has(type)) return sum;
   return positive.length > 0 ? sum / positive.length : 0;
 }
-
 
 export const isValidGoalTarget = (type: GoalType, value: number): boolean =>
   Number.isFinite(value) && value > 0 && (type !== 'winRate' || value <= 100);

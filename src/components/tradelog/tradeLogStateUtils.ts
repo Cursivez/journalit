@@ -45,7 +45,8 @@ function hasActiveTradeLogResultFilters(filters: TradeLogFilters): boolean {
     filters.dateRange.some((date) => date !== null) ||
     filters.recentPeriod !== undefined ||
     (filters.tradeTypes.length > 0 &&
-      filters.tradeTypes.length < SELECTABLE_TRADE_TYPES_COUNT) ||
+      filters.tradeTypes.filter((type) => type !== 'planned').length <
+        SELECTABLE_TRADE_TYPES_COUNT) ||
     (filters.statuses.length > 0 &&
       filters.statuses.length < SELECTABLE_STATUSES_COUNT) ||
     filters.accounts.length > 0 ||
@@ -59,6 +60,8 @@ function hasActiveTradeLogResultFilters(filters: TradeLogFilters): boolean {
     filters.reviewStatus.length > 0 ||
     filters.ratings.length > 0 ||
     filters.marketBias.length > 0 ||
+    filters.planLinks.length > 0 ||
+    filters.planStatuses.length > 0 ||
     Object.values(filters.customFieldFilters).some(
       (values) => values.length > 0
     ) ||

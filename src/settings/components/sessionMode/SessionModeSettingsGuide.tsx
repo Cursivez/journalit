@@ -1,5 +1,3 @@
-
-
 import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
 import type JournalitPlugin from '../../../main';
 import { t } from '../../../lang/helpers';
@@ -95,7 +93,6 @@ const isTargetPresent = (selector: string): boolean =>
 
 interface SessionModeSettingsGuideProps {
   plugin: JournalitPlugin;
-  
   startImmediately: boolean;
 }
 
@@ -103,9 +100,6 @@ export const SessionModeSettingsGuide: React.FC<
   SessionModeSettingsGuideProps
 > = ({ plugin, startImmediately }) => {
   const titleId = useId();
-  
-  
-  
   const sentinelRef = useRef<HTMLSpanElement | null>(null);
   const [portalTarget, setPortalTarget] = useState<Element | null>(null);
   const [isVisible, setIsVisible] = useState(startImmediately);
@@ -146,8 +140,6 @@ export const SessionModeSettingsGuide: React.FC<
     [plugin]
   );
 
-  
-  
   const isVisibleRef = useRef(isVisible);
   useEffect(() => {
     isVisibleRef.current = isVisible;
@@ -170,7 +162,6 @@ export const SessionModeSettingsGuide: React.FC<
   const isLastStep =
     findNavigableModalGuideStep(STEPS, stepIndex + 1, 1, isTargetPresent) < 0;
 
-  
   useEffect(() => {
     if (!isVisible || !step.targetSelector) return;
     getModalGuideTargetElement(step.targetSelector)?.scrollIntoView({
@@ -207,9 +198,6 @@ export const SessionModeSettingsGuide: React.FC<
   const handleBack = useCallback(() => moveTo(-1), [moveTo]);
   const handleSkip = useCallback(() => finish('skipped'), [finish]);
 
-  
-  
-  
   const navigableSteps: number[] = [];
   for (
     let index = findNavigableModalGuideStep(STEPS, 0, 1, isTargetPresent);
@@ -218,8 +206,6 @@ export const SessionModeSettingsGuide: React.FC<
   ) {
     navigableSteps.push(index);
   }
-  
-  
   const stepsBefore = navigableSteps.filter(
     (index) => index < stepIndex
   ).length;

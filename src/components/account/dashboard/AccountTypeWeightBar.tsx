@@ -1,5 +1,3 @@
-
-
 import React, { useMemo } from 'react';
 import { t } from '../../../lang/helpers';
 import { AccountData } from '../../../services/account/types';
@@ -12,20 +10,18 @@ import { AccountTypeWeightLegend } from './AccountTypeWeightLegend';
 import { cssVars } from '../../../styles/inlineStylePolicy';
 import { useDisplayFormatter } from '../../../hooks/useDisplayPolicy';
 
-
 const EMPTY_EXCLUDED_TYPES: string[] = [];
 
 interface AccountTypeWeightBarProps {
-  accounts: AccountData[]; 
-  accountsByType: Record<string, AccountData[]>; 
-  accountTypesToDisplay: string[]; 
-  totalAUM: number; 
-  excludedTypes?: string[]; 
-  className?: string; 
-  showLegend?: boolean; 
-  minimumSegmentWidth?: number; 
+  accounts: AccountData[];
+  accountsByType: Record<string, AccountData[]>;
+  accountTypesToDisplay: string[];
+  totalAUM: number;
+  excludedTypes?: string[];
+  className?: string;
+  showLegend?: boolean;
+  minimumSegmentWidth?: number;
 }
-
 
 const WeightBarSegment: React.FC<{
   data: AccountTypeWeightData;
@@ -33,8 +29,6 @@ const WeightBarSegment: React.FC<{
 }> = ({ data, minimumWidth = 2 }) => {
   const { shouldMask } = useDisplayFormatter();
   const isPercentageMasked = shouldMask('percentage');
-  
-  
   const segmentWidth = isPercentageMasked
     ? 1
     : Math.max(data.aumWeightPercent, minimumWidth);
@@ -50,7 +44,6 @@ const WeightBarSegment: React.FC<{
   );
 };
 
-
 export const AccountTypeWeightBar: React.FC<AccountTypeWeightBarProps> = ({
   accounts,
   accountsByType,
@@ -64,7 +57,6 @@ export const AccountTypeWeightBar: React.FC<AccountTypeWeightBarProps> = ({
   const { shouldMask } = useDisplayFormatter();
   const isPercentageMasked = shouldMask('percentage');
 
-  
   const weightData = useMemo(() => {
     return calculateAccountTypeWeights(
       accounts,
@@ -81,13 +73,10 @@ export const AccountTypeWeightBar: React.FC<AccountTypeWeightBarProps> = ({
     excludedTypes,
   ]);
 
-  
   const { segments } = useMemo(() => {
-    
-    return filterSignificantSegments(weightData, 0); 
+    return filterSignificantSegments(weightData, 0);
   }, [weightData]);
 
-  
   if (segments.length === 0) {
     return null;
   }
@@ -115,7 +104,6 @@ export const AccountTypeWeightBar: React.FC<AccountTypeWeightBarProps> = ({
         ))}
       </div>
 
-      
       {showLegend && (
         <AccountTypeWeightLegend
           weightData={weightData}

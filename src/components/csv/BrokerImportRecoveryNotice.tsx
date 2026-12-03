@@ -10,11 +10,9 @@ interface BrokerImportRecoveryNoticeProps {
   iconSize: number;
   onSwitchSource?: () => void;
   actionLabel?: string;
-  
   continueLabel?: string;
   onContinue?: () => void;
   guideLabel?: string;
-  
   guideUrl?: string;
   message: string;
   title: string;

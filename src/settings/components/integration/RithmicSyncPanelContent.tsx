@@ -1,9 +1,8 @@
-
-
 import React from 'react';
 import { Button } from '../../../components/ui/Button';
 import {
   AlertCircle,
+  AlertTriangle,
   Download,
   RefreshCw,
   Server,
@@ -18,6 +17,8 @@ import type {
 import { isBrokerSyncJobInProgress } from '../../../services/tradeSync/types';
 import { isRateLimitActive } from '../../../services/tradeSync/TradeSyncRateLimit';
 import { openExternalUrl } from '../../../utils/externalLinks';
+import { brokerSyncStopped } from '../../../services/tradeSync/brokerSyncStopped';
+import { BrokerSyncStoppedNotice } from './brokerSyncKit/BrokerSyncStoppedNotice';
 import { formatLocalizedDateTime } from '../../../utils/localizedDateTime';
 import {
   BrokerAccountCard,
@@ -45,6 +46,7 @@ import {
 import { RithmicAttribution } from './RithmicAttribution';
 import {
   isRithmicRetryingErrorCode,
+  isRithmicWarningErrorCode,
   rithmicSyncErrorMessage,
 } from './rithmicSyncErrors';
 
@@ -125,20 +127,22 @@ export interface RithmicSyncPanelContentProps {
   statusState: RithmicStatusState;
   localAccounts: LocalAccountOption[];
   accountMappings: Record<string, string>;
-  
   mappingDirty: Record<string, true>;
   mappingRetryAtByAccountId: Record<string, number>;
   busyConnections: Record<string, true>;
   refreshing: boolean;
   syncAllBusy: boolean;
   syncAllAvailable: boolean;
-  
   syncAllBlockedMessage?: string;
   connectionStates: Record<string, ConnectionUiState>;
   refresh: (options?: { background?: boolean }) => Promise<boolean | void>;
   syncConnection: (connectionId: string) => Promise<void>;
   syncAll: () => Promise<void>;
   updateMapping: (canonicalAccountId: string, localAccountId: string) => void;
+  createLocalAccount: (
+    connectionId: string,
+    account: RithmicConnectionAccount
+  ) => Promise<void>;
 }
 
 interface RithmicAccountRowProps {
@@ -151,6 +155,7 @@ interface RithmicAccountRowProps {
   busy: boolean;
   canSync: boolean;
   updateMapping: RithmicSyncPanelContentProps['updateMapping'];
+  createLocalAccount: RithmicSyncPanelContentProps['createLocalAccount'];
 }
 
 const RithmicAccountRow: React.FC<RithmicAccountRowProps> = ({
@@ -163,6 +168,7 @@ const RithmicAccountRow: React.FC<RithmicAccountRowProps> = ({
   busy,
   canSync,
   updateMapping,
+  createLocalAccount,
 }) => (
   <BrokerAccountCard
     title={account.displayName ?? account.canonicalAccountId}
@@ -180,12 +186,30 @@ const RithmicAccountRow: React.FC<RithmicAccountRowProps> = ({
       </span>
     </div>
     <div className="journalit-rithmic-account-field">
-      <label
-        id={`rithmic-local-account-${connectionId}-${account.id}-label`}
-        htmlFor={`rithmic-local-account-${connectionId}-${account.id}`}
-      >
-        {t('trade-sync.import.account.local-account')}
-      </label>
+      <div className="journalit-broker-local-account-heading">
+        <label
+          id={`rithmic-local-account-${connectionId}-${account.id}-label`}
+          htmlFor={`rithmic-local-account-${connectionId}-${account.id}`}
+        >
+          {t('trade-sync.import.account.local-account')}
+        </label>
+        <button
+          type="button"
+          className="journalit-broker-create-local"
+          disabled={
+            busy ||
+            !canSync ||
+            localAccounts.some(
+              (localAccount) =>
+                localAccount.name ===
+                (account.displayName ?? account.canonicalAccountId)
+            )
+          }
+          onClick={() => void createLocalAccount(connectionId, account)}
+        >
+          {t('trade-sync.import.action.create-local-account')}
+        </button>
+      </div>
       <BrokerLocalAccountSelect
         id={`rithmic-local-account-${connectionId}-${account.id}`}
         value={localAccountId}
@@ -276,8 +300,6 @@ const RithmicConnectionAlert: React.FC<RithmicConnectionDetailProps> = ({
       latestJob?.status === 'partial' ||
       latestJob === undefined)
   );
-  
-  
   const streamNeedsAttention =
     !showRequestError &&
     connection.syncMode === 'continuous' &&
@@ -285,9 +307,18 @@ const RithmicConnectionAlert: React.FC<RithmicConnectionDetailProps> = ({
   const displayedErrorCode = showRequestError ? jobErrorCode : undefined;
   const showJobError = showRequestError || streamNeedsAttention;
   if (!showJobError) return null;
+  const warning =
+    !streamNeedsAttention && isRithmicWarningErrorCode(displayedErrorCode);
   return (
-    <div className="journalit-rithmic-connection-error" role="status">
-      <AlertCircle size={15} />
+    <div
+      className={
+        warning
+          ? 'journalit-rithmic-connection-error journalit-rithmic-connection-error--warning'
+          : 'journalit-rithmic-connection-error'
+      }
+      role="status"
+    >
+      {warning ? <AlertTriangle size={15} /> : <AlertCircle size={15} />}
       <span>
         {streamNeedsAttention
           ? t('trade-sync.rithmic.error.stream-attention')
@@ -313,6 +344,7 @@ interface RithmicConnectionCardProps {
   busy: boolean;
   syncConnection: RithmicSyncPanelContentProps['syncConnection'];
   updateMapping: RithmicSyncPanelContentProps['updateMapping'];
+  createLocalAccount: RithmicSyncPanelContentProps['createLocalAccount'];
 }
 
 const RithmicConnectionCard: React.FC<RithmicConnectionCardProps> = ({
@@ -326,8 +358,10 @@ const RithmicConnectionCard: React.FC<RithmicConnectionCardProps> = ({
   busy,
   syncConnection,
   updateMapping,
+  createLocalAccount,
 }) => {
   const latestJob = state.latestJob;
+  const syncStoppedNoticeShown = brokerSyncStopped('rithmic', connection);
   const mappingRateLimited = connection.accounts.some(
     (account) =>
       mappingDirty[account.canonicalAccountId] &&
@@ -350,7 +384,15 @@ const RithmicConnectionCard: React.FC<RithmicConnectionCardProps> = ({
         />
       </div>
       <RithmicConnectionMeta connection={connection} latestJob={latestJob} />
-      <RithmicConnectionAlert connection={connection} latestJob={latestJob} />
+      {syncStoppedNoticeShown ? (
+        <BrokerSyncStoppedNotice
+          provider="rithmic"
+          connection={connection}
+          reconnectUrl={RITHMIC_INTEGRATIONS_URL}
+        />
+      ) : (
+        <RithmicConnectionAlert connection={connection} latestJob={latestJob} />
+      )}
       {connection.accounts.length > 0 && (
         <div className="journalit-rithmic-connection-accounts">
           {connection.accounts.map((account) => {
@@ -375,13 +417,14 @@ const RithmicConnectionCard: React.FC<RithmicConnectionCardProps> = ({
                 busy={busy}
                 canSync={state.canSync}
                 updateMapping={updateMapping}
+                createLocalAccount={createLocalAccount}
               />
             );
           })}
         </div>
       )}
       <BrokerActionsRow>
-        {state.requiresWebsite && (
+        {state.requiresWebsite && !syncStoppedNoticeShown && (
           <Button
             variant="secondary"
             size="small"
@@ -516,6 +559,7 @@ export const RithmicSyncPanelContent: React.FC<
   syncConnection,
   syncAll,
   updateMapping,
+  createLocalAccount,
 }) => {
   const connections =
     statusState.kind === 'loaded' ? statusState.data.connections : [];
@@ -574,6 +618,7 @@ export const RithmicSyncPanelContent: React.FC<
             busy={Boolean(busyConnections[connection.id] || syncAllBusy)}
             syncConnection={syncConnection}
             updateMapping={updateMapping}
+            createLocalAccount={createLocalAccount}
           />
         ))}
       </BrokerConnectionList>

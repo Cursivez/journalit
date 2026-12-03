@@ -16,7 +16,6 @@ type WireSessionLogTag = SessionLogTagsProjection['tags'][number];
 const ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/;
 const MAX_TAGS = 100;
 
-
 export function sessionLogTagRevision(
   tag: SessionLogTagDefinition
 ): Promise<string> {
@@ -28,7 +27,6 @@ export function sessionLogTagRevision(
     lesson: tag.lessonTag === true,
   });
 }
-
 
 async function wireSessionLogTag(
   tag: SessionLogTagDefinition
@@ -55,7 +53,6 @@ async function wireSessionLogTag(
     revision: await sessionLogTagRevision(tag),
   };
 }
-
 
 export async function projectSessionLogTagConfiguration(
   tags: readonly SessionLogTagDefinition[],

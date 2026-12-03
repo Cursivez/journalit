@@ -1,4 +1,3 @@
-
 export const BROKER_PICKER_STYLES = `
 .journalit-broker-picker {
   display: flex;

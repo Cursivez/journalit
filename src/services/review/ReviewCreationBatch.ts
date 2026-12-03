@@ -9,7 +9,6 @@ interface CreatedReview {
   type: ReviewType;
 }
 
-
 export class ReviewCreationBatch {
   private created: CreatedReview[] = [];
   private closed = false;

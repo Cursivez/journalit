@@ -1,5 +1,3 @@
-
-
 import { parseLocalDateSafe } from '../../utils/dateUtils';
 import type { AccountData } from './types';
 
@@ -12,7 +10,6 @@ type CostAccount = Pick<
 > & {
   transactions: readonly Pick<AccountData['transactions'][number], 'date'>[];
 };
-
 
 function estimateRecurringChargeDates(
   account: CostAccount,
@@ -34,15 +31,12 @@ function estimateRecurringChargeDates(
     1,
     Math.floor(elapsedDays / DAYS_PER_BILLING_PERIOD)
   );
-  
-  
   return Array.from({ length: charges }, (_, index) => {
     const chargeDate = new Date(createdAt);
     chargeDate.setDate(chargeDate.getDate() + index * DAYS_PER_BILLING_PERIOD);
     return chargeDate;
   });
 }
-
 
 export function estimateRecurringCosts(
   account: CostAccount,
@@ -53,7 +47,6 @@ export function estimateRecurringCosts(
     Math.max(0, account.monthlyCost || 0)
   );
 }
-
 
 export function sumOneTimeCosts(
   account: CostAccount,
@@ -69,7 +62,6 @@ export function sumOneTimeCosts(
   }
   return total;
 }
-
 
 export function calculateAccountTotalCosts(
   account: CostAccount,

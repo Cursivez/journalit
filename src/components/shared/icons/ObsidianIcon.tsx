@@ -142,6 +142,8 @@ export const CircleDotDashed: ObsidianIconComponent =
 export const CircleHelp: ObsidianIconComponent = createIcon('circle-help');
 export const ClipboardCheck: ObsidianIconComponent =
   createIcon('clipboard-check');
+export const ClipboardList: ObsidianIconComponent =
+  createIcon('clipboard-list');
 export const ClipboardPaste: ObsidianIconComponent =
   createIcon('clipboard-paste');
 export const Clock: ObsidianIconComponent = createIcon('clock');

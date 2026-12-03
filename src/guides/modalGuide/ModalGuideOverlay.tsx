@@ -1,5 +1,3 @@
-
-
 import React from 'react';
 import { createPortal } from 'react-dom';
 import { t } from '../../lang/helpers';
@@ -18,7 +16,6 @@ interface ModalGuideOverlayProps {
   titleId: string;
   title: string;
   description: string;
-  
   stepNumber: number;
   stepCount: number;
   placement: ModalGuidePlacement | undefined;
@@ -53,8 +50,6 @@ export const ModalGuideOverlay: React.FC<ModalGuideOverlayProps> = ({
     placement,
     targetRect,
     popoverHeight,
-    
-    
     getWindowViewport(portalTarget.ownerDocument.defaultView ?? window)
   );
 

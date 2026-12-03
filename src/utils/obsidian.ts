@@ -1,8 +1,5 @@
-
-
 import { App } from 'obsidian';
 import { getPluginInstance } from './pluginContext';
-
 
 export function getApp(): App {
   const plugin = getPluginInstance();

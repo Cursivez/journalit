@@ -1,5 +1,3 @@
-
-
 import React, { useEffect, useReducer, useState } from 'react';
 import type JournalitPlugin from '../../../../main';
 import { t } from '../../../../lang/helpers';
@@ -15,6 +13,7 @@ import {
 } from '../../../../services/propChallenge/PersonalPropFirmProfiles';
 import { DropdownSelect } from '../../../shared/DropdownSelect';
 import { Button } from '../../../ui/Button';
+import { Input } from '../../../core/Input';
 import { AlertTriangle, Check } from '../../../shared/icons/ObsidianIcon';
 import {
   PropFirmPrefillHeadingLink,
@@ -30,7 +29,6 @@ export interface AccountMergeIdentity {
 
 interface Props {
   plugin: JournalitPlugin;
-  
   isPro: boolean;
   currency?: string;
   identity: AccountMergeIdentity;
@@ -41,13 +39,11 @@ interface Props {
   ) => Promise<boolean>;
 }
 
-
 const SAVED_PROFILES = '__saved-profiles';
 const CUSTOM_FIRM = '__custom-firm';
 
 type CatalogFirm = PropFirmProfileCatalog['firms'][number];
 type ProfileChoice = { label: string; selection: PropFirmProfileSelection };
-
 
 function initialFirmIdFor(
   catalog: PropFirmProfileCatalog,
@@ -130,7 +126,6 @@ const CatalogUnavailable: React.FC<{
   </div>
 );
 
-
 function catalogFooterVisibility(args: {
   canChooseCustomFirm: boolean;
   isCustomFirm: boolean;
@@ -148,7 +143,6 @@ function catalogFooterVisibility(args: {
     showNameFields: hasNameFields && (isCustomFirm || !canChooseCustomFirm),
   };
 }
-
 
 const CatalogPickerFooter: React.FC<{
   showHelp: boolean;
@@ -177,17 +171,11 @@ const CatalogPickerFooter: React.FC<{
 
 export const CatalogPicker: React.FC<{
   currency?: string;
-  
   initialFirmName?: string;
-  
   appliedProfile?: PropFirmProfileSelection;
-  
   savedProfiles?: readonly PersonalPropFirmProfile[];
-  
   onChooseCustomFirm?: () => void;
-  
   initiallyCustom?: boolean;
-  
   onApply: (selection: PropFirmProfileSelection) => Promise<boolean>;
   firmNameField?: React.ReactNode;
   challengeNameField?: React.ReactNode;
@@ -244,8 +232,6 @@ export const CatalogPicker: React.FC<{
       </CatalogUnavailable>
     );
   }
-  
-  
   const shownFirmId = firmId || initialFirmIdFor(catalog, initialFirmName);
   const isCustomFirm = shownFirmId === CUSTOM_FIRM;
   const choices = profileChoices(catalog, shownFirmId, savedProfiles);
@@ -306,8 +292,6 @@ export const CatalogPicker: React.FC<{
                   const choice = choices.find(
                     (entry) => entry.selection.challenge.id === id
                   );
-                  
-                  
                   if (!choice) return;
                   if (
                     currency &&
@@ -364,14 +348,10 @@ export const AccountMergeIdentitySection: React.FC<Props> = ({
   };
 
   const [customFirmChosen, setCustomFirmChosen] = useState(false);
-  
-  
   const removeProfile = () => {
     onIdentityChange({ firmName: '', challengeName: '' });
     void onProfileChange(undefined);
   };
-  
-  
   const chooseCustomFirm = () => {
     setCustomFirmChosen(true);
     if (profile) removeProfile();
@@ -385,23 +365,23 @@ export const AccountMergeIdentitySection: React.FC<Props> = ({
           {t('form.field.optional')}
         </span>
       </span>
-      <input
+      <Input
+        variant="modal"
         value={identity.firmName}
         placeholder={t('account.prop-challenge.firm-name-placeholder')}
-        onChange={(event) =>
-          onIdentityChange({ ...identity, firmName: event.target.value })
-        }
+        onChange={(firmName) => onIdentityChange({ ...identity, firmName })}
       />
     </label>
   );
   const challengeNameField = (
     <label className="journalit-prop-challenge-field">
       <span>{t('account.prop-challenge.challenge-name')}</span>
-      <input
+      <Input
+        variant="modal"
         value={identity.challengeName}
         placeholder={t('account.prop-challenge.challenge-name-placeholder')}
-        onChange={(event) =>
-          onIdentityChange({ ...identity, challengeName: event.target.value })
+        onChange={(challengeName) =>
+          onIdentityChange({ ...identity, challengeName })
         }
       />
     </label>
@@ -420,8 +400,6 @@ export const AccountMergeIdentitySection: React.FC<Props> = ({
       </div>
       {catalogAvailable ? (
         <CatalogPicker
-          
-          
           key={profile ? `${profile.firmId}:${profile.challenge.id}` : 'none'}
           currency={currency}
           appliedProfile={profile}
@@ -450,7 +428,6 @@ export const AccountMergeIdentitySection: React.FC<Props> = ({
           />
         </div>
       )}
-      
       {!catalogAvailable && (
         <section className="journalit-personal-profiles">
           <strong className="journalit-prop-profile-picker__title">
@@ -485,7 +462,6 @@ export const AccountMergeIdentitySection: React.FC<Props> = ({
           </div>
         </section>
       )}
-      
       {profile && !catalogAvailable && (
         <div className="journalit-account-merge-modal__applied" role="status">
           <Check size={12} aria-hidden="true" />

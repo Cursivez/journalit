@@ -34,7 +34,6 @@ export function normalizeChallengeStageAccountTypes(
   return result;
 }
 
-
 export function availableAccountTypes(
   configuredTypes: readonly string[]
 ): readonly string[] {

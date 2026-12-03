@@ -1,13 +1,10 @@
 type BackgroundIssueLevel = 'warning' | 'error';
 
 interface BackgroundIssueInput {
-  
   key: string;
   source: string;
   level: BackgroundIssueLevel;
-  
   message: string;
-  
   detail?: string;
 }
 
@@ -68,7 +65,6 @@ class BackgroundIssuesStore {
       lastSeenMs: now,
     });
 
-    
     if (this.issues.size > this.maxUniqueIssues) {
       let oldest: BackgroundIssueRecord | undefined;
       for (const issue of this.issues.values()) {

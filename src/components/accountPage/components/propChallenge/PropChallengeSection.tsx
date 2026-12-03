@@ -1,7 +1,4 @@
-
-
 import React, { useState } from 'react';
-import { Notice } from 'obsidian';
 import { useAccountPageData } from '../../context/AccountPageDataContext';
 import { useCurrency } from '../../../../contexts/CurrencyContext';
 import { useDisplayFormatter } from '../../../../hooks/useDisplayPolicy';
@@ -33,6 +30,7 @@ import type {
   PropChallengeMenuAction,
 } from './PropChallengeActionsMenu';
 import type { PropChallengeCockpitState } from './usePropChallengeCockpitState';
+import { notifyError } from '../../../../utils/notify';
 
 type PropChallengeStatusClass =
   | PropChallengeCockpitState['selectedEvaluation']['status']
@@ -42,7 +40,6 @@ type PropChallengeStatusClass =
 
 const isFundedStage = (phase: PropChallengeCockpitState['selectedPhase']) =>
   phase.stage === 'sim_funded' || phase.stage === 'live_funded';
-
 
 function fundedPhaseStatus(
   state: PropChallengeCockpitState,
@@ -57,7 +54,6 @@ function fundedPhaseStatus(
   return hasFundedLimitWarning(selectedEvaluation.rules) ? 'warning' : 'active';
 }
 
-
 function evaluationPhaseStatus(
   state: PropChallengeCockpitState,
   treatAsPassed: boolean
@@ -65,7 +61,6 @@ function evaluationPhaseStatus(
   if (state.challenge.status !== 'active') return state.challenge.status;
   return treatAsPassed ? 'passed' : state.selectedEvaluation.status;
 }
-
 
 function selectedPhaseStatus(state: PropChallengeCockpitState): {
   selectedIsFunded: boolean;
@@ -79,19 +74,9 @@ function selectedPhaseStatus(state: PropChallengeCockpitState): {
   const selectedNextPhase = challenge.phases[selectedIndex + 1];
   const treatAsPassed =
     selectedEvaluation.failureAfterTargetReached && Boolean(selectedNextPhase);
-  
-  
-  
   if (selectedPhase.status === 'pending' && !selectedPhase.startedAt) {
     return { selectedIsFunded, statusClass: 'pending' };
   }
-  
-  
-  
-  
-  
-  
-  
   const isCurrentPhase = selectedPhase.id === currentPhase.id;
   const hasStoredOutcome =
     selectedPhase.status === 'passed' || selectedPhase.status === 'failed';
@@ -111,7 +96,6 @@ type PluginInstance = ReturnType<typeof usePlugin>;
 const hasPremium = (plugin: PluginInstance): boolean =>
   plugin?.settings.backendIntegration?.subscriptionTier === 'premium';
 
-
 const offersRuleLinking = (
   plugin: PluginInstance,
   challenge: PropChallengeCockpitState['challenge'],
@@ -122,14 +106,12 @@ const offersRuleLinking = (
   (hasPremium(plugin) ||
     (plugin?.settings.personalPropFirmProfiles?.length ?? 0) > 0);
 
-
 const showsRuleUpdatesTeaser = (
   plugin: PluginInstance,
   challenge: PropChallengeCockpitState['challenge'],
   isAccountArchived: boolean
 ): boolean =>
   !challenge.profileRef && !isAccountArchived && !hasPremium(plugin);
-
 
 function buildChallengeMenuActions({
   challenge,
@@ -196,11 +178,6 @@ function buildChallengeMenuActions({
       disabled: isSaving || isAccountArchived || !isConcluded,
     },
     {
-      
-      
-      
-      
-      
       id: 'reopen',
       label: t('account.prop-challenge.actions.reopen'),
       disabled:
@@ -217,7 +194,6 @@ function buildChallengeMenuActions({
       : []),
   ];
 }
-
 
 const PropChallengeCockpitBody: React.FC<{
   state: PropChallengeCockpitState;
@@ -238,8 +214,6 @@ const PropChallengeCockpitBody: React.FC<{
     currency
   );
 
-  
-  
   const payoutPolicy =
     selectedPhase.id === currentPhase.id
       ? currentPhase.payoutPolicy
@@ -295,7 +269,8 @@ const PropChallengeCockpitBody: React.FC<{
 export const PropChallengeSection: React.FC<{
   state: PropChallengeCockpitState;
 }> = ({ state }) => {
-  const { accountPageData, refreshData } = useAccountPageData();
+  const { accountPageData, accountPageService, refreshData } =
+    useAccountPageData();
   const plugin = usePlugin();
   const { currency: globalCurrency } = useCurrency();
   const [isSaving, setIsSaving] = useState(false);
@@ -320,19 +295,13 @@ export const PropChallengeSection: React.FC<{
 
   if (!accountPageData) return null;
 
-  
-  
-  
-  
-  
-  
   const currency = accountPageData.account.currency || globalCurrency;
 
   const { selectedIsFunded, statusClass } = selectedPhaseStatus(state);
   const floorRule = trailingDrawdownForFirmFloor(currentPhase, new Date());
 
   const applyAction = async (action: PropChallengeManualAction) => {
-    if (!plugin?.accountPageService) return;
+    if (!plugin) return;
     if (action === 'rule-corrections') {
       openCorrectionHistoryModal({
         app: plugin.app,
@@ -353,7 +322,7 @@ export const PropChallengeSection: React.FC<{
       if (!floorRule) return;
       openDrawdownFloorModal({
         app: plugin.app,
-        accountPageService: plugin.accountPageService,
+        accountPageService,
         accountName: accountPageData.account.name,
         accountId: accountPageData.account.accountId,
         challenge,
@@ -384,12 +353,10 @@ export const PropChallengeSection: React.FC<{
       } else {
         applied = await applyPropChallengeLifecycleAction(context, action);
       }
-      
-      
       if (applied) selectPhase(undefined);
     } catch (error) {
       console.error('Failed to update prop challenge lifecycle:', error);
-      new Notice(t('account.prop-challenge.actions.error'));
+      notifyError(t('account.prop-challenge.actions.error'));
     } finally {
       setIsSaving(false);
     }
@@ -404,8 +371,6 @@ export const PropChallengeSection: React.FC<{
     isSaving,
     isAccountArchived,
     canLinkRules,
-    
-    
     canSetDrawdownFloor:
       floorRule !== undefined &&
       !outcomeMasked &&
@@ -415,7 +380,6 @@ export const PropChallengeSection: React.FC<{
       selectedPhase.id === currentPhase.id,
   });
 
-  
   const upsell = showsRuleUpdatesTeaser(
     plugin,
     challenge,
@@ -424,8 +388,6 @@ export const PropChallengeSection: React.FC<{
     <PropFirmRuleUpdatesTeaser firmName={challenge.firmName} />
   ) : undefined;
 
-  
-  
   if (outcomeMasked) {
     return (
       <section

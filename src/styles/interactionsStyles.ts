@@ -1,5 +1,3 @@
-
-
 export const interactionsCSS = `
 
 .jl-icon-button-hover {

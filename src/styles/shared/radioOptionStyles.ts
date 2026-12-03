@@ -1,5 +1,3 @@
-
-
 export const RADIO_OPTION_STYLES = `
 
 .radio-options {

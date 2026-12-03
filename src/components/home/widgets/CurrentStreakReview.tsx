@@ -269,7 +269,9 @@ export const CurrentReviewStreakView: React.FC<ReviewViewProps> = ({
     return (
       <>
         <div className="journalit-home-streak__header">
-          <span>{getCurrentStreakKindLabel(kind)}</span>
+          <span className="journalit-cap-label">
+            {getCurrentStreakKindLabel(kind)}
+          </span>
           <ChevronRight
             size={12}
             className="journalit-home-streak__header-chevron"
@@ -303,7 +305,9 @@ export const CurrentReviewStreakView: React.FC<ReviewViewProps> = ({
   return (
     <>
       <div className="journalit-home-streak__header">
-        <span>{getCurrentStreakKindLabel(kind)}</span>
+        <span className="journalit-cap-label">
+          {getCurrentStreakKindLabel(kind)}
+        </span>
         <ChevronRight
           size={12}
           className="journalit-home-streak__header-chevron"

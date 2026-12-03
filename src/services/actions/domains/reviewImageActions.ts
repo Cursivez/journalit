@@ -30,18 +30,15 @@ import { MAX_WIDGET_IMAGES } from '../../agent/handlers/getReview';
 type ReviewImageActionId = 'review.add_images' | 'review.remove_images';
 type ReviewIdentity = ActionInput<'review.add_images'>['review'];
 
-
 const IMAGE_EXTENSION = /\.(?:png|jpe?g|gif|webp)$/i;
 
 interface ReviewImageActionDependencies {
   app: Pick<App, 'vault' | 'fileManager'>;
-  
   resolveReview(
     review: ReviewIdentity,
     signal: AbortSignal
   ): Promise<TFile | null>;
   readFrontmatter(file: TFile): Promise<Record<string, unknown>>;
-  
   ensureImageWidgetIds(filePath: string): Promise<boolean>;
   updateFrontmatterGuarded(
     period: AgentReviewPeriod,
@@ -49,7 +46,6 @@ interface ReviewImageActionDependencies {
     updates: Record<string, unknown>,
     guard: ReviewFrontmatterGuard
   ): Promise<void>;
-  
   tradeMedia(
     tradeId: string,
     signal: AbortSignal
@@ -57,7 +53,6 @@ interface ReviewImageActionDependencies {
   resolveMediaFile(source: string, sourcePath: string): TFile | null;
   now?: () => number;
 }
-
 
 class ImagesChangedError extends Error {}
 
@@ -82,7 +77,6 @@ function noteType(
   }
 }
 
-
 function resolveWidget(
   blocks: readonly ImagesWidgetBlock[],
   key: string
@@ -92,7 +86,6 @@ function resolveWidget(
     blocks.find((block) => block.id === undefined && block.key === key)
   );
 }
-
 
 export function createReviewImageActions(
   deps: ReviewImageActionDependencies
@@ -109,7 +102,6 @@ export function createReviewImageActions(
     return file;
   };
 
-  
   const readWidget = async (
     file: TFile,
     key: string
@@ -125,7 +117,6 @@ export function createReviewImageActions(
     return { block, images: widgetImages(frontmatter, block), frontmatter };
   };
 
-  
   const identifiedWidget = async (
     file: TFile,
     planned: ImagesWidgetBlock
@@ -139,7 +130,6 @@ export function createReviewImageActions(
     return { ...block, id: block.id };
   };
 
-  
   const writeImages = async (
     period: AgentReviewPeriod,
     file: TFile,
@@ -155,8 +145,6 @@ export function createReviewImageActions(
         [block.id]: [...images],
       },
     };
-    
-    
     const ownedLegacy =
       block.position === 1 &&
       normalizeReviewImagesByWidget(frontmatter.imagesByWidget)[block.id] ===
@@ -188,12 +176,9 @@ export function createReviewImageActions(
       const file = await requireReview(input.review, signal);
       const widget = await readWidget(file, input.widget);
       if (!widget) throw new ActionPlanError('not_found', 'widget');
-      
-      
       if (widget.images.length + input.sources.length > MAX_WIDGET_IMAGES) {
         throw new ActionPlanError('limit_exceeded', 'sources');
       }
-      
       const sources = await Promise.all(
         input.sources.map(async (source): Promise<TFile> => {
           const media = await deps.tradeMedia(source.trade_id, signal);
@@ -233,8 +218,6 @@ export function createReviewImageActions(
           const block = await identifiedWidget(file, widget.block);
           const folder = reviewMediaFolder(file.path);
           const copies: string[] = [];
-          
-          
           try {
             await deps.app.vault.adapter.mkdir(normalizePath(folder));
             const stamp = now();
@@ -257,7 +240,6 @@ export function createReviewImageActions(
               [...widget.images, ...copies]
             );
           } catch (error) {
-            
             for (const path of copies) {
               const copy = deps.app.vault.getAbstractFileByPath(path);
               if (copy instanceof TFile) {
@@ -296,7 +278,6 @@ export function createReviewImageActions(
       const file = await requireReview(input.review, signal);
       const widget = await readWidget(file, input.widget);
       if (!widget) throw new ActionPlanError('not_found', 'widget');
-      
       const resolvedEntries = widget.images.flatMap((entry) => {
         const resolved = resolveAgentMedia(entry, file.path, (path, source) =>
           deps.resolveMediaFile(path, source)
@@ -340,12 +321,8 @@ export function createReviewImageActions(
             widget.images,
             widget.images.filter((entry) => !removedEntries.has(entry))
           );
-          
-          
           for (const { file: image } of removed) {
             if (isReviewWidgetUpload(image.path, file.path, IMAGE_EXTENSION)) {
-              
-              
               await deps.app.fileManager
                 .trashFile(image)
                 .catch((trashError: unknown) =>

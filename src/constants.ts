@@ -1,6 +1,4 @@
-
 const UPGRADE_LOGIN_URL = 'https://journalit.co/login';
-
 
 const UPGRADE_FEATURE_CONTENT = {
   csvImport: 'csv_import',
@@ -25,7 +23,6 @@ for (const key of Object.keys(UPGRADE_FEATURE_CONTENT)) {
   }
 }
 
-
 export function parseUpgradeFeatureContent(
   value: unknown
 ): UpgradeFeature | null {
@@ -34,11 +31,8 @@ export function parseUpgradeFeatureContent(
 }
 
 export const UPGRADE_CAMPAIGNS = {
-  
   default: 'pro_upgrade',
-  
   onboarding: 'pro_upgrade_onboarding',
-  
   manualTradeNudge: 'pro_upgrade_manual_trade_nudge',
 } as const;
 
@@ -58,6 +52,5 @@ export function buildUpgradeUrl(
   });
   return `${UPGRADE_LOGIN_URL}?${params.toString()}`;
 }
-
 
 export const DEFAULT_PRIVACY_MASK = '***';

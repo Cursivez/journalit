@@ -2,12 +2,17 @@ import { GOAL_HEADER_KEYS } from '../../../components/home/widgets/goalDefinitio
 import { t, tPlural } from '../../../lang/helpers';
 import type {
   LayoutChange,
+  LayoutChangeOf,
   LayoutChangeSummary,
+  LayoutSurface,
   ReviewTemplateChange,
+  ReviewTemplateChangeOf,
   ReviewTemplateChangeSummary,
   SessionWorkflowChange,
+  SessionWorkflowChangeOf,
   SessionWorkflowChangeSummary,
   SettingsChange,
+  SettingsChangeOf,
 } from '../../agent/configuration/configurationChangeTypes';
 import type { PlannedConfigurationChange } from '../../agent/configuration/configurationPlan';
 import { goalTypeOf } from '../../agent/configuration/homeGoalConfiguration';
@@ -63,8 +68,8 @@ type ConfigurationErrorCode =
   | 'invalid_request'
   | 'not_found'
   | 'conflict'
-  | 'limit_exceeded';
-
+  | 'limit_exceeded'
+  | 'unsupported_capability';
 
 function configurationErrorCode(error: unknown): ConfigurationErrorCode | null {
   if (
@@ -93,6 +98,8 @@ function executionError(error: unknown): never {
     case 'invalid_request':
     case 'limit_exceeded':
       throw new ActionExecutionError('invalid_request', false);
+    case 'unsupported_capability':
+      throw new ActionExecutionError('unsupported_operation', false);
     case null:
       throw error;
   }
@@ -105,20 +112,16 @@ interface ConfigurationActionSpec<
   Outcome = void,
 > {
   collection: Collection;
-  
   part?: string | ((input: ActionInput<Id>) => string);
   plan(input: ActionInput<Id>, signal: AbortSignal): Promise<Planned>;
   describe(summary: Summary): readonly string[];
-  
   executed?(
     result: ActionResult<Id>,
     planned: Planned,
     origin: ActionOrigin,
-    
     outcome: Outcome
   ): ActionExecuted<Id>;
 }
-
 
 function configurationAction<
   Id extends ActionId,
@@ -144,12 +147,9 @@ function configurationAction<
       ) {
         throw new ActionPlanError('conflict', 'expected_revision');
       }
-      
-      
       const summary = structuredClone(
         planned.summary
       ) as unknown as ActionSummary<Id>;
-      
       const result = summary as unknown as ActionResult<Id>;
       const part =
         typeof spec.part === 'function' ? spec.part(input) : spec.part;
@@ -181,13 +181,14 @@ function configurationAction<
   };
 }
 
-
 function withoutRevision<Input extends object>(
   input: Input
 ): Omit<Input, 'expected_revision'> {
-  const rest: Partial<Record<'expected_revision', unknown>> = { ...input };
+  const rest: Omit<Input, 'expected_revision'> & {
+    expected_revision?: unknown;
+  } = { ...input };
   delete rest.expected_revision;
-  return rest as Omit<Input, 'expected_revision'>;
+  return rest;
 }
 
 function describeSettings(summary: SettingsChangePlanSummary): string[] {
@@ -327,7 +328,6 @@ type ConfigurationActionDefinitions = Pick<
   ConfigurationActionId
 >;
 
-
 function settingsRestore(
   planned: PlannedSettingsChange,
   execution: SettingsExecution
@@ -351,16 +351,22 @@ function settingsAction<Kind extends SettingsKind>(
     PlannedSettingsChange
   >({
     collection: 'settings',
-    
     part: kind.slice('set_'.length),
-    plan: (input, signal) =>
-      planners
-        .settings()
-        .plan({ kind, ...withoutRevision(input) } as SettingsChange, signal),
+    plan: (input, signal) => {
+      const change: SettingsChangeOf<Kind> = {
+        kind,
+        ...withoutRevision(input),
+      };
+      const plan: {
+        [K in SettingsKind]: PlanChange<
+          SettingsChangeOf<K>,
+          PlannedSettingsChange
+        >;
+      }[Kind] = (whole: SettingsChange, planSignal: AbortSignal) =>
+        planners.settings().plan(whole, planSignal);
+      return plan(change, signal);
+    },
     describe: describeSettings,
-    
-    
-    
     executed: (result, planned, origin, execution) =>
       new ActionExecution(result, {
         restoreInput:
@@ -369,27 +375,38 @@ function settingsAction<Kind extends SettingsKind>(
   });
 }
 
-function layoutAction<
-  Surface extends 'dashboard' | 'home',
-  Kind extends LayoutKind,
->(
-  planners: ConfigurationPlanners,
+type PlanChange<Change, Planned> = (
+  change: Change,
+  signal: AbortSignal
+) => Promise<Planned>;
+
+interface SurfaceLayoutPlanner<Surface extends LayoutSurface> {
+  plan: PlanChange<
+    LayoutChange<Surface>,
+    PlannedConfigurationChange<LayoutPlanSummary>
+  >;
+}
+
+function layoutAction<Surface extends LayoutSurface, Kind extends LayoutKind>(
+  planner: () => SurfaceLayoutPlanner<Surface>,
   surface: Surface,
   kind: Kind
 ): ActionDefinition<`${Surface}_layout.${Kind}`> {
   return configurationAction<`${Surface}_layout.${Kind}`, LayoutPlanSummary>({
     collection: surface === 'dashboard' ? 'dashboard_layouts' : 'home_layouts',
     plan: (input, signal) => {
-      
-      const change = {
+      const change: LayoutChangeOf<Surface, Kind> = {
         kind,
         ...withoutRevision(input),
-      } as LayoutChange<Surface>;
-      return surface === 'dashboard'
-        ? planners
-            .dashboardLayouts()
-            .plan(change as LayoutChange<'dashboard'>, signal)
-        : planners.homeLayouts().plan(change, signal);
+      };
+      const plan: {
+        [K in LayoutKind]: PlanChange<
+          LayoutChangeOf<Surface, K>,
+          PlannedConfigurationChange<LayoutPlanSummary>
+        >;
+      }[Kind] = (whole: LayoutChange<Surface>, planSignal: AbortSignal) =>
+        planner().plan(whole, planSignal);
+      return plan(change, signal);
     },
     describe: describeLayout,
   });
@@ -404,13 +421,20 @@ function templateAction<Kind extends TemplateKind>(
     ReviewTemplatePlanSummary
   >({
     collection: 'review_templates',
-    plan: (input, signal) =>
-      planners
-        .reviewTemplates()
-        .plan(
-          { kind, ...withoutRevision(input) } as ReviewTemplateChange,
-          signal
-        ),
+    plan: (input, signal) => {
+      const change: ReviewTemplateChangeOf<Kind> = {
+        kind,
+        ...withoutRevision(input),
+      };
+      const plan: {
+        [K in TemplateKind]: PlanChange<
+          ReviewTemplateChangeOf<K>,
+          PlannedConfigurationChange<ReviewTemplatePlanSummary>
+        >;
+      }[Kind] = (whole: ReviewTemplateChange, planSignal: AbortSignal) =>
+        planners.reviewTemplates().plan(whole, planSignal);
+      return plan(change, signal);
+    },
     describe: describeReviewTemplate,
   });
 }
@@ -424,43 +448,29 @@ function workflowAction<Kind extends WorkflowKind>(
     SessionWorkflowPlanSummary
   >({
     collection: 'session_workflows',
-    plan: (input, signal) =>
-      planners
-        .sessionWorkflows()
-        .plan(
-          { kind, ...withoutRevision(input) } as SessionWorkflowChange,
-          signal
-        ),
+    plan: (input, signal) => {
+      const change: SessionWorkflowChangeOf<Kind> = {
+        kind,
+        ...withoutRevision(input),
+      };
+      const plan: {
+        [K in WorkflowKind]: PlanChange<
+          SessionWorkflowChangeOf<K>,
+          PlannedConfigurationChange<SessionWorkflowPlanSummary>
+        >;
+      }[Kind] = (whole: SessionWorkflowChange, planSignal: AbortSignal) =>
+        planners.sessionWorkflows().plan(whole, planSignal);
+      return plan(change, signal);
+    },
     describe: describeWorkflow,
   });
 }
 
-function layoutActions<Surface extends 'dashboard' | 'home'>(
-  planners: ConfigurationPlanners,
-  surface: Surface
-) {
-  return {
-    [`${surface}_layout.create`]: layoutAction(planners, surface, 'create'),
-    [`${surface}_layout.duplicate`]: layoutAction(
-      planners,
-      surface,
-      'duplicate'
-    ),
-    [`${surface}_layout.update`]: layoutAction(planners, surface, 'update'),
-    [`${surface}_layout.rename`]: layoutAction(planners, surface, 'rename'),
-    [`${surface}_layout.delete`]: layoutAction(planners, surface, 'delete'),
-    [`${surface}_layout.set_active`]: layoutAction(
-      planners,
-      surface,
-      'set_active'
-    ),
-  } as Pick<ActionDefinitions, `${Surface}_layout.${LayoutKind}`>;
-}
-
-
 export function createConfigurationActions(
   planners: ConfigurationPlanners
 ): ConfigurationActionDefinitions {
+  const dashboardLayouts = () => planners.dashboardLayouts();
+  const homeLayouts = () => planners.homeLayouts();
   return {
     'settings.set_analytics_calculation': settingsAction(
       planners,
@@ -490,12 +500,44 @@ export function createConfigurationActions(
       planners,
       'set_session_schedule'
     ),
-    ...layoutActions(planners, 'dashboard'),
-    ...layoutActions(planners, 'home'),
+    'dashboard_layout.create': layoutAction(
+      dashboardLayouts,
+      'dashboard',
+      'create'
+    ),
+    'dashboard_layout.duplicate': layoutAction(
+      dashboardLayouts,
+      'dashboard',
+      'duplicate'
+    ),
+    'dashboard_layout.update': layoutAction(
+      dashboardLayouts,
+      'dashboard',
+      'update'
+    ),
+    'dashboard_layout.rename': layoutAction(
+      dashboardLayouts,
+      'dashboard',
+      'rename'
+    ),
+    'dashboard_layout.delete': layoutAction(
+      dashboardLayouts,
+      'dashboard',
+      'delete'
+    ),
+    'dashboard_layout.set_active': layoutAction(
+      dashboardLayouts,
+      'dashboard',
+      'set_active'
+    ),
+    'home_layout.create': layoutAction(homeLayouts, 'home', 'create'),
+    'home_layout.duplicate': layoutAction(homeLayouts, 'home', 'duplicate'),
+    'home_layout.update': layoutAction(homeLayouts, 'home', 'update'),
+    'home_layout.rename': layoutAction(homeLayouts, 'home', 'rename'),
+    'home_layout.delete': layoutAction(homeLayouts, 'home', 'delete'),
+    'home_layout.set_active': layoutAction(homeLayouts, 'home', 'set_active'),
     'home_goal.set': configurationAction<'home_goal.set', HomeGoalPlanSummary>({
       collection: 'home_layouts',
-      
-      
       part: (input) => `goals.${input.widget_id}`,
       plan: (input, signal) => planners.homeGoals().plan(input, signal),
       describe: describeHomeGoal,

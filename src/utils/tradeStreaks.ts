@@ -1,7 +1,4 @@
-import {
-  BreakEvenRangeSettings,
-  classifyPnLWithBreakEvenSettings,
-} from './breakEvenRange';
+import { BreakEvenRangeSettings, classifyTradePnL } from './breakEvenRange';
 import { getEffectivePnL } from './tradeStatusUtils';
 
 type StreakType = 'win' | 'loss' | 'none';
@@ -17,10 +14,11 @@ const getTradeOutcome = (
   trade: TradeOutcomeInput,
   settings?: BreakEvenRangeSettings
 ) =>
-  classifyPnLWithBreakEvenSettings(
+  classifyTradePnL(
     getEffectivePnL(trade),
     settings,
-    trade.breakEvenAccountCurrentBalance
+    trade.breakEvenAccountCurrentBalance,
+    trade
   );
 
 export const calculateCurrentStreak = (
@@ -33,7 +31,6 @@ export const calculateCurrentStreak = (
   for (const trade of sortedTrades) {
     const outcome = getTradeOutcome(trade, settings);
 
-    
     if (outcome === 'breakeven' || outcome === 'unknown') {
       continue;
     }
@@ -69,7 +66,6 @@ export const calculateHistoricalStreaks = (
     const outcome = getTradeOutcome(trade, settings);
 
     if (outcome === 'breakeven' || outcome === 'unknown') {
-      
       continue;
     }
 

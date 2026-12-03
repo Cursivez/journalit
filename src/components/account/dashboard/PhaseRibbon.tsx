@@ -1,6 +1,4 @@
-
 import React, { useState } from 'react';
-import { Notice } from 'obsidian';
 import {
   Archive,
   ArrowRight,
@@ -33,11 +31,11 @@ import {
   runPropChallengeAdvance,
   type LifecycleActionContext,
 } from '../../accountPage/components/propChallenge/propChallengeLifecycleActions';
+import { notifyError } from '../../../utils/notify';
 
 type RibbonItem =
   | { kind: 'phase'; phase: PropChallengePhase }
   | { kind: 'ellipsis'; id: string };
-
 
 type RibbonSegmentStatus = PropChallengePhase['status'] | 'warning';
 
@@ -109,13 +107,6 @@ export function getChallengeCardStatus(
   const isFundedStage =
     currentPhase?.stage === 'sim_funded' ||
     currentPhase?.stage === 'live_funded';
-  
-  
-  
-  
-  
-  
-  
   const concluded =
     challenge.status !== 'active' &&
     currentPhase !== undefined &&
@@ -177,7 +168,6 @@ function getPhaseStatus(
   return evaluationStatus;
 }
 
-
 function getRibbonTone(
   status: RibbonSegmentStatus,
   isCurrent: boolean
@@ -211,7 +201,6 @@ type RibbonMode =
   | { kind: 'final-phase' }
   | { kind: 'full' };
 
-
 function getRibbonMode(args: {
   challenge: PropChallengeConfig;
   currentPhase: PropChallengePhase;
@@ -221,9 +210,6 @@ function getRibbonMode(args: {
 }): RibbonMode {
   const { challenge, currentPhase, challengeStatus, accountArchived, masked } =
     args;
-  
-  
-  
   if (masked) return { kind: 'full' };
   const currentIndex = challenge.phases.findIndex(
     (phase) => phase.id === currentPhase.id
@@ -232,8 +218,6 @@ function getRibbonMode(args: {
     currentIndex >= 0 ? challenge.phases[currentIndex + 1] : undefined;
   const hasNextPhase = nextPhase !== undefined;
 
-  
-  
   if (!accountArchived) {
     if (challengeStatus === 'failed') {
       return { kind: 'attention', state: 'failed', action: 'archive' };
@@ -265,15 +249,12 @@ function getRibbonMode(args: {
 
 type RibbonAttention = Extract<RibbonMode, { kind: 'attention' }>;
 
-
 const ATTENTION_ACTION_ICONS = {
   archive: Archive,
   'record-payout': HandCoins,
   'mark-passed': Check,
   advance: ArrowRight,
 } as const;
-
-
 
 const ATTENTION_STATE_ICONS = {
   failed: XCircle,
@@ -287,9 +268,6 @@ const attentionActionLabel = (attention: RibbonAttention): string =>
         phase: attention.nextPhase.name,
       })
     : t(`account.prop-challenge.ribbon.action.${attention.action}`);
-
-
-
 
 const attentionActionText = (
   attention: RibbonAttention,
@@ -351,8 +329,6 @@ function buildRibbonSegments({
       challengeStatus !== 'active'
         ? challengeStatusLabel(challengeStatus, ruleReviewRequired)
         : undefined;
-    
-    
     const tone: RibbonTone =
       statusLabel && challengeStatus === 'payout_ready'
         ? 'current-payout'
@@ -372,14 +348,11 @@ function buildRibbonSegments({
   });
 }
 
-
 function visibleRibbonSegments(
   mode: RibbonMode,
   segments: PhaseRibbonSegment[],
   currentPhase: PropChallengePhase
 ): PhaseRibbonSegment[] {
-  
-  
   const liveSegment = segments.find(
     (segment) => segment.key === currentPhase.id
   );
@@ -396,7 +369,6 @@ function visibleRibbonSegments(
   }
   return [liveSegment];
 }
-
 
 const PhaseRibbonAction: React.FC<{
   attention: RibbonAttention;
@@ -455,12 +427,10 @@ const PhaseRibbonAction: React.FC<{
         await applyPropChallengeLifecycleAction(context, 'archive');
         return;
       }
-      
-      
       await runPropChallengeAdvance(context);
     } catch (error) {
       console.error('Failed to apply prop challenge ribbon action:', error);
-      new Notice(t('account.prop-challenge.notice.error'));
+      notifyError(t('account.prop-challenge.notice.error'));
     } finally {
       setBusy(false);
     }
@@ -483,8 +453,6 @@ const PhaseRibbonAction: React.FC<{
           onPointerEnter={() => onActionHover?.(true)}
           onPointerLeave={() => onActionHover?.(false)}
           onClick={(event) => {
-            
-            
             event.stopPropagation();
             void runAttentionAction(attention.action);
           }}
@@ -521,7 +489,6 @@ export const PhaseRibbon: React.FC<{
   fundedLimitWarning?: boolean;
   masked: boolean;
   className?: string;
-  
   onActionHover?: (hovered: boolean) => void;
 }> = ({
   data,
@@ -574,10 +541,6 @@ export const PhaseRibbon: React.FC<{
   const attentionStateIcon = attention
     ? ATTENTION_STATE_ICONS[attention.state]
     : undefined;
-
-  
-  
-  
 
   return (
     <ol

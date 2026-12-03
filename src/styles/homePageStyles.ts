@@ -1,5 +1,3 @@
-
-
 export const HOME_PAGE_STYLES = `
   
   .journalit-home-page {
@@ -48,6 +46,7 @@ export const HOME_PAGE_STYLES = `
     min-width: 0;
     min-height: 0;
     overflow-y: auto;
+    scrollbar-gutter: stable;
     overflow-x: hidden;
     opacity: 0;
     visibility: hidden;
@@ -71,6 +70,7 @@ export const HOME_PAGE_STYLES = `
 
   .journalit-home-mode-panel--dashboard {
     overflow: hidden;
+    scrollbar-gutter: auto;
   }
 
   .journalit-dashboard-view--embedded {
@@ -86,14 +86,22 @@ export const HOME_PAGE_STYLES = `
     --journalit-dashboard-toolbar-gutter: var(--journalit-dashboard-gutter);
     --journalit-dashboard-surface-background: transparent;
     --journalit-dashboard-toolbar-background: transparent;
-    --journalit-dashboard-overflow-y: hidden;
-    --journalit-dashboard-scrollbar-gutter: auto;
-    --journalit-dashboard-content-overflow: hidden auto;
-    --journalit-dashboard-content-scrollbar-gutter: stable;
-    --journalit-dashboard-content-contain: paint;
     --journalit-dashboard-widget-background: var(--journalit-home-widget-background);
     --journalit-dashboard-widget-header-opacity: 1;
     --journalit-dashboard-widget-title-color: var(--text-normal);
+  }
+
+  .journalit-home-page--custom-background
+    .journalit-dashboard-view--embedded .journalit-dashboard-view {
+    overflow-y: hidden !important;
+    scrollbar-gutter: auto !important;
+  }
+
+  .journalit-home-page--custom-background
+    .journalit-dashboard-view--embedded .journalit-dashboard-unified-container {
+    overflow: hidden auto;
+    scrollbar-gutter: stable;
+    contain: paint;
   }
 
   .journalit-home-page--custom-background .journalit-dashboard-empty-container {
@@ -101,6 +109,7 @@ export const HOME_PAGE_STYLES = `
     box-sizing: border-box;
     min-height: 0;
     overflow: hidden auto;
+    scrollbar-gutter: stable;
     
     contain: paint;
     align-items: safe center;
@@ -298,6 +307,45 @@ export const HOME_PAGE_STYLES = `
     overflow: hidden;
   }
 
+  
+  .journalit-home-page .journalit-home-greeting-name-editor .journalit-home-greeting-name-field {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    font: inherit;
+    line-height: inherit;
+  }
+
+  .journalit-home-page .journalit-home-greeting-name-field .inputWrapper {
+    position: static;
+    height: 100%;
+  }
+
+  .journalit-home-page .journalit-home-greeting-name-field input.input.journalit-home-greeting-name-input,
+  .journalit-home-page .journalit-home-greeting-name-field input.input.journalit-home-greeting-name-input:hover {
+    box-sizing: border-box;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    padding: 0 2px;
+    border: 0;
+    border-bottom: 1px solid transparent;
+    border-radius: 0;
+    outline: none;
+    background: transparent;
+    box-shadow: none;
+    color: var(--text-normal);
+    font: inherit;
+    font-weight: 600;
+    line-height: inherit;
+  }
+
+  .journalit-home-page .journalit-home-greeting-name-field input.input.journalit-home-greeting-name-input:focus {
+    border-bottom-color: var(--interactive-accent);
+    outline: none;
+    box-shadow: none;
+  }
+
   .journalit-home-actions {
     justify-content: flex-end;
   }
@@ -473,6 +521,7 @@ export const HOME_PAGE_STYLES = `
     max-width: min(280px, calc(100cqw - 24px));
     max-height: min(300px, 50vh);
     overflow-y: auto;
+    scrollbar-gutter: stable;
     padding: 2px;
     box-sizing: border-box;
     background-color: var(--journalit-control-menu-fill) !important;
@@ -554,9 +603,7 @@ export const HOME_PAGE_STYLES = `
 
   .journalit-home-content {
     flex: 1;
-    overflow-y: auto;
-    overflow-x: hidden;
-    scrollbar-gutter: stable;
+    overflow: hidden;
     padding: 0 16px 16px 16px;
     display: flex;
     flex-direction: column;
@@ -777,7 +824,7 @@ export const HOME_PAGE_STYLES = `
       max-width: none;
       width: auto;
       box-sizing: border-box;
-      overflow-x: hidden;
+      overflow-x: clip;
     }
   }
 
@@ -786,8 +833,12 @@ export const HOME_PAGE_STYLES = `
       padding: 12px 12px 8px 12px;
     }
 
+    
     .journalit-home-greeting-title {
       font-size: 24px;
+      line-height: 1.2;
+      transform: none;
+      margin-bottom: 4px;
     }
 
     .journalit-home-greeting-subtitle {

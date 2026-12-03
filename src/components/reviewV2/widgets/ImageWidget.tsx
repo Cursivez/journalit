@@ -9,7 +9,7 @@ import {
 } from '../../../services/reviews/reviewImages';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useReviewReadOnly } from '../ReviewReadOnlyContext';
-import { Notice, TFile, normalizePath } from 'obsidian';
+import { TFile, normalizePath } from 'obsidian';
 import JournalitPlugin from '../../../main';
 import { InvalidContextMessage } from './InvalidContextMessage';
 import { ImageCarousel } from '../../image/ImageCarousel';
@@ -27,6 +27,8 @@ import {
   transformFileContent,
 } from '../../../utils/fileMutation';
 import { resolveMediaDisplayPath } from '../../../utils/imageMediaUtils';
+import { processFrontmatter } from '../../../utils/frontmatterWrite';
+import { notifyError } from '../../../utils/notify';
 
 
 const MAX_FRONTMATTER_RETRIES = 5;
@@ -424,7 +426,7 @@ export const ImageWidget: React.FC<ImageWidgetProps> = React.memo(
       const file = plugin.app.vault.getAbstractFileByPath(filePath);
       if (!(file instanceof TFile)) return;
 
-      await plugin.app.fileManager.processFrontMatter(file, (frontmatter) => {
+      await processFrontmatter(plugin.app, file, (frontmatter) => {
         const record = asRecord(frontmatter) ?? {};
         if (record.images !== undefined) {
           delete record.images;
@@ -808,7 +810,7 @@ export const ImageWidget: React.FC<ImageWidgetProps> = React.memo(
             '[ImageWidget] Failed to remove image from frontmatter:',
             error
           );
-          new Notice(t('widget.images.notice-remove-failed'));
+          notifyError(t('widget.images.notice-remove-failed'));
           return;
         }
 

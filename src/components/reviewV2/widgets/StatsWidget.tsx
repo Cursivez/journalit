@@ -16,7 +16,7 @@ import {
   isPnlContributingTrade,
 } from '../../../utils/tradeStatusUtils';
 import { getDisplayPnL, getAccountCount } from '../../../utils/pnlUtils';
-import { classifyPnLWithBreakEvenSettings } from '../../../utils/breakEvenRange';
+import { classifyTradePnL } from '../../../utils/breakEvenRange';
 import JournalitPlugin from '../../../main';
 import { TradesPreviewData } from '../../../types/reviewV2';
 import { useReviewData } from '../hooks/useReviewData';
@@ -525,10 +525,11 @@ export const StatsWidget: React.FC<StatsWidgetProps> = React.memo(
       };
       return currentDisplayTrades.filter(
         (trade) =>
-          classifyPnLWithBreakEvenSettings(
+          classifyTradePnL(
             getEffectivePnL(trade),
             breakEvenSettings,
-            trade.breakEvenAccountCurrentBalance
+            trade.breakEvenAccountCurrentBalance,
+            trade
           ) === 'win'
       );
     }, [currentDisplayTrades, plugin]);
@@ -542,10 +543,11 @@ export const StatsWidget: React.FC<StatsWidgetProps> = React.memo(
       };
       return currentDisplayTrades.filter(
         (trade) =>
-          classifyPnLWithBreakEvenSettings(
+          classifyTradePnL(
             getEffectivePnL(trade),
             breakEvenSettings,
-            trade.breakEvenAccountCurrentBalance
+            trade.breakEvenAccountCurrentBalance,
+            trade
           ) === 'loss'
       );
     }, [currentDisplayTrades, plugin]);

@@ -1,10 +1,6 @@
-
-
-
 function normalizeTickerForMatching(ticker: string | null | undefined): string {
   return typeof ticker === 'string' ? ticker.trim().toLowerCase() : '';
 }
-
 
 export function createTickerMatcher(
   selectedTickers: string[]

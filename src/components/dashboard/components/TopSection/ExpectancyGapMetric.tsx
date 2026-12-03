@@ -11,14 +11,12 @@ import { MetricCard } from './MetricCard';
 import { ExpectancyBenchmarkModal } from './ExpectancyBenchmarkModal';
 import { Pencil } from '../../../shared/icons/ObsidianIcon';
 
-
 export function ExpectancyGapMetric({
   sample,
   compareSample,
   isEditingLayout,
 }: {
   sample: ExpectancySample | undefined;
-  
   compareSample?: { sample: ExpectancySample | undefined };
   isEditingLayout: boolean;
 }) {

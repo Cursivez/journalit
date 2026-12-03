@@ -37,6 +37,7 @@ import {
   InputModeCard,
   MaeMfeEntryControl,
 } from './TradeFormLayoutModeCards';
+import Checkbox from '../../ui/Checkbox';
 
 
 
@@ -48,6 +49,8 @@ const PNL_RISK_UNAVAILABLE_LAYOUT_ITEMS = new Set<string>([
   'directPnlToggle',
 ]);
 
+const PRICES_UNAVAILABLE_LAYOUT_ITEMS = new Set<string>(['tradeStatus']);
+
 const NON_REORDERABLE_LAYOUT_ITEMS = new Set<string>([
   
   'importShortcut',
@@ -57,6 +60,7 @@ const NON_REORDERABLE_LAYOUT_ITEMS = new Set<string>([
   'exchange',
   
   'directPnlToggle',
+  'tradeStatus',
   
   'idealExits',
   
@@ -69,6 +73,7 @@ const NON_REORDERABLE_LAYOUT_ITEMS = new Set<string>([
   'customFields',
   
   'tradeCurrency',
+  'plan',
 ]);
 
 const COST_LAYOUT_ITEMS = new Set<string>([
@@ -117,7 +122,9 @@ const FIXED_TOP_LAYOUT_ITEMS = new Set<string>([
   'assetSpecific',
   'exchange',
   'directPnlToggle',
+  'tradeStatus',
   'tradeCurrency',
+  'plan',
 ]);
 const FIXED_BOTTOM_LAYOUT_ITEMS = new Set<string>([
   'pnlPreview',
@@ -161,7 +168,7 @@ interface TradeFormLayoutEditorProps {
   saveLabel?: string;
 }
 
-const createEditorItems = (
+export const createEditorItems = (
   layout: TradeFormLayoutSettings,
   costDescription?: React.ReactNode,
   riskDescription?: React.ReactNode,
@@ -172,8 +179,11 @@ const createEditorItems = (
 } => {
   const definitions = getTradeFormLayoutItemDefinitions().filter(
     (definition) =>
-      layout.inputMode !== 'pnl-risk' ||
-      !PNL_RISK_UNAVAILABLE_LAYOUT_ITEMS.has(definition.id)
+      !(
+        layout.inputMode === 'pnl-risk'
+          ? PNL_RISK_UNAVAILABLE_LAYOUT_ITEMS
+          : PRICES_UNAVAILABLE_LAYOUT_ITEMS
+      ).has(definition.id)
   );
   const definitionById = new Map(definitions.map((item) => [item.id, item]));
   const visibleSet = new Set<string>(layout.visibleItems);
@@ -344,17 +354,13 @@ const CostFieldsVisibilitySelector: React.FC<
   return (
     <div className="journalit-trade-form-layout-editor__risk-fields">
       {costItems.map((item) => (
-        <label
+        <Checkbox
           key={item.id}
           className="journalit-trade-form-layout-editor__risk-field"
-        >
-          <input
-            type="checkbox"
-            checked={visibleItemsSet.has(item.id)}
-            onChange={(event) => onChange(item.id, event.currentTarget.checked)}
-          />
-          <span>{item.label}</span>
-        </label>
+          checked={visibleItemsSet.has(item.id)}
+          onChange={(checked) => onChange(item.id, checked)}
+          label={item.label}
+        />
       ))}
     </div>
   );
@@ -383,16 +389,12 @@ const RiskFieldsVisibilitySelector: React.FC<
     <div className="journalit-trade-form-layout-editor__risk-fields">
       {riskItems.map((item) => (
         <React.Fragment key={item.id}>
-          <label className="journalit-trade-form-layout-editor__risk-field">
-            <input
-              type="checkbox"
-              checked={visibleItemsSet2.has(item.id)}
-              onChange={(event) =>
-                onChange(item.id, event.currentTarget.checked)
-              }
-            />
-            <span>{item.label}</span>
-          </label>
+          <Checkbox
+            className="journalit-trade-form-layout-editor__risk-field"
+            checked={visibleItemsSet2.has(item.id)}
+            onChange={(checked) => onChange(item.id, checked)}
+            label={item.label}
+          />
           {item.id === 'riskPlanning' &&
             visibleItemsSet2.has('riskPlanning') && (
               <div className="journalit-trade-form-layout-editor__target-unit">
@@ -461,14 +463,12 @@ const ManualFxRateToggle: React.FC<ManualFxRateToggleProps> = ({
   onChange,
 }) => (
   <div className="journalit-trade-form-layout-editor__risk-fields">
-    <label className="journalit-trade-form-layout-editor__risk-field">
-      <input
-        type="checkbox"
-        checked={layout.showManualFxRate}
-        onChange={(event) => onChange(event.currentTarget.checked)}
-      />
-      <span>{t('form.layout.manual-fx-rate')}</span>
-    </label>
+    <Checkbox
+      className="journalit-trade-form-layout-editor__risk-field"
+      checked={layout.showManualFxRate}
+      onChange={onChange}
+      label={t('form.layout.manual-fx-rate')}
+    />
   </div>
 );
 

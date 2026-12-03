@@ -25,7 +25,6 @@ export interface CoreTradeMetrics {
   avgRR?: number;
 }
 
-
 export const calculateCoreTradeMetrics = ({
   netPnLValues,
   winningNetPnL,
@@ -56,7 +55,6 @@ export const calculateCoreTradeMetrics = ({
     avgRR: avgWin > 0 && avgLoss > 0 ? avgWin / avgLoss : undefined,
   };
 };
-
 
 export const calculateExpectancyR = (rValues: number[]): number | undefined => {
   if (rValues.length === 0) return undefined;
@@ -165,8 +163,6 @@ export const projectRegisteredMetric = (
   const sampleSize = getSampleSize(metrics, metricId);
   const value = getMetricNumber(metrics, metricId);
 
-  
-  
   if (sampleSize === 0 && definition.zeroSample === 'not_calculable') {
     return {
       status: 'unavailable',

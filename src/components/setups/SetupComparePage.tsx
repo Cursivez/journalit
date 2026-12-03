@@ -12,7 +12,6 @@ import {
 import { DropdownMenu, type DropdownMenuOption } from '../shared/DropdownMenu';
 import { EmptyState } from '../shared/EmptyState';
 import { SkeletonBox } from '../shared/SkeletonBox';
-import { ToolbarButton } from '../shared/ToolbarButton';
 import {
   CheckCircle2,
   ChevronDown,
@@ -130,12 +129,12 @@ export const SetupComparePage: React.FC<{
   const isPerformanceMasked = isComparePerformanceMasked(shouldMask);
 
   return (
-    <div className="journalit-setups-view journalit-setups-compare-page">
+    <div className="journalit-entity-view journalit-setups-view journalit-setups-compare-page">
       <header className="journalit-setups-compare-header">
         <Button
           variant="plain"
           size="small"
-          className="journalit-setups-detail-back-button"
+          className="journalit-entity-detail-back-button"
           onClick={() => {
             emitGuideAction(SETUPS_OVERVIEW_OPENED_ACTION_ID);
             onBack();
@@ -309,7 +308,9 @@ const SetupCompareChartMetricControl: React.FC<{
       className="journalit-setups-detail-performance__chart-mode"
       ref={menuRef}
     >
-      <ToolbarButton
+      <Button
+        variant="secondary"
+        size="small"
         aria-expanded={menuOpen}
         aria-haspopup="menu"
         className="journalit-setups-detail-performance__chart-mode-trigger"
@@ -322,7 +323,7 @@ const SetupCompareChartMetricControl: React.FC<{
           aria-hidden="true"
           className={`journalit-home-period-chevron${menuOpen ? ' journalit-home-period-chevron--open' : ''}`}
         />
-      </ToolbarButton>
+      </Button>
       {menuOpen ? (
         <DropdownMenu
           className="journalit-setups-detail-performance__chart-mode-dropdown"

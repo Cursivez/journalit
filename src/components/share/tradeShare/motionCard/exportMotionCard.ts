@@ -14,7 +14,6 @@ import {
   type MotionCardAspect,
 } from './motionCardModel';
 
-
 const H264_CODECS = ['avc1.640028', 'avc1.4d0028', 'avc1.420028'];
 const VIDEO_BITRATE = 10_000_000;
 const AUDIO_BITRATE = 192_000;
@@ -28,7 +27,6 @@ export interface MotionExportSupport {
   videoCodec: string;
   audioCodec: MotionAudioCodec | null;
 }
-
 
 export async function probeMotionExportSupport(): Promise<MotionExportSupport | null> {
   if (typeof VideoEncoder === 'undefined') return null;
@@ -72,7 +70,6 @@ function throwIfCancelled(signal: AbortSignal): void {
   if (signal.aborted) throw new Error('Export cancelled');
 }
 
-
 interface EncoderFailure {
   error: Error | null;
 }
@@ -86,7 +83,6 @@ function recordFailure(failure: EncoderFailure) {
 function throwIfFailed(failure: EncoderFailure): void {
   if (failure.error) throw failure.error;
 }
-
 
 function untilCancelled<T>(work: Promise<T>, signal: AbortSignal): Promise<T> {
   return new Promise((resolve, reject) => {
@@ -132,7 +128,6 @@ async function encodeAudio(
       const frames = Math.min(AUDIO_CHUNK_FRAMES, total - start);
       const samples = new Float32Array(frames * 2);
       for (let index = 0; index < frames; index++) {
-        
         const position = (start + index) % sound.length;
         samples[index] = left[position];
         samples[frames + index] = right[position];
@@ -190,7 +185,6 @@ export async function exportMotionCardVideo({
   const target = new ArrayBufferTarget();
   const muxer = new Muxer({
     target,
-    
     fastStart: 'in-memory',
     firstTimestampBehavior: 'offset',
     video: { codec: 'avc', width, height, frameRate: MOTION_CARD_FPS },
@@ -248,13 +242,10 @@ export async function exportMotionCardVideo({
       } finally {
         videoFrame.close();
       }
-      
-      
       while (encoder.encodeQueueSize > MAX_QUEUED_FRAMES) {
         await untilCancelled(nextDequeue(encoder), signal);
       }
       onProgress((index + 1) / totalFrames);
-      
       if (index % 8 === 0) {
         await new Promise((resolve) => window.setTimeout(resolve));
       }
@@ -268,7 +259,6 @@ export async function exportMotionCardVideo({
   muxer.finalize();
   return new Blob([target.buffer], { type: 'video/mp4' });
 }
-
 
 const GIF_FPS = 15;
 const MOTION_CARD_GIF_MAX_SECONDS = 6;
@@ -286,7 +276,6 @@ function motionCardGifSize(aspect: MotionCardAspect): {
   };
 }
 
-
 function motionCardGifFrameDelay(index: number): number {
   const centisecondsAt = (frame: number) => Math.round((frame * 100) / GIF_FPS);
   return (centisecondsAt(index + 1) - centisecondsAt(index)) * 10;
@@ -301,7 +290,6 @@ export async function exportMotionCardGif({
   MotionExportRequest,
   'scene' | 'background' | 'signal' | 'onProgress'
 >): Promise<Blob> {
-  
   const gifScene = {
     ...scene,
     seconds: Math.min(scene.seconds, MOTION_CARD_GIF_MAX_SECONDS),
@@ -324,7 +312,6 @@ export async function exportMotionCardGif({
     const frame = background
       ? await untilCancelled(background.frameAt(time), signal)
       : null;
-    
     drawMotionCard(
       ctx,
       gifScene,
@@ -333,21 +320,18 @@ export async function exportMotionCardGif({
     );
     frameCtx.drawImage(card, 0, 0, width, height);
     const { data } = frameCtx.getImageData(0, 0, width, height);
-    
     const palette = quantize(data, 256);
     gif.writeFrame(applyPalette(data, palette), width, height, {
       palette,
       delay: motionCardGifFrameDelay(index),
     });
     onProgress((index + 1) / totalFrames);
-    
     await new Promise((resolve) => window.setTimeout(resolve));
   }
   throwIfCancelled(signal);
   gif.finish();
   return new Blob([gif.bytes()], { type: 'image/gif' });
 }
-
 
 export async function renderMotionCardPng(
   scene: MotionCardScene,

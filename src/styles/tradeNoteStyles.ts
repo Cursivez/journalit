@@ -310,7 +310,6 @@ export const TRADE_NOTE_STYLES = `
     line-height: 0.95;
     font-weight: 750;
     letter-spacing: -0.055em;
-    margin-left: -0.055em;
   }
 
   .journalit-trade-view .trade-instrument-sequence {
@@ -388,24 +387,6 @@ export const TRADE_NOTE_STYLES = `
     font-size: 0.95rem;
     font-weight: 500;
     min-width: 0;
-  }
-
-  .journalit-trade-view .trade-header-context-link {
-    color: var(--text-accent);
-    cursor: pointer;
-    transition: opacity 0.15s ease;
-  }
-
-  .journalit-trade-view .trade-header-context-link:hover,
-  .journalit-trade-view .trade-header-context-link:focus-visible {
-    opacity: 0.8;
-    text-decoration: underline;
-  }
-
-  .journalit-trade-view .trade-header-context-link:focus-visible {
-    outline: 2px solid var(--background-modifier-border-focus, var(--interactive-accent));
-    outline-offset: 2px;
-    border-radius: 3px;
   }
 
   .journalit-trade-view .trade-header-ordinal-suffix {
@@ -1823,63 +1804,6 @@ export const TRADE_NOTE_STYLES = `
   
   .theme-dark .journalit-trade-view .trade-review-textarea-input {
     background: var(--background-secondary-alt);
-  }
-
-  
-  .trade-review-container .cmdr-accordion,
-  .loss-review-container .cmdr-accordion {
-    margin-bottom: 16px;
-    border: 1px solid var(--background-modifier-border);
-    border-radius: 6px;
-    overflow: hidden;
-  }
-
-  .trade-review-container .cmdr-accordion .cmdr-accordion-header,
-  .loss-review-container .cmdr-accordion .cmdr-accordion-header {
-    display: flex;
-    align-items: center;
-    justify-content: flex-start;
-    text-align: left;
-    padding: 12px 16px;
-    cursor: pointer;
-    background-color: var(--background-secondary);
-    transition: background-color 0.15s ease;
-  }
-
-  .trade-review-container .cmdr-accordion .cmdr-accordion-header:hover,
-  .loss-review-container .cmdr-accordion .cmdr-accordion-header:hover {
-    background-color: var(--background-modifier-hover);
-  }
-
-  .trade-review-container .cmdr-accordion .cmdr-accordion-chevron > svg,
-  .loss-review-container .cmdr-accordion .cmdr-accordion-chevron > svg {
-    transition: transform 0.3s ease-in-out;
-  }
-
-  .trade-review-container .cmdr-accordion .cmdr-accordion-content,
-  .loss-review-container .cmdr-accordion .cmdr-accordion-content {
-    max-height: 5000px;
-    transition: max-height 0.3s ease-in-out, padding 0.3s ease-in-out, margin 0.3s ease-in-out;
-    overflow: hidden;
-    background-color: var(--background-primary);
-    padding: 16px;
-  }
-
-  
-  .trade-review-container .cmdr-accordion[aria-expanded="false"] .cmdr-accordion-chevron > svg,
-  .loss-review-container .cmdr-accordion[aria-expanded="false"] .cmdr-accordion-chevron > svg {
-    transform: rotate(-90deg);
-  }
-
-  .trade-review-container .cmdr-accordion[aria-expanded="false"] .cmdr-accordion-content,
-  .loss-review-container .cmdr-accordion[aria-expanded="false"] .cmdr-accordion-content {
-    max-height: 0 !important;
-    transition: max-height 0.2s ease-out;
-    padding-top: 0;
-    padding-bottom: 0;
-    margin-top: 0;
-    margin-bottom: 0;
-    overflow: hidden;
   }
 
   

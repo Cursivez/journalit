@@ -1,6 +1,7 @@
 
 
 import type { LabelColor } from '../../types/labelColor';
+import type { SetupTradeOutcome } from './setupTradeOutcome';
 
 export type SetupStatus = 'testing' | 'active' | 'archived';
 
@@ -96,8 +97,7 @@ export interface SetupRefResolution {
 
 export type ConvertUnmanagedSetupLabelData = Partial<SetupData>;
 
-
-export type SetupOutcomeScope = 'all' | 'wins' | 'losses';
+export type SetupOutcomeScope = readonly SetupTradeOutcome[];
 
 
 export type SetupMetricKey =

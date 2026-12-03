@@ -127,7 +127,6 @@ function isProjectedTradeData(value: unknown): value is TradeData {
   );
 }
 
-
 export async function projectedTradesByBackendId(
   plugin: JournalitPlugin
 ): Promise<Map<string, TradeData[]>> {
@@ -277,8 +276,6 @@ function pendingProjectionResult(
       tradeId: committedTrade.id,
       backendTradeVersion: committedTrade.version,
       localRevision: committedTrade.projectionGeneration,
-      
-      
       status: 'failed',
       errorCode,
     },
@@ -491,8 +488,6 @@ export class TradeProjectionWriter {
         existingTrade.tradeRevision > 0
           ? existingTrade.tradeRevision
           : undefined;
-      
-      
       const noteKind =
         committedTrade.destination === 'backtest' ? 'backtest-trade' : 'trade';
       const write = existingPath
@@ -621,9 +616,6 @@ export class TradeProjectionWriter {
         this.plugin.canonicalProjectionMigrationService?.run() ??
         Promise.resolve()
       ).then(() => migrateQueuedTradeProjectionTombstones(this.plugin));
-      
-      
-      
       const completed = await this.performWriteProjections({
         ...ownedInput,
         trades: ownedInput.trades.filter(

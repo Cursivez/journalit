@@ -1,9 +1,11 @@
 
 
 import { t, type TranslationKey } from '../../../lang/helpers';
+import type { PlanStatus } from '../../../services/plannedTrade/plannedTradeModel';
 import type {
   DirectionFilter,
   ImageAnnotationStatusFilter,
+  PlanLinkFilter,
   ReviewStatusFilter,
   TradeStatus,
   TradeType,
@@ -45,6 +47,7 @@ export const REVIEW_STATUS_OPTIONS: Array<{
 }> = [
   { value: 'reviewed', labelKey: 'filter.modal.review-status.reviewed' },
   { value: 'unreviewed', labelKey: 'filter.modal.review-status.unreviewed' },
+  { value: 'skipped', labelKey: 'filter.modal.review-status.skipped' },
 ];
 
 export const TRADE_TYPE_OPTIONS: Array<{
@@ -54,6 +57,23 @@ export const TRADE_TYPE_OPTIONS: Array<{
   { value: 'regular', labelKey: 'tradelog.type.regular' },
   { value: 'missed', labelKey: 'tradelog.type.missed' },
   { value: 'backtest', labelKey: 'tradelog.type.backtest' },
+  { value: 'planned', labelKey: 'tradelog.type.planned' },
+];
+
+export const PLAN_LINK_OPTIONS: Array<{
+  value: PlanLinkFilter;
+  labelKey: TranslationKey;
+}> = [
+  { value: 'linked', labelKey: 'filter.plan.linked' },
+  { value: 'unlinked', labelKey: 'planned-trade.no-plan' },
+];
+
+export const PLAN_STATUS_FILTER_VALUES: readonly PlanStatus[] = [
+  'open',
+  'taken',
+  'missed',
+  'not-triggered',
+  'cancelled',
 ];
 
 export const IMAGE_ANNOTATION_OPTIONS: Array<{

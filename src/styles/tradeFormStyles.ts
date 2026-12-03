@@ -1,5 +1,3 @@
-
-
 export const TRADE_FORM_STYLES = `
   .journalit-trade-form-drawer .journalit-drawer-header {
     padding-bottom: 0;
@@ -21,6 +19,7 @@ export const TRADE_FORM_STYLES = `
     display: flex;
     flex-direction: column;
     overflow-y: auto;
+    scrollbar-gutter: stable;
     padding: 4px 20px 20px;
     background-color: var(--background-primary);
   }
@@ -204,6 +203,7 @@ export const TRADE_FORM_STYLES = `
   
   .trade-form-view-container {
     overflow-y: auto !important; 
+    scrollbar-gutter: stable;
     max-height: 100vh !important; 
   }
   
@@ -700,11 +700,6 @@ export const TRADE_FORM_STYLES = `
     margin-top: 14px !important;
   }
 
-  .trade-form-view-container .trade-form-custom-fields-empty {
-    font-style: italic !important;
-    color: var(--text-muted) !important;
-  }
-
   .trade-form-view-container .trade-form-attachments {
     margin-top: 1rem !important;
   }
@@ -1039,13 +1034,9 @@ export const TRADE_FORM_STYLES = `
     margin-top: 0.5rem !important;
   }
 
-  .trade-form-view-container .journalit-image-url-input {
-    flex: 1 !important;
-    color: var(--text-normal) !important;
-  }
-
-  .trade-form-view-container .journalit-image-url-input.has-error {
-    border-color: var(--text-error) !important;
+  .trade-form-view-container .journalit-image-url-field {
+    flex: 1;
+    min-width: 0;
   }
 
   .trade-form-view-container .journalit-image-url-button {

@@ -1,6 +1,5 @@
 import { logger } from '../../utils/logger';
 
-
 import { App, TFile, normalizePath } from 'obsidian';
 import { getApp } from '../../utils/obsidian';
 import { generateUUID } from '../../utils/uuid';
@@ -19,9 +18,6 @@ type SampleMediaOwnershipHandler = (
 
 const SUPPORTED_MEDIA_FILE_EXTENSION_PATTERN =
   /\.(jpg|jpeg|png|gif|bmp|webp|svg|mp4|webm|mov|m4v|ogv|ogg|3gp|mkv)$/i;
-
-
-
 
 const GENERATED_MEDIA_FILE_ID_PATTERN =
   /-(\d+(?:-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})?)(?:\.[^.]+)?$/i;
@@ -64,7 +60,6 @@ class ImageService {
     return this._app;
   }
 
-  
   public async saveImage(
     file: File,
     basePath: string,
@@ -80,7 +75,6 @@ class ImageService {
         throw new Error(`Unsupported media file type: ${file.name}`);
       }
 
-      
       const safeFileName = file?.name
         ? file.name.replace(/[^a-zA-Z0-9.-]/g, '_')
         : 'unnamed_file';
@@ -88,36 +82,26 @@ class ImageService {
         safeFileName.lastIndexOf('.') || safeFileName.length
       );
 
-      
-      
-      
       const fileId = createMediaFileId();
 
-      
       let fullPath: string;
 
       if (components) {
-        
         const { year, month, weekOfMonth } = components;
         const folder = `${basePath}/${year}/${month}/${weekOfMonth}`;
         const fileName = `${namePrefix}-${fileId}${fileExt}`;
         fullPath = `${folder}/${fileName}`;
 
-        
         await this.app.vault.adapter.mkdir(normalizePath(folder));
       } else {
-        
         const fileName = `${namePrefix}-${fileId}${fileExt}`;
         fullPath = `${basePath}/${fileName}`;
 
-        
         await this.app.vault.adapter.mkdir(normalizePath(basePath));
       }
 
-      
       const arrayBuffer = await file.arrayBuffer();
 
-      
       await this.app.vault.createBinary(normalizePath(fullPath), arrayBuffer);
       createdPath = normalizePath(fullPath);
       await this.sampleMediaOwnershipHandler?.(createdPath, arrayBuffer);
@@ -142,7 +126,6 @@ class ImageService {
     }
   }
 
-  
   public async deleteImage(
     imagePath: string,
     cleanupEmptyFolders: boolean = true
@@ -153,7 +136,6 @@ class ImageService {
         return;
       }
 
-      
       const imageFile = this.app.vault.getAbstractFileByPath(imagePath);
 
       if (!imageFile) {
@@ -161,17 +143,13 @@ class ImageService {
         return;
       }
 
-      
       await this.app.fileManager.trashFile(imageFile);
 
-      
       if (cleanupEmptyFolders) {
         const folderPath = imagePath.substring(0, imagePath.lastIndexOf('/'));
         await this.deleteEmptyFolder(folderPath);
       }
     } catch (error) {
-      
-      
       if (
         error &&
         typeof error === 'object' &&
@@ -181,7 +159,7 @@ class ImageService {
         logger.debug(
           `Image file already deleted or doesn't exist: ${imagePath}`
         );
-        return; 
+        return;
       }
 
       console.error(`Error deleting image ${imagePath}:`, error);
@@ -189,34 +167,27 @@ class ImageService {
     }
   }
 
-  
   public async deleteEmptyFolder(
     folderPath: string,
     rootFolder: string = '!'
   ): Promise<void> {
     try {
-      
       if (
         folderPath.startsWith(rootFolder) &&
         folderPath.split('/').length <= 1
       )
         return;
 
-      
       const exists = await this.app.vault.adapter.exists(folderPath);
       if (!exists) return;
 
-      
       const contents = await this.app.vault.adapter.list(folderPath);
 
-      
       if (contents.files.length === 0 && contents.folders.length === 0) {
-        
         const folder = this.app.vault.getAbstractFileByPath(folderPath);
         if (folder) {
           await this.app.fileManager.trashFile(folder);
 
-          
           const parentPath = folderPath.substring(
             0,
             folderPath.lastIndexOf('/')
@@ -235,22 +206,18 @@ class ImageService {
     }
   }
 
-  
   public resolveMediaPath(imagePath: string): string {
     if (!imagePath) return '';
 
-    
     if (imagePath.startsWith('http://') || imagePath.startsWith('https://')) {
       return imagePath;
     }
 
-    
     if (imagePath.startsWith('data:')) {
       return imagePath;
     }
 
     try {
-      
       const standardUrl = this.getResourceUrl(imagePath);
       if (
         standardUrl &&
@@ -260,62 +227,47 @@ class ImageService {
         return standardUrl;
       }
 
-      
       let folderPathComponent = '';
       let fileName = '';
 
-      
       const pathParts = imagePath.split('/');
       const mediaIndex = pathParts.findIndex(
         (part) => part === 'media' || part === 'attachments'
       );
 
       if (mediaIndex >= 0 && mediaIndex < pathParts.length - 1) {
-        
-        
         if (
           pathParts[mediaIndex] === 'attachments' &&
           pathParts.length > mediaIndex + 5
         ) {
-          
           folderPathComponent = pathParts
             .slice(mediaIndex + 1, pathParts.length - 1)
             .join('/');
           fileName = pathParts[pathParts.length - 1];
         } else if (mediaIndex < pathParts.length - 2) {
-          
           const folderName = pathParts[mediaIndex + 1];
           folderPathComponent = folderName;
           fileName = pathParts[pathParts.length - 1];
         }
       }
 
-      
       if (folderPathComponent && fileName) {
-        
         const possiblePaths = [
-          
           imagePath.startsWith('!') ? imagePath.substring(1) : imagePath,
 
-          
           imagePath,
 
-          
           `attachments/${folderPathComponent}/${fileName}`,
           `${this.app.vault.getName()}/attachments/${folderPathComponent}/${fileName}`,
 
-          
           `${this.app.vault.getName()}/${pathParts.slice(1).join('/')}`,
           `Journalit/${pathParts.slice(pathParts.indexOf('Journalit') + 1).join('/')}`,
 
-          
           `${this.app.vault.getName()}/media/${folderPathComponent}/${fileName}`,
 
-          
           `media/${folderPathComponent}/${fileName}`,
         ];
 
-        
         for (const path of possiblePaths) {
           const file = this.app.vault.getAbstractFileByPath(path);
           if (file && file instanceof TFile) {
@@ -325,7 +277,6 @@ class ImageService {
         }
       }
 
-      
       return standardUrl;
     } catch (error) {
       console.error('Error resolving media path:', error, imagePath);
@@ -333,33 +284,24 @@ class ImageService {
     }
   }
 
-  
   public getResourceUrl(imagePath: string | undefined): string {
     if (!imagePath) return '';
 
     try {
-      
-      
       if (imagePath.startsWith('http://') || imagePath.startsWith('https://')) {
         return imagePath;
       }
 
-      
       if (imagePath.startsWith('data:')) {
         return imagePath;
       }
 
-      
-      
-
-      
       let file = this.app.vault.getAbstractFileByPath(imagePath);
       if (file && file instanceof TFile) {
         const resourcePath = this.app.vault.getResourcePath(file);
         return resourcePath;
       }
 
-      
       if (imagePath.startsWith('!')) {
         const pathWithoutExclamation = imagePath.substring(1);
 
@@ -370,15 +312,12 @@ class ImageService {
         }
       }
 
-      
       const mediaFolderPattern = /\/media\/([^/]+)\//;
       const mediaMatch = imagePath.match(mediaFolderPattern);
 
       if (mediaMatch) {
-        
         const mediaFolder = mediaMatch[1];
 
-        
         const yearMonthPattern = /(20\d{2})\/(\d{2})\/(W\d+)\//;
         const dateMatch = imagePath.match(yearMonthPattern);
 
@@ -387,7 +326,6 @@ class ImageService {
           const month = dateMatch[2];
           const week = dateMatch[3];
 
-          
           const alternativePaths = [
             `${year}/${month}/${week}/media/${mediaFolder}${imagePath.substring(imagePath.lastIndexOf('/'))}`,
           ];
@@ -402,17 +340,13 @@ class ImageService {
         }
       }
 
-      
       try {
         const vaultName = this.app.vault.getName();
         if (vaultName) {
-          
           const pathsToTry = [
-            
             imagePath.startsWith('!')
               ? `${vaultName}/${imagePath.substring(1)}`
               : `${vaultName}/${imagePath}`,
-            
             `${vaultName}/${imagePath}`,
           ];
 
@@ -428,11 +362,8 @@ class ImageService {
         // intentional
       }
 
-      
-      
       if (imagePath.startsWith('!')) {
-        
-        const cleanPath = imagePath.substring(1); 
+        const cleanPath = imagePath.substring(1);
         return `app://obsidian.md/${cleanPath}`;
       }
 
@@ -443,14 +374,12 @@ class ImageService {
     }
   }
 
-  
   public getMediaFromDataTransfer(dataTransfer: DataTransfer): File[] {
     try {
       if (!dataTransfer.files || dataTransfer.files.length === 0) {
         return [];
       }
 
-      
       const files = Array.from(dataTransfer.files);
       const imageFiles = files.filter(
         (file) =>
@@ -470,6 +399,5 @@ class ImageService {
     return this.getMediaFromDataTransfer(dataTransfer);
   }
 }
-
 
 export const imageService = new ImageService();

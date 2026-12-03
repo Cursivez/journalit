@@ -1,7 +1,3 @@
-
-
-import { App, Notice } from 'obsidian';
-import { createRoot, Root } from 'react-dom/client';
 import React, {
   useState,
   useCallback,
@@ -35,143 +31,25 @@ import {
 } from '../shared/visibilityEditor';
 import { eventBus } from '../../services/events/EventBus';
 import ToggleSwitch from '../ui/ToggleSwitch';
-import { showConfirmationModal } from '../shared/ConfirmationModal';
-import { JournalitModal } from '../modals/JournalitModal';
+import {
+  FormDrawer,
+  useFormDrawerCloseState,
+  type FormDrawerControls,
+} from '../shared/drawer/FormDrawer';
+import { DrawerBody, DrawerFooter } from '../shared/drawer/Drawer';
 import { Button } from '../ui/Button';
+import { notify, notifyError } from '../../utils/notify';
 
 interface TradeLogSettingsModalProps {
-  app: App;
   plugin: JournalitPlugin;
   onSave: () => void;
-  onClose: () => void;
 }
-
-
-export class TradeLogSettingsModal extends JournalitModal {
-  private props: TradeLogSettingsModalProps;
-  private container!: HTMLDivElement;
-  private root: Root | null = null;
-  private checkForUnsavedChanges: (() => boolean) | null = null;
-  private isConfirming = false;
-  private shouldBypassUnsavedCheck = false;
-
-  constructor(props: TradeLogSettingsModalProps) {
-    super(props.app);
-    this.props = props;
-  }
-
-  
-  setUnsavedChangesChecker(checker: () => boolean) {
-    this.checkForUnsavedChanges = checker;
-  }
-
-  
-  closeAfterSave() {
-    this.closeWithoutUnsavedChangesCheck();
-  }
-
-  closeWithoutUnsavedChangesCheck() {
-    this.shouldBypassUnsavedCheck = true;
-    this.close();
-  }
-
-  
-  close(): void {
-    
-    if (this.isConfirming) return;
-
-    
-    if (this.shouldBypassUnsavedCheck) {
-      this.shouldBypassUnsavedCheck = false;
-      super.close();
-      return;
-    }
-
-    
-    if (this.checkForUnsavedChanges && this.checkForUnsavedChanges()) {
-      this.isConfirming = true;
-      void this.showUnsavedChangesConfirmation()
-        .then((shouldClose) => {
-          if (shouldClose) super.close();
-        })
-        .finally(() => {
-          this.isConfirming = false;
-        });
-    } else {
-      super.close();
-    }
-  }
-
-  private showUnsavedChangesConfirmation(): Promise<boolean> {
-    return showConfirmationModal(this.app, {
-      title: t('form.modal.unsaved-changes.title'),
-      message: [
-        { text: t('tradelog.settings.modal.unsaved-changes.body1') },
-        { text: t('tradelog.settings.modal.unsaved-changes.body2') },
-      ],
-      cancelLabel: t('form.modal.unsaved-changes.continue'),
-      confirmLabel: t('form.modal.unsaved-changes.discard'),
-      destructive: true,
-    });
-  }
-
-  onOpen() {
-    const { contentEl } = this;
-    contentEl.empty();
-    this.modalEl.addClass('journalit-modal');
-
-    
-    contentEl.addClass('tradelog-settings-modal');
-
-    
-    registerExternalGuideTarget(
-      TRADE_LOG_COLUMN_SETTINGS_MODAL_TARGET_ID,
-      this.modalEl
-    );
-
-    
-    this.container = contentEl.createDiv();
-
-    
-    this.renderComponent();
-  }
-
-  onClose() {
-    registerExternalGuideTarget(
-      TRADE_LOG_COLUMN_SETTINGS_MODAL_TARGET_ID,
-      null
-    );
-
-    
-    if (this.root) {
-      this.root.unmount();
-      this.root = null;
-    }
-
-    
-
-    this.props.onClose();
-  }
-
-  private renderComponent() {
-    this.root = createRoot(this.container);
-    this.root.render(
-      <TradeLogSettingsModalContent
-        {...this.props}
-        modalInstance={this}
-        onModalClose={() => this.close()}
-      />
-    );
-  }
-}
-
 
 interface ColumnWithVisibility extends ColumnDefinition {
   visible: boolean;
 }
 
 type PanelTab = 'active' | 'available';
-
 
 interface InitialState {
   columns: ColumnWithVisibility[];
@@ -234,8 +112,19 @@ function parseTradeLogColumnId(value: string): TradeLogColumnId | null {
   }
 }
 
-function getErrorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
+function toColumnSettings(columns: readonly ColumnWithVisibility[]): {
+  columnVisibility: Partial<Record<TradeLogColumnId, boolean>>;
+  columnOrder: TradeLogColumnId[];
+} {
+  const columnVisibility: Partial<Record<TradeLogColumnId, boolean>> = {};
+  const columnOrder: TradeLogColumnId[] = [];
+  for (const col of columns) {
+    const columnId = parseTradeLogColumnId(col.id);
+    if (!columnId) continue;
+    columnVisibility[columnId] = col.visible;
+    columnOrder.push(columnId);
+  }
+  return { columnVisibility, columnOrder };
 }
 
 function buildColumnsWithVisibility(
@@ -297,16 +186,12 @@ function buildColumnsWithVisibility(
   return columnsWithVisibility;
 }
 
-
 function useTradeLogSettingsModalModel({
   plugin,
   onSave,
-  modalInstance,
-}: {
-  plugin: JournalitPlugin;
-  onSave: () => void;
-  modalInstance: TradeLogSettingsModal;
-}) {
+  controls,
+}: TradeLogSettingsModalProps & { controls: FormDrawerControls }) {
+  const { requestClose, closeWithoutConfirm, closeHandle } = controls;
   const emitGuideAction = useGuideAction();
   const [columns, setColumns] = useState<ColumnWithVisibility[]>(() => {
     return buildColumnsWithVisibility(
@@ -318,7 +203,6 @@ function useTradeLogSettingsModalModel({
   const [activeTab, setActiveTab] = useState<PanelTab>('active');
   const lastActiveTabRef = useRef<PanelTab>('active');
   const [isSaving, setIsSaving] = useState(false);
-  const [guideVersion, setGuideVersion] = useState(0);
   const [expandedMode, setExpandedMode] = useState<boolean>(() => {
     return (
       resolveTradeLogSettings(
@@ -328,7 +212,6 @@ function useTradeLogSettingsModalModel({
     );
   });
 
-  
   const initialStateRef = useRef<InitialState>({
     columns: columns.map((col) => ({ ...col })),
     expandedMode,
@@ -384,66 +267,11 @@ function useTradeLogSettingsModalModel({
     lastActiveTabRef.current = activeTab;
   }, [activeTab, emitGuideAction]);
 
-  useEffect(() => {
-    const guideService = plugin.viewGuideService;
-    if (!guideService) {
-      return;
-    }
-
-    return guideService.subscribe(() => {
-      setGuideVersion((prev) => prev + 1);
-    });
-  }, [plugin]);
-
-  useEffect(() => {
-    void guideVersion;
-
-    const guideService = plugin.viewGuideService;
-    if (!guideService) {
-      return;
-    }
-
-    const activeLeaf = guideService.getActiveLeaf();
-    if (!activeLeaf) {
-      return;
-    }
-
-    const session = guideService.getSessionForLeaf(
-      activeLeaf,
-      'journalit-trade-log-view'
-    );
-    if (!session || session.guideId !== 'tradelog.main') {
-      return;
-    }
-
-    if (session.currentStepId === 'active-columns' && activeTab !== 'active') {
-      setActiveTab('active');
-      return;
-    }
-
-    if (
-      session.currentStepId === 'available-columns' &&
-      activeTab !== 'available'
-    ) {
-      setActiveTab('available');
-      return;
-    }
-
-    if (session.currentStepId === 'open-trades') {
-      modalInstance.close();
-    }
-  }, [activeTab, guideVersion, modalInstance, plugin]);
-
-  
-  
-  
   const isDirty = useCallback((): boolean => {
     const initial = initialStateRef.current;
 
-    
     if (expandedMode !== initial.expandedMode) return true;
 
-    
     const currentVisible = columns.filter((c) => c.visible);
     const initialVisible = initial.columns.filter((c) => c.visible);
 
@@ -456,12 +284,22 @@ function useTradeLogSettingsModalModel({
     return false;
   }, [columns, expandedMode]);
 
-  
-  useEffect(() => {
-    modalInstance.setUnsavedChangesChecker(isDirty);
-  }, [modalInstance, isDirty]);
+  useFormDrawerCloseState(closeHandle, isSaving, isDirty);
 
-  
+  useEffect(() => {
+    if (!isDirty()) {
+      eventBus.publish('tradelog:column-preview', { preview: null });
+      return;
+    }
+    eventBus.publish('tradelog:column-preview', {
+      preview: { ...toColumnSettings(columns), expandedMode },
+    });
+  }, [columns, expandedMode, isDirty]);
+  useEffect(
+    () => () => eventBus.publish('tradelog:column-preview', { preview: null }),
+    []
+  );
+
   const activeColumns = useMemo(
     () => columns.filter((col) => col.visible),
     [columns]
@@ -471,7 +309,6 @@ function useTradeLogSettingsModalModel({
     [columns]
   );
 
-  
   const handleReorderColumn = useCallback(
     (activeId: string, overId: string) => {
       if (activeId === overId) {
@@ -489,25 +326,21 @@ function useTradeLogSettingsModalModel({
           return prevColumns;
         }
 
-        
         const newVisibleColumns = [...visibleColumns];
         const [movedItem] = newVisibleColumns.splice(oldIndex, 1);
         newVisibleColumns.splice(newIndex, 0, movedItem);
 
-        
         return [...newVisibleColumns, ...hiddenColumns];
       });
     },
     []
   );
 
-  
   const handleAddColumn = useCallback((columnId: string) => {
     setColumns((prevColumns) => {
       const updatedColumns = prevColumns.map((col) =>
         col.id === columnId ? { ...col, visible: true } : col
       );
-      
       const visible = updatedColumns.filter((col) => col.visible);
       const hidden = updatedColumns.filter((col) => !col.visible);
       const addedCol = visible.find((col) => col.id === columnId);
@@ -516,38 +349,28 @@ function useTradeLogSettingsModalModel({
     });
   }, []);
 
-  
-  const handleRemoveColumn = useCallback((columnId: string) => {
-    setColumns((prevColumns) => {
-      const visibleCount = prevColumns.filter((col) => col.visible).length;
+  const handleRemoveColumn = useCallback(
+    (columnId: string) => {
+      const visibleCount = columns.filter((col) => col.visible).length;
       if (visibleCount <= 1) {
-        new Notice(t('notice.error.column-required'));
-        return prevColumns;
+        notifyError(t('notice.error.column-required'));
+        return;
       }
-      return prevColumns.map((col) =>
-        col.id === columnId ? { ...col, visible: false } : col
+      setColumns((prevColumns) =>
+        prevColumns.map((col) =>
+          col.id === columnId ? { ...col, visible: false } : col
+        )
       );
-    });
-  }, []);
+    },
+    [columns]
+  );
 
-  
   const handleSave = useCallback(async () => {
     try {
       setIsSaving(true);
 
-      
-      const columnVisibility: Partial<Record<TradeLogColumnId, boolean>> = {};
-      const columnOrder: TradeLogColumnId[] = [];
+      const { columnVisibility, columnOrder } = toColumnSettings(columns);
 
-      columns.forEach((col) => {
-        const columnId = parseTradeLogColumnId(col.id);
-        if (!columnId) return;
-        columnVisibility[columnId] = col.visible;
-        columnOrder.push(columnId);
-      });
-
-      
-      
       const currentTradeLog = plugin.uiStateManager.getState().tradeLog;
       plugin.uiStateManager
         .updateState({
@@ -562,32 +385,25 @@ function useTradeLogSettingsModalModel({
           console.error('Failed to persist UI state:', error);
         });
 
-      
       eventBus.publish('settings:changed', { component: 'tradeLog' });
 
-      new Notice(t('notice.tradelog-saved'));
+      notify(t('notice.tradelog-saved'));
 
-      
       onSave();
 
-      
-      modalInstance.closeAfterSave();
+      closeWithoutConfirm();
     } catch (error) {
       console.error('Error saving TradeLog settings:', error);
-      new Notice(
-        t('notice.error.save-settings', { error: getErrorMessage(error) })
-      );
+      notifyError(t('notice.error.save-settings'), error);
     } finally {
       setIsSaving(false);
     }
-  }, [columns, expandedMode, plugin, onSave, modalInstance]);
+  }, [columns, expandedMode, plugin, onSave, closeWithoutConfirm]);
 
-  
   const handleCancel = useCallback(() => {
-    modalInstance.close();
-  }, [modalInstance]);
+    requestClose();
+  }, [requestClose]);
 
-  
   const handleReset = useCallback(() => {
     const defaultTradeLogSettings = resolveTradeLogSettings(
       undefined,
@@ -622,17 +438,8 @@ const toEditorItem = (column: ColumnWithVisibility): VisibilityEditorItem => ({
 });
 
 const TradeLogSettingsModalContent: React.FC<
-  TradeLogSettingsModalProps & {
-    modalInstance: TradeLogSettingsModal;
-    onModalClose: () => void;
-  }
-> = ({
-  app: _app,
-  plugin,
-  onSave,
-  modalInstance,
-  onModalClose: _onModalClose,
-}) => {
+  TradeLogSettingsModalProps & { controls: FormDrawerControls }
+> = ({ plugin, onSave, controls }) => {
   const {
     activeTab,
     setActiveTab,
@@ -647,7 +454,7 @@ const TradeLogSettingsModalContent: React.FC<
     handleSave,
     handleCancel,
     handleReset,
-  } = useTradeLogSettingsModalModel({ plugin, onSave, modalInstance });
+  } = useTradeLogSettingsModalModel({ plugin, onSave, controls });
 
   const editorCategories: VisibilityEditorCategory[] = COLUMN_CATEGORIES.map(
     (category) => ({
@@ -657,16 +464,17 @@ const TradeLogSettingsModalContent: React.FC<
   );
 
   return (
-    <div className="tradelog-settings-modal-container">
+    <DrawerBody scroll="nested">
       <div className="tradelog-settings-modal-body">
         <VisibilityEditor
+          contentClassName="journalit-drawer-scroller"
           activeItems={activeColumns.map(toEditorItem)}
           availableItems={availableColumns.map(toEditorItem)}
           categories={editorCategories}
           activeTab={activeTab}
           onActiveTabChange={setActiveTab}
-          activeTabLabel={t('tradelog.settings.active-columns')}
-          availableTabLabel={t('tradelog.settings.available-columns')}
+          activeTabLabel={t('tradelog.settings.tab-active')}
+          availableTabLabel={t('tradelog.settings.tab-hidden')}
           activeDescription={t('tradelog.settings.active-desc')}
           availableDescription={t('tradelog.settings.available-desc')}
           emptyActiveText={t('tradelog.settings.no-active')}
@@ -679,7 +487,6 @@ const TradeLogSettingsModalContent: React.FC<
           canRemoveItem={() => activeColumns.length > 1}
         />
 
-        
         <div className="tradelog-settings-display-mode">
           <div className="display-mode-label">
             <span className="display-mode-title">
@@ -697,45 +504,64 @@ const TradeLogSettingsModalContent: React.FC<
         </div>
       </div>
 
-      
-      <div className="tradelog-settings-modal-buttons">
-        <Button
-          variant="plain"
-          size="small"
-          onClick={() => void handleReset()}
-          disabled={isSaving}
-          className="reset-button"
-        >
-          {t('tradelog.settings.reset')}
-        </Button>
-        <Button
-          size="small"
-          onClick={() => void handleCancel()}
-          disabled={isSaving}
-        >
-          {t('button.cancel')}
-        </Button>
-        <Button
-          variant="primary"
-          size="small"
-          onClick={() => void handleSave()}
-          disabled={isSaving}
-        >
-          {isSaving ? t('tradelog.settings.saving') : t('button.save')}
-        </Button>
-      </div>
-    </div>
+      <DrawerFooter>
+        <div className="tradelog-settings-modal-buttons">
+          <Button
+            variant="plain"
+            size="small"
+            onClick={() => void handleReset()}
+            disabled={isSaving}
+            className="reset-button"
+          >
+            {t('tradelog.settings.reset')}
+          </Button>
+          <Button
+            size="small"
+            onClick={() => void handleCancel()}
+            disabled={isSaving}
+          >
+            {t('button.cancel')}
+          </Button>
+          <Button
+            variant="primary"
+            size="small"
+            onClick={() => void handleSave()}
+            disabled={isSaving}
+          >
+            {isSaving ? t('tradelog.settings.saving') : t('button.save')}
+          </Button>
+        </div>
+      </DrawerFooter>
+    </DrawerBody>
   );
 };
 
-
-export function openTradeLogSettingsModal(props: {
-  app: App;
-  plugin: JournalitPlugin;
-  onSave: () => void;
-  onClose: () => void;
-}): TradeLogSettingsModal {
-  const modal = new TradeLogSettingsModal(props);
-  modal.open();
-  return modal;
+export function openTradeLogSettingsModal(
+  props: TradeLogSettingsModalProps & { onClose: () => void }
+): FormDrawer {
+  return new FormDrawer({
+    plugin: props.plugin,
+    key: 'trade-log-columns',
+    title: t('tradelog.batch.column-settings'),
+    panelClassName: 'tradelog-settings-drawer',
+    size: 'narrow',
+    backdrop: 'clear',
+    unsavedChangesMessage: [
+      { text: t('tradelog.settings.modal.unsaved-changes.body1') },
+      { text: t('tradelog.settings.modal.unsaved-changes.body2') },
+    ],
+    onPanel: (panel) =>
+      registerExternalGuideTarget(
+        TRADE_LOG_COLUMN_SETTINGS_MODAL_TARGET_ID,
+        panel
+      ),
+    onClosed: props.onClose,
+    render: (controls) => (
+      <TradeLogSettingsModalContent
+        plugin={props.plugin}
+        onSave={props.onSave}
+        controls={controls}
+      />
+    ),
+  }).open();
 }

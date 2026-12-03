@@ -1,5 +1,3 @@
-
-
 import { App, TFile } from 'obsidian';
 import { TradeService } from './TradeService';
 import { getQuarterForMonth, getQuarterString } from '../../utils/dateUtils';
@@ -7,6 +5,7 @@ import {
   ensureTradeIdentityFrontmatter,
   isTradeIdentityEligibleNote,
 } from '../../utils/tradeIdentity';
+import { processFrontmatter } from '../../utils/frontmatterWrite';
 
 interface UpdateStats {
   success: number;
@@ -34,7 +33,6 @@ export class TradePathUpdateUtility {
     private tradeService: TradeService
   ) {}
 
-  
   public getImageBasePaths(file: TFile, targetPath: string): Set<string> {
     const basePaths = new Set<string>();
     const cache = this.app.metadataCache.getFileCache(file);
@@ -44,10 +42,8 @@ export class TradePathUpdateUtility {
       return basePaths;
     }
 
-    
     const normalizedTargetPath = targetPath.replace(/\/$/, '') + '/';
 
-    
     const checkSection = (section: Record<string, unknown>): void => {
       if (section?.images && Array.isArray(section.images)) {
         for (const img of section.images) {
@@ -61,7 +57,6 @@ export class TradePathUpdateUtility {
       }
     };
 
-    
     if (frontmatter.images && Array.isArray(frontmatter.images)) {
       for (const img of frontmatter.images) {
         if (typeof img === 'string') {
@@ -73,7 +68,6 @@ export class TradePathUpdateUtility {
       }
     }
 
-    
     const imagesByWidget = asRecord(frontmatter.imagesByWidget);
     if (imagesByWidget) {
       const widgetImages = Object.values(imagesByWidget);
@@ -89,9 +83,7 @@ export class TradePathUpdateUtility {
       }
     }
 
-    
     if (frontmatter.type === 'drc') {
-      
       const forecast = asRecord(frontmatter.forecast);
       if (forecast) {
         for (const key of Object.keys(forecast)) {
@@ -113,17 +105,14 @@ export class TradePathUpdateUtility {
         }
       }
 
-      
       const endOfDayReview = asRecord(frontmatter.endOfDayReview);
       if (endOfDayReview) {
         checkSection(endOfDayReview);
       }
 
-      
       asRecordArray(frontmatter.missedTrades).forEach(checkSection);
     }
 
-    
     if (frontmatter.type === 'weekly-review') {
       const forecast = asRecord(frontmatter.forecast);
       if (forecast) {
@@ -153,11 +142,9 @@ export class TradePathUpdateUtility {
       }
     }
 
-    
     if (normalizedTargetPath) {
       const filteredPaths = new Set<string>();
       for (const path of basePaths) {
-        
         if (path !== normalizedTargetPath.replace(/\/$/, '')) {
           filteredPaths.add(path);
         }
@@ -171,15 +158,12 @@ export class TradePathUpdateUtility {
   private extractImageBasePath(imagePath: string): string | null {
     if (typeof imagePath !== 'string') return null;
 
-    
-    
     const match = imagePath.match(
       /^(.+?)\/\d{4}\/(?:\d{2}\/)?(?:W\d+\/)?media\//
     );
     return match ? match[1] : null;
   }
 
-  
   private updateImagesArray(
     images: unknown[] | undefined,
     oldPath: string,
@@ -240,7 +224,6 @@ export class TradePathUpdateUtility {
     );
   }
 
-  
   private updateForecastSection(
     section: Record<string, unknown>,
     oldPath: string,
@@ -389,7 +372,7 @@ export class TradePathUpdateUtility {
         batch.map(async (file) => {
           try {
             let pathsUpdated = false;
-            await this.app.fileManager.processFrontMatter(file, (fm) => {
+            await processFrontmatter(this.app, file, (fm) => {
               const fmRecord = asRecord(fm);
               if (!fmRecord) return;
               const isLegacyTradePath =
@@ -552,7 +535,6 @@ export class TradePathUpdateUtility {
     return stats;
   }
 
-  
   async updateImagePathsForAllTrades(
     oldBasePath: string,
     newBasePath: string,
@@ -565,14 +547,11 @@ export class TradePathUpdateUtility {
       errors: [],
     };
 
-    
     const normalizedOldPath = oldBasePath.replace(/\/$/, '') + '/';
     const normalizedNewPath = newBasePath.replace(/\/$/, '') + '/';
 
-    
     const allFiles = this.app.vault.getMarkdownFiles();
 
-    
     const filesWithImages: TFile[] = [];
     for (const file of allFiles) {
       const cache = this.app.metadataCache.getFileCache(file);
@@ -580,7 +559,6 @@ export class TradePathUpdateUtility {
 
       let hasOldPathImages = false;
 
-      
       if (frontmatter?.images && Array.isArray(frontmatter.images)) {
         const validImagePaths = frontmatter.images.filter(
           (img): img is string => typeof img === 'string'
@@ -590,7 +568,6 @@ export class TradePathUpdateUtility {
         );
       }
 
-      
       if (
         !hasOldPathImages &&
         frontmatter?.imagesByWidget &&
@@ -610,7 +587,6 @@ export class TradePathUpdateUtility {
         );
       }
 
-      
       if (!hasOldPathImages && frontmatter?.type === 'drc') {
         const checkSection = (section: Record<string, unknown>): boolean => {
           if (section?.images && Array.isArray(section.images)) {
@@ -624,16 +600,13 @@ export class TradePathUpdateUtility {
 
         const forecast = asRecord(frontmatter.forecast);
         if (forecast) {
-          
           for (const key of Object.keys(forecast)) {
-            
             if (key === 'bias' || key === 'levels' || key === 'keyLevels') {
               continue;
             }
 
             const section = forecast[key];
 
-            
             const sectionRecord = asRecord(section);
             if (key === 'customTimeframes' && sectionRecord) {
               hasOldPathImages = Object.values(sectionRecord).some((value) => {
@@ -662,7 +635,6 @@ export class TradePathUpdateUtility {
         }
       }
 
-      
       if (!hasOldPathImages && frontmatter?.type === 'weekly-review') {
         const checkSection = (section: Record<string, unknown>): boolean => {
           if (section?.images && Array.isArray(section.images)) {
@@ -676,11 +648,9 @@ export class TradePathUpdateUtility {
 
         const forecast = asRecord(frontmatter.forecast);
         if (forecast) {
-          
           for (const key of Object.keys(forecast)) {
             const section = forecast[key];
 
-            
             const sectionRecord = asRecord(section);
             if (key === 'customTimeframes' && sectionRecord) {
               hasOldPathImages = Object.values(sectionRecord).some((value) => {
@@ -706,9 +676,8 @@ export class TradePathUpdateUtility {
     const total = filesWithImages.length;
     let current = 0;
 
-    
     const BATCH_SIZE = 10;
-    const BATCH_DELAY = 5; 
+    const BATCH_DELAY = 5;
 
     for (let i = 0; i < filesWithImages.length; i += BATCH_SIZE) {
       const batch = filesWithImages.slice(i, i + BATCH_SIZE);
@@ -719,7 +688,6 @@ export class TradePathUpdateUtility {
             const cache = this.app.metadataCache.getFileCache(file);
             const frontmatter = cache?.frontmatter;
 
-            
             let hasTopLevelImages = false;
             let topLevelUpdatedImages: string[] = [];
 
@@ -738,10 +706,9 @@ export class TradePathUpdateUtility {
             const isDRC = frontmatter?.type === 'drc';
             const isWeekly = frontmatter?.type === 'weekly-review';
 
-            
             let pathsUpdated = false;
 
-            await this.app.fileManager.processFrontMatter(file, (fm) => {
+            await processFrontmatter(this.app, file, (fm) => {
               const fmRecord = asRecord(fm);
               if (!fmRecord) return;
               const isLegacyTradePath =
@@ -753,7 +720,6 @@ export class TradePathUpdateUtility {
                 ensureTradeIdentityFrontmatter(fmRecord);
               }
 
-              
               if (hasTopLevelImages) {
                 fmRecord.images = topLevelUpdatedImages;
                 pathsUpdated = true;
@@ -787,7 +753,6 @@ export class TradePathUpdateUtility {
                 pathsUpdated = true;
               }
 
-              
               if (isDRC) {
                 let drcUpdated = false;
                 const forecast = asRecord(fmRecord.forecast);
@@ -860,7 +825,6 @@ export class TradePathUpdateUtility {
                 }
               }
 
-              
               if (isWeekly) {
                 let weeklyUpdated = false;
                 const forecast = asRecord(fmRecord.forecast);
@@ -924,7 +888,6 @@ export class TradePathUpdateUtility {
         })
       );
 
-      
       if (i + BATCH_SIZE < filesWithImages.length) {
         await new Promise((resolve) => window.setTimeout(resolve, BATCH_DELAY));
       }
@@ -933,31 +896,24 @@ export class TradePathUpdateUtility {
     return stats;
   }
 
-  
   private escapeRegex(str: string): string {
     return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   }
 
-  
   private transformImagePathWithQuarter(
     imagePath: string,
     journalFolderPath: string
   ): string | null {
     if (typeof imagePath !== 'string') return null;
 
-    
     const normalizedBase = journalFolderPath.replace(/\/$/, '');
 
-    
-    
-    
     const legacyPattern = new RegExp(
       `(.*?)(${this.escapeRegex(normalizedBase)})/(\\d{4})/(0[1-9]|1[0-2])/(.+)$`
     );
 
     const match = imagePath.match(legacyPattern);
     if (!match) {
-      
       return null;
     }
 
@@ -967,11 +923,9 @@ export class TradePathUpdateUtility {
     const quarter = getQuarterForMonth(monthNum);
     const quarterStr = getQuarterString(quarter);
 
-    
     return `${prefix}${basePath}/${year}/${quarterStr}/${month}/${rest}`;
   }
 
-  
   private updateImagesArrayWithQuarter(
     images: string[] | undefined,
     journalFolderPath: string
@@ -1019,7 +973,6 @@ export class TradePathUpdateUtility {
     return { updated, hasChanges };
   }
 
-  
   private updateForecastSectionWithQuarter(
     section: unknown,
     journalFolderPath: string
@@ -1053,7 +1006,6 @@ export class TradePathUpdateUtility {
     return hasChanges;
   }
 
-  
   private sectionNeedsQuarterlyUpdate(
     section: unknown,
     journalFolderPath: string
@@ -1076,7 +1028,6 @@ export class TradePathUpdateUtility {
     );
   }
 
-  
   async fixQuarterlyImagePaths(
     journalFolderPath: string,
     onProgress?: (current: number, total: number) => void
@@ -1088,10 +1039,8 @@ export class TradePathUpdateUtility {
       errors: [],
     };
 
-    
     const allFiles = this.app.vault.getMarkdownFiles();
 
-    
     const filesNeedingUpdate: TFile[] = [];
     for (const file of allFiles) {
       const cache = this.app.metadataCache.getFileCache(file);
@@ -1100,7 +1049,6 @@ export class TradePathUpdateUtility {
 
       let needsUpdate = false;
 
-      
       if (Array.isArray(frontmatter.images)) {
         needsUpdate = frontmatter.images.some(
           (img: unknown) =>
@@ -1136,9 +1084,7 @@ export class TradePathUpdateUtility {
         );
       }
 
-      
       if (!needsUpdate && frontmatter.type === 'drc') {
-        
         const forecast = asRecord(frontmatter.forecast);
         if (forecast) {
           for (const key of Object.keys(forecast)) {
@@ -1178,7 +1124,6 @@ export class TradePathUpdateUtility {
         }
       }
 
-      
       if (!needsUpdate && frontmatter.type === 'weekly-review') {
         const forecast = asRecord(frontmatter.forecast);
         if (forecast) {
@@ -1210,9 +1155,8 @@ export class TradePathUpdateUtility {
     const total = filesNeedingUpdate.length;
     let current = 0;
 
-    
     const BATCH_SIZE = 10;
-    const BATCH_DELAY = 5; 
+    const BATCH_DELAY = 5;
 
     for (let i = 0; i < filesNeedingUpdate.length; i += BATCH_SIZE) {
       const batch = filesNeedingUpdate.slice(i, i + BATCH_SIZE);
@@ -1222,7 +1166,7 @@ export class TradePathUpdateUtility {
           try {
             let pathsUpdated = false;
 
-            await this.app.fileManager.processFrontMatter(file, (fm) => {
+            await processFrontmatter(this.app, file, (fm) => {
               const fmRecord = asRecord(fm);
               if (!fmRecord) return;
               const isLegacyTradePath =
@@ -1390,7 +1334,6 @@ export class TradePathUpdateUtility {
         })
       );
 
-      
       if (i + BATCH_SIZE < filesNeedingUpdate.length) {
         await new Promise((resolve) => window.setTimeout(resolve, BATCH_DELAY));
       }

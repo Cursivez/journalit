@@ -1,6 +1,12 @@
 import { ECONOMIC_CALENDAR_CURRENCIES } from '../../economicCalendar/economicCalendarScope';
 import { ECONOMIC_CALENDAR_IMPACTS } from '../../../settings/types';
 import { MAX_FAVORITE_ACCOUNTS } from '../../account/favoriteAccounts';
+import {
+  MAX_IMPACT_OVERRIDES,
+  hasRepeatedImpactOverride,
+  normalizeImpactOverrides,
+  readImpactOverride,
+} from '../../economicCalendar/impactOverrides';
 import { getBaseCurrencyOptions } from '../../../utils/currencyConfig';
 import type { InspectConfigurationResult } from '../protocol/generated/inspect_configuration.result.generated';
 import { configurationRevision } from './configurationPrimitives';
@@ -47,7 +53,10 @@ interface SettingsGroup {
   readonly fields: readonly SettingsField[];
 }
 
-type SettingsConfigurationErrorCode = 'conflict' | 'invalid_request';
+type SettingsConfigurationErrorCode =
+  | 'conflict'
+  | 'invalid_request'
+  | 'unsupported_capability';
 
 export class SettingsConfigurationError extends Error {
   constructor(readonly code: SettingsConfigurationErrorCode) {
@@ -124,6 +133,24 @@ const favoriteAccounts: SettingsField = {
     value.length <= MAX_FAVORITE_ACCOUNTS &&
     new Set(value).size === value.length &&
     value.every(isFavoriteAccountName),
+};
+
+const impactOverrides: SettingsField = {
+  field: 'impact_overrides',
+  path: 'economicCalendar.impactOverrides',
+  defaultValue: [],
+  read: (stored) =>
+    Array.isArray(stored) ? normalizeImpactOverrides(stored) : undefined,
+  valid: (value) => {
+    if (!Array.isArray(value) || value.length > MAX_IMPACT_OVERRIDES) {
+      return false;
+    }
+    const overrides = value.map(readImpactOverride);
+    return (
+      overrides.every((override) => override !== null) &&
+      !hasRepeatedImpactOverride(overrides)
+    );
+  },
 };
 
 function timeOfDay(stored: unknown): unknown {
@@ -442,6 +469,18 @@ const SETTINGS_GROUPS: readonly SettingsGroup[] = [
         0,
         numberIn(0, MAX_AMOUNT)
       ),
+      field(
+        'default_risk_mode',
+        'trade.defaultRiskMode',
+        'fixed',
+        oneOf('fixed', 'percent')
+      ),
+      field(
+        'default_risk_percent',
+        'trade.defaultRiskPercent',
+        1,
+        numberIn(0, 100)
+      ),
       field('display_r_multiples', 'trade.displayRMultiples', false, boolean),
       field(
         'hide_dollar_amounts_in_shares',
@@ -453,6 +492,12 @@ const SETTINGS_GROUPS: readonly SettingsGroup[] = [
         'hide_dollar_amounts_in_r_mode',
         'trade.hideDollarAmountsInRMode',
         false,
+        boolean
+      ),
+      field(
+        'verified_share_marks',
+        'display.verifiedShareMarks',
+        true,
         boolean
       ),
       field(
@@ -600,6 +645,7 @@ const SETTINGS_GROUPS: readonly SettingsGroup[] = [
         true,
         boolean
       ),
+      impactOverrides,
     ],
   },
   {
@@ -751,6 +797,10 @@ function applyValues(
   group: SettingsGroup,
   values: object
 ): AppliedValues {
+  const supported = new Set(group.fields.map(({ field }) => field));
+  if (Object.keys(values).some((field) => !supported.has(field))) {
+    throw new SettingsConfigurationError('unsupported_capability');
+  }
   const current = effectiveGroup(raw, group);
   const next: Record<string, unknown> = { ...copyOwnedSettings(raw) };
   const changedFields: string[] = [];

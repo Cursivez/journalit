@@ -1,14 +1,12 @@
-
 import type JournalitPlugin from '../../main';
 
 export interface EntitlementsSubscriptionSnapshot {
   status: string;
   isPro: boolean;
   lifetime: boolean;
-  
   pastDue?: boolean;
-  
   graceEndsAt?: string | null;
+  trial?: { eligible?: boolean };
 }
 
 export type PaymentRecoveryBanner =
@@ -46,17 +44,23 @@ export function resolvePaymentRecoveryBanner(
   return null;
 }
 
-
 export const PAYMENT_RECOVERY_LINK_HOSTS = ['journalit.co'] as const;
-
 
 export const WEB_DASHBOARD_URL = 'https://journalit.co/dashboard';
 
-
 const PAYMENT_RECOVERY_FOCUS_REFRESH_MS = 60_000;
 
+interface StoredSubscription {
+  status: string;
+  isPro: boolean;
+  lifetime: boolean;
+  pastDue?: boolean;
+  graceEndsAt: string | null;
+  trialUsed: boolean;
+}
+
 interface PaymentRecoveryState {
-  subscription: EntitlementsSubscriptionSnapshot | null;
+  subscription: StoredSubscription | null;
   lastFocusRefreshAt: number | null;
   listeners: Set<() => void>;
   version: number;
@@ -83,7 +87,6 @@ function notify(state: PaymentRecoveryState): void {
   for (const listener of state.listeners) listener();
 }
 
-
 export const paymentRecoveryStore = {
   setSubscription(
     plugin: JournalitPlugin,
@@ -96,6 +99,7 @@ export const paymentRecoveryStore = {
       lifetime: subscription.lifetime,
       pastDue: subscription.pastDue,
       graceEndsAt: subscription.graceEndsAt ?? null,
+      trialUsed: subscription.trial?.eligible === false,
     };
     const previous = state.subscription;
     if (
@@ -104,7 +108,8 @@ export const paymentRecoveryStore = {
       previous.isPro === next.isPro &&
       previous.lifetime === next.lifetime &&
       previous.pastDue === next.pastDue &&
-      previous.graceEndsAt === next.graceEndsAt
+      previous.graceEndsAt === next.graceEndsAt &&
+      previous.trialUsed === next.trialUsed
     ) {
       return;
     }
@@ -125,7 +130,10 @@ export const paymentRecoveryStore = {
     return states.get(plugin)?.subscription ?? null;
   },
 
-  
+  hasUsedTrial(plugin: JournalitPlugin): boolean {
+    return states.get(plugin)?.subscription?.trialUsed === true;
+  },
+
   claimFocusRefresh(plugin: JournalitPlugin, nowMs: number): boolean {
     const state = states.get(plugin);
     if (

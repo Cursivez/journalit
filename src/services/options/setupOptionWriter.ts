@@ -2,20 +2,17 @@ export type SetupOptionMutationResult =
   | { success: false }
   | { success: true; updatedNotes: number; rollback(): Promise<void> };
 
-
 export interface SetupOptionWriter {
   rename(
     oldName: string,
     newName: string,
     updateNotes: boolean
   ): Promise<SetupOptionMutationResult>;
-  
   remove(
     name: string,
     options?: { expectNone?: boolean }
   ): Promise<SetupOptionMutationResult>;
 }
-
 
 export async function withSetupOptionWriter<T>(
   delegate: SetupOptionWriter,
@@ -27,7 +24,6 @@ export async function withSetupOptionWriter<T>(
   function write<TResult>(perform: () => Promise<TResult>): Promise<TResult> {
     if (!active)
       return Promise.reject(new Error('Setup option writer has expired'));
-    
     const result = tail.then(perform);
     tail = result.then(
       () => undefined,

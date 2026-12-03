@@ -1,6 +1,4 @@
-
-
-import { App, MarkdownView, Notice, TFile } from 'obsidian';
+import { App, MarkdownView, TFile } from 'obsidian';
 import type JournalitPlugin from '../../main';
 import { t } from '../../lang/helpers';
 import { TradeShareModal } from '../share/tradeShare/TradeShareModal';
@@ -8,6 +6,7 @@ import { availableTradeShareSections } from '../share/tradeShare/tradeShareModel
 import { MarkdownViewHeaderAction } from '../share/MarkdownViewHeaderAction';
 import { SHARE_IMAGE_ACTION_ICON } from '../share/shareActionIcon';
 import type { TradeNoteRenderer } from './TradeNoteRenderer';
+import { notify } from '../../utils/notify';
 
 const TRADE_NOTE_HOST_SELECTOR = '.journalit-trade-view';
 const TRADE_NOTE_CARD_SELECTOR = '.journalit-trade-note-wrapper';
@@ -62,7 +61,7 @@ export class TradeNoteShareAction {
     const host = this.findVisibleTradeNoteHost(view, file);
     const card = host?.querySelector<HTMLElement>(TRADE_NOTE_CARD_SELECTOR);
     if (!host || !card) {
-      new Notice(t('trade.share.not-ready'));
+      notify(t('trade.share.not-ready'));
       return;
     }
 

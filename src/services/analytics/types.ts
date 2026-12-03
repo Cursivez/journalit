@@ -87,7 +87,6 @@ export interface AnalyticsSeriesRequest extends AnalyticsEvaluationRequest {
   comparison?: AnalyticsComparison;
   interval?: AnalyticsInterval;
   sort?: AnalyticsSort;
-  
   windowTrades?: {
     current: (trade: Trade) => boolean;
     baseline: (trade: Trade) => boolean;
@@ -127,12 +126,10 @@ interface AnalyticsMonthGroupKey {
   value: string;
 }
 
-
 interface AnalyticsRatingGroupKey {
   kind: 'rating';
   value: `${TradeRatingBucket}`;
 }
-
 
 interface AnalyticsMarketBiasGroupKey {
   kind: 'market_bias';

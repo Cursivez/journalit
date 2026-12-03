@@ -1,5 +1,3 @@
-
-
 import React, {
   createContext,
   use,
@@ -27,7 +25,7 @@ import {
 } from '../../../utils/tradeStatusUtils';
 import {
   calculateWinRateExcludingBreakeven,
-  classifyPnLWithBreakEvenSettings,
+  classifyTradePnL,
   type BreakEvenRangeSettings,
 } from '../../../utils/breakEvenRange';
 import { usePhaseScopedTrades } from './usePhaseScopedTrades';
@@ -35,32 +33,25 @@ import { useAccountPageDataEvents } from './useAccountPageDataEvents';
 import { calculateCommissionCost } from '../../../utils/pnlUtils';
 
 interface AccountPageDataContextValue {
-  
+  accountPageService: AccountPageService;
   accountPageData: AccountPageData | null;
   isLoading: boolean;
   isStale: boolean;
   error: Error | null;
 
-  
   accountName: string;
 
-  
   filters: AccountTradeFilter;
 
-  
   selectedPhaseId: string | null;
 
-  
   refreshData: () => Promise<void>;
   setFilters: (filters: AccountTradeFilter) => void;
-  
   setSelectedPhaseId: (phaseId: string | undefined) => void;
 
-  
   lastFetchTime: number;
   isCacheValid: (maxAge?: number) => boolean;
 
-  
   getFilteredTrades: () => AccountTradeData[];
   getMetrics: () => AccountMetrics | null;
 }
@@ -188,13 +179,8 @@ const createEmptyAccountMetrics = (): AccountMetrics => ({
 
 interface FilteredMetricsOptions extends BreakEvenRangeSettings {
   defaultRiskAmount?: number;
-  
   filteredExcludedTrades: AccountTradeData[];
 }
-
-
-
-
 
 const applyScopedConversionMetadata = (
   filteredMetrics: AccountMetrics,
@@ -205,9 +191,6 @@ const applyScopedConversionMetadata = (
 ): void => {
   if (!parentMetrics.isMultiCurrency) return;
 
-  
-  
-  
   const brokerBaseCurrencyTradeCount = filteredTrades.filter(
     (trade) =>
       typeof trade.brokerBaseCurrencyPnl === 'number' &&
@@ -229,9 +212,6 @@ const applyScopedConversionMetadata = (
   );
 
   if (parentMetrics.conversionBaseCurrency !== undefined) {
-    
-    
-    
     const scopeNeedsConversionIndicator =
       usedFetchedRates ||
       manualFxRateTradeCount > 0 ||
@@ -242,7 +222,6 @@ const applyScopedConversionMetadata = (
 
     filteredMetrics.conversionBaseCurrency =
       parentMetrics.conversionBaseCurrency;
-    
     filteredMetrics.conversionRateDate = usedFetchedRates
       ? parentMetrics.conversionRateDate
       : manualFxRateTradeCount > 0
@@ -251,8 +230,6 @@ const applyScopedConversionMetadata = (
     filteredMetrics.brokerBaseCurrencyTradeCount = brokerBaseCurrencyTradeCount;
     filteredMetrics.manualFxRateTradeCount = manualFxRateTradeCount;
   } else {
-    
-    
     filteredMetrics.conversionRateDate = parentMetrics.conversionRateDate;
   }
 
@@ -260,7 +237,6 @@ const applyScopedConversionMetadata = (
   if (parentMetrics.convertedTotalPnL !== undefined) {
     filteredMetrics.convertedTotalPnL = filteredMetrics.totalPnL;
   }
-  
   const pnlByCurrency: Record<string, number> = {};
   for (const trade of pnlContributingTrades) {
     const currency =
@@ -295,9 +271,6 @@ const calculateFilteredAccountMetrics = (
 ): AccountMetrics | null => {
   if (!accountPageData) return null;
 
-  
-  
-  
   const excludedTrades = accountPageData.excludedTrades ?? [];
   const { filteredExcludedTrades } = options;
 
@@ -349,7 +322,6 @@ const calculateFilteredAccountMetrics = (
     );
     return r === undefined ? [] : [r];
   });
-  
   const totalPnLRMultiple =
     tradeRMultiples.length > 0
       ? tradeRMultiples.reduce((sum, r) => sum + r, 0)
@@ -367,18 +339,20 @@ const calculateFilteredAccountMetrics = (
 
   const winningTrades = pnlContributingTrades.filter(
     (trade) =>
-      classifyPnLWithBreakEvenSettings(
+      classifyTradePnL(
         getEffectivePnL(trade),
         breakEvenSettings,
-        accountCurrentBalance
+        accountCurrentBalance,
+        trade
       ) === 'win'
   );
   const losingTrades = pnlContributingTrades.filter(
     (trade) =>
-      classifyPnLWithBreakEvenSettings(
+      classifyTradePnL(
         getEffectivePnL(trade),
         breakEvenSettings,
-        accountCurrentBalance
+        accountCurrentBalance,
+        trade
       ) === 'loss'
   );
 
@@ -474,13 +448,10 @@ export const AccountPageDataProvider: React.FC<
   );
   const { accountPageData, isLoading, isStale, error, lastFetchTime } = state;
   const [filters, setFiltersState] = useState<AccountTradeFilter>({});
-  
-  
   const [selectedPhaseId, setSelectedPhaseIdState] = useState<
     string | undefined
   >(undefined);
 
-  
   const fetchingRef = useRef(false);
   const refreshQueuedRef = useRef(false);
   const activeRefreshPromiseRef = useRef<Promise<void> | null>(null);
@@ -490,7 +461,6 @@ export const AccountPageDataProvider: React.FC<
     accountNameRef.current = accountName;
   }, [accountName]);
 
-  
   const isCacheValid = useCallback(
     (maxAge: number = 5000) => {
       return Date.now() - lastFetchTime < maxAge;
@@ -498,9 +468,7 @@ export const AccountPageDataProvider: React.FC<
     [lastFetchTime]
   );
 
-  
   const refreshData = useCallback(async () => {
-    
     if (fetchingRef.current) {
       refreshQueuedRef.current = true;
       await activeRefreshPromiseRef.current;
@@ -616,16 +584,15 @@ export const AccountPageDataProvider: React.FC<
 
   useAccountPageDataEvents({ accountName, refreshData });
 
-  
   React.useEffect(() => {
     if (accountName && accountPageService) {
       void refreshData();
     }
   }, [accountName, accountPageService, refreshData]);
 
-  
   const contextValue = useMemo<AccountPageDataContextValue>(
     () => ({
+      accountPageService,
       accountPageData,
       isLoading,
       isStale,
@@ -642,6 +609,7 @@ export const AccountPageDataProvider: React.FC<
       getMetrics,
     }),
     [
+      accountPageService,
       accountPageData,
       isLoading,
       isStale,
@@ -665,7 +633,6 @@ export const AccountPageDataProvider: React.FC<
     </AccountPageDataContext.Provider>
   );
 };
-
 
 export const useAccountPageData = () => {
   const context = use(AccountPageDataContext);

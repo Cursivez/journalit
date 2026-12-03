@@ -60,10 +60,6 @@ export async function persistGalleryFolderMutation({
     return { success: true, folders: targetFolders };
   } catch (error) {
     const currentCanonical = getCanonicalFolders();
-    
-    
-    
-    
     if (!galleryFoldersMatch(currentCanonical, targetFolders)) {
       return {
         success: false,

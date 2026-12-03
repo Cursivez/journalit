@@ -1,5 +1,3 @@
-
-
 const SVG_PRESENTATION_PROPERTIES = [
   'fill',
   'fill-opacity',

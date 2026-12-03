@@ -35,6 +35,7 @@ import type {
   ReviewFieldReviewType,
 } from '../../../types/reviewCustomFields';
 import type { ReviewContextFieldsWidgetConfig } from '../../../types/reviewV2';
+import { isContextTimeframeOpen } from './reviewContextTimeframes';
 import {
   readReviewCustomFieldValuesByIdFromFrontmatter,
   mergeReviewCustomFieldsFrontmatter,
@@ -46,6 +47,7 @@ import {
   shareCaptureExcludeProps,
   shareLoadingProps,
 } from '../../../services/share/brandedCapture';
+import { processFrontmatter } from '../../../utils/frontmatterWrite';
 
 interface ReviewContextFieldsWidgetProps {
   filePath: string;
@@ -221,6 +223,7 @@ export const ReviewContextFieldsWidget: React.FC<ReviewContextFieldsWidgetProps>
       useState<InheritedReviewContext | null>(null);
     const [errors, setErrors] = useState<Record<string, string>>({});
     const [isEditingLocalContext, setIsEditingLocalContext] = useState(false);
+    const [expandAllTimeframes, setExpandAllTimeframes] = useState(false);
     const [loading, setLoading] = useState(true);
     const isLoading = preview ? false : loading;
     const [isValidContext, setIsValidContext] = useState(true);
@@ -463,18 +466,15 @@ export const ReviewContextFieldsWidget: React.FC<ReviewContextFieldsWidgetProps>
         if (!(file instanceof TFile)) return;
 
         try {
-          await plugin.app.fileManager.processFrontMatter(
-            file,
-            (frontmatter) => {
-              const record = asRecord(frontmatter) ?? {};
-              record.reviewCustomFields = mergeReviewCustomFieldsFrontmatter(
-                record.reviewCustomFields,
-                nextValues,
-                fields,
-                { includeClearedFields: true }
-              );
-            }
-          );
+          await processFrontmatter(plugin.app, file, (frontmatter) => {
+            const record = asRecord(frontmatter) ?? {};
+            record.reviewCustomFields = mergeReviewCustomFieldsFrontmatter(
+              record.reviewCustomFields,
+              nextValues,
+              fields,
+              { includeClearedFields: true }
+            );
+          });
 
           if (pendingValuesRef.current === nextValues) {
             dirtyRef.current = false;
@@ -493,15 +493,7 @@ export const ReviewContextFieldsWidget: React.FC<ReviewContextFieldsWidgetProps>
           );
         }
       },
-      [
-        fields,
-        filePath,
-        plugin.app.fileManager,
-        plugin.app.vault,
-        readOnly,
-        reviewType,
-        validateValues,
-      ]
+      [fields, filePath, plugin.app, readOnly, reviewType, validateValues]
     );
 
     useEffect(() => {
@@ -728,26 +720,34 @@ export const ReviewContextFieldsWidget: React.FC<ReviewContextFieldsWidgetProps>
     const localSourceLabel = reviewType
       ? getReviewTypeSourceLabel(reviewType)
       : 'Local';
+    const editableFieldsForDisplay = showLocal ? visibleEditableFields : [];
+    const editableFieldIdsForDisplay = new Set(
+      editableFieldsForDisplay.map((field) => field.id)
+    );
+    const canExpandTimeframes =
+      !isEditingLocalContext &&
+      hasCollapsibleTimeframes(
+        groupedFields,
+        inheritedSources,
+        editableFieldIdsForDisplay
+      );
 
     return (
       <div className="review-context-fields">
         {groupedFields.length > 0 && (
           <section className="review-context-fields-inherited">
-            <div className="review-context-fields-inherited-header">
-              {canEditLocalContext ? (
-                <Button
-                  variant="secondary"
-                  size="small"
-                  className="review-context-fields-edit-toggle"
-                  {...shareCaptureExcludeProps}
-                  onClick={() =>
-                    setIsEditingLocalContext((current) => !current)
-                  }
-                >
-                  {isEditingLocalContext ? t('button.done') : t('button.edit')}
-                </Button>
-              ) : null}
-            </div>
+            <ContextFieldsHeader
+              canExpandTimeframes={canExpandTimeframes}
+              expandAllTimeframes={expandAllTimeframes}
+              onToggleExpandAll={() =>
+                setExpandAllTimeframes((current) => !current)
+              }
+              canEdit={canEditLocalContext}
+              isEditing={isEditingLocalContext}
+              onToggleEdit={() =>
+                setIsEditingLocalContext((current) => !current)
+              }
+            />
             <div className="review-context-fields-local-groups">
               {groupedFields.map(({ groupKey, group, fields: groupFields }) => (
                 <div
@@ -761,8 +761,9 @@ export const ReviewContextFieldsWidget: React.FC<ReviewContextFieldsWidgetProps>
                     sources={inheritedSources}
                     fields={groupFields}
                     localValues={values}
-                    editableFields={showLocal ? visibleEditableFields : []}
+                    editableFields={editableFieldsForDisplay}
                     isEditing={isEditingLocalContext}
+                    expandAll={expandAllTimeframes}
                     hideEmpty={hideEmpty}
                     service={service}
                     errors={errors}
@@ -786,12 +787,77 @@ export const ReviewContextFieldsWidget: React.FC<ReviewContextFieldsWidgetProps>
 
 ReviewContextFieldsWidget.displayName = 'ReviewContextFieldsWidget';
 
+
+function hasCollapsibleTimeframes(
+  groupedFields: Array<{ fields: CustomReviewFieldDefinition[] }>,
+  sources: ReviewContextSource[],
+  editableFieldIds: Set<string>
+): boolean {
+  return groupedFields.some(({ fields }) =>
+    fields.some(
+      (field) =>
+        !isShortContextField(field) &&
+        getVisibleInheritedEntries(
+          field,
+          sources,
+          editableFieldIds.has(field.id)
+        ).length > 1
+    )
+  );
+}
+
+const ContextFieldsHeader: React.FC<{
+  canExpandTimeframes: boolean;
+  expandAllTimeframes: boolean;
+  onToggleExpandAll: () => void;
+  canEdit: boolean;
+  isEditing: boolean;
+  onToggleEdit: () => void;
+}> = ({
+  canExpandTimeframes,
+  expandAllTimeframes,
+  onToggleExpandAll,
+  canEdit,
+  isEditing,
+  onToggleEdit,
+}) => (
+  <div
+    className="review-context-fields-inherited-header"
+    {...shareCaptureExcludeProps}
+  >
+    {canExpandTimeframes ? (
+      <button
+        type="button"
+        className="journalit-native-button journalit-native-button--unstyled journalit-reviewv2-context-action"
+        aria-pressed={expandAllTimeframes}
+        onClick={onToggleExpandAll}
+      >
+        {expandAllTimeframes
+          ? t('widget.review-context-fields.collapse-all')
+          : t('widget.review-context-fields.expand-all')}
+      </button>
+    ) : null}
+    {canEdit ? (
+      <Button
+        variant="secondary"
+        size="small"
+        className="review-context-fields-edit-toggle"
+        {...shareCaptureExcludeProps}
+        onClick={onToggleEdit}
+      >
+        {isEditing ? t('button.done') : t('button.edit')}
+      </Button>
+    ) : null}
+  </div>
+);
+
 interface InheritedContextFieldGroupsProps {
   sources: ReviewContextSource[];
   fields: CustomReviewFieldDefinition[];
   localValues: Record<string, unknown>;
   editableFields: CustomReviewFieldDefinition[];
   isEditing: boolean;
+  expandAll: boolean;
   hideEmpty: boolean;
   service: JournalitPlugin['customReviewFieldsService'];
   errors: Record<string, string>;
@@ -809,6 +875,7 @@ const InheritedContextFieldGroups: React.FC<
   localValues,
   editableFields,
   isEditing,
+  expandAll,
   hideEmpty,
   service,
   errors,
@@ -836,28 +903,41 @@ const InheritedContextFieldGroups: React.FC<
     }
   }
 
+  const sourceStatusList = (
+    <ContextSourceStatuses
+      sourceStatuses={sourceStatuses}
+      preview={preview}
+      onOpenSource={onOpenSource}
+    />
+  );
+
+  if (!isEditing) {
+    return (
+      <ReadContextFields
+        sources={sources}
+        fields={fields}
+        localValues={localValues}
+        editableFieldIds={editableFieldIds}
+        expandAll={expandAll}
+        hideEmpty={hideEmpty}
+        onOpenSource={onOpenSource}
+        localSourceLabel={localSourceLabel}
+        hasInheritedSources={sources.length > 0}
+        preview={preview}
+        sourceStatusList={sourceStatusList}
+      />
+    );
+  }
+
   return (
     <div className="review-context-fields-by-field">
       {fields.map((field) => {
-        const inheritedEntries = sources.flatMap((source) => {
-          if (!source.exists || !source.valid) return [];
-          const inheritedField = source.fields.find(
-            (sourceField) => sourceField.fieldId === field.id
-          );
-          if (!inheritedField) return [];
-          return [
-            {
-              source,
-              sourceLabel: getCompactSourceLabel(source),
-              value: inheritedField.formattedValue || t('common.none'),
-              isEmpty: !inheritedField.formattedValue,
-            },
-          ];
-        });
         const isEditable = editableFieldIds.has(field.id);
-        const inheritedRows = isEditable
-          ? inheritedEntries.filter(({ isEmpty }) => !isEmpty)
-          : inheritedEntries;
+        const inheritedRows = getVisibleInheritedEntries(
+          field,
+          sources,
+          isEditable
+        );
         const localValue = localValues[field.id] ?? getDefaultFieldValue(field);
         const localDisplayValue = formatReviewContextDisplayValue(localValue);
         const hasLocalDisplayValue = localDisplayValue !== t('common.none');
@@ -931,37 +1011,412 @@ const InheritedContextFieldGroups: React.FC<
         );
       })}
 
-      {sourceStatuses.length > 0 ? (
-        <div className="review-context-fields-source-statuses">
-          {sourceStatuses.map(({ source, status }) => {
-            const sourceLabel = getCompactSourceLabel(source);
+      {sourceStatusList}
+    </div>
+  );
+};
+
+interface InheritedContextEntry {
+  key: string;
+  source: ReviewContextSource;
+  sourceLabel: string;
+  value: string;
+  isEmpty: boolean;
+}
+
+
+function getVisibleInheritedEntries(
+  field: CustomReviewFieldDefinition,
+  sources: ReviewContextSource[],
+  isEditable: boolean
+): InheritedContextEntry[] {
+  return sources.flatMap((source) => {
+    if (!source.exists || !source.valid) return [];
+    const inheritedField = source.fields.find(
+      (sourceField) => sourceField.fieldId === field.id
+    );
+    if (!inheritedField) return [];
+    if (isEditable && !inheritedField.formattedValue) return [];
+    return [
+      {
+        key: `${source.type}:${source.path}`,
+        source,
+        sourceLabel: getCompactSourceLabel(source),
+        value: inheritedField.formattedValue || t('common.none'),
+        isEmpty: !inheritedField.formattedValue,
+      },
+    ];
+  });
+}
+
+
+function isShortContextField(field: CustomReviewFieldDefinition): boolean {
+  return field.type !== CustomFieldType.TEXT || field.display.compact === true;
+}
+
+const ContextSourceLink: React.FC<{
+  entry: InheritedContextEntry;
+  preview?: boolean;
+  className?: string;
+  onOpenSource: (source: ReviewContextSource) => void;
+}> = ({ entry, preview, className, onOpenSource }) =>
+  preview ? (
+    <span className={className}>{entry.sourceLabel}</span>
+  ) : (
+    <button
+      type="button"
+      className={`journalit-native-button journalit-native-button--unstyled journalit-reviewv2-context-source review-context-fields-source-link${className ? ` ${className}` : ''}`}
+      onClick={() => onOpenSource(entry.source)}
+    >
+      {entry.sourceLabel}
+    </button>
+  );
+
+const ContextSourceStatuses: React.FC<{
+  sourceStatuses: Array<{ source: ReviewContextSource; status: string }>;
+  preview?: boolean;
+  onOpenSource: (source: ReviewContextSource) => void;
+}> = ({ sourceStatuses, preview, onOpenSource }) =>
+  sourceStatuses.length > 0 ? (
+    <div className="review-context-fields-source-statuses">
+      {sourceStatuses.map(({ source, status }) => {
+        const sourceLabel = getCompactSourceLabel(source);
+        return (
+          <div
+            key={`${source.type}:${source.path}`}
+            className="review-context-fields-source-status-row"
+          >
+            {!preview ? (
+              <button
+                type="button"
+                className="review-context-fields-source-link"
+                onClick={() => onOpenSource(source)}
+              >
+                {sourceLabel}
+              </button>
+            ) : (
+              <span className="review-context-fields-source-label">
+                {sourceLabel}
+              </span>
+            )}
+            <span className="review-context-fields-source-status">
+              {status}
+            </span>
+          </div>
+        );
+      })}
+    </div>
+  ) : null;
+
+interface ReadContextFieldsProps {
+  sources: ReviewContextSource[];
+  fields: CustomReviewFieldDefinition[];
+  localValues: Record<string, unknown>;
+  editableFieldIds: Set<string>;
+  expandAll: boolean;
+  hideEmpty: boolean;
+  onOpenSource: (source: ReviewContextSource) => void;
+  localSourceLabel: string;
+  hasInheritedSources: boolean;
+  preview?: boolean;
+  sourceStatusList: React.ReactNode;
+}
+
+interface ReadContextField {
+  field: CustomReviewFieldDefinition;
+  inheritedEntries: InheritedContextEntry[];
+  
+  localValue: string | null;
+  hasLocalValue: boolean;
+}
+
+
+function resolveReadContextField(
+  field: CustomReviewFieldDefinition,
+  sources: ReviewContextSource[],
+  localValues: Record<string, unknown>,
+  isEditable: boolean,
+  hideEmpty: boolean
+): ReadContextField | null {
+  const inheritedEntries = getVisibleInheritedEntries(
+    field,
+    sources,
+    isEditable
+  );
+  const localValue = isEditable
+    ? formatReviewContextDisplayValue(
+        localValues[field.id] ?? getDefaultFieldValue(field)
+      )
+    : null;
+  const hasLocalValue = localValue !== null && localValue !== t('common.none');
+
+  if (inheritedEntries.length === 0 && !isEditable) return null;
+  if (hideEmpty && inheritedEntries.length === 0 && !hasLocalValue) return null;
+  return { field, inheritedEntries, localValue, hasLocalValue };
+}
+
+
+const ReadContextFields: React.FC<ReadContextFieldsProps> = ({
+  sources,
+  fields,
+  localValues,
+  editableFieldIds,
+  expandAll,
+  hideEmpty,
+  onOpenSource,
+  localSourceLabel,
+  hasInheritedSources,
+  preview,
+  sourceStatusList,
+}) => {
+  const readFields = fields.flatMap((field) => {
+    const readField = resolveReadContextField(
+      field,
+      sources,
+      localValues,
+      editableFieldIds.has(field.id),
+      hideEmpty
+    );
+    return readField ? [readField] : [];
+  });
+  const facts = readFields.filter(({ field }) => isShortContextField(field));
+  const sections = readFields.filter(
+    ({ field }) => !isShortContextField(field)
+  );
+
+  return (
+    <div className="review-context-fields-read">
+      {facts.length > 0 ? (
+        <div className="review-context-fields-facts">
+          {facts.map(
+            ({ field, inheritedEntries, localValue, hasLocalValue }) => (
+              <ContextFact
+                key={field.id}
+                field={field}
+                inheritedEntries={inheritedEntries}
+                localValue={hasLocalValue ? localValue : null}
+                localSourceLabel={localSourceLabel}
+                preview={preview}
+                onOpenSource={onOpenSource}
+              />
+            )
+          )}
+        </div>
+      ) : null}
+      {sections.map(
+        ({ field, inheritedEntries, localValue, hasLocalValue }) => (
+          <ContextPeekField
+            key={`${field.id}:${expandAll ? 'expanded' : 'default'}`}
+            field={field}
+            inheritedEntries={inheritedEntries}
+            localValue={localValue}
+            hasLocalValue={hasLocalValue}
+            showLocalLabel={
+              !hasLocalValue ||
+              (inheritedEntries.length === 0 && hasInheritedSources)
+            }
+            hideEmptyLocal={hideEmpty}
+            localSourceLabel={localSourceLabel}
+            expandAll={expandAll}
+            preview={preview}
+            onOpenSource={onOpenSource}
+          />
+        )
+      )}
+      {sourceStatusList}
+    </div>
+  );
+};
+
+const ContextFact: React.FC<{
+  field: CustomReviewFieldDefinition;
+  inheritedEntries: InheritedContextEntry[];
+  localValue: string | null;
+  localSourceLabel: string;
+  preview?: boolean;
+  onOpenSource: (source: ReviewContextSource) => void;
+}> = ({
+  field,
+  inheritedEntries,
+  localValue,
+  localSourceLabel,
+  preview,
+  onOpenSource,
+}) => {
+  
+  const trail = inheritedEntries.filter(({ isEmpty }) => !isEmpty).reverse();
+  const lead = localValue === null ? trail.shift() : undefined;
+
+  return (
+    <div className="review-context-fields-fact">
+      <span className="review-context-fields-fact-label">{field.label}</span>
+      <span className="review-context-fields-fact-value">
+        {localValue ?? lead?.value ?? t('common.none')}
+        <span className="review-context-fields-fact-source">
+          {lead ? lead.sourceLabel : localSourceLabel}
+        </span>
+      </span>
+      {trail.length > 0 ? (
+        <span className="review-context-fields-fact-trail">
+          {trail.map((entry) => (
+            <span key={entry.key} className="review-context-fields-fact-past">
+              <ContextSourceLink
+                entry={entry}
+                preview={preview}
+                onOpenSource={onOpenSource}
+              />{' '}
+              {entry.value}
+            </span>
+          ))}
+        </span>
+      ) : null}
+    </div>
+  );
+};
+
+const ContextPeekField: React.FC<{
+  field: CustomReviewFieldDefinition;
+  inheritedEntries: InheritedContextEntry[];
+  localValue: string | null;
+  hasLocalValue: boolean;
+  showLocalLabel: boolean;
+  hideEmptyLocal: boolean;
+  localSourceLabel: string;
+  expandAll: boolean;
+  preview?: boolean;
+  onOpenSource: (source: ReviewContextSource) => void;
+}> = ({
+  field,
+  inheritedEntries,
+  localValue,
+  hasLocalValue,
+  showLocalLabel,
+  hideEmptyLocal,
+  localSourceLabel,
+  expandAll,
+  preview,
+  onOpenSource,
+}) => {
+  
+  
+  
+  const nearestKey = inheritedEntries[inheritedEntries.length - 1]?.key;
+  const [flippedKeys, setFlippedKeys] = useState<ReadonlySet<string>>(
+    () => new Set()
+  );
+  const isOpen = (key: string) =>
+    isContextTimeframeOpen(key, nearestKey, expandAll, flippedKeys);
+  const everyOpen = inheritedEntries.every(({ key }) => isOpen(key));
+  const toggle = (key: string) =>
+    setFlippedKeys((current) => {
+      const next = new Set(current);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
+  const showLocal = localValue !== null && (hasLocalValue || !hideEmptyLocal);
+
+  return (
+    <section className="review-context-fields-field-group">
+      <div className="review-context-fields-field-heading">
+        <div className="review-context-fields-inherited-label">
+          {field.label}
+        </div>
+        {inheritedEntries.length > 1 && !expandAll ? (
+          <button
+            type="button"
+            className="journalit-native-button journalit-native-button--unstyled journalit-reviewv2-context-action"
+            {...shareCaptureExcludeProps}
+            onClick={() =>
+              setFlippedKeys(
+                everyOpen
+                  ? new Set()
+                  : new Set(
+                      inheritedEntries.flatMap(({ key }) =>
+                        key === nearestKey ? [] : [key]
+                      )
+                    )
+              )
+            }
+          >
+            {everyOpen
+              ? t('widget.review-context-fields.show-less')
+              : t('widget.review-context-fields.show-all', {
+                  count: String(inheritedEntries.length),
+                })}
+          </button>
+        ) : null}
+      </div>
+      {inheritedEntries.length > 0 ? (
+        <div className="review-context-fields-rail">
+          {inheritedEntries.map((entry) => {
+            const open = isOpen(entry.key);
+            const canToggle = inheritedEntries.length > 1;
             return (
               <div
-                key={`${source.type}:${source.path}`}
-                className="review-context-fields-source-status-row"
+                key={entry.key}
+                className={`review-context-fields-peek${open ? ' is-open' : ''}`}
               >
-                {!preview ? (
-                  <button
-                    type="button"
-                    className="review-context-fields-source-link"
-                    onClick={() => onOpenSource(source)}
+                <div className="review-context-fields-peek-row">
+                  {canToggle ? (
+                    <button
+                      type="button"
+                      className="journalit-native-button journalit-native-button--unstyled journalit-reviewv2-context-chevron"
+                      aria-expanded={open}
+                      aria-label={t(
+                        open
+                          ? 'widget.review-context-fields.hide-source'
+                          : 'widget.review-context-fields.show-source',
+                        { source: entry.sourceLabel }
+                      )}
+                      onClick={() => toggle(entry.key)}
+                    >
+                      ›
+                    </button>
+                  ) : null}
+                  <ContextSourceLink
+                    entry={entry}
+                    preview={preview}
+                    className="review-context-fields-peek-source"
+                    onOpenSource={onOpenSource}
+                  />
+                  {!open ? (
+                    <button
+                      type="button"
+                      tabIndex={-1}
+                      aria-hidden="true"
+                      className="journalit-native-button journalit-native-button--unstyled journalit-reviewv2-context-preview"
+                      onClick={() => toggle(entry.key)}
+                    >
+                      {entry.value}
+                    </button>
+                  ) : null}
+                </div>
+                {open ? (
+                  <div
+                    className={`review-context-fields-peek-body${entry.isEmpty ? ' is-empty' : ''}${canToggle ? ' is-indented' : ''}`}
                   >
-                    {sourceLabel}
-                  </button>
-                ) : (
-                  <span className="review-context-fields-source-label">
-                    {sourceLabel}
-                  </span>
-                )}
-                <span className="review-context-fields-source-status">
-                  {status}
-                </span>
+                    {entry.value}
+                  </div>
+                ) : null}
               </div>
             );
           })}
         </div>
       ) : null}
-    </div>
+      {showLocal ? (
+        <div
+          className={`review-context-fields-own${hasLocalValue ? '' : ' is-empty'}`}
+        >
+          {showLocalLabel ? (
+            <span className="review-context-fields-own-source">
+              {localSourceLabel}
+            </span>
+          ) : null}
+          <div className="review-context-fields-own-value">{localValue}</div>
+        </div>
+      ) : null}
+    </section>
   );
 };
 

@@ -4,6 +4,7 @@ import React, {
   useCallback,
   useEffect,
   useInsertionEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -41,7 +42,6 @@ import {
 } from './suspendViewGuides';
 
 interface GuideRuntimeLayerProps {
-  
   leaf: WorkspaceLeaf | null;
   viewType: string;
   children: React.ReactNode;
@@ -61,22 +61,17 @@ type GuideBackHandler = (
   transition: GuideBackTransition
 ) => void | GuideBackResult | Promise<void | GuideBackResult>;
 
-
 interface GuideRuntimeContextValue {
   registerTarget: (targetId: string, element: HTMLElement | null) => void;
   registerContextValue: (key: string, value: string | number | boolean) => void;
   notifyAction: (actionId: string) => void;
   registerBackHandler: (handler: GuideBackHandler) => () => void;
-  
   leaf: WorkspaceLeaf | null;
-  
   setResolvedGuide: (guideId: string | null) => void;
 }
 
-
 interface GuideStepContextValue {
   currentStepId: string | null;
-  
   isVisible: boolean;
 }
 
@@ -86,23 +81,17 @@ const GuideRuntimeContext = createContext<GuideRuntimeContextValue | null>(
 
 const GuideStepContext = createContext<GuideStepContextValue | null>(null);
 
-const NOOP = (): void => {
-  // intentional
-};
+const NOOP = (): void => {};
 
 interface ViewGuideSuspension {
-  
   hidden: boolean;
-  
   blocked: boolean;
 }
-
 
 const readViewGuideSuspension = (doc: Document): ViewGuideSuspension => ({
   hidden: doc.querySelector(VIEW_GUIDE_SUSPENDING_SELECTOR) !== null,
   blocked: doc.querySelector(VIEW_GUIDE_BLOCKING_SELECTOR) !== null,
 });
-
 
 const getLeafDocument = (leaf: WorkspaceLeaf | null): Document =>
   leaf?.view.containerEl?.ownerDocument ?? window.activeDocument;
@@ -277,18 +266,15 @@ export const useGuideCurrentStepId = (): string | null => {
   return context?.currentStepId ?? null;
 };
 
-
 export const useGuideLeaf = (): WorkspaceLeaf | null => {
   const context = use(GuideRuntimeContext);
   return context?.leaf ?? null;
 };
 
-
 export const useVisibleGuideStepId = (): string | null => {
   const context = use(GuideStepContext);
   return context?.isVisible ? context.currentStepId : null;
 };
-
 
 export const useResolvedViewGuide = (guideId: string | null): void => {
   const context = use(GuideRuntimeContext);
@@ -305,7 +291,6 @@ export const useResolvedViewGuide = (guideId: string | null): void => {
     };
   }, [setResolvedGuide]);
 };
-
 
 export const useContextualGuideResolution = ({
   baseGuideId,
@@ -384,6 +369,18 @@ const isTargetOffscreen = (
   );
 };
 
+const isTargetFullyVisible = (
+  targetRect: DOMRect,
+  viewport: GuideViewport
+): boolean => {
+  return (
+    targetRect.top >= OFFSCREEN_MARGIN &&
+    targetRect.bottom <= viewport.height - OFFSCREEN_MARGIN &&
+    targetRect.left >= OFFSCREEN_MARGIN &&
+    targetRect.right <= viewport.width - OFFSCREEN_MARGIN
+  );
+};
+
 const getOffscreenDirection = (
   targetRect: DOMRect,
   viewport: GuideViewport
@@ -410,7 +407,6 @@ interface GuideSelection {
   session: ViewGuideSession | null;
 }
 
-
 const resolveGuideSelection = (
   guideService: GuideServiceInstance,
   guideRegistry: GuideRegistryInstance,
@@ -431,8 +427,6 @@ const resolveGuideSelection = (
     ? (guideService?.getResolvedGuideForLeaf(leaf, resolutionOwner) ?? null)
     : null;
 
-  
-  
   const viewResolvesGuide = guidesRequireResolution(guidesForView);
 
   const resolvedGuide =
@@ -475,7 +469,6 @@ const resolveGuideSelection = (
   return { activeLeaf, autoShowSuppressed, viewResolvesGuide, guide, session };
 };
 
-
 const resolveGuideStep = (
   guide: GuideDefinition | null,
   session: ViewGuideSession | null,
@@ -494,6 +487,24 @@ const resolveGuideStep = (
     currentStep: getStepById(guide.steps, session.currentStepId),
     stepIndex: getStepIndex(guide.steps, session.currentStepId),
   };
+};
+
+const DEFAULT_HIGHLIGHT_PADDING = 4;
+
+const padTargetRect = (
+  targetRect: DOMRect,
+  highlightPadding: number | undefined
+): DOMRect => {
+  const extra =
+    (highlightPadding ?? DEFAULT_HIGHLIGHT_PADDING) - DEFAULT_HIGHLIGHT_PADDING;
+  return extra === 0
+    ? targetRect
+    : new DOMRect(
+        targetRect.x - extra,
+        targetRect.y - extra,
+        targetRect.width + extra * 2,
+        targetRect.height + extra * 2
+      );
 };
 
 type GuidePopoverPosition = {
@@ -528,8 +539,9 @@ const getGuidePopoverPosition = (
     };
   }
 
+  const highlight = padTargetRect(targetRect, currentStep.highlightPadding);
   const anchored = getAnchoredPopoverPosition(
-    targetRect,
+    highlight,
     popoverHeight,
     viewport,
     currentStep.placement
@@ -539,27 +551,49 @@ const getGuidePopoverPosition = (
     mode: 'anchored',
     top: `${anchored.top}px`,
     left: `${anchored.left}px`,
-    highlight: targetRect,
+    highlight,
   };
 };
 
 
-const useGuideServiceVersion = (
-  guideService: GuideServiceInstance
-): React.Dispatch<React.SetStateAction<number>> => {
-  const [, setVersion] = useState(0);
+const useGuideServiceSnapshot = (
+  guideService: GuideServiceInstance,
+  getSnapshot: () => string
+): void => {
+  const subscribe = useCallback(
+    (listener: () => void) => guideService?.subscribe(listener) ?? NOOP,
+    [guideService]
+  );
+  useSyncExternalStore(subscribe, getSnapshot);
+};
 
-  useEffect(() => {
-    if (!guideService) {
-      return;
-    }
-
-    return guideService.subscribe(() => {
-      setVersion((prev) => prev + 1);
-    });
-  }, [guideService]);
-
-  return setVersion;
+const guideViewSnapshot = (
+  guideService: GuideServiceInstance,
+  guideRegistry: GuideRegistryInstance,
+  leaf: WorkspaceLeaf | null,
+  viewType: string,
+  resolutionOwner: symbol
+): string => {
+  const { guide, session } = resolveGuideSelection(
+    guideService,
+    guideRegistry,
+    leaf,
+    viewType,
+    resolutionOwner
+  );
+  const { visible, currentStep } = resolveGuideStep(
+    guide,
+    session,
+    guideService
+  );
+  return [
+    guideService?.getChangeVersion() ?? 0,
+    guide?.id,
+    session?.sessionId,
+    session?.status,
+    currentStep?.id,
+    visible,
+  ].join('|');
 };
 
 const useGuideAutoShow = ({
@@ -620,35 +654,49 @@ const useGuideAutoShow = ({
   ]);
 };
 
-
 const useGuideTargetRect = (
   visible: boolean,
   targetId: string | undefined,
-  getTargetElement: (targetId: string) => HTMLElement | null,
-  targetVersion: number
+  getTargetElement: (targetId: string) => HTMLElement | null
 ): DOMRect | null => {
   const [targetRect, setTargetRect] = useState<DOMRect | null>(null);
+  const trackedRef = useRef<{
+    element: HTMLElement;
+    stop: () => void;
+  } | null>(null);
 
-  useEffect(() => {
-    if (!visible || !targetId) {
-      setTargetRect(null);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- runs after every commit by design; state is set only when the tracked target element changes
+  useLayoutEffect(() => {
+    const target = visible && targetId ? getTargetElement(targetId) : null;
+    if (trackedRef.current?.element === target) {
       return;
     }
 
-    const target = getTargetElement(targetId);
+    trackedRef.current?.stop();
+    trackedRef.current = null;
     if (!target) {
       setTargetRect(null);
       return;
     }
 
-    return trackElementRects([target], ([rect]) => {
-      setTargetRect(rect);
-    });
-  }, [targetId, getTargetElement, targetVersion, visible]);
+    trackedRef.current = {
+      element: target,
+      stop: trackElementRects([target], ([rect]) => {
+        setTargetRect(rect);
+      }),
+    };
+  });
+
+  useEffect(
+    () => () => {
+      trackedRef.current?.stop();
+      trackedRef.current = null;
+    },
+    []
+  );
 
   return targetRect;
 };
-
 
 const useGuideOffscreenPrompt = ({
   visible,
@@ -670,6 +718,8 @@ const useGuideOffscreenPrompt = ({
 
   const targetIsOffscreen =
     !!targetRect && isTargetOffscreen(targetRect, viewport);
+  const targetIsClipped =
+    !!targetRect && !isTargetFullyVisible(targetRect, viewport);
   const offscreenDirection = targetRect
     ? getOffscreenDirection(targetRect, viewport)
     : null;
@@ -684,12 +734,14 @@ const useGuideOffscreenPrompt = ({
       return;
     }
 
+    const targetIsTallerThanViewport =
+      target.getBoundingClientRect().height > viewport.height;
     target.scrollIntoView({
       behavior: 'smooth',
-      block: 'center',
+      block: targetIsTallerThanViewport ? 'start' : 'center',
       inline: 'nearest',
     });
-  }, [targetId, getTargetElement]);
+  }, [targetId, getTargetElement, viewport.height]);
 
   useEffect(() => {
     setOffscreenPromptReady(false);
@@ -697,13 +749,21 @@ const useGuideOffscreenPrompt = ({
   }, [stepId]);
 
   useEffect(() => {
-    if (!visible || !stepId || !targetIsOffscreen) {
+    if (!visible || !stepId || !targetIsClipped) {
       return;
     }
 
-    if (autoScrolledStepRef.current !== stepId) {
-      autoScrolledStepRef.current = stepId;
-      scrollTargetIntoView();
+    if (autoScrolledStepRef.current === stepId) {
+      return;
+    }
+
+    autoScrolledStepRef.current = stepId;
+    scrollTargetIntoView();
+  }, [stepId, scrollTargetIntoView, targetIsClipped, visible]);
+
+  useEffect(() => {
+    if (!visible || !stepId || !targetIsOffscreen) {
+      return;
     }
 
     const timeout = window.setTimeout(() => {
@@ -713,7 +773,7 @@ const useGuideOffscreenPrompt = ({
     return () => {
       window.clearTimeout(timeout);
     };
-  }, [stepId, scrollTargetIntoView, targetIsOffscreen, visible]);
+  }, [stepId, targetIsOffscreen, visible]);
 
   return {
     showOffscreenPrompt: targetIsOffscreen && offscreenPromptReady,
@@ -721,7 +781,6 @@ const useGuideOffscreenPrompt = ({
     scrollTargetIntoView,
   };
 };
-
 
 const useAdvancePastMissingTarget = ({
   visible,
@@ -741,8 +800,6 @@ const useAdvancePastMissingTarget = ({
   const skipIfTargetMissing = currentStep?.skipIfTargetMissing;
 
   useEffect(() => {
-    
-    
     if (!visible || viewGuidesHidden || !isWaitingForTarget || !targetId) {
       return;
     }
@@ -751,8 +808,6 @@ const useAdvancePastMissingTarget = ({
       return;
     }
 
-    
-    
     const timeout = window.setTimeout(() => {
       void advanceStep();
     }, 600);
@@ -771,7 +826,6 @@ const useAdvancePastMissingTarget = ({
   ]);
 };
 
-
 const getGuideStepProgress = (
   guide: GuideDefinition | null,
   stepIndex: number,
@@ -784,16 +838,11 @@ const getGuideStepProgress = (
     return { isLastStep: false, stepNumber: 0, stepCount: 1 };
   }
 
-  
-  
-  
   const isLastStep =
     stepIndex >= 0 &&
     isStepAvailable(guide.steps[stepIndex]) &&
     findAvailableStepIndex(stepIndex + 1, 1) < 0;
 
-  
-  
   const reachableSteps = guide.steps.filter(
     (step, index) =>
       index === stepIndex ||
@@ -825,9 +874,18 @@ function useGuideRuntimeModel({
   const [resolutionOwner] = useState(() => Symbol('guide-runtime-resolution'));
   const contextValuesRef = useRef(new Map<string, string | number | boolean>());
   const backHandlersRef = useRef(new Set<GuideBackHandler>());
-  const setVersion = useGuideServiceVersion(guideService);
+  useGuideServiceSnapshot(guideService, () =>
+    guideViewSnapshot(
+      guideService,
+      guideRegistry,
+      leaf,
+      viewType,
+      resolutionOwner
+    )
+  );
+  const [, setContextVersion] = useState(0);
 
-  const [targetVersion, setTargetVersion] = useState(0);
+  const [, setTargetVersion] = useState(0);
   const lastAdvancedStepKeyRef = useRef<string | null>(null);
 
   const { activeLeaf, autoShowSuppressed, viewResolvesGuide, guide, session } =
@@ -839,8 +897,6 @@ function useGuideRuntimeModel({
       resolutionOwner
     );
 
-  
-  
   const canControlGuide = useCallback(
     () =>
       !viewResolvesGuide ||
@@ -888,9 +944,9 @@ function useGuideRuntimeModel({
       }
 
       contextValuesRef.current.set(key, value);
-      setVersion((prev) => prev + 1);
+      setContextVersion((prev) => prev + 1);
     },
-    [setVersion]
+    []
   );
 
   const isStepAvailable = useCallback((step: GuideStepDefinition): boolean => {
@@ -922,7 +978,6 @@ function useGuideRuntimeModel({
     []
   );
 
-  
   const isStepReachable = useCallback(
     (step: GuideStepDefinition): boolean =>
       isStepAvailable(step) &&
@@ -1005,8 +1060,7 @@ function useGuideRuntimeModel({
   const targetRect = useGuideTargetRect(
     visible,
     currentTargetId,
-    getTargetElement,
-    targetVersion
+    getTargetElement
   );
 
   const advanceStep = useCallback(async () => {
@@ -1020,11 +1074,6 @@ function useGuideRuntimeModel({
       return;
     }
 
-    
-    
-    
-    
-    
     const currentStepKey = `${session.sessionId}:${guide.steps[stepIndex].id}`;
     if (lastAdvancedStepKeyRef.current === currentStepKey) {
       return;
@@ -1038,9 +1087,6 @@ function useGuideRuntimeModel({
         return;
       }
 
-      
-      
-      
       const nextStepIndex = findAvailableStepIndex(stepIndex + 1, 1, {
         skipMissingTargets:
           guide.steps[stepIndex]?.progression !== 'action-required',
@@ -1091,17 +1137,6 @@ function useGuideRuntimeModel({
     [advanceStep, currentStep, guideService, session]
   );
 
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
   const latestNotifyActionRef = useRef(notifyAction);
   useInsertionEffect(() => {
     latestNotifyActionRef.current = notifyAction;
@@ -1110,8 +1145,6 @@ function useGuideRuntimeModel({
     latestNotifyActionRef.current(actionId);
   }, []);
 
-  
-  
   const guideDocument = getLeafDocument(leaf);
   const viewport = getWindowViewport(guideDocument.defaultView ?? window);
   const { showOffscreenPrompt, offscreenDirection, scrollTargetIntoView } =
@@ -1229,10 +1262,6 @@ function useGuideRuntimeModel({
       return;
     }
 
-    
-    
-    
-    
     for (const step of guide?.steps ?? []) {
       step.onDismiss?.();
     }
@@ -1371,10 +1400,12 @@ const guideStepDescription = ({
 };
 
 const guidePrimaryButtonLabel = (
+  step: GuideStepDefinition,
   showOffscreenPrompt: boolean,
   isLastStep: boolean
 ): string => {
   if (showOffscreenPrompt) return t('guide.scroll-to-target.button');
+  if (step.primaryLabel) return step.primaryLabel;
   return isLastStep ? t('button.done') : t('button.next');
 };
 
@@ -1451,7 +1482,11 @@ const GuideStepActions: React.FC<
           onClick={handlePrimaryClick}
           disabled={isWaitingForTarget}
         >
-          {guidePrimaryButtonLabel(showOffscreenPrompt, isLastStep)}
+          {guidePrimaryButtonLabel(
+            currentStep,
+            showOffscreenPrompt,
+            isLastStep
+          )}
         </button>
       </>
     )}

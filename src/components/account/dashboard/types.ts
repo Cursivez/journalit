@@ -1,9 +1,6 @@
-
-
 import { WorkspaceLeaf } from 'obsidian';
 import { AccountData } from '../../../services/account/types';
 import type { AccountPageData } from '../../../services/accountPage/types';
-
 
 export interface DashboardMetricsData {
   totalAccounts: number;
@@ -14,33 +11,28 @@ export interface DashboardMetricsData {
   totalTrades: number;
 }
 
-
 export interface AUMChartDataPoint {
-  date: string; 
-  rawDate: Date; 
-  balance: number; 
-  isDeposit?: boolean; 
-  depositAmount?: number; 
-  isWithdrawal?: boolean; 
-  withdrawalAmount?: number; 
-  accountCreated?: string; 
-  accountArchived?: string; 
+  date: string;
+  rawDate: Date;
+  balance: number;
+  isDeposit?: boolean;
+  depositAmount?: number;
+  isWithdrawal?: boolean;
+  withdrawalAmount?: number;
+  accountCreated?: string;
+  accountArchived?: string;
 }
-
 
 export interface AUMChartProps {
   data: AUMChartDataPoint[];
-  
   height?: number | string;
   plugin?: import('../../../main').default;
 }
-
 
 export interface DashboardMetricsProps {
   metrics: DashboardMetricsData;
   withdrawalAccounts?: AccountData[];
 }
-
 
 export interface AccountSectionProps {
   type: string;
@@ -49,12 +41,11 @@ export interface AccountSectionProps {
     accountName: string,
     accountData?: AccountData
   ) => void | Promise<void>;
-  totalAUM?: number; 
-  excludedTypes?: string[]; 
+  totalAUM?: number;
+  excludedTypes?: string[];
   propChallengeDataByAccountId?: ReadonlyMap<string, AccountPageData>;
   tradingDayCutoffTime?: string;
 }
-
 
 export interface AccountCardProps {
   account: AccountData;
@@ -62,7 +53,6 @@ export interface AccountCardProps {
   tradingDayCutoffTime?: string;
   onClick: () => void;
 }
-
 
 export interface AccountSectionsProps {
   accountsByType: Record<string, AccountData[]>;
@@ -72,12 +62,11 @@ export interface AccountSectionsProps {
   ) => void | Promise<void>;
   plugin: import('../../../main').default;
   refreshTrigger?: number;
-  totalAUM?: number; 
-  excludedTypes?: string[]; 
+  totalAUM?: number;
+  excludedTypes?: string[];
   propChallengeDataByAccountId?: ReadonlyMap<string, AccountPageData>;
   tradingDayCutoffTime?: string;
 }
-
 
 export interface AccountDashboardProps {
   plugin: import('../../../main').default;

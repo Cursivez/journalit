@@ -13,7 +13,6 @@ import {
   HOME_WIDGET_SELECTOR_TARGET_ID,
 } from './homeGuideIds';
 
-
 export function registerHomeCustomizeGuide(guideRegistry: GuideRegistry): void {
   guideRegistry.registerGuide({
     id: HOME_CUSTOMIZE_GUIDE_ID,
@@ -45,7 +44,6 @@ export function registerHomeCustomizeGuide(guideRegistry: GuideRegistry): void {
         description: t('home.guide.widget-picker.description'),
         progression: 'manual',
         targetId: HOME_WIDGET_SELECTOR_TARGET_ID,
-        
         placement: 'left',
         skipIfTargetMissing: false,
       },

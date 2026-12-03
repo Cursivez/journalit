@@ -1,20 +1,13 @@
-
-
 import { inflateSync, strFromU8 } from 'fflate';
-
-
-
 
 
 
 const Z85_ALPHABET =
   '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ.-:+=^!/*?&;>()[]{}@%$#';
-
 const Z85_VALUES = new Int8Array(128).fill(-1);
 for (let index = 0; index < Z85_ALPHABET.length; index += 1) {
   Z85_VALUES[Z85_ALPHABET.charCodeAt(index)] = index;
 }
-
 
 function z85ToBytes(packed: string): Uint8Array {
   const separatorIndex = packed.indexOf(':');
@@ -72,12 +65,10 @@ function z85ToBytes(packed: string): Uint8Array {
   return output.slice(0, byteLength);
 }
 
-
 export function decodeCompressedBytes(packed: string): Uint8Array {
   const inflateBytes: (data: Uint8Array) => Uint8Array = inflateSync;
   return inflateBytes(z85ToBytes(packed));
 }
-
 
 export function decodeCompressedJson(packed: string): unknown {
   const bytes = z85ToBytes(packed);

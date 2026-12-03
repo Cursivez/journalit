@@ -1,5 +1,3 @@
-
-
 import React, { useCallback, useMemo, useState } from 'react';
 import { AUMChartProps, AUMChartDataPoint } from './types';
 import { EmptyState } from '../../shared/EmptyState';
@@ -64,7 +62,6 @@ const renderAUMDot = (props: DotItemDotProps) => {
   if (!payload || cx == null || cy == null)
     return <circle cx={0} cy={0} r={0} opacity={0} />;
 
-  
   if (payload.accountCreated) {
     return (
       <g>
@@ -88,7 +85,6 @@ const renderAUMDot = (props: DotItemDotProps) => {
     );
   }
 
-  
   if (payload.accountArchived) {
     return (
       <g>
@@ -112,7 +108,6 @@ const renderAUMDot = (props: DotItemDotProps) => {
     );
   }
 
-  
   if (payload.isDeposit) {
     return (
       <g>
@@ -136,7 +131,6 @@ const renderAUMDot = (props: DotItemDotProps) => {
     );
   }
 
-  
   if (payload.isWithdrawal) {
     return (
       <g>
@@ -160,7 +154,6 @@ const renderAUMDot = (props: DotItemDotProps) => {
     );
   }
 
-  
   return (
     <circle
       cx={cx}
@@ -172,7 +165,6 @@ const renderAUMDot = (props: DotItemDotProps) => {
     />
   );
 };
-
 
 interface CustomTooltipContentProps extends TooltipProps<number, string> {
   active?: boolean;
@@ -308,7 +300,6 @@ const CustomTooltip: React.FC<CustomTooltipContentProps> = ({
         })}
       </div>
 
-      
       {hasAUMTooltipEvents(data) && (
         <AUMTooltipEvents data={data} currency={currency} />
       )}
@@ -386,13 +377,11 @@ function buildAUMSeries(
     ? data.map((point) => ({ ...point, displayBalance: 1 }))
     : data.map((point) => ({ ...point, displayBalance: point.balance }));
 
-  
   const balanceValues = chartData.map((point) => point.displayBalance);
   const minValue = Math.min(...balanceValues);
   const maxValue = Math.max(...balanceValues);
   const baselineValue = chartData[0].displayBalance;
 
-  
   const { domain, ticks } = isBalanceMasked
     ? { domain: [0, 2] as [number, number], ticks: [1] }
     : generateNiceAxis(minValue, maxValue, 6, true, false);
@@ -433,7 +422,6 @@ function buildAUMSeries(
   };
 }
 
-
 export const AUMChart: React.FC<AUMChartProps> = ({
   data,
   height = '100%',
@@ -458,9 +446,7 @@ export const AUMChart: React.FC<AUMChartProps> = ({
   const animateSeries =
     useChartAnimationActive() && shouldAnimateSeries(data.length);
   const [dotsReadyForSignature, setDotsReadyForSignature] = useState('');
-  
   const showDots = !animateSeries || dotsReadyForSignature === dataSignature;
-  
   
   const series = useMemo(
     () => (data.length === 0 ? null : buildAUMSeries(data, isBalanceMasked)),
@@ -471,7 +457,6 @@ export const AUMChart: React.FC<AUMChartProps> = ({
     [dataSignature]
   );
 
-  
   if (!series) {
     return (
       <div
@@ -552,7 +537,6 @@ export const AUMChart: React.FC<AUMChartProps> = ({
             )}
           </RechartsPortalTooltip>
 
-          
           <ReferenceLine
             y={baselineValue}
             stroke="var(--text-muted)"
@@ -561,7 +545,6 @@ export const AUMChart: React.FC<AUMChartProps> = ({
             strokeWidth={1}
           />
 
-          
           <Area
             type="monotone"
             dataKey="displayBalance"
@@ -575,7 +558,6 @@ export const AUMChart: React.FC<AUMChartProps> = ({
             isAnimationActive={animateSeries}
           />
 
-          
           <Line
             type="monotone"
             dataKey="displayBalance"

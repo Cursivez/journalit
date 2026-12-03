@@ -1,5 +1,3 @@
-
-
 import type { SessionModePhaseState } from '../types/sessionMode';
 import {
   SESSION_MODE_EMPTY_GUIDE_ID,
@@ -22,8 +20,6 @@ export function resolveSessionModeGuideId(
     case 'break':
       return null;
     default: {
-      
-      
       const exhaustive: never = phase;
       return exhaustive;
     }

@@ -1,27 +1,25 @@
-
-
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { Menu } from 'obsidian';
-import { ClipboardPaste, Plus } from '../shared/icons/ObsidianIcon';
+import { ClipboardPaste, Image, Plus } from '../shared/icons/ObsidianIcon';
+import { Button } from '../ui/Button';
 import { t } from '../../lang/helpers';
 import { ImageUploadProps } from '../../types/image';
-import { imageService } from '../../services/image/ImageService';
 import { PasteManager, PasteContext } from '../../utils/PasteManager';
 import { GlobalPasteManager } from '../../utils/GlobalPasteManager';
-
-
-
+import { readClipboardText } from '../../utils/clipboard';
+import { useMediaFileDrop } from './useMediaFileDrop';
 
 function useImageUploaderModel({
   onUploadStart,
   onImageUploaded,
   onMultipleImagesUploaded,
   onError,
-  enableDragDrop,
+  enableDragDrop = false,
   inputId,
   saveImageFunction,
   multiple,
   enablePaste,
+  onPasteText,
   pasteContext,
 }: Pick<
   ImageUploadProps,
@@ -34,58 +32,50 @@ function useImageUploaderModel({
   | 'saveImageFunction'
   | 'multiple'
   | 'enablePaste'
+  | 'onPasteText'
   | 'pasteContext'
 >) {
-  
   const generatedInputId = useRef(
     `image-upload-${Math.random().toString(36).substring(2, 11)}`
   );
   const actualInputId = inputId || generatedInputId.current;
 
-  
-  const [isDraggingOver, setIsDraggingOver] = useState(false);
-  const dragCounter = useRef(0);
   const container = useRef<HTMLDivElement>(null);
 
-  
   const [isPasting, setIsPasting] = useState(false);
   const [pasteSupported, setPasteSupported] = useState(false);
 
-  
   const objectURLsRef = useRef<Set<string>>(new Set());
 
-  
   const saveImageFunctionRef = useRef(saveImageFunction);
   const onImageUploadedRef = useRef(onImageUploaded);
   const onMultipleImagesUploadedRef = useRef(onMultipleImagesUploaded);
   const onErrorRef = useRef(onError);
+  const onPasteTextRef = useRef(onPasteText);
+  const handlesText = Boolean(onPasteText);
   const onUploadStartRef = useRef(onUploadStart);
-  const handleClipboardPasteRef = useRef<(() => Promise<void>) | undefined>(
-    undefined
-  );
+  const handleClipboardPasteRef =
+    useRef<(text?: string) => Promise<void>>(undefined);
 
-  
   useEffect(() => {
     saveImageFunctionRef.current = saveImageFunction;
     onImageUploadedRef.current = onImageUploaded;
     onMultipleImagesUploadedRef.current = onMultipleImagesUploaded;
     onErrorRef.current = onError;
+    onPasteTextRef.current = onPasteText;
     onUploadStartRef.current = onUploadStart;
   }, [
     saveImageFunction,
     onImageUploaded,
     onMultipleImagesUploaded,
     onError,
+    onPasteText,
     onUploadStart,
   ]);
 
-  
-
-  
   useEffect(() => {
     const urls = objectURLsRef.current;
     return () => {
-      
       urls.forEach((url) => {
         URL.revokeObjectURL(url);
       });
@@ -95,8 +85,6 @@ function useImageUploaderModel({
 
   const processImageFiles = useCallback(async (filesToProcess: File[]) => {
     onUploadStartRef.current?.();
-    
-    
     const imagePaths = await filesToProcess.reduce<Promise<(string | null)[]>>(
       async (previousImagePaths, file) => {
         const paths = await previousImagePaths;
@@ -123,79 +111,85 @@ function useImageUploaderModel({
     return imagePaths.filter((path): path is string => path !== null);
   }, []);
 
-  
-  const handleClipboardPaste = useCallback(async () => {
-    if (!enablePaste || isPasting) return;
+  const handleClipboardPaste = useCallback(
+    async (pastedText?: string) => {
+      if (!enablePaste || isPasting) return;
 
-    setIsPasting(true);
+      setIsPasting(true);
 
-    try {
-      
-      const result = await PasteManager.extractClipboardImages();
-
-      if (!result.success) {
-        if (result.error && !result.error.includes('No images found')) {
-          PasteManager.showPasteResult(result);
+      try {
+        const onPasteText = onPasteTextRef.current;
+        if (onPasteText && pastedText) {
+          await onPasteText(pastedText);
+          return;
         }
-        return;
+
+        const result = await PasteManager.extractClipboardImages();
+
+        if (!result.success) {
+          if (onPasteText) {
+            const text = await readClipboardText().catch(() => undefined);
+            await onPasteText(text?.trim() || undefined);
+            return;
+          }
+          if (result.error && !result.error.includes('No images found')) {
+            PasteManager.showPasteResult(result);
+          }
+          return;
+        }
+
+        const context: PasteContext = pasteContext || {
+          contextType: 'generic',
+          multiple: multiple,
+        };
+
+        const contextualFiles = PasteManager.createContextualFiles(
+          result.files,
+          context
+        );
+
+        const filesToProcess = multiple
+          ? contextualFiles
+          : [contextualFiles[0]];
+        const imagePaths = await processImageFiles(filesToProcess);
+
+        if (
+          multiple &&
+          imagePaths.length > 1 &&
+          onMultipleImagesUploadedRef.current
+        ) {
+          void onMultipleImagesUploadedRef.current(imagePaths);
+        } else if (imagePaths.length > 0 && onImageUploadedRef.current) {
+          void onImageUploadedRef.current(imagePaths[0]);
+        }
+
+        PasteManager.showPasteResult(result, imagePaths.length);
+      } catch (error) {
+        console.error('Failed to handle paste:', error);
+        if (onErrorRef.current && error instanceof Error)
+          onErrorRef.current(error);
+      } finally {
+        setIsPasting(false);
       }
+    },
+    [enablePaste, isPasting, pasteContext, multiple, processImageFiles]
+  );
 
-      
-      const context: PasteContext = pasteContext || {
-        contextType: 'generic',
-        multiple: multiple,
-      };
-
-      
-      const contextualFiles = PasteManager.createContextualFiles(
-        result.files,
-        context
-      );
-
-      
-      const filesToProcess = multiple ? contextualFiles : [contextualFiles[0]];
-      const imagePaths = await processImageFiles(filesToProcess);
-
-      
-      if (
-        multiple &&
-        imagePaths.length > 1 &&
-        onMultipleImagesUploadedRef.current
-      ) {
-        void onMultipleImagesUploadedRef.current(imagePaths);
-      } else if (imagePaths.length > 0 && onImageUploadedRef.current) {
-        void onImageUploadedRef.current(imagePaths[0]);
-      }
-
-      
-      PasteManager.showPasteResult(result, imagePaths.length);
-    } catch (error) {
-      console.error('Failed to handle paste:', error);
-      if (onErrorRef.current && error instanceof Error)
-        onErrorRef.current(error);
-    } finally {
-      setIsPasting(false);
-    }
-  }, [enablePaste, isPasting, pasteContext, multiple, processImageFiles]); 
-
-  
   useEffect(() => {
     handleClipboardPasteRef.current = handleClipboardPaste;
   }, [handleClipboardPaste]);
 
-  
   useEffect(() => {
     if (
       !enablePaste ||
       !container.current ||
-      !PasteManager.isClipboardSupported()
+      (!handlesText && !PasteManager.isClipboardSupported())
     ) {
       return;
     }
 
     setPasteSupported(true);
 
-    
     const isTradeForm = pasteContext?.contextType === 'trade';
 
     if (isTradeForm) {
@@ -210,7 +204,6 @@ function useImageUploaderModel({
         async (files: File[]) => {
           const imagePaths = await processImageFiles(files);
 
-          
           if (
             multiple &&
             imagePaths.length > 1 &&
@@ -226,22 +219,20 @@ function useImageUploaderModel({
 
       GlobalPasteManager.getInstance().registerHandler(handler);
 
-      
-      
       return () => {
-        
         GlobalPasteManager.getInstance().unregisterHandler(handler.id);
       };
     } else {
-      
       const handlePaste = (e: ClipboardEvent) => {
         e.preventDefault();
         e.stopPropagation();
-        void handleClipboardPasteRef.current?.();
+        const text =
+          handlesText && !e.clipboardData?.files.length
+            ? e.clipboardData?.getData('text/plain').trim()
+            : undefined;
+        void handleClipboardPasteRef.current?.(text);
       };
 
-      
-      
       const el = container.current;
       el.addEventListener('paste', handlePaste);
 
@@ -249,19 +240,14 @@ function useImageUploaderModel({
         el.removeEventListener('paste', handlePaste);
       };
     }
-  }, [enablePaste, pasteContext, multiple, processImageFiles]); 
+  }, [enablePaste, handlesText, pasteContext, multiple, processImageFiles]);
 
-  
   const createTrackedObjectURL = (file: File): string => {
     const url = URL.createObjectURL(file);
     objectURLsRef.current.add(url);
     return url;
   };
 
-  
-  
-
-  
   const handleFileSelect = async (
     event: React.ChangeEvent<HTMLInputElement>
   ) => {
@@ -269,19 +255,15 @@ function useImageUploaderModel({
       const files = event.target.files;
       if (!files || files.length === 0) return;
 
-      
       const filesToProcess = multiple ? Array.from(files) : [files[0]];
       const imagePaths = await processImageFiles(filesToProcess);
 
-      
       if (multiple && imagePaths.length > 1 && onMultipleImagesUploaded) {
         void onMultipleImagesUploaded(imagePaths);
       } else if (imagePaths.length > 0) {
-        
         void onImageUploaded(imagePaths[0]);
       }
 
-      
       event.target.value = '';
     } catch (error) {
       console.error('Failed to process images:', error);
@@ -289,73 +271,18 @@ function useImageUploaderModel({
     }
   };
 
-  
-  const handleDragEnter = (e: React.DragEvent<HTMLButtonElement>) => {
-    if (!enableDragDrop) return;
-
-    e.preventDefault();
-    e.stopPropagation();
-
-    dragCounter.current++;
-
-    
-    if (e.dataTransfer.types.includes('Files')) {
-      setIsDraggingOver(true);
-    }
-  };
-
-  const handleDragLeave = (e: React.DragEvent<HTMLButtonElement>) => {
-    if (!enableDragDrop) return;
-
-    e.preventDefault();
-    e.stopPropagation();
-
-    dragCounter.current--;
-
-    if (dragCounter.current <= 0) {
-      dragCounter.current = 0;
-      setIsDraggingOver(false);
-    }
-  };
-
-  const handleDragOver = (e: React.DragEvent<HTMLButtonElement>) => {
-    if (!enableDragDrop) return;
-
-    e.preventDefault();
-    e.stopPropagation();
-  };
-
-  const handleDrop = async (e: React.DragEvent<HTMLButtonElement>) => {
-    if (!enableDragDrop) return;
-
-    e.preventDefault();
-    e.stopPropagation();
-
-    
-    dragCounter.current = 0;
-    setIsDraggingOver(false);
-
-    
-    if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
-      const imageFiles = imageService.getMediaFromDataTransfer(e.dataTransfer);
-
-      if (imageFiles.length > 0) {
-        
-        const filesToProcess = multiple ? imageFiles : [imageFiles[0]];
-        const imagePaths = await processImageFiles(filesToProcess);
-
-        
-        if (multiple && imagePaths.length > 1 && onMultipleImagesUploaded) {
-          void onMultipleImagesUploaded(imagePaths);
-        } else if (imagePaths.length > 0) {
-          
-          void onImageUploaded(imagePaths[0]);
-        }
+  const { isDraggingOver, dropHandlers } = useMediaFileDrop(
+    enableDragDrop,
+    async (files) => {
+      const imagePaths = await processImageFiles(multiple ? files : [files[0]]);
+      if (multiple && imagePaths.length > 1 && onMultipleImagesUploaded) {
+        void onMultipleImagesUploaded(imagePaths);
+      } else if (imagePaths.length > 0) {
+        void onImageUploaded(imagePaths[0]);
       }
     }
-  };
+  );
 
-  
   const handleUploadAreaClick = () => {
     const fileInput = window.activeDocument.getElementById(actualInputId);
     if (fileInput instanceof HTMLInputElement) {
@@ -371,10 +298,7 @@ function useImageUploaderModel({
     pasteSupported,
     handleClipboardPaste,
     handleFileSelect,
-    handleDragEnter,
-    handleDragLeave,
-    handleDragOver,
-    handleDrop,
+    dropHandlers,
     handleUploadAreaClick,
   };
 }
@@ -409,10 +333,7 @@ function ImageUploadAddTile({
       aria-haspopup="menu"
       aria-expanded={menuOpen}
       disabled={model.isPasting}
-      onDragEnter={model.handleDragEnter}
-      onDragLeave={model.handleDragLeave}
-      onDragOver={model.handleDragOver}
-      onDrop={(event) => void model.handleDrop(event)}
+      {...model.dropHandlers}
       onClick={(event) => {
         event.stopPropagation();
         menuRef.current?.hide();
@@ -471,10 +392,7 @@ function ImageUploadControls({
     isPasting,
     pasteSupported,
     handleClipboardPaste,
-    handleDragEnter,
-    handleDragLeave,
-    handleDragOver,
-    handleDrop,
+    dropHandlers,
     handleUploadAreaClick,
   } = model;
 
@@ -489,21 +407,17 @@ function ImageUploadControls({
 
   return (
     <div className="journalit-image-upload-layout">
-      
       <button
         type="button"
         className={`journalit-native-button journalit-native-button--unstyled journalit-image-upload-file-area ${isDraggingOver ? draggingOverClass : ''} ${!enablePaste || !pasteSupported ? 'full-width' : ''}`}
         onClick={() => void handleUploadAreaClick()}
         onKeyDown={(event) => void handleUploadAreaKeyDown(event)}
-        onDragEnter={handleDragEnter}
-        onDragLeave={handleDragLeave}
-        onDragOver={handleDragOver}
-        onDrop={(event) => void handleDrop(event)}
+        data-drop-label={t('image.uploader.drop-release')}
+        {...dropHandlers}
       >
         <span className="journalit-image-upload-label">{label}</span>
       </button>
 
-      
       {enablePaste && pasteSupported && (
         <button
           type="button"
@@ -533,6 +447,52 @@ function ImageUploadControls({
   );
 }
 
+function ImageUploadSlot({
+  model,
+  label,
+  enablePaste,
+}: {
+  model: ImageUploaderModel;
+  label: string;
+  enablePaste: boolean;
+}) {
+  return (
+    <>
+      <span className="journalit-image-upload-slot-icon" aria-hidden="true">
+        <Image size={24} />
+      </span>
+      <div className="journalit-image-upload-slot-prompt">
+        {enablePaste && model.pasteSupported && (
+          <div className="journalit-image-upload-slot-actions">
+            <span>{t('image.uploader.drop-or')}</span>
+            <Button
+              variant="plain"
+              size="small"
+              className="journalit-image-upload-slot-paste"
+              disabled={model.isPasting}
+              onClick={() => void model.handleClipboardPaste()}
+            >
+              {t(
+                model.isPasting
+                  ? 'image.uploader.pasting'
+                  : 'image.uploader.paste'
+              )}
+            </Button>
+          </div>
+        )}
+      </div>
+      <Button
+        variant="plain"
+        size="small"
+        className="journalit-image-upload-slot-file"
+        onClick={model.handleUploadAreaClick}
+      >
+        {label}
+      </Button>
+    </>
+  );
+}
+
 export const ImageUploader: React.FC<ImageUploadProps> = ({
   variant = 'dropzone',
   onUploadStart,
@@ -544,8 +504,9 @@ export const ImageUploader: React.FC<ImageUploadProps> = ({
   draggingOverClass = 'dragging-over',
   inputId,
   saveImageFunction,
-  multiple = true, 
+  multiple = true,
   enablePaste = false,
+  onPasteText,
   pasteContext,
   className = '',
 }) => {
@@ -559,6 +520,7 @@ export const ImageUploader: React.FC<ImageUploadProps> = ({
     saveImageFunction,
     multiple,
     enablePaste,
+    onPasteText,
     pasteContext,
   });
   const { actualInputId, container, handleFileSelect } = model;
@@ -566,10 +528,16 @@ export const ImageUploader: React.FC<ImageUploadProps> = ({
   return (
     <div
       ref={container}
-      className={`journalit-image-upload-wrapper ${className}`}
-      tabIndex={enablePaste && variant === 'dropzone' ? 0 : -1}
+      className={`journalit-image-upload-wrapper${variant === 'slot' ? ' journalit-image-upload-slot-content' : ''} ${className}`}
+      tabIndex={enablePaste && variant !== 'thumbnail' ? 0 : -1}
     >
-      {variant === 'thumbnail' ? (
+      {variant === 'slot' ? (
+        <ImageUploadSlot
+          model={model}
+          label={label}
+          enablePaste={enablePaste}
+        />
+      ) : variant === 'thumbnail' ? (
         <ImageUploadAddTile
           model={model}
           label={label}

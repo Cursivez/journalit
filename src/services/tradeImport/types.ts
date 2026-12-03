@@ -6,13 +6,11 @@ export type TradeImportManualMode =
   | 'direct_pnl'
   | 'trade_per_row';
 
-
 export type TradeImportDestination = 'live' | 'backtest';
 
 export const isTradeImportDestination = (
   value: unknown
 ): value is TradeImportDestination => value === 'live' || value === 'backtest';
-
 
 export const decodeTradeImportDestination = (
   value: unknown,
@@ -47,10 +45,8 @@ export interface TradeImportCapabilities {
     supportsManualMapping: boolean;
     supportsAiMapping: boolean;
     supportsExportTimeZone: boolean;
-    
     defaultDestination?: TradeImportDestination;
   }>;
-  
   destinations: TradeImportDestination[];
   manualMapping: {
     supported: boolean;
@@ -72,23 +68,23 @@ export interface TradeImportDiagnostic {
   code: string;
   message: string;
   row?: number;
-  
   sheetRow?: number;
   field?: string;
   count?: number;
-  
   example?: string;
-  
   candidateFormats?: string[];
-  
   missingColumns?: string[];
+  suggestedBroker?: string;
 }
 
 export const UNSUPPORTED_TRADOVATE_PERFORMANCE_REPORT_DIAGNOSTIC_CODE =
   'unsupported-tradovate-performance-report';
+export const UNSUPPORTED_NINJATRADER_FILLS_EXPORT_DIAGNOSTIC_CODE =
+  'unsupported-ninjatrader-fills-export';
 export const UNSUPPORTED_METATRADER_STATEMENT_DIAGNOSTIC_CODE =
   'unsupported-metatrader-statement';
 export const MISSING_COLUMN_DIAGNOSTIC_CODE = 'missing-column';
+export const WRONG_SOURCE_DIAGNOSTIC_CODE = 'wrong-source';
 export const BYBIT_HEADER_MISMATCH_DIAGNOSTIC_CODE = 'bybit-header-mismatch';
 export const UNSUPPORTED_RITHMIC_ORDER_HISTORY_DIAGNOSTIC_CODE =
   'unsupported-rithmic-order-history';
@@ -99,7 +95,6 @@ export interface TradeImportAnalyseRequest {
   requestedFileType: TradeImportFileType;
   sheetName?: string | null;
   headerRowIndex?: number | null;
-  
   headerSheetRow?: number;
   timeZone: string;
   sampleRowLimit: number;
@@ -121,9 +116,7 @@ export interface TradeImportAnalyseResponse {
   headers: string[];
   sampleRows: string[][];
   suggestedHeaderRowIndex?: number;
-  
   headerRowIndex?: number;
-  
   headerSheetRow?: number;
   brokerCandidates: Array<{
     broker: string;
@@ -136,7 +129,6 @@ export interface TradeImportAnalyseResponse {
   >;
   suggestedColumnMappings?: Record<string, string[]>;
   diagnostics: TradeImportDiagnostic[];
-  
   requiresSymbol: boolean;
 }
 
@@ -145,7 +137,6 @@ interface TradeImportExecution {
   price: number;
   size: number;
 }
-
 export interface TradeImportEmbeddedImage {
   path: string;
   row: number;
@@ -153,9 +144,7 @@ export interface TradeImportEmbeddedImage {
 }
 
 export interface TradeImportPreviewTrade {
-  
   sourceRows: number[];
-  
   sourceSheetRows?: number[];
   symbol: string;
   direction: 'long' | 'short';
@@ -194,7 +183,6 @@ export interface TradeImportPreviewTrade {
   executionIds: string[];
   tags: string[];
   images: string[];
-  
   embeddedImages?: TradeImportEmbeddedImage[];
   setup: string[];
   mistake: string[];
@@ -254,7 +242,6 @@ interface TradeImportIdentityCandidate {
   source?: string;
 }
 
-
 export interface TradeImportOtherAccountMatch {
   accountId: string;
   accountDisplayName: string;
@@ -266,7 +253,6 @@ export interface TradeImportPreviewItem {
   classification: TradeImportPreviewClassification;
   defaultAction: TradeImportDefaultAction;
   matchedTradeId?: string | null;
-  
   closeProfitLoss?: number;
   otherAccount?: TradeImportOtherAccountMatch;
   decisionReasons: Array<{ code: string; message?: string }>;
@@ -288,9 +274,7 @@ export interface TradeImportPreviewRequest {
   mappingVersion: number;
   columnMappings: Record<string, string[]>;
   customFields: TradeImportCustomFieldDefinition[];
-  
   destination?: TradeImportDestination;
-  
   symbol?: string;
 }
 
@@ -332,7 +316,6 @@ export interface ClassifiedPreviewTrade {
   classification: TradeImportPreviewClassification;
   defaultAction: TradeImportDefaultAction;
   matchedTradeId?: string | null;
-  
   closeProfitLoss?: number;
   otherAccount?: TradeImportOtherAccountMatch;
   existingPath?: string;

@@ -1,6 +1,5 @@
-
-
 import {
+  AlertTriangle,
   PlusCircle,
   FolderTree,
   Grip,
@@ -27,8 +26,8 @@ import {
   ObsidianIconComponent,
 } from '../components/shared/icons/ObsidianIcon';
 
-
 const iconMap: Record<string, ObsidianIconComponent> = {
+  'alert-triangle': AlertTriangle,
   'plus-circle': PlusCircle,
   'folder-tree': FolderTree,
   grip: Grip,
@@ -54,7 +53,6 @@ const iconMap: Record<string, ObsidianIconComponent> = {
   'refresh-cw': RefreshCw,
   settings: Settings,
 };
-
 
 export function resolveIcon(
   iconName: string,

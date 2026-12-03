@@ -28,11 +28,9 @@ export interface DisplayPolicy {
   privacyMask: string;
   currencyCode: string;
   displayRMultiples: boolean;
-  
   hideDollarAmountsInRMode: boolean;
   defaultRiskAmount?: number;
   locale?: string;
-  
   hideDollarAmounts?: boolean;
 }
 
@@ -56,15 +54,12 @@ export interface DisplayValueOptions {
   value: number | null | undefined;
   currencyCode?: string;
   showCents?: boolean;
-  
   rMultiple?: number | null;
   fallback?: string;
   signed?: boolean;
   precision?: number;
   notation?: 'standard' | 'compact';
-  
   priceStyle?: 'decimal' | 'currency';
-  
   fillPrices?: readonly number[];
 }
 
@@ -83,7 +78,6 @@ const PRIVACY_MASKED_KINDS: ReadonlySet<DisplayValueKind> = new Set([
   'fee',
   'metric',
 ]);
-
 
 const DECIMAL_QUOTE_MAX_SIGNIFICANT_DIGITS = 15;
 
@@ -107,7 +101,6 @@ export function shouldMaskValue(
   return policy.privacyMode && PRIVACY_MASKED_KINDS.has(kind);
 }
 
-
 function hasRForm(
   options: DisplayValueOptions,
   policy: DisplayPolicy
@@ -120,7 +113,6 @@ function hasRForm(
     'rMultiple' in options
   );
 }
-
 
 export function isRMultipleUnavailable(
   options: DisplayValueOptions,
@@ -172,8 +164,6 @@ export function formatDisplayValue(
     case 'risk':
     case 'drawdown':
       if (hasRForm(options, policy)) {
-        
-        
         return isDisplayableNumber(options.rMultiple)
           ? formatPnL(
               options.value,
@@ -295,7 +285,6 @@ function formatCurrencyWithFixedPrecision(
   return signed && value > 0 ? `+${withCurrency}` : withCurrency;
 }
 
-
 function isDollarAmount(
   options: DisplayValueOptions,
   policy: DisplayPolicy
@@ -359,7 +348,6 @@ function formatNumberValue(
   });
 }
 
-
 function formatDecimalQuotePrice(
   value: number,
   locale: string | undefined,
@@ -370,8 +358,6 @@ function formatDecimalQuotePrice(
   const fillDecimals = fillPrices
     ? getFillPriceDecimals(fillPrices.length > 0 ? fillPrices : [value])
     : undefined;
-  
-  
   if (fillDecimals !== undefined && fillDecimals <= MAX_FILL_PRICE_DECIMALS) {
     formatted = value.toLocaleString(locale, {
       minimumFractionDigits: fillDecimals,
@@ -387,9 +373,7 @@ function formatDecimalQuotePrice(
 }
 
 const MIN_FILL_PRICE_DECIMALS = 2;
-
 const MAX_FILL_PRICE_DECIMALS = 20;
-
 
 function getFillPriceDecimals(prices: readonly number[]): number {
   let decimals = MIN_FILL_PRICE_DECIMALS;

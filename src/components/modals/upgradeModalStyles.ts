@@ -1,4 +1,3 @@
-
 export const UPGRADE_MODAL_STYLES = `
   .upgrade-modal .upgrade-modal-content {
     font-family: var(--default-font);

@@ -1,14 +1,7 @@
-
-
 import React, { useCallback, useMemo } from 'react';
 import type { App } from 'obsidian';
 import type { TradeType } from '../../../services/tradelog/types';
-import type { HomePeriod } from '../../../settings/types';
-import type {
-  HomeCustomRange,
-  HomePeriodSelection,
-} from '../../../settings/homePeriod';
-import { formatLocalDateString } from '../../../utils/dateUtils';
+import type { HomePeriodSelection } from '../../../settings/homePeriod';
 import { DEFAULT_REGULAR_ONLY_TRADE_TYPES } from '../../../settings/viewFiltersDefaults';
 import { t, type TranslationKey } from '../../../lang/helpers';
 import {
@@ -21,13 +14,11 @@ import {
   checklistNode,
 } from '../../shared/filters/menu/menuModel';
 import { FILTER_MENU_ICONS } from '../../shared/filters/menu/filterMenuIcons';
+import { periodFilterNode } from '../../shared/filters/menu/periodFilterNode';
 
 interface HomeFilterPopoverProps {
   app: App;
-  periods: HomePeriod[];
-  periodLabels: Record<HomePeriod, string>;
-  selectedPeriod: HomePeriod;
-  customRange?: HomeCustomRange;
+  periodSelection: HomePeriodSelection;
   onPeriodChange: (selection: HomePeriodSelection) => void | Promise<void>;
   getPeriodDateRange: () => [Date | null, Date | null];
   selectedTradeTypes: TradeType[];
@@ -54,10 +45,7 @@ const TRADE_TYPE_OPTIONS: Array<{
 
 export const HomeFilterPopover: React.FC<HomeFilterPopoverProps> = ({
   app,
-  periods,
-  periodLabels,
-  selectedPeriod,
-  customRange,
+  periodSelection,
   onPeriodChange,
   getPeriodDateRange,
   selectedTradeTypes,
@@ -86,19 +74,15 @@ export const HomeFilterPopover: React.FC<HomeFilterPopoverProps> = ({
     DEFAULT_HOME_FILTERS.tradeTypes.every((tradeType) =>
       selectedTradeTypeSet.has(tradeType)
     );
-  
   const allAccountsSelected =
     explicitAllAccountsSelected || selectedAccounts.length === 0;
   const visibleAccountSelection = useMemo(
     () => (allAccountsSelected ? [] : selectedAccounts),
     [allAccountsSelected, selectedAccounts]
   );
-  const periodChanged = selectedPeriod !== DEFAULT_HOME_FILTERS.period;
 
   const toggleTradeType = useCallback(
     (tradeType: TradeType) => {
-      
-      
       const next = normalizeHomeTradeTypes(
         normalizedTradeTypes.includes(tradeType)
           ? normalizedTradeTypes.filter((value) => value !== tradeType)
@@ -115,59 +99,13 @@ export const HomeFilterPopover: React.FC<HomeFilterPopoverProps> = ({
     [normalizedTradeTypes, onTradeTypesChange]
   );
 
-  const entries = useMemo<FilterMenuEntry[]>(() => {
-    
-    
-    let customActivated = selectedPeriod === 'custom';
-    const applyCustom = ([start, end]: [Date, Date]) => {
-      customActivated = true;
-      void onPeriodChange({
-        period: 'custom',
-        range: {
-          start: formatLocalDateString(start),
-          end: formatLocalDateString(end),
-        },
-      });
-    };
-    return [
-      checklistNode({
-        id: 'period',
-        label: t('home.filters.period'),
-        icon: FILTER_MENU_ICONS.period,
-        singleChoice: true,
-        options: periods.map((period) => ({
-          value: period,
-          label: periodLabels[period],
-          description:
-            period === 'custom' && customRange
-              ? `${customRange.start} – ${customRange.end}`
-              : undefined,
-        })),
-        selected: [selectedPeriod],
-        appliedCount: periodChanged ? 1 : 0,
-        optionChildren: new Map([
-          [
-            'custom',
-            {
-              kind: 'date-range',
-              id: 'custom-range',
-              label: periodLabels.custom,
-              getInitialRange: getPeriodDateRange,
-              onActivate: () => {
-                if (customActivated) return;
-                const [start, end] = getPeriodDateRange();
-                if (start && end && start <= end) applyCustom([start, end]);
-              },
-              onApply: applyCustom,
-            },
-          ],
-        ]),
-        onToggle: (value) => {
-          const period = periods.find((candidate) => candidate === value);
-          if (period && period !== 'custom') void onPeriodChange({ period });
-        },
-        onClear: () =>
-          void onPeriodChange({ period: DEFAULT_HOME_FILTERS.period }),
+  const entries = useMemo<FilterMenuEntry[]>(
+    () => [
+      periodFilterNode({
+        selection: periodSelection,
+        defaultPeriod: DEFAULT_HOME_FILTERS.period,
+        getPeriodDateRange,
+        onChange: onPeriodChange,
       }),
       checklistNode({
         id: 'tradeType',
@@ -208,23 +146,20 @@ export const HomeFilterPopover: React.FC<HomeFilterPopoverProps> = ({
         },
         onClear: () => void onAccountsChange([], true),
       }),
-    ];
-  }, [
-    accounts,
-    defaultTradeTypesSelected,
-    normalizedTradeTypes,
-    onAccountsChange,
-    onPeriodChange,
-    getPeriodDateRange,
-    onTradeTypesChange,
-    periodChanged,
-    periodLabels,
-    periods,
-    selectedPeriod,
-    customRange,
-    toggleTradeType,
-    visibleAccountSelection,
-  ]);
+    ],
+    [
+      accounts,
+      defaultTradeTypesSelected,
+      normalizedTradeTypes,
+      onAccountsChange,
+      onPeriodChange,
+      getPeriodDateRange,
+      onTradeTypesChange,
+      periodSelection,
+      toggleTradeType,
+      visibleAccountSelection,
+    ]
+  );
 
   return (
     <CascadingFilterMenu

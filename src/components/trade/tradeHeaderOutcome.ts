@@ -1,11 +1,9 @@
-
 import type { PartialTradeFrontmatter } from '../../types/TradeFrontmatter';
 import type JournalitPlugin from '../../main';
 import {
   areSnapshotKeysClaimedByCustomFields,
   calculateUnrealizedPnL,
 } from '../../utils/unrealizedPnl';
-
 
 export const snapshotUnrealizedPnL = (
   plugin: JournalitPlugin | null | undefined,
@@ -14,7 +12,6 @@ export const snapshotUnrealizedPnL = (
   areSnapshotKeysClaimedByCustomFields(plugin?.customFieldsService?.getFields())
     ? null
     : calculateUnrealizedPnL(data);
-
 
 export function getHeaderPnl({
   showsUnrealized,
@@ -43,7 +40,6 @@ export function getHeaderPnl({
   };
 }
 
-
 export const showsOutcomeValue = ({
   isCancelled,
   isAuthoritativeUnknownOutcome,
@@ -60,7 +56,6 @@ export const showsOutcomeValue = ({
   !isCancelled &&
   !isAuthoritativeUnknownOutcome &&
   (!isLiveOpenTrade || hasRealizedOpenComponents || openUnrealizedPnL !== null);
-
 
 export function splitHeaderOutcomeValue(value: string): {
   main: string;

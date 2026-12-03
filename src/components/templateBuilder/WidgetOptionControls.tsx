@@ -1,7 +1,7 @@
 
 
 import React from 'react';
-import type { WidgetPlacement } from '../../types/reviewV2';
+import type { ReviewTemplateType, WidgetPlacement } from '../../types/reviewV2';
 import {
   getWidgetOptionControls,
   type WidgetOptionPair,
@@ -9,9 +9,11 @@ import {
   type WidgetOptionToggle,
 } from './widgetOptionDefinitions';
 import { DropdownSelect } from '../shared/DropdownSelect';
+import Checkbox from '../ui/Checkbox';
 
 interface WidgetOptionControlsProps {
   widget: WidgetPlacement;
+  templateType: ReviewTemplateType;
   onConfigChange: (config: Record<string, unknown>) => void;
 }
 
@@ -56,9 +58,10 @@ const toOptionValue = (value: string | number | null): string =>
 
 export const WidgetOptionControls: React.FC<WidgetOptionControlsProps> = ({
   widget,
+  templateType,
   onConfigChange,
 }) => {
-  const controls = getWidgetOptionControls(widget);
+  const controls = getWidgetOptionControls(widget, templateType);
   if (controls.length === 0) return null;
 
   const setValue = (key: string, value: unknown) => {
@@ -79,18 +82,13 @@ export const WidgetOptionControls: React.FC<WidgetOptionControlsProps> = ({
   };
 
   const renderToggle = (control: WidgetOptionToggle) => (
-    <label
+    <Checkbox
       key={control.key}
-      className="template-widget-config-label template-widget-config-label--clickable"
-    >
-      <input
-        type="checkbox"
-        checked={isToggleOn(widget.config, control)}
-        onChange={(event) => setValue(control.key, event.target.checked)}
-        className="template-widget-config-checkbox"
-      />
-      {control.label}
-    </label>
+      className="template-widget-config-checkbox"
+      checked={isToggleOn(widget.config, control)}
+      onChange={(checked) => setValue(control.key, checked)}
+      label={control.label}
+    />
   );
 
   return (

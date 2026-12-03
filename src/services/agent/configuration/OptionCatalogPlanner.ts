@@ -36,7 +36,6 @@ type CreateChange = Extract<
   }
 >;
 
-
 interface MaterializedCreateSequence {
   readonly baseRevision: string;
   readonly resultingRevision: string;
@@ -51,7 +50,6 @@ interface Dependencies {
   persist(command: AgentOptionsPersistenceCommand): Promise<void>;
   scanNoteRewrite(change: NoteRewriteChange): Promise<NoteRewritePlan>;
   onNoteRewriteCommitted(plan: NoteRewritePlan): void;
-  
   onCommitted(change: OptionCatalogChange, summary: OptionChangeSummary): void;
 }
 
@@ -227,7 +225,6 @@ function materializationsMatch(
   );
 }
 
-
 function installCreatedFields(
   rawOptions: unknown,
   rawAccountSettings: unknown,
@@ -281,7 +278,6 @@ function sequencesMatch(
     equal(left.ownedFields, right.ownedFields)
   );
 }
-
 
 export class OptionCatalogPlanner {
   constructor(private readonly dependencies: Dependencies) {}

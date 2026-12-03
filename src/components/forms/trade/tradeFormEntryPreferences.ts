@@ -2,13 +2,11 @@ import type { JournalitSettings } from '../../../settings/types';
 
 type TradeSettings = JournalitSettings['trade'];
 
-
 export interface TradeFormEntryPreferences {
   useDollarValueInput: boolean;
   maeMfeInputMode: NonNullable<TradeSettings['maeMfeInputMode']>;
   showSeconds: boolean;
 }
-
 
 export function readTradeFormEntryPreferences(
   trade: Pick<

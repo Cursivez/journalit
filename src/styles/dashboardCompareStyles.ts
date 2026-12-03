@@ -1,4 +1,3 @@
-
 export const DASHBOARD_COMPARE_STYLES = `
 
 
@@ -334,6 +333,10 @@ export const DASHBOARD_COMPARE_STYLES = `
   flex-direction: column;
   gap: var(--journalit-space-1);
   min-height: 0;
+}
+
+.journalit-dashboard-trades-chart__body > .journalit-compare-multiples {
+  height: 100%;
 }
 
 .journalit-compare-multiples__row {

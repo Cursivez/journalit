@@ -1,7 +1,12 @@
+import { planStatusToWire } from '../trades/planWire';
 import type { TFile } from 'obsidian';
 
 import { MAX_TARGETS } from '../../actions/domains/tradePlannedTargets';
 import { extractUserOwnedTradeNotes } from '../../trade/core/TradeNoteDocumentCodec';
+import {
+  getCanonicalTradeReviewQuestionId,
+  parseTradeReviewMarkdown,
+} from '../../trade/core/TradeReviewMarkdownCodec';
 import {
   AgentResultCacheError,
   type AgentResultCache,
@@ -14,6 +19,7 @@ import {
 } from '../media/agentOwnerMedia';
 import type { ImageAnnotation } from '../../../types/imageAnnotations';
 import { setupReadErrorResult } from './setupReadError';
+import { logAgentToolFailure } from './toolFailure';
 import {
   agentContractManifest,
   parseAgentToolRequest,
@@ -65,6 +71,7 @@ const SECTION_NAMES: readonly SectionName[] = [
   'media',
   'custom_fields',
   'media_links',
+  'plan',
 ];
 const SECTION_NAME_SET = new Set<string>(SECTION_NAMES);
 const MAX_NOTES_CHARS = 20_000;
@@ -455,10 +462,14 @@ function projectCustomFields(
   return values;
 }
 
+const MAX_SETUPS = 100;
+
 function projectClassification(
   record: AgentTradeReadRecord
 ): NonNullable<Sections['classification']> {
+  if (record.setupIds.length > MAX_SETUPS) throw new ProjectionError('limit');
   const result: NonNullable<Sections['classification']> = {
+    setup_ids: [...record.setupIds],
     tags: cappedLabels(record.tags),
     mistakes: cappedLabels(record.mistakes),
   };
@@ -497,8 +508,55 @@ function projectTargets(
   });
 }
 
+const MAX_REVIEW_ANSWERS = 100;
+const MAX_REVIEW_QUESTION_ID = 200;
+const MAX_REVIEW_LABEL = 500;
+const MAX_REVIEW_ANSWER = 10_000;
+
+function projectReviewAnswers(
+  content: string
+): NonNullable<NonNullable<Sections['journal']>['review_answers']> {
+  const sections = parseTradeReviewMarkdown(content)?.sections ?? {};
+  const answers = new Map<
+    string,
+    { label?: string; answer: string; optionId?: string }
+  >();
+  for (const [sectionId, section] of Object.entries(sections)) {
+    const questionId = getCanonicalTradeReviewQuestionId(sectionId);
+    const answer =
+      section.textAreas?.[sectionId] ??
+      Object.values(section.textAreas ?? {})[0] ??
+      '';
+    if (answer === '' || answers.has(questionId)) continue;
+    const label = section.label?.trim();
+    answers.set(questionId, {
+      ...(label ? { label } : {}),
+      answer,
+      ...(section.choiceOptionId ? { optionId: section.choiceOptionId } : {}),
+    });
+  }
+  if (answers.size > MAX_REVIEW_ANSWERS) throw new ProjectionError('limit');
+  return [...answers].map(([questionId, { label, answer, optionId }]) => {
+    if (
+      [...questionId].length > MAX_REVIEW_QUESTION_ID ||
+      (label !== undefined && [...label].length > MAX_REVIEW_LABEL) ||
+      [...answer].length > MAX_REVIEW_ANSWER ||
+      (optionId !== undefined && [...optionId].length > MAX_REVIEW_QUESTION_ID)
+    ) {
+      throw new ProjectionError('limit');
+    }
+    return {
+      question_id: questionId,
+      ...(label === undefined ? {} : { label }),
+      answer,
+      ...(optionId === undefined ? {} : { option_id: optionId }),
+    };
+  });
+}
+
 function projectJournal(
-  record: AgentTradeReadRecord
+  record: AgentTradeReadRecord,
+  content: string
 ): NonNullable<Sections['journal']> {
   const thesis =
     record.thesis === undefined
@@ -509,7 +567,9 @@ function projectJournal(
     
     thesis_truncated: thesis !== null && thesis !== record.thesis,
     reviewed: record.reviewed,
+    review_skipped: record.reviewSkipped,
     rating: record.rating ?? null,
+    review_answers: projectReviewAnswers(content),
   };
 }
 
@@ -576,6 +636,25 @@ async function projectMedia(input: {
   return result;
 }
 
+function projectPlan(
+  record: AgentTradeReadRecord
+): NonNullable<Sections['plan']> {
+  const { plan } = record;
+  if (plan) {
+    return {
+      plan_status: planStatusToWire(plan.status),
+      plan_date: plan.date,
+      trigger: plan.trigger ?? null,
+      planned_entry: plan.plannedEntry ?? null,
+      planned_size: plan.plannedSize ?? null,
+      linked_trade_ids: plan.linkedTradeIds.slice(0, 100),
+    };
+  }
+  return record.tradeType === 'regular' || record.tradeType === 'missed'
+    ? { plan_trade_id: record.planTradeId ?? null }
+    : {};
+}
+
 async function projectSections(input: {
   request: GetTradeRequest;
   record: AgentTradeReadRecord;
@@ -599,9 +678,12 @@ async function projectSections(input: {
       case 'risk':
         sections.risk = projectRisk(record);
         break;
-      case 'journal':
-        sections.journal = projectJournal(record);
+      case 'journal': {
+        const content = await dependencies.readContent(record.file);
+        throwIfAborted(context.signal);
+        sections.journal = projectJournal(record, content);
         break;
+      }
       case 'notes': {
         const maximum = request.notes_max_chars ?? MAX_NOTES_CHARS;
         const content = await dependencies.readContent(record.file);
@@ -625,6 +707,9 @@ async function projectSections(input: {
         break;
       case 'media_links':
         sections.media_links = projectMediaLinks(record);
+        break;
+      case 'plan':
+        sections.plan = projectPlan(record);
         break;
       default: {
         const exhaustiveSection: never = section;
@@ -693,7 +778,10 @@ function errorResult(error: unknown): GetTradeResult {
   if (error instanceof AgentResultCacheError) {
     return error.code === 'limit_exceeded' ? LIMIT_EXCEEDED : INVALID_REQUEST;
   }
-  return setupReadErrorResult(error) ?? INTERNAL_ERROR;
+  const setupError = setupReadErrorResult(error);
+  if (setupError) return setupError;
+  logAgentToolFailure('get_trade', error);
+  return INTERNAL_ERROR;
 }
 
 export function createGetTradeHandler(

@@ -9,7 +9,6 @@ import {
   HOME_WHATS_NEW_DASHBOARD_TOGGLE_GUIDE_ID,
 } from './homeGuideIds';
 
-
 export function registerHomeWhatsNewDashboardToggleGuide(
   guideRegistry: GuideRegistry
 ): void {

@@ -1,5 +1,3 @@
-
-
 import type JournalitPlugin from '../main';
 import type {
   ResolvedUnplannedSessionWindow,
@@ -7,7 +5,6 @@ import type {
 } from '../types/sessionMode';
 import { resolveSessionModePhase } from './sessionModePhase';
 import { getTradingDay } from './tradingDayUtils';
-
 
 export function resolveSessionModePhaseForPlugin(
   plugin: JournalitPlugin,

@@ -1,6 +1,4 @@
-
-
-import { Notice } from 'obsidian';
+import { notifyError } from './notify';
 import { t } from '../lang/helpers';
 
 export interface ErrorContext {
@@ -16,18 +14,15 @@ export class ErrorHandler {
   private static readonly AUTH_ERROR_WINDOW_MS = 10 * 60 * 1000;
   private static authErrorTimestamps: number[] = [];
 
-  
   static getErrorMessage(error: unknown, context: ErrorContext): string {
     const statusCode =
       context.statusCode || ErrorHandler.extractStatusCode(error);
     const endpoint = context.endpoint || '';
 
-    
     if (statusCode === 401) {
       return t('error.session-expired');
     }
 
-    
     if (statusCode === 404) {
       if (endpoint.includes('/ftp-users/')) {
         return t('error.ftp-not-found');
@@ -38,7 +33,6 @@ export class ErrorHandler {
       return t('error.unable-connect-service');
     }
 
-    
     if (statusCode === 400) {
       if (
         context.operation.includes('verification') ||
@@ -55,17 +49,14 @@ export class ErrorHandler {
       return t('error.invalid-request');
     }
 
-    
     if (statusCode === 403) {
       return t('error.access-denied');
     }
 
-    
     if (statusCode === 429) {
       return t('error.too-many-requests');
     }
 
-    
     if (statusCode && statusCode >= 500) {
       if (statusCode === 503) {
         return t('error.service-unavailable');
@@ -73,12 +64,10 @@ export class ErrorHandler {
       return t('error.server-error');
     }
 
-    
     if (ErrorHandler.isNetworkError(error)) {
       return t('error.network-error');
     }
 
-    
     if (
       context.operation.includes('clipboard') ||
       context.operation.includes('paste')
@@ -86,7 +75,6 @@ export class ErrorHandler {
       return ErrorHandler.getClipboardErrorMessage(error, context);
     }
 
-    
     if (
       context.operation.includes('custom fields') ||
       context.operation.includes('field')
@@ -101,44 +89,21 @@ export class ErrorHandler {
       return ErrorHandler.getOptionsErrorMessage(error, context);
     }
 
-    
     const originalMessage =
       typeof error === 'object' && error !== null && 'message' in error
         ? String(error.message)
         : t('error.unknown');
     if (originalMessage.includes('API Error:')) {
-      
       return originalMessage.replace(/^API Error: \d+ /, '');
     }
 
     return t('error.unexpected');
   }
 
-  
   static showError(error: unknown, context: ErrorContext): void {
-    const message = ErrorHandler.getErrorMessage(error, context);
-    const statusCode =
-      context.statusCode || ErrorHandler.extractStatusCode(error);
-
-    
-    let duration = 5000; 
-    let icon = '⚠️'; 
-
-    if (statusCode === 401) {
-      duration = 8000; 
-      icon = '🔐';
-    } else if (statusCode && statusCode >= 500) {
-      duration = 8000; 
-      icon = '❌';
-    } else if (ErrorHandler.isNetworkError(error)) {
-      duration = 6000;
-      icon = '📡';
-    }
-
-    new Notice(`${icon} ${message}`, duration);
+    notifyError(ErrorHandler.getErrorMessage(error, context));
   }
 
-  
   static logError(error: unknown, context: ErrorContext): void {
     const statusCode =
       context.statusCode || ErrorHandler.extractStatusCode(error);
@@ -170,9 +135,7 @@ export class ErrorHandler {
     }
   }
 
-  
   static handleError(error: unknown, context: ErrorContext): void {
-    
     if (ErrorHandler.shouldSuppressNotification(error, context)) {
       ErrorHandler.logError(error, context);
       return;
@@ -212,7 +175,6 @@ export class ErrorHandler {
     ErrorHandler.logError(error, context);
   }
 
-  
   private static isNetworkError(error: unknown): boolean {
     if (!error) return false;
 
@@ -234,7 +196,6 @@ export class ErrorHandler {
     );
   }
 
-  
   static extractStatusCode(error: unknown): number | undefined {
     const isStatusError = (value: unknown): value is { status: number } =>
       typeof value === 'object' &&
@@ -254,7 +215,6 @@ export class ErrorHandler {
     return match ? parseInt(match[1], 10) : undefined;
   }
 
-  
   private static shouldSuppressNotification(
     error: unknown,
     context: ErrorContext
@@ -262,7 +222,6 @@ export class ErrorHandler {
     const statusCode = ErrorHandler.extractStatusCode(error);
     const operation = context.operation.toLowerCase();
 
-    
     if (
       (statusCode === 401 || statusCode === 400) &&
       (operation.includes('vault registration') ||
@@ -271,7 +230,6 @@ export class ErrorHandler {
       return true;
     }
 
-    
     if (
       (statusCode === 400 || statusCode === 429) &&
       operation.includes('verify authentication code')
@@ -282,7 +240,6 @@ export class ErrorHandler {
     return false;
   }
 
-  
   static getSettingsErrorMessage(
     error: unknown,
     context: ErrorContext
@@ -293,7 +250,6 @@ export class ErrorHandler {
         : '';
     const operation = context.operation.toLowerCase();
 
-    
     if (errorMessage.includes('pattern') || errorMessage.includes('regex')) {
       return t('error.settings.invalid-pattern');
     }
@@ -312,7 +268,6 @@ export class ErrorHandler {
       return t('error.settings.invalid-field-name');
     }
 
-    
     if (operation.includes('save') || operation.includes('update')) {
       return t('error.settings.save-failed');
     }
@@ -336,7 +291,6 @@ export class ErrorHandler {
     return t('error.settings.generic');
   }
 
-  
   static getOptionsErrorMessage(error: unknown, context: ErrorContext): string {
     const errorMessage =
       typeof error === 'object' && error !== null && 'message' in error
@@ -344,7 +298,6 @@ export class ErrorHandler {
         : '';
     const operation = context.operation.toLowerCase();
 
-    
     if (
       errorMessage.includes('duplicate') ||
       errorMessage.includes('already exists')
@@ -359,7 +312,6 @@ export class ErrorHandler {
       return t('error.options.invalid-ticker');
     }
 
-    
     if (operation.includes('add')) {
       if (operation.includes('instrument') || operation.includes('ticker')) {
         return t('error.options.add-ticker-failed');
@@ -383,7 +335,6 @@ export class ErrorHandler {
       return t('error.options.reset-failed');
     }
 
-    
     if (operation.includes('save') || operation.includes('load')) {
       return t('error.options.save-failed');
     }
@@ -391,7 +342,6 @@ export class ErrorHandler {
     return t('error.options.generic');
   }
 
-  
   static getClipboardErrorMessage(
     error: unknown,
     context: ErrorContext
@@ -406,7 +356,6 @@ export class ErrorHandler {
         ? String(error.name)
         : '';
 
-    
     if (
       errorName === 'NotAllowedError' ||
       errorMessage.includes('permission') ||
@@ -415,7 +364,6 @@ export class ErrorHandler {
       return t('error.clipboard.permission-denied');
     }
 
-    
     if (
       operation.includes('clipboard access') &&
       (errorMessage.includes('not supported') ||
@@ -424,7 +372,6 @@ export class ErrorHandler {
       return t('error.clipboard.not-supported');
     }
 
-    
     if (
       operation.includes('size validation') ||
       errorMessage.includes('exceeds limit')
@@ -432,17 +379,14 @@ export class ErrorHandler {
       return t('error.clipboard.image-too-large');
     }
 
-    
     if (operation.includes('content check')) {
       return t('error.clipboard.no-content');
     }
 
-    
     if (operation.includes('image extraction')) {
       return t('error.clipboard.no-images');
     }
 
-    
     if (
       operation.includes('paste operation') ||
       operation.includes('global paste')
@@ -456,11 +400,9 @@ export class ErrorHandler {
       return t('error.clipboard.paste-failed');
     }
 
-    
     return t('error.clipboard.generic');
   }
 
-  
   static createContext(
     operation: string,
     endpoint?: string,

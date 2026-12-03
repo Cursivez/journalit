@@ -1,5 +1,3 @@
-
-
 import React, { useMemo } from 'react';
 import { AccountCard } from './AccountCard';
 import { VirtualizedAccountList } from './VirtualizedAccountList';
@@ -12,7 +10,6 @@ import { EmptyState } from '../../shared/EmptyState';
 import { OptionType } from '../../../services/options/CustomOptionsService';
 import { t } from '../../../lang/helpers';
 
-
 const AccountSectionComponent: React.FC<AccountSectionProps> = ({
   type,
   accounts,
@@ -22,16 +19,13 @@ const AccountSectionComponent: React.FC<AccountSectionProps> = ({
   propChallengeDataByAccountId,
   tradingDayCutoffTime,
 }) => {
-  
   const sortedAccounts = useMemo(
     () => [...accounts].sort((a, b) => b.currentBalance - a.currentBalance),
     [accounts]
   );
 
-  
   const useVirtualScrolling = sortedAccounts.length > 50;
 
-  
   const isExcludedFromStats = excludedTypes.includes(type.toLowerCase());
 
   return (
@@ -58,8 +52,8 @@ const AccountSectionComponent: React.FC<AccountSectionProps> = ({
             accounts={sortedAccounts}
             openAccount={openAccount}
             containerHeight={600}
-            itemHeight={405} 
-            minColumnWidth={300} 
+            itemHeight={405}
+            minColumnWidth={300}
             propChallengeDataByAccountId={propChallengeDataByAccountId}
             tradingDayCutoffTime={tradingDayCutoffTime}
           />
@@ -81,9 +75,7 @@ const AccountSectionComponent: React.FC<AccountSectionProps> = ({
   );
 };
 
-
 const AccountSection = React.memo(AccountSectionComponent);
-
 
 const AccountSectionsComponent: React.FC<AccountSectionsProps> = ({
   accountsByType,
@@ -95,10 +87,8 @@ const AccountSectionsComponent: React.FC<AccountSectionsProps> = ({
   propChallengeDataByAccountId,
   tradingDayCutoffTime,
 }) => {
-  
   const plugin = passedPlugin;
 
-  
   const accountTypesToDisplay = useMemo(() => {
     if (refreshTrigger < 0) {
       return [];
@@ -129,6 +119,5 @@ const AccountSectionsComponent: React.FC<AccountSectionsProps> = ({
     </div>
   );
 };
-
 
 export const AccountSections = React.memo(AccountSectionsComponent);

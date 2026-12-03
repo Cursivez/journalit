@@ -1,5 +1,3 @@
-
-
 export const KEY_EVENTS_CALENDAR_STYLES = `
 
 .journalit-key-events-calendar-button {

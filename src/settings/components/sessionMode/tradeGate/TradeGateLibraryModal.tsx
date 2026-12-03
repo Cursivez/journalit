@@ -1,10 +1,9 @@
-
-
 import type { App } from 'obsidian';
 import React, { useEffect, useState } from 'react';
 import { Root, createRoot } from 'react-dom/client';
 import { Button } from '../../../../components/ui/Button';
-import { NoTooltipButton } from '../../../../components/ui/NoTooltipButton';
+import { Input } from '../../../../components/core/Input';
+import { IconButton } from '../../../../components/ui/IconButton';
 import {
   Edit,
   Plus,
@@ -54,8 +53,6 @@ const TradeGateLibraryModalContent: React.FC<{
 
   const { questions, workflows } = params.getState();
   const normalizedQuery = searchQuery.trim().toLowerCase();
-  
-  
   const visibleQuestions = questions.filter((question) => {
     if (!normalizedQuery) return true;
     return (
@@ -70,14 +67,20 @@ const TradeGateLibraryModalContent: React.FC<{
   return (
     <div className="journalit-trade-gate-library">
       <div className="journalit-trade-gate-library__toolbar">
-        <input
+        <Input
+          variant="modal"
           type="search"
+          containerClassName="journalit-trade-gate-library__search"
           value={searchQuery}
           placeholder={t('settings.session-mode.trade-gate.library-search')}
-          onChange={(event) => setSearchQuery(event.target.value)}
+          onChange={setSearchQuery}
           aria-label={t('settings.session-mode.trade-gate.library-search')}
         />
-        <Button size="sm" variant="primary" onClick={params.onCreateQuestion}>
+        <Button
+          size="small"
+          variant="primary"
+          onClick={params.onCreateQuestion}
+        >
           <Plus size={15} aria-hidden="true" />
           {t('settings.session-mode.trade-gate.new-question-title')}
         </Button>
@@ -131,7 +134,7 @@ const TradeGateLibraryModalContent: React.FC<{
               <div className="journalit-trade-gate-library__row-actions">
                 {params.mode === 'pick' ? (
                   <Button
-                    size="sm"
+                    size="small"
                     onClick={() => {
                       params.onPickQuestion(question.id);
                       closeModal();
@@ -142,20 +145,21 @@ const TradeGateLibraryModalContent: React.FC<{
                   </Button>
                 ) : (
                   <>
-                    <NoTooltipButton
-                      label={t('button.edit')}
-                      className="journalit-trade-gate-library__icon-button"
+                    <IconButton
+                      tooltip={false}
+                      ariaLabel={t('button.edit')}
                       onClick={() => params.onEditQuestion(question.id)}
                     >
                       <Edit size={16} aria-hidden="true" />
-                    </NoTooltipButton>
-                    <NoTooltipButton
-                      label={t('button.delete')}
+                    </IconButton>
+                    <IconButton
+                      tooltip={false}
+                      ariaLabel={t('button.delete')}
                       className="journalit-session-mode-delete-window-button"
                       onClick={() => params.onDeleteQuestion(question.id)}
                     >
-                      <Trash2 size={18} aria-hidden="true" />
-                    </NoTooltipButton>
+                      <Trash2 size={16} aria-hidden="true" />
+                    </IconButton>
                   </>
                 )}
               </div>

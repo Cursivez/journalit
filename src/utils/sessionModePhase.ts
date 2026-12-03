@@ -70,7 +70,6 @@ function resolveSessionModeWindowsForDate(
   return resolved.sort((a, b) => a.start.getTime() - b.start.getTime());
 }
 
-
 export function resolveSessionModeWindowsForTradingDay(
   tradingDay: Date,
   windows: SessionModeWindow[],
@@ -162,7 +161,6 @@ function getNextWeekdaySession(
 
 interface ResolveSessionModePhaseOptions {
   skipWeekends?: boolean;
-  
   unplannedSession?: ResolvedUnplannedSessionWindow;
 }
 
@@ -194,9 +192,6 @@ export function resolveSessionModePhase(
     phaseDate,
     options
   );
-  
-  
-  
   const scheduledPreviousEndMs =
     scheduledState.previousSession?.end.getTime() ?? Number.NEGATIVE_INFINITY;
   if (

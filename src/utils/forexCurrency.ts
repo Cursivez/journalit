@@ -7,7 +7,6 @@ const ISO_CURRENCIES = new Set(
   )
 );
 
-
 export function resolveForexQuoteCurrency(
   instrument: string | undefined,
   spec?: ForexSpec | null

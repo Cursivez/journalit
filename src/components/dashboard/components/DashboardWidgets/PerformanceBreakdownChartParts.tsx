@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { t } from '../../../../lang/helpers';
 import { useDisplayFormatter } from '../../../../hooks/useDisplayPolicy';

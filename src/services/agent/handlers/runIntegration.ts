@@ -79,11 +79,9 @@ const ERROR_RESULTS: Record<
   },
 };
 
-
 type ErrorDetailReason = NonNullable<
   Extract<RunIntegrationResult, { status: 'error' }>['details']
 >[number]['reason'];
-
 
 const CONNECTION_REASONS: Record<
   AgentIntegrationError['code'],

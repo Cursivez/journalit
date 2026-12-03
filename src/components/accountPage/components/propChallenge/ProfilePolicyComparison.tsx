@@ -120,7 +120,6 @@ function ReadOnlyPayout({ phase }: { phase: PropChallengePhase }) {
   );
 }
 
-
 function RuleChangeHeading({ rule }: { rule: ExecutablePropChallengeRule }) {
   const title = t(`account.prop-challenge.rule.${rule.kind}`);
   return (
@@ -149,7 +148,6 @@ function ComparisonSide({
   label: string;
   children: React.ReactNode;
 }) {
-  
   return (
     <>
       <span className="journalit-profile-policy-column-label">{label}</span>
@@ -185,7 +183,6 @@ function ReadOnlyRules({
     </span>
   );
 }
-
 
 export function ProfilePolicyComparison({
   current,

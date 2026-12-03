@@ -1,5 +1,3 @@
-
-
 import type { CustomFieldFilterSelections } from '../../../types/customFields';
 
 export interface FilterExclusions {
@@ -9,7 +7,6 @@ export interface FilterExclusions {
   mistakes: string[];
   customFieldFilters: CustomFieldFilterSelections;
 }
-
 
 export type ExclusionListKey = Exclude<
   keyof FilterExclusions,
@@ -70,7 +67,6 @@ function readUniqueStrings(value: unknown): string[] {
   return result;
 }
 
-
 export function normalizeFilterExclusions(value: unknown): FilterExclusions {
   const exclusions = createFilterExclusions();
   if (!isRecord(value)) {
@@ -103,7 +99,6 @@ export function hasFilterExclusions(exclusions: FilterExclusions): boolean {
   }
   return false;
 }
-
 
 export function getFilterExclusionsCacheKey(
   exclusions: FilterExclusions

@@ -16,7 +16,7 @@ export function getTradeIdsInRange(
   function collectTrades(nodeList: TimeNode[]): void {
     for (const node of nodeList) {
       if (node.type === 'trade') {
-        if (node.trade?.isCopiedTrade) {
+        if (node.trade?.isCopiedTrade || node.trade?.plannedTrade) {
           continue;
         }
 

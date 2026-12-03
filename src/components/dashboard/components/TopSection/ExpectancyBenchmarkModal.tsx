@@ -5,7 +5,7 @@ import { t } from '../../../../lang/helpers';
 import { eventBus } from '../../../../services/events/EventBus';
 import { NumberInput } from '../../../core/NumberInput';
 import { Button } from '../../../ui/Button';
-import { CollapsibleSection } from '../../../shared/CollapsibleSection';
+import { Accordion } from '../../../shared/Accordion';
 import { JournalitModal } from '../../../modals/JournalitModal';
 
 function BenchmarkEditor({
@@ -47,10 +47,7 @@ function BenchmarkEditor({
         helperText={t('expectancy-gap.benchmark-help')}
         error={!valid ? t('expectancy-gap.invalid') : undefined}
       />
-      <CollapsibleSection
-        title={t('expectancy-gap.method-title')}
-        defaultOpen={false}
-      >
+      <Accordion title={t('expectancy-gap.method-title')}>
         <div className="journalit-expectancy-explanation">
           <div className="journalit-expectancy-formula">
             {t('expectancy-gap.formula')}
@@ -58,7 +55,7 @@ function BenchmarkEditor({
           <p>{t('expectancy-gap.realized-help')}</p>
           <p>{t('expectancy-gap.interpretation')}</p>
         </div>
-      </CollapsibleSection>
+      </Accordion>
       {failed && (
         <div className="journalit-expectancy-error" role="alert">
           {t('expectancy-gap.save-failed')}

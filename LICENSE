@@ -1,19 +1,115 @@
-Proprietary Source-Available License
+Journalit Source-Available License
 
-Copyright (C) 2026 by Cursivez
+Copyright (c) 2025-2026 Noesis Systems Pte Ltd. All rights reserved.
 
-All rights reserved.
+Journalit is operated by Noesis Systems Pte Ltd ("Noesis", "we", "us").
 
-This software and associated documentation files (the "Software") are
-proprietary. The source code is made available for transparency and Obsidian
-Community plugin review only. It is not available under an open source license.
+This license is not an open source license. The source code is published so
+that users and Obsidian can inspect and review it.
 
-The compiled plugin files (main.js, manifest.json, and styles.css) may be used
-with Obsidian.md in accordance with the applicable Journalit terms. The source
-code may be viewed for inspection and review, but copying, modifying,
-redistributing, sublicensing, selling, hosting, or creating derivative works from
-the Software is prohibited without explicit written permission from Cursivez.
+1. Definitions
+
+"Software" means the Journalit Obsidian plugin in this repository: its source
+code, documentation and release files (main.js, manifest.json and
+styles.css), excluding Third-Party Components.
+
+"Third-Party Components" means software owned by others that is included in
+or bundled with the Software, such as open source libraries.
+
+"Terms" means the Journalit Terms of Service at https://journalit.co/terms, as
+updated from time to time.
+
+2. Using the plugin
+
+You may install and use the release files of the Software with Obsidian, for
+personal or commercial purposes. Features that need a Journalit account or
+subscription are also governed by the Terms.
+
+3. Inspecting the source
+
+You may view, read and inspect the source code of the Software, including to
+review its security and privacy. You may build it locally only to check that
+the published release files match the source. This section applies even
+where the Terms restrict reverse engineering or copying the Service.
+
+4. Restrictions
+
+Except as expressly permitted in sections 2 and 3, or with our prior written
+permission, you may not:
+
+(a) copy, modify, translate or create derivative works of the Software;
+(b) distribute, publish, sublicense, sell, rent, lease or host the Software
+    or any modified version of it, including as a separate Obsidian plugin;
+(c) use the Software, or any part of it, to build or offer a product or
+    service that competes with Journalit;
+(d) remove, disable or circumvent any account, subscription or entitlement
+    check in the Software; or
+(e) remove or alter any copyright, license or other notice in the Software.
+
+5. Third-Party Components
+
+Third-Party Components remain under their own licenses. Nothing in this
+license limits any right you have under those licenses, and their notices are
+kept in the release files.
+
+6. Contributions
+
+If you send us code, patches, documentation or other material for the
+Software ("Contributions"), whether through GitHub, Discord, email or
+otherwise:
+
+(a) you grant Noesis a perpetual, worldwide, non-exclusive, royalty-free,
+    irrevocable license to use, copy, modify, publish, distribute, sublicense
+    and relicense your Contributions under any terms, including proprietary
+    and open source terms;
+(b) you confirm that each Contribution is your original work, or that you
+    otherwise have the right to grant this license, and that it does not
+    include material you know to be subject to terms that conflict with it;
+(c) we are not required to use any Contribution, and you are not entitled to
+    payment or credit for it; and
+(d) you provide Contributions "as is", without warranty or support
+    obligations.
+
+We may freely use any feedback, ideas or suggestions you give us about the
+Software.
+
+7. Trademarks
+
+This license grants no right to use the names, logos or trademarks of
+Journalit or Noesis, except to accurately refer to the Software.
+
+8. Termination
+
+Your rights under this license end automatically if you breach it. If you
+fix the breach within 30 days of receiving notice from us, your rights are
+reinstated. When your rights end, you must stop using the Software and delete
+any copies you made.
+
+9. No warranty
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
 IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. THE SOFTWARE IS A
+JOURNALLING AND ANALYTICS TOOL. IT DOES NOT PROVIDE FINANCIAL, INVESTMENT OR
+TRADING ADVICE, AND YOU ARE RESPONSIBLE FOR CHECKING ANY FIGURE IT SHOWS
+BEFORE RELYING ON IT.
+
+10. Limitation of liability
+
+TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, IN NO EVENT SHALL NOESIS
+OR ITS LICENSORS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE,
+INCLUDING ANY TRADING OR INVESTMENT LOSS, LOSS OF PROFITS, OR LOSS OR
+CORRUPTION OF DATA. WHERE THE TERMS APPLY TO YOUR USE, THEIR LIMITATION OF
+LIABILITY ALSO APPLIES.
+
+11. General
+
+This license governs your rights in the Software's source code and release
+files. The Terms govern your use of the Journalit service. All rights not
+expressly granted in this license are reserved. This license is governed by
+the laws of Singapore, and the courts of Singapore have exclusive
+jurisdiction over any dispute arising from it.
+
+For permission beyond this license, contact contact@journalit.co.

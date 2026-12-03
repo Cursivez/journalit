@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useLayoutEffect, useRef, useState } from 'react';
 import * as ReactGridLayout from 'react-grid-layout';
 
 export interface LayoutItem {
@@ -205,14 +205,14 @@ export function useContainerWidth(options?: { initialWidth?: number }): {
   const containerRef = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(options?.initialWidth ?? 0);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const container = containerRef.current;
     if (!container || typeof ResizeObserver === 'undefined') {
       return;
     }
 
     const updateWidth = (nextWidth: number) => {
-      setWidth(nextWidth);
+      if (nextWidth > 0) setWidth(nextWidth);
     };
     updateWidth(container.getBoundingClientRect().width);
 

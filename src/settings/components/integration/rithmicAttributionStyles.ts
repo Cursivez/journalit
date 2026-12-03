@@ -1,4 +1,3 @@
-
 export const RITHMIC_ATTRIBUTION_STYLES = `
   .journalit-rithmic-attribution {
     margin-top: 16px;

@@ -2,7 +2,6 @@ import type { JournalitSettings } from '../../settings/types';
 import type { SessionLogTagDefinition } from '../../types/sessionLog';
 import { eventBus } from '../events/EventBus';
 
-
 export const SESSION_LOG_TAG_COLORS = [
   'blue',
   'indigo',
@@ -14,11 +13,9 @@ export const SESSION_LOG_TAG_COLORS = [
   'orange',
 ] as const;
 
-
 export const SESSION_LOG_TAG_SHORT_LABEL_MAX_LENGTH = 6;
 
 export type SessionLogTagDraft = Omit<SessionLogTagDefinition, 'id'>;
-
 
 export function normalizeSessionLogTagDraft(
   draft: SessionLogTagDraft
@@ -32,7 +29,6 @@ export function normalizeSessionLogTagDraft(
   };
 }
 
-
 export function isSessionLogTagDraftComplete(
   draft: SessionLogTagDraft
 ): boolean {
@@ -43,7 +39,6 @@ export function isSessionLogTagDraftComplete(
     (SESSION_LOG_TAG_COLORS as readonly string[]).includes(draft.color)
   );
 }
-
 
 export async function persistSessionLogTags(
   plugin: { settings: JournalitSettings; saveSettings(): Promise<void> },

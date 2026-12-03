@@ -1,7 +1,6 @@
 
 
 import React, { useId, useMemo, useState } from 'react';
-import { Notice } from 'obsidian';
 import type JournalitPlugin from '../../../main';
 import { CustomFieldRenderer } from '../../forms/trade/fields/CustomFieldRenderer';
 import { CommonFields } from '../../forms/trade/fields/CommonFields';
@@ -38,6 +37,7 @@ import {
   type ResolvedDayTradeField,
 } from '../../../services/drc/dayTradeFields';
 import type { DayTradeFieldChange } from '../../../services/drc/DayTradeFieldsService';
+import { notify, notifyError } from '../../../utils/notify';
 
 interface DayTradeFieldsPreviewRow {
   kind: FieldKind;
@@ -474,7 +474,7 @@ const DayTradeFieldsBody: React.FC<{
     const result = await service.applyRuleChanges(drcDay, tradePaths, changes);
     if (result.failedPaths.length) {
       setFailedApply({ savedRules, changes, paths: result.failedPaths });
-      new Notice(
+      notify(
         tPlural(
           'widget.day-trade-fields.notice-failed',
           result.failedPaths.length
@@ -484,9 +484,7 @@ const DayTradeFieldsBody: React.FC<{
     }
     setFailedApply(null);
     if (result.changed > 0) {
-      new Notice(
-        tPlural('widget.day-trade-fields.notice-updated', result.changed)
-      );
+      notify(tPlural('widget.day-trade-fields.notice-updated', result.changed));
     }
   };
 
@@ -522,11 +520,11 @@ const DayTradeFieldsBody: React.FC<{
     } catch (error) {
       if (error instanceof DayTradeFieldsConflictError) {
         cancel();
-        new Notice(t('widget.day-trade-fields.notice-conflict'));
+        notify(t('widget.day-trade-fields.notice-conflict'));
         return;
       }
       console.error('[DayTradeFieldsWidget] Failed to save day fields:', error);
-      new Notice(t('widget.day-trade-fields.notice-save-failed'));
+      notifyError(t('widget.day-trade-fields.notice-save-failed'));
     } finally {
       setBusy(false);
     }

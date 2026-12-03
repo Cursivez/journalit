@@ -1,5 +1,3 @@
-
-
 import React, { useReducer, useRef } from 'react';
 import { AlertTriangle } from '../shared/icons/ObsidianIcon';
 import { App } from 'obsidian';
@@ -14,6 +12,8 @@ import { t } from '../../lang/helpers';
 import { formatAccountTypeLabel } from '../../utils/accountTypeLabel';
 import { JournalitModal } from '../modals/JournalitModal';
 import { DropdownSelect } from '../shared/DropdownSelect';
+import { Input } from '../core/Input';
+import { RadioGroup } from '../ui/RadioGroup';
 
 const EMPTY_EXISTING_ACCOUNTS: ExistingAccount[] = [];
 const EMPTY_AVAILABLE_ACCOUNT_TYPES: string[] = [];
@@ -51,8 +51,8 @@ interface ExistingAccount {
 
 interface AccountLinkModalProps {
   accountInfo: AccountInfo;
-  existingAccounts?: ExistingAccount[]; 
-  availableAccountTypes?: string[]; 
+  existingAccounts?: ExistingAccount[];
+  availableAccountTypes?: string[];
   onLink: (
     accountId: string,
     displayName: string,
@@ -156,96 +156,85 @@ function LinkOptionsForm({
   return (
     <div className="link-options">
       <div className="modal-field">
-        <div className="section-label">{t('account.link-modal.question')}</div>
-
-        <div className="link-option-group">
-          <label className="link-option">
-            <input
-              type="radio"
-              name="linkOption"
-              value="new"
-              checked={linkOption === 'new'}
-              onChange={() => onLinkOptionChange('new')}
-            />
-            <span>{t('account.link-modal.option.new')}</span>
-          </label>
-
-          {linkOption === 'new' && (
-            <div className="custom-name-input">
-              <input
-                type="text"
-                value={customName}
-                onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-                  onCustomNameChange(e.target.value)
-                }
-                placeholder={t('account.link-modal.placeholder.custom-name')}
-                className="modal-input"
-              />
-              <AccountTypeSelect
-                availableAccountTypes={availableAccountTypes}
-                selectedAccountType={selectedAccountType}
-                onChange={onSelectedAccountTypeChange}
-              />
-            </div>
-          )}
-
-          <label className="link-option">
-            <input
-              type="radio"
-              name="linkOption"
-              value="existing"
-              checked={linkOption === 'existing'}
-              onChange={() => onLinkOptionChange('existing')}
-              disabled={!hasExistingAccounts}
-            />
-            <span>
-              {t('account.link-modal.option.existing')}{' '}
-              {!hasExistingAccounts
-                ? t('account.link-modal.no-accounts-available')
-                : ''}
-            </span>
-          </label>
-
-          {linkOption === 'existing' && hasExistingAccounts && (
-            <div className="existing-account-select">
-              <DropdownSelect
-                ariaLabel={t('account.link-modal.option.existing')}
-                value={selectedAccount}
-                options={[
-                  { value: '', label: t('account.link-modal.select-account') },
-                  ...existingAccounts.map((account) => ({
-                    value: account.path,
-                    label: account.name,
-                  })),
-                ]}
-                onChange={(nextValue) => onSelectedAccountChange(nextValue)}
-              />
-            </div>
-          )}
-
-          <label className="link-option">
-            <input
-              type="radio"
-              name="linkOption"
-              value="default"
-              checked={linkOption === 'default'}
-              onChange={() => onLinkOptionChange('default')}
-            />
-            <span>
-              {t('account.link-modal.option.default', {
-                id: accountInfo.accountId,
-              })}
-            </span>
-          </label>
-
-          {linkOption === 'default' && (
-            <AccountTypeSelect
-              availableAccountTypes={availableAccountTypes}
-              selectedAccountType={selectedAccountType}
-              onChange={onSelectedAccountTypeChange}
-            />
-          )}
+        <div id="journalit-account-link-question" className="section-label">
+          {t('account.link-modal.question')}
         </div>
+
+        <RadioGroup<AccountLinkOption>
+          className="link-option-group"
+          name="linkOption"
+          ariaLabelledBy="journalit-account-link-question"
+          value={linkOption}
+          onChange={onLinkOptionChange}
+          options={[
+            {
+              value: 'new',
+              label: t('account.link-modal.option.new'),
+              content:
+                linkOption === 'new' ? (
+                  <div className="custom-name-input">
+                    <Input
+                      variant="modal"
+                      type="text"
+                      value={customName}
+                      onChange={onCustomNameChange}
+                      placeholder={t(
+                        'account.link-modal.placeholder.custom-name'
+                      )}
+                    />
+                    <AccountTypeSelect
+                      availableAccountTypes={availableAccountTypes}
+                      selectedAccountType={selectedAccountType}
+                      onChange={onSelectedAccountTypeChange}
+                    />
+                  </div>
+                ) : undefined,
+            },
+            {
+              value: 'existing',
+              disabled: !hasExistingAccounts,
+              label: hasExistingAccounts
+                ? t('account.link-modal.option.existing')
+                : `${t('account.link-modal.option.existing')} ${t('account.link-modal.no-accounts-available')}`,
+              content:
+                linkOption === 'existing' && hasExistingAccounts ? (
+                  <div className="existing-account-select">
+                    <DropdownSelect
+                      ariaLabel={t('account.link-modal.option.existing')}
+                      value={selectedAccount}
+                      options={[
+                        {
+                          value: '',
+                          label: t('account.link-modal.select-account'),
+                        },
+                        ...existingAccounts.map((account) => ({
+                          value: account.path,
+                          label: account.name,
+                        })),
+                      ]}
+                      onChange={(nextValue) =>
+                        onSelectedAccountChange(nextValue)
+                      }
+                    />
+                  </div>
+                ) : undefined,
+            },
+            {
+              value: 'default',
+              label: t('account.link-modal.option.default', {
+                id: accountInfo.accountId,
+              }),
+              content:
+                linkOption === 'default' ? (
+                  <AccountTypeSelect
+                    availableAccountTypes={availableAccountTypes}
+                    selectedAccountType={selectedAccountType}
+                    onChange={onSelectedAccountTypeChange}
+                  />
+                ) : undefined,
+            },
+          ]}
+        />
       </div>
     </div>
   );
@@ -253,12 +242,11 @@ function LinkOptionsForm({
 
 const AccountLinkModal: React.FC<AccountLinkModalProps> = ({
   accountInfo,
-  existingAccounts = EMPTY_EXISTING_ACCOUNTS, 
-  availableAccountTypes = EMPTY_AVAILABLE_ACCOUNT_TYPES, 
+  existingAccounts = EMPTY_EXISTING_ACCOUNTS,
+  availableAccountTypes = EMPTY_AVAILABLE_ACCOUNT_TYPES,
   onLink,
   onCancel,
 }) => {
-  
   const defaultLinkOption = existingAccounts.length > 0 ? 'existing' : 'new';
 
   type LinkModalState = {
@@ -296,10 +284,8 @@ const AccountLinkModal: React.FC<AccountLinkModalProps> = ({
   } = state;
   const userHasSelectedOptionRef = useRef(false);
 
-  
   const hasExistingAccounts = existingAccounts.length > 0;
 
-  
   const handleLinkOptionChange = (newOption: AccountLinkOption) => {
     userHasSelectedOptionRef.current = true;
     dispatchState({
@@ -308,7 +294,6 @@ const AccountLinkModal: React.FC<AccountLinkModalProps> = ({
     });
   };
 
-  
   React.useEffect(() => {
     if (
       availableAccountTypes.length > 0 &&
@@ -318,7 +303,6 @@ const AccountLinkModal: React.FC<AccountLinkModalProps> = ({
     }
   }, [availableAccountTypes, selectedAccountType]);
 
-  
   React.useEffect(() => {
     if (!userHasSelectedOptionRef.current) {
       const newDefaultOption = hasExistingAccounts ? 'existing' : 'new';
@@ -353,7 +337,6 @@ const AccountLinkModal: React.FC<AccountLinkModalProps> = ({
           displayName =
             existingAccounts.find((a) => a.path === selectedAccount)?.name ||
             '';
-          
           break;
         case 'default':
           displayName = t('account.link-modal.default-name', {
@@ -426,7 +409,6 @@ const AccountLinkModal: React.FC<AccountLinkModalProps> = ({
   );
 };
 
-
 export class AccountLinkModalWrapper extends JournalitModal {
   private accountInfo: AccountInfo;
   private onLink: (
@@ -464,7 +446,6 @@ export class AccountLinkModalWrapper extends JournalitModal {
     contentEl.empty();
     this.modalEl.addClass('journalit-modal');
 
-    
     const [, , { createRoot }] = await Promise.all([
       this.loadExistingAccounts(),
       this.loadAvailableAccountTypes(),
@@ -506,7 +487,6 @@ export class AccountLinkModalWrapper extends JournalitModal {
 
   private async loadExistingAccounts() {
     try {
-      
       const accountPageService =
         getJournalitPluginServices()?.accountPageService;
 
@@ -542,14 +522,12 @@ export class AccountLinkModalWrapper extends JournalitModal {
 
   private async loadAvailableAccountTypes() {
     try {
-      
       const optionsService = getJournalitPluginServices()?.optionsService;
 
       if (!optionsService) {
         console.warn(
           'Options service not available - using default account types'
         );
-        
         this.availableAccountTypes = [
           AccountType.DEMO,
           AccountType.EVALUATION,
@@ -558,16 +536,13 @@ export class AccountLinkModalWrapper extends JournalitModal {
         return;
       }
 
-      
       const customAccountTypes = asStringArray(
         optionsService.getOptions(OptionType.ACCOUNT_TYPE)
       );
 
       if (customAccountTypes && customAccountTypes.length > 0) {
-        
         this.availableAccountTypes = customAccountTypes;
       } else {
-        
         console.warn(
           'No custom account types found. Using default account types.'
         );
@@ -579,7 +554,6 @@ export class AccountLinkModalWrapper extends JournalitModal {
       }
     } catch (error) {
       console.error('Failed to load available account types:', error);
-      
       this.availableAccountTypes = [
         AccountType.DEMO,
         AccountType.EVALUATION,
@@ -594,7 +568,6 @@ export class AccountLinkModalWrapper extends JournalitModal {
       this.onCancel();
     }
 
-    
     if (this.root) {
       this.root.unmount();
       this.root = null;

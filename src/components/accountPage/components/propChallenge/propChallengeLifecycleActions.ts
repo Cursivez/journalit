@@ -1,6 +1,4 @@
-
-
-import { Notice, type App } from 'obsidian';
+import { type App } from 'obsidian';
 import type JournalitPlugin from '../../../../main';
 import { t } from '../../../../lang/helpers';
 import {
@@ -23,6 +21,7 @@ import { AccountMetadataConflictError } from '../../../../services/accountPage/A
 import { showConfirmationModal } from '../../../shared/ConfirmationModal';
 import type { PropChallengeLifecycleAction } from './PropChallengeActionsMenu';
 import { openPropChallengeTransitionModal } from './PropChallengeTransitionModal';
+import { notify, notifyError } from '../../../../utils/notify';
 
 export function getAvailableAccountTypes(
   plugin: JournalitPlugin | null | undefined
@@ -31,7 +30,6 @@ export function getAvailableAccountTypes(
     plugin?.optionsService?.getOptions(OptionType.ACCOUNT_TYPE) ?? []
   );
 }
-
 
 export function resolveAvailableAccountType<T extends string | undefined>(
   accountType: T,
@@ -99,8 +97,6 @@ export async function promptPropChallengeAdvanceTime(
         getAvailableAccountTypes(plugin)
       )
     : undefined;
-  
-  
   const route = nextPhase
     ? t('account.prop-challenge.transition.route', {
         account: context.accountName,
@@ -122,7 +118,6 @@ export async function promptPropChallengeAdvanceTime(
     promotionAccountType: applicablePromotion,
   });
 }
-
 
 export async function runPropChallengeAdvance(
   context: LifecycleActionContext
@@ -153,25 +148,19 @@ async function persistPropChallengeLifecycleConfig(
       accountId: context.accountId,
       config: nextConfig,
       accountType,
-      
-      
-      
       expectedConfig: context.challenge,
     });
   } catch (error) {
     if (error instanceof AccountMetadataConflictError) {
-      new Notice(t('account.prop-challenge.actions.stale'));
+      notify(t('account.prop-challenge.actions.stale'));
       return false;
     }
     throw error;
   }
   if (notifyTypeChange && accountType && accountType !== previousAccountType)
-    new Notice(
-      t('account.prop-challenge.notice.type-changed', { accountType })
-    );
+    notify(t('account.prop-challenge.notice.type-changed', { accountType }));
   return true;
 }
-
 
 export async function applyPropChallengeAdvanceWithIdentity(
   context: LifecycleActionContext,
@@ -198,7 +187,7 @@ export async function applyPropChallengeAdvanceWithIdentity(
       ? Date.parse(currentPhase.startedAt)
       : Number.NaN;
     if (!Number.isNaN(startedAt) && options.at.getTime() < startedAt) {
-      new Notice(t('account.prop-challenge.transition.too-early'));
+      notifyError(t('account.prop-challenge.transition.too-early'));
     }
     return false;
   }
@@ -214,7 +203,6 @@ export async function applyPropChallengeAdvanceWithIdentity(
     true
   );
 }
-
 
 export async function applyPropChallengeLifecycleAction(
   context: LifecycleActionContext,
@@ -249,8 +237,6 @@ export async function applyPropChallengeLifecycleAction(
     options.confirm === false ||
     (await showConfirmationModal(app, {
       title: label,
-      
-      
       message: t(
         action === 'archive'
           ? challenge.status === 'passed'
@@ -259,7 +245,6 @@ export async function applyPropChallengeLifecycleAction(
           : `account.prop-challenge.confirm.${action}`,
         {
           account: context.accountName,
-          
           challenge: challenge.challengeName.trim() || context.accountName,
           phase: currentPhase?.name ?? '',
         }
@@ -279,7 +264,7 @@ export async function applyPropChallengeLifecycleAction(
         ? Date.parse(currentPhase.startedAt)
         : Number.NaN;
       if (!Number.isNaN(startedAt) && at.getTime() < startedAt) {
-        new Notice(t('account.prop-challenge.transition.too-early'));
+        notifyError(t('account.prop-challenge.transition.too-early'));
         return false;
       }
     }

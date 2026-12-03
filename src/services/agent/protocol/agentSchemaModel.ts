@@ -1,11 +1,8 @@
-
-import ajvEqual from 'ajv/dist/runtime/equal';
+import fastDeepEqual from 'fast-deep-equal';
 import type { Format, FormatDefinition } from 'ajv';
 import { fullFormats } from 'ajv-formats/dist/formats';
 
-
-
-export const equal = ajvEqual as unknown as (a: unknown, b: unknown) => boolean;
+export const equal: (a: unknown, b: unknown) => boolean = fastDeepEqual;
 
 export interface AgentSchemaViolation {
   instancePath: string;
@@ -24,7 +21,6 @@ export type JsonType =
   | 'array';
 
 export type Schema = boolean | SchemaObject;
-
 
 export interface SchemaObject {
   readonly $id?: string;
@@ -64,7 +60,6 @@ export interface SchemaObject {
   readonly dependentRequired?: Readonly<Record<string, readonly string[]>>;
   readonly unevaluatedProperties?: false;
 }
-
 
 const APPLICATOR_KEYWORDS = [
   '$ref',
@@ -132,19 +127,16 @@ const GROUP_KEYWORDS: Readonly<Record<GroupType, readonly Keyword[]>> = {
   object: OBJECT_KEYWORDS,
 };
 
-
 export interface AgentSchemaPack {
   readonly schemas: readonly SchemaObject[];
 }
 
 export type JsonRecord = Readonly<Record<string, unknown>>;
 
-
 export type Evaluated = true | ReadonlySet<string> | undefined;
 
 export interface Frame {
   readonly errors: AgentSchemaViolation[];
-  
   exitErrors?: AgentSchemaViolation[];
 }
 
@@ -164,25 +156,18 @@ export interface Outcome {
 
 interface GroupStep<K extends Keyword> {
   readonly keywords: readonly K[];
-  
   readonly typeError: boolean;
 }
 
 export interface Plan {
-  
   readonly properties: ReadonlySet<string>;
-  
   readonly typesFirst?: readonly JsonType[];
-  
   readonly applicator: readonly ApplicatorKeyword[];
   readonly number?: GroupStep<NumberKeyword>;
   readonly string?: GroupStep<StringKeyword>;
   readonly array?: GroupStep<ArrayKeyword>;
   readonly object?: GroupStep<ObjectKeyword>;
 }
-
-
-
 
 const RULE_KEYWORDS: ReadonlySet<string> = new Set<string>([
   ...APPLICATOR_KEYWORDS,
@@ -191,7 +176,6 @@ const RULE_KEYWORDS: ReadonlySet<string> = new Set<string>([
   ...ARRAY_KEYWORDS,
   ...OBJECT_KEYWORDS,
 ]);
-
 
 export const STRING_FORMATS: ReadonlyMap<string, (data: string) => boolean> =
   new Map(
@@ -258,7 +242,6 @@ export function schemaTypes(schema: Schema): readonly JsonType[] {
   return typeof schema.type === 'string' ? [schema.type] : schema.type;
 }
 
-
 export function planned<T>(value: T | undefined): T {
   if (value === undefined)
     throw new Error('Planned agent schema keyword is missing');
@@ -300,7 +283,6 @@ export function escapePointer(segment: string): string {
   return segment.replace(/~/g, '~0').replace(/\//g, '~1');
 }
 
-
 export function mergeEvaluated(into: Evaluated, from: Evaluated): Evaluated {
   if (into === true || from === undefined) return into;
   if (from === true || into === undefined) return from;
@@ -308,7 +290,6 @@ export function mergeEvaluated(into: Evaluated, from: Evaluated): Evaluated {
   for (const key of from) merged.add(key);
   return merged;
 }
-
 export function buildPlan(schema: SchemaObject): Plan {
   if (schema.$ref !== undefined && !hasRulesButRef(schema)) {
     return { properties: new Set(), applicator: ['$ref'] };

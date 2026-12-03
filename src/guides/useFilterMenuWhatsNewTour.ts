@@ -1,4 +1,3 @@
-
 import { useCallback, useMemo } from 'react';
 import { useLeafActive } from '../hooks/useLeafActive';
 import type {
@@ -36,8 +35,6 @@ export function useFilterMenuWhatsNewTour(): {
   const registerMatchTarget = useGuideTarget(FILTER_MENU_MATCH_TARGET_ID);
   const registerPhasesTarget = useGuideTarget(FILTER_MENU_PHASES_TARGET_ID);
 
-  
-  
   const visibleStepId = useVisibleGuideStepId();
   const isLeafOnScreen = useLeafActive(useGuideLeaf());
   const stop =

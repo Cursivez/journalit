@@ -63,6 +63,7 @@ ${TRADE_ACCOUNT_CELL_STYLES}
 
   
   .journalit-widget {
+    container: journalit-widget / inline-size;
     margin: 0 0 0.75rem 0;
     padding: 0;
     background: transparent;
@@ -496,6 +497,7 @@ ${TRADE_ACCOUNT_CELL_STYLES}
     width: 100%;
     max-width: 100%;
     overflow-x: auto;
+    overflow-y: hidden;
   }
 
   .journalit-reviewv2-table {
@@ -831,7 +833,8 @@ ${TRADE_ACCOUNT_CELL_STYLES}
     text-overflow: ellipsis;
   }
 
-  .journalit-trades .journalit-reviewv2-entry-text {
+  .journalit-trades .journalit-reviewv2-entry-text,
+  .journalit-trades .journalit-reviewv2-ticker-text {
     display: inline-block;
     max-width: 100%;
     overflow: hidden;
@@ -1081,6 +1084,32 @@ ${TRADE_ACCOUNT_CELL_STYLES}
     font-weight: 400;
   }
 
+  @container journalit-widget (max-width: 599px) {
+    .journalit-reviewv2-stats-grid {
+      grid-template-columns: repeat(
+        min(var(--reviewv2-stats-columns, 4), 2),
+        minmax(0, 1fr)
+      );
+    }
+
+    .journalit-reviewv2-stats-delta {
+      flex-wrap: wrap;
+      white-space: normal;
+    }
+  }
+
+  @container journalit-widget (max-width: 359px) {
+    .journalit-reviewv2-stats-value {
+      font-size: 1rem;
+    }
+  }
+
+  @container journalit-widget (max-width: 239px) {
+    .journalit-reviewv2-stats-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
   .journalit-reviewv2-card-header {
     display: flex;
     flex-wrap: wrap;
@@ -1157,14 +1186,7 @@ ${TRADE_ACCOUNT_CELL_STYLES}
   }
 
   .journalit-reviewv2-checkbox {
-    width: 16px;
-    height: 16px;
     flex-shrink: 0;
-    cursor: pointer;
-  }
-
-  .journalit-reviewv2-checkbox:disabled {
-    cursor: default;
   }
 
   .journalit-reviewv2-item-text {
@@ -1205,58 +1227,11 @@ ${TRADE_ACCOUNT_CELL_STYLES}
     cursor: default;
   }
 
-  .journalit-reviewv2-edit-input {
+  .journalit-reviewv2-edit-field,
+  .journalit-reviewv2-add-field {
     flex: 1;
+    
     min-width: 0;
-    height: var(--journalit-control-height);
-    padding: 0;
-    background: none;
-    border: 0;
-    border-radius: 0;
-    box-shadow: none;
-    color: var(--text-normal);
-    font-size: inherit;
-  }
-
-  .journalit-reviewv2-edit-input:focus,
-  .journalit-reviewv2-add-input:focus {
-    outline: none;
-    box-shadow: inset 0 -1px 0 var(--journalit-control-focus);
-  }
-
-  .journalit-reviewv2-action-button {
-    padding: 0.25rem 0.5rem;
-    border: 0;
-    border-radius: var(--journalit-control-radius);
-    font-size: 0.8em;
-    font-weight: 500;
-    cursor: pointer;
-  }
-
-  .journalit-reviewv2-action-button--icon {
-    display: inline-flex;
-    flex: none;
-    align-items: center;
-    justify-content: center;
-    width: 28px;
-    height: 28px;
-    padding: 0;
-  }
-
-  .journalit-reviewv2-action-button--primary {
-    background: var(--journalit-control-primary-fill);
-    box-shadow: var(--journalit-control-primary-shadow);
-    color: var(--text-on-accent);
-  }
-
-  .journalit-reviewv2-action-button--secondary {
-    background: var(--journalit-control-strip);
-    box-shadow: none;
-    color: var(--text-muted);
-  }
-
-  .journalit-reviewv2-action-button--secondary:hover {
-    color: var(--text-normal);
   }
 
   
@@ -1280,7 +1255,7 @@ ${TRADE_ACCOUNT_CELL_STYLES}
     }
   }
 
-  .journalit-no-tooltip-button.journalit-reviewv2-settings-icon-button {
+  .journalit-icon-button.journalit-reviewv2-settings-icon-button {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -1298,12 +1273,12 @@ ${TRADE_ACCOUNT_CELL_STYLES}
     line-height: 1;
   }
 
-  .journalit-no-tooltip-button.journalit-reviewv2-settings-icon-button:hover {
+  .journalit-icon-button.journalit-reviewv2-settings-icon-button:hover {
     background: var(--journalit-control-overlay-hover);
     color: var(--text-normal);
   }
 
-  .journalit-no-tooltip-button.journalit-reviewv2-settings-icon-button svg {
+  .journalit-icon-button.journalit-reviewv2-settings-icon-button svg {
     width: 16px;
     height: 16px;
   }
@@ -1326,43 +1301,13 @@ ${TRADE_ACCOUNT_CELL_STYLES}
     margin-top: 2px;
   }
 
-  .journalit-reviewv2-add-input {
-    flex: 1;
-    
-    min-width: 0;
-    height: var(--journalit-control-height);
-    padding: 0;
-    background: none;
-    border: 0;
-    box-shadow: none;
-    color: var(--text-normal);
-    font-size: inherit;
-  }
-
   .journalit-reviewv2-add-button {
     flex-shrink: 0;
-    height: var(--journalit-control-height);
-    padding: 0 11px;
-    white-space: nowrap;
-    border: 0;
-    border-radius: var(--journalit-control-radius);
-    box-shadow: none;
-    font-size: var(--font-ui-small);
-    font-weight: 500;
-    background: none;
-    color: var(--text-muted);
-    cursor: pointer;
   }
 
   
-  .journalit-reviewv2-add-input:placeholder-shown:not(:focus) + .journalit-reviewv2-add-button {
+  .journalit-reviewv2-add-row[data-empty]:not(:focus-within) .journalit-reviewv2-add-button {
     visibility: hidden;
-  }
-
-  .journalit-reviewv2-add-button:disabled {
-    background: none;
-    color: var(--text-faint);
-    cursor: not-allowed;
   }
 
   
@@ -1538,7 +1483,6 @@ ${TRADE_ACCOUNT_CELL_STYLES}
     opacity: 0.55;
     flex: 0 0 auto;
     align-self: center;
-    transform: translateY(-0.5px);
   }
 
   .journalit-reviewv2-missed-card-shell--empty .journalit-reviewv2-missed-add {
@@ -1639,7 +1583,7 @@ ${TRADE_ACCOUNT_CELL_STYLES}
     padding: 2px 6px;
     background: transparent;
     border: 1px solid var(--background-modifier-border);
-    border-radius: 999px;
+    border-radius: var(--journalit-radius-sm);
     color: var(--text-muted);
     font-weight: 500;
     flex-shrink: 0;
@@ -1653,7 +1597,7 @@ ${TRADE_ACCOUNT_CELL_STYLES}
     padding: 2px 6px;
     background: transparent;
     border: 1px solid var(--background-modifier-border);
-    border-radius: 999px;
+    border-radius: var(--journalit-radius-sm);
     color: var(--text-faint);
     font-weight: 500;
     flex-shrink: 0;
@@ -1712,7 +1656,6 @@ ${TRADE_ACCOUNT_CELL_STYLES}
     border-radius: 999px;
     background: var(--color-green, #4caf50);
     flex: 0 0 6px;
-    transform: translateY(-0.5px);
   }
 
   .journalit-reviewv2-missed-reviewed-text {
@@ -2064,12 +2007,23 @@ ${TRADE_ACCOUNT_CELL_STYLES}
   }
 
   .journalit-reviewv2-bestworst-grid--single {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  @media (max-width: 900px) {
+  @container journalit-widget (max-width: 679px) {
     .journalit-reviewv2-bestworst-grid--both {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @container journalit-widget (max-width: 399px) {
+    .journalit-reviewv2-bestworst-card {
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .journalit-reviewv2-bestworst-pnl-col {
+      min-width: 0;
     }
   }
 
@@ -2216,7 +2170,7 @@ ${TRADE_ACCOUNT_CELL_STYLES}
   .journalit-reviewv2-bestworst-chip {
     font-size: 0.65rem;
     padding: 0.125rem 0.375rem;
-    border-radius: 999px;
+    border-radius: var(--journalit-radius-sm);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -2730,6 +2684,7 @@ ${TRADE_ACCOUNT_CELL_STYLES}
 
   .journalit-reviewv2-table-container {
     overflow-x: auto;
+    overflow-y: hidden;
   }
 
   .journalit-reviewv2-table-container--chart {
@@ -2803,7 +2758,7 @@ ${TRADE_ACCOUNT_CELL_STYLES}
     overflow: visible;
   }
 
-  @media (max-width: 500px) {
+  @container journalit-widget (max-width: 459px) {
     .journalit-key-levels-widget {
       grid-template-columns: 1fr;
     }
@@ -2901,15 +2856,12 @@ ${TRADE_ACCOUNT_CELL_STYLES}
     text-underline-offset: 0.2rem;
   }
 
-  .key-levels-edit-input {
+  .key-levels-edit-field {
     width: 6.5rem;
-    padding: 0.2rem 0.35rem;
-    background: var(--background-primary);
-    border: 1px solid var(--interactive-accent);
-    border-radius: 4px;
-    color: var(--text-normal);
+  }
+
+  .key-levels-edit-field input.input.key-levels-edit-input {
     font-family: var(--font-monospace);
-    font-size: 0.9rem;
   }
 
   .key-levels-source-tag,
@@ -2920,7 +2872,7 @@ ${TRADE_ACCOUNT_CELL_STYLES}
     margin: 0 !important;
     padding: 0.05rem 0.32rem !important;
     border: 1px solid var(--background-modifier-border) !important;
-    border-radius: 999px !important;
+    border-radius: var(--journalit-radius-sm) !important;
     box-shadow: none !important;
     color: var(--text-muted) !important;
     background: transparent !important;
@@ -2959,16 +2911,14 @@ ${TRADE_ACCOUNT_CELL_STYLES}
     border-radius: 0 0 8px 8px;
   }
 
-  .key-levels-input {
+  .key-levels-input-field {
     flex: 1;
-    box-sizing: border-box;
+    min-width: 0;
+  }
+
+  
+  .journalit-key-levels-widget .key-levels-input-field input.input {
     height: 30px;
-    padding: 0.4rem 0.6rem;
-    background: var(--background-primary);
-    border: 1px solid var(--background-modifier-border);
-    border-radius: 4px;
-    color: var(--text-normal);
-    font-size: 0.85rem;
   }
 
   .key-levels-add-button {
@@ -3014,6 +2964,7 @@ ${TRADE_ACCOUNT_CELL_STYLES}
     flex-shrink: 0;
   }
 
+  
   .journalit-key-levels-groups {
     display: flex;
     flex-direction: column;
@@ -3029,6 +2980,180 @@ ${TRADE_ACCOUNT_CELL_STYLES}
 
   .journalit-key-levels-group > .journalit-key-levels-group-title--no-group {
     color: var(--journalit-text-muted);
+  }
+
+  
+  .journalit-key-levels-tabs-widget {
+    display: flex;
+    flex-direction: column;
+    gap: var(--journalit-space-4);
+  }
+
+  .journalit-key-levels-tabbar {
+    display: flex;
+    align-items: center;
+    gap: var(--journalit-space-1);
+    height: 36px;
+    min-width: 0;
+    border-bottom: 1px solid var(--background-modifier-border);
+  }
+
+  .journalit-key-levels-tabs {
+    position: relative;
+    display: flex;
+    flex: 0 1 auto;
+    flex-wrap: nowrap;
+    align-items: center;
+    align-self: stretch;
+    gap: var(--journalit-space-1);
+    min-width: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+  }
+
+  .journalit-key-levels-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  
+  .journalit-key-levels-tabs.is-overflowing {
+    flex: 1 1 auto;
+    padding-inline-end: 40px;
+    mask-image: linear-gradient(to right, black calc(100% - 40px), transparent);
+  }
+
+  .journalit-key-levels-tab-wrap {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    align-self: stretch;
+  }
+
+  .journalit-key-levels-tabbar :is(
+      button.journalit-key-levels-tab,
+      button.journalit-key-levels-tabs-add,
+      button.journalit-key-levels-tabs-all
+    ) {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--journalit-space-2);
+    width: auto;
+    margin: 0;
+    padding: 0 var(--journalit-space-3);
+    border: 0;
+    border-radius: var(--radius-s);
+    background: transparent;
+    box-shadow: none;
+    color: var(--text-muted);
+    font-size: var(--journalit-font-size-body);
+    font-weight: var(--font-medium);
+    line-height: var(--line-height-tight);
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .journalit-key-levels-tabbar button.journalit-key-levels-tab {
+    height: 100%;
+    border-radius: 0;
+  }
+
+  .journalit-key-levels-tabbar button.journalit-key-levels-tab:hover {
+    color: var(--text-normal);
+  }
+
+  .journalit-key-levels-tabbar button.journalit-key-levels-tab.is-active {
+    box-shadow: inset 0 -2px 0 var(--interactive-accent);
+    color: var(--text-normal);
+  }
+
+  .journalit-key-levels-tabbar button.journalit-key-levels-tab:focus-visible {
+    box-shadow: inset 0 0 0 2px var(--background-modifier-border-focus);
+  }
+
+  
+  .journalit-key-levels-tabbar
+    :is(
+      .journalit-key-levels-tab-label,
+      .journalit-key-levels-tab-count-number,
+      .journalit-key-levels-tabs-add-label,
+      .journalit-key-levels-tabs-all-label
+    ) {
+    display: block;
+    line-height: var(--line-height-tight);
+  }
+
+  @supports (text-box: trim-both cap alphabetic) {
+    .journalit-key-levels-tabbar
+      :is(
+        .journalit-key-levels-tab-label,
+        .journalit-key-levels-tab-count-number,
+        .journalit-key-levels-tabs-add-label,
+        .journalit-key-levels-tabs-all-label
+      ) {
+      line-height: 1;
+      text-box: trim-both cap alphabetic;
+    }
+  }
+
+  .journalit-key-levels-tab-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 5px;
+    border-radius: var(--radius-l);
+    background: var(--background-modifier-hover);
+    color: var(--text-muted);
+    font-weight: var(--font-normal);
+  }
+
+  .journalit-key-levels-tab-count-number {
+    font-size: var(--font-ui-smaller);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .journalit-key-levels-tabbar button.journalit-key-levels-tab-more {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    margin-left: calc(-1 * var(--journalit-space-2));
+    padding: 0;
+  }
+
+  .journalit-key-levels-tabbar :is(
+      button.journalit-key-levels-tabs-add,
+      button.journalit-key-levels-tabs-all
+    ) {
+    flex-shrink: 0;
+    gap: var(--journalit-space-1);
+    height: 28px;
+    padding: 0 var(--journalit-space-2);
+    color: var(--text-faint);
+  }
+
+  .journalit-key-levels-tabbar :is(
+      button.journalit-key-levels-tabs-add,
+      button.journalit-key-levels-tabs-all
+    ):hover {
+    background: var(--background-modifier-hover);
+    color: var(--text-normal);
+  }
+
+  .journalit-key-levels-tabbar button.journalit-key-levels-tabs-add--compact {
+    justify-content: center;
+    width: 28px;
+    padding: 0;
+  }
+
+  .journalit-key-levels-tabbar .journalit-key-levels-group-field {
+    flex-shrink: 0;
+    width: 170px;
+    margin: 0 var(--journalit-space-1);
   }
 
   .key-levels-skeleton-section {
@@ -3242,6 +3367,176 @@ ${TRADE_ACCOUNT_CELL_STYLES}
     color: var(--journalit-review-grade-c, var(--text-error)) !important;
   }
 
+  @container journalit-widget (max-width: 639px) {
+    .journalit-widget .journalit-reviewv2-table:not(.journalit-reviewv2-table--fit) {
+      table-layout: auto;
+      width: max-content;
+      min-width: 100%;
+      max-width: none;
+    }
+
+    .journalit-widget .journalit-reviewv2-table:not(.journalit-reviewv2-table--fit) .journalit-reviewv2-table-header-cell,
+    .journalit-widget .journalit-reviewv2-table:not(.journalit-reviewv2-table--fit) .journalit-reviewv2-table-cell {
+      width: auto;
+      max-width: none;
+      white-space: nowrap;
+    }
+
+    .journalit-widget .journalit-reviewv2-table-header-cell.journalit-reviewv2-table-header-cell {
+      letter-spacing: 0.2px;
+    }
+
+    .journalit-widget .journalit-reviewv2-table-wrapper:not(.journalit-reviewv2-table-container--fit),
+    .journalit-widget .journalit-reviewv2-table-container:not(.journalit-reviewv2-table-container--fit) {
+      overflow-x: auto;
+      overflow-y: hidden;
+      overscroll-behavior-x: contain;
+    }
+
+    .journalit-reviewv2-pagination {
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.25rem 0.75rem;
+    }
+
+    .journalit-reviewv2-pagination-showing {
+      min-width: 0;
+    }
+  }
+
+  @supports (animation-timeline: scroll()) {
+    @container journalit-widget (max-width: 639px) {
+      .journalit-widget .journalit-reviewv2-table-wrapper:not(.journalit-reviewv2-table-container--fit),
+      .journalit-widget .journalit-reviewv2-table-container:not(.journalit-reviewv2-table-container--fit) {
+        mask-image: linear-gradient(
+          to right,
+          transparent,
+          black var(--journalit-reviewv2-table-fade-start),
+          black calc(100% - var(--journalit-reviewv2-table-fade-end)),
+          transparent
+        );
+        animation: journalit-reviewv2-table-scroll-fade linear both;
+        animation-timeline: scroll(self inline);
+      }
+    }
+  }
+
+  @container journalit-widget (max-width: 639px) {
+    .journalit-widget .journalit-reviewv2-table-container--fit {
+      overflow: visible;
+    }
+
+    .journalit-widget .weekly-review-trades-table .journalit-reviewv2-table--fit .journalit-reviewv2-col-images,
+    .journalit-widget .weekly-review-trades-table .journalit-reviewv2-table--fit .journalit-reviewv2-col-account,
+    .journalit-widget .weekly-review-trades-table .journalit-reviewv2-table--fit .journalit-reviewv2-col-setup,
+    .journalit-widget .weekly-review-trades-table .journalit-reviewv2-table--fit .journalit-reviewv2-col-mistakes {
+      display: none;
+    }
+
+    .journalit-widget .journalit-reviewv2-table.journalit-reviewv2-table--fit {
+      table-layout: auto;
+    }
+
+    .journalit-widget .journalit-reviewv2-table--fit .journalit-reviewv2-table-header-cell,
+    .journalit-widget .journalit-reviewv2-table--fit .journalit-reviewv2-table-cell {
+      min-width: 0;
+      white-space: nowrap;
+      padding-left: 0.25rem;
+      padding-right: 0.25rem;
+    }
+
+    .journalit-widget .journalit-reviewv2-table--fit .journalit-reviewv2-table-header-cell {
+      white-space: normal;
+      overflow-wrap: normal;
+      hyphens: none;
+      font-size: 0.68rem;
+      letter-spacing: 0;
+    }
+
+    .journalit-widget .journalit-reviewv2-table--fit .journalit-reviewv2-table-cell {
+      font-size: 0.8125rem;
+    }
+
+    .journalit-widget .journalit-reviewv2-table--fit .journalit-reviewv2-table-cell--label {
+      width: 100%;
+      min-width: 2.5rem;
+      white-space: normal;
+      overflow-wrap: normal;
+      hyphens: none;
+    }
+
+    .journalit-widget
+      .journalit-reviewv2-table--fit
+      .journalit-reviewv2-table-cell--label
+      .tooltip-trigger {
+      display: block;
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .journalit-widget .journalit-reviewv2-truncated-text--two-lines {
+      display: -webkit-box;
+      overflow: hidden;
+      width: 0;
+      min-width: 100%;
+      white-space: normal;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      max-width: 100%;
+      overflow-wrap: normal;
+      hyphens: none;
+      text-overflow: ellipsis;
+    }
+  }
+
+  @container journalit-widget (max-width: 309px) {
+    .journalit-widget .journalit-reviewv2-table--fit .journalit-reviewv2-table-header-cell,
+    .journalit-widget .journalit-reviewv2-table--fit .journalit-reviewv2-table-cell {
+      padding-left: 0.1rem;
+      padding-right: 0.1rem;
+    }
+
+    .journalit-widget .journalit-reviewv2-table--fit .journalit-reviewv2-table-header-cell {
+      font-size: 0.625rem;
+    }
+
+    .journalit-widget .journalit-reviewv2-table--fit .journalit-reviewv2-table-cell {
+      font-size: 0.75rem;
+    }
+  }
+
+  @property --journalit-reviewv2-table-fade-start {
+    syntax: '<length>';
+    inherits: false;
+    initial-value: 0px;
+  }
+
+  @property --journalit-reviewv2-table-fade-end {
+    syntax: '<length>';
+    inherits: false;
+    initial-value: 0px;
+  }
+
+  @keyframes journalit-reviewv2-table-scroll-fade {
+    0% {
+      --journalit-reviewv2-table-fade-start: 0px;
+      --journalit-reviewv2-table-fade-end: 40px;
+    }
+
+    8% {
+      --journalit-reviewv2-table-fade-start: 40px;
+    }
+
+    92% {
+      --journalit-reviewv2-table-fade-end: 40px;
+    }
+
+    100% {
+      --journalit-reviewv2-table-fade-start: 40px;
+      --journalit-reviewv2-table-fade-end: 0px;
+    }
+  }
+
   .review-context-fields {
     display: flex;
     flex-direction: column;
@@ -3260,14 +3555,252 @@ ${TRADE_ACCOUNT_CELL_STYLES}
   
   .review-context-fields-inherited-header {
     position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: flex-start;
+    justify-content: flex-end;
+    gap: var(--journalit-space-3);
     height: 0;
   }
 
-  .review-context-fields-edit-toggle.journalit-button {
-    position: absolute;
-    right: 0;
-    top: 0;
-    z-index: 1;
+  .review-context-fields button.journalit-reviewv2-context-action {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    width: auto;
+    height: auto;
+    min-height: var(--journalit-control-height);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    background: none;
+    color: var(--text-faint);
+    font: inherit;
+    font-size: var(--font-ui-smaller);
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .review-context-fields button.journalit-reviewv2-context-action:hover,
+  .review-context-fields button.journalit-reviewv2-context-action:focus-visible {
+    background: none;
+    box-shadow: none;
+    color: var(--text-accent);
+  }
+
+  
+  .review-context-fields-read {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .review-context-fields-facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--journalit-space-2) var(--journalit-space-6);
+    margin: var(--journalit-space-1) 0 var(--journalit-space-1);
+    padding: var(--journalit-space-3) 0;
+    border-top: 1px solid var(--background-modifier-border);
+    border-bottom: 1px solid var(--background-modifier-border);
+  }
+
+  .review-context-fields-fact {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--journalit-space-2);
+    min-width: 0;
+  }
+
+  .review-context-fields-fact-label {
+    color: var(--text-muted);
+    font-size: var(--font-ui-small);
+  }
+
+  .review-context-fields-fact-value {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+    padding: 1px 8px;
+    border-radius: var(--radius-s);
+    background: var(--background-modifier-hover);
+    color: var(--text-normal);
+    font-size: var(--font-ui-small);
+    font-weight: 600;
+  }
+
+  .review-context-fields-fact-source {
+    color: var(--text-faint);
+    font-size: var(--font-ui-smaller);
+    font-weight: 500;
+  }
+
+  .review-context-fields-fact-trail {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 var(--journalit-space-2);
+    color: var(--text-faint);
+    font-size: var(--font-ui-smaller);
+  }
+
+  .review-context-fields-fact-past + .review-context-fields-fact-past::before {
+    content: '·';
+    margin-right: var(--journalit-space-2);
+  }
+
+  .review-context-fields-fact-past .review-context-fields-source-link {
+    display: inline;
+    color: inherit;
+    font-size: inherit;
+  }
+
+  .review-context-fields-read .review-context-fields-field-group {
+    padding: var(--journalit-space-3) 0 var(--journalit-space-2);
+  }
+
+  .review-context-fields-field-heading {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--journalit-space-3);
+    margin-bottom: var(--journalit-space-1);
+  }
+
+  .review-context-fields-field-heading button.journalit-reviewv2-context-action {
+    min-height: 0;
+  }
+
+  .review-context-fields-read .review-context-fields-inherited-label {
+    margin: 0;
+    color: var(--text-normal);
+    font-size: var(--h4-size, 1.1em);
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .review-context-fields-rail {
+    margin: 0 0 var(--journalit-space-3);
+    padding: 2px 0 2px var(--journalit-space-4);
+    border-left: 2px solid var(--background-modifier-border-hover);
+    color: var(--text-muted);
+    font-size: 0.94em;
+    line-height: 1.5;
+  }
+
+  .review-context-fields-peek + .review-context-fields-peek {
+    margin-top: 3px;
+  }
+
+  .review-context-fields-peek-row {
+    display: flex;
+    align-items: baseline;
+    gap: var(--journalit-space-2);
+    min-width: 0;
+  }
+
+  .review-context-fields-rail button.journalit-reviewv2-context-chevron,
+  .review-context-fields-rail button.journalit-reviewv2-context-preview {
+    appearance: none;
+    width: auto;
+    height: auto;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    background: none;
+    font: inherit;
+    line-height: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .review-context-fields-rail button.journalit-reviewv2-context-chevron {
+    display: inline-block;
+    flex: none;
+    width: 0.6em;
+    color: var(--text-faint);
+    transition: transform 120ms ease;
+  }
+
+  .review-context-fields-peek.is-open button.journalit-reviewv2-context-chevron {
+    transform: rotate(90deg);
+  }
+
+  .review-context-fields-rail button.journalit-reviewv2-context-chevron:hover,
+  .review-context-fields-rail button.journalit-reviewv2-context-chevron:focus-visible {
+    background: none;
+    color: var(--text-normal);
+  }
+
+  .review-context-fields-rail .review-context-fields-peek-source {
+    flex: none;
+    min-width: 6.4em;
+    color: var(--text-faint);
+    font-size: var(--font-ui-smaller);
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    line-height: inherit;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  
+  .review-context-fields-rail button.journalit-reviewv2-context-preview {
+    display: block;
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    color: var(--text-faint);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .review-context-fields-rail button.journalit-reviewv2-context-preview:hover {
+    background: none;
+    color: var(--text-muted);
+  }
+
+  .review-context-fields-peek-body {
+    margin: 0 0 var(--journalit-space-2);
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+
+  .review-context-fields-peek:last-child .review-context-fields-peek-body {
+    margin-bottom: 0;
+  }
+
+  .review-context-fields-peek-body.is-indented {
+    padding-left: calc(0.6em + var(--journalit-space-2));
+  }
+
+  .review-context-fields-peek-body.is-empty,
+  .review-context-fields-own.is-empty .review-context-fields-own-value {
+    color: var(--text-faint);
+  }
+
+  .review-context-fields-own {
+    color: var(--text-normal);
+    line-height: 1.6;
+  }
+
+  .review-context-fields-own-value {
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+
+  .review-context-fields-own-source {
+    display: block;
+    margin-bottom: 1px;
+    color: var(--text-faint);
+    font-size: var(--font-ui-smaller);
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
   }
 
   .review-context-fields-by-field {
@@ -3408,7 +3941,7 @@ ${TRADE_ACCOUNT_CELL_STYLES}
     resize: none;
   }
 
-  @media (max-width: 640px) {
+  @container journalit-widget (max-width: 559px) {
     .review-context-fields-field-group,
     .review-context-fields-field-entry,
     .review-context-fields-source-status-row {
@@ -3729,14 +4262,14 @@ ${TRADE_ACCOUNT_CELL_STYLES}
   }
 
   .journalit-trade-review-card {
-    overflow: hidden;
+    overflow: clip;
     border: 1px solid var(--background-modifier-border);
     border-radius: var(--radius-m);
     background: var(--background-primary);
   }
 
-  
   .journalit-trade-review-card-header {
+    position: relative;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -3757,20 +4290,77 @@ ${TRADE_ACCOUNT_CELL_STYLES}
   }
 
   .journalit-trade-review-card-header-toggle {
-    display: flex;
-    flex: 1 1 auto;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.25rem 0.7rem;
-    min-width: 0;
+    position: absolute;
+    inset: 0;
+    width: auto;
+    height: auto;
+    margin: 0;
     padding: 0;
     border: 0;
+    border-radius: inherit;
     background: transparent;
     color: inherit;
-    font: inherit;
-    text-align: left;
     cursor: pointer;
   }
+
+  .journalit-trade-review-card-header .journalit-weekly-drc-mark-reviewed-button {
+    position: relative;
+    z-index: 1;
+  }
+
+  @container journalit-widget (max-width: 559px) {
+    .journalit-trade-review-card-header {
+      gap: 0.4rem 0.5rem;
+      padding-inline: 0.6rem;
+    }
+
+    .journalit-trade-review-card-header .journalit-trade-review-card-chevron {
+      order: 1;
+      align-self: flex-start;
+      margin-top: calc((0.95rem * 1.45 - 16px) / 2);
+    }
+
+    .journalit-trade-review-card-header .journalit-trade-review-card-title {
+      order: 2;
+      flex: 0 1 auto;
+      min-width: 0;
+      line-height: 1.45;
+      overflow-wrap: anywhere;
+    }
+
+    .journalit-trade-review-card-header .journalit-trade-review-card-time {
+      order: 3;
+      flex: 1 1 auto;
+      min-width: min-content;
+      font-size: 0.85rem;
+      line-height: calc(0.95rem * 1.45);
+      white-space: normal;
+    }
+
+    .journalit-trade-review-card-time-part {
+      white-space: nowrap;
+    }
+
+    .journalit-trade-review-card-header .journalit-trade-review-card-header-spacer {
+      order: 4;
+      flex: 0 0 100%;
+      height: 0;
+    }
+
+    .journalit-trade-review-card-header .journalit-trade-review-card-outcome {
+      order: 5;
+      line-height: 1.45;
+    }
+
+    .journalit-trade-review-card-header button.journalit-icon-button.journalit-trade-review-open-note {
+      order: 6;
+    }
+
+    .journalit-trade-review-card-header .journalit-weekly-drc-mark-reviewed-button {
+      order: 7;
+    }
+  }
+
 
   .journalit-trade-review-card > .journalit-trade-review-card-header {
     background: transparent !important;
@@ -3785,6 +4375,7 @@ ${TRADE_ACCOUNT_CELL_STYLES}
   }
 
   .journalit-sticky-header-clone.journalit-trade-review-card-header--sticky-clone {
+    container: journalit-widget / inline-size;
     background: var(--background-primary);
     border-top: 1px solid var(--background-modifier-border);
     border-right: 1px solid var(--background-modifier-border);
@@ -3992,6 +4583,13 @@ ${TRADE_ACCOUNT_CELL_STYLES}
     padding: 0.45rem 0.6rem;
   }
 
+  @container journalit-widget (max-width: 359px) {
+    .journalit-trade-review-context-row {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: 0.2rem;
+    }
+  }
+
   .journalit-trade-review-context-row + .journalit-trade-review-context-row {
     border-top: 1px solid var(--background-modifier-border);
   }
@@ -4057,13 +4655,17 @@ ${TRADE_ACCOUNT_CELL_STYLES}
 
   .journalit-trade-review-context-chip {
     border: 1px solid var(--background-modifier-border);
-    border-radius: 999px;
+    border-radius: var(--journalit-radius-sm);
     color: var(--text-normal);
     font-size: 0.72rem;
     font-weight: 550;
     line-height: 1.2;
     min-height: 22px;
     padding: 0.22rem 0.5rem;
+    box-sizing: border-box;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    white-space: normal;
   }
 
   .journalit-trade-review-context-chip--account {
@@ -4140,7 +4742,7 @@ ${TRADE_ACCOUNT_CELL_STYLES}
     align-items: center;
     background: var(--background-secondary);
     border: 1px solid var(--background-modifier-border);
-    border-radius: 999px;
+    border-radius: var(--journalit-radius-sm);
     color: var(--text-faint);
     display: inline-flex;
     font-size: 0.68rem;
@@ -4165,119 +4767,416 @@ ${TRADE_ACCOUNT_CELL_STYLES}
     font-size: 0.78rem;
   }
 
-  .journalit-trade-review-questions {
+  .journalit-trade-review-step {
     display: flex;
     flex-direction: column;
-    gap: 0.85rem;
-  }
-
-  .journalit-trade-review-question {
-    display: flex;
-    flex-direction: column;
-    gap: 0.45rem;
-  }
-
-  .journalit-trade-review-question.is-follow-up {
-    position: relative;
-    padding-left: calc(
-      var(--journalit-trade-review-follow-up-depth, 1) * 1.75rem
+    gap: 16px;
+    --journalit-trade-review-step-tint: color-mix(
+      in srgb,
+      var(--interactive-accent) 10%,
+      transparent
+    );
+    --journalit-trade-review-step-ring: color-mix(
+      in srgb,
+      var(--interactive-accent) 70%,
+      transparent
     );
   }
 
-  .journalit-trade-review-follow-up-icon {
-    position: absolute;
-    top: 0.05rem;
-    left: calc(
-      (var(--journalit-trade-review-follow-up-depth, 1) - 1) * 1.75rem +
-        0.25rem
-    );
+  .journalit-trade-review-step-progress {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 8px;
+    row-gap: 6px;
+  }
+
+  .journalit-trade-review-step-count {
+    grid-column: 2;
+    grid-row: 1;
     color: var(--text-muted);
-    opacity: 0.8;
+    font-size: var(--font-ui-smaller);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
-  .journalit-trade-review-question-label {
-    display: block;
-    min-width: 0;
+  .journalit-trade-review-step .journalit-trade-review-step-bar {
+    grid-column: 2;
+    grid-row: 2;
+    --journalit-segmented-progress-height: 4px;
+  }
+
+  .journalit-trade-review-step-bar .journalit-segmented-progress__segment {
+    border-radius: 0;
+  }
+
+  .journalit-trade-review-step button.journalit-icon-button.journalit-trade-review-step-nav {
+    grid-row: 2;
+    margin-block: -12px;
+    color: var(--text-muted);
+  }
+
+  .journalit-trade-review-step button.journalit-icon-button.journalit-trade-review-step-nav.is-back {
+    grid-column: 1;
+    margin-left: -6px;
+  }
+
+  .journalit-trade-review-step button.journalit-icon-button.journalit-trade-review-step-nav.is-forward {
+    grid-column: 3;
+    margin-right: -6px;
+  }
+
+  .journalit-trade-review-step .journalit-trade-review-step-label {
+    margin: 0;
     color: var(--text-normal);
-    font-size: 0.92rem;
-    font-weight: 600;
-    line-height: 1.35;
-    white-space: normal;
+    font-size: 1.2em;
+    font-weight: 500;
+    line-height: 1.4;
     overflow-wrap: anywhere;
   }
 
-  .journalit-trade-review-choice-options {
+  .journalit-trade-review-step-options {
     display: flex;
     flex-wrap: wrap;
-    align-items: stretch;
-    gap: 0.5rem;
+    gap: 8px;
   }
 
-  .journalit-trade-review-choice-option {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex: 1 1 96px;
-    min-width: min(96px, 100%);
+  .journalit-trade-review-step button.journalit-button.journalit-trade-review-step-option {
+    flex: none;
+    justify-content: flex-start;
+    gap: 8px;
+    width: auto;
     max-width: 100%;
     height: auto;
-    min-height: 38px;
-    padding: 0.5rem 0.9rem;
-    border: 1px solid var(--background-modifier-border);
-    border-radius: var(--radius-s);
-    background: var(--background-primary);
-    color: var(--text-normal);
-    font: inherit;
-    font-weight: 500;
-    line-height: 1.3;
+    min-height: 36px;
+    padding: 6px 12px 6px 7px;
+    font-size: var(--font-ui-medium);
+    text-align: left;
     white-space: normal;
-    overflow-wrap: anywhere;
-    word-break: break-word;
-    text-align: center;
-    cursor: pointer;
-    box-shadow: none;
   }
 
-  .journalit-trade-review-choice-option:hover {
-    background: var(--background-modifier-hover);
+  .journalit-trade-review-step button.journalit-button.journalit-trade-review-step-option.is-selected {
+    background: var(--journalit-trade-review-step-tint);
+    box-shadow: inset 0 0 0 1.5px var(--journalit-trade-review-step-ring);
   }
 
-  .journalit-trade-review-choice-option.is-selected {
-    border-color: var(--interactive-accent);
-    background: var(--interactive-accent);
-    color: var(--text-on-accent);
-  }
-
-  .journalit-trade-review-textarea {
-    width: 100%;
-    min-height: 88px;
-    resize: vertical;
-    border: 1px solid var(--background-modifier-border);
-    border-radius: var(--radius-s);
-    background: var(--background-primary);
-    color: var(--text-normal);
-    padding: 0.65rem;
-    font: inherit;
-  }
-
-  .journalit-trade-review-textarea:focus {
-    border-color: var(--interactive-accent);
-    outline: none;
-    box-shadow: 0 0 0 1px var(--interactive-accent);
-  }
-
-  .journalit-trade-review-actions {
-    display: flex;
-    justify-content: flex-end;
-    align-items: center;
-    gap: 0.6rem;
-    padding-top: 0.1rem;
-  }
-
-  .journalit-trade-review-secondary-action {
+  .journalit-trade-review-step-key {
     display: inline-flex;
+    flex: none;
     align-items: center;
     justify-content: center;
+    width: 22px;
+    height: 22px;
+    border: 1px solid var(--background-modifier-border);
+    border-radius: var(--radius-s);
+    background: var(--background-primary);
+    color: var(--text-muted);
+    font-family: var(--font-interface);
+    font-size: var(--font-ui-smaller);
+    font-weight: 600;
+  }
+
+  .journalit-trade-review-step-option.is-selected .journalit-trade-review-step-key {
+    border-color: var(--journalit-trade-review-step-ring);
+    color: var(--text-accent);
+  }
+
+  .journalit-trade-review-step-option-text {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .journalit-trade-review-step .journalit-input-field textarea.input.journalit-trade-review-textarea {
+    width: 100%;
+    min-height: 5lh;
+    padding: 10px 12px;
+    border: 1px solid var(--background-modifier-border);
+    border-radius: var(--radius-s);
+    background: var(--background-primary);
+    color: var(--text-normal);
+    font: inherit;
+    line-height: 1.5;
+    resize: vertical;
+    field-sizing: content;
+  }
+
+  .journalit-trade-review-step .journalit-input-field textarea.input.journalit-trade-review-textarea:focus {
+    border-color: var(--journalit-trade-review-step-ring);
+    outline: none;
+    box-shadow: 0 0 0 2px var(--journalit-trade-review-step-tint);
+  }
+
+  .journalit-trade-review-summary-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .journalit-trade-review-summary-thread {
+    display: grid;
+    grid-template-columns: 18px minmax(0, 1fr);
+    column-gap: 6px;
+    margin: 0;
+  }
+
+
+  .journalit-trade-review-summary-number {
+    padding-top: 8px;
+    color: var(--text-faint);
+    font-size: var(--font-ui-small);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+
+  .journalit-trade-review-summary-items {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .journalit-trade-review-summary button.journalit-button.journalit-trade-review-summary-entry {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 8px;
+    row-gap: 3px;
+    align-items: start;
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    padding: 7px 8px;
+    border: 0;
+    border-radius: var(--radius-s);
+    background: transparent;
+    box-shadow: none;
+    color: var(--text-normal);
+    font-size: var(--font-text-size);
+    font-weight: normal;
+    text-align: left;
+    white-space: normal;
+  }
+
+  .journalit-trade-review-summary button.journalit-button.journalit-trade-review-summary-entry:hover:not(:disabled) {
+    background: var(--background-modifier-hover);
+    color: var(--text-normal);
+  }
+
+  .journalit-trade-review-summary button.journalit-button.journalit-trade-review-summary-entry.is-follow-up {
+    margin-left: 6px;
+    padding-left: 14px;
+    border-left: 1.5px solid var(--text-faint);
+    border-radius: 0 var(--radius-s) var(--radius-s) 0;
+  }
+
+  .journalit-trade-review-summary-question {
+    grid-column: 1;
+    color: var(--text-muted);
+    font-size: var(--font-ui-small);
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+
+  .journalit-trade-review-summary-answer {
+    grid-column: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6em;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+  }
+
+  .journalit-trade-review-summary-entry.is-empty .journalit-trade-review-summary-answer {
+    color: var(--text-faint);
+    font-style: italic;
+  }
+
+  .journalit-trade-review-summary .journalit-trade-review-summary-edit {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    margin-top: 2px;
+    color: var(--text-faint);
+  }
+
+  .journalit-trade-review-summary-entry:hover .journalit-trade-review-summary-edit {
+    color: var(--text-accent);
+  }
+
+  .journalit-trade-review-summary-footer {
+    --journalit-trade-review-summary-footer-inset: var(--safe-area-inset-bottom, 0px);
+    position: sticky;
+    bottom: calc(
+      var(--journalit-trade-review-summary-footer-inset) +
+        var(--journalit-trade-review-summary-footer-edge-offset, 0px)
+    );
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-top: 12px;
+    padding-bottom: max(
+      12px,
+      calc(var(--journalit-trade-review-summary-footer-status-bar, 0px) + var(--size-4-2))
+    );
+    border-top: 1px solid var(--background-modifier-border);
+    background: var(--background-primary);
+    transition: bottom 0.2s ease-out;
+  }
+
+  .journalit-trade-review-summary-footer::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    top: 100%;
+    height: var(--journalit-trade-review-summary-footer-inset);
+    background: var(--background-primary);
+    pointer-events: none;
+  }
+
+  .is-mobile.is-floating-nav:not(.is-hidden-nav) .journalit-trade-review-summary-footer {
+    --journalit-trade-review-summary-footer-inset: calc(
+      var(--navbar-height, 0px) + var(--safe-area-inset-bottom, 0px)
+    );
+  }
+
+  .journalit-trade-review-summary-open {
+    color: var(--text-muted);
+    font-size: var(--font-ui-small);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .journalit-trade-review-digest {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    line-height: 1.5;
+  }
+
+  .journalit-trade-review-digest p {
+    margin: 0;
+  }
+
+  .journalit-trade-review-digest-thread {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .journalit-trade-review-digest-thread:not(:last-child) {
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--background-modifier-border);
+  }
+
+  .journalit-trade-review-digest-entry {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .journalit-trade-review-digest-question {
+    color: var(--text-muted);
+    font-size: var(--font-ui-small);
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+
+  .journalit-trade-review-digest-branch {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    padding-left: 6px;
+  }
+
+  .journalit-trade-review-digest-elbow {
+    flex: none;
+    align-self: flex-start;
+    width: 12px;
+    height: 0.85em;
+    border-left: 1.5px solid var(--text-faint);
+    border-bottom: 1.5px solid var(--text-faint);
+  }
+
+  .journalit-trade-review-digest-pick {
+    min-width: 0;
+    color: var(--text-normal);
+    font-weight: 600;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+
+  .journalit-trade-review-digest-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 4px;
+  }
+
+  .journalit-trade-review-digest-head .journalit-trade-review-digest-question {
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+
+  .journalit-trade-review-digest-answer {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75em;
+    max-width: 62ch;
+    margin-left: 6px;
+    padding-left: 14px;
+    border-left: 1.5px solid var(--text-faint);
+    color: var(--text-normal);
+    line-height: 1.65;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .journalit-trade-review-digest-empty {
+    color: var(--text-faint);
+    font-style: italic;
+  }
+
+  .journalit-trade-review-digest button.journalit-icon-button.journalit-trade-review-digest-edit {
+    flex: none;
+    margin-block: -4px;
+    color: var(--text-faint);
+    opacity: 0;
+  }
+
+  .journalit-trade-review-digest-entry:hover button.journalit-icon-button.journalit-trade-review-digest-edit,
+  .journalit-trade-review-digest button.journalit-icon-button.journalit-trade-review-digest-edit:focus-visible {
+    opacity: 1;
+  }
+
+  @media (hover: none) {
+    .journalit-trade-review-digest button.journalit-icon-button.journalit-trade-review-digest-edit {
+      opacity: 1;
+    }
+  }
+
+  .journalit-trade-review-card-header button.journalit-icon-button.journalit-trade-review-open-note {
+    position: relative;
+    z-index: 1;
+    box-sizing: border-box;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    min-width: 0;
+    min-height: 24px;
+    margin-left: -0.35rem;
+    color: var(--text-muted);
+  }
+
+  .journalit-trade-review-card-header button.journalit-icon-button.journalit-trade-review-open-note:hover,
+  .journalit-trade-review-card-header button.journalit-icon-button.journalit-trade-review-open-note:focus-visible {
+    color: var(--text-normal);
   }
 
   .journalit-trade-review-card-header .journalit-weekly-drc-mark-reviewed-button {

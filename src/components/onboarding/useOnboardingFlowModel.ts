@@ -1,5 +1,3 @@
-
-
 import {
   useCallback,
   useEffect,
@@ -8,7 +6,7 @@ import {
   useState,
   useSyncExternalStore,
 } from 'react';
-import { Notice, Platform } from 'obsidian';
+import { Platform } from 'obsidian';
 import { t } from '../../lang/helpers';
 import { SETTINGS_TAB_IDS } from '../../settings/types';
 import type JournalitPlugin from '../../main';
@@ -38,6 +36,7 @@ import { useBackendProEntitlement } from '../../hooks/useBackendProEntitlement';
 import { DeviceFlowSignInModal } from '../auth/DeviceFlowSignInModal';
 import { ONBOARDING_VIEW_TYPE } from '../../views/OnboardingView';
 import type { PersonaliseAnswers } from './steps/PersonaliseStep';
+import { notifyError } from '../../utils/notify';
 
 const INACTIVE_SAMPLE_SNAPSHOT: DemoSessionSnapshot = {
   active: false,
@@ -48,7 +47,6 @@ const INACTIVE_SAMPLE_SNAPSHOT: DemoSessionSnapshot = {
 };
 const NOOP_SUBSCRIBE = (): (() => void) => () => undefined;
 const GET_INACTIVE_SNAPSHOT = () => INACTIVE_SAMPLE_SNAPSHOT;
-
 
 export function useOnboardingService(
   plugin: JournalitPlugin
@@ -63,7 +61,7 @@ export function useOnboardingService(
       })
       .catch((error: unknown) => {
         console.error('[Onboarding] Failed to load onboarding service:', error);
-        new Notice(t('notice.error.open-onboarding'));
+        notifyError(t('notice.error.open-onboarding'));
       });
     return () => {
       cancelled = true;
@@ -76,7 +74,6 @@ type BrokerCapabilitiesState =
   | { status: 'loading' }
   | { status: 'ready'; capabilities: TradeImportCapabilities }
   | { status: 'offline' };
-
 
 function useBrokerCapabilities(active: boolean): BrokerCapabilitiesState {
   const [state, setState] = useState<BrokerCapabilitiesState>({
@@ -239,7 +236,7 @@ export function useOnboardingFlowModel(
       await service.skip();
     } catch (error) {
       console.error('[Onboarding] Failed to skip onboarding:', error);
-      new Notice(t('onboarding.notice.skip-failed'));
+      notifyError(t('onboarding.notice.skip-failed'));
       return;
     }
     await closeOnboardingAndOpenHome();
@@ -256,7 +253,7 @@ export function useOnboardingFlowModel(
         '[Onboarding] Failed to record pending onboarding completion:',
         error
       );
-      new Notice(t('onboarding.notice.complete-failed'));
+      notifyError(t('onboarding.notice.complete-failed'));
       return false;
     }
   };
@@ -267,17 +264,14 @@ export function useOnboardingFlowModel(
     try {
       await plugin.openNavigationSidebar();
       setSidebarRevealed(true);
-      
       if (!Platform.isMobileApp && onboardingLeaf) {
         plugin.app.workspace.setActiveLeaf(onboardingLeaf, { focus: true });
       }
     } catch (error) {
       console.error('[Onboarding] Failed to open navigation sidebar:', error);
-      new Notice(t('notice.error.open-navigation-sidebar'));
+      notifyError(t('notice.error.open-navigation-sidebar'));
     }
   };
-
-  
 
   const openTradeSync = async (
     providerId?: NonNullable<OnboardingBrokerOption['syncProviderId']>
@@ -292,13 +286,11 @@ export function useOnboardingFlowModel(
       markUpgradeOrigin('onboarding', 'metatraderSync');
     } catch (error) {
       console.error('[Onboarding] Failed to open Trade Sync:', error);
-      new Notice(t('onboarding.notice.trade-sync-open-failed'));
+      notifyError(t('onboarding.notice.trade-sync-open-failed'));
     }
   };
 
   const openTradeImport = async (importBrokerId: string | undefined) => {
-    
-    
     setOnboardingTradeImportBroker(importBrokerId);
     try {
       await plugin.viewManager.openCSVImportView();
@@ -312,11 +304,7 @@ export function useOnboardingFlowModel(
       markUpgradeOrigin('onboarding', 'csvImport');
     } catch (error) {
       console.error('[Onboarding] Failed to open Trade Import:', error);
-      new Notice(
-        t('notice.error.open-csv-import', {
-          error: error instanceof Error ? error.message : String(error),
-        })
-      );
+      notifyError(t('notice.error.open-csv-import'), error);
     }
   };
 
@@ -326,7 +314,7 @@ export function useOnboardingFlowModel(
       await plugin.viewManager.openTradeFormView();
     } catch (error) {
       console.error('[Onboarding] Failed to open trade form:', error);
-      new Notice(t('notice.error.open-journalit'));
+      notifyError(t('notice.error.open-journalit'));
     }
   };
 
@@ -357,7 +345,12 @@ export function useOnboardingFlowModel(
             ...getSyncProviderOptions(),
             getUnlistedBrokerOption(),
           ]);
-        if (option?.method === 'sync' && option.syncProviderId) {
+        const importInstead = !isAuthenticated && option?.importBrokerId;
+        if (
+          option?.method === 'sync' &&
+          option.syncProviderId &&
+          !importInstead
+        ) {
           await openTradeSync(option.syncProviderId);
           return;
         }
@@ -374,9 +367,6 @@ export function useOnboardingFlowModel(
         }
         return;
       case 'file':
-        
-        
-        
         await openTradeImport(MANUAL_IMPORT_BROKER_ID);
         return;
       case undefined:
@@ -411,7 +401,7 @@ export function useOnboardingFlowModel(
         await applyOnboardingPersonalisation(plugin, service, merged);
       } catch (error) {
         console.error('[Onboarding] Failed to apply personalisation:', error);
-        new Notice(t('onboarding.notice.personalise-failed'));
+        notifyError(t('onboarding.notice.personalise-failed'));
       }
       await advance('personalise', nextAnswers);
       await routeToDestination({ ...data, answers: merged });
@@ -447,9 +437,6 @@ export function useOnboardingFlowModel(
         })
     : undefined;
 
-  
-  
-  
   const sampleStalled = isSamplePreparationStalled({
     onboardingStep: data.step,
     operationBusy: busy,
@@ -470,8 +457,6 @@ export function useOnboardingFlowModel(
       await leaveSampleJourney(plugin, service, sampleSnapshot.phase);
     });
 
-  
-  
   const handleRetrySample = handleExploreSample
     ? () =>
         handleExploreSample(

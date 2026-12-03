@@ -20,11 +20,9 @@ interface Field {
   display: string;
 }
 
-
 function fields(currencyCode: string, formatValue: Formatter) {
   const result: Field[] = [];
   const number = (value: number, kind: NumberKind) => {
-    
     const [coefficient, exponent = '0'] = value.toString().split('e');
     const percentagePrecision = Math.min(
       100,
@@ -705,7 +703,6 @@ export function correctionHistoryDiff(
       });
     }
   };
-  
   const beforeRules = before.rules.filter(isExecutableRule),
     afterRules = after.rules.filter(isExecutableRule);
   for (const kind of new Set(

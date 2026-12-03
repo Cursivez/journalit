@@ -1,7 +1,7 @@
 
 
 import React, { useCallback, useLayoutEffect, useRef, useState } from 'react';
-import { App, Component, Notice } from 'obsidian';
+import { App, Component } from 'obsidian';
 import { createRoot, Root } from 'react-dom/client';
 import JournalitPlugin from '../../../main';
 import { TradeForm } from './TradeForm';
@@ -28,6 +28,8 @@ import { TradeFormLayoutEditor } from './TradeFormLayoutEditor';
 import type { TradeFormLayoutSettings } from '../../../settings/types';
 import { Button } from '../../ui/Button';
 import { ChevronLeft } from '../../shared/icons/ObsidianIcon';
+import { formDataToPlanFields } from './plannedTradeFormData';
+import { notify, notifyError } from '../../../utils/notify';
 
 type TradeFormSubmissionData = TradeFormData &
   Record<string, unknown> & {
@@ -249,6 +251,21 @@ interface TradeFormDrawerContentModelParams {
   onSuccessfulSubmit: () => void;
 }
 
+async function linkPlan(
+  plugin: JournalitPlugin,
+  tradePath: string,
+  planPath: string | null
+): Promise<void> {
+  try {
+    await (
+      await plugin.serviceManager.getPlannedTradeService()
+    ).linkTrade(tradePath, planPath);
+  } catch (error) {
+    console.error('Failed to link the trade to its plan:', error);
+    notifyError(t('planned-trade.notice.link-failed'), error);
+  }
+}
+
 function useTradeFormDrawerContentModel({
   submittingRef,
   plugin,
@@ -266,6 +283,37 @@ function useTradeFormDrawerContentModel({
       setIsSubmitting(true);
       submittingRef.current = true;
 
+      if (data.isPlannedTrade === true) {
+        const plannedTradeService =
+          await plugin.serviceManager.getPlannedTradeService();
+        const fields = formDataToPlanFields(
+          data,
+          canonicalizeTradeTagSelection(
+            Array.isArray(initialData?.tags) ? initialData.tags : [],
+            Array.isArray(data.tags) ? data.tags : []
+          )
+        );
+        if (isEditMode) {
+          const { path, unlinkedTrades } = await plannedTradeService.updatePlan(
+            currentFilePathRef.current,
+            fields
+          );
+          currentFilePathRef.current = path;
+          notify(
+            unlinkedTrades.length > 0
+              ? t('planned-trade.notice.updated-unlinked', {
+                  count: String(unlinkedTrades.length),
+                })
+              : t('planned-trade.notice.updated')
+          );
+        } else {
+          await plannedTradeService.createPlan(fields, { open: true });
+          notify(t('planned-trade.notice.created'));
+        }
+        onSuccessfulSubmit();
+        return true;
+      }
+
       let outPath = '';
       const isMissedTrade = data.isMissedTrade === true;
       const originalTradeType = inferStoredTradeType({
@@ -280,7 +328,7 @@ function useTradeFormDrawerContentModel({
         originalTradeType !== requestedTradeType;
       if (canonicalTradeTypeChanged) {
         setIsSubmitting(false);
-        new Notice(t('notice.error.canonical-trade-type-change'));
+        notifyError(t('notice.error.canonical-trade-type-change'));
         return false;
       }
 
@@ -295,10 +343,7 @@ function useTradeFormDrawerContentModel({
 
       const formExits = (data.exits || []).map((exit) => ({
         ...exit,
-        hasExplicitPrice: resolveFormExitExplicitness(
-          exit,
-          data.useDirectPnLInput
-        ),
+        hasExplicitPrice: resolveFormExitExplicitness(exit),
       }));
       const hasExplicitExitPrice = resolveFormHasExplicitExitPrice(
         formExits,
@@ -370,6 +415,7 @@ function useTradeFormDrawerContentModel({
         stopLosses: data.stopLosses ?? [],
         takeProfits: data.takeProfits,
         riskAmount: data.riskAmount,
+        skipDefaultRiskAmount: data.skipDefaultRiskAmount,
         mae: data.mae,
         mfe: data.mfe,
         maePrice: data.maePrice,
@@ -483,19 +529,24 @@ function useTradeFormDrawerContentModel({
         });
         outPath = receipt.path;
         currentFilePathRef.current = outPath;
+        if (
+          !data.isBacktestTrade &&
+          (data.planPath ?? null) !== (initialData?.planPath ?? null)
+        ) {
+          await linkPlan(plugin, outPath, data.planPath ?? null);
+        }
 
-        new Notice(
-          t('notice.trade-updated', { type: tradeType, path: outPath })
-        );
+        notify(t('notice.trade-updated', { type: tradeType, path: outPath }));
       } else {
         outPath = await writer.create(
           requestedTradeType,
           toRegularTradeData(tradeData),
           { open: true }
         );
-        new Notice(
-          t('notice.trade-created', { type: tradeType, path: outPath })
-        );
+        if (data.planPath && !data.isBacktestTrade) {
+          await linkPlan(plugin, outPath, data.planPath);
+        }
+        notify(t('notice.trade-created', { type: tradeType, path: outPath }));
       }
 
       
@@ -513,27 +564,25 @@ function useTradeFormDrawerContentModel({
       onSuccessfulSubmit();
       return true;
     } catch (error: unknown) {
-      const tradeType = data.isBacktestTrade
-        ? t('form.trade-type.backtest')
-        : data.isMissedTrade
-          ? t('form.trade-type.missed')
-          : t('common.trade');
+      const tradeType = data.isPlannedTrade
+        ? t('form.trade-type.planned')
+        : data.isBacktestTrade
+          ? t('form.trade-type.backtest')
+          : data.isMissedTrade
+            ? t('form.trade-type.missed')
+            : t('common.trade');
       const action = isEditMode
         ? t('button.update').toLowerCase()
         : t('button.create').toLowerCase();
       console.error(`Failed to ${action} ${tradeType.toLowerCase()}:`, error);
-      const errorMessage =
-        error instanceof Error ? error.message : 'Unknown error';
-      new Notice(
+      notifyError(
         t(
           isEditMode
             ? 'notice.error.trade-update-failed'
             : 'notice.error.trade-create-failed',
-          {
-            type: tradeType,
-            error: errorMessage,
-          }
-        )
+          { type: tradeType }
+        ),
+        error
       );
       return false;
     } finally {
@@ -646,7 +695,9 @@ const TradeFormDrawerContent: React.FC<TradeFormDrawerContentProps> = ({
         page === 'customise'
           ? 'form.layout.modal-title'
           : isEditMode
-            ? 'button.update-trade'
+            ? initialData?.isPlannedTrade === true
+              ? 'planned-trade.button.update'
+              : 'button.update-trade'
             : 'command.add-trade'
       )}
       ownerDocument={ownerDocument}

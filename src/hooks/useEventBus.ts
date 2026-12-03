@@ -1,5 +1,3 @@
-
-
 import { useEffect, useRef } from 'react';
 import { eventBus } from '../services/events/EventBus';
 import type { EventName, EventMap, EventCallback } from '../services/events';
@@ -8,16 +6,13 @@ type EventBusHandler<K extends EventName> = EventMap[K] extends void
   ? EventCallback<K>
   : EventCallback<K>;
 
-
 export function useEventBus<K extends EventName>(
   event: K,
   handler: EventBusHandler<K>,
   enabled: boolean = true
 ): void {
-  
   const savedHandler = useRef<EventBusHandler<K>>(handler);
 
-  
   useEffect(() => {
     savedHandler.current = handler;
   }, [handler]);
@@ -25,19 +20,15 @@ export function useEventBus<K extends EventName>(
   useEffect(() => {
     if (!enabled) return;
 
-    
     const eventHandler: EventCallback<K> = (payload) => {
       void savedHandler.current(payload);
     };
 
-    
     const unsubscribe = eventBus.subscribe(event, eventHandler);
 
-    
     return unsubscribe;
   }, [event, enabled]);
 }
-
 
 export function useEventBusMultiple<K extends EventName>(
   events: K[],
@@ -62,7 +53,6 @@ export function useEventBusMultiple<K extends EventName>(
       unsubscribes.push(eventBus.subscribe(event, eventHandler));
     }
 
-    
     return () => {
       for (const unsubscribe of unsubscribes) {
         unsubscribe();

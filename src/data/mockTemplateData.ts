@@ -7,9 +7,11 @@ import {
   type MockTemplateStaticData,
   type MockTradeSource,
   type MissedTradeSource,
+  type TradePlanSource,
   type WeeklyGamePerformanceSource,
 } from './mockTemplateDataSchema';
 import { mockTemplateDataPack } from './compressedData.generated';
+import type { TradePlanRow } from '../components/reviewV2/widgets/TradePlansWidget';
 import { decodeCompressedJson } from '../utils/compressedData';
 
 let mockTemplateDataCache: MockTemplateStaticData | null = null;
@@ -44,6 +46,44 @@ function toWeeklyGamePerformance(
     weekStartDate: new Date(performance.weekStartDate),
     weekEndDate: new Date(performance.weekEndDate),
   };
+}
+
+function toTradePlanRow(
+  plan: TradePlanSource,
+  rangeStart: string
+): TradePlanRow {
+  return {
+    plan: {
+      path: `preview/trades/${plan.basename}.md`,
+      basename: plan.basename,
+      status: plan.status,
+      date: plan.date,
+      instrument: plan.instrument,
+      direction: plan.direction,
+      account: [],
+      setup: plan.setup,
+      tags: [],
+      entryPrice: plan.entryPrice,
+      positionSize: plan.positionSize,
+      stopLosses: plan.stops.map((price) => ({ price })),
+      takeProfits: plan.targets,
+      trigger: plan.trigger,
+      images: [],
+    },
+    linkedTrades: plan.linked.map((trade) => ({
+      ...trade,
+      path: `preview/trades/${trade.basename}.md`,
+    })),
+    writtenEarlier: plan.date < rangeStart,
+  };
+}
+
+function toTradePlanRows(plans: readonly TradePlanSource[]): TradePlanRow[] {
+  const rangeStart = plans.reduce(
+    (latest, plan) => (plan.date > latest ? plan.date : latest),
+    ''
+  );
+  return plans.map((plan) => toTradePlanRow(plan, rangeStart));
 }
 
 function toMissedTrade(trade: MissedTradeSource) {
@@ -452,6 +492,13 @@ function createPreviewDataBundle() {
     missedTradesDaily: mockMissedTradesDaily,
     missedTradesWeekly: mockMissedTradesWeekly,
 
+    tradePlans: {
+      daily: toTradePlanRows(staticData.tradePlansDaily),
+      weekly: staticData.tradePlansWeekly.map((plan) =>
+        toTradePlanRow(plan, '')
+      ),
+    },
+
     
     backtestTradesDaily: mockBacktestTradesDaily,
     backtestTradesWeekly: mockBacktestTradesWeekly,
@@ -541,6 +588,9 @@ export const previewDataBundle: PreviewDataBundle = {
   },
   get missedTradesWeekly() {
     return getPreviewDataBundle().missedTradesWeekly;
+  },
+  get tradePlans() {
+    return getPreviewDataBundle().tradePlans;
   },
   get backtestTradesDaily() {
     return getPreviewDataBundle().backtestTradesDaily;

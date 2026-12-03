@@ -8,7 +8,6 @@ interface CanonicalReviewNavigationOptions<Service> {
   open: (service: Service) => Promise<void>;
 }
 
-
 export async function openCanonicalReviewIfAllowed<Service>({
   plugin,
   autoCreate,

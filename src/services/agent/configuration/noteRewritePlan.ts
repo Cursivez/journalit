@@ -86,9 +86,7 @@ export interface TagRewritePlan {
   readonly mutations: readonly NoteRewriteNoteMutation<TagRewriteNoteCategory>[];
   readonly affectedTradeCount: number;
   readonly affectedSetupCount: number;
-  
   readonly affectedReviewCount: number;
-  
   readonly affectedOtherNoteCount: number;
   readonly affectedNoteCount: number;
 }
@@ -294,9 +292,7 @@ async function scanOwnedRewritePlan<
   settings: unknown;
   change: Change;
   ownedKeys: readonly string[];
-  
   structuredKeys: readonly string[];
-  
   additionalPaths?: readonly string[];
   rawSourceMatches: (token: string) => boolean;
   rewrite: (args: {
@@ -361,21 +357,14 @@ export async function scanTagRewritePlan(input: {
     settings: input.settings,
     change: input.change,
     ownedKeys: TAG_REWRITE_OWNED_KEYS,
-    
-    
     structuredKeys: [
       ...DAY_TRADE_FIELD_REWRITE_OWNED_KEYS,
       IMAGE_ANNOTATIONS_KEY,
     ],
     rawSourceMatches: (token) => storedTagValuesMatch(token, source),
-    
-    
     additionalPaths: [galleryAnnotationNotePath],
     rewrite: (args) => rewriteTagNote({ ...args, galleryAnnotationNotePath }),
     onCounted: (category) => {
-      
-      
-      
       if (category === 'note') otherNoteCount += 1;
       else if (category === 'drc' || isAnnotationOnlyTagCategory(category))
         reviewCount += 1;
@@ -421,7 +410,6 @@ export async function scanMistakeRewritePlan(input: {
     settings: input.settings,
     change: input.change,
     ownedKeys: MISTAKE_REWRITE_OWNED_KEYS,
-    
     structuredKeys: DAY_TRADE_FIELD_REWRITE_OWNED_KEYS,
     rawSourceMatches: (token) => normalizedEquals(token, source),
     rewrite: rewriteMistakeNote,

@@ -1,5 +1,3 @@
-
-
 import React, { useRef, useState, useEffect, memo } from 'react';
 import { TimeNode } from '../../services/tradelog/types';
 import { TradeLogNode } from './TradeLogNode';
@@ -23,7 +21,6 @@ interface LazyTradeLogNodeProps {
   isExpandedMode?: boolean;
 }
 
-
 let sharedObserver: IntersectionObserver | null = null;
 const observerCallbacks = new WeakMap<Element, () => void>();
 
@@ -43,7 +40,6 @@ const getSharedObserver = () => {
         });
       },
       {
-        
         rootMargin: '300px 0px',
         threshold: 0,
       }
@@ -71,7 +67,6 @@ export const LazyTradeLogNode = memo<LazyTradeLogNodeProps>(
     const [isVisible, setIsVisible] = useState(false);
     const placeholderRef = useRef<HTMLDivElement>(null);
 
-    
     const shouldRenderImmediately = depth === 0 || depth === 1;
 
     useEffect(() => {
@@ -96,10 +91,6 @@ export const LazyTradeLogNode = memo<LazyTradeLogNodeProps>(
     }, [shouldRenderImmediately]);
 
     if (!isVisible) {
-      
-      
-      
-      
       const nodeHeight = node.type === 'trade-group-header' ? 32 : 48;
 
       return (
@@ -113,7 +104,6 @@ export const LazyTradeLogNode = memo<LazyTradeLogNodeProps>(
       );
     }
 
-    
     return (
       <TradeLogNode
         node={node}

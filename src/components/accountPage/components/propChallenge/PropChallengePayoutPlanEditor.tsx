@@ -1,9 +1,5 @@
-
-
 import React, { useMemo, useState } from 'react';
-import { Notice } from 'obsidian';
 import { useAccountPageData } from '../../context/AccountPageDataContext';
-import { usePlugin } from '../../../../hooks/usePlugin';
 import { useDisplayFormatter } from '../../../../hooks/useDisplayPolicy';
 import { t } from '../../../../lang/helpers';
 import { savePropChallengeConfig } from '../../../../services/propChallenge/PropChallengePersistence';
@@ -12,11 +8,12 @@ import type {
   PropChallengePayoutPlan,
 } from '../../../../services/propChallenge/types';
 import { Button } from '../../../ui/Button';
-import { CollapsibleSection } from '../../../shared/CollapsibleSection';
+import { Accordion } from '../../../shared/Accordion';
 import { DropdownSelect } from '../../../shared/DropdownSelect';
+import { Input } from '../../../core/Input';
+import { notify, notifyError } from '../../../../utils/notify';
 
 type WithdrawalKind = 'full' | 'percent' | 'amount';
-
 
 function withdrawalValueIsValid(form: {
   kind: WithdrawalKind;
@@ -76,7 +73,6 @@ function withdrawalSummary(
   return t('account.prop-challenge.payout.plan.summary-full');
 }
 
-
 function payoutPlanSummary(
   plan: PropChallengePayoutPlan | undefined,
   money: (value: number) => string
@@ -114,14 +110,14 @@ function WithdrawalValueField({
               currency,
             })}
       </span>
-      <input
+      <Input
         type="number"
         min={0}
         max={kind === 'percent' ? 100 : undefined}
         step={kind === 'percent' ? '1' : '0.01'}
         value={value}
         aria-invalid={valueError ? true : undefined}
-        onChange={(event) => onChange(event.target.value)}
+        onChange={(nextValue: string) => onChange(nextValue)}
       />
       {valueError && (
         <span className="journalit-prop-payout-plan__error" role="alert">
@@ -136,8 +132,7 @@ export const PropChallengePayoutPlanEditor: React.FC<{
   challenge: PropChallengeConfig;
   currency: string;
 }> = ({ challenge, currency }) => {
-  const { accountPageData } = useAccountPageData();
-  const plugin = usePlugin();
+  const { accountPageData, accountPageService } = useAccountPageData();
   const { formatValue } = useDisplayFormatter();
   const plan = challenge.payoutPlan;
   const [form, setForm] = useState<PayoutPlanForm>(() => formFromPlan(plan));
@@ -159,8 +154,7 @@ export const PropChallengePayoutPlanEditor: React.FC<{
     []
   );
 
-  if (!plugin?.accountPageService || !accountPageData) return null;
-  const accountPageService = plugin.accountPageService;
+  if (!accountPageData) return null;
 
   const save = async () => {
     if (!withdrawalValueIsValid(form)) {
@@ -184,10 +178,10 @@ export const PropChallengePayoutPlanEditor: React.FC<{
         config: nextPlan ? { ...rest, payoutPlan: nextPlan } : rest,
         expectedConfig: challenge,
       });
-      new Notice(t('account.prop-challenge.payout.plan.saved'));
+      notify(t('account.prop-challenge.payout.plan.saved'));
     } catch (error) {
       console.error('Failed to save payout plan:', error);
-      new Notice(t('account.prop-challenge.actions.error'));
+      notifyError(t('account.prop-challenge.actions.error'));
     } finally {
       setSaving(false);
     }
@@ -207,11 +201,7 @@ export const PropChallengePayoutPlanEditor: React.FC<{
   ].join(' · ');
 
   return (
-    <CollapsibleSection
-      title={planTitle}
-      defaultOpen={false}
-      className="journalit-prop-payout-plan"
-    >
+    <Accordion title={planTitle} className="journalit-prop-payout-plan">
       <div className="journalit-prop-payout-plan__grid">
         <label>
           <span>
@@ -219,16 +209,16 @@ export const PropChallengePayoutPlanEditor: React.FC<{
               currency,
             })}
           </span>
-          <input
+          <Input
             type="number"
             min={0}
             step="0.01"
             value={form.minimum}
             placeholder="0"
-            onChange={(event) =>
+            onChange={(nextValue: string) =>
               setForm((current) => ({
                 ...current,
-                minimum: event.target.value,
+                minimum: nextValue,
               }))
             }
           />
@@ -271,6 +261,6 @@ export const PropChallengePayoutPlanEditor: React.FC<{
           {t('account.prop-challenge.payout.plan.save')}
         </Button>
       </div>
-    </CollapsibleSection>
+    </Accordion>
   );
 };

@@ -14,10 +14,45 @@ import { t } from '../../../lang/helpers';
 import { mergeClassNames } from '../../../utils/classNames';
 import { shareCaptureExcludeProps } from '../../../services/share/brandedCapture';
 import { useReviewReadOnly } from '../ReviewReadOnlyContext';
+import { BiasCheckPrompt } from './BiasCheckPrompt';
+import type { MarketBiasEntry } from '../../../services/reviews/marketBias';
+
+export interface MarkReviewedWidgetConfig {
+  biasCheck?: boolean;
+}
+
+export function parseMarkReviewedWidgetConfig(
+  source: string
+): MarkReviewedWidgetConfig {
+  const config: MarkReviewedWidgetConfig = {};
+  for (const line of source.split('\n')) {
+    const colonIndex = line.indexOf(':');
+    if (colonIndex <= 0) continue;
+    const key = line.substring(0, colonIndex).trim();
+    const value = line.substring(colonIndex + 1).trim();
+    if (key === 'biasCheck') config.biasCheck = value === 'true';
+  }
+  return config;
+}
+
+function resolveBiasCheck(
+  config: MarkReviewedWidgetConfig | undefined,
+  noteType: SupportedReviewType | null,
+  preview: boolean | undefined,
+  previewData: MarkReviewedPreviewData | undefined
+): { previewEntries: MarketBiasEntry[] | undefined } | null {
+  if (config?.biasCheck !== true) return null;
+  if (!preview)
+    return noteType === 'drc' ? { previewEntries: undefined } : null;
+  return previewData?.biasEntries
+    ? { previewEntries: previewData.biasEntries }
+    : null;
+}
 
 interface MarkReviewedWidgetProps {
   filePath: string;
   plugin: JournalitPlugin;
+  config?: MarkReviewedWidgetConfig;
   preview?: boolean;
   previewData?: MarkReviewedPreviewData;
 }
@@ -69,6 +104,80 @@ function getStringValue(
   return typeof value === 'string' ? value : null;
 }
 
+async function persistReviewStatus(
+  plugin: JournalitPlugin,
+  file: TFile,
+  noteType: SupportedReviewType | null,
+  newReviewed: boolean,
+  newReviewedAt: string | null
+): Promise<void> {
+  if (noteType === 'drc') {
+    
+    
+    const cache = plugin.app.metadataCache.getFileCache(file);
+    const currentEodReview = asRecord(cache?.frontmatter?.endOfDayReview) ?? {};
+    await plugin.drcService.updateDRCFrontmatter(
+      file.path,
+      {
+        endOfDayReview: {
+          ...currentEodReview,
+          reviewed: newReviewed,
+          reviewedAt: newReviewedAt,
+        },
+      },
+      'user-input'
+    );
+  } else if (noteType === 'weekly-review') {
+    
+    await plugin.weeklyReviewService.updateWeeklyReviewFrontmatter(file.path, {
+      reviewed: newReviewed,
+      reviewedAt: newReviewedAt,
+    });
+  } else if (noteType === 'monthly-review') {
+    
+    await plugin.monthlyReviewService.updateMonthlyReviewFrontmatter(
+      file.path,
+      {
+        reviewed: newReviewed,
+        reviewedAt: newReviewedAt,
+      }
+    );
+  } else if (noteType === 'quarterly-review') {
+    
+    const quarterlyService =
+      await plugin.serviceManager.getQuarterlyReviewService();
+    await quarterlyService.updateQuarterlyReviewFrontmatter(file.path, {
+      reviewed: newReviewed,
+      reviewedAt: newReviewedAt,
+    });
+  } else if (noteType === 'yearly-review') {
+    
+    const yearlyService = await plugin.serviceManager.getYearlyReviewService();
+    await yearlyService.updateYearlyReviewFrontmatter(file.path, {
+      reviewed: newReviewed,
+      reviewedAt: newReviewedAt,
+    });
+  }
+
+  
+  const typeMap: Record<
+    string,
+    'drc' | 'weekly' | 'monthly' | 'quarterly' | 'yearly'
+  > = {
+    drc: 'drc',
+    'weekly-review': 'weekly',
+    'monthly-review': 'monthly',
+    'quarterly-review': 'quarterly',
+    'yearly-review': 'yearly',
+  };
+  const normalizedType = typeMap[noteType ?? 'drc'] ?? 'drc';
+  eventBus.publish('review:changed', {
+    action: 'updated',
+    type: normalizedType,
+    filePath: file.path,
+  });
+}
+
 const formatTimestamp = (timestamp: string): string => {
   const dateFormat = getUserDateFormat();
   const date = new Date(timestamp);
@@ -83,6 +192,7 @@ const formatTimestamp = (timestamp: string): string => {
 export const MarkReviewedWidget: React.FC<MarkReviewedWidgetProps> = ({
   filePath,
   plugin,
+  config,
   preview,
   previewData,
 }) => {
@@ -219,76 +329,13 @@ export const MarkReviewedWidget: React.FC<MarkReviewedWidgetProps> = ({
     }));
 
     try {
-      if (noteType === 'drc') {
-        
-        
-        const cache = plugin.app.metadataCache.getFileCache(file);
-        const currentEodReview =
-          asRecord(cache?.frontmatter?.endOfDayReview) ?? {};
-        await plugin.drcService.updateDRCFrontmatter(
-          filePath,
-          {
-            endOfDayReview: {
-              ...currentEodReview,
-              reviewed: newReviewed,
-              reviewedAt: newReviewedAt,
-            },
-          },
-          'user-input'
-        );
-      } else if (noteType === 'weekly-review') {
-        
-        await plugin.weeklyReviewService.updateWeeklyReviewFrontmatter(
-          filePath,
-          {
-            reviewed: newReviewed,
-            reviewedAt: newReviewedAt,
-          }
-        );
-      } else if (noteType === 'monthly-review') {
-        
-        await plugin.monthlyReviewService.updateMonthlyReviewFrontmatter(
-          filePath,
-          {
-            reviewed: newReviewed,
-            reviewedAt: newReviewedAt,
-          }
-        );
-      } else if (noteType === 'quarterly-review') {
-        
-        const quarterlyService =
-          await plugin.serviceManager.getQuarterlyReviewService();
-        await quarterlyService.updateQuarterlyReviewFrontmatter(filePath, {
-          reviewed: newReviewed,
-          reviewedAt: newReviewedAt,
-        });
-      } else if (noteType === 'yearly-review') {
-        
-        const yearlyService =
-          await plugin.serviceManager.getYearlyReviewService();
-        await yearlyService.updateYearlyReviewFrontmatter(filePath, {
-          reviewed: newReviewed,
-          reviewedAt: newReviewedAt,
-        });
-      }
-
-      
-      const typeMap: Record<
-        string,
-        'drc' | 'weekly' | 'monthly' | 'quarterly' | 'yearly'
-      > = {
-        drc: 'drc',
-        'weekly-review': 'weekly',
-        'monthly-review': 'monthly',
-        'quarterly-review': 'quarterly',
-        'yearly-review': 'yearly',
-      };
-      const normalizedType = typeMap[noteType ?? 'drc'] ?? 'drc';
-      eventBus.publish('review:changed', {
-        action: 'updated',
-        type: normalizedType,
-        filePath,
-      });
+      await persistReviewStatus(
+        plugin,
+        file,
+        noteType,
+        newReviewed,
+        newReviewedAt
+      );
     } catch (error) {
       console.error(
         '[MarkReviewedWidget] Failed to update review status:',
@@ -335,8 +382,24 @@ export const MarkReviewedWidget: React.FC<MarkReviewedWidgetProps> = ({
     .filter(Boolean)
     .join(' ');
 
+  const biasCheck = resolveBiasCheck(config, noteType, preview, previewData);
+  const showBiasCheck = biasCheck !== null;
+
   return (
-    <div className="journalit-reviewv2-mark-reviewed-banner">
+    <div
+      className={mergeClassNames(
+        'journalit-reviewv2-mark-reviewed-banner',
+        showBiasCheck && 'journalit-reviewv2-mark-reviewed-banner--bias-check'
+      )}
+    >
+      {biasCheck && (
+        <BiasCheckPrompt
+          filePath={filePath}
+          plugin={plugin}
+          readOnly={readOnly}
+          previewEntries={biasCheck.previewEntries}
+        />
+      )}
       <div className="journalit-reviewv2-mark-reviewed-status-row">
         {reviewed ? (
           <CheckCircle2

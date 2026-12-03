@@ -35,6 +35,9 @@ export default defineConfig([
         project: ['./tsconfig.json'],
         tsconfigRootDir: import.meta.dirname,
       },
+      globals: {
+        __JOURNALIT_INTERNAL_BACKEND__: 'readonly',
+      },
     },
     plugins: {
       '@typescript-eslint': tsPlugin,
@@ -90,6 +93,7 @@ export default defineConfig([
       '@typescript-eslint/no-deprecated': 'error',
       'journalit/no-native-create-element': 'error',
       'journalit/no-range-detach': 'error',
+      'journalit/require-cap-aligned-indicator': 'error',
 
       'no-case-declarations': 'warn',
       'prefer-const': 'warn',
@@ -287,6 +291,11 @@ export default defineConfig([
           message:
             'Avoid window.require except in a guarded platform-specific helper.',
         },
+        {
+          selector: "NewExpression[callee.name='Notice']",
+          message:
+            'Show notices with notify()/notifyError() from src/utils/notify.ts so length and error layout stay consistent.',
+        },
       ],
 
       'no-restricted-properties': [
@@ -400,6 +409,12 @@ export default defineConfig([
     rules: {
       
       
+      'no-restricted-syntax': 'off',
+    },
+  },
+  {
+    files: ['src/utils/notify.ts', 'src/components/shared/undoNotice.tsx'],
+    rules: {
       'no-restricted-syntax': 'off',
     },
   },

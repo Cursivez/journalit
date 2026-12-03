@@ -1,5 +1,3 @@
-
-
 import type { TranslationKey } from '../../../../lang/helpers';
 import {
   AccountMergePlanError,
@@ -43,7 +41,6 @@ export function hasIncompleteAccountMergeRules(
     )
   );
 }
-
 
 export function accountMergeRulesIssue(
   hasIncompleteRules: boolean,
@@ -91,7 +88,6 @@ function createdTime(candidate: AccountMergeCandidate): number {
   return Number.isNaN(time) ? Number.POSITIVE_INFINITY : time;
 }
 
-
 export function sortCandidatesByCreatedDate(
   candidates: readonly AccountMergeCandidate[]
 ): AccountMergeCandidate[] {
@@ -107,7 +103,6 @@ interface AccountMergeDateOverrides {
   startedAt?: string;
   completedAt?: string;
 }
-
 
 export function findInvalidOverrideRow(
   overrides: readonly AccountMergeDateOverrides[]
@@ -125,8 +120,6 @@ export function findInvalidOverrideRow(
     ) {
       return index;
     }
-    
-    
     const nextStartedAt = overrides[index + 1]?.startedAt;
     const nextStarted = nextStartedAt ? Date.parse(nextStartedAt) : undefined;
     if (
@@ -140,7 +133,6 @@ export function findInvalidOverrideRow(
   }
   return undefined;
 }
-
 
 export function locatePlanErrorRow(
   input: AccountMergePlanInput,
@@ -162,7 +154,6 @@ interface MergedFromSummary {
   shown: string[];
   extra: number;
 }
-
 
 export function summarizeMergedFrom(
   names: readonly string[],

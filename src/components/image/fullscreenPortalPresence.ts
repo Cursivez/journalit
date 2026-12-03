@@ -1,5 +1,3 @@
-
-
 export const OPEN_FULLSCREEN_PORTAL_SELECTORS = [
   '#journalit-fullscreen-portal:not(:empty)',
   '.journalit-fullscreen-portal-container:not(:empty)',

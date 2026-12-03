@@ -1,4 +1,3 @@
-
 import type { Layout } from '../shared/gridLayout/reactGridLayoutCompat';
 import {
   GRID_COLS,
@@ -16,8 +15,6 @@ const HOME_LANES: Record<BreakpointKey, number> = {
   xs: 1,
   xxs: 1,
 };
-
-
 
 const HOME_DEFAULT_ROWS = {
   gettingStarted: 9,
@@ -48,7 +45,6 @@ export const DEFAULT_HOME_WIDGETS: HomeDefaultWidgetId[] = [
   'positionSize',
   'recentItems',
 ];
-
 
 export function buildHomeLayouts(
   placements: readonly HomeWidgetPlacement[]

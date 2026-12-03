@@ -1,4 +1,3 @@
-
 export const PAYMENT_RECOVERY_BANNER_STYLES = `
   .journalit-payment-recovery-banner {
     --journalit-payment-recovery-tone: var(--journalit-status-warning);

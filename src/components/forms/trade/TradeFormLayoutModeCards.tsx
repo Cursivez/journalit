@@ -1,5 +1,3 @@
-
-
 import React from 'react';
 import { Select } from '../../core/Select';
 import { SegmentedControl } from '../../shared/SegmentedControl';
@@ -175,7 +173,6 @@ interface EntryPreferenceCardsProps {
   onChange: (change: Partial<TradeFormEntryPreferences>) => void;
 }
 
-
 export function EntryPreferenceCards({
   entry,
   onChange,
@@ -214,7 +211,6 @@ export function EntryPreferenceCards({
 }
 
 type MaeMfeInputMode = TradeFormEntryPreferences['maeMfeInputMode'];
-
 
 export function MaeMfeEntryControl({
   value,

@@ -1,5 +1,3 @@
-
-
 import type JournalitPlugin from '../../main';
 import type { CustomFieldDefinition } from '../../types/customFields';
 import { isSampleOwnedFrontmatter } from '../../demo/DemoOwnership';
@@ -17,15 +15,11 @@ interface ConversionFailure {
 }
 
 export interface ConversionRunResult {
-  
   written: string[];
-  
   changed: string[];
   failed: ConversionFailure[];
-  
   fieldChanged: boolean;
 }
-
 
 export type FieldRemoval = 'removed' | 'kept' | 'delete-failed';
 
@@ -34,7 +28,6 @@ export type ConversionProgress = (done: number, total: number) => void;
 export class CustomFieldConversionService {
   constructor(private readonly plugin: JournalitPlugin) {}
 
-  
   collectNotes(field: CustomFieldDefinition): RatingConversionNote[] {
     const { app, tradeService } = this.plugin;
     const notes: RatingConversionNote[] = [];
@@ -42,7 +35,6 @@ export class CustomFieldConversionService {
       const frontmatter = app.metadataCache.getFileCache(file)?.frontmatter;
       if (
         !frontmatter ||
-        
         !(
           tradeService.feedsTradeData(file.path, frontmatter) ||
           tradeService.feedsMissedTradeData(file.path, frontmatter)
@@ -63,7 +55,6 @@ export class CustomFieldConversionService {
     return notes;
   }
 
-  
   convert(
     field: CustomFieldDefinition,
     plan: readonly PlannedRatingNote[],
@@ -80,7 +71,6 @@ export class CustomFieldConversionService {
     }));
   }
 
-  
   async removeConvertedField(
     field: CustomFieldDefinition,
     plan: readonly PlannedRatingNote[],
@@ -99,8 +89,6 @@ export class CustomFieldConversionService {
     ) {
       return { ...result, field: 'kept' };
     }
-    
-    
     const planned = new Set(plan.map((note) => note.path));
     const unplanned = this.collectNotes(field).flatMap((note) =>
       !planned.has(note.path) && readSourceValueKey(note.value) !== null
@@ -125,8 +113,6 @@ export class CustomFieldConversionService {
         '[Journalit] Failed to delete converted custom field',
         error
       );
-      
-      
       if (customFieldsService.getField(field.id) !== undefined) {
         return { ...result, field: 'delete-failed' };
       }
@@ -134,7 +120,6 @@ export class CustomFieldConversionService {
     return { ...result, field: 'removed' };
   }
 
-  
   private isFieldCurrent(field: CustomFieldDefinition): boolean {
     const current = this.plugin.customFieldsService.getField(field.id);
     return (
@@ -161,8 +146,6 @@ export class CustomFieldConversionService {
       fieldChanged: false,
     };
     onProgress?.(0, notes.length);
-    
-    
     for (const [index, note] of notes.entries()) {
       if (result.fieldChanged || !this.isFieldCurrent(field)) {
         result.fieldChanged = true;
@@ -173,7 +156,6 @@ export class CustomFieldConversionService {
           await this.plugin.tradeService.updateTradeJournalFieldsFromCurrent(
             note.path,
             (current) => {
-              
               if (!this.isFieldCurrent(field)) {
                 result.fieldChanged = true;
                 return {};

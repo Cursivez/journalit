@@ -1,6 +1,4 @@
-
-
-import { Plugin, Notice } from 'obsidian';
+import { Plugin } from 'obsidian';
 import { t } from '../lang/helpers';
 import { ErrorHandler } from '../utils/errorHandler';
 import type { JournalitSettings } from '../settings/types';
@@ -20,6 +18,7 @@ import {
   type CustomFieldTradeLogDropdownSortMode,
   type CustomFieldTradeLogSettings,
 } from '../types/customFields';
+import { notify } from '../utils/notify';
 
 export interface CustomFieldKeyMigration {
   fieldId: string;
@@ -31,9 +30,7 @@ const CUSTOM_FIELD_KEY_MIGRATION_KEY_SET = new Set<string>(
   CUSTOM_FIELD_KEY_MIGRATION_KEYS
 );
 
-
 interface CustomFieldsServiceConfig {
-  
   namespace?: string;
 }
 
@@ -88,12 +85,10 @@ function parseFieldOptionsStorage(value: unknown): CustomFieldOptionsStorage {
   return storage;
 }
 
-
 interface JournalitPluginInstance extends Plugin {
   settings: JournalitSettings;
   saveSettings(): Promise<void>;
 }
-
 
 export class CustomFieldsService {
   private plugin: JournalitPluginInstance;
@@ -101,37 +96,30 @@ export class CustomFieldsService {
   private fieldOptions: CustomFieldOptionsStorage = {};
   private namespace: string = '';
 
-  
   constructor(
     plugin: JournalitPluginInstance,
     config?: CustomFieldsServiceConfig
   ) {
     this.plugin = plugin;
 
-    
     if (config?.namespace) {
       this.namespace = config.namespace;
     }
 
-    
     this.loadFields();
     this.loadFieldOptions();
   }
 
-  
   private getFieldsKey(): string {
     return this.namespace
       ? `customTradeFields_${this.namespace}`
       : 'customTradeFields';
   }
 
-  
   private loadFields(): void {
     try {
-      
       const fieldsKey = this.getFieldsKey();
 
-      
       const pluginInstance = this.plugin;
 
       const storedFieldsData = getSettingsValue(
@@ -140,13 +128,11 @@ export class CustomFieldsService {
       );
 
       if (isRecord(storedFieldsData)) {
-        
         const loadedFields = {
           ...DEFAULT_CUSTOM_FIELDS_DATA,
           ...storedFieldsData,
         };
 
-        
         const fields = Array.isArray(loadedFields.fields)
           ? loadedFields.fields
           : [];
@@ -169,7 +155,6 @@ export class CustomFieldsService {
         !this.namespace &&
         isRecord(pluginInstance.settings.customTradeFields)
       ) {
-        
         const loadedFields = {
           ...DEFAULT_CUSTOM_FIELDS_DATA,
           ...pluginInstance.settings.customTradeFields,
@@ -199,12 +184,9 @@ export class CustomFieldsService {
         error,
         ErrorHandler.createContext('load custom fields')
       );
-      
       this.fields = { ...DEFAULT_CUSTOM_FIELDS_DATA };
     }
   }
-
-  
 
   private isValidFieldDefinition(
     field: unknown
@@ -268,33 +250,28 @@ export class CustomFieldsService {
     return Object.keys(normalized).length > 0 ? normalized : undefined;
   }
 
-  
   validateRegexPattern(pattern: string): boolean {
     if (!pattern) return true;
 
     try {
-      
       const dangerousPatterns = [
-        /\(\?!.\*\)\.\*/, 
-        /\(\.\*\)\+/, 
-        /\.\*\.\*/, 
-        /\(\.\+\)\+/, 
-        /\(\?!.\+\)\.\+/, 
+        /\(\?!.\*\)\.\*/,
+        /\(\.\*\)\+/,
+        /\.\*\.\*/,
+        /\(\.\+\)\+/,
+        /\(\?!.\+\)\.\+/,
       ];
 
-      
       for (const dangerous of dangerousPatterns) {
         if (dangerous.test(pattern)) {
           return false;
         }
       }
 
-      
       const start = Date.now();
       new RegExp(pattern);
       const duration = Date.now() - start;
 
-      
       if (duration > 50) {
         return false;
       }
@@ -310,31 +287,23 @@ export class CustomFieldsService {
     }
   }
 
-  
   private async saveFields(): Promise<void> {
     try {
-      
       const fieldsKey = this.getFieldsKey();
 
-      
       const pluginInstance = this.plugin;
 
-      
       if (pluginInstance.settings) {
-        
         pluginInstance.settings[fieldsKey] = { ...this.fields };
 
-        
         await pluginInstance.saveSettings();
       } else {
-        
         const existingData = (await this.plugin.loadData()) as unknown;
         const existingRecord = isRecord(existingData) ? existingData : {};
         const updatedData = { ...existingRecord, [fieldsKey]: this.fields };
         await this.plugin.saveData(updatedData);
       }
 
-      
       this.plugin.app.workspace.trigger(
         'journalit-custom-fields-changed',
         this.fields
@@ -348,7 +317,6 @@ export class CustomFieldsService {
     }
   }
 
-  
   getFields(): CustomFieldDefinition[] {
     return [...this.fields.fields].sort((a, b) => a.order - b.order);
   }
@@ -366,7 +334,6 @@ export class CustomFieldsService {
     );
   }
 
-  
   getField(fieldId: string): CustomFieldDefinition | undefined {
     return this.fields.fields.find((field) => field.id === fieldId);
   }
@@ -434,7 +401,6 @@ export class CustomFieldsService {
     }
   }
 
-  
   async addField(
     fieldDefinition: Partial<CustomFieldDefinition>
   ): Promise<CustomFieldDefinition> {
@@ -443,7 +409,6 @@ export class CustomFieldsService {
       (f) => f.fieldKey || labelToFieldKey(f.label)
     );
 
-    
     if (
       fieldDefinition.validation?.pattern &&
       !this.validateRegexPattern(fieldDefinition.validation.pattern)
@@ -510,7 +475,6 @@ export class CustomFieldsService {
     return newField;
   }
 
-  
   async updateField(
     fieldId: string,
     updates: Partial<CustomFieldDefinition>
@@ -524,7 +488,6 @@ export class CustomFieldsService {
       return null;
     }
 
-    
     if (
       updates.validation?.pattern &&
       !this.validateRegexPattern(updates.validation.pattern)
@@ -561,9 +524,6 @@ export class CustomFieldsService {
       }
     }
 
-    
-    
-    
     if (updates.fieldKey !== undefined) {
       const existingField = this.fields.fields[fieldIndex];
       if (updates.fieldKey !== existingField.fieldKey) {
@@ -577,7 +537,6 @@ export class CustomFieldsService {
         throw error;
       }
 
-      
       const otherFields = this.fields.fields.filter(
         (_, index) => index !== fieldIndex
       );
@@ -601,11 +560,10 @@ export class CustomFieldsService {
     const nextFieldType: CustomFieldType = updates.type ?? existingField.type;
     const hasTradeLogUpdate = 'tradeLog' in updates;
 
-    
     this.fields.fields[fieldIndex] = {
       ...existingField,
       ...updates,
-      id: fieldId, 
+      id: fieldId,
       tradeLog: this.normalizeTradeLogSettings(
         hasTradeLogUpdate ? updates.tradeLog : existingField.tradeLog,
         nextFieldType
@@ -616,7 +574,6 @@ export class CustomFieldsService {
     return this.fields.fields[fieldIndex];
   }
 
-  
   async removeField(fieldId: string): Promise<boolean> {
     const initialLength = this.fields.fields.length;
     this.fields.fields = this.fields.fields.filter(
@@ -625,7 +582,6 @@ export class CustomFieldsService {
 
     if (this.fields.fields.length < initialLength) {
       await this.saveFields();
-      
       await this.removeAllFieldOptions(fieldId);
       return true;
     }
@@ -633,14 +589,12 @@ export class CustomFieldsService {
     return false;
   }
 
-  
   async reorderFields(fieldIds: string[]): Promise<void> {
     const fieldMap = new Map(
       this.fields.fields.map((field) => [field.id, field])
     );
     const reorderedFields: CustomFieldDefinition[] = [];
 
-    
     fieldIds.forEach((id, index) => {
       const field = fieldMap.get(id);
       if (field) {
@@ -652,7 +606,6 @@ export class CustomFieldsService {
       }
     });
 
-    
     fieldMap.forEach((field) => {
       reorderedFields.push({
         ...field,
@@ -663,8 +616,6 @@ export class CustomFieldsService {
     this.fields.fields = reorderedFields;
     await this.saveFields();
   }
-
-  
 
   validateFieldValues(values: { [fieldId: string]: unknown }): {
     [fieldId: string]: string;
@@ -682,46 +633,38 @@ export class CustomFieldsService {
     return errors;
   }
 
-  
   getFieldsByType(type: CustomFieldType): CustomFieldDefinition[] {
     return this.getFields().filter((field) => field.type === type);
   }
 
-  
   hasFields(): boolean {
     return this.fields.fields.length > 0;
   }
 
-  
   async resetFields(): Promise<void> {
     this.fields.fields = [];
     await this.saveFields();
   }
 
-  
   exportFields(): string {
     return JSON.stringify(this.fields, null, 2);
   }
 
-  
   async importFields(jsonData: string): Promise<void> {
     try {
       const importedRecord = parseCustomFieldsImport(jsonData);
 
-      
       if (!importedRecord || !Array.isArray(importedRecord.fields)) {
         throw new Error('Invalid custom fields data format');
       }
       const importedFields: unknown[] = importedRecord.fields;
 
-      
       const validFields = importedFields.filter(
         (field): field is CustomFieldDefinition => {
           if (!this.isValidFieldDefinition(field)) {
             return false;
           }
 
-          
           if (
             field.validation?.pattern &&
             !this.validateRegexPattern(field.validation.pattern)
@@ -737,7 +680,7 @@ export class CustomFieldsService {
       );
 
       if (validFields.length !== importedFields.length) {
-        new Notice(
+        notify(
           t('settings.customization.custom-fields.notice.import-summary', {
             validCount: String(validFields.length),
             totalCount: String(importedFields.length),
@@ -753,7 +696,7 @@ export class CustomFieldsService {
         .sort((a, b) => a.order - b.order);
       await this.saveFields();
 
-      new Notice(
+      notify(
         t('notice.custom-fields-imported', {
           count: String(validFields.length),
         })
@@ -767,16 +710,12 @@ export class CustomFieldsService {
     }
   }
 
-  
-
-  
   private getFieldOptionsKey(): string {
     return this.namespace
       ? `customFieldOptions_${this.namespace}`
       : 'customFieldOptions';
   }
 
-  
   private loadFieldOptions(): void {
     try {
       const optionsKey = this.getFieldOptionsKey();
@@ -794,18 +733,15 @@ export class CustomFieldsService {
     }
   }
 
-  
   private async saveFieldOptions(): Promise<void> {
     try {
       const optionsKey = this.getFieldOptionsKey();
       const pluginInstance = this.plugin;
 
-      
       if (pluginInstance.settings) {
         pluginInstance.settings[optionsKey] = { ...this.fieldOptions };
         await pluginInstance.saveSettings();
       } else {
-        
         const existingData = (await this.plugin.loadData()) as unknown;
         const existingRecord = isRecord(existingData) ? existingData : {};
         const updatedData = {
@@ -823,24 +759,20 @@ export class CustomFieldsService {
     }
   }
 
-  
   getFieldOptions(fieldId: string): string[] {
     return this.fieldOptions[fieldId] || [];
   }
 
-  
   async addFieldOption(fieldId: string, option: string): Promise<boolean> {
     const cleanOption = option.trim();
     if (!cleanOption) {
       return false;
     }
 
-    
     if (!this.fieldOptions[fieldId]) {
       this.fieldOptions[fieldId] = [];
     }
 
-    
     const exists = this.fieldOptions[fieldId].some(
       (existing) => existing.toLowerCase() === cleanOption.toLowerCase()
     );
@@ -849,14 +781,12 @@ export class CustomFieldsService {
       return false;
     }
 
-    
     this.fieldOptions[fieldId].push(cleanOption);
     await this.saveFieldOptions();
 
     return true;
   }
 
-  
   async removeFieldOption(fieldId: string, option: string): Promise<boolean> {
     if (!this.fieldOptions[fieldId]) {
       return false;
@@ -876,7 +806,6 @@ export class CustomFieldsService {
     return removed;
   }
 
-  
   async removeAllFieldOptions(fieldId: string): Promise<void> {
     if (this.fieldOptions[fieldId]) {
       delete this.fieldOptions[fieldId];
@@ -884,7 +813,6 @@ export class CustomFieldsService {
     }
   }
 
-  
   getFieldsWithCustomOptions(): CustomFieldDefinition[] {
     return this.getFields().filter(
       (field) =>

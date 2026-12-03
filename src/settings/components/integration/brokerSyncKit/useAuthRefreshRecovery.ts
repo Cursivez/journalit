@@ -1,5 +1,3 @@
-
-
 import { useEffect } from 'react';
 import type JournalitPlugin from '../../../../main';
 import { subscribeAuthRefreshCircuit } from '../../../../services/backend/TokenManager';

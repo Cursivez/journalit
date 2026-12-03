@@ -37,40 +37,28 @@ body.is-frameless .journalit-update-popup {
   pointer-events: auto;
 }
 
-.journalit-update-popup .journalit-update-popup__close {
+
+.journalit-update-popup button.journalit-icon-button.journalit-update-popup__close {
   position: absolute;
   top: 12px;
   inset-inline-end: 12px;
   z-index: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   width: 26px;
   height: 26px;
   padding: 0;
-  border: 1px solid var(--background-modifier-border);
-  border-radius: 50%;
   background: var(--background-secondary);
   color: var(--text-muted);
-  box-shadow: none;
-  cursor: pointer;
 }
 
-.journalit-update-popup .journalit-update-popup__close:hover {
+.journalit-update-popup button.journalit-icon-button.journalit-update-popup__close:hover {
   color: var(--text-normal);
   background: var(--background-modifier-hover);
-}
-
-.journalit-update-popup__close svg {
-  display: block;
-  width: 16px;
-  height: 16px;
-  flex-shrink: 0;
 }
 
 .journalit-update-popup__scroll {
   min-height: 0;
   overflow-y: auto;
+  scrollbar-gutter: stable;
   overscroll-behavior: contain;
 }
 
@@ -139,55 +127,6 @@ body.is-frameless .journalit-update-popup {
   padding: 14px 16px;
   border-top: 1px solid var(--background-modifier-border);
   background: var(--background-primary);
-}
-
-.journalit-update-popup .journalit-update-popup__dismiss {
-  padding: 0;
-  border: none;
-  background: transparent;
-  box-shadow: none;
-  color: var(--text-muted);
-  font-size: 13px;
-  cursor: pointer;
-}
-
-.journalit-update-popup .journalit-update-popup__dismiss:hover {
-  color: var(--text-normal);
-}
-
-.journalit-update-popup .journalit-update-popup__more {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 12px;
-  border: none;
-  border-radius: 6px;
-  background: var(--interactive-accent);
-  box-shadow: none;
-  color: var(--text-on-accent);
-  font-size: 12px;
-  font-weight: 500;
-  letter-spacing: 0.01em;
-  transition: background 0.2s ease;
-  cursor: pointer;
-}
-
-.journalit-update-popup .journalit-update-popup__more:hover {
-  background: var(--interactive-accent-hover);
-  color: var(--text-on-accent);
-}
-
-.journalit-update-popup__more-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 14px;
-  height: 14px;
-}
-
-.journalit-update-popup__more-icon svg {
-  width: 14px;
-  height: 14px;
 }
 
 .journalit-update-popup button:focus-visible {

@@ -1,5 +1,3 @@
-
-
 import { syncServerDeletedTrades } from './ServerDeletedTradeSync';
 import type JournalitPlugin from '../../main';
 import { generateUUID } from '../../utils/uuid';
@@ -98,8 +96,6 @@ export class TradeProjectionSyncService {
       if (this.stopped || this.activeSync) return;
       const initiatingOwnerUserId = getTradeProjectionOwnerId(this.plugin);
       if (!initiatingOwnerUserId) return;
-      
-      
       void syncServerDeletedTrades(this.plugin)
         .catch((error: unknown) => {
           console.warn(
@@ -161,7 +157,6 @@ export class TradeProjectionSyncService {
     }
   }
 
-  
   async syncRemappedAccountProjections(
     accountBindings: BrokerSyncAccountBinding[],
     operation?: BrokerClientOperationContext
@@ -204,7 +199,6 @@ export class TradeProjectionSyncService {
     return this.runConnectionSync(this.tradovate, connectionId, operation);
   }
 
-  
   syncRithmicConnection(
     connectionId: string,
     operation?: BrokerClientOperationContext
@@ -212,7 +206,6 @@ export class TradeProjectionSyncService {
     return this.runConnectionSync(this.rithmic, connectionId, operation);
   }
 
-  
   syncCTraderConnection(
     connectionId: string,
     operation?: BrokerClientOperationContext
@@ -269,7 +262,6 @@ export class TradeProjectionSyncService {
     return this.runSyncAll(this.tradovate, connectionIds);
   }
 
-  
   syncRithmicAll(connectionIds: string[]): Promise<BrokerSyncAllResult> {
     return this.runSyncAll(this.rithmic, connectionIds);
   }
@@ -308,7 +300,6 @@ export class TradeProjectionSyncService {
     return status;
   }
 
-  
   syncCTraderAll(connectionIds: string[]): Promise<BrokerSyncAllResult> {
     return this.runSyncAll(this.ctrader, connectionIds);
   }

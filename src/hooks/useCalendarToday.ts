@@ -1,12 +1,9 @@
-
-
 import { useEffect, useEffectEvent, useState } from 'react';
 
 const startOfToday = (): Date => {
   const now = new Date();
   return new Date(now.getFullYear(), now.getMonth(), now.getDate());
 };
-
 
 export function useCalendarToday(onDayChange?: () => void): Date {
   const [today, setToday] = useState(startOfToday);

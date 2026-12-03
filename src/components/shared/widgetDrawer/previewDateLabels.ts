@@ -1,5 +1,3 @@
-
-
 import { t } from '../../../lang/helpers';
 
 const MONTH_SHORT_KEYS = [
@@ -17,7 +15,6 @@ const MONTH_SHORT_KEYS = [
   'calendar.month.dec',
 ] as const;
 
-
 const DAY_KEYS = [
   'calendar.day.sun',
   'calendar.day.mon',
@@ -27,7 +24,6 @@ const DAY_KEYS = [
   'calendar.day.fri',
   'calendar.day.sat',
 ] as const;
-
 
 const CALENDAR_WEEKDAY_KEYS = [
   'calendar.weekday.sun',
@@ -39,18 +35,14 @@ const CALENDAR_WEEKDAY_KEYS = [
   'calendar.weekday.sat',
 ] as const;
 
-
 export const previewMonthShort = (month: number): string =>
   t(MONTH_SHORT_KEYS[month]);
-
 
 export const previewDayLabel = (weekday: number): string =>
   t(DAY_KEYS[weekday]);
 
-
 export const previewCalendarWeekday = (weekday: number): string =>
   t(CALENDAR_WEEKDAY_KEYS[weekday]);
-
 
 export const previewDateTick = (day: number, month: number): string =>
   `${day} ${previewMonthShort(month)}`;

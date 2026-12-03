@@ -29,12 +29,9 @@ export interface AccountProgressListWidgetProps<TStatus extends string> {
   getCompleteLabel?: (item: AccountProgressListItem<TStatus>) => string;
   completePercentageClassName?: string;
   onAccountClick: (accountName: string) => void;
-  
   onConfigure?: () => void;
-  
   configureRef?: React.Ref<HTMLButtonElement>;
 }
-
 
 const ConfigureChevron: React.FC<{
   title: string;
@@ -49,7 +46,6 @@ const ConfigureChevron: React.FC<{
       widget: title,
     })}
     onClick={(event) => {
-      
       event.preventDefault();
       onConfigure();
     }}
@@ -58,7 +54,6 @@ const ConfigureChevron: React.FC<{
   </button>
 );
 
-
 export const showNameIfTruncated = (event: React.MouseEvent<HTMLElement>) => {
   const el = event.currentTarget;
   const truncated = el.scrollWidth > el.clientWidth;
@@ -66,7 +61,6 @@ export const showNameIfTruncated = (event: React.MouseEvent<HTMLElement>) => {
     placement: 'top',
   });
 };
-
 
 const configureOnClick =
   (onConfigure: (() => void) | undefined) =>
@@ -194,7 +188,6 @@ export function AccountProgressListWidget<TStatus extends string>({
               role="button"
               tabIndex={0}
               onClick={(e) => {
-                
                 e.preventDefault();
                 onAccountClick(item.accountName);
               }}

@@ -5,7 +5,6 @@ interface PropChallengeRuleBase {
 
 export type PropChallengeRule =
   | (PropChallengeRuleBase & {
-      
       kind: 'manual_review';
       reason: string;
       amount?: number;
@@ -14,12 +13,10 @@ export type PropChallengeRule =
       kind: 'profit_target';
       amount: number;
       targetType: 'absolute' | 'percentage';
-      
       creditWithdrawals?: boolean;
     })
   | (PropChallengeRuleBase & {
       kind: 'drawdown';
-      
       reviewRequired?: string;
       mode: 'static' | 'eod_trailing' | 'intraday_trailing';
       amount: number;
@@ -28,25 +25,19 @@ export type PropChallengeRule =
   | (PropChallengeRuleBase & {
       kind: 'daily_loss_limit';
       amount: number;
-      
       breachAction?: 'fail' | 'suspend_until_next_session';
-      
       profitThresholdPercent?: number;
       amountAfterThreshold?: number;
-      
       scaleAtBalance?: number;
       scaledAmountPercentOfPeakEodProfit?: number;
-      
       lossTiers?: Array<{ profit: number; amount: number }>;
       profitBasis?: 'cumulative_trade_profit' | 'current_account_profit';
     })
   | (PropChallengeRuleBase & {
-      
       kind: 'daily_profit_cap';
       amount: number;
     })
   | (PropChallengeRuleBase & {
-      
       kind: 'live_review_daily_profit';
       amount: number;
     })
@@ -62,9 +53,7 @@ export type PropChallengeRule =
   | (PropChallengeRuleBase & {
       kind: 'consistency';
       maxBestDayPercent: number;
-      
       comparison?: 'strictly_below';
-      
       consistencyCushionPercent?: number;
     })
   | (PropChallengeRuleBase & {
@@ -93,14 +82,12 @@ export type PropChallengeRule =
           }
       ));
 
-
 export type ExecutablePropChallengeRule = Exclude<
   PropChallengeRule,
   { kind: 'max_position_size' }
 >;
 
 interface PositionSizeCounting {
-  
   microsPerContract?: 10;
 }
 
@@ -129,9 +116,7 @@ export type PropChallengePayoutAvailability =
       kind: 'profit_above_balance_floor';
       balanceFloor: number;
       requestPercent: number;
-      
       belowFloorAllowance?: number;
-      
       appliesToFirstPayouts?: number;
     };
 
@@ -141,7 +126,6 @@ export type PropChallengePayoutMaximum =
   | {
       kind: 'fixed';
       amount: number;
-      
       appliesToFirstPayouts?: number;
     }
   | { kind: 'first_fixed_then_none'; amount: number }
@@ -169,7 +153,6 @@ export type PropChallengeProfitSplit =
       atOrAbovePercent: number;
     }
   | {
-      
       kind: 'account_profit_marginal';
       belowPercent: number;
       thresholdProfit: number;
@@ -218,13 +201,11 @@ export type PropChallengePayoutAftermath =
     };
 
 export interface PropChallengePayoutPolicy {
-  
   reviewRequired?: string;
   consistencyBasis?: 'lifetime_gross_profit';
   version: number;
   source: string;
   cycle: PropChallengePayoutCycle;
-  
   qualifyingDays?: { days: number; minimumDailyProfit: number };
   minimumElapsedHours?: number;
   minimumBalance?: number;
@@ -258,24 +239,17 @@ export interface PropChallengePhase {
   stage?: PropChallengeStage;
   status: 'pending' | 'active' | 'passed' | 'failed';
   startingBalance: number;
-  
   balanceAdjustments?: Array<{ amount: number; recordedAt: string }>;
-  
   drawdownFloorAdjustments?: PropChallengeDrawdownFloorAdjustment[];
-  
   brokerAccountIds?: string[];
-  
   legacyAccountName?: string;
   rules: PropChallengeRule[];
   startedAt?: string;
   completedAt?: string;
   failure?: PropChallengeFailure;
-  
   waivedFailures?: PropChallengeWaivedFailure[];
   payoutPolicy?: PropChallengePayoutPolicy;
-  
   policyHistory?: PropChallengePolicyRevision[];
-  
   profileSnapshot?: PropFirmProfilePhase;
   profilePhaseIndex?: number;
 }
@@ -299,7 +273,6 @@ export interface PropChallengePolicyRevision {
     | { basis: 'preserve' }
     | {
         basis: 'custom';
-        
         source: string;
         drawdowns: Array<{
           ruleId: string;
@@ -307,7 +280,6 @@ export interface PropChallengePolicyRevision {
           peakBalance: number;
           locked: boolean;
         }>;
-        
         payoutCycleStartedAt: string;
       };
 }
@@ -334,19 +306,15 @@ export interface PropChallengeCost {
   note?: string;
 }
 
-
 export interface PropChallengePriorPayout {
   id: string;
-  
   date: string;
   amount: number;
   note?: string;
 }
 
 export interface PropChallengePayoutPlan {
-  
   notifyMinimumAmount?: number;
-  
   withdrawal?:
     | { kind: 'percent'; value: number }
     | { kind: 'amount'; value: number };
@@ -365,14 +333,10 @@ export interface PropChallengeActiveNotice {
   kind: PropChallengeNoticeKind;
   phaseId: string;
   detectedAt: string;
-  
   amount?: number;
-  
   identity?: string;
-  
   identityLabel?: string;
 }
-
 
 export interface PropChallengeNoticeState {
   dismissed?: Record<string, string>;
@@ -395,14 +359,12 @@ export interface PropChallengeConfig {
   correctionHistory?: PropChallengeCorrectionAudit[];
   payoutPlan?: PropChallengePayoutPlan;
   notices?: PropChallengeNoticeState;
-  
   purchaseDate?: string;
   challengeName: string;
   firmName?: string;
   status: 'active' | 'passed' | 'failed';
   evaluationOutcome?: 'passed' | 'failed';
   profileRef?: PropChallengeProfileRef;
-  
   profileUpdateDismissals?: Record<string, string>;
   currentPhaseId?: string;
   phases: PropChallengePhase[];
@@ -445,7 +407,6 @@ export interface PropFirmCatalogCorrection {
   sourceUrl: string;
   verifiedAt: string;
   fromPolicyHashes: string[];
-  
   affectedFrom?: string;
   affectedUntil?: string;
   replacement: {
@@ -516,7 +477,6 @@ export interface PropFirmProfileCatalogCache {
   etag?: string;
   fetchedAt: string;
 }
-
 
 export interface PropFirmSummary {
   id: string;

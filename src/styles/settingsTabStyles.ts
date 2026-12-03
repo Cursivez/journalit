@@ -1,5 +1,3 @@
-
-
 export const SETTINGS_TAB_STYLES = `
   
   .journalit-settings-wrapper,
@@ -10,7 +8,7 @@ export const SETTINGS_TAB_STYLES = `
 
   .journalit-settings .journalit-session-mode-window-row {
     display: grid;
-    grid-template-columns: minmax(150px, 1fr) 122px 122px 28px;
+    grid-template-columns: minmax(150px, 1fr) max-content max-content 28px;
     gap: var(--size-4-3);
     align-items: end;
     justify-content: stretch;
@@ -87,10 +85,6 @@ export const SETTINGS_TAB_STYLES = `
     box-sizing: border-box;
   }
 
-  .journalit-settings .session-mode-settings .journalit-settings-input--time {
-    width: 120px;
-  }
-
   .journalit-settings .journalit-session-mode-window-list {
     padding: 0;
     border-radius: var(--radius-m);
@@ -108,7 +102,7 @@ export const SETTINGS_TAB_STYLES = `
     min-width: 0;
   }
 
-  .journalit-settings .journalit-session-mode-window-field > label {
+  .journalit-settings .journalit-session-mode-window-field > .setting-item-description {
     display: block;
     margin-bottom: 2px;
     color: var(--text-muted);
@@ -116,8 +110,10 @@ export const SETTINGS_TAB_STYLES = `
     line-height: 1.2;
   }
 
-  .journalit-settings .journalit-session-mode-window-name-field input {
+  
+  .journalit-settings .journalit-session-mode-window-name-field .journalit-input-field input.input {
     width: 100%;
+    height: 42px;
   }
 
   .journalit-settings .journalit-session-mode-window-row > .journalit-session-mode-window-field:nth-of-type(2) {
@@ -131,7 +127,7 @@ export const SETTINGS_TAB_STYLES = `
   .journalit-settings .journalit-session-mode-window-delete-field {
     grid-column: 4;
     align-self: end;
-    padding-bottom: 3px;
+    padding-bottom: 7px;
   }
 
   .journalit-settings .journalit-session-mode-delete-window-button {
@@ -224,10 +220,8 @@ export const SETTINGS_TAB_STYLES = `
     max-width: 420px;
   }
 
-  .journalit-settings .session-mode-settings .journalit-session-mode-resource-search {
-    width: 100%;
-    --journalit-field-inset-start: 34px;
-    max-width: 420px;
+  .journalit-settings .session-mode-settings .journalit-input-field input.input.journalit-session-mode-resource-search {
+    padding-left: 34px;
   }
 
   .journalit-settings .journalit-session-mode-resource-results,
@@ -247,6 +241,7 @@ export const SETTINGS_TAB_STYLES = `
     margin-top: 0;
     overflow-x: hidden;
     overflow-y: auto;
+    scrollbar-gutter: stable;
     box-shadow: var(--shadow-s);
   }
 
@@ -776,15 +771,6 @@ export const SETTINGS_TAB_STYLES = `
     margin: 0;
   }
 
-  .journalit-settings-home-resource-icon {
-    display: inline-flex;
-  }
-
-  .journalit-settings-home-resource-icon svg {
-    width: 14px;
-    height: 14px;
-  }
-
 
   .journalit-gallery-folders-list {
     display: grid;
@@ -885,6 +871,12 @@ export const SETTINGS_TAB_STYLES = `
     gap: var(--size-4-3);
   }
 
+  
+  .modal .journalit-settings-account-card-item .journalit-account-card__head > button.journalit-button {
+    flex: 0 0 auto;
+    width: auto;
+  }
+
   .journalit-account-card__who {
     display: flex;
     flex: 1;
@@ -943,8 +935,8 @@ export const SETTINGS_TAB_STYLES = `
   }
 
   .journalit-account-card__dot {
-    width: 6px;
-    height: 6px;
+    width: 7px;
+    height: 7px;
     border-radius: 50%;
     background: var(--color-green);
   }
@@ -957,6 +949,7 @@ export const SETTINGS_TAB_STYLES = `
 
   .journalit-account-card__plan-head {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: var(--size-4-3);
@@ -970,7 +963,7 @@ export const SETTINGS_TAB_STYLES = `
 
   .journalit-account-card__features {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
     gap: var(--size-2-1) var(--size-4-2);
     margin: var(--size-4-2) -8px 0;
     padding: 0;
@@ -1029,17 +1022,10 @@ export const SETTINGS_TAB_STYLES = `
     justify-content: flex-end;
   }
 
-  
-  .journalit-settings-tab .option-edit-input {
-    flex: 1 !important;
-    margin-right: 12px !important;
-    position: relative !important;
-    z-index: 100 !important;
-    min-width: 100px !important;
-    pointer-events: auto !important;
-    -webkit-user-select: text !important;
-    user-select: text !important;
-    cursor: text !important;
+  .journalit-settings-tab .option-edit-field {
+    flex: 1;
+    min-width: 100px;
+    margin-right: 12px;
   }
 
   .journalit-settings-tab .custom-options-event-item-edit {
@@ -1069,12 +1055,11 @@ export const SETTINGS_TAB_STYLES = `
     text-align: start !important;
   }
 
-  .journalit-settings-tab .custom-options-event-input {
-    display: block !important;
-    flex: 0 1 auto !important;
-    width: clamp(160px, 32vw, 280px) !important;
-    max-width: min(280px, 100%) !important;
-    margin-right: 0 !important;
+  .journalit-settings-tab .option-edit-field.custom-options-event-input {
+    flex: 0 1 auto;
+    width: clamp(160px, 32vw, 280px);
+    max-width: min(280px, 100%);
+    margin-right: 0;
   }
 
   .journalit-settings-tab .custom-options-event-editor-footer {
@@ -1085,10 +1070,9 @@ export const SETTINGS_TAB_STYLES = `
     width: 100% !important;
   }
 
-  .journalit-settings-tab .custom-options-event-notes-textarea {
-    width: 100% !important;
-    min-height: 88px !important;
-    resize: vertical !important;
+  .journalit-settings-tab .journalit-input-field textarea.input.custom-options-event-notes-textarea {
+    min-height: 88px;
+    resize: vertical;
   }
 
   .journalit-settings-tab .custom-options-event-notes-preview {
@@ -1194,48 +1178,6 @@ export const SETTINGS_TAB_STYLES = `
   }
 
   
-  .journalit-settings .cmdr-accordion {
-    margin-bottom: 16px;
-    border: 1px solid var(--background-modifier-border);
-    border-radius: 6px;
-    overflow: visible; 
-  }
-
-  .journalit-settings .cmdr-accordion .cmdr-accordion-header {
-    display: flex;
-    align-items: center;
-    justify-content: flex-start;
-    text-align: left;
-    padding: 12px 16px;
-    cursor: pointer;
-    background-color: var(--background-secondary);
-    transition: background-color 0.15s ease;
-  }
-
-  .journalit-settings .cmdr-accordion .cmdr-accordion-header:hover {
-    background-color: var(--background-modifier-hover);
-  }
-
-  .journalit-settings .cmdr-accordion .cmdr-accordion-chevron > svg {
-    transition: transform 0.3s ease-in-out;
-  }
-
-  .journalit-settings .cmdr-accordion .cmdr-accordion-content {
-    max-height: none; 
-    transition: max-height 0.3s ease-in-out, padding 0.3s ease-in-out, margin 0.3s ease-in-out;
-    overflow: visible; 
-    background-color: var(--background-primary);
-    padding: 16px;
-  }
-
-  
-  .journalit-settings .cmdr-accordion .cmdr-accordion-content .item-manager > .setting-item:first-child,
-  .journalit-settings .cmdr-accordion .cmdr-accordion-content > div > .setting-item:first-child,
-  .journalit-settings .cmdr-accordion .cmdr-accordion-content > .setting-item:first-child {
-    border-top: none !important;
-  }
-
-  
   .journalit-settings .item-manager .custom-item .setting-item-info {
     min-width: 0;
   }
@@ -1262,21 +1204,6 @@ export const SETTINGS_TAB_STYLES = `
     gap: 0 !important;
   }
 
-  
-  .journalit-settings .cmdr-accordion[aria-expanded="false"] .cmdr-accordion-chevron > svg {
-    transform: rotate(-90deg);
-  }
-
-  .journalit-settings .cmdr-accordion[aria-expanded="false"] .cmdr-accordion-content {
-    max-height: 0 !important;
-    transition: max-height 0.2s ease-out;
-    padding-top: 0;
-    padding-bottom: 0;
-    margin-top: 0;
-    margin-bottom: 0;
-    overflow: hidden; 
-  }
-  
   
   .journalit-settings .accounts-list,
   .journalit-settings-tab .accounts-list {
@@ -1371,18 +1298,6 @@ export const SETTINGS_TAB_STYLES = `
 
   .backend-integration__ignored-accounts {
     margin-top: 10px;
-  }
-
-  .backend-integration__ignored-accounts .journalit-settings-accordion {
-    border: 1px solid var(--background-modifier-border);
-    border-radius: 8px;
-    overflow: hidden;
-  }
-
-  .backend-integration__ignored-accounts .journalit-settings-accordion__header {
-    min-height: 34px;
-    padding: 7px 12px;
-    background: var(--background-secondary);
   }
 
   .backend-integration__ignored-accounts .mt-accounts-list {
@@ -1519,16 +1434,13 @@ export const SETTINGS_TAB_STYLES = `
     margin-bottom: 4px;
   }
 
-  .ftp-readonly-input {
+  .ftp-credentials-section .ftp-readonly-field {
     flex: 0 1 auto;
-    width: auto;
     min-width: 200px;
     max-width: 320px;
-    padding: 8px 12px;
-    background: var(--background-secondary);
-    border: 1px solid var(--background-modifier-border);
-    border-radius: 4px;
-    color: var(--text-normal);
+  }
+
+  .ftp-credentials-section .journalit-input-field input.input.ftp-readonly-input {
     font-family: var(--font-monospace);
     font-size: 13px;
   }
@@ -1668,6 +1580,22 @@ export const SETTINGS_TAB_STYLES = `
     margin: 0 0 12px;
   }
 
+  .sync-settings > .backend-integration-settings > .journalit-trade-sync-section:last-child {
+    margin-bottom: 0;
+  }
+
+  .sync-settings
+    > .backend-integration-settings
+    .journalit-metatrader-sync-panel
+    > .journalit-settings-accordion:last-child {
+    margin-bottom: 0;
+  }
+
+  .sync-settings > .journalit-settings-accordion {
+    margin-top: 10px;
+    margin-bottom: 10px;
+  }
+
   .backend-integration-settings .journalit-trade-sync-providers {
     display: flex;
     flex-direction: column;
@@ -1681,6 +1609,7 @@ export const SETTINGS_TAB_STYLES = `
     min-inline-size: 0;
     max-inline-size: 100%;
     overflow-x: auto;
+    overflow-y: hidden;
     overscroll-behavior-x: contain;
   }
 
@@ -1837,35 +1766,8 @@ export const SETTINGS_TAB_STYLES = `
     margin-bottom: 10px;
   }
 
-  .backend-integration-settings .journalit-trade-import-account-card__header {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 12px;
-  }
-
-  .backend-integration-settings .journalit-trade-import-account-card__header div {
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-  }
-
-  .backend-integration-settings .journalit-trade-import-account-card__header span {
-    color: var(--text-muted);
-    font-size: 12px;
-  }
-
   .backend-integration-settings .journalit-tradovate-account-toggle {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    color: var(--text-muted);
-    font-size: 12px;
     white-space: nowrap;
-  }
-
-  .backend-integration-settings .journalit-tradovate-status-card {
-    min-width: 0;
   }
 
   .backend-integration-settings .journalit-broker-overview-card {
@@ -1972,11 +1874,6 @@ export const SETTINGS_TAB_STYLES = `
     line-height: 1.4;
   }
 
-  .backend-integration-settings .journalit-tradovate-status-cards {
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
-    margin-bottom: 12px;
-  }
-
   .backend-integration-settings .journalit-broker-card-header,
   .backend-integration-settings .journalit-broker-account-card__header {
     align-items: center;
@@ -2000,24 +1897,9 @@ export const SETTINGS_TAB_STYLES = `
   }
 
   .backend-integration-settings button.journalit-broker-manage-link {
-    width: auto;
-    min-width: 0;
-    height: auto;
-    min-height: 0;
     margin-left: auto;
-    padding: 2px 0;
-    border: 0;
-    background: transparent;
-    box-shadow: none;
-    color: var(--text-accent-hover);
     font-size: 11px;
-    font-weight: 500;
-    letter-spacing: normal;
-    line-height: 1.3;
-    text-decoration: underline;
-    text-transform: none;
     white-space: nowrap;
-    cursor: pointer;
   }
 
   .backend-integration-settings .journalit-broker-docs-link-row {
@@ -2028,14 +1910,6 @@ export const SETTINGS_TAB_STYLES = `
     .journalit-broker-docs-link-row
     button.journalit-broker-manage-link {
     margin-left: 0;
-  }
-
-  .backend-integration-settings button.journalit-broker-manage-link:hover,
-  .backend-integration-settings button.journalit-broker-manage-link:focus-visible {
-    background: transparent;
-    box-shadow: none;
-    color: var(--text-accent-hover);
-    text-decoration: underline;
   }
 
   .backend-integration-settings .journalit-broker-card-actions {
@@ -2106,7 +1980,7 @@ export const SETTINGS_TAB_STYLES = `
     gap: 8px;
   }
 
-  .backend-integration-settings .journalit-tradovate-account-field label {
+  .backend-integration-settings .journalit-tradovate-account-field > label {
     display: flex;
     min-width: 0;
     flex-direction: column;
@@ -2116,6 +1990,13 @@ export const SETTINGS_TAB_STYLES = `
   }
 
 
+
+  
+  .backend-integration-settings .journalit-tradovate-account-field .journalit-fast-datetime__label {
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: var(--font-normal);
+  }
 
   .backend-integration-settings .journalit-tradovate-account-summary {
     display: flex;
@@ -2158,19 +2039,19 @@ export const SETTINGS_TAB_STYLES = `
     gap: 6px;
   }
 
-  .backend-integration-settings .journalit-tradovate-local-account-heading {
+  .backend-integration-settings .journalit-broker-local-account-heading {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
   }
 
-  .backend-integration-settings .journalit-tradovate-local-account-heading > label {
+  .backend-integration-settings .journalit-broker-local-account-heading > label {
     color: var(--text-muted);
     font-size: 12px;
   }
 
-  .backend-integration-settings button.journalit-tradovate-create-local {
+  .backend-integration-settings button.journalit-broker-create-local {
     width: auto;
     min-width: 0;
     height: auto;
@@ -2187,15 +2068,15 @@ export const SETTINGS_TAB_STYLES = `
     cursor: pointer;
   }
 
-  .backend-integration-settings button.journalit-tradovate-create-local:hover,
-  .backend-integration-settings button.journalit-tradovate-create-local:focus-visible {
+  .backend-integration-settings button.journalit-broker-create-local:hover,
+  .backend-integration-settings button.journalit-broker-create-local:focus-visible {
     background: transparent;
     box-shadow: none;
     color: var(--text-accent-hover);
     text-decoration: underline;
   }
 
-  .backend-integration-settings button.journalit-tradovate-create-local:disabled {
+  .backend-integration-settings button.journalit-broker-create-local:disabled {
     color: var(--text-faint);
     opacity: 1;
     cursor: not-allowed;
@@ -2272,6 +2153,38 @@ export const SETTINGS_TAB_STYLES = `
     line-height: 1.4;
   }
 
+  .backend-integration-settings .journalit-rithmic-connection-error--warning {
+    background: rgba(var(--color-orange-rgb), 0.12);
+  }
+
+  .backend-integration-settings .journalit-rithmic-connection-error--warning svg {
+    color: var(--text-warning);
+  }
+
+  .backend-integration-settings .journalit-broker-sync-stopped {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 10px 12px;
+    border-radius: var(--radius-m);
+    background: rgba(var(--color-red-rgb), 0.12);
+    color: var(--text-normal);
+    font-size: var(--font-ui-small);
+    line-height: 1.4;
+  }
+
+  .backend-integration-settings .journalit-broker-sync-stopped__icon {
+    color: var(--text-error);
+  }
+
+  .backend-integration-settings .journalit-broker-sync-stopped__body {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    min-width: 0;
+  }
+
   .backend-integration-settings .journalit-rithmic-connection-accounts {
     display: grid;
     gap: 8px;
@@ -2305,10 +2218,6 @@ export const SETTINGS_TAB_STYLES = `
 
 
   @media (max-width: 620px) {
-    .backend-integration-settings .journalit-tradovate-status-cards {
-      grid-template-columns: 1fr;
-    }
-
     .backend-integration-settings .journalit-tradovate-account-mapping {
       grid-template-columns: 1fr;
     }
@@ -2997,7 +2906,6 @@ export const SETTINGS_TAB_STYLES = `
 
 
   .journalit-settings-tab .custom-options-compact-icon-button,
-  .journalit-settings-tab .journalit-no-tooltip-button,
   .journalit-settings-tab .journalit-icon-button {
     display: inline-flex;
     align-items: center;
@@ -3017,7 +2925,6 @@ export const SETTINGS_TAB_STYLES = `
     line-height: 1;
   }
 
-  .journalit-settings-tab .journalit-no-tooltip-button:hover,
   .journalit-settings-tab .journalit-icon-button:hover,
   .journalit-settings-tab .custom-options-compact-icon-button:hover {
     background: var(--journalit-control-secondary-fill-hover);
@@ -3025,32 +2932,29 @@ export const SETTINGS_TAB_STYLES = `
     color: var(--text-normal);
   }
 
-  .journalit-settings-tab .journalit-no-tooltip-button svg,
   .journalit-settings-tab .journalit-icon-button svg,
   .journalit-settings-tab .custom-options-compact-icon-button svg {
     width: 16px;
     height: 16px;
   }
 
-  .journalit-settings-tab .journalit-no-tooltip-button > span,
   .journalit-settings-tab .journalit-icon-button > span,
   .journalit-settings-tab .custom-options-compact-icon-button > span {
     --icon-size: 16px;
   }
 
-  .journalit-settings-tab .journalit-no-tooltip-button + .journalit-no-tooltip-button,
   .journalit-settings-tab .journalit-icon-button + .journalit-icon-button,
   .journalit-settings-tab .custom-options-compact-icon-button + .custom-options-compact-icon-button {
     margin-left: 8px;
   }
 
   
-  .journalit-settings-tab .setting-item .setting-item-control button:is(.journalit-no-tooltip-button, .journalit-icon-button) {
+  .journalit-settings-tab .setting-item .setting-item-control button.journalit-icon-button {
     width: var(--journalit-control-height);
     max-width: none;
   }
 
-  .journalit-settings-tab .custom-options-commission-rule > .journalit-no-tooltip-button {
+  .journalit-settings-tab .custom-options-commission-rule > .journalit-icon-button {
     width: 28px;
     height: 28px;
     min-width: 28px;
@@ -3100,12 +3004,11 @@ export const SETTINGS_TAB_STYLES = `
       grid-column: 1 / 3;
     }
 
-    .journalit-settings-tab .custom-options-commission-rule > .journalit-no-tooltip-button {
+    .journalit-settings-tab .custom-options-commission-rule > .journalit-icon-button {
       grid-column: 3;
       grid-row: 1;
-      align-self: start;
+      align-self: end;
       justify-self: end;
-      margin-top: 16px;
       width: 28px;
       height: 28px;
       min-width: 28px;
@@ -3126,10 +3029,10 @@ export const SETTINGS_TAB_STYLES = `
       grid-column: 1 / -1;
     }
 
-    .journalit-settings-tab .custom-options-commission-rule > .journalit-no-tooltip-button {
+    .journalit-settings-tab .custom-options-commission-rule > .journalit-icon-button {
       grid-column: 2;
       grid-row: 1;
-      margin-top: 16px;
+      align-self: end;
     }
   }
 
@@ -3380,6 +3283,11 @@ export const SETTINGS_TAB_STYLES = `
     overflow: hidden;
   }
 
+  
+  .journalit-settings-tab .custom-fields-manager .custom-fields-editor-panel .setting-item-control > .selectContainer {
+    max-width: 320px;
+  }
+
   .journalit-settings-tab .custom-fields-manager .custom-fields-list-header,
   .journalit-settings-tab .custom-fields-manager .custom-fields-editor-panel-header,
   .journalit-settings-tab .custom-fields-manager .custom-fields-danger-zone {
@@ -3407,7 +3315,6 @@ export const SETTINGS_TAB_STYLES = `
 
   .journalit-settings-tab .custom-fields-manager .custom-fields-list-description,
   .journalit-settings-tab .custom-fields-manager .custom-fields-editor-panel-description,
-  .journalit-settings-tab .custom-fields-manager .custom-fields-empty-description,
   .journalit-settings-tab .custom-fields-manager .custom-fields-danger-zone-description {
     color: var(--text-muted);
     font-size: 12px;
@@ -3735,9 +3642,6 @@ export const SETTINGS_TAB_STYLES = `
   }
 
   .journalit-settings-tab .custom-review-field-editor .custom-review-fields-checkbox-label {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
     white-space: nowrap;
   }
 
@@ -3805,10 +3709,6 @@ export const SETTINGS_TAB_STYLES = `
 
   .journalit-settings-tab .custom-fields-manager .custom-fields-label-error code {
     color: inherit;
-  }
-
-  .journalit-settings-tab .custom-fields-manager .custom-fields-checkbox {
-    transform: scale(1.2);
   }
 
   .journalit-settings-tab .custom-fields-manager .custom-fields-editor-actions {
@@ -4023,6 +3923,7 @@ export const SETTINGS_TAB_STYLES = `
     display: block;
     white-space: pre;
     overflow-x: auto;
+    overflow-y: hidden;
   }
 
   .journalit-settings-tab .journalit-mcp-access .journalit-mcp-access__copy-field--multiline > button {

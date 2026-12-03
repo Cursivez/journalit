@@ -1,5 +1,3 @@
-
-
 import { useSyncExternalStore } from 'react';
 import type JournalitPlugin from '../main';
 import type { SessionIndicatorPhase } from '../services/sessionMode/SessionPhaseWatcher';

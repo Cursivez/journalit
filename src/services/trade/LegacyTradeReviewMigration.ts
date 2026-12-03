@@ -1,12 +1,16 @@
 import {
   isTradeReviewQuestionConfig,
-  parseTradeReviewQuestions,
-  serializeTradeReviewQuestions,
   TRADE_REVIEW_QUESTION_CONFIG_KEY_LIST,
   type TradeReviewQuestionConfig,
   type TradeReviewWidgetConfig,
 } from '../../components/reviewV2/widgets/tradeReviewConfig';
-
+import {
+  parseTradeReviewQuestions,
+  formatTradeReviewQuestionConfigLines,
+  readTradeReviewConfigLines,
+  serializeTradeReviewQuestions,
+  TRADE_REVIEW_SHARED_QUESTIONS_KEY,
+} from '../../components/reviewV2/widgets/tradeReviewCodeblock';
 import type { ReviewTemplate } from '../../types/reviewV2';
 import {
   getCanonicalTradeReviewQuestionId,
@@ -24,9 +28,6 @@ const LEGACY_QUESTION_CONFIG_KEYS = [
   'lossQuestions',
   'breakevenQuestions',
 ] as const;
-const LEGACY_QUESTION_CONFIG_KEY_SET = new Set<string>(
-  TRADE_REVIEW_QUESTION_CONFIG_KEY_LIST
-);
 
 type LegacyQuestionConfigKey = (typeof LEGACY_QUESTION_CONFIG_KEYS)[number];
 type LegacyWidgetConfig = Partial<
@@ -48,7 +49,6 @@ interface LegacyQuestionSource {
 
 interface LegacyTradeReviewMigrationPlan {
   widgetConfig: LegacyWidgetConfig;
-  
   hasPersistedQuestionSource: boolean;
   labelsByQuestionId: Map<string, string>;
   labelsByTemplateId: Map<string, Map<string, string>>;
@@ -567,12 +567,12 @@ export function createMigratedDefaultDrcTemplate({
   };
 }
 
-function getSerializedLegacyConfigLines(config: LegacyWidgetConfig): string[] {
-  return LEGACY_QUESTION_CONFIG_KEYS.flatMap((key): string[] => {
-    const questions = config[key];
-    if (questions === undefined) return [];
-    const serialized = serializeTradeReviewQuestions(questions);
-    return serialized === undefined ? [] : [`${key}: ${serialized}`];
+function getSerializedLegacyConfigLines(
+  config: LegacyWidgetConfig
+): { key: LegacyQuestionConfigKey; lines: string[] }[] {
+  return LEGACY_QUESTION_CONFIG_KEYS.flatMap((key) => {
+    const lines = formatTradeReviewQuestionConfigLines({ [key]: config[key] });
+    return lines.length > 0 ? [{ key, lines }] : [];
   });
 }
 
@@ -595,21 +595,26 @@ export function upsertHistoricalDrcTradeReviewWidget(
     if (end < 0) return { content, status: 'conflict' };
 
     const existingKeys = new Set<string>();
-    for (const line of lines.slice(start + 1, end)) {
-      const separator = line.search(/:/);
-      if (separator <= 0) continue;
-      const key = line.slice(0, separator).trim();
-      if (!LEGACY_QUESTION_CONFIG_KEY_SET.has(key)) continue;
-      if (existingKeys.has(key)) return { content, status: 'conflict' };
-      const parsed = parseCompleteTradeReviewQuestions(
-        line.slice(separator + 1).trim()
-      );
+    for (const item of readTradeReviewConfigLines(
+      lines.slice(start + 1, end)
+    )) {
+      if (item.kind !== 'questions') continue;
+      const { entry } = item;
+      if (existingKeys.has(entry.key)) return { content, status: 'conflict' };
+      const parsed =
+        entry.format === 'inline' &&
+        entry.key !== TRADE_REVIEW_SHARED_QUESTIONS_KEY
+          ? parseCompleteTradeReviewQuestions(entry.inlineValue)
+          : entry.questions;
       if (parsed === undefined) return { content, status: 'conflict' };
-      existingKeys.add(key);
+      existingKeys.add(entry.key);
+    }
+    if (existingKeys.has(TRADE_REVIEW_SHARED_QUESTIONS_KEY)) {
+      return { content, status: 'unchanged' };
     }
     const missingConfigLines = getSerializedLegacyConfigLines(
       legacyConfig
-    ).filter((line) => !existingKeys.has(line.slice(0, line.search(/:/))));
+    ).flatMap((entry) => (existingKeys.has(entry.key) ? [] : entry.lines));
     if (missingConfigLines.length === 0) {
       return { content, status: 'unchanged' };
     }
@@ -620,7 +625,9 @@ export function upsertHistoricalDrcTradeReviewWidget(
 
   const blockLines = [
     '```journalit-trade-review',
-    ...getSerializedLegacyConfigLines(legacyConfig),
+    ...getSerializedLegacyConfigLines(legacyConfig).flatMap(
+      (entry) => entry.lines
+    ),
     '```',
   ];
   const tradesStart = lines.findIndex(

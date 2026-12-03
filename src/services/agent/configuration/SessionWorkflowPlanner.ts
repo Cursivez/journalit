@@ -106,7 +106,6 @@ function summaryFor(
   };
 }
 
-
 export class SessionWorkflowPlanner {
   private readonly writeMutex = new Mutex();
 

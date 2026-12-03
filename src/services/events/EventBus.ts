@@ -1,21 +1,14 @@
-
-
 import type { EventMap, EventName, EventCallback, Unsubscribe } from './types';
 
 import { backgroundIssuesStore } from '../diagnostics/BackgroundIssuesStore';
 
-
 export class EventBus {
   private static instance: EventBus | null = null;
 
-  
   private listeners: Map<EventName, Set<EventCallback<EventName>>> = new Map();
 
-  private constructor() {
-    // intentional
-  }
+  private constructor() {}
 
-  
   public static getInstance(): EventBus {
     if (!EventBus.instance) {
       EventBus.instance = new EventBus();
@@ -23,7 +16,6 @@ export class EventBus {
     return EventBus.instance;
   }
 
-  
   public static resetInstance(): void {
     if (EventBus.instance) {
       EventBus.instance.cleanup();
@@ -31,7 +23,6 @@ export class EventBus {
     }
   }
 
-  
   public subscribe<K extends EventName>(
     event: K,
     callback: EventCallback<K>
@@ -43,7 +34,6 @@ export class EventBus {
     const callbacks = this.listeners.get(event)!;
     callbacks.add(callback);
 
-    
     return () => {
       callbacks.delete(callback);
       if (callbacks.size === 0) {
@@ -52,14 +42,12 @@ export class EventBus {
     };
   }
 
-  
   public publish<K extends EventName>(
     event: K,
     ...args: EventMap[K] extends void ? [] : [EventMap[K]]
   ): void {
     const payload = args[0];
 
-    
     const callbacks = this.listeners.get(event);
     if (callbacks) {
       for (const callback of callbacks) {
@@ -93,21 +81,17 @@ export class EventBus {
     }
   }
 
-  
   public getSubscriberCount(event: EventName): number {
     return this.listeners.get(event)?.size ?? 0;
   }
 
-  
   public getRegisteredEvents(): EventName[] {
     return Array.from(this.listeners.keys());
   }
 
-  
   public cleanup(): void {
     this.listeners.clear();
   }
 }
-
 
 export const eventBus = EventBus.getInstance();

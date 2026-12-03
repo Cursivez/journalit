@@ -8,10 +8,8 @@ import type {
   TradeTemplateAssetType,
   WidgetPlacement,
 } from '../../types/reviewV2';
-import {
-  isValidTradeReviewQuestionGraph,
-  TRADE_REVIEW_QUESTION_CONFIG_KEY_LIST,
-} from '../../components/reviewV2/widgets/tradeReviewConfig';
+import { TRADE_REVIEW_QUESTION_CONFIG_KEY_LIST } from '../../components/reviewV2/widgets/tradeReviewConfig';
+import { isValidTradeReviewQuestionGraph } from '../../components/reviewV2/widgets/tradeReviewCodeblock';
 import type { ReviewTemplateService } from './ReviewTemplateService';
 import type { TradeTemplateService } from './TradeTemplateService';
 import { encodeBase64Utf8 } from '../../utils/base64';
@@ -128,6 +126,7 @@ const TRADE_NOTE_SECTION_IDS: Record<TradeNoteSectionId, true> = {
   navigation: true,
   images: true,
   metrics: true,
+  planVsExecution: true,
   thesis: true,
   missedReason: true,
   metadata: true,

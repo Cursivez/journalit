@@ -120,6 +120,9 @@ input: MistakeMergeInput
 action: "mistake.rename"
 input: MistakeRenameInput
 } | {
+action: "mistake.update"
+input: MistakeUpdateInput
+} | {
 action: "prop_challenge.add_cost"
 input: PropChallengeAddCostInput
 } | {
@@ -294,20 +297,32 @@ input: TradeAddImagesInput
 action: "trade.create"
 input: TradeCreateInput
 } | {
+action: "trade.create_plan"
+input: TradeCreatePlanInput
+} | {
 action: "trade.delete"
 input: TradeDeleteInput
 } | {
 action: "trade.remove_images"
 input: TradeRemoveImagesInput
 } | {
+action: "trade.repair_properties"
+input: TradeRepairPropertiesInput
+} | {
 action: "trade.set_image_annotations"
 input: TradeSetImageAnnotationsInput
+} | {
+action: "trade.set_plan_outcome"
+input: TradeSetPlanOutcomeInput
 } | {
 action: "trade.set_type"
 input: TradeSetTypeInput
 } | {
 action: "trade.update"
 input: TradeUpdateInput
+} | {
+action: "verified_share.revoke"
+input: VerifiedShareRevokeInput
 })[]
 mode: "preview"
 } | {
@@ -330,7 +345,7 @@ export type DashboardStatusValues = ("open" | "win" | "loss" | "breakeven" | "ca
 
 export type TradeTypeValues = ("regular" | "missed" | "backtest")[]
 
-export type ReviewStatusValues = ("reviewed" | "unreviewed")[]
+export type ReviewStatusValues = ("reviewed" | "unreviewed" | "skipped")[]
 
 export type RatingValues = ("5" | "4" | "3" | "2" | "1" | "unrated")[]
 
@@ -343,6 +358,10 @@ field_id: string
 operator: ("equals" | "not_equals" | "contains" | "greater_than" | "greater_than_or_equal" | "less_than" | "less_than_or_equal")
 value: (string | number | boolean | string[])
 }[]
+
+export type LabelList = string[]
+
+export type PlanItems = PlanItem[]
 
 export type MarketBias = MarketBiasEntry[]
 
@@ -369,9 +388,9 @@ export type WorkflowQuestions = TradeGateQuestion[]
 
 export type SettingsFavoriteAccounts = string[]
 
-export type LabelList = string[]
-
 export type PreferenceList = string[]
+
+export type SetupIdList = string[]
 
 export type StopLossList = PlannedTarget[]
 
@@ -762,6 +781,41 @@ source_value: string
 
 target_value: string
 }
+export interface MistakeUpdateInput {
+
+name: string
+
+expected_revision: string
+fields: MistakeFields
+}
+
+export interface MistakeFields {
+
+status?: ("active" | "archived")
+color?: (string | null)
+tags?: LabelList
+plan_items?: PlanItems
+
+notes?: string
+
+linked_notes?: ({
+trade_id: string
+} | {
+review: ReviewIdentity
+} | {
+setup_id: string
+} | {
+key: string
+})[]
+}
+export interface PlanItem {
+label: string
+done: boolean
+}
+export interface ReviewIdentity {
+period: ("day" | "week" | "month" | "quarter" | "year")
+period_start: string
+}
 
 export interface PropChallengeAddCostInput {
 account_id: string
@@ -923,10 +977,6 @@ review: ReviewIdentity
 widget: string
 
 sources: TradeMediaSource[]
-}
-export interface ReviewIdentity {
-period: ("day" | "week" | "month" | "quarter" | "year")
-period_start: string
 }
 export interface TradeMediaSource {
 trade_id: string
@@ -1296,6 +1346,18 @@ currencies?: ("AUD" | "CAD" | "CHF" | "EUR" | "GBP" | "JPY" | "NZD" | "USD")[]
 impacts?: ("none" | "low" | "medium" | "high")[]
 
 include_holidays?: boolean
+
+impact_overrides?: SettingsCalendarImpactOverride[]
+}
+
+export interface SettingsCalendarImpactOverride {
+
+source: string
+
+event: string
+
+currency: string
+impact: ("none" | "low" | "medium" | "high")
 }
 export interface SettingsSetReviewAutomationInput {
 
@@ -1329,11 +1391,17 @@ export interface SettingsRiskDisplayValues {
 
 default_risk_amount?: number
 
+default_risk_mode?: ("fixed" | "percent")
+
+default_risk_percent?: number
+
 display_r_multiples?: boolean
 
 hide_dollar_amounts_in_shares?: boolean
 
 hide_dollar_amounts_in_r_mode?: boolean
+
+verified_share_marks?: boolean
 
 mae_mfe_input_mode?: ("price" | "dollar")
 
@@ -1559,12 +1627,14 @@ contract_size?: number
 
 leverage_ratio?: number
 setup_id?: string
+setup_ids?: SetupIdList
 account_id?: string
 stop_loss?: number
 stop_losses?: StopLossList
 take_profit?: number
 take_profits?: TakeProfitList
 risk_amount?: number
+risk_from_balance?: RiskFromBalance
 ideal_exits?: IdealExitList
 
 mae?: number
@@ -1605,6 +1675,10 @@ thesis?: string
 rating?: (0.5 | 1 | 1.5 | 2 | 2.5 | 3 | 3.5 | 4 | 4.5 | 5)
 
 notes?: string
+
+plan_trade_id?: string
+
+account_ids?: string[]
 }
 
 export interface Executions {
@@ -1634,6 +1708,12 @@ close_percent?: number
 size?: number
 }
 
+export interface RiskFromBalance {
+percent: number
+
+account_id?: string
+}
+
 export interface IdealExit {
 price: number
 time?: string
@@ -1650,6 +1730,26 @@ export interface Dividend {
 time: string
 amount: number
 }
+
+export interface TradeCreatePlanInput {
+
+instrument: string
+asset_type: ("stock" | "futures" | "forex" | "crypto" | "options" | "cfd")
+direction: ("long" | "short")
+
+plan_date: string
+account_id?: string
+setup_id?: string
+
+planned_entry?: number
+
+planned_size?: number
+stop_losses?: StopLossList
+take_profits?: TakeProfitList
+
+trigger?: string
+tags?: LabelBatch2
+}
 export interface TradeDeleteInput {
 trade_id: string
 }
@@ -1661,10 +1761,27 @@ media_ids?: string[]
 
 urls?: string[]
 }
+export interface TradeRepairPropertiesInput {
+
+path: string
+
+properties: PropertyRepair[]
+}
+export interface PropertyRepair {
+name: string
+
+value?: (string | number | boolean | null)
+}
 
 export interface TradeSetImageAnnotationsInput {
 trade_id: string
 images: ImageAnnotations
+}
+
+export interface TradeSetPlanOutcomeInput {
+trade_id: string
+
+outcome: ("open" | "taken" | "missed" | "not_triggered" | "cancelled")
 }
 
 export interface TradeSetTypeInput {
@@ -1688,6 +1805,7 @@ remove_executions?: true
 ideal_exits?: IdealExitList
 dividends?: DividendList
 custom_fields?: CustomFieldChanges1
+review_answers?: TradeReviewAnswers
 }
 export interface FieldChanges1 {
 
@@ -1717,11 +1835,14 @@ leverage_ratio?: (number | null)
 entry_time?: string
 
 exit_time?: string
+
 setup_id?: (string | null)
+setup_ids?: SetupIdList
 account_id?: (string | null)
 stop_loss?: (number | null)
 take_profit?: (number | null)
 risk_amount?: (number | null)
+risk_from_balance?: RiskFromBalance
 
 mae?: (number | null)
 
@@ -1757,9 +1878,21 @@ thesis?: (string | null)
 
 reviewed?: boolean
 
+review_skipped?: boolean
+
 rating?: ((0.5 | 1 | 1.5 | 2 | 2.5 | 3 | 3.5 | 4 | 4.5 | 5) | null)
 
 notes?: string
+
+plan_date?: string
+
+trigger?: (string | null)
+
+planned_entry?: (number | null)
+
+planned_size?: (number | null)
+
+plan_trade_id?: (string | null)
 }
 
 export interface OptionContract1 {
@@ -1768,4 +1901,19 @@ strike: number
 expiration: string
 
 contract_size?: number
+}
+
+export interface TradeReviewAnswers {
+review: ReviewIdentity
+
+answers: {
+
+question_id: string
+answer: string
+}[]
+}
+
+export interface VerifiedShareRevokeInput {
+
+code: string
 }

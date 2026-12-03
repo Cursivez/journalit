@@ -38,7 +38,6 @@ function mergeActiveTradeFormAccountNames(
   return Array.from(activeAccountsByLookupKey.values());
 }
 
-
 export async function loadSelectableTradeFormAccountNames(
   plugin: JournalitPlugin,
   asOf?: Date

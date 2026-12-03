@@ -31,12 +31,10 @@ import { readAgentImageHeader } from '../media/agentImageHeader';
 type ReviewIdentity = Extract<ViewImageRequest, { review: unknown }>['review'];
 
 interface ViewImageDependencies {
-  
   tradeMedia(
     tradeId: string,
     signal: AbortSignal
   ): Promise<AgentMediaOwner | null>;
-  
   reviewMedia(
     review: ReviewIdentity,
     signal: AbortSignal
@@ -50,11 +48,8 @@ interface ViewImageDependencies {
   createEncoder?: (image: DecodedAgentImage) => DisposableAgentImageEncoder;
 }
 
-
 const RESULT_OVERHEAD_BYTES = 1_024;
-
 const MAX_SOURCE_PIXELS = 100_000_000;
-
 const MAX_SOURCE_EDGE = 32_767;
 
 const INVALID_REQUEST: ViewImageResult = {
@@ -111,7 +106,6 @@ function errorResult(error: unknown): ViewImageResult {
   return INTERNAL_ERROR;
 }
 
-
 export function createViewImageHandler(
   dependencies: ViewImageDependencies
 ): AgentToolHandler<'view_image'> {
@@ -148,7 +142,6 @@ export function createViewImageHandler(
       if (maxBase64Chars <= 0) return { result: LIMIT_EXCEEDED };
       let bytes: ArrayBuffer | null = await dependencies.readBinary(media.file);
       throwIfAborted(signal);
-      
       const header = readAgentImageHeader(bytes);
       if (header === null) return { result: UNDECODABLE };
       if (
@@ -165,7 +158,6 @@ export function createViewImageHandler(
         data: string;
       };
       if (
-        
         header.mediaType !== 'image/gif' &&
         canPassThrough({
           mediaType: header.mediaType,
@@ -183,7 +175,6 @@ export function createViewImageHandler(
         };
       } else {
         const image = await decodeImage(bytes, header.mediaType);
-        
         bytes = null;
         const encoder = createEncoder(image);
         try {

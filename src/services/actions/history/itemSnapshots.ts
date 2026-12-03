@@ -1,4 +1,3 @@
-
 import type { AccountTransaction } from '../../account/types';
 import type {
   PropChallengeCost,

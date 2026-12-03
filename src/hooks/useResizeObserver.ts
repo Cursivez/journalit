@@ -1,9 +1,6 @@
-
-
 import type React from 'react';
 import { useState, useEffect } from 'react';
 import { usePlugin } from './usePlugin';
-
 
 export function useViewportThreshold(threshold: number = 768): boolean {
   const [isCompact, setIsCompact] = useState(
@@ -15,12 +12,10 @@ export function useViewportThreshold(threshold: number = 768): boolean {
     const checkThreshold = () => {
       const shouldBeCompact = window.innerWidth < threshold;
       setIsCompact((current) => {
-        
         return current !== shouldBeCompact ? shouldBeCompact : current;
       });
     };
 
-    
     let timeoutId: number;
     const debouncedResize = () => {
       window.clearTimeout(timeoutId);
@@ -29,7 +24,6 @@ export function useViewportThreshold(threshold: number = 768): boolean {
 
     window.addEventListener('resize', debouncedResize);
 
-    
     const workspaceResizeRef = plugin?.app.workspace.on(
       'resize',
       debouncedResize
@@ -59,7 +53,6 @@ function resolveBreakpointIndex(
   return thresholds.length;
 }
 
-
 export function useElementBreakpoint<T extends HTMLElement>(
   ref: React.RefObject<T | null>,
   thresholds: readonly number[]
@@ -75,8 +68,6 @@ export function useElementBreakpoint<T extends HTMLElement>(
 
     const parsedThresholds = thresholdsKey.split(',').map(Number);
     const update = (width: number) => {
-      
-      
       if (width <= 0) return;
       setIndex((current) => {
         const next = resolveBreakpointIndex(width, parsedThresholds);

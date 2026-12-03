@@ -1,5 +1,3 @@
-
-
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type JournalitPlugin from '../main';
 import { usePlugin } from './usePlugin';
@@ -16,7 +14,6 @@ interface LoadedResolver {
   resolver: TradeMarketBiasResolver;
 }
 
-
 function tradePlacementKey(plugin: JournalitPlugin): string {
   const trade = plugin.settings.trade;
   return `${String(trade.tradingDayCutoffTime)}|${String(trade.weekStartDay)}`;
@@ -27,7 +24,6 @@ export function useTradeMarketBiasResolver(): TradeMarketBiasResolver | null {
   const [loaded, setLoaded] = useState<LoadedResolver | null>(null);
   const placementKey = useRef<string | null>(null);
 
-  
   const rebuild = useCallback(() => {
     if (!plugin) return;
     setLoaded((current) =>

@@ -7,12 +7,9 @@ type CostRuleOptions = Pick<
   'calculateInstrumentCommission'
 >;
 
-
 interface TargetState {
   trade: TradeData;
-  
   canonicalCommission: number;
-  
   ruleCommission: number;
 }
 
@@ -23,7 +20,6 @@ const exitedSize = (trade: TradeData): number => {
   );
   return fromRows > 0 ? fromRows : (trade.closedQuantity ?? 0);
 };
-
 
 export function closeHasCostRule(
   close: TradeData,
@@ -41,7 +37,6 @@ export function closeHasCostRule(
     }) !== undefined
   );
 }
-
 
 export function createCloseOnlyCostRuleAdjuster(
   targets: ReadonlyMap<string, TradeData>,
@@ -66,8 +61,6 @@ export function createCloseOnlyCostRuleAdjuster(
     }
     const canonicalCommission =
       state.canonicalCommission + (close.commission ?? 0);
-    
-    
     const closedQuantity =
       exitedSize(state.trade) + (exitedSize(close) || close.positionSize);
     const projected = applyInstrumentCostRulesToProjection(

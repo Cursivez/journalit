@@ -1,21 +1,16 @@
-
-
-import {
-  Notice,
-  Platform,
-  requestUrl,
-  requireApiVersion,
-  setIcon,
-} from 'obsidian';
+import { Platform, requestUrl, requireApiVersion, setIcon } from 'obsidian';
 import { CustomUpdateToast } from '../components/notifications/CustomUpdateToast';
 import { InstalledUpdatePopup } from '../components/notifications/InstalledUpdatePopup';
-import { RELEASE_NOTES_VIEW_TYPE } from '../components/release-notes/ReleaseNotesView';
-import { getReleasesData, type ReleaseMetadata } from '../data/releasesData';
+import { buildReleaseNotesUrl, getReleaseSummary } from '../data/releasesData';
 import { DemoSyncGate } from '../demo/DemoSyncGate';
 import { t } from '../lang/helpers';
 import type JournalitPlugin from '../main';
-import { openObsidianPluginPage } from '../utils/externalLinks';
+import {
+  openExternalUrl,
+  openObsidianPluginPage,
+} from '../utils/externalLinks';
 import { logger } from '../utils/logger';
+import { notify } from '../utils/notify';
 
 const PUBLIC_MANIFEST_URL =
   'https://raw.githubusercontent.com/Cursivez/journalit/main/manifest.json';
@@ -156,7 +151,6 @@ function hasFreshAvailabilityCheck(lastCheckedAt: string | undefined): boolean {
 export class UpdateNotificationService {
   private currentToast: CustomUpdateToast | null = null;
   private installedNotice: InstalledUpdatePopup | null = null;
-  
   private availableUpdateStatusBarItem: HTMLElement | null = null;
   private availableUpdateStatusBarVersion: string | null = null;
   private isCheckingForUpdates = false;
@@ -168,7 +162,6 @@ export class UpdateNotificationService {
 
   constructor(private readonly plugin: JournalitPlugin) {}
 
-  
   async checkForUpdates(): Promise<void> {
     if (this.disposed) return;
     if (DemoSyncGate.isActive()) return;
@@ -251,7 +244,6 @@ export class UpdateNotificationService {
     );
   }
 
-  
   private async checkForInstalledVersionChange(): Promise<boolean> {
     const currentVersion = this.plugin.manifest.version;
     const settings = this.plugin.settings.backendIntegration;
@@ -346,7 +338,6 @@ export class UpdateNotificationService {
         !this.isAvailabilityCheckCurrent(checkGeneration)
       )
         return;
-      
       settings.lastAvailableUpdateAttemptAt = attemptedAt;
       if (lookup.kind === 'success') {
         availableVersion = lookup.version;
@@ -482,10 +473,10 @@ export class UpdateNotificationService {
     version: string
   ): Promise<boolean> {
     try {
-      const releaseInfo =
-        this.loadReleaseMetadata()[this.normalizeVersionForLookup(version)];
+      const normalizedVersion = this.normalizeVersionForLookup(version);
+      const releaseInfo = getReleaseSummary(normalizedVersion);
       if (!releaseInfo) {
-        new Notice(t('notice.plugin-updated', { version }), 8000);
+        notify(t('notice.plugin-updated', { version }), 'long');
         await this.handleInstalledNotificationDismissed(version);
         return true;
       }
@@ -494,7 +485,7 @@ export class UpdateNotificationService {
       this.installedNotice = new InstalledUpdatePopup({
         version,
         release: releaseInfo,
-        onLearnMore: () => void this.openReleaseNotes(),
+        onLearnMore: () => this.openReleaseNotes(normalizedVersion),
         onDismiss: () =>
           void this.handleInstalledNotificationDismissed(version),
       });
@@ -507,7 +498,7 @@ export class UpdateNotificationService {
         '[UpdateNotification] Failed to show installed update notification:',
         error
       );
-      new Notice(t('notice.plugin-updated', { version }), 8000);
+      notify(t('notice.plugin-updated', { version }), 'long');
       await this.handleInstalledNotificationDismissed(version);
       return true;
     }
@@ -531,10 +522,6 @@ export class UpdateNotificationService {
       },
       onDismiss: () => this.handleAvailableNotificationDismissed(version),
     });
-  }
-
-  private loadReleaseMetadata(): ReleaseMetadata {
-    return getReleasesData();
   }
 
   private normalizeVersionForLookup(version: string): string {
@@ -613,31 +600,8 @@ export class UpdateNotificationService {
     this.availableUpdateStatusBarVersion = null;
   }
 
-  async openReleaseNotes(): Promise<void> {
-    const { workspace } = this.plugin.app;
-    let leaf = workspace.getLeavesOfType(RELEASE_NOTES_VIEW_TYPE)[0];
-
-    try {
-      if (!leaf) {
-        leaf = workspace.getLeaf('tab');
-        await leaf.setViewState({
-          type: RELEASE_NOTES_VIEW_TYPE,
-          active: true,
-        });
-      }
-      void workspace.revealLeaf(leaf);
-    } catch (error) {
-      console.error(
-        '[UpdateNotification] Failed to open release notes:',
-        error
-      );
-      new Notice(
-        t('notice.error.open-release-notes', {
-          error: error instanceof Error ? error.message : String(error),
-        }),
-        5000
-      );
-    }
+  private openReleaseNotes(version: string): void {
+    openExternalUrl(buildReleaseNotesUrl(version));
   }
 
   private replaceCurrentToast(): void {

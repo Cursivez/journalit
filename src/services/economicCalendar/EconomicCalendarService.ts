@@ -1,5 +1,3 @@
-
-
 import type JournalitPlugin from '../../main';
 import { DemoSyncGate } from '../../demo/DemoSyncGate';
 import { ECONOMIC_CALENDAR_IMPACTS } from '../../settings/types';
@@ -19,6 +17,7 @@ import {
   resolveEconomicCalendarSyncScope,
   type EconomicCalendarSyncScope,
 } from './economicCalendarScope';
+import { applyImpactOverrides } from './impactOverrides';
 import { parseNewsEventImpact } from '../weekly/parseNewsEvents';
 import type { NewsEvent, NewsEventImpact } from '../weekly/types';
 import type { WeeklyReviewService } from '../weekly/WeeklyReviewService';
@@ -37,7 +36,6 @@ import type {
 } from './types';
 
 const ECONOMIC_EVENTS_ENDPOINT = '/api/v1/economic-events';
-
 const NOT_ENTITLED_STATUS_CODES: ReadonlySet<number | undefined> = new Set([
   402, 403,
 ]);
@@ -65,7 +63,6 @@ function parseOptionalFiniteNumber(value: unknown): number | undefined {
     ? value
     : undefined;
 }
-
 
 function parseEconomicCalendarEventType(
   value: unknown
@@ -191,7 +188,6 @@ function weekdayFromScheduledAt(
   return undefined;
 }
 
-
 function keyEventWeekday(
   event: Pick<EconomicCalendarEvent, 'scheduledAt' | 'eventType'>,
   timeZone?: string
@@ -221,7 +217,6 @@ export function importedEventIdentityFromCalendar(
   };
 }
 
-
 export function importedKeyEventIdentityKey(
   identity: ImportedEventIdentity
 ): string | undefined {
@@ -247,16 +242,12 @@ function mapCalendarEventToNewsEvent(
     color:
       event.eventType === 'holiday' ? 'gray' : colorFromImpact(event.impact),
     day: keyEventWeekday(event, timeZone),
-    
-    
     time: event.scheduledAt,
     currency: event.currency,
     impact: event.impact,
     source: event.source,
   };
 
-  
-  
   if (event.eventType === 'holiday') {
     mapped.eventType = 'holiday';
   }
@@ -272,7 +263,6 @@ function mapCalendarEventToNewsEvent(
 
   return mapped;
 }
-
 
 export function isImportedKeyEventMatch(
   existing: ImportedEventIdentity,
@@ -435,8 +425,6 @@ export class EconomicCalendarService {
   public async fetchWeek(
     options: EconomicCalendarFetchOptions = {}
   ): Promise<EconomicCalendarFetchResult> {
-    
-    
     if (!BackendSecretStorage.hasAuthToken(this.plugin)) {
       return { status: 'signed_out' };
     }
@@ -447,10 +435,6 @@ export class EconomicCalendarService {
     const weekEnd = new Date(weekStart);
     weekEnd.setDate(weekEnd.getDate() + 6);
 
-    
-    
-    
-    
     const { currencies, impacts } = options;
     if (impacts && impacts.length === 0) {
       return { status: 'ok', events: [] };
@@ -472,9 +456,6 @@ export class EconomicCalendarService {
     const url = ApiClient.buildUrl(ECONOMIC_EVENTS_ENDPOINT, params);
 
     try {
-      
-      
-      
       ApiClient.invalidateCache(ECONOMIC_EVENTS_ENDPOINT);
 
       const payload = await ApiClient.makeRequest<unknown>(
@@ -498,7 +479,13 @@ export class EconomicCalendarService {
       if (!events) {
         return { status: 'error' };
       }
-      return { status: 'ok', events };
+      return {
+        status: 'ok',
+        events: applyImpactOverrides(
+          events,
+          this.plugin.settings.economicCalendar?.impactOverrides ?? []
+        ),
+      };
     } catch (error) {
       if (
         error instanceof ApiError &&
@@ -506,7 +493,6 @@ export class EconomicCalendarService {
       ) {
         return { status: 'not_entitled' };
       }
-      
       if (error instanceof ApiError && error.statusCode === 401) {
         return { status: 'signed_out' };
       }
@@ -639,7 +625,6 @@ export class EconomicCalendarService {
     }
   }
 
-  
   public async restoreConfiguredEventsForWeek(
     weekDate: Date
   ): Promise<EconomicCalendarRestoreResult> {
@@ -656,12 +641,10 @@ export class EconomicCalendarService {
     return { status: 'ok', ...imported };
   }
 
-  
   public async importConfiguredEventsForWeek(weekDate: Date): Promise<
     | Exclude<EconomicCalendarFetchResult, { status: 'ok' }>
     | (EconomicCalendarImportResult & {
         status: 'ok';
-        
         weekStart: string;
         skippedCount: number;
       })
@@ -687,7 +670,6 @@ export class EconomicCalendarService {
     };
   }
 
-  
   public async checkConfiguredEventsForWeek(
     weekDate: Date
   ): Promise<EconomicCalendarRestoreCheckResult> {
@@ -707,14 +689,10 @@ export class EconomicCalendarService {
     return { status: 'ok', missingCount };
   }
 
-  
   public startAutoImport(): void {
     if (this.autoImportStarted) return;
     this.autoImportStarted = true;
 
-    
-    
-    
     this.unsubscribeReviewChanged = eventBus.subscribe(
       'review:changed',
       (payload) => {
@@ -761,12 +739,10 @@ export class EconomicCalendarService {
     }
   }
 
-  
   public async autoImportIfDue(): Promise<void> {
     return this.runAutoImport({ force: false });
   }
 
-  
   public async autoImportNow(): Promise<void> {
     return this.runAutoImport({ force: true });
   }

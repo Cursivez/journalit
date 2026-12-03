@@ -1,4 +1,3 @@
-
 import {
   DAY_TRADE_FIELDS_KEY,
   applyDayTradeFieldOptionWrites,
@@ -22,7 +21,6 @@ export const DAY_TRADE_FIELD_REWRITE_OWNED_KEYS = [
   DAY_TRADE_FIELD_SOURCES_KEY,
 ] as const;
 
-
 export function stringEntries(value: unknown): string[] {
   if (typeof value === 'string') return [value];
   return Array.isArray(value)
@@ -36,11 +34,9 @@ export function hasDayTradeFieldWrites(
   return Object.keys(writes).length > 0;
 }
 
-
 export function dayTradeFieldWrites(input: {
   frontmatter: Record<string, unknown>;
   rewrite: DayTradeFieldOptionRewrite;
-  
   resultingFieldValues?: readonly string[];
   dedupeKey: (value: string) => string;
 }): DayTradeFieldOptionWrites {
@@ -53,14 +49,12 @@ export function dayTradeFieldWrites(input: {
   );
 }
 
-
 export function rewriteNoteWithDayTradeFields(input: {
   content: string;
   parsed: ParsedNote;
   listOwnedKeys: readonly string[];
   listWrites: readonly YamlListWrite[];
   dayWrites: DayTradeFieldOptionWrites;
-  
   valueWrites?: readonly { key: string; value: unknown }[];
   expected: Record<string, unknown>;
   forbiddenKeys?: readonly string[];

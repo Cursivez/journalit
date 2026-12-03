@@ -1,5 +1,3 @@
-
-
 import React, {
   useMemo,
   useCallback,
@@ -29,6 +27,7 @@ import {
 } from '../../utils/breakEvenRange';
 import { getWeeklySummaryBreakEvenBalanceGroups } from '../home/widgets/weeklySummaryUtils';
 import { cssVars } from '../../styles/inlineStylePolicy';
+import { useDismissWhenHidden } from '../../hooks/useDismissWhenHidden';
 import { formatLocalizedReviewDate } from '../../utils/localizedDateTime';
 
 export const CONTRIBUTIONS_HEATMAP_STYLES = `
@@ -312,9 +311,7 @@ interface ContributionsHeatmapProps {
   year?: number;
   onDayClick?: (date: Date) => void;
   height?: string | number;
-  
   maxWeeks?: number;
-  
   rollingMode?: boolean;
 }
 
@@ -333,9 +330,8 @@ interface DayData {
   pnl: number;
   tradeCount: number;
   outcome: HeatmapDayOutcome;
-  intensity: number; 
+  intensity: number;
   isEmpty: boolean;
-  
   isInRange: boolean;
   rMultiple?: number;
 }
@@ -368,7 +364,6 @@ interface DailyHeatmapDataOptions {
   analyticsDateBasis: 'entry' | 'exit';
   breakEvenSettings: BreakEvenRangeSettings;
 }
-
 
 const resolveHeatmapDayOutcome = (
   pnl: number,
@@ -608,7 +603,6 @@ const getHeatmapDayColor = (day: DayData, isPnlMasked: boolean): string => {
   if (day.isEmpty || day.tradeCount === 0) return 'var(--heatmap-empty)';
   if (isPnlMasked) return 'var(--text-muted)';
   if (day.outcome === 'breakeven') return 'var(--heatmap-breakeven)';
-  
   const intensity = Math.min(Math.max(day.intensity, 1), 4);
   return `var(--heatmap-${day.outcome}-${intensity})`;
 };
@@ -1123,8 +1117,11 @@ const ContributionsHeatmapComponent: React.FC<ContributionsHeatmapProps> = ({
     hideTooltip,
     updateTooltipPosition,
   } = useHeatmapTooltipState();
+  const [heatmapElement, setHeatmapElement] = useState<HTMLDivElement | null>(
+    null
+  );
+  useDismissWhenHidden(heatmapElement, isMounted, hideTooltip);
 
-  
   const rollingDateRange = useMemo(() => {
     if (!rollingMode || !maxWeeks) return null;
 
@@ -1132,8 +1129,6 @@ const ContributionsHeatmapComponent: React.FC<ContributionsHeatmapProps> = ({
     const endDate = new Date(today);
     endDate.setHours(23, 59, 59, 999);
 
-    
-    
     const startDate = new Date(today);
     startDate.setDate(startDate.getDate() - (maxWeeks * 7 - 1));
     startDate.setHours(0, 0, 0, 0);
@@ -1211,9 +1206,8 @@ const ContributionsHeatmapComponent: React.FC<ContributionsHeatmapProps> = ({
 
   return (
     <>
-      
-
       <div
+        ref={setHeatmapElement}
         className="contributions-heatmap heatmap-container"
         style={cssVars({
           '--heatmap-height':

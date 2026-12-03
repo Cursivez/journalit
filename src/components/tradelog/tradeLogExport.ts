@@ -43,6 +43,7 @@ import {
   getCustomFieldRawValue,
 } from './customFieldDisplay';
 import { getTradeLogDisplayedPnL, getTradeLogPnlValue } from './tradeLogPnl';
+import { PLANNED_ROW_COLUMN_IDS } from './plannedRows';
 import {
   calculateTradeMaxR,
   calculateTradeReturnPercent,
@@ -114,6 +115,12 @@ function columnValue(
   options: ExportOptions,
   now: Date
 ): ExportValue {
+  if (trade.plannedTrade) {
+    if (column.id === 'status') return trade.plannedTrade.status;
+    if (column.customField || !PLANNED_ROW_COLUMN_IDS.has(column.id)) {
+      return null;
+    }
+  }
   if (column.customField) return customValue(trade, column);
   const entry = () => getWeightedAverageEntryPrice(trade);
   const pnl = () =>

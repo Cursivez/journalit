@@ -32,7 +32,7 @@ import { CurrencyCode } from '../../../../utils/currencyConfig';
 import { Button } from '../../../ui/Button';
 import Checkbox from '../../../ui/Checkbox';
 import { DropdownSelect } from '../../../shared/DropdownSelect';
-import { CollapsibleSection } from '../../../shared/CollapsibleSection';
+import { Accordion } from '../../../shared/Accordion';
 import { ProfilePolicyComparison } from './ProfilePolicyComparison';
 import { AlertTriangle, CheckCircle } from '../../../shared/icons/ObsidianIcon';
 import { CorrectionAuditHistory } from './CorrectionAuditHistory';
@@ -78,16 +78,15 @@ function CorrectionDetails({
   children?: React.ReactNode;
 }) {
   return (
-    <CollapsibleSection
+    <Accordion
       title={t('account.profiles.correction-details')}
-      defaultOpen={false}
       className="journalit-profile-correction-details"
     >
       {children}
       <a href={sourceUrl} target="_blank" rel="noopener noreferrer">
         {t('account.profiles.correction-source')}
       </a>
-    </CollapsibleSection>
+    </Accordion>
   );
 }
 
@@ -140,7 +139,6 @@ function resultLabel(failed: boolean) {
       : 'account.profiles.not-failed'
   );
 }
-
 
 function CorrectionOutcome({
   preview,
@@ -217,7 +215,6 @@ const reviewCurrency = (props: Props): string =>
   props.plugin.settings.general?.currency ??
   CurrencyCode.USD;
 
-
 const isPreviewCurrent = (
   preview: Preview | undefined,
   match: CorrectionMatch | undefined
@@ -226,7 +223,6 @@ const isPreviewCurrent = (
   match !== undefined &&
   preview.match.phaseId === match.phaseId &&
   preview.match.correction.id === match.correction.id;
-
 
 function correctionReviewOf(
   preview: Preview | undefined,

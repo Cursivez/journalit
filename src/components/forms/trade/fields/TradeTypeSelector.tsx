@@ -12,7 +12,10 @@ import {
   TrendingUp,
   AlertTriangle,
   FlaskConical,
+  ClipboardCheck,
 } from '../../../shared/icons/ObsidianIcon';
+import { getTradingDayString } from '../../../../utils/tradingDayUtils';
+import { getPluginInstance } from '../../../../utils/pluginContext';
 import { TradeFormData, TradeFormValue } from '../types';
 import {
   RadioOption,
@@ -20,14 +23,16 @@ import {
 } from '../../../onboarding/shared/RadioOptionGroup';
 import { t } from '../../../../lang/helpers';
 import { cssVars } from '../../../../styles/inlineStylePolicy';
+import { TextArea } from '../../../core/TextArea';
 
-type TradeType = 'regular' | 'missed' | 'backtest';
+type TradeType = 'regular' | 'missed' | 'backtest' | 'planned';
 
 interface TradeTypeSelectorProps {
   
   data: Partial<TradeFormData>;
   
   onChange: (field: keyof TradeFormData, value: TradeFormValue) => void;
+  allowPlanned?: boolean;
 }
 
 
@@ -44,6 +49,8 @@ const TradeTypeIcon: React.FC<{ type: TradeType }> = ({ type }) => {
       return <AlertTriangle {...iconProps} />;
     case 'backtest':
       return <FlaskConical {...iconProps} />;
+    case 'planned':
+      return <ClipboardCheck {...iconProps} />;
     default:
       return <TrendingUp {...iconProps} />;
   }
@@ -66,34 +73,41 @@ const getTradeTypeOptions = (): RadioOption<TradeType>[] => [
     label: t('form.trade-type.backtest'),
     description: t('form.trade-type.backtest-desc'),
   },
+  {
+    value: 'planned',
+    label: t('form.trade-type.planned'),
+    description: t('form.trade-type.planned-desc'),
+  },
 ];
 
 
 const TradeTypeSelectorComponent: React.FC<TradeTypeSelectorProps> = ({
   data,
   onChange,
+  allowPlanned = true,
 }) => {
   
   const [isExpanded, setIsExpanded] = useState(false);
 
-  
+  const headerRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const [contentHeight, setContentHeight] = useState<number>(0);
 
   
-  const currentTradeType: TradeType = data.isMissedTrade
-    ? 'missed'
-    : data.isBacktestTrade
-      ? 'backtest'
-      : 'regular';
+  const currentTradeType: TradeType = data.isPlannedTrade
+    ? 'planned'
+    : data.isMissedTrade
+      ? 'missed'
+      : data.isBacktestTrade
+        ? 'backtest'
+        : 'regular';
 
-  
   useEffect(() => {
     if (contentRef.current) {
       const height = contentRef.current.scrollHeight;
       setContentHeight(height);
     }
-  }, [isExpanded, currentTradeType, data.missedReason, data.exitReason]);
+  }, [isExpanded]);
 
   
   const handleTradeTypeChange = useCallback(
@@ -102,18 +116,42 @@ const TradeTypeSelectorComponent: React.FC<TradeTypeSelectorProps> = ({
       
       const isMissedTrade = type === 'missed';
       const isBacktestTrade = type === 'backtest';
+      const isPlannedTrade = type === 'planned';
+      if ((data.isPlannedTrade === true) !== isPlannedTrade) {
+        onChange('isPlannedTrade', isPlannedTrade);
+      }
+      if (isPlannedTrade && !data.planDate) {
+        onChange(
+          'planDate',
+          getTradingDayString(new Date(), getPluginInstance() ?? undefined)
+        );
+      }
       if ((data.isMissedTrade === true) !== isMissedTrade) {
         onChange('isMissedTrade', isMissedTrade);
       }
       if ((data.isBacktestTrade === true) !== isBacktestTrade) {
         onChange('isBacktestTrade', isBacktestTrade);
       }
+      headerRef.current?.focus({ preventScroll: true });
+      setIsExpanded(false);
     },
-    [data.isBacktestTrade, data.isMissedTrade, onChange]
+    [
+      data.isBacktestTrade,
+      data.isMissedTrade,
+      data.isPlannedTrade,
+      data.planDate,
+      onChange,
+    ]
   );
 
   
-  const tradeTypeOptions = useMemo(() => getTradeTypeOptions(), []);
+  const tradeTypeOptions = useMemo(
+    () =>
+      getTradeTypeOptions().filter(
+        (option) => allowPlanned || option.value !== 'planned'
+      ),
+    [allowPlanned]
+  );
 
   
   const currentLabel = useMemo(() => {
@@ -135,15 +173,15 @@ const TradeTypeSelectorComponent: React.FC<TradeTypeSelectorProps> = ({
   }, []);
 
   const handleMissedReasonChange = useCallback(
-    (e: React.ChangeEvent<HTMLTextAreaElement>) => {
-      onChange('missedReason', e.target.value);
+    (value: string) => {
+      onChange('missedReason', value);
     },
     [onChange]
   );
 
   const handleExitReasonChange = useCallback(
-    (e: React.ChangeEvent<HTMLTextAreaElement>) => {
-      onChange('exitReason', e.target.value);
+    (value: string) => {
+      onChange('exitReason', value);
     },
     [onChange]
   );
@@ -160,6 +198,7 @@ const TradeTypeSelectorComponent: React.FC<TradeTypeSelectorProps> = ({
       >
         
         <div
+          ref={headerRef}
           onClick={toggleAccordion}
           role="button"
           aria-expanded={isExpanded}
@@ -200,6 +239,7 @@ const TradeTypeSelectorComponent: React.FC<TradeTypeSelectorProps> = ({
 
         
         <div
+          inert={!isExpanded}
           className="journalit-trade-type-selector__content"
           style={cssVars({
             '--trade-type-accordion-height': `${contentHeight}px`,
@@ -219,47 +259,42 @@ const TradeTypeSelectorComponent: React.FC<TradeTypeSelectorProps> = ({
               onSelect={handleTradeTypeChange}
               variant="default"
             />
-
-            
-            {currentTradeType === 'missed' && (
-              <>
-                <div className="field journalit-trade-type-selector__missed-field">
-                  <label
-                    htmlFor="journalit-tradetypeselector-234"
-                    className="label"
-                  >
-                    {t('form.trade-type.missed-reason')}
-                  </label>
-                  <textarea
-                    id="journalit-tradetypeselector-234"
-                    value={data.missedReason || ''}
-                    onChange={handleMissedReasonChange}
-                    placeholder={t('form.trade-type.missed-reason-placeholder')}
-                    rows={3}
-                    className="textarea journalit-trade-type-selector__textarea"
-                  />
-                </div>
-                <div className="field journalit-trade-type-selector__missed-field">
-                  <label
-                    htmlFor="journalit-tradetypeselector-exit-reason"
-                    className="label"
-                  >
-                    {t('form.trade-type.exit-reason')}
-                  </label>
-                  <textarea
-                    id="journalit-tradetypeselector-exit-reason"
-                    value={data.exitReason || ''}
-                    onChange={handleExitReasonChange}
-                    placeholder={t('form.trade-type.exit-reason-placeholder')}
-                    rows={3}
-                    className="textarea journalit-trade-type-selector__textarea"
-                  />
-                </div>
-              </>
-            )}
           </div>
         </div>
       </div>
+      {currentTradeType === 'missed' && (
+        <>
+          <div className="field journalit-trade-type-selector__missed-field">
+            <label htmlFor="journalit-tradetypeselector-234" className="label">
+              {t('form.trade-type.missed-reason')}
+            </label>
+            <TextArea
+              id="journalit-tradetypeselector-234"
+              value={data.missedReason || ''}
+              onChange={handleMissedReasonChange}
+              placeholder={t('form.trade-type.missed-reason-placeholder')}
+              rows={3}
+              className="textarea journalit-trade-type-selector__textarea"
+            />
+          </div>
+          <div className="field journalit-trade-type-selector__missed-field">
+            <label
+              htmlFor="journalit-tradetypeselector-exit-reason"
+              className="label"
+            >
+              {t('form.trade-type.exit-reason')}
+            </label>
+            <TextArea
+              id="journalit-tradetypeselector-exit-reason"
+              value={data.exitReason || ''}
+              onChange={handleExitReasonChange}
+              placeholder={t('form.trade-type.exit-reason-placeholder')}
+              rows={3}
+              className="textarea journalit-trade-type-selector__textarea"
+            />
+          </div>
+        </>
+      )}
     </div>
   );
 };
@@ -271,6 +306,9 @@ export const TradeTypeSelector = memo(
     return (
       prevProps.data.isMissedTrade === nextProps.data.isMissedTrade &&
       prevProps.data.isBacktestTrade === nextProps.data.isBacktestTrade &&
+      prevProps.data.isPlannedTrade === nextProps.data.isPlannedTrade &&
+      prevProps.data.planDate === nextProps.data.planDate &&
+      prevProps.allowPlanned === nextProps.allowPlanned &&
       prevProps.data.missedReason === nextProps.data.missedReason &&
       prevProps.data.exitReason === nextProps.data.exitReason &&
       prevProps.onChange === nextProps.onChange

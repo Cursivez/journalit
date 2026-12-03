@@ -1,7 +1,6 @@
 import { t } from '../../../lang/helpers';
 import type { TradeNoteType } from '../../trade/TradeNoteWriter';
 
-
 export function tradeTypeLabel(type: TradeNoteType): string {
   switch (type) {
     case 'missed':

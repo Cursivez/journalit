@@ -33,7 +33,6 @@ interface SavePropChallengeConfigOptions {
   accountId?: string;
   config: PropChallengeConfig;
   accountType?: string;
-  
   createdDate?: Date;
   expectedConfig?: PropChallengeConfig;
 }
@@ -79,7 +78,6 @@ export async function savePropChallengeConfig({
     accountName,
   });
 }
-
 
 export async function persistPropChallengeHardFailure({
   accountPageService,
@@ -142,14 +140,12 @@ function concludeChallengeAsPassed(
   };
 }
 
-
 function effectivePayoutPolicyAt(
   phase: PropChallengePhase,
   at: Date
 ): PropChallengePayoutPolicy | undefined {
   return policyAt(phase, at).payoutPolicy;
 }
-
 
 export function reconcilePropChallengeMaximumPayoutOutcome(
   config: PropChallengeConfig,
@@ -192,14 +188,10 @@ interface PersistPropChallengeMaximumPayoutOutcomeOptions extends Omit<
   config: PropChallengeConfig;
   payoutEvaluation?: PropChallengePayoutEvaluation;
   now: Date;
-  
   transactions?: readonly AccountTransaction[];
-  
   stageAccountTypes?: Partial<Record<PropChallengeStage, string>>;
   availableAccountTypes?: readonly string[];
 }
-
-
 
 export function maximumPayoutTransitionInstant(
   config: PropChallengeConfig,
@@ -264,9 +256,6 @@ export async function persistPropChallengeMaximumPayoutOutcome({
   if (next === config) return false;
 
   const phase = getCurrentPropChallengePhase(config);
-  
-  
-  
   const advancedPhase =
     next.currentPhaseId !== config.currentPhaseId
       ? next.phases.find((candidate) => candidate.id === next.currentPhaseId)
@@ -319,7 +308,6 @@ interface PersistPropChallengeNoticeStateOptions extends Omit<
   input: ReconcileNoticeStateInput;
 }
 
-
 export async function persistPropChallengeNoticeState({
   accountPageService,
   accountName,
@@ -329,9 +317,6 @@ export async function persistPropChallengeNoticeState({
   const next = reconcilePropChallengeNoticeState(input);
   if (next === input.config) return false;
 
-  
-  
-  
   const key = accountId ?? accountName;
   const activeWrite = activeNoticeWrites.get(key);
   if (activeWrite) {
@@ -363,7 +348,6 @@ interface PersistPropChallengeIdentityLearningOptions extends Omit<
   trades: readonly PropChallengeIdentityTrade[];
   now: Date;
 }
-
 
 export async function persistPropChallengeIdentityLearning({
   accountPageService,

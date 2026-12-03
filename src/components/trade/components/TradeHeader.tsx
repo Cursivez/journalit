@@ -30,13 +30,14 @@ import {
   splitHeaderOutcomeValue,
 } from '../tradeHeaderOutcome';
 import type { PriceMoveValueInput } from '../../../utils/priceMoveValue';
-import { Notice } from 'obsidian';
 import { openReviewPeriod } from '../../../services/tradeOperations/reviewNavigation';
 import type { ReviewPeriodLevel } from '../../../services/tradeOperations/periodGrouping';
 import {
   shareCaptureExcludeProps,
   shareDollarAmountProps,
 } from '../../../services/share/brandedCapture';
+import { notify, notifyError } from '../../../utils/notify';
+import { Button } from '../../ui/Button';
 
 const HEADER_WEEKDAY_FORMATTER = new Intl.DateTimeFormat(undefined, {
   weekday: 'short',
@@ -432,18 +433,13 @@ const TradeHeaderContextLink: React.FC<{
   onNavigate: (target: HeaderReviewNavigationTarget) => void;
   children: React.ReactNode;
 }> = ({ target, onNavigate, children }) => (
-  <button
-    type="button"
-    className="journalit-native-button journalit-native-button--unstyled trade-header-context-link"
+  <Button
+    variant="link"
+    className="trade-header-context-link"
     onClick={() => onNavigate(target)}
-    onKeyDown={(event) => {
-      if (event.key !== 'Enter' && event.key !== ' ') return;
-      event.preventDefault();
-      onNavigate(target);
-    }}
   >
     {children}
-  </button>
+  </Button>
 );
 
 
@@ -672,9 +668,9 @@ export const TradeHeader: React.FC<TradeHeaderProps> = ({
           { createNewLeaf: false }
         );
         if (outcome === 'creation-disabled') {
-          new Notice(t('trade-handoff.review.creation-disabled'));
+          notify(t('trade-handoff.review.creation-disabled'));
         } else if (outcome === 'failed') {
-          new Notice(t('trade-handoff.review.open-failed'));
+          notifyError(t('trade-handoff.review.open-failed'));
         }
       } catch (error) {
         console.error('[TradeHeader] Failed to navigate to review:', error);
@@ -859,6 +855,86 @@ export const TradeHeader: React.FC<TradeHeaderProps> = ({
         </div>
         <div className="trade-header-actions" {...shareCaptureExcludeProps}>
           {sessionNavigation}
+          <TradeHeaderEditButton onEditClick={onEditClick} />
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export const PlanHeader: React.FC<{
+  instrument: string;
+  direction: string;
+  sourcePath: string;
+  date: Date;
+  value: React.ReactNode;
+  onEditClick?: () => void;
+}> = ({ instrument, direction, sourcePath, date, value, onEditClick }) => {
+  const plugin = usePlugin();
+  const isNavigatingRef = React.useRef(false);
+  const labels = getTradeHeaderDateLabels(date, weekStartDayOf(plugin));
+  const handleNavigation = React.useCallback(
+    async (target: HeaderReviewNavigationTarget) => {
+      if (!plugin?.app || isNavigatingRef.current) return;
+      isNavigatingRef.current = true;
+      try {
+        const outcome = await openReviewPeriod(
+          plugin,
+          REVIEW_PERIOD_LEVEL_BY_TARGET[target],
+          date,
+          { createNewLeaf: false }
+        );
+        if (outcome === 'creation-disabled') {
+          notify(t('trade-handoff.review.creation-disabled'));
+        } else if (outcome === 'failed') {
+          notifyError(t('trade-handoff.review.open-failed'));
+        }
+      } catch (error) {
+        console.error('[PlanHeader] Failed to navigate to review:', error);
+      } finally {
+        isNavigatingRef.current = false;
+      }
+    },
+    [plugin, date]
+  );
+  const directionLabel = getDirectionLabel(
+    getTradeDirectionDisplayKind({ direction })
+  );
+  const sequence = /-(P(\d+))\.md$/.exec(sourcePath);
+  const sequenceLabel =
+    sequence && Number(sequence[2]) > 1 ? sequence[1] : null;
+  return (
+    <div className="trade-note-header open">
+      <div className="trade-header-main-row">
+        <div className="trade-instrument">
+          <TradeHeaderMetaRow
+            directionLabel={directionLabel}
+            specialStatus={{
+              label: t('planned-trade.badge'),
+              className: 'trade-type-badge--planned',
+            }}
+          />
+          <span className="trade-instrument-mainline">
+            <span className="trade-instrument-title-row">
+              <TradeHeaderIdentity
+                instrument={instrument}
+                sequenceLabel={sequenceLabel}
+              />
+            </span>
+          </span>
+        </div>
+        <div className="trade-pnl">{value}</div>
+      </div>
+      <div className="trade-header-context-row">
+        <div className="trade-header-meta">
+          {labels && (
+            <TradeHeaderReviewLinks
+              labels={labels}
+              onNavigate={(target) => void handleNavigation(target)}
+            />
+          )}
+        </div>
+        <div className="trade-header-actions">
           <TradeHeaderEditButton onEditClick={onEditClick} />
         </div>
       </div>

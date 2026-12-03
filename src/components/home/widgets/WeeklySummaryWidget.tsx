@@ -1,5 +1,3 @@
-
-
 import React, {
   memo,
   useMemo,
@@ -22,7 +20,7 @@ import { calculateEffectiveRMultiple } from '../../../utils/formatting';
 import {
   calculateWinRateExcludingBreakeven,
   classifyGroupedPnLWithBreakEvenSettings,
-  classifyPnLWithBreakEvenSettings,
+  classifyTradePnL,
   type PnLOutcomeWithUnknown,
 } from '../../../utils/breakEvenRange';
 import {
@@ -52,7 +50,6 @@ import {
   getWeeklySummaryHeroColor,
   getWeeklySummaryHeroOutcome,
 } from './weeklySummaryUtils';
-
 
 function formatTradingDayString(date: Date): string {
   const year = date.getFullYear();
@@ -111,7 +108,6 @@ const tradeCountLabel = (tradeCount: number): string =>
       : t('home.widget.weekly.trade')
   }`;
 
-
 function DayBarTooltipComponent({
   hoveredDay,
   dailyData,
@@ -168,7 +164,6 @@ function DayBarTooltipComponent({
 }
 
 const DayBarTooltip = memo(DayBarTooltipComponent);
-
 
 function DayBarsSectionComponent({
   dailyData,
@@ -245,7 +240,6 @@ function DayBarsSectionComponent({
 
 const DayBarsSection = memo(DayBarsSectionComponent);
 
-
 function HeroSectionComponent({
   hasCurrentTrades,
   formattedHeroValue,
@@ -283,7 +277,6 @@ function HeroSectionComponent({
 
 const HeroSection = memo(HeroSectionComponent);
 
-
 function useWeeklyMetrics(
   dashboardData: ReturnType<typeof useDashboardData>,
   skipWeekends: boolean,
@@ -303,9 +296,7 @@ function useWeeklyMetrics(
 
     try {
       const trades: Trade[] = dashboardData.dashboardData.trades;
-      const breakEvenSettings: Parameters<
-        typeof classifyPnLWithBreakEvenSettings
-      >[1] = {
+      const breakEvenSettings: Parameters<typeof classifyTradePnL>[1] = {
         breakEvenRangeMin,
         breakEvenRangeMax,
         breakEvenThresholdMode: breakEvenThresholdMode,
@@ -317,23 +308,19 @@ function useWeeklyMetrics(
       const getAnalyticsTradingDay = (trade: Trade) =>
         getTradeAnalyticsTradingDay(trade, analyticsDateBasis, plugin);
 
-      
       const todayTradingDay = getTradingDay(today, plugin);
       const currentWeekStart = getWeekStartDate(todayTradingDay, weekStartDay);
 
-      
       const currentWeekEnd = new Date(currentWeekStart);
       currentWeekEnd.setDate(currentWeekEnd.getDate() + 6);
       currentWeekEnd.setHours(23, 59, 59, 999);
 
-      
       const previousWeekStart = new Date(currentWeekStart);
       previousWeekStart.setDate(previousWeekStart.getDate() - 7);
       const previousWeekEnd = new Date(previousWeekStart);
       previousWeekEnd.setDate(previousWeekEnd.getDate() + 6);
       previousWeekEnd.setHours(23, 59, 59, 999);
 
-      
       const currentWeekTrades = trades.filter((trade: Trade) => {
         const tradingDay = getAnalyticsTradingDay(trade);
         return (
@@ -344,7 +331,6 @@ function useWeeklyMetrics(
         );
       });
 
-      
       const previousWeekTrades = trades.filter((trade: Trade) => {
         const tradingDay = getAnalyticsTradingDay(trade);
         return (
@@ -355,7 +341,6 @@ function useWeeklyMetrics(
         );
       });
 
-      
       const currentNetPnL = currentWeekTrades.reduce(
         (sum, trade) => sum + getEffectivePnL(trade),
         0
@@ -370,10 +355,11 @@ function useWeeklyMetrics(
       });
 
       const getTradeOutcome = (trade: Trade) =>
-        classifyPnLWithBreakEvenSettings(
+        classifyTradePnL(
           getEffectivePnL(trade),
           breakEvenSettings,
-          getWeeklySummaryBreakEvenBalance(trade)
+          getWeeklySummaryBreakEvenBalance(trade),
+          trade
         );
 
       const currentWinningTrades = currentWeekTrades.filter(
@@ -406,7 +392,6 @@ function useWeeklyMetrics(
             : 0
           : currentWins / currentLosses;
 
-      
       let currentNetRMultiple: number | undefined;
       if (displayRMultiples) {
         const rMultiples: number[] = [];
@@ -426,13 +411,11 @@ function useWeeklyMetrics(
         }
       }
 
-      
       const previousNetPnL = previousWeekTrades.reduce(
         (sum, trade) => sum + getEffectivePnL(trade),
         0
       );
 
-      
       const eightWeeksAgo = new Date(currentWeekStart);
       eightWeeksAgo.setDate(eightWeeksAgo.getDate() - 56);
 
@@ -452,7 +435,6 @@ function useWeeklyMetrics(
       );
       const historicalAvg = historicalTrades.length > 0 ? historicalPnL / 8 : 0;
 
-      
       const baseDayOrder = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
       const dayNameMap: Record<string, string> = {
         sun: t('calendar.day.sun'),
@@ -626,17 +608,13 @@ const WeeklySummaryWidgetComponent: React.FC<WeeklySummaryWidgetProps> = ({
 }) => {
   const dashboardData = useDashboardData();
   const { currency: liveCurrency } = useCurrency();
-  
-  
   const currency = dashboardData.dashboardData?.currency ?? liveCurrency;
   const { formatValue, shouldMask } = useDisplayFormatter();
 
-  
   const [hoveredDay, setHoveredDay] = useState<number | null>(null);
   const allowReviewNavigation =
     getAnalyticsDateBasis(plugin.settings) === 'entry';
 
-  
   const openWeeklyReview = useCallback(async () => {
     if (!allowReviewNavigation) {
       return;
@@ -651,10 +629,8 @@ const WeeklySummaryWidgetComponent: React.FC<WeeklySummaryWidgetProps> = ({
     }
   }, [allowReviewNavigation, plugin]);
 
-  
   const skipWeekends = plugin.settings.trade?.skipWeekends ?? true;
 
-  
   const displayRMultiples = plugin.settings.trade?.displayRMultiples ?? false;
   const defaultRiskAmount = plugin.settings.trade?.defaultRiskAmount;
   const weekStartDay = getWeekStartDaySetting(plugin);
@@ -694,13 +670,11 @@ const WeeklySummaryWidgetComponent: React.FC<WeeklySummaryWidgetProps> = ({
     breakEvenThresholdPercent
   );
 
-  
   const maxAbsPnL = useMemo(() => {
     if (!weeklyMetrics?.dailyData) return 0;
     return Math.max(...weeklyMetrics.dailyData.map((d) => Math.abs(d.pnl)), 1);
   }, [weeklyMetrics?.dailyData]);
 
-  
   useLayoutEffect(() => {}, []);
 
   useEffect(() => {}, []);
@@ -708,16 +682,13 @@ const WeeklySummaryWidgetComponent: React.FC<WeeklySummaryWidgetProps> = ({
   if (!dashboardData?.dashboardData) {
     return (
       <div className="journalit-home-weekly__loading">
-        
         <SkeletonText width="70px" height="11px" />
 
-        
         <div className="journalit-home-weekly__loading-hero">
           <SkeletonBox width="120px" height="32px" borderRadius="4px" />
           <SkeletonText width="100px" height="12px" />
         </div>
 
-        
         <div className="journalit-home-weekly__loading-bars">
           {[24, 32, 18, 28, 14].map((height) => (
             <div
@@ -763,7 +734,6 @@ const WeeklySummaryWidgetComponent: React.FC<WeeklySummaryWidgetProps> = ({
     netRMultiple: current.netRMultiple,
   });
 
-  
   const formattedHeroValue = formatValue({
     kind: 'pnl',
     value: current.netPnL,
@@ -779,7 +749,6 @@ const WeeklySummaryWidgetComponent: React.FC<WeeklySummaryWidgetProps> = ({
 
   const content = (
     <>
-      
       <div className="journalit-home-widget__eyebrow">
         {t('home.widget.weekly.title')}
         <CurrencyConversionInfo
@@ -788,7 +757,6 @@ const WeeklySummaryWidgetComponent: React.FC<WeeklySummaryWidgetProps> = ({
         />
       </div>
 
-      
       <HeroSection
         hasCurrentTrades={hasCurrentTrades}
         formattedHeroValue={formattedHeroValue}
@@ -798,7 +766,6 @@ const WeeklySummaryWidgetComponent: React.FC<WeeklySummaryWidgetProps> = ({
         outcome={heroOutcome}
       />
 
-      
       <DayBarsSection
         dailyData={dailyData}
         hoveredDay={hoveredDay}

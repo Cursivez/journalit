@@ -1,9 +1,8 @@
-
-
 import React, { useEffect, useRef, useState } from 'react';
 import { Component, MarkdownRenderer } from 'obsidian';
 import JournalitPlugin from '../../../main';
 import { ShareCard } from '../ShareCard';
+import type { VerifiedReviewFooterClaim } from '../VerifiedShareFooter';
 import {
   shareCaptureUnwrapProps,
   shareLoadingProps,
@@ -14,10 +13,9 @@ interface ReviewShareCardProps {
   filePath: string;
   plugin: JournalitPlugin;
   blocks: ReviewNoteBlock[];
-  
   hideDollarAmounts: boolean;
+  verified: VerifiedReviewFooterClaim | null;
 }
-
 
 const RenderedNoteBlock: React.FC<{
   plugin: JournalitPlugin;
@@ -39,8 +37,6 @@ const RenderedNoteBlock: React.FC<{
       filePath,
       component
     );
-    
-    
     let frame = 0;
     let cancelled = false;
     void rendering.finally(() => {
@@ -53,9 +49,6 @@ const RenderedNoteBlock: React.FC<{
       cancelled = true;
       container.win.cancelAnimationFrame(frame);
       container.empty();
-      
-      
-      
       void rendering.finally(() => component.unload());
     };
   }, [plugin, filePath, markdown]);
@@ -74,18 +67,18 @@ export const ReviewShareCard = React.forwardRef<
   HTMLDivElement,
   ReviewShareCardProps
 >(function ReviewShareCard(
-  { filePath, plugin, blocks, hideDollarAmounts },
+  { filePath, plugin, blocks, hideDollarAmounts, verified },
   ref
 ) {
   return (
-    <ShareCard ref={ref} hideDollarAmounts={hideDollarAmounts}>
-      
+    <ShareCard
+      ref={ref}
+      hideDollarAmounts={hideDollarAmounts}
+      verifiedReview={verified}
+    >
       <div className="journalit-share-card-note markdown-preview-view markdown-rendered">
         {blocks.map((block) => (
           <RenderedNoteBlock
-            
-            
-            
             key={`${block.id}:${hideDollarAmounts ? 'hide' : 'show'}`}
             plugin={plugin}
             filePath={filePath}

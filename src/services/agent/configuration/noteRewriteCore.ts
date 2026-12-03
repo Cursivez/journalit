@@ -100,7 +100,6 @@ export function boundedRewriteCounts(
 
 export async function hashNoteRewriteContent(content: string): Promise<string> {
   const bytes = new TextEncoder().encode(content);
-  
   const digest = await crypto.subtle.digest('SHA-256', bytes);
   const hex = Array.from(new Uint8Array(digest), (byte) =>
     byte.toString(16).padStart(2, '0')
@@ -537,9 +536,7 @@ export async function collectNoteRewriteMutations<
   app: App;
   settings: unknown;
   ownedKeys: readonly string[];
-  
   structuredKeys?: readonly string[];
-  
   additionalPaths?: readonly string[];
   rawSourceMatches: (token: string) => boolean;
   visit: (args: {
@@ -582,9 +579,7 @@ export async function collectOwnedSourceNotes<T>(input: {
   app: App;
   settings: unknown;
   ownedKeys: readonly string[];
-  
   structuredKeys?: readonly string[];
-  
   additionalPaths?: readonly string[];
   rawSourceMatches: (token: string) => boolean;
   visit: (args: {
@@ -598,8 +593,6 @@ export async function collectOwnedSourceNotes<T>(input: {
   const files = input.app.vault.getMarkdownFiles();
   const collected: { path: string; content: string; result: T }[] = [];
 
-  
-  
   for (let index = 0; index < files.length; index += 1) {
     const file = files[index];
     if (

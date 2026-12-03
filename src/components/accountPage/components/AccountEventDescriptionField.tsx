@@ -1,9 +1,7 @@
-
-
-import React from 'react';
+import React, { useId } from 'react';
 import { TransactionType } from '../../../services/account/types';
 import { t } from '../../../lang/helpers';
-
+import { Input } from '../../core/Input';
 
 export const PRIOR_PAYOUT_EVENT = 'prior-payout';
 export type AccountEventType = TransactionType | typeof PRIOR_PAYOUT_EVENT;
@@ -28,22 +26,27 @@ interface AccountEventDescriptionFieldProps {
 
 export const AccountEventDescriptionField: React.FC<
   AccountEventDescriptionFieldProps
-> = ({ label, hint, value, eventType, disabled, onChange }) => (
-  <div className="setting-item">
-    <div className="setting-item-info">
-      <div className="setting-item-name">{label}</div>
-      <div className="setting-item-description">{hint}</div>
+> = ({ label, hint, value, eventType, disabled, onChange }) => {
+  const labelId = useId();
+  return (
+    <div className="setting-item">
+      <div className="setting-item-info">
+        <div id={labelId} className="setting-item-name">
+          {label}
+        </div>
+        <div className="setting-item-description">{hint}</div>
+      </div>
+      <div className="setting-item-control">
+        <Input
+          variant="modal"
+          type="text"
+          value={value}
+          onChange={onChange}
+          placeholder={placeholder(eventType)}
+          aria-labelledby={labelId}
+          disabled={disabled}
+        />
+      </div>
     </div>
-    <div className="setting-item-control">
-      <input
-        type="text"
-        value={value}
-        onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-          onChange(e.target.value)
-        }
-        placeholder={placeholder(eventType)}
-        disabled={disabled}
-      />
-    </div>
-  </div>
-);
+  );
+};

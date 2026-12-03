@@ -17,7 +17,6 @@ function deduplicateTrades(
   for (const trade of trades) {
     const filePath = normalizePath(trade.filePath);
     const current = byPath.get(filePath);
-    
     byPath.set(filePath, {
       ...trade,
       filePath,

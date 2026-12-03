@@ -1,5 +1,3 @@
-
-
 import { resolvePhaseForTrade } from './PropChallengeConfig';
 import type { PropChallengeConfig, PropChallengePhase } from './types';
 import { getTradeBrokerIdentity } from './tradeIdentity';
@@ -27,7 +25,6 @@ interface IdentityStats {
   firstTrade: PropChallengeIdentityTrade;
   firstTradeAt?: Date;
   displayName?: string;
-  
   trades: PropChallengeIdentityTrade[];
 }
 
@@ -109,16 +106,12 @@ function identityLabel(
   resolveIdentityLabel?: (identity: string) => string | undefined,
   localAccountName?: string
 ): string {
-  
-  
-  
   const fromTrades = stats?.displayName?.trim();
   if (fromTrades && fromTrades !== localAccountName?.trim()) return fromTrades;
   const mapped = resolveIdentityLabel?.(identity)?.trim();
   if (mapped) return mapped;
   return identity.length > 12 ? identity.slice(0, 8) : identity;
 }
-
 
 function agreedPhaseForIdentity(
   config: PropChallengeConfig,
@@ -137,7 +130,6 @@ function agreedPhaseForIdentity(
   }
   return owner;
 }
-
 
 export function listUnclaimedBrokerIdentities(
   config: PropChallengeConfig,
@@ -174,7 +166,6 @@ export function listUnclaimedBrokerIdentities(
   return unclaimed;
 }
 
-
 export function assignBrokerIdentityToPhase(
   config: PropChallengeConfig,
   phaseId: string,
@@ -192,7 +183,6 @@ export function assignBrokerIdentityToPhase(
   });
   return changed ? { ...config, phases } : config;
 }
-
 
 export function learnPropChallengeIdentities(
   config: PropChallengeConfig,

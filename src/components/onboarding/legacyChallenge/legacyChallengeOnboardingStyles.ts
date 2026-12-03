@@ -1,5 +1,3 @@
-
-
 export const LEGACY_CHALLENGE_ONBOARDING_STYLES = `
 .journalit-legacy-challenge-onboarding-modal {
   width: min(680px, 94vw);
@@ -46,6 +44,7 @@ export const LEGACY_CHALLENGE_ONBOARDING_STYLES = `
   overflow: hidden;
   max-height: 58vh;
   overflow-y: auto;
+  scrollbar-gutter: stable;
 }
 
 .journalit-legacy-challenge-onboarding__row {

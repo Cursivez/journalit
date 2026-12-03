@@ -2,9 +2,7 @@ export const ACCOUNT_DASHBOARD_EMPTY_GUIDE_ID = 'account-dashboard.empty';
 export const ACCOUNT_DASHBOARD_MAIN_GUIDE_ID = 'account-dashboard.main';
 export const ACCOUNT_DASHBOARD_WHATS_NEW_PROP_CHALLENGES_GUIDE_ID =
   'account-dashboard.whatsNew.propChallenges';
-
 export const ACCOUNT_DASHBOARD_SETTINGS_GUIDE_ID = 'account-dashboard.settings';
-
 
 export const ACCOUNT_DASHBOARD_MAIN_GUIDE_PROP_CHALLENGES_VERSION = 5;
 

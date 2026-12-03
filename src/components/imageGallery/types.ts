@@ -48,6 +48,7 @@ export interface ImageGalleryItem {
   pnl?: number;
   rMultiple?: number;
   reviewed?: boolean;
+  reviewSkipped?: boolean;
 }
 
 export interface ImageGalleryGroup {

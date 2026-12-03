@@ -133,8 +133,6 @@ export function planTradeRelocation(params: {
   );
   const dateChanged = oldDate ? !areDatesOnSameDay(oldDate, nextDate) : true;
   const tickerChanged = nextTicker !== oldTicker;
-  
-  
   const targetKind = params.current.targetKind ?? 'trade';
   const hasTargetKindFilename =
     targetKind === 'backtest-trade'

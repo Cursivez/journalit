@@ -1,16 +1,11 @@
-
-
 import type { PropChallengeRuleEvaluation } from '../../../../services/propChallenge/PropChallengeRuleEngine';
 import type { PropChallengeConfig } from '../../../../services/propChallenge/types';
 
 export interface PropChallengeCockpitFlags {
-  
   governs: boolean;
-  
   showsRuleLedger: boolean;
   outcomeMasked: boolean;
 }
-
 
 export function derivePropChallengeCockpitFlags(input: {
   status: PropChallengeConfig['status'];
@@ -24,9 +19,6 @@ export function derivePropChallengeCockpitFlags(input: {
     !accountArchived &&
     (status === 'active' || status === 'passed' || status === 'failed');
 
-  
-  
-  
   const showsRuleLedger =
     governs && status === 'active' && !outcomeMasked && rules.length > 0;
 
@@ -37,7 +29,6 @@ interface AccountPageTopState {
   showSummaryBand: boolean;
   showGenericRisk: boolean;
 }
-
 
 export function resolveAccountPageTopState(
   flags: PropChallengeCockpitFlags | null

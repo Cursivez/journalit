@@ -3,15 +3,12 @@ import type {
   AgentImageOutputType,
 } from './agentImageSizing';
 
-
 export interface DecodedAgentImage {
   readonly width: number;
   readonly height: number;
   readonly source: CanvasImageSource;
-  
   close(): void;
 }
-
 
 export class AgentImageDecodeError extends Error {
   constructor() {
@@ -33,7 +30,6 @@ async function loadImageElement(blob: Blob): Promise<DecodedAgentImage> {
     image.removeAttribute('src');
     throw error;
   } finally {
-    
     URL.revokeObjectURL(url);
   }
   return {
@@ -43,7 +39,6 @@ async function loadImageElement(blob: Blob): Promise<DecodedAgentImage> {
     close: () => image.removeAttribute('src'),
   };
 }
-
 
 export async function decodeAgentImage(
   bytes: ArrayBuffer,
@@ -91,13 +86,10 @@ function canvasBlob(
   });
 }
 
-
 export interface DisposableAgentImageEncoder {
   readonly encode: AgentImageEncoder;
-  
   dispose(): void;
 }
-
 
 export function createCanvasEncoder(
   image: DecodedAgentImage

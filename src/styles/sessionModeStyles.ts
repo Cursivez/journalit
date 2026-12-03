@@ -20,6 +20,7 @@ export const SESSION_MODE_STYLES = `
   height: 100%;
   min-height: 0;
   overflow: auto;
+  scrollbar-gutter: stable;
   padding: var(--size-4-3);
 }
 
@@ -464,6 +465,7 @@ export const SESSION_MODE_STYLES = `
   max-height: 180px;
   flex-direction: column;
   overflow-y: auto;
+  scrollbar-gutter: stable;
   border: 1px solid var(--background-modifier-border);
   border-radius: 6px;
   background: var(--journalit-control-menu-fill);
@@ -1459,11 +1461,13 @@ export const SESSION_MODE_STYLES = `
   line-height: 1.4;
 }
 
-.journalit-session-log-lessons-summary__dot {
+.journalit-session-log-lessons-summary__marker {
   align-self: start;
+}
+
+.journalit-session-log-lessons-summary__dot {
   width: 7px;
   height: 7px;
-  margin-top: 0.45em;
   border-radius: 999px;
   background: var(--color-yellow);
 }
@@ -1602,6 +1606,7 @@ export const SESSION_MODE_STYLES = `
   max-width: 280px;
   max-height: min(300px, 50vh);
   overflow-y: auto;
+  scrollbar-gutter: stable;
   padding: 0;
   border: 1px solid var(--background-modifier-border) !important;
   border-radius: 4px;
@@ -1697,29 +1702,22 @@ export const SESSION_MODE_STYLES = `
   box-shadow: none;
 }
 
-.journalit-session-log-composer-bar > input[type='text'] {
+
+.journalit-session-log-composer-field {
   flex: 1 1 auto;
   min-width: 0;
+}
+
+.journalit-session-log-composer-bar .journalit-input-field input.input.journalit-session-log-composer-input,
+.journalit-session-log-composer-bar .journalit-input-field input.input.journalit-session-log-composer-input:hover,
+.journalit-session-log-composer-bar .journalit-input-field input.input.journalit-session-log-composer-input:focus {
   height: 34px;
   min-height: 34px;
-  padding: 0 var(--size-2-2);
-  border: 0;
   background: transparent;
   box-shadow: none;
   outline: none;
-  color: var(--text-normal);
 }
 
-.journalit-session-log-composer-bar > input[type='text']:focus {
-  border: 0 !important;
-  outline: none !important;
-  background: transparent !important;
-  box-shadow: none !important;
-}
-
-.journalit-session-log-edit-form textarea {
-  width: 100%;
-}
 
 .journalit-session-log-timestamp-input {
   width: fit-content;
@@ -1744,11 +1742,6 @@ export const SESSION_MODE_STYLES = `
   .journalit-fast-datetime__container[data-date-only='false']
   .journalit-fast-datetime__calendar-button {
   margin-left: 4px;
-}
-
-.journalit-session-log-edit-form textarea {
-  min-height: 72px;
-  resize: vertical;
 }
 
 .journalit-session-log-filter-trigger,
@@ -2369,28 +2362,7 @@ export const SESSION_MODE_STYLES = `
 }
 
 .journalit-session-mode-layout-module__toggle {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--size-2-3);
   min-width: 0;
-}
-
-.journalit-session-mode-layout-module__label,
-.journalit-session-mode-layout-module__description {
-  display: block;
-}
-
-.journalit-session-mode-layout-module__label {
-  color: var(--text-normal);
-  font-size: var(--font-ui-small);
-  font-weight: var(--font-medium);
-}
-
-.journalit-session-mode-layout-module__description {
-  margin-top: 2px;
-  color: var(--text-muted);
-  font-size: var(--font-ui-smaller);
-  line-height: 1.3;
 }
 
 .journalit-session-mode-layout-module__order {
@@ -2454,14 +2426,6 @@ export const SESSION_MODE_STYLES = `
   line-height: 1.2;
 }
 
-.journalit-session-log-tag-field > input {
-  width: 100%;
-}
-
-.journalit-settings .journalit-session-log-tag-field > input.journalit-settings-input {
-  box-sizing: border-box;
-}
-
 
 .journalit-session-log-tag-edit-row .journalit-session-log-tag-edit-actions {
   display: flex;
@@ -2469,10 +2433,6 @@ export const SESSION_MODE_STYLES = `
   justify-content: flex-end;
   height: var(--journalit-control-height);
   margin-top: calc(var(--font-ui-smaller) * 1.2 + var(--size-2-1));
-}
-
-.journalit-session-log-tag-short-input {
-  text-transform: none;
 }
 
 .journalit-settings .session-mode-settings .journalit-session-log-tag-color-select {
@@ -2485,12 +2445,14 @@ export const SESSION_MODE_STYLES = `
 }
 
 .journalit-session-log-tag-toggle {
+  white-space: nowrap;
+}
+
+.journalit-session-log-tag-toggle .jl-checkbox-label .jl-checkbox-text {
   display: inline-flex;
+  flex-direction: row;
   align-items: center;
   gap: var(--size-2-1);
-  color: var(--text-muted);
-  font-size: var(--font-ui-smaller);
-  white-space: nowrap;
 }
 
 .journalit-session-log-tag-setting-info {
@@ -2690,18 +2652,18 @@ export const SESSION_MODE_STYLES = `
   top: calc(100% + 4px);
 }
 
-.journalit-session-log-edit-form textarea {
+.journalit-session-log-edit-field {
   flex: 1 1 auto;
-  width: auto;
   min-width: 0;
-  box-sizing: border-box;
-  
+}
+
+
+.journalit-session-log-edit-field textarea.input.journalit-session-log-edit-textarea {
   field-sizing: content;
   height: auto;
-  min-height: 30px;
   max-height: 96px;
-  padding: 6px 8px;
   overflow-y: auto;
+  scrollbar-gutter: stable;
   resize: none;
   line-height: 1.35;
 }
@@ -2742,7 +2704,7 @@ export const SESSION_MODE_STYLES = `
     flex-wrap: wrap;
   }
 
-  .journalit-session-log-edit-form textarea {
+  .journalit-session-log-edit-field {
     flex-basis: 100%;
     order: 3;
   }
@@ -2833,8 +2795,7 @@ export const SESSION_MODE_STYLES = `
   font-weight: var(--font-medium);
 }
 
-.journalit-unplanned-session-modal .journalit-unplanned-session-modal__input {
-  width: 100%;
+.journalit-unplanned-session-modal__field {
   margin-bottom: var(--size-4-2);
 }
 

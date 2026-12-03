@@ -19,7 +19,7 @@ import {
   ChevronRight,
   Trash2,
 } from '../../../shared/icons/ObsidianIcon';
-import { NoTooltipButton } from '../../../ui/NoTooltipButton';
+import { IconButton } from '../../../ui/IconButton';
 import Checkbox from '../../../ui/Checkbox';
 import { numberValue } from './editorOptions';
 import { PayoutPolicyField, PayoutPolicyFieldHelp } from './PayoutPolicyField';
@@ -221,7 +221,6 @@ function updateBalanceFloor(
     : availability;
 }
 
-
 function updateBalanceFloorOption(
   availability: PropChallengePayoutAvailability,
   field: 'appliesToFirstPayouts' | 'belowFloorAllowance',
@@ -301,7 +300,6 @@ type PayoutPolicyFieldsProps = {
   disabled: boolean;
   onChange: (policy: PropChallengePayoutPolicy) => void;
 };
-
 
 function PayoutCycleFields({
   policy,
@@ -453,7 +451,6 @@ function PayoutCycleFields({
     </>
   );
 }
-
 
 function StandaloneQualifyingDaysFields({
   policy,
@@ -865,7 +862,6 @@ function PayoutPolicyEligibilitySection({
   );
 }
 
-
 function MaximumRequestFields({
   policy,
   disabled,
@@ -1077,7 +1073,6 @@ type LifetimeUnlock = NonNullable<
   PropChallengePayoutPolicy['lifetimeQualifyingDaysUnlock']
 >;
 
-
 function LifetimeUnlockMaximumFields({
   policy,
   lifetimeUnlock,
@@ -1219,7 +1214,6 @@ function LifetimeUnlockMaximumFields({
     </>
   );
 }
-
 
 function LifetimeUnlockFields({
   policy,
@@ -1637,7 +1631,6 @@ function PayoutPolicyAvailabilitySection({
   );
 }
 
-
 function PayoutPolicyNotes({ policy }: { policy: PropChallengePayoutPolicy }) {
   return (
     <>
@@ -1876,7 +1869,6 @@ function AccountProfitSplitFields({
     </>
   );
 }
-
 
 function ProfitSplitFields({
   policy,
@@ -2290,14 +2282,15 @@ export const PayoutPolicyEditor: React.FC<{
             <ChevronRight size={16} aria-hidden="true" />
           )}
         </button>
-        <NoTooltipButton
+        <IconButton
+          tooltip={false}
           className="journalit-prop-challenge-rule-remove"
-          label={`${t('button.remove')}: ${accessibleIdentity}`}
+          ariaLabel={`${t('button.remove')}: ${accessibleIdentity}`}
           onClick={onRemove}
           disabled={disabled}
         >
           <Trash2 size={16} aria-hidden="true" />
-        </NoTooltipButton>
+        </IconButton>
       </div>
 
       {expanded && (

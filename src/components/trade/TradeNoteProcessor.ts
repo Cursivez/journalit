@@ -22,6 +22,7 @@ import { TradeNoteShareAction } from './TradeNoteShareAction';
 import { ReadingHostResizeObserver } from './ReadingHostResizeObserver';
 import type JournalitPlugin from '../../main';
 import { NOTE_EXCERPT_ATTRIBUTE } from '../../utils/noteExcerpt';
+import { isPlanNoteFileName } from '../../services/plannedTrade/planNotePath';
 
 const READING_RENDER_GRACE_PERIOD_MS = 3000;
 const INLINE_RENDER_COMMIT_TIMEOUT_MS = 5000;
@@ -208,6 +209,7 @@ export class TradeNoteProcessor extends BaseComponentProcessor {
       (frontmatter.type === 'trade' ||
         frontmatter.type === 'backtest-trade' ||
         frontmatter.type === 'missed-trade' ||
+        frontmatter.type === 'planned-trade' ||
         frontmatter.isMissedTrade === true)
     );
   }
@@ -821,7 +823,10 @@ export class TradeNoteProcessor extends BaseComponentProcessor {
     }
 
     
-    return /(-T\d+\.md$|-B\d+\.md$|-M\d+\.md$)/i.test(file.path);
+    return (
+      /(-T\d+\.md$|-B\d+\.md$|-M\d+\.md$)/i.test(file.path) ||
+      isPlanNoteFileName(file.path)
+    );
   }
 
   
@@ -891,10 +896,7 @@ export class TradeNoteProcessor extends BaseComponentProcessor {
         | MissedTradeChangedPayload
     ) => {
       try {
-        if (
-          payload.action === 'trade-review-updated' ||
-          payload.action === 'loss-review-updated'
-        ) {
+        if (payload.action === 'trade-review-updated') {
           return;
         }
         

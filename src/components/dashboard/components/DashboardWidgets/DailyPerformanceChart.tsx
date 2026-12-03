@@ -1,5 +1,3 @@
-
-
 import React, { useState } from 'react';
 import { t } from '../../../../lang/helpers';
 import {
@@ -32,7 +30,6 @@ import {
 import { widgetCurrency } from '../../compare/CompareCurveWidget';
 import { DropdownSelect } from '../../../shared/DropdownSelect';
 
-
 const DAILY_PERIODS = [10, 20, 30, 50] as const;
 type DailyPeriod = (typeof DAILY_PERIODS)[number];
 
@@ -52,12 +49,10 @@ interface DailyTotal {
   pnl: number;
   trades: number;
   rMultiple: number;
-  
   rComplete: boolean;
 }
 
 type DailyTotals = Record<string, DailyTotal>;
-
 
 const openDailyReviewNote = (plugin: JournalitPlugin, day: string): void => {
   const date = parseLocalDateSafe(day);
@@ -71,24 +66,19 @@ const openDailyReviewNote = (plugin: JournalitPlugin, day: string): void => {
   });
 };
 
-
 const aggregateDailyTotals = (
   trades: Trade[],
   plugin: JournalitPlugin | null
 ): DailyTotals => {
-  
   const defaultRiskAmount = plugin?.settings?.trade?.defaultRiskAmount;
   const analyticsDateBasis =
     plugin?.settings?.trade?.analyticsDateBasis ?? 'entry';
 
-  
   const tradesByDate: DailyTotals = {};
   const tradeIdsByDate: { [date: string]: Set<string> } = {};
 
-  
   trades.forEach((trade) => {
     if (!isPnlContributingTrade(trade)) return;
-    
     const tradeDate = getTradeAnalyticsTradingDay(
       trade,
       analyticsDateBasis,
@@ -165,7 +155,6 @@ const aggregateDailyTotals = (
   return tradesByDate;
 };
 
-
 export const DailyPerformanceChart = React.memo<BaseWidgetProps>(
   ({ dateFormat }) => {
     const plugin = usePlugin();
@@ -231,7 +220,6 @@ export const DailyPerformanceChart = React.memo<BaseWidgetProps>(
             )
               .sort()
               .slice(-selectedPeriod);
-            
             const inR =
               Boolean(plugin?.settings?.trade?.displayRMultiples) &&
               days.every(
@@ -269,18 +257,16 @@ export const DailyPerformanceChart = React.memo<BaseWidgetProps>(
             );
           }
 
-          
           const allChartData = Object.entries(tradesByDate).map(
             ([date, data]) => ({
               date: formatDateDisplay(
                 parseLocalDateSafe(date) ?? new Date(date),
                 userDateFormat
               ),
-              originalDate: date, 
+              originalDate: date,
               pnl: data.pnl,
               trades: data.trades,
               rMultiple: data.rMultiple,
-              
               fill:
                 data.pnl >= 0
                   ? 'var(--chart-positive)'
@@ -288,27 +274,22 @@ export const DailyPerformanceChart = React.memo<BaseWidgetProps>(
             })
           );
 
-          
           allChartData.sort(
             (a, b) =>
               new Date(a.originalDate).getTime() -
               new Date(b.originalDate).getTime()
           );
 
-          
           const chartData = allChartData.slice(-selectedPeriod);
 
-          
           const currencyOverride = data.metrics.isMultiCurrency
             ? data.metrics.conversionBaseCurrency
             : undefined;
 
-          
           return (
             <div className="journalit-dashboard-daily-performance-chart">
               {header}
 
-              
               <div className="journalit-dashboard-daily-performance-chart__body">
                 <SharedDailyPerformanceChart
                   data={chartData}

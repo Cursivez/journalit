@@ -15,7 +15,7 @@ const vi: Lang = {
   'tradelog.export.mobile':
     'Trên thiết bị di động, tệp được lưu ở thư mục gốc của kho.',
   'tradelog.export.saved': 'Đã lưu bản xuất vào kho: {filename}',
-  'tradelog.export.failed': 'Không thể xuất giao dịch. Vui lòng thử lại.',
+  'tradelog.export.failed': 'Không thể xuất giao dịch.',
   'tradelog.export.empty':
     'Không có giao dịch phù hợp hoặc cột dữ liệu hiển thị để xuất.',
   'tradelog.export.guide':
@@ -34,6 +34,11 @@ const vi: Lang = {
   'trade-import.recovery.bybit-header.message':
     'Tiêu đề đã chọn không khớp với lịch sử giao dịch Bybit. Kiểm tra hàng tiêu đề hoặc xuất giao dịch có giá và khối lượng khớp lệnh, không chỉ giá đặt lệnh. Để ánh xạ định dạng khác, hãy chọn rõ ràng {manualSource}.',
   'update.installed.title': 'Có gì mới',
+  'settings.general.announcements': 'Hiển thị thông báo',
+  'settings.general.announcements-desc':
+    'Thỉnh thoảng có tin tức từ Journalit, như ưu đãi và tính năng mới, trong một thẻ nhỏ. Khi tắt, Journalit không tải thông báo.',
+  'announcements.card.aria-label': 'Thông báo của Journalit',
+  'announcements.card.hide': 'Ẩn thông báo này',
   'settings.general.available-update-notifications':
     'Hiển thị lời nhắc cập nhật',
   'settings.general.available-update-notifications-desc':
@@ -70,18 +75,9 @@ const vi: Lang = {
   'account.prop-challenge.rule.comparison': 'So sánh',
   'templateEditor.widget.session-log.hide-empty-outside':
     'Ẩn nhật ký ngoài phiên khi trống',
-  'templateEditor.widget.key-levels.groups': 'Nhóm',
-  'templateEditor.widget.key-levels.add-group': 'Thêm nhóm',
-  'templateEditor.widget.key-levels.group-placeholder': 'Tên nhóm, ví dụ NQ',
-  'templateEditor.widget.key-levels.group-name': 'Tên nhóm',
-  'templateEditor.widget.key-levels.remove-group': 'Xóa nhóm',
   'templateEditor.widget.key-levels.inherited': 'Mức tuần và tháng',
   'templateEditor.widget.key-levels.inherited-show': 'Hiện',
   'templateEditor.widget.key-levels.inherited-hide': 'Ẩn',
-  'templateEditor.widget.key-levels.inherits-from': 'Kế thừa từ',
-  'templateEditor.widget.key-levels.inherits-weekly': 'Tuần: {groups}',
-  'templateEditor.widget.key-levels.inherits-monthly': 'Tháng: {groups}',
-  'templateEditor.widget.key-levels.no-widget': 'không có widget Mức giá chính',
   'account.profiles.correction-title': 'Sửa lỗi danh mục',
   'account.profiles.correction-source': 'Nguồn quy tắc',
   'account.profiles.correction-period': 'Lịch sử bị ảnh hưởng',
@@ -187,6 +183,38 @@ const vi: Lang = {
   'widget.maeScatter.description': 'Lỗ mở tối đa so với P&L cuối mỗi lệnh',
   'widget.maeScatter.empty':
     'Không có giao dịch đã đóng với MAE khả dụng theo đơn vị này.',
+  'widget.mfeBars.name': 'MFE bỏ lỡ',
+  'widget.mfeBars.description':
+    'Phần lợi nhuận mở tốt nhất của mỗi giao dịch đã được giữ lại',
+  'widget.mfeBars.empty': 'Chưa đủ giao dịch có MFE',
+  'widget.idealExitBars.name': 'Thoát lệnh lý tưởng bỏ lỡ',
+  'widget.idealExitBars.description':
+    'Phần thoát lệnh lý tưởng của mỗi giao dịch đã được giữ lại',
+  'widget.idealExitBars.empty': 'Chưa đủ giao dịch có thoát lệnh lý tưởng',
+  'widget.leftOnTable.realized': 'Đã thực hiện',
+  'widget.leftOnTable.left': 'Bỏ lỡ',
+  'widget.leftOnTable.reference.mfe': 'MFE {amount}',
+  'widget.leftOnTable.reference.ideal': 'Thoát lệnh lý tưởng {amount}',
+  'widget.leftOnTable.loss.mfe': 'Từng có lãi, đóng với khoản lỗ',
+  'widget.leftOnTable.loss.ideal':
+    'Thoát lệnh lý tưởng có lãi, đóng với khoản lỗ',
+  'widget.leftOnTable.beat': 'Vượt {amount}',
+  'widget.leftOnTable.kept': 'Giữ {percent}, bỏ lỡ {amount}',
+  'widget.setupExitBars.name': 'Bỏ lỡ theo setup',
+  'widget.setupExitBars.description':
+    'Số tiền mỗi setup bỏ lỡ và tần suất bạn thoát sớm.',
+  'widget.setupExitBars.empty': 'Cần {count} giao dịch có setup và MFE',
+  'widget.setupExits.left': 'Bỏ lỡ {amount}',
+  'widget.setupExits.mfe': 'MFE',
+  'widget.setupExits.ideal': 'Thoát lý tưởng',
+  'widget.setupExits.shown': '{shown}/{total} setup',
+  'widget.setupExits.trades': 'Giao dịch: {count}',
+  'widget.setupExits.ideal-coverage':
+    'Có điểm thoát lý tưởng ở {count}/{total} giao dịch',
+  'widget.setupExits.early': 'Thoát sớm {percent} ({early}/{total})',
+  'widget.setupExits.no-ideal': 'Không có dữ liệu thoát lý tưởng',
+  'widget.setupExits.no-mfe': 'Không có dữ liệu MFE',
+  'widget.setupExits.kept': 'Giữ được {percent} MFE',
 
   'trade-sync.tradovate.status.connecting': 'Đang kết nối',
   'trade-sync.tradovate.status.setup-required': 'Cần thiết lập tài khoản',
@@ -422,8 +450,7 @@ const vi: Lang = {
     'Chưa có hướng dẫn nào được đăng ký cho chế độ xem này ({viewType}).',
   'notice.guide.unavailable-in-current-state':
     'Hướng dẫn của chế độ xem này không khả dụng ở trạng thái hiện tại.',
-  'notice.guide.replay-failed':
-    'Không thể bắt đầu hướng dẫn. Vui lòng thử lại.',
+  'notice.guide.replay-failed': 'Không thể bắt đầu hướng dẫn.',
   'notice.guide.replay-started':
     'Hướng dẫn đã khởi động lại cho chế độ xem này.',
   'template.switch-title': 'Chuyển đổi bố cục',
@@ -437,7 +464,10 @@ const vi: Lang = {
   'template.review-type.review': 'ôn tập',
   'template.builder.select-template': 'Chọn bố cục để chỉnh sửa',
   'template.builder.loading': 'Đang tải trình tạo bố cục...',
-  'template.builder.create-from-sidebar': 'Hoặc tạo một cái mới từ thanh bên',
+  'template.builder.empty-subtitle':
+    'Chọn một bố cục bên dưới, hoặc tạo bố cục mới từ menu bên cạnh.',
+  'builder.picker.placeholder': 'Chọn bố cục',
+  'builder.picker.actions': 'Thao tác bố cục',
   'template.builder.snippet-coming-soon': 'Sắp có trình chỉnh sửa đoạn trích',
   'template.preview.empty': 'Không có tiện ích nào trong bố cục này',
   'template.preview.summary': 'Bố cục {type} - Tiện ích {count}',
@@ -449,6 +479,7 @@ const vi: Lang = {
   'template.preview.widget.game-performance-desc':
     'Phân phối điểm tinh thần/kỹ thuật',
   'template.preview.widget.unknown-desc': 'Loại tiện ích không xác định',
+  'template.preview.widget.unpicked-desc': 'Chọn một tiện ích để xem tại đây',
   'template.section.forecast': 'Dự báo',
   'template.section.performance': 'Hiệu suất',
   'template.section.review': 'Đánh giá',
@@ -500,15 +531,15 @@ const vi: Lang = {
   'template-builder.modal.delete.cancel': 'Hủy bỏ',
   'template-builder.modal.delete.confirm': 'Xóa bỏ',
   'tradelog.settings.modal.unsaved-changes.body1':
-    'Bạn có những thay đổi chưa được lưu trong cài đặt cột.',
+    'Bạn có những thay đổi chưa được lưu.',
   'tradelog.settings.modal.unsaved-changes.body2':
     'Bạn có chắc chắn muốn đóng mà không lưu không?',
   'notice.trade-updated': '{type} đã cập nhật: {path}',
   'notice.trade-created': '{type} đã tạo: {path}',
   'notice.new-trade-created':
     'Giao dịch mới được tạo: {instrument} {direction}',
-  'notice.error.trade-update-failed': 'Không thể cập nhật {type}: {error}',
-  'notice.error.trade-create-failed': 'Không tạo được {type}: {error}',
+  'notice.error.trade-update-failed': 'Không thể cập nhật {type}.',
+  'notice.error.trade-create-failed': 'Không tạo được {type}.',
   'form.section.trade-details': 'Chi tiết giao dịch',
   'form.section.trading-costs': 'Chi phí giao dịch',
   'form.section.risk-management': 'Quản lý rủi ro',
@@ -528,16 +559,12 @@ const vi: Lang = {
   
   
   'form.import-shortcut.open': 'Mở Nhập giao dịch',
-  'form.manual-import-nudge.title.one':
-    'Mẹo: bạn đã nhập tay {count} giao dịch',
-  'form.manual-import-nudge.title.few':
-    'Mẹo: bạn đã nhập tay {count} giao dịch',
-  'form.manual-import-nudge.title.many':
-    'Mẹo: bạn đã nhập tay {count} giao dịch',
-  'form.manual-import-nudge.title.other':
-    'Mẹo: bạn đã nhập tay {count} giao dịch',
+  'form.manual-import-nudge.title.one': 'Bạn đã nhập tay {count} giao dịch',
+  'form.manual-import-nudge.title.few': 'Bạn đã nhập tay {count} giao dịch',
+  'form.manual-import-nudge.title.many': 'Bạn đã nhập tay {count} giao dịch',
+  'form.manual-import-nudge.title.other': 'Bạn đã nhập tay {count} giao dịch',
   'form.manual-import-nudge.body':
-    'Nhập giao dịch có thể đưa lịch sử từ sàn môi giới hoặc bảng tính của bạn vào cùng lúc, thay vì từng giao dịch một.',
+    'Hãy nhập chúng từ sàn môi giới hoặc bảng tính. Xem trước giao dịch miễn phí trước khi quyết định.',
   'form.manual-import-nudge.cta': 'Xem trước giao dịch của tôi',
   'form.manual-import-nudge.dismiss': 'Để sau',
   'form.layout.customize': 'Tùy chỉnh biểu mẫu',
@@ -586,6 +613,9 @@ const vi: Lang = {
     'Trường sàn giao dịch cho lệnh cổ phiếu và crypto.',
   'form.layout.item.direct-pnl-toggle-desc':
     'Chuyển một lệnh sang nhập tổng P&L thay vì giá thoát.',
+  'form.layout.item.trade-status': 'Trạng thái mở/đóng',
+  'form.layout.item.trade-status-desc':
+    'Đánh dấu giao dịch nhập theo kết quả là vẫn đang mở. Khi ẩn, giao dịch được lưu là đã đóng.',
   'form.layout.manual-fx-rate': 'Ghi đè tỷ giá',
   'form.layout.result-r': 'Kết quả theo R',
   'form.layout.mae-mfe-entry': 'Nhập MAE / MFE dưới dạng',
@@ -632,11 +662,27 @@ const vi: Lang = {
     'Khối lượng chốt lời phải lớn hơn 0.',
   'trade.validation.take-profit-total-size-range':
     'Tổng khối lượng chốt lời không được vượt quá kích thước vị thế.',
+  'form.risk.unit': 'Đơn vị số tiền rủi ro',
+  'form.risk.amount-percent': 'Số tiền rủi ro (phần trăm)',
+  'form.risk.based-on': 'Cơ sở tính rủi ro',
+  'form.risk.choose-account-balance': 'Chọn số dư tài khoản',
+  'form.risk.choose-balance': 'Chọn một số dư để tính rủi ro.',
+  'form.risk.select-account': 'Chọn tài khoản để tính rủi ro.',
+  'form.risk.loading-balances': 'Đang tải số dư tài khoản…',
+  'form.risk.balance-unavailable':
+    'Tài khoản này không có số dư dương để tính rủi ro.',
+  'form.risk.currency-mismatch': 'Dùng số dư bằng đồng tiền của giao dịch.',
+  'form.risk.invalid-amount': 'Nhập tỷ lệ cho ra số tiền rủi ro hợp lệ.',
+  'form.risk.one-risk-amount': 'Một số tiền rủi ro cho giao dịch.',
+  'form.risk.account-balance': 'Số dư tài khoản: {balance}',
   'form.field.risk-amount': 'Số tiền rủi ro',
   'form.field.profit-loss': 'Lãi/Lỗ',
   'form.field.total-pnl': 'P&L giao dịch gốc',
   'form.field.total-pnl-r': 'P&L giao dịch gốc (R)',
   'form.field.direct-pnl-r-placeholder': 'ví dụ 2 hoặc -1',
+  'form.field.trade-status': 'Trạng thái',
+  'form.field.trade-status.closed': 'Đã đóng',
+  'form.field.trade-status.open': 'Đang mở',
   'form.field.mae-placeholder-r': 'Mức sụt giảm tối đa theo R',
   'form.field.mfe-placeholder-r': 'Lợi nhuận tối đa theo R',
   'form.r-entry.one-r': '1R tương ứng {amount}',
@@ -989,7 +1035,7 @@ const vi: Lang = {
     'Đã nhập thành công các trường tùy chỉnh {count}',
 
   'notice.csv-template-deleted': 'Đã xóa mẫu "{name}"',
-  'notice.csv-template-delete-failed': 'Không xóa được mẫu: {error}',
+  'notice.csv-template-delete-failed': 'Không xóa được mẫu.',
   'notice.csv-template-imported': 'Mẫu "{name}" được nhập thành công',
   'notice.csv-missing-fields':
     'Hãy ánh xạ tất cả các trường bắt buộc trước khi tạo bản xem trước.',
@@ -1015,56 +1061,49 @@ const vi: Lang = {
 
   'notice.error.open-journalit':
     'Không thể mở Journalit. Vui lòng thử tải lại Obsidian.',
-  'notice.error.open-drc': 'Không mở được DRC: {error}',
-  'notice.error.open-trade-log': 'Không thể mở Nhật ký giao dịch: {error}',
-  'notice.error.open-csv-import': 'Không thể mở Nhập giao dịch: {error}',
-  'notice.error.open-account-dashboard': 'Không thể mở Tài khoản: {error}',
+  'notice.error.open-drc': 'Không mở được DRC.',
+  'notice.error.open-trade-log': 'Không thể mở Nhật ký giao dịch.',
+  'notice.error.open-csv-import': 'Không thể mở Nhập giao dịch.',
+  'notice.error.open-account-dashboard': 'Không thể mở Tài khoản.',
   'notice.error.open-trade-form-edit':
-    'Không thể mở biểu mẫu giao dịch ở chế độ chỉnh sửa: {error}',
-  'notice.error.open-weekly-review': 'Không thể mở Đánh giá hàng tuần: {error}',
-  'notice.error.open-monthly-review':
-    'Không thể mở Đánh giá hàng tháng: {error}',
-  'notice.error.open-quarterly-review':
-    'Không thể mở Đánh giá hàng quý: {error}',
-  'notice.error.open-yearly-review': 'Không thể mở Đánh giá hàng năm: {error}',
-  'notice.error.open-onboarding':
-    'Không mở được quy trình giới thiệu. Kiểm tra bảng điều khiển để biết chi tiết.',
+    'Không thể mở biểu mẫu giao dịch ở chế độ chỉnh sửa.',
+  'notice.error.open-weekly-review': 'Không thể mở Đánh giá hàng tuần.',
+  'notice.error.open-monthly-review': 'Không thể mở Đánh giá hàng tháng.',
+  'notice.error.open-quarterly-review': 'Không thể mở Đánh giá hàng quý.',
+  'notice.error.open-yearly-review': 'Không thể mở Đánh giá hàng năm.',
+  'notice.error.open-onboarding': 'Không mở được quy trình giới thiệu.',
 
-  'notice.error.open-release-notes': 'Không thể mở ghi chú phát hành: {error}',
-  'notice.error.open-layout-builder': 'Không thể mở Trình tạo bố cục: {error}',
-  'notice.error.switch-template': 'Không thể chuyển đổi bố cục: {error}',
-  'notice.error.switch-template-generic': 'Không thể chuyển đổi bố cục',
+  'notice.error.open-layout-builder': 'Không thể mở Trình tạo bố cục.',
+  'notice.error.switch-template': 'Không thể chuyển đổi bố cục.',
 
   'notice.error.no-template-support': 'Loại ghi chú này không hỗ trợ bố cục.',
   'notice.error.no-templates': 'Không có sẵn bố cục cho loại ghi chú này.',
   'notice.error.asset-type-required':
     'Loại tài sản là bắt buộc khi thêm một công cụ',
   'notice.error.column-required': 'Ít nhất một cột phải vẫn hiển thị',
-  'notice.error.save-settings': 'Lỗi lưu cài đặt: {error}',
+  'notice.error.save-settings': 'Lỗi lưu cài đặt.',
   'notice.error.sign-in-vault': 'Vui lòng đăng nhập để đăng ký vault của bạn.',
   'notice.error.sign-in-sync':
     'Vui lòng đăng nhập để sử dụng đồng bộ hóa tự động.',
   'notice.error.restore-auth':
     'Không thể khôi phục xác thực. Vui lòng đăng nhập lại từ Cài đặt → Xác thực.',
-  'notice.error.export-settings':
-    'Không xuất được cài đặt. Kiểm tra bảng điều khiển để biết chi tiết.',
-  'notice.error.import-settings': 'Không thể nhập cài đặt: {error}',
-  'notice.error.reset-settings':
-    'Không thể đặt lại cài đặt. Kiểm tra bảng điều khiển để biết chi tiết.',
+  'notice.error.export-settings': 'Không xuất được cài đặt.',
+  'notice.error.import-settings': 'Không thể nhập cài đặt.',
+  'notice.error.reset-settings': 'Không thể đặt lại cài đặt.',
 
   'notice.error.cannot-change-folder-during-sync':
     'Không thể thay đổi đường dẫn thư mục trong khi đang tiến hành đồng bộ hóa. Vui lòng đợi quá trình đồng bộ hóa hoàn tất.',
   'notice.error.file-not-found': 'Không tìm thấy tệp: {path}',
 
-  'notice.error.mark-reviewed': 'Lỗi đánh dấu giao dịch là đã xem xét: {error}',
-  'notice.error.add-setups': 'Lỗi khi thêm thiết lập: {error}',
-  'notice.error.add-tags': 'Lỗi khi thêm thẻ: {error}',
-  'notice.error.add-mistakes': 'Lỗi thêm lỗi: {error}',
-  'notice.error.duplicate-trades': 'Lỗi nhân bản giao dịch: {error}',
-  'notice.error.delete-trades': 'Lỗi xóa giao dịch: {error}',
+  'notice.error.mark-reviewed': 'Lỗi đánh dấu giao dịch là đã xem xét.',
+  'notice.error.add-setups': 'Lỗi khi thêm thiết lập.',
+  'notice.error.add-tags': 'Lỗi khi thêm thẻ.',
+  'notice.error.add-mistakes': 'Lỗi thêm lỗi.',
+  'notice.error.duplicate-trades': 'Lỗi nhân bản giao dịch.',
+  'notice.error.delete-trades': 'Lỗi xóa giao dịch.',
   'notice.error.cannot-delete-builtin': 'Không thể xóa bố cục tích hợp',
   'notice.error.duplicate-to-customize': 'Sao chép bố cục này để tùy chỉnh nó',
-  'notice.error.sign-out': 'Không đăng xuất được. Vui lòng thử lại.',
+  'notice.error.sign-out': 'Không đăng xuất được.',
   'notice.error.open-upgrade-modal':
     'Một tính năng cao cấp đã được yêu cầu nhưng hộp thoại nâng cấp không tải được.',
 
@@ -1335,15 +1374,15 @@ const vi: Lang = {
   'tradelog.batch.clear.aria': 'Xóa lựa chọn',
 
   'tradelog.batch.clear.label': 'Xóa lựa chọn',
-  'tradelog.settings.active-columns': 'Cột hoạt động',
-  'tradelog.settings.available-columns': 'Cột có sẵn',
+  'tradelog.settings.tab-active': 'Đang hiển thị',
+  'tradelog.settings.tab-hidden': 'Đã ẩn',
   'tradelog.settings.active-desc':
-    'Kéo để sắp xếp lại các cột. Nhấn vào X để loại bỏ.',
+    'Kéo để sắp xếp lại. Nhấn vào biểu tượng mắt để ẩn.',
   'tradelog.settings.available-desc':
-    'Bấm vào một cột để thêm nó vào bảng của bạn.',
+    'Bấm vào một mục để hiển thị trong bảng của bạn.',
   'tradelog.settings.no-active':
-    'Không có cột hoạt động. Thêm cột từ tab Có sẵn.',
-  'tradelog.settings.all-active': 'Tất cả các cột đang hoạt động.',
+    'Không có mục nào đang hiển thị. Hiển thị lại từ tab Đã ẩn.',
+  'tradelog.settings.all-active': 'Không có mục nào bị ẩn.',
   'tradelog.settings.expanded-view': 'Chế độ xem mở rộng',
   'tradelog.settings.expanded-view-desc':
     'Hiển thị thẻ, setup và lỗi dưới dạng nhãn dạng pill',
@@ -1777,7 +1816,7 @@ const vi: Lang = {
     'Ngày tạo tài khoản được cập nhật thành {date}',
   'account.header.notice.update-failed-log':
     'Không cập nhật được ngày tạo tài khoản:',
-  'account.header.notice.update-failed': 'Không cập nhật được ngày: {error}',
+  'account.header.notice.update-failed': 'Không cập nhật được ngày.',
   'ribbon.open-journalit': 'Mở Journalit',
 
   'view.dashboard': 'Bảng điều khiển',
@@ -1816,7 +1855,12 @@ const vi: Lang = {
   'view.economic-calendar.retry': 'Thử lại',
   'view.economic-calendar.select-all': 'Chọn tất cả',
   'view.economic-calendar.select-aria': 'Chọn {event}',
-  'view.economic-calendar.impact-aria': 'Mức ảnh hưởng: {impact}',
+  'view.economic-calendar.impact-change-aria':
+    'Mức ảnh hưởng {impact}. Nhấp để thay đổi.',
+  'view.economic-calendar.impact-changed-aria':
+    'Mức ảnh hưởng {impact}, do bạn đặt (lịch: {calendarImpact}). Nhấp để thay đổi.',
+  'view.economic-calendar.impact-calendar-default': 'Mặc định của lịch',
+  'view.economic-calendar.impact-save-failed': 'Không thể lưu mức ảnh hưởng.',
   'view.economic-calendar.all-day': 'Cả ngày',
   'view.economic-calendar.holiday-aria': 'Ngày lễ',
   'view.economic-calendar.forecast': 'Dự báo',
@@ -1833,6 +1877,9 @@ const vi: Lang = {
     'Các bộ lọc này chỉ thay đổi lịch đang xem',
   'economicCalendar.guide.main.filters.description':
     'Bộ lọc tiền tệ và mức ảnh hưởng chỉ thu hẹp những gì bạn thấy và chọn tại đây. Chúng không thay đổi quy tắc nhập tự động.',
+  'economicCalendar.guide.impact.title': 'Tự đặt mức ảnh hưởng',
+  'economicCalendar.guide.impact.description':
+    'Nhấp vào chấm ảnh hưởng của một sự kiện để thay đổi. Journalit ghi nhớ cho mọi lần công bố sau này của sự kiện đó.',
   'economicCalendar.guide.main.settings.title':
     'Cấu hình nhập tự động trong Cài đặt',
   'economicCalendar.guide.main.settings.description':
@@ -1871,6 +1918,13 @@ const vi: Lang = {
   'settings.economic-calendar.include-holidays': 'Bao gồm ngày lễ',
   'settings.economic-calendar.include-holidays-desc':
     'Nhập ngày lễ ngân hàng và biên bản ngân hàng trung ương dưới dạng mục cả ngày.',
+  'settings.economic-calendar.impact-overrides': 'Mức ảnh hưởng của bạn',
+  'settings.economic-calendar.impact-overrides-desc':
+    'Các sự kiện bạn đã đổi mức ảnh hưởng trong lịch. Đặt lại một sự kiện để dùng lại mức ảnh hưởng của lịch.',
+  'settings.economic-calendar.impact-overrides-reset-all': 'Đặt lại tất cả',
+  'settings.economic-calendar.impact-overrides-reset': 'Đặt lại',
+  'settings.economic-calendar.impact-overrides-reset-aria':
+    'Đặt lại mức ảnh hưởng của {event}',
   'settings.economic-calendar.open-view': 'Mở lịch kinh tế',
   'settings.economic-calendar.open-view-desc':
     'Xem tuần này và nhập sự kiện thủ công.',
@@ -1885,7 +1939,6 @@ const vi: Lang = {
     'Nội dung sau đây không phù hợp với bố cục mới.',
   'template.transformation.orphaned-content.desc2':
     'Xem lại và tích hợp nó ở trên hoặc xóa nếu không còn cần thiết.',
-  'template.editor.loading': 'Đang tải bố cục...',
   'template.editor.built-in': 'Tích hợp sẵn',
   'template.editor.unsaved-changes': 'Những thay đổi chưa được lưu',
 
@@ -1982,9 +2035,11 @@ const vi: Lang = {
   'csv.export-template.button.copied': 'Đã sao chép!',
   'csv.export-template.button.copy': 'Sao chép vào Clipboard',
   'csv.mapper.field.symbol': 'Mã giao dịch',
-  'csv.mapper.field.direction': 'Hướng (Long/Short)',
+  'csv.mapper.field.direction': 'Hướng (Long/Short, Call/Put)',
   'csv.mapper.field.entry-time': 'Thời gian vào lệnh',
   'csv.mapper.field.exit-time': 'Thời gian thoát',
+  'csv.mapper.field.entry-date': 'Ngày vào lệnh',
+  'csv.mapper.field.exit-date': 'Ngày thoát lệnh',
   'csv.mapper.field.entry-price': 'Giá vào lệnh',
   'csv.mapper.field.exit-price': 'Giá thoát',
   'csv.mapper.field.quantity': 'Số lượng',
@@ -2000,6 +2055,10 @@ const vi: Lang = {
   'csv.mapper.help.asset-types':
     'chứng khoán, quyền chọn, tương lai, ngoại hối, tiền điện tử',
   'csv.mapper.help.status': 'Trạng thái giao dịch: MỞ hoặc ĐÓNG',
+  'csv.mapper.help.entry-date':
+    'Cột ngày khi giờ nằm ở cột riêng; gán cột đó là Thời gian vào lệnh',
+  'csv.mapper.help.exit-date':
+    'Ngày thoát khi tách riêng khỏi Thời gian thoát; nếu không gán sẽ dùng Ngày vào lệnh',
   'csv.mapper.category.required': 'Trường bắt buộc',
   'csv.mapper.category.optional-core': 'Trường lõi tùy chọn',
   'csv.mapper.category.identifiers': 'Số nhận dạng',
@@ -2023,6 +2082,10 @@ const vi: Lang = {
   'image.uploader.paste-title': 'Dán phương tiện từ clipboard (Ctrl+V)',
   'image.uploader.pasting': 'Đang dán...',
   'image.uploader.paste': 'Dán',
+  'image.uploader.drop-or': 'Thả ảnh hoặc',
+  'image.uploader.drop-release': 'Thả để thêm',
+  'image.uploader.upload': 'Tải lên',
+  'image.uploader.paste-link': 'Dán liên kết ảnh hoặc biểu đồ',
   'image.uploader.url-placeholder': 'Dán URL phương tiện hoặc đường dẫn tệp...',
   'image.uploader.url-input-aria': 'Nhập URL phương tiện',
   'image.uploader.file-upload-aria': 'Tải lên từ tập tin',
@@ -2283,6 +2346,11 @@ const vi: Lang = {
   'settings.reviews.template-builder-desc':
     'Tạo, chỉnh sửa và quản lý bố cục của bạn một cách trực quan. Chế độ xem Trình xây dựng cho phép bạn kéo và thả các phần, định cấu hình tùy chọn và xem trước bố cục của mình trong thời gian thực.',
   'settings.reviews.open-builder': 'Mở trình tạo bố cục',
+  'settings.reviews.open-location': 'Mở ghi chú đánh giá trong',
+  'settings.reviews.open-location-desc':
+    'Khung bên phải giữ chế độ xem hiện tại hiển thị bên cạnh bản đánh giá.',
+  'settings.reviews.open-location.tab': 'Thẻ mới',
+  'settings.reviews.open-location.right-pane': 'Khung bên phải',
   'settings.general.review-links-new-tab':
     'Mở liên kết từ tiện ích đánh giá trong tab mới',
   'settings.general.review-links-new-tab-desc':
@@ -2371,7 +2439,7 @@ const vi: Lang = {
     '"{name}" là tên loại tài khoản dành riêng',
   'account.settings.notice.type-added':
     'Loại tài khoản "{name}" đã được thêm thành công',
-  'account.settings.notice.add-error': 'Lỗi khi thêm loại tài khoản: {error}',
+  'account.settings.notice.add-error': 'Lỗi khi thêm loại tài khoản.',
   'account.settings.notice.cannot-delete-archived':
     'Không thể xóa loại tài khoản "Đã lưu trữ" - nó được dành riêng để lưu trữ tài khoản',
   'account.settings.notice.analyze-error':
@@ -2380,20 +2448,16 @@ const vi: Lang = {
     'Không thể xóa "{name}" - nó có tài khoản được liên kết {count}. Tính năng di chuyển sắp ra mắt.',
   'account.settings.notice.saved':
     'Đã lưu thành công cài đặt bảng điều khiển tài khoản',
-  'account.settings.notice.save-error': 'Lỗi lưu cài đặt: {error}',
+  'account.settings.notice.save-error': 'Lỗi lưu cài đặt.',
   'account.settings.notice.migration-target-required':
     'Vui lòng chọn loại tài khoản mục tiêu để chỉ định lại',
-  'account.settings.notice.migration-failed':
-    'Di chuyển không thành công: {error}',
+  'account.settings.notice.migration-failed': 'Di chuyển không thành công.',
   'account.settings.notice.type-deleted':
     'Loại tài khoản "{name}" đã được xóa thành công',
   'account.settings.notice.type-deleted-with-cleanup':
     'Loại tài khoản "{name}" đã được xóa thành công (đã dọn sạch: {actions})',
-  'account.settings.notice.migration-error':
-    'Lỗi trong quá trình di chuyển: {error}',
-  'account.settings.notice.delete-error': 'Lỗi xóa loại tài khoản: {error}',
-  'account.settings.notice.operation-failed':
-    '{operation} không thành công: {error}',
+  'account.settings.notice.migration-error': 'Lỗi trong quá trình di chuyển.',
+  'account.settings.notice.delete-error': 'Lỗi xóa loại tài khoản.',
   'account.settings.notice.migration-no-targets':
     'Không thể di chuyển tài khoản - không có loại tài khoản nào khác. Trước tiên hãy tạo một loại tài khoản mới.',
   'account.settings.notice.type-deleted-migrated':
@@ -2492,8 +2556,6 @@ const vi: Lang = {
   'trade-sync.trial.title': 'Tự động hóa nhật ký giao dịch của bạn',
   'trade-sync.trial.description':
     'Tiết kiệm đến 7 giờ mỗi tuần với Journalit Pro.',
-  'trade-sync.trial.benefit.sync': 'Tự động đồng bộ giao dịch',
-  'trade-sync.trial.benefit.import': 'Nhập giao dịch từ mọi nơi',
   'trade-sync.trial.cta': 'Bắt đầu dùng thử miễn phí 14 ngày',
   'trade-sync.trial.existing-subscriber': 'Đã đăng ký? Đăng nhập',
   'trade-sync.trial.eligibility':
@@ -2555,7 +2617,7 @@ const vi: Lang = {
     'Hoàn tất đồng bộ hóa: Giao dịch {total} được xử lý ({newFiles} mới, {updated} đã cập nhật) trên (các) tài khoản {accounts}',
   'backend.notice.sync-complete-no-trades':
     'Đồng bộ hóa hoàn tất - không tìm thấy giao dịch mới',
-  'backend.notice.sync-failed': 'Đồng bộ hóa không thành công: {error}',
+  'backend.notice.sync-failed': 'Đồng bộ hóa không thành công.',
 
   'backend.accounts.linked': 'Tài khoản MT được liên kết',
   'backend.accounts.linked-desc':
@@ -2581,7 +2643,6 @@ const vi: Lang = {
   'backend.accounts.relink': 'Liên kết lại',
   'backend.accounts.relink-success': 'Tài khoản MetaTrader được liên kết lại',
   'backend.accounts.ignored.title': 'Tài khoản đã hủy liên kết',
-  'backend.accounts.ignored.count': '{count} ẩn',
   'backend.accounts.ignored.empty': 'Không có tài khoản nào bị hủy liên kết.',
   'backend.accounts.ignored-at': 'Đã hủy liên kết',
 
@@ -2598,17 +2659,7 @@ const vi: Lang = {
   'backend.section.setup.title': 'Thiết lập & Cấu hình',
   'backend.section.sync.title': 'Cài đặt đồng bộ hóa',
   'backend.section.accounts.title': 'Quản lý tài khoản',
-  'settings.auth.feature.csv-import': 'Trade Import',
-  'settings.auth.feature.ai-mapping': 'Ánh xạ AI CSV',
-  'settings.auth.feature.trade-sync': 'Đồng bộ giao dịch',
-  'settings.auth.feature.economic-calendar': 'Lịch kinh tế',
-  'settings.auth.feature.basic-tracking': 'Theo dõi giao dịch cơ bản',
 
-  'settings.auth.feature.manual-entry': 'Nhập giao dịch thủ công',
-  'settings.auth.feature.analytics-reviews': 'Phân tích và đánh giá',
-  'settings.auth.feature.ai-tool-calls-free': '100 lượt gọi công cụ AI/tháng',
-  'settings.auth.feature.ai-tool-calls-pro': 'Thêm lượt gọi công cụ AI',
-  'settings.auth.feature.priority-support': 'Hỗ trợ ưu tiên',
   'backend.sync.just-now': 'Vừa rồi',
   'backend.sync.minutes-ago': '{count} phút trước',
   'backend.sync.hours-ago': '{count} giờ trước',
@@ -2641,7 +2692,7 @@ const vi: Lang = {
 
   'csv.results.broker': 'Nhà môi giới: {broker}',
 
-  'csv.results.errors-header': 'CLICK ĐỂ XEM LỖI ({count})',
+  'csv.results.errors-title': 'Lỗi',
   'csv.results.discord-note':
     'Tùy chọn: Nếu bạn cần trợ giúp, hãy nhấp vào Sao chép báo cáo và dán vào Discord.',
 
@@ -2677,13 +2728,6 @@ const vi: Lang = {
   'upgrade.feature-message':
     '{featureName} là một tính năng Pro. Nâng cấp để mở khóa các tính năng và tự động hóa nâng cao.',
   'upgrade.benefits-title': 'Các tính năng chuyên nghiệp bao gồm:',
-  'upgrade.benefit.csv': 'Nhập CSV với ánh xạ cột được AI hỗ trợ',
-  'upgrade.benefit.economic-calendar':
-    'Lịch kinh tế với tính năng tự động nhập sự kiện hằng tuần',
-  'upgrade.benefit.trade-sync': 'Trade Sync cho các nhà môi giới được hỗ trợ',
-  'upgrade.benefit.multi-account': 'Hỗ trợ nhiều tài khoản',
-  'upgrade.benefit.ai-tool-calls':
-    'Thêm lượt gọi công cụ AI mỗi tháng cho ứng dụng AI đã kết nối',
   'upgrade.prop-profiles.message-firms':
     'Journalit luôn sẵn quy tắc của {count} prop firm để điền trước vào thử thách của bạn.',
   'upgrade.prop-profiles.message-firm':
@@ -2734,7 +2778,7 @@ const vi: Lang = {
   'settings.account-linking.error.backend-service':
     'Dịch vụ phụ trợ không có sẵn',
   'settings.account-linking.error.relink-failed':
-    'Không thể liên kết lại tài khoản: {error}',
+    'Không thể liên kết lại tài khoản.',
   'account.type.demo': 'Thử nghiệm',
   'account.type.evaluation': 'Sự đánh giá',
   'account.type.funded': 'Được tài trợ',
@@ -2835,10 +2879,6 @@ const vi: Lang = {
     'Tạo tài khoản đầu tiên của bạn ở đây',
   'account-dashboard.guide.empty.create.description':
     'Nhấp vào nút này để tạo tài khoản đầu tiên mà bạn muốn Journalit theo dõi.',
-  'account-dashboard.guide.empty.after-create.title':
-    'Sau khi lưu, Journalit mở trang tài khoản',
-  'account-dashboard.guide.empty.after-create.description':
-    'Điền thông tin tài khoản cơ bản và lưu lại. Hướng dẫn tiếp theo sẽ xuất hiện trên Trang tài khoản cho tài khoản cụ thể đó.',
   'account-dashboard.guide.main.intro.title': 'Đây là các tài khoản của bạn',
   'account-dashboard.guide.main.intro.description':
     'Dùng trang này để so sánh mọi tài khoản ở một nơi. Các thử thách prop vẫn nằm trong cùng nhóm tài khoản, với giai đoạn và tiến độ quy tắc hiển thị ngay trên từng thẻ.',
@@ -2994,7 +3034,8 @@ const vi: Lang = {
   'share.motion.verified': 'Đã xác minh',
   'share.motion.self-reported': 'Tự khai báo',
   'share.motion.imported': 'Nhập từ tệp',
-  'share.motion.demo': 'Demo',
+  'share.motion.sim': 'Mô phỏng',
+  'share.motion.prop-firm': 'Quỹ prop',
   'share.motion.live': 'Thực',
   'share.motion.length': 'Độ dài',
   'share.motion.length-auto': 'Theo nền',
@@ -3032,6 +3073,92 @@ const vi: Lang = {
     'Ẩn số tiền đô la trong hình ảnh chia sẻ',
   'settings.general.hide-dollar-amounts-in-shares-desc':
     'Khi bật bội số R, ảnh chụp giao dịch và thẻ đánh giá sẽ bỏ qua rủi ro, phí, hoa hồng và MAE/MFE tính bằng đô la.',
+  'settings.general.verified-share-marks': 'Xác minh giao dịch được chia sẻ',
+  'settings.general.verified-share-marks-desc':
+    'Thêm mã QR vào hình ảnh của các giao dịch được đồng bộ từ sàn. Mã này mở một trang trên journalit.co để bất kỳ ai cũng có thể đối chiếu giao dịch với dữ liệu của sàn. Cần Journalit Pro.',
+  'settings.general.public-alias': 'Bí danh công khai',
+  'settings.general.public-alias-desc':
+    'Tên @ trên giao dịch và mẫu bạn chia sẻ.',
+  'settings.general.public-alias-hint': '3–30 ký tự: chữ cái, số, _ và .',
+  'settings.general.public-alias-signed-out': 'Đăng nhập để đặt bí danh.',
+  'settings.general.verified-links': 'Liên kết đã xác minh',
+  'settings.general.verified-links-desc':
+    'Liên kết từ hình ảnh bạn chia sẻ. Thu hồi một liên kết để rút nó.',
+  'settings.general.verified-links-empty': 'Chưa có liên kết đã xác minh nào.',
+  'settings.general.verified-links-error':
+    'Không thể tải các liên kết đã xác minh của bạn.',
+  'settings.general.verified-links-signed-out':
+    'Đăng nhập để xem các liên kết đã xác minh của bạn.',
+  'settings.general.verified-links-retry': 'Thử lại',
+  'settings.general.verified-links-open': 'Mở',
+  'settings.general.verified-links-revoke': 'Thu hồi',
+  'settings.general.verified-links-confirm': 'Xác nhận',
+  'settings.general.verified-links-revoked': 'Đã thu hồi',
+  'settings.general.verified-links-more': 'Hiện cũ hơn',
+  'settings.general.verified-links-amount-hidden': 'Đã ẩn số tiền',
+  'settings.general.verified-links-revoke-failed':
+    'Không thể thu hồi liên kết. Hãy thử lại.',
+  'share.verified.qr': 'Mã QR để xác minh',
+  'share.verified.qr-hint':
+    'Mở một trang trên journalit.co hiển thị giao dịch này theo dữ liệu của sàn.',
+  'share.verified.qr-hint-note':
+    'Mở một trang trên journalit.co hiển thị giao dịch này theo dữ liệu của sàn. Các giá trị sàn không xác nhận được, như R, rủi ro, chi phí và tài khoản, sẽ bị lược bỏ.',
+  'share.verified.qr-unavailable':
+    'Journalit hiện chưa thể xác nhận các giá trị này nên hình ảnh không có mã QR.',
+  'share.verified.show-alias': 'Hiện bí danh của tôi',
+  'share.verified.alias-loading': 'Đang kiểm tra bí danh của bạn',
+  'share.verified.alias-unavailable':
+    'Không thể kiểm tra bí danh của bạn. Hãy thử lại khi có mạng.',
+  'share.verified.alias-missing':
+    'Thêm bí danh để hiện người chia sẻ. Email của bạn không bao giờ được hiển thị.',
+  'share.verified.alias-shown': 'Hiển thị là {alias}',
+  'share.verified.alias-set': 'Đặt bí danh',
+  'share.verified.alias-change': 'Đổi bí danh',
+  'share.verified.alias-save': 'Lưu bí danh',
+  'share.verified.alias-error-length': 'Dùng từ 3 đến 30 ký tự.',
+  'share.verified.alias-error-characters':
+    'Dùng chữ cái, chữ số, dấu gạch dưới và dấu chấm. Dấu chấm không được ở đầu, ở cuối hoặc cạnh một dấu chấm khác.',
+  'share.verified.alias-error-reserved':
+    'Bí danh này đã được giữ chỗ. Hãy chọn bí danh không nhắc đến Journalit, xác minh hoặc nhân viên.',
+  'share.verified.alias-error-taken':
+    'Đã có người dùng bí danh này hoặc một bí danh quá giống.',
+  'share.verified.alias-error-failed':
+    'Không thể lưu bí danh của bạn. Hãy thử lại.',
+  'share.verified.review.partial': 'Đã xác minh {verified}/{total}',
+  'share.verified.review.firms.one': '{count} quỹ prop',
+  'share.verified.review.firms.few': '{count} quỹ prop',
+  'share.verified.review.firms.many': '{count} quỹ prop',
+  'share.verified.review.firms.other': '{count} quỹ prop',
+  'share.verified.review.accounts.one': '{count} tài khoản',
+  'share.verified.review.accounts.few': '{count} tài khoản',
+  'share.verified.review.accounts.many': '{count} tài khoản',
+  'share.verified.review.accounts.other': '{count} tài khoản',
+  'share.verified.review.trades.one': '{count} giao dịch',
+  'share.verified.review.trades.few': '{count} giao dịch',
+  'share.verified.review.trades.many': '{count} giao dịch',
+  'share.verified.review.trades.other': '{count} giao dịch',
+  'share.verified.review.account-unnamed': 'Tài khoản sàn',
+  'share.verified.review.qr-hint':
+    'Mở một trang trên journalit.co đếm các giao dịch đồng bộ từ sàn trong kỳ này theo dữ liệu của sàn. Ghi chú và widget của bài đánh giá không được xác minh.',
+  'share.verified.review.qr-none':
+    'Không có giao dịch đồng bộ từ sàn nào trong kỳ này, nên ảnh không có mã QR.',
+  'share.verified.review.qr-not-started':
+    'Kỳ này chưa bắt đầu, nên chưa có giao dịch nào để xác minh và ảnh không có mã QR.',
+  'share.verified.review.qr-invalid-period':
+    'Journalit không thể kiểm tra ngày của bản đánh giá này, nên ảnh không có mã QR.',
+  'share.verified.review.qr-differs':
+    'Dữ liệu sàn môi giới của giai đoạn này không khớp với các giao dịch trong vault này, nên ảnh không có mã QR.',
+  'share.verified.review.qr-missing-trades':
+    'Bản đánh giá này bỏ sót {trades} trong dữ liệu sàn môi giới của giai đoạn này, nên ảnh không có mã QR.',
+  'share.verified.review.qr-extra-trades':
+    'Dữ liệu sàn môi giới của giai đoạn này không có {trades} được tính trong bản đánh giá này, nên ảnh không có mã QR.',
+  'settings.general.verified-links-review-day': 'Đánh giá ngày',
+  'settings.general.verified-links-review-week': 'Đánh giá tuần',
+  'settings.general.verified-links-review-month': 'Đánh giá tháng',
+  'settings.general.verified-links-review-quarter': 'Đánh giá quý',
+  'settings.general.verified-links-review-year': 'Đánh giá năm',
+  'settings.general.verified-links-review-trades':
+    'Đã xác minh {verified}/{total} giao dịch',
   'share.review.hide-dollar-amounts': 'Ẩn số tiền đô la',
   'share.review.hide-dollar-amounts-hint':
     'Bỏ qua rủi ro, phí và các giá trị đô la khác.',
@@ -3091,8 +3218,7 @@ const vi: Lang = {
     'Tên tùy chọn để hiển thị trong thông báo chào mừng của chế độ xem Journalit (ví dụ: "Chào buổi sáng, Alex")',
   'settings.general.display-name-placeholder': 'Thêm tên hiển thị mới...',
   'settings.general.display-name-aria': 'Tên hiển thị cho tin nhắn chào mừng',
-  'settings.general.display-name-save-failed':
-    'Không lưu được tên hiển thị. Vui lòng thử lại.',
+  'settings.general.display-name-save-failed': 'Không lưu được tên hiển thị.',
   'settings.general.privacy-mode': 'Chế độ riêng tư',
   'settings.general.privacy-mode-desc':
     'Che giấu các giá trị giao dịch, tài khoản, giá và hiệu suất nhạy cảm trong giao diện người dùng mà không thay đổi dữ liệu đã lưu.',
@@ -3116,7 +3242,7 @@ const vi: Lang = {
   'settings.general.home-widget-opacity-desc':
     'Nền tiện ích có ảnh: 0% là trong suốt, 100% là đục hoàn toàn. Áp dụng cho giao diện hiện tại; giá trị của giao diện sáng và tối được lưu riêng.',
   'settings.general.home-widget-opacity-save-failed':
-    'Không thể lưu độ mờ của tiện ích. Vui lòng thử lại.',
+    'Không thể lưu độ mờ của tiện ích.',
   'settings.general.home-background': 'Ảnh nền Home',
   'settings.general.home-background-desc':
     'Dùng ảnh trong vault hoặc chọn ảnh từ máy tính để sao chép vào vault.',
@@ -3149,16 +3275,15 @@ const vi: Lang = {
     'Tất cả các đường dẫn hình ảnh đã khớp với vị trí thư mục hiện tại',
   'settings.general.folder-updated':
     'Đã cập nhật đường dẫn thư mục tạp chí. Giao dịch mới sẽ được tạo trong: {path}',
-  'settings.general.folder-update-failed':
-    'Không thể cập nhật đường dẫn: {error}',
+  'settings.general.folder-update-failed': 'Không thể cập nhật đường dẫn.',
   'settings.general.update-image-paths-success':
     'Đã cập nhật thành công đường dẫn hình ảnh trong giao dịch {count}',
   'settings.general.update-image-paths-no-update':
     'Không cần cập nhật đường dẫn hình ảnh',
   'settings.general.update-image-paths-errors':
-    'Đã cập nhật các giao dịch {updated} có lỗi {failed}. Kiểm tra bảng điều khiển để biết chi tiết.',
+    'Đã cập nhật các giao dịch {updated} có lỗi {failed}.',
   'settings.general.update-image-paths-failed':
-    'Không cập nhật được đường dẫn hình ảnh. Kiểm tra bảng điều khiển để biết chi tiết.',
+    'Không cập nhật được đường dẫn hình ảnh.',
   'settings.general.auto-open-trades': 'Tự động mở các giao dịch đã tạo',
   'settings.general.auto-open-trades-desc':
     'Tự động mở ghi chú giao dịch trong tab mới sau khi chúng được tạo',
@@ -3249,7 +3374,7 @@ const vi: Lang = {
     'Thời gian xác định sự kết thúc của một ngày giao dịch. Các giao dịch sau thời gian này sẽ được nhóm vào ngày hôm sau. (định dạng 24 giờ, ví dụ: 23:30 cho 11:30 tối)',
   'settings.general.break-even-threshold-mode': 'Loại ngưỡng hòa vốn',
   'settings.general.break-even-threshold-mode-desc':
-    'Chọn xem điểm hòa vốn được xác định theo phạm vi P&L cố định hay theo tỷ lệ phần trăm của số dư hiện tại của mỗi tài khoản giao dịch.',
+    'Các giao dịch đóng từ nay sẽ giữ lại khoảng này. Các giao dịch đã đóng mà chưa lưu khoảng vẫn dùng các cài đặt này.',
   'settings.general.break-even-mode-fixed': 'Phạm vi số lượng cố định',
   'settings.general.break-even-mode-percent': 'Tỷ lệ số dư tài khoản vãng lai',
   'settings.general.break-even-percent': 'Tỷ lệ hòa vốn',
@@ -3262,7 +3387,19 @@ const vi: Lang = {
   'settings.general.break-even-max-aria': 'Khoảng hòa vốn tối đa',
   'settings.general.default-risk': 'Số tiền rủi ro mặc định',
   'settings.general.default-risk-desc':
-    'Mức rủi ro mặc định (bằng đơn vị tiền tệ của tài khoản) được sử dụng để tính toán bội số R. Để trống để yêu cầu nhập thủ công cho mỗi giao dịch.',
+    'Số tiền cố định theo đồng tiền của tài khoản.',
+  'settings.general.default-risk-percent-desc':
+    'Phần trăm số dư tài khoản. Nếu có nhiều tài khoản, hãy chọn một số dư trong giao dịch.',
+  'settings.general.default-risk-percent': 'Rủi ro mặc định (phần trăm)',
+  'settings.general.default-risk-rule': 'Quy tắc rủi ro mặc định',
+  'settings.general.default-risk-rule-desc':
+    'Áp dụng cho giao dịch mới. Số tiền rủi ro được cố định khi lưu.',
+  'settings.general.default-risk-fixed': 'Số tiền cố định',
+  'settings.general.default-risk-percent-option': 'Phần trăm số dư',
+  'settings.general.default-risk-account-preview': 'Xem trước theo tài khoản',
+  'settings.general.default-risk-account-preview-desc':
+    'Tài khoản được chọn để xem trước sẽ không được lưu.',
+  'settings.general.default-risk-choose-account': 'Chọn tài khoản',
   'settings.general.display-r-multiples': 'Hiển thị bội số R',
   'settings.general.display-r-multiples-desc':
     'Hiển thị nhiều giá trị R (tỷ lệ rủi ro trên phần thưởng) thay vì số tiền tệ trong toàn bộ plugin',
@@ -3568,7 +3705,7 @@ const vi: Lang = {
   'settings.customization.custom-fields.error.duplicate-key':
     'Một trường có khóa frontmatter này đã tồn tại',
   'settings.customization.custom-fields.error.save-failed':
-    'Không lưu được trường. Vui lòng thử lại.',
+    'Không lưu được trường.',
   'settings.customization.custom-fields.notice.import-summary':
     'Đã nhập các trường hợp lệ {validCount} trong tổng số {totalCount}',
   'settings.customization.custom-fields.delete.confirm-message':
@@ -3676,9 +3813,9 @@ const vi: Lang = {
   'settings.customization.custom-fields.saved-options.description':
     'Quản lý các tùy chọn mà người dùng đã tạo cho các trường tùy chỉnh',
   'settings.customization.custom-fields.saved-options.delete-error':
-    'Không thể xóa tùy chọn. Vui lòng thử lại.',
+    'Không thể xóa tùy chọn.',
   'settings.customization.custom-fields.saved-options.clear-error':
-    'Không thể xóa các tùy chọn. Vui lòng thử lại.',
+    'Không thể xóa các tùy chọn.',
   'settings.customization.custom-fields.option.delete-confirm':
     'Bạn có chắc chắn muốn xóa tùy chọn "{optionName}" không?',
   'settings.customization.custom-fields.option.clear-confirm':
@@ -3709,7 +3846,7 @@ const vi: Lang = {
   'settings.customization.review-fields.field-summary':
     'Loại: {type} • Đánh giá: {reviews}',
   'settings.customization.review-fields.error.save-failed':
-    'Không lưu được trường đánh giá. Vui lòng thử lại.',
+    'Không lưu được trường đánh giá.',
   'settings.customization.review-fields.delete.confirm-message':
     'Bạn có chắc chắn muốn xóa trường đánh giá tùy chỉnh "{fieldLabel}" không?',
   'settings.customization.review-fields.reset.confirm-message':
@@ -3852,10 +3989,9 @@ const vi: Lang = {
   'onboarding.activation.success.title': 'Đăng nhập hoàn tất!',
 
   'onboarding.notice.complete-failed':
-    'Không lưu được quá trình hoàn tất quá trình giới thiệu. Vui lòng thử lại sau.',
+    'Không lưu được quá trình hoàn tất quá trình giới thiệu.',
   'onboarding.notice.completed':
     'Nhật ký của bạn đã sẵn sàng. Quá trình giới thiệu đã hoàn tất.',
-  'onboarding.familiarity.kicker': 'Câu hỏi nhanh',
   'onboarding.familiarity.title': 'Bạn đã dùng Obsidian bao giờ chưa?',
   'onboarding.familiarity.subtitle':
     'Journalit chạy bên trong Obsidian. Nếu bạn chưa quen, chúng tôi chỉ hiển thị những gì cần thiết.',
@@ -3864,7 +4000,6 @@ const vi: Lang = {
   'onboarding.familiarity.option.no.label': 'Chưa, tôi mới dùng Obsidian',
   'onboarding.familiarity.option.no.description':
     'Một màn hình ngắn, không có tour.',
-  'onboarding.orientation.kicker': 'Mới dùng Obsidian',
   'onboarding.orientation.title': 'Bốn điều cần biết',
   'onboarding.orientation.subtitle': 'Chỉ cần vậy là dùng được Journalit.',
   'onboarding.orientation.inside.title': 'Journalit chạy bên trong Obsidian',
@@ -3886,10 +4021,9 @@ const vi: Lang = {
   'onboarding.orientation.privacy.body':
     'Ghi chú, ảnh chụp màn hình và bài đánh giá là tệp của chính bạn. Chỉ những giao dịch bạn nhập hoặc đồng bộ mới đi qua máy chủ của Journalit.',
   'onboarding.orientation.continue': 'Đã hiểu',
-  'onboarding.data-source.kicker': 'Giao dịch của bạn',
   'onboarding.data-source.title': 'Giao dịch của bạn hiện đang ở đâu?',
   'onboarding.data-source.subtitle':
-    'Lịch sử giao dịch là một phần lợi thế của bạn. Hãy mang nó theo để số liệu có ý nghĩa ngay từ ngày đầu, thay vì chờ hàng tháng cho giao dịch mới tích lũy.',
+    'Mang lịch sử giao dịch theo để số liệu có ý nghĩa ngay từ ngày đầu.',
   'onboarding.data-source.option.broker.label': 'Ở sàn hoặc nền tảng của tôi',
   'onboarding.data-source.option.broker.description':
     'Kết nối, hoặc nhập tệp xuất từ đó.',
@@ -3903,7 +4037,6 @@ const vi: Lang = {
     'Chưa có ở đâu, cho tôi xem một mẫu',
   'onboarding.data-source.option.sample.description':
     'Xem thử một nhật ký có sẵn trước khi thêm giao dịch của bạn.',
-  'onboarding.broker.kicker': 'Sàn của bạn',
   'onboarding.broker.title': 'Sàn hoặc nền tảng nào?',
   'onboarding.awaiting.sign-in.action': 'Đăng nhập để tiếp tục',
   'onboarding.awaiting.sign-in.body':
@@ -3924,7 +4057,6 @@ const vi: Lang = {
   'onboarding.broker.loading': 'Đang kiểm tra các sàn được hỗ trợ...',
   'onboarding.broker.offline':
     'Không tải được danh sách đầy đủ. Bạn vẫn có thể kết nối sàn được hỗ trợ hoặc nhập tệp.',
-  'onboarding.personalise.kicker': 'Thiết lập nhật ký',
   'onboarding.personalise.title': 'Vài lựa chọn nhanh',
   'onboarding.personalise.subtitle':
     'Chúng tôi cá nhân hóa Journalit dựa trên câu trả lời của bạn.',
@@ -3946,7 +4078,6 @@ const vi: Lang = {
   'onboarding.personalise.asset.crypto': 'Tiền mã hóa',
   'onboarding.personalise.asset.options': 'Quyền chọn',
   'onboarding.personalise.asset.mixed': 'Nhiều loại',
-  'onboarding.first-trade.kicker': 'Sắp xong',
   'onboarding.first-trade.title': 'Thêm giao dịch đầu tiên của bạn',
   'onboarding.first-trade.subtitle':
     'Nhật ký đã sẵn sàng. Ghi một giao dịch và Journalit bắt đầu làm việc từ đó.',
@@ -3962,7 +4093,6 @@ const vi: Lang = {
   'onboarding.preparing-sample.failed.body':
     'Bạn có thể thử lại hoặc chọn cách bắt đầu khác.',
   'onboarding.preparing-sample.retry': 'Thử lại',
-  'onboarding.sample-exploring.kicker': 'Nhật ký mẫu',
   'onboarding.sample-exploring.title': 'Bạn đang khám phá nhật ký mẫu',
   'onboarding.sample-exploring.body':
     'Cứ thong thả. Khi bạn thoát khỏi mẫu, chúng ta sẽ tiếp tục tại đây: cá nhân hóa nhật ký của bạn và thêm giao dịch đầu tiên.',
@@ -3970,7 +4100,6 @@ const vi: Lang = {
   'onboarding.sample-exploring.failed.title': 'Không thể khôi phục nhật ký mẫu',
   'onboarding.sample-exploring.failed.body':
     'Thoát khỏi mẫu để xóa phần còn lại, rồi tiếp tục thiết lập nhật ký của bạn.',
-  'onboarding.awaiting.kicker': 'Đang chờ những giao dịch đầu tiên',
   'onboarding.awaiting.first-sync.title': 'Hoàn tất kết nối sàn',
   'onboarding.awaiting.first-sync.body':
     'Hoàn tất kết nối trong Cài đặt > Trade Sync. Khi giao dịch đầu tiên được đồng bộ, màn hình thiết lập này sẽ tự đóng.',
@@ -3986,10 +4115,9 @@ const vi: Lang = {
   'onboarding.awaiting.change-route': 'Chọn cách khác',
   'onboarding.notice.personalise-failed':
     'Không áp dụng được lựa chọn thiết lập của bạn. Bạn có thể điều chỉnh sau trong Cài đặt.',
-  'onboarding.notice.trade-sync-open-failed':
-    'Không thể mở Trade Sync. Vui lòng thử lại.',
+  'onboarding.notice.trade-sync-open-failed': 'Không thể mở Trade Sync.',
   'onboarding.notice.skip-failed':
-    'Không lưu được bước bỏ qua quá trình giới thiệu. Vui lòng thử lại sau.',
+    'Không lưu được bước bỏ qua quá trình giới thiệu.',
 
   'widget.goals.title.daily': 'Mục tiêu hàng ngày',
   'widget.goals.title.weekly': 'Mục tiêu hàng tuần',
@@ -4101,6 +4229,12 @@ const vi: Lang = {
   'widget.review-context-fields.source-empty':
     'Chưa có giá trị kế thừa nào được điền vào đánh giá gốc này.',
   'widget.review-context-fields.input-placeholder': 'Thêm {field}',
+  'widget.review-context-fields.expand-all': 'Mở rộng tất cả khung thời gian',
+  'widget.review-context-fields.collapse-all': 'Thu gọn khung thời gian',
+  'widget.review-context-fields.show-all': 'Hiện tất cả {count}',
+  'widget.review-context-fields.show-less': 'Ẩn bớt',
+  'widget.review-context-fields.show-source': 'Hiện {source}',
+  'widget.review-context-fields.hide-source': 'Ẩn {source}',
 
   'widget.review.title': 'Đánh giá hiệu suất',
   'widget.review.mental-game': 'Tâm lý giao dịch',
@@ -4128,8 +4262,25 @@ const vi: Lang = {
   'widget.market-bias.neutral': 'Trung lập',
   'widget.market-bias.short': 'Short',
   'widget.market-bias.row-aria': 'Thiên hướng cho {row}',
-  'widget.market-bias.save-failed': 'Không thể lưu thiên hướng. Hãy thử lại.',
+  'widget.market-bias.save-failed': 'Không thể lưu thiên hướng.',
   'widget.market-bias.invalid-context':
+    'Tiện ích này chỉ có sẵn trong DRC và bài đánh giá hàng tuần',
+  'widget.trade-plans.name': 'Kế hoạch giao dịch',
+  'widget.trade-plans.description':
+    'Lên kế hoạch các giao dịch bạn muốn thực hiện trong ngày hoặc tuần đó, và chốt kết quả từng kế hoạch',
+  'widget.trade-plans.title.day': 'Kế hoạch giao dịch',
+  'widget.trade-plans.title.week': 'Kế hoạch giao dịch trong tuần',
+  'widget.trade-plans.add': 'Thêm kế hoạch',
+  'widget.trade-plans.link-trade': 'Liên kết giao dịch',
+  'widget.trade-plans.empty.day': 'Không có kế hoạch cho ngày này',
+  'widget.trade-plans.empty.week': 'Không có kế hoạch cho tuần này',
+  'widget.trade-plans.more-setups': 'Thêm {count}: {setups}',
+  'widget.trade-plans.planned-on': 'Lên kế hoạch {day}',
+  'widget.trade-plans.level.entry': 'Vào lệnh {price}',
+  'widget.trade-plans.level.stop': 'Cắt lỗ {price}',
+  'widget.trade-plans.level.target': 'Mục tiêu {price}',
+  'widget.trade-plans.open-plan': 'Mở kế hoạch {name}',
+  'widget.trade-plans.invalid-context':
     'Tiện ích này chỉ có sẵn trong DRC và bài đánh giá hàng tuần',
   'templateEditor.widget.market-bias.bias-for': 'Thiên hướng cho',
   'templateEditor.widget.market-bias.bias-for.overall': 'Một thiên hướng chung',
@@ -4192,8 +4343,7 @@ const vi: Lang = {
   'widget.images.empty': 'Không có media',
   'widget.images.placeholder': 'Dán URL hoặc đường dẫn tệp phương tiện...',
   'widget.images.placeholder-add-more': 'Thêm media khác...',
-  'widget.images.notice-remove-failed':
-    'Không thể xóa media khỏi ghi chú này. Vui lòng thử lại.',
+  'widget.images.notice-remove-failed': 'Không thể xóa media khỏi ghi chú này.',
   'widget.mark-reviewed.name': 'Đánh dấu là đã đánh giá',
   'widget.mark-reviewed.description':
     'Biểu ngữ để đánh dấu bài đánh giá là hoàn chỉnh kèm theo dấu thời gian',
@@ -4445,6 +4595,18 @@ const vi: Lang = {
     'Cách quản lý có đúng kế hoạch không?',
   'widget.trade-review.image-alt-prefix': 'Ảnh đánh giá giao dịch',
   'widget.trade-review.placeholder.default': 'Viết suy nghĩ của bạn...',
+  'widget.trade-review.step-count': 'Câu hỏi {current} / {total}',
+  'widget.trade-review.step-follow-up': 'câu hỏi tiếp theo',
+  'widget.trade-review.previous-question': 'Câu hỏi trước',
+  'widget.trade-review.next-question': 'Câu hỏi sau',
+  'widget.trade-review.done-answering': 'Hoàn tất câu hỏi',
+  'widget.trade-review.edit-answer': 'Sửa câu trả lời: {question}',
+  'widget.trade-review.no-answer': 'Chưa trả lời',
+  'widget.trade-review.summary': 'Tóm tắt',
+  'widget.trade-review.finish': 'Hoàn tất',
+  'widget.trade-review.back-to-summary': 'Quay lại tóm tắt',
+  'widget.trade-review.not-answered-count': 'Chưa trả lời: {count}',
+  'widget.trade-review.all-answered': 'Đã trả lời tất cả',
 
   'widget.trade-review.field.entry': 'Vào lệnh',
   'widget.trade-review.field.exit': 'Thoát lệnh',
@@ -4710,7 +4872,7 @@ const vi: Lang = {
   'account.add-event.error.invalid-date': 'Định dạng ngày không hợp lệ',
   'account.add-event.error.future-date':
     'Ngày giao dịch tài khoản không thể trong tương lai',
-  'account.add-event.error.failed': 'Lỗi khi thêm giao dịch: {error}',
+  'account.add-event.error.failed': 'Lỗi khi thêm giao dịch.',
   'account.add-event.confirm.title': 'Xác nhận giao dịch tài khoản',
   'account.add-event.confirm.message':
     'Thêm {type} của {amount} vào tài khoản "{account}" trên {date}?',
@@ -4745,8 +4907,8 @@ const vi: Lang = {
   'account.edit-event.button.deleting': 'Đang xóa...',
   'account.edit-event.success.update': '{type} được cập nhật thành công',
   'account.edit-event.success.delete': '{type} đã xóa thành công',
-  'account.edit-event.error.update': 'Lỗi cập nhật giao dịch: {error}',
-  'account.edit-event.error.delete': 'Lỗi xóa giao dịch: {error}',
+  'account.edit-event.error.update': 'Lỗi cập nhật giao dịch.',
+  'account.edit-event.error.delete': 'Lỗi xóa giao dịch.',
   'account.edit-event.delete-confirm.title': 'Xóa {type}',
   'account.edit-event.delete-confirm.message':
     'Bạn có chắc chắn muốn xóa {type} này của {amount} khỏi {date} không?',
@@ -4990,9 +5152,9 @@ const vi: Lang = {
   'account.edit.error.invalid-live-balance': 'Số dư trực tiếp không hợp lệ',
   'account.edit.error.drawdown-required': 'Số tiền rút phải lớn hơn 0',
   'account.edit.error.future-date': 'Ngày tạo không thể trong tương lai',
-  'account.edit.error.update-failed': 'Lỗi cập nhật tài khoản: {error}',
+  'account.edit.error.update-failed': 'Lỗi cập nhật tài khoản.',
   'account.edit.error.service-unavailable': 'Dịch vụ tài khoản không có sẵn',
-  'account.edit.error.delete-failed': 'Lỗi xóa tài khoản: {error}',
+  'account.edit.error.delete-failed': 'Lỗi xóa tài khoản.',
   'account.edit.success.updated': 'Tài khoản "{name}" được cập nhật thành công',
   'account.edit.success.updated-with-references':
     'Đã cập nhật tài khoản từ "{oldName}" thành "{newName}" và tất cả các tham chiếu ghi chú đã được cập nhật',
@@ -5014,6 +5176,8 @@ const vi: Lang = {
   'templateEditor.built-in-notice':
     'Không thể chỉnh sửa bố cục tích hợp. Sao chép bố cục này hoặc tạo một bố cục mới để tùy chỉnh.',
   'templateEditor.unsaved-changes': 'Những thay đổi chưa được lưu',
+  'templateEditor.split.resize':
+    'Thay đổi kích thước trình chỉnh sửa và bản xem trước',
   'templateEditor.field.template-name': 'Tên bố cục',
   'templateEditor.field.widgets': 'Tiện ích ({count})',
   'templateEditor.button.add-widget': '+ Thêm tiện ích',
@@ -5029,8 +5193,8 @@ const vi: Lang = {
   'templateEditor.widget.show-rating-column': 'Hiển thị cột xếp hạng',
   'image.uploader.too-many-files':
     'Bạn có thể thêm tối đa {count} tệp cùng lúc.',
-  'template.transformation.changed-in-editor':
-    'Để bảo vệ các thay đổi chưa lưu, hãy chuyển ghi chú này sang chế độ Đọc trong mọi ngăn rồi thử lại.',
+  'template.transformation.editor-busy':
+    'Ghi chú này vẫn đang được chỉnh sửa nên bố cục chưa được thay đổi. Hãy thử lại.',
   'templateEditor.widget.option.max-images': 'Số ảnh tối đa',
   'templateEditor.widget.option.no-limit': 'Không giới hạn',
   'templateEditor.widget.option.layout': 'Bố cục',
@@ -5524,7 +5688,6 @@ const vi: Lang = {
   'calendar.month.november': 'Tháng 11',
   'calendar.month.december': 'Tháng 12',
 
-  'shared.collapsible.active-filters': 'Bộ lọc hoạt động {count}',
   'filter.modal.no-setup': 'Không cần thiết lập',
   'filter.modal.no-tags': 'Không có thẻ',
   'filter.modal.no-mistakes': 'Không có sai lầm',
@@ -5721,6 +5884,21 @@ const vi: Lang = {
   'widget.key-levels.importance.medium': 'Trung bình',
   'widget.key-levels.importance.low': 'Thấp',
   'widget.key-levels.no-group': 'Không nhóm',
+  'widget.key-levels.groups.add': 'Nhóm',
+  'widget.key-levels.groups.new': 'Nhóm mới',
+  'widget.key-levels.groups.name': 'Tên nhóm',
+  'widget.key-levels.groups.options': 'Tùy chọn cho {name}',
+  'widget.key-levels.groups.rename': 'Đổi tên',
+  'widget.key-levels.groups.move-left': 'Chuyển sang trái',
+  'widget.key-levels.groups.move-right': 'Chuyển sang phải',
+  'widget.key-levels.groups.delete': 'Xóa nhóm',
+  'widget.key-levels.groups.delete-title': 'Xóa “{name}”?',
+  'widget.key-levels.groups.delete-message':
+    'Các mức của nhóm trong ghi chú này ({count}) sẽ bị xóa.',
+  'widget.key-levels.groups.all': 'Tất cả {count}',
+  'widget.key-levels.groups.name-taken': 'Đã có nhóm tên “{name}”.',
+  'widget.key-levels.groups.changed':
+    'Widget mức giá quan trọng này đã thay đổi trong ghi chú. Hãy thử lại.',
   'manual-drawdown.notice.deleted': 'Đã xóa ảnh chụp nhanh',
   'manual-drawdown.notice.updated': 'Đã cập nhật ảnh chụp nhanh',
   'manual-drawdown.notice.added': 'Đã thêm ảnh chụp nhanh',
@@ -5866,6 +6044,12 @@ const vi: Lang = {
   'combobox.placeholder.creatable': 'Chọn hoặc gõ để thêm mới...',
   'combobox.aria.remove-item': 'Xóa {item}',
   'combobox.add-option': 'Thêm "{value}"',
+  'trade-form.instrument.your-symbols': 'Mã của bạn',
+  'trade-form.instrument.library': 'Thư viện Journalit',
+  'trade-form.instrument.tick-value': '{value} mỗi tick',
+  'trade-form.instrument.pip-size': 'Kích thước pip {value}',
+  'trade-form.instrument.cfd-broker-size':
+    'Khối lượng hợp đồng theo sàn của bạn',
   'error.render-component': 'Lỗi hiển thị {component}: {error}',
   'error.session-expired':
     'Phiên của bạn đã hết hạn. Vui lòng đăng nhập lại trong cài đặt plugin.',
@@ -5900,8 +6084,7 @@ const vi: Lang = {
     'Tên trường này xung đột với trường hiện có. Vui lòng chọn một tên khác.',
   'error.settings.invalid-field-name':
     'Tên trường không hợp lệ. Tên trường chỉ có thể chứa các chữ cái, số và dấu gạch dưới.',
-  'error.settings.save-failed':
-    'Không thể lưu các thay đổi của bạn. Vui lòng kiểm tra cài đặt của bạn và thử lại.',
+  'error.settings.save-failed': 'Không thể lưu các thay đổi của bạn.',
   'error.settings.load-failed':
     'Không thể tải cài đặt trường tùy chỉnh. Các trường tùy chỉnh của bạn có thể không hiển thị chính xác.',
   'error.settings.import-failed':
@@ -5927,8 +6110,7 @@ const vi: Lang = {
   'error.options.no-options-reset':
     'Không có tùy chọn để thiết lập lại. Danh mục này đã trống.',
   'error.options.reset-failed': 'Không thể đặt lại tùy chọn. Vui lòng thử lại.',
-  'error.options.save-failed':
-    'Không thể lưu các thay đổi tùy chọn. Vui lòng kiểm tra cài đặt của bạn và thử lại.',
+  'error.options.save-failed': 'Không thể lưu các thay đổi tùy chọn.',
   'error.options.generic':
     'Đã xảy ra lỗi khi quản lý các tùy chọn. Vui lòng thử lại.',
   'error.clipboard.permission-denied':
@@ -5960,15 +6142,6 @@ const vi: Lang = {
     'Việc này không thể hoàn tác được (nhưng bạn có thể chuyển trở lại).',
   'modal.template-switch.button.switch': 'Chuyển đổi bố cục',
 
-  'release-notes.title': 'Ghi chú phát hành',
-  'release-notes.loading-plugin': 'Đang tải plugin...',
-
-  'release-notes.no-content': 'Không tìm thấy ghi chú phát hành',
-  'release-notes.current-version': 'Hiện tại: v{version}',
-  'release-notes.version': 'Phiên bản {version}',
-  'release-notes.link.docs': 'Tài liệu',
-  'release-notes.link.discord': 'Discord',
-  'release-notes.link.github': 'GitHub',
   'skeleton.tradelog.loading': 'Đang tải dữ liệu giao dịch',
   'skeleton.dashboard-widget.loading': 'Đang tải dữ liệu tiện ích',
   'skeleton.account-page.loading': 'Đang tải trang tài khoản',
@@ -6014,15 +6187,14 @@ const vi: Lang = {
   'navigation.items.nav-session-mode': 'Chế độ phiên',
   'navigation.items.nav-economic-calendar': 'Lịch kinh tế',
   'navigation.items.nav-position-size': 'Công cụ tính kích thước vị thế',
-  'notice.error.open-navigation-sidebar':
-    'Không thể mở thanh bên điều hướng. Vui lòng thử lại.',
+  'notice.error.open-navigation-sidebar': 'Không thể mở thanh bên điều hướng.',
   'navigation.setting.open': 'Mở thanh bên điều hướng',
   'navigation.setting.open.desc':
     'Hiển thị ngay và mở rộng thanh bên Obsidian nếu đang thu gọn.',
   'navigation.setting.open.button': 'Mở thanh bên',
   'calendar.setting.open': 'Mở lịch',
   'calendar.setting.open.button': 'Mở lịch',
-  'notice.error.open-calendar-sidebar': 'Không thể mở lịch. Vui lòng thử lại.',
+  'notice.error.open-calendar-sidebar': 'Không thể mở lịch.',
   'navigation.setting.tab-behavior': 'Hành vi của tab điều hướng',
   'navigation.setting.tab-behavior.desc':
     'Cách mở chế độ xem và bài đánh giá từ các thanh bên Journalit',
@@ -6234,12 +6406,8 @@ const vi: Lang = {
     'Kiểm tra rằng mọi trường bắt buộc đã được ánh xạ, định dạng ngày đã chọn khớp với tệp của bạn và các cột số chứa giá trị giao dịch hợp lệ.',
   'trade-import.notice.complete':
     'Nhập giao dịch hoàn tất: {written} được viết hoặc cập nhật, {duplicateCount} trùng lặp, {failedCount} không thành công',
-  'trade-import.gate.brand-left': 'Giao dịch',
-  'trade-import.gate.brand-right': 'Nhập',
-  'trade-import.gate.sign-in.title': 'Xem trước lịch sử giao dịch miễn phí',
-  'trade-import.gate.sign-in':
-    'Đăng nhập hoặc tạo tài khoản Journalit miễn phí để phân tích tệp. Bạn chỉ cần Pro khi nhập các giao dịch.',
-  'trade-import.gate.sign-in.cta': 'Đăng nhập để xem trước miễn phí',
+  'trade-import.free-offer.first-import': 'Lần nhập đầu tiên miễn phí',
+  'trade-import.free-offer.no-card': 'Không cần thẻ',
 
   'trade-import.step.select': 'Tải lên',
   'trade-import.step.privacy': 'Ghi chú về quyền riêng tư',
@@ -6386,10 +6554,15 @@ const vi: Lang = {
     'Tệp này có vẻ là bản xuất Performance của Tradovate. Journalit nhập báo cáo Orders để tái tạo chính xác các lệnh khớp của bạn. Trong Tradovate, hãy vào Reports > Orders và tải tệp CSV xuống.',
   'trade-import.preview.tradovate-performance.guide':
     'Xem hướng dẫn xuất dữ liệu Tradovate',
+  'trade-import.preview.ninjatrader-fills.title': 'Sai bản xuất NinjaTrader',
+  'trade-import.preview.ninjatrader-fills.message':
+    'Đây có vẻ là bản xuất Fills của NinjaTrader. Hãy xuất tab Orders thay thế, hoặc kết nối đồng bộ Tradovate nếu tài khoản của bạn được liên kết với Tradovate.',
+  'trade-import.preview.ninjatrader-fills.guide':
+    'Xem hướng dẫn xuất dữ liệu NinjaTrader',
   'trade-import.preview.metatrader-statement.title':
     'Báo cáo MetaTrader không được hỗ trợ',
   'trade-import.preview.metatrader-statement.message':
-    'Journalit nhập báo cáo lịch sử tài khoản MetaTrader gốc. Hãy đặt MetaTrader sang tiếng Anh, mở Account History / History, chọn Save as Report, rồi tải lên tệp .html hoặc .htm gốc mà không chỉnh sửa hay chuyển đổi.',
+    'Trên máy tính, nhấp chuột phải vào danh sách trong Account History (MT4) hoặc Toolbox > History (MT5). Chọn Save as Report (MT4) hoặc Report (MT5). Tải lên tệp .html hoặc .htm gốc (hoặc .xlsx nếu dùng MT5) mà không chỉnh sửa hay chuyển đổi định dạng. Nếu tệp bị từ chối, hãy chuyển MetaTrader sang tiếng Anh rồi xuất lại báo cáo.',
   'trade-import.preview.metatrader-statement.guide':
     'Xem hướng dẫn xuất MetaTrader',
   'trade-import.preview.tradingview-export.title': 'Sai tệp xuất TradingView',
@@ -6424,7 +6597,16 @@ const vi: Lang = {
   'trade-import.pro-gate.subtitle':
     'Kích hoạt PRO để ghi chúng vào vault dưới dạng ghi chú giao dịch.',
   'trade-import.pro-gate.cta': 'Kích hoạt PRO',
-  'trade-import.preview.diagnostics': 'Chi tiết cần xem lại ({count})',
+  'trade-import.trial-gate.title.one':
+    'Nhập giao dịch này với bản dùng thử miễn phí 14 ngày',
+  'trade-import.trial-gate.title.few':
+    'Nhập {count} giao dịch này với bản dùng thử miễn phí 14 ngày',
+  'trade-import.trial-gate.title.many':
+    'Nhập {count} giao dịch này với bản dùng thử miễn phí 14 ngày',
+  'trade-import.trial-gate.title.other':
+    'Nhập {count} giao dịch này với bản dùng thử miễn phí 14 ngày',
+  'trade-import.trial-gate.cta': 'Bắt đầu dùng thử miễn phí 14 ngày',
+  'trade-import.preview.diagnostics': 'Chi tiết cần xem lại',
   'trade-import.preview.affected-rows': 'Hàng bị ảnh hưởng: {count}',
   'trade-import.table.status': 'Trạng thái',
   'trade-import.table.symbol': 'Mã giao dịch',
@@ -6461,7 +6643,7 @@ const vi: Lang = {
   'trade-import.server-deletion.blocked-broker-history':
     'Tài khoản này có lịch sử đồng bộ broker và không thể xóa tại đây. Hãy xóa từng lần nhập.',
   'trade-import.server-deletion.failed':
-    'Không thể xóa trên máy chủ Journalit. Vui lòng thử lại.',
+    'Không thể xóa trên máy chủ Journalit.',
   'trade-import.server-deletion.notice':
     'Ghi chú giao dịch đã chuyển vào thùng rác sau khi xóa trên máy chủ: {count}',
   'trade-import.server-deletion.account.title': 'Xóa tài khoản trên máy chủ?',
@@ -6503,6 +6685,22 @@ const vi: Lang = {
     'Kích hoạt PRO để nhập {count} giao dịch',
   'trade-import.action.activate-pro.other':
     'Kích hoạt PRO để nhập {count} giao dịch',
+  'trade-import.action.importing-count.one': 'Đang nhập {count} giao dịch…',
+  'trade-import.action.importing-count.few': 'Đang nhập {count} giao dịch…',
+  'trade-import.action.importing-count.many': 'Đang nhập {count} giao dịch…',
+  'trade-import.action.importing-count.other': 'Đang nhập {count} giao dịch…',
+  'trade-import.action.sign-in-to-import.one':
+    'Đăng nhập để nhập {count} giao dịch',
+  'trade-import.action.sign-in-to-import.few':
+    'Đăng nhập để nhập {count} giao dịch',
+  'trade-import.action.sign-in-to-import.many':
+    'Đăng nhập để nhập {count} giao dịch',
+  'trade-import.action.sign-in-to-import.other':
+    'Đăng nhập để nhập {count} giao dịch',
+  'trade-import.notice.signed-out-rate-limited':
+    'Đã đạt giới hạn xem trước trong giờ này. Đăng nhập để tiếp tục nhập.',
+  'trade-import.notice.signed-out-file-too-large':
+    'Tệp lớn hơn {size} MB cần có tài khoản. Đăng nhập để xem trước tệp này.',
   'trade-import.action.cancel-preview': 'Hủy xem trước',
   'trade-import.broker.manual': 'Ánh xạ thủ công',
   'trade-import.source.title': 'Các giao dịch này đến từ đâu?',
@@ -6518,6 +6716,16 @@ const vi: Lang = {
     'Định dạng tệp được đọc tự động, không cần ánh xạ.',
   'trade-import.source.guide': 'Cách xuất dữ liệu',
   'trade-import.source.change': 'Thay đổi',
+  'trade-import.recovery.wrong-source.title':
+    'Tệp này có vẻ không phải tệp {source}',
+  'trade-import.recovery.wrong-source.suggested-message':
+    'Có vẻ đây là tệp xuất từ {source}.',
+  'trade-import.recovery.wrong-source.suggested-action':
+    'Nhập dưới dạng {source}',
+  'trade-import.recovery.wrong-source.manual-message':
+    'Hãy thử nhập dưới dạng bảng tính của bạn và ghép các cột.',
+  'trade-import.recovery.wrong-source.manual-action':
+    'Nhập dưới dạng bảng tính riêng',
   'trade-import.recovery.rithmic-order-history.title':
     'Định dạng Rithmic không được hỗ trợ',
   'trade-import.recovery.rithmic-order-history.message':
@@ -6616,6 +6824,15 @@ const vi: Lang = {
   'setups.guide.empty.create-setup.description':
     'Hãy tạo một thiết lập trước. Khi đã có, hướng dẫn này sẽ tiếp tục quy trình bình thường.',
 
+  'setups.guide.switcher.title': 'Setups và Lỗi giao dịch',
+  'setups.guide.switcher.description':
+    'Chuyển giữa Setups và Lỗi giao dịch tại đây. Lỗi giao dịch cho thấy thói quen nào khiến bạn mất tiền.',
+  'setups.guide.whats-new.mistakes.switcher.title': 'Mới: Lỗi giao dịch',
+  'setups.guide.whats-new.mistakes.switcher.description':
+    'Dùng nút chuyển này để đi từ Setups sang Lỗi giao dịch. Lỗi giao dịch giờ có trang riêng.',
+  'setups.guide.whats-new.mistakes.page.title': 'Lỗi giao dịch cho thấy gì',
+  'setups.guide.whats-new.mistakes.page.description':
+    'Lỗi giao dịch xếp các lỗi bạn gắn trên giao dịch theo chi phí, và mỗi lỗi có một trang với kế hoạch khắc phục. Bạn cũng có thể mở nó từ thanh bên.',
   'setups.guide.intro.title': 'Chào mừng đến Setups',
   'setups.guide.intro.description':
     'Chế độ xem này gom playbook thiết lập, giao dịch liên kết, ghi chú, ảnh chụp và quy tắc vào một nơi.',
@@ -6783,18 +7000,29 @@ const vi: Lang = {
   'setups.view.detail.execution-gap.empty':
     'Ghi lại giao dịch bị lỡ hoặc giao dịch backtest cho setup này để phân tích khoảng cách thực thi.',
   'setups.view.detail.brief.linked-notes': '{count}',
-  'setups.view.detail.brief.linked-notes-modal.subtitle': '{name}',
   'setups.view.detail.brief.screenshots': '{count}',
   'setups.view.detail.brief.no-screenshots':
     'Chưa có ảnh chụp màn hình nào được liên kết.',
   'setups.view.detail.brief.screenshot-alt': '{index}',
   'setups.view.detail.brief.screenshot-open': '{index}',
-  'setups.view.detail.brief.count.rules': '{count}',
-  'setups.view.detail.brief.count.notes': '{count}',
-  'setups.view.detail.brief.count.images': '{count}',
+  'setups.view.detail.brief.count.rules.one': '{count} quy tắc',
+  'setups.view.detail.brief.count.rules.few': '{count} quy tắc',
+  'setups.view.detail.brief.count.rules.many': '{count} quy tắc',
+  'setups.view.detail.brief.count.rules.other': '{count} quy tắc',
+  'setups.view.detail.brief.count.notes.one': '{count} ghi chú',
+  'setups.view.detail.brief.count.notes.few': '{count} ghi chú',
+  'setups.view.detail.brief.count.notes.many': '{count} ghi chú',
+  'setups.view.detail.brief.count.notes.other': '{count} ghi chú',
+  'setups.view.detail.brief.count.images.one': '{count} hình ảnh',
+  'setups.view.detail.brief.count.images.few': '{count} hình ảnh',
+  'setups.view.detail.brief.count.images.many': '{count} hình ảnh',
+  'setups.view.detail.brief.count.images.other': '{count} hình ảnh',
   'setups.view.detail.brief.more': '{count}',
   'setups.view.detail.attention.title': 'Cần chú ý',
-  'setups.view.detail.attention.count': '{count} mục',
+  'setups.view.detail.attention.count.one': '{count} mục',
+  'setups.view.detail.attention.count.few': '{count} mục',
+  'setups.view.detail.attention.count.many': '{count} mục',
+  'setups.view.detail.attention.count.other': '{count} mục',
   'setups.view.detail.attention.empty': 'Không tìm thấy vấn đề nào của setup.',
   'setups.view.detail.attention.show-more': '+{count} mục khác',
   'setups.view.detail.attention.show-less': 'Thu gọn',
@@ -6830,6 +7058,20 @@ const vi: Lang = {
   'home.widget.profit-target-widget.description':
     'Tiến độ mục tiêu lợi nhuận theo tài khoản',
   'home.widget.eval-roi.name': 'ROI đánh giá',
+  'home.widget.mistakes-clean.name': 'Giao dịch sạch',
+  'home.widget.mistakes-clean.description':
+    'Tỷ lệ 25 giao dịch gần nhất không có lỗi và lỗi bạn mắc thường xuyên nhất',
+  'home.widget.mistakes-clean.title': 'Giao dịch sạch',
+  'home.widget.mistakes-clean.window': '{count} giao dịch gần nhất',
+  'home.widget.mistakes-clean.clean': 'sạch',
+  'home.widget.mistakes-clean.change': '{change}%',
+  'home.widget.mistakes-clean.most-frequent': 'Lỗi thường gặp nhất:',
+  'home.widget.mistakes-clean.strip-label':
+    '{clean} trong {total} giao dịch gần nhất không có lỗi, cũ nhất trước',
+  'home.widget.mistakes-clean.empty-trades': 'Chưa có giao dịch',
+  'home.widget.mistakes-clean.empty-mistakes':
+    'Gắn lỗi cho giao dịch để theo dõi giao dịch sạch',
+  'home.widget.mistakes-clean.unable-to-load': 'Không thể tải lỗi',
   'home.widget.challenge-alerts.name': 'Cảnh báo challenge',
   'home.widget.challenge-alerts.description':
     'Tài khoản prop thất bại, đạt hoặc sẵn sàng rút',
@@ -6855,6 +7097,24 @@ const vi: Lang = {
   'trade-sync.tradovate.pending-projections': '{count} bản chiếu đang chờ',
   'trade-sync.tradovate.pending-acks': '{count} ACK cục bộ đang chờ',
   'trade-sync.source.rithmic': 'Rithmic',
+  'trade-sync.sync-stopped.title': 'Đồng bộ đã dừng',
+  'trade-sync.sync-stopped.reconnect': 'Kết nối lại',
+  'trade-sync.sync-stopped.until-reconnect':
+    'Giao dịch mới từ {connection} sẽ không được đồng bộ cho đến khi bạn kết nối lại.',
+  'trade-sync.sync-stopped.not-listed':
+    'Tài khoản này không còn hiển thị tại {broker}. Nếu bạn vẫn dùng, hãy kết nối lại.',
+  'trade-sync.sync-stopped.tradovate.renewal-exhausted':
+    'Tradovate đã ngừng cho phép Journalit gia hạn đăng nhập.',
+  'trade-sync.sync-stopped.tradovate.signed-out':
+    'Tradovate đã đăng xuất Journalit khỏi tài khoản của bạn.',
+  'trade-sync.sync-stopped.ctrader.approve-again':
+    'cTrader cần bạn phê duyệt lại quyền truy cập của Journalit.',
+  'trade-sync.sync-stopped.rithmic.agreements':
+    'Rithmic cần bạn chấp nhận các thỏa thuận của họ. Hãy đăng nhập R|Trader một lần và chấp nhận.',
+  'trade-sync.sync-stopped.rithmic.invalid-credentials':
+    'Rithmic đã từ chối tên người dùng hoặc mật khẩu đã lưu của bạn.',
+  'trade-sync.sync-stopped.rithmic.log-in-again':
+    'Rithmic cần bạn đăng nhập lại.',
   'trade-sync.source.rithmic.description':
     'Đồng bộ giao dịch Rithmic trên đám mây và chiếu chúng vào kho lưu trữ này.',
   'trade-sync.rithmic.plugin-sync-description':
@@ -6913,6 +7173,8 @@ const vi: Lang = {
     'Đồng bộ Rithmic đang bị tắt cho kết nối này. Hãy quản lý trên Journalit.co.',
   'trade-sync.rithmic.error.sync-failed':
     'Đồng bộ Rithmic thất bại. Hãy kiểm tra kết nối trên Journalit.co rồi thử lại.',
+  'trade-sync.rithmic.error.history-no-data':
+    'Rithmic không trả về giao dịch cũ nào cho kết nối này, nên chưa có dữ liệu cũ nào được nhập. Journalit sẽ hỏi lại ở lần đồng bộ tiếp theo.',
   'trade-sync.rithmic.error.stream-attention':
     'Kết nối Rithmic liên tục cần được kiểm tra. Làm mới trạng thái rồi đối soát lại.',
   'trade-sync.broker.mapping-unsaved-hint': 'Ánh xạ được lưu khi bạn đồng bộ.',
@@ -7010,7 +7272,7 @@ const vi: Lang = {
   'session-mode.unplanned.notice.none-running':
     'Không có phiên ngoài kế hoạch nào đang diễn ra.',
   'session-mode.unplanned.notice.failed':
-    'Không thể cập nhật phiên ngoài kế hoạch. Xem bảng điều khiển để biết chi tiết.',
+    'Không thể cập nhật phiên ngoài kế hoạch.',
   'session-mode.ended.stat.trades': 'Giao dịch',
   'session-mode.ended.stat.notes': 'Ghi chú',
   'session-mode.ended.stat.gate-checks': 'Lần kiểm tra Gate',
@@ -7403,25 +7665,16 @@ const vi: Lang = {
   'setups.view.metric.trade-count': 'Số lượng giao dịch',
   'setups.view.metric.share-of-trades': 'Tỷ trọng giao dịch',
   'setups.view.metric.share-of-trades-value': '{share} tổng số giao dịch',
-  'setups.view.overview.outcome.aria': 'Giao dịch cần tính',
-  'setups.view.overview.outcome.all': 'Tất cả',
-  'setups.view.overview.outcome.wins': 'Thắng',
-  'setups.view.overview.outcome.losses': 'Thua',
-  'setups.view.overview.outcome.count.wins': 'Giao dịch thắng: {count}',
-  'setups.view.overview.outcome.count.losses': 'Giao dịch thua: {count}',
   'setups.view.overview.outcome.largest': 'Lớn nhất',
-  'setups.view.overview.outcome.metric.wins': '{metric} · giao dịch thắng',
-  'setups.view.overview.outcome.metric.losses': '{metric} · giao dịch thua',
-  'setups.view.overview.outcome.share.wins': '{share} số giao dịch thắng',
-  'setups.view.overview.outcome.share.losses': '{share} số giao dịch thua',
-  'setups.view.overview.outcome.empty.wins':
-    'Không có giao dịch thắng với các thiết lập này',
-  'setups.view.overview.outcome.empty.losses':
-    'Không có giao dịch thua với các thiết lập này',
+  'setups.view.overview.outcome.count': '{statuses}: {count}',
+  'setups.view.overview.outcome.metric': '{metric} · {statuses}',
+  'setups.view.overview.outcome.share': '{share} số giao dịch được tính',
+  'setups.view.overview.outcome.empty':
+    'Không có giao dịch nào với các setup này khớp bộ lọc Trạng thái',
   'setups.view.overview.outcome.empty-submessage':
-    'Chuyển sang Tất cả để xem mọi giao dịch.',
+    'Xóa bộ lọc Trạng thái để xem mọi giao dịch.',
   'setups.view.overview.outcome.privacy-submessage':
-    'Tắt Chế độ riêng tư để đếm giao dịch thắng hoặc thua.',
+    'Tắt Chế độ riêng tư để lọc biểu đồ theo Trạng thái.',
   'setups.view.metric.times-seen': 'Số lần xuất hiện',
   'setups.view.times-seen.taken': 'Đã vào lệnh',
   'setups.view.times-seen.missed': 'Bỏ lỡ',
@@ -7443,6 +7696,7 @@ const vi: Lang = {
   'setups.view.metric.win-rate': 'Tỷ lệ thắng',
   'setups.view.metric.profit-factor': 'Profit factor',
   'setups.view.metric.last-traded': 'Giao dịch gần nhất',
+  'setups.view.metric.not-in-range': 'Không có giao dịch trong khoảng này',
   'setups.view.metric.expected-value': 'Giá trị kỳ vọng',
 
   'setups.view.status.active': 'Đang hoạt động',
@@ -7471,7 +7725,6 @@ const vi: Lang = {
 
   'setups.view.detail.brief.health': 'Tình trạng thiết lập',
   'setups.view.detail.brief.profile': 'Hồ sơ',
-  'setups.view.detail.brief.linked-notes-modal.title': 'Ghi chú liên kết',
   'setups.view.detail.brief.view-all': 'Xem tất cả',
   'setups.view.detail.brief.status.complete': 'Hoàn chỉnh',
   'setups.view.detail.brief.status.missing': 'Thiếu',
@@ -7579,8 +7832,7 @@ const vi: Lang = {
   'settings.gallery-folders.remove-aria': 'Xóa thư mục thư viện {path}',
   'settings.gallery-folders.not-a-folder':
     'Hãy chọn thư mục thay vì tệp phương tiện.',
-  'settings.gallery-folders.save-failed':
-    'Không thể lưu các thư mục thư viện. Vui lòng thử lại.',
+  'settings.gallery-folders.save-failed': 'Không thể lưu các thư mục thư viện.',
   'tradelog.guide.gallery-grouping.title': 'Nhóm phương tiện theo mục nhật ký',
   'tradelog.guide.gallery-grouping.description':
     'Nhóm giữ mỗi giao dịch, bài đánh giá hoặc thư mục đã cấu hình ở cùng nhau. Riêng lẻ hiển thị mỗi mục phương tiện thành một thẻ riêng.',
@@ -8653,7 +8905,7 @@ const vi: Lang = {
   'sample.notice.removed': 'Đã xóa nhật ký mẫu.',
   'sample.notice.removed-preserved':
     'Đã xóa nhật ký mẫu. Đã giữ lại {count} tệp không thể xác minh quyền sở hữu.',
-  'sample.notice.error': 'Thao tác nhật ký mẫu thất bại: {error}',
+  'sample.notice.error': 'Thao tác nhật ký mẫu thất bại.',
   'command.open-sample-journal': 'Mở nhật ký mẫu',
   'command.exit-sample-journal': 'Thoát nhật ký mẫu',
   'command.reset-sample-journal': 'Đặt lại nhật ký mẫu',
@@ -8739,10 +8991,14 @@ const vi: Lang = {
     'Đặt lại ngày, lợi nhuận hằng ngày, lợi nhuận chu kỳ và nhất quán sau chi trả đã ghi nhận. Giữ tổng ngày đạt điều kiện của giai đoạn; xem trước không đặt lại tiến độ.',
   
   
-  
   'actions.value.cleared': 'đã xóa',
   'actions.trade.set.account_id': 'Tài khoản: {value}',
   'actions.trade.set.setup_id': 'Setup: {value}',
+  'actions.trade.set.setup_ids': 'Setup: {value}',
+  'actions.trade.review-answer.set':
+    'Câu trả lời đánh giá giao dịch: {question}',
+  'actions.trade.review-answer.clear':
+    'Xóa câu trả lời đánh giá giao dịch: {question}',
   'actions.trade.set.stop_loss': 'Cắt lỗ: {value}',
   'actions.trade.thesis.set': 'Cập nhật luận điểm',
   'actions.trade.thesis.clear': 'Xóa luận điểm',
@@ -8831,6 +9087,14 @@ const vi: Lang = {
   'actions.setup.field.playbook': 'playbook',
   'actions.setup.field.rules': 'quy tắc',
   'actions.setup.field.linked_notes': 'ghi chú liên kết',
+  'actions.mistake.target': 'Lỗi {name}',
+  'actions.mistake.update': 'Cập nhật: {fields}',
+  'actions.mistake.field.status': 'trạng thái',
+  'actions.mistake.field.color': 'màu',
+  'actions.mistake.field.tags': 'thẻ',
+  'actions.mistake.field.plan_items': 'kế hoạch khắc phục',
+  'actions.mistake.field.notes': 'ghi chú',
+  'actions.mistake.field.linked_notes': 'ghi chú liên kết',
   'actions.trade.set.direction': 'Hướng: {value}',
   'actions.trade.set.direct_pnl': 'P&L trực tiếp: {value}',
   'actions.trade.set.commission': 'Hoa hồng: {value}',
@@ -8876,6 +9140,7 @@ const vi: Lang = {
     'Thêm {instrument} vào danh sách công cụ',
   'actions.trade.set-type': 'Đổi loại: {source} thành {target}',
   'actions.trade.delete': 'Chuyển ghi chú giao dịch vào thùng rác',
+  'actions.trade.repair-property': 'Sửa thuộc tính: {name}',
   'actions.trade.custom-fields': 'Trường tùy chỉnh: {labels}',
   'actions.custom-field.create': 'Tạo trường {label} ({type})',
   'actions.custom-field.field.label': 'nhãn',
@@ -8891,6 +9156,7 @@ const vi: Lang = {
   'actions.dashboard-comparison.field.name': 'tên',
   'actions.dashboard-comparison.field.a': 'bộ lọc A',
   'actions.dashboard-comparison.field.b': 'bộ lọc B',
+  'actions.verified-share.revoke': 'Rút trang xác minh công khai với mọi người',
   'actions.dashboard-comparison.delete':
     'Xóa khỏi menu bộ lọc của bảng điều khiển',
   'actions.session-log-tag.create': 'Tạo thẻ {short} {label}',
@@ -9026,6 +9292,8 @@ const vi: Lang = {
   'agent-action.title.trade.update': 'Cập nhật giao dịch',
   'agent-action.title.trade.set_type': 'Đổi loại giao dịch',
   'agent-action.title.trade.delete': 'Xóa giao dịch',
+  'agent-action.title.trade.repair_properties':
+    'Sửa thuộc tính ghi chú giao dịch',
   'agent-action.title.review.create': 'Tạo bài đánh giá',
   'agent-action.title.review.update': 'Cập nhật bài đánh giá',
   'agent-action.title.review.add_session_log_entries': 'Thêm mục nhật ký phiên',
@@ -9057,6 +9325,7 @@ const vi: Lang = {
   'agent-action.title.mistake.rename': 'Đổi tên lỗi',
   'agent-action.title.mistake.merge': 'Gộp lỗi',
   'agent-action.title.mistake.delete': 'Xóa lỗi',
+  'agent-action.title.mistake.update': 'Cập nhật trang lỗi',
   'agent-action.title.account_type.create': 'Tạo loại tài khoản',
   'agent-action.title.account_type.rename': 'Đổi tên loại tài khoản',
   'agent-action.title.account_type.move': 'Di chuyển loại tài khoản',
@@ -9119,6 +9388,7 @@ const vi: Lang = {
     'Lưu so sánh trên bảng điều khiển',
   'agent-action.title.dashboard_comparison.update':
     'Cập nhật so sánh trên bảng điều khiển',
+  'agent-action.title.verified_share.revoke': 'Thu hồi liên kết đã xác minh',
   'agent-action.title.dashboard_comparison.delete':
     'Xóa so sánh trên bảng điều khiển',
   'agent-action.title.session_log_tag.create': 'Tạo thẻ nhật ký phiên',
@@ -9156,7 +9426,12 @@ const vi: Lang = {
   'agent-approval.hide': 'Ẩn tạm thời',
   'agent-approval.details': 'Chi tiết',
   'agent-approval.hide-details': 'Ẩn chi tiết',
-  'agent-approval.approved': 'Đã duyệt. Hãy bảo tác tử tiếp tục.',
+  'agent-approval.applying': 'Đã duyệt. Đang áp dụng…',
+  'agent-approval.applied': 'Đã duyệt và áp dụng.',
+  'agent-approval.partially-applied':
+    'Đã duyệt, nhưng một số thay đổi không thực hiện được. Tác tử có thể xem là thay đổi nào.',
+  'agent-approval.failed':
+    'Đã duyệt, nhưng không thực hiện được các thay đổi. Tác tử có thể xem lý do.',
   'agent-approval.denied':
     'Đã từ chối. Tác tử sẽ không thực hiện các thay đổi này.',
   'agent-approval.expired': 'Yêu cầu đó đã hết hạn. Hãy bảo tác tử thử lại.',
@@ -9304,6 +9579,19 @@ const vi: Lang = {
   'dashboard.rolling_bias.with_bias': 'Thuận thiên hướng',
   'dashboard.rolling_bias.against_bias': 'Ngược thiên hướng',
   'dashboard.rolling_bias.before_period_legend': 'Nét đứt: giao dịch trước đó',
+  'widget.biasPnl.name': 'P&L theo và ngược thiên hướng',
+  'widget.biasPnl.description':
+    'Tổng P&L của các giao dịch theo thiên hướng và các giao dịch ngược thiên hướng',
+  'dashboard.bias_pnl.tooltip.trades': 'Giao dịch: {count} · TB {average}',
+  'dashboard.bias_pnl.empty':
+    'Chưa có giao dịch nào với thiên hướng mua hoặc bán. Đặt thiên hướng trong widget Thiên hướng ngày của bản đánh giá hằng ngày.',
+  'widget.bias-check.question': 'Thiên hướng của bạn có đúng không?',
+  'widget.bias-check.outcome.played-out': 'Đúng',
+  'widget.bias-check.outcome.mixed': 'Một phần',
+  'widget.bias-check.outcome.not-played-out': 'Không',
+  'widget.bias-check.row-aria': 'Kết quả thiên hướng cho {row}',
+  'widget.bias-check.save-failed': 'Không thể lưu câu trả lời. Hãy thử lại.',
+  'templateEditor.widget.option.bias-check': 'Hỏi thiên hướng có đúng không',
   'widget.rolling-bias-win-rate.name':
     'Tỷ lệ thắng luân phiên theo thiên hướng',
   'widget.rolling-bias-win-rate.description':
@@ -9334,5 +9622,410 @@ const vi: Lang = {
   'tradelog.bias.filter.neutral': 'Thiên hướng trung lập',
   'tradelog.bias.filter.none': 'Không có thiên hướng',
   'filter.menu.market-bias': 'Thiên hướng',
+  'form.trade-type.planned': 'Giao dịch dự kiến',
+  'form.trade-type.planned-desc':
+    'Giao dịch bạn dự định thực hiện. Không có lệnh thoát hay P&L, và không tính vào thống kê',
+  'planned-trade.badge': 'Kế hoạch',
+  'planned-trade.form.section': 'Chi tiết kế hoạch',
+  'planned-trade.form.planned-on': 'Ngày lập kế hoạch',
+  'planned-trade.form.entry': 'Giá vào dự kiến',
+  'planned-trade.form.entry-placeholder': 'Giá vào lệnh',
+  'planned-trade.form.size': 'Khối lượng dự kiến',
+  'planned-trade.form.size-placeholder': 'Tùy chọn',
+  'planned-trade.form.trigger-placeholder':
+    'Điều gì phải xảy ra để vào giao dịch này?',
+  'planned-trade.trigger': 'Tín hiệu kích hoạt',
+  'planned-trade.metric.entry': 'Giá vào',
+  'planned-trade.metric.size': 'Khối lượng {size}',
+  'planned-trade.metric.stop': 'Cắt lỗ',
+  'planned-trade.metric.targets': 'Mục tiêu',
+  'planned-trade.metric.r': 'R dự kiến',
+  'planned-trade.metric.r-subtitle': 'đến các mục tiêu',
+  'planned-trade.metric.reward': 'Lợi nhuận kỳ vọng',
+  'planned-trade.metric.risking': 'rủi ro {amount}',
+  'planned-trade.no-outcome': 'Chưa có kết quả',
+  'planned-trade.reopen': 'Mở lại',
+  'planned-trade.pick-in-trade-log': 'Chọn giao dịch trong Nhật ký giao dịch',
+  'planned-trade.unlink-trade': 'Bỏ liên kết {trade}',
+  'planned-trade.pick.banner':
+    'Chọn giao dịch cho {plan}. Chọn hàng của nó để liên kết.',
+  'planned-trade.pick.back': 'Quay lại kế hoạch',
+  'planned-trade.pick.back-to-review': 'Quay lại bài đánh giá',
+  'planned-trade.pick.empty': 'Chưa có giao dịch phù hợp',
+  'planned-trade.pick.empty-hint':
+    'Chỉ hiển thị các giao dịch chưa liên kết có mã và hướng của kế hoạch này kể từ ngày của nó. Thêm giao dịch bên dưới và nó sẽ được liên kết với kế hoạch này.',
+  'planned-trade.pick.add-trade': 'Thêm giao dịch',
+  'planned-trade.pick.show-all-unlinked': 'Hiện tất cả giao dịch chưa liên kết',
+  'planned-trade.pick.link-failed': 'Không thể liên kết giao dịch.',
+  'planned-trade.pick.plan-missing':
+    'Kế hoạch đã bị xóa nên giao dịch không được liên kết.',
+  'planned-trade.pick.empty-all-hint':
+    'Bạn không có giao dịch nào chưa liên kết. Thêm giao dịch bên dưới và nó sẽ được liên kết với kế hoạch này.',
+  'planned-trade.pick.already-linked':
+    '{trade} đã được liên kết với một kế hoạch khác. Hãy mở kế hoạch đó và gỡ liên kết trên thanh kế hoạch trước.',
+  'planned-trade.notice.linked': 'Đã liên kết {trade} với kế hoạch',
+  'planned-trade.linked.missed': 'Giao dịch bỏ lỡ',
+  'planned-trade.status.open': 'Đang mở',
+  'planned-trade.status.taken': 'Đã vào',
+  'planned-trade.status.missed': 'Bỏ lỡ',
+  'planned-trade.status.not-triggered': 'Không kích hoạt',
+  'planned-trade.status.cancelled': 'Đã hủy',
+  'planned-trade.status.not-triggered-short': 'Chưa kích hoạt',
+  'tradelog.planned-pnl': 'Lợi nhuận kỳ vọng theo kế hoạch',
+  'planned-trade.notice.created': 'Đã tạo kế hoạch',
+  'planned-trade.notice.updated': 'Đã cập nhật kế hoạch',
+  'planned-trade.notice.updated-unlinked':
+    'Đã cập nhật kế hoạch, nhưng {count} giao dịch liên kết vẫn trỏ đến ghi chú cũ. Hãy liên kết lại từ giao dịch.',
+  'planned-trade.notice.outcome-failed': 'Không thể đặt kết quả.',
+  'planned-trade.validation.date-required': 'Chọn ngày bạn viết kế hoạch này',
+  'planned-trade.validation.size-needed':
+    'Nhập khối lượng dự kiến để đóng cắt lỗ hoặc mục tiêu theo khối lượng',
+  'planned-trade.validation.stop-below-entry':
+    'Đặt điểm dừng lỗ dưới điểm vào dự kiến cho lệnh mua',
+  'planned-trade.validation.stop-above-entry':
+    'Đặt điểm dừng lỗ trên điểm vào dự kiến cho lệnh bán',
+  'planned-trade.validation.target-above-entry':
+    'Đặt mục tiêu trên điểm vào dự kiến cho lệnh mua',
+  'planned-trade.validation.target-below-entry':
+    'Đặt mục tiêu dưới điểm vào dự kiến cho lệnh bán',
+  'planned-trade.button.add': 'Thêm kế hoạch',
+  'planned-trade.button.update': 'Cập nhật kế hoạch',
+  'tradelog.type.planned': 'Đã lên kế hoạch',
+  'filter.plan.linked': 'Đã liên kết kế hoạch',
+  'filter.menu.plan-outcome': 'Kết quả kế hoạch',
+  'planned-trade.plan': 'Kế hoạch',
+  'planned-trade.plan-field-desc':
+    'Liên kết giao dịch với giao dịch đã lên kế hoạch mà nó thực hiện.',
+  'planned-trade.no-plan': 'Không có kế hoạch',
+  'planned-trade.deleted-plan-option': '{name} (đã xóa)',
+  'planned-trade.notice.link-failed':
+    'Đã lưu, nhưng không thể liên kết kế hoạch.',
+  'planned-trade.vs.title': 'Kế hoạch so với thực hiện',
+  'planned-trade.vs.desc':
+    'Kế hoạch đã liên kết bên cạnh những gì giao dịch đã làm.',
+  'planned-trade.vs.actual': 'Thực tế',
+  'planned-trade.vs.difference': 'Chênh lệch',
+  'planned-trade.vs.plan-charts': 'Biểu đồ kế hoạch · {count}',
+  'planned-trade.vs.plan-chart-alt': 'Biểu đồ kế hoạch {n}',
+  'planned-trade.vs.charts': 'Biểu đồ',
+  'planned-trade.vs.more-charts': 'Hiện thêm {count} biểu đồ của kế hoạch',
+  'planned-trade.vs.plan-deleted':
+    'Kế hoạch được liên kết đã bị xóa, nên biểu đồ của nó và phần so sánh với kế hoạch không còn hiển thị ở đây.',
+  'planned-trade.vs.remove-link': 'Gỡ liên kết',
+  'planned-trade.notice.unlink-failed': 'Không thể gỡ liên kết kế hoạch.',
+  'planned-trade.vs.as-planned': 'Đúng kế hoạch',
+  'planned-trade.vs.different': 'Khác',
+  'planned-trade.vs.target': 'Mục tiêu',
+  'planned-trade.vs.target-n': 'Mục tiêu {n}',
+  'planned-trade.vs.size': 'Khối lượng',
+  'planned-trade.vs.result': 'Kết quả',
+  'planned-trade.vs.above-plan': 'Cao hơn kế hoạch {amount}',
+  'planned-trade.vs.below-plan': 'Thấp hơn kế hoạch {amount}',
+  'agent-action.title.trade.create_plan': 'Tạo giao dịch kế hoạch',
+  'agent-action.title.trade.set_plan_outcome': 'Đặt kết quả giao dịch kế hoạch',
+  'agent-action.title.trade.update-plan': 'Cập nhật giao dịch kế hoạch',
+  'agent-action.title.trade.delete-plan': 'Xóa giao dịch kế hoạch',
+  'actions.trade.create-plan':
+    'Lên kế hoạch {direction} {instrument} cho {date}',
+  'actions.trade.plan-outcome': 'Kết quả: {outcome}',
+  'actions.trade.delete-plan': 'Chuyển ghi chú kế hoạch vào thùng rác',
+  'actions.trade.set.plan_date': 'Ngày kế hoạch: {value}',
+  'actions.trade.set.trigger': 'Điều kiện kích hoạt: {value}',
+  'actions.trade.set.planned_entry': 'Điểm vào dự kiến: {value}',
+  'actions.trade.set.planned_size': 'Khối lượng dự kiến: {value}',
+  'actions.trade.set.plan_trade_id': 'Kế hoạch: {value}',
+  'navigation.items.nav-mistakes': 'Lỗi',
+  'home.quick-links.mistakes': 'Lỗi',
+  'command.open-mistakes': 'Mở lỗi giao dịch',
+  'mistakes.view.title': 'Lỗi giao dịch',
+  'mistakes.guide.intro.title': 'Chào mừng đến Lỗi giao dịch',
+  'mistakes.guide.intro.description':
+    'Lỗi là thứ bạn gắn thẻ trên một giao dịch, ví dụ dời stop. Trang này cho biết mỗi lỗi khiến bạn mất bao nhiêu và nó có đang giảm đi không.',
+  'mistakes.guide.switcher.title': 'Setups và Lỗi giao dịch',
+  'mistakes.guide.switcher.description':
+    'Chuyển giữa Setups và Lỗi giao dịch tại đây. Cả hai đều mở trong tab này.',
+  'mistakes.guide.create.title': 'Tạo lỗi đầu tiên',
+  'mistakes.guide.create.description':
+    'Thêm một lỗi, rồi gắn nó vào các giao dịch đã mắc lỗi đó. Trang này được điền từ các giao dịch đó.',
+  'mistakes.guide.filter.title': 'Chọn giao dịch',
+  'mistakes.guide.filter.description':
+    'Xem tất cả giao dịch, chỉ 25, 50 hoặc 100 giao dịch gần nhất, hoặc một khoảng ngày, và lọc theo thẻ lỗi, hướng hoặc setup.',
+  'mistakes.guide.tiles.title': 'Tóm tắt',
+  'mistakes.guide.tiles.description':
+    'Các giao dịch có lỗi đã mang lại gì, bạn mắc lỗi thường xuyên đến đâu, và lỗi nào lặp lại.',
+  'mistakes.guide.chart.title': 'Lỗi khiến bạn mất bao nhiêu',
+  'mistakes.guide.chart.description':
+    'P&L của bạn so với cùng các giao dịch khi bỏ những giao dịch có lỗi. Khoảng cách giữa hai đường là cái giá.',
+  'mistakes.guide.cost-list.title': 'Các lỗi theo chi phí',
+  'mistakes.guide.cost-list.description':
+    'Mỗi lỗi được xếp theo chi phí từ các giao dịch của nó. Mở một lỗi để xem trang riêng, với kế hoạch khắc phục và thời điểm nó xảy ra.',
+  'mistakes.view.open-as-markdown': 'Mở dưới dạng Markdown',
+  'mistakes.view.open-as-mistake': 'Mở dưới dạng lỗi Journalit',
+  'mistakes.view.loading': 'Đang tải lỗi…',
+  'mistakes.view.error.title': 'Không thể tải lỗi',
+  'mistakes.view.error.load-failed': 'Không tải được dữ liệu lỗi.',
+  'mistakes.view.error.not-found': 'Lỗi này không còn tồn tại.',
+  'mistakes.view.action.retry': 'Thử lại',
+  'entity.switcher.aria': 'Chuyển giữa Setup và Lỗi',
+  'mistakes.view.action.new': 'Lỗi mới',
+  'mistakes.view.empty.title': 'Chưa có lỗi nào',
+  'mistakes.view.empty.detail':
+    'Thêm lỗi khi ghi hoặc xem lại giao dịch, hoặc tạo tại đây để bắt đầu kế hoạch khắc phục.',
+  'mistakes.view.empty.open-trade-log': 'Mở nhật ký giao dịch',
+  'mistakes.view.overview.filtered-empty.title':
+    'Không có giao dịch nào khớp với các bộ lọc này',
+  'mistakes.view.overview.filtered-empty.detail':
+    'Thay đổi hoặc đặt lại bộ lọc để xem lỗi của bạn tốn bao nhiêu.',
+  'mistakes.view.status.active': 'Đang theo dõi',
+  'mistakes.view.status.archived': 'Đã lưu trữ',
+  'mistakes.view.plan.title': 'Kế hoạch khắc phục',
+  'mistakes.view.plan.progress': 'Đã xong {done}/{total}',
+  'mistakes.view.plan.edit': 'Sửa kế hoạch',
+  'mistakes.view.plan.empty.title': 'Chưa có kế hoạch khắc phục',
+  'mistakes.view.plan.example.pause': 'Tạm dừng khi điều đó xảy ra',
+  'mistakes.view.plan.example.check':
+    'Đối chiếu lệnh vào tiếp theo với quy tắc của bạn',
+  'mistakes.view.plan.example.note': 'Ghi lại điều gì đã gây ra nó',
+  'mistakes.view.plan.empty.action': 'Viết kế hoạch',
+  'mistakes.view.plan.hint': 'Mỗi dòng một cam kết. Dòng trống sẽ bị bỏ.',
+  'mistakes.view.plan.placeholder': 'vd. Tối đa 3 giao dịch mỗi phiên',
+  'mistakes.view.plan.add': 'Thêm mục',
+  'mistakes.view.plan.remove': 'Xóa mục',
+  'mistakes.view.plan.error.save': 'Không thể lưu kế hoạch khắc phục.',
+  'mistakes.view.detail.back': 'Quay lại',
+  'mistakes.view.detail.action.view-trades': 'Xem giao dịch có lỗi này',
+  'mistakes.view.detail.action.edit': 'Sửa lỗi',
+  'mistakes.view.ago.trades.zero': 'Ở giao dịch gần nhất',
+  'mistakes.view.ago.trades.one': '1 giao dịch trước',
+  'mistakes.view.ago.trades.other': '{count} giao dịch trước',
+  'mistakes.view.ago.days.zero': 'Vào ngày giao dịch gần nhất',
+  'mistakes.view.ago.days.one': '1 ngày giao dịch trước',
+  'mistakes.view.ago.days.other': '{count} ngày giao dịch trước',
+  'mistakes.create.title': 'Tạo lỗi',
+  'mistakes.edit.title': 'Sửa lỗi',
+  'mistakes.create.field.name': 'Tên',
+  'mistakes.create.placeholder.name': 'Giao dịch quá mức',
+  'mistakes.create.field.status': 'Trạng thái',
+  'mistakes.create.field.color': 'Màu',
+  'mistakes.create.field.tags': 'Thẻ',
+  'mistakes.create.placeholder.tags': 'Kỷ luật, Cảm xúc',
+  'mistakes.create.field.linked-notes': 'Ghi chú liên kết',
+  'mistakes.create.field.linked-notes-desc':
+    'Đính kèm ghi chú mô tả lỗi này hoặc cách bạn xử lý nó.',
+  'mistakes.create.linked-notes.add': '+ Liên kết ghi chú',
+  'mistakes.create.linked-notes.remove': 'Gỡ ghi chú liên kết',
+  'mistakes.create.linked-notes.picker-title': 'Chọn một ghi chú',
+  'mistakes.create.linked-notes.no-notes': 'Không tìm thấy ghi chú Markdown.',
+  'mistakes.create.button.create': 'Tạo lỗi',
+  'mistakes.create.success': 'Đã tạo lỗi "{name}"',
+  'mistakes.create.error.name-required': 'Cần nhập tên lỗi',
+  'mistakes.create.error.save': 'Không thể lưu lỗi.',
+  'mistakes.create.error.tag-save-failed':
+    'Không thể lưu thẻ vào danh sách thẻ chung.',
+  'mistakes.edit.button.save': 'Lưu thay đổi',
+  'mistakes.edit.success': 'Đã cập nhật lỗi "{name}"',
+  'mistakes.edit.delete.button': 'Xóa lỗi',
+  'mistakes.edit.delete.title': 'Xóa lỗi',
+  'mistakes.edit.delete.message':
+    'Xóa "{name}"? Nhãn sẽ bị gỡ khỏi giao dịch và đánh giá ngày của bạn. Không thể hoàn tác.',
+  'mistakes.edit.delete.confirm': 'Xóa',
+  'mistakes.edit.delete.success': 'Đã xóa lỗi "{name}"',
+  'mistakes.edit.delete.error': 'Không thể xóa lỗi.',
+  'mistakes.view.detail.calendar.legend.clean': 'Sạch',
+  'mistakes.view.detail.calendar.legend.none': 'Không có lệnh',
+  'mistakes.view.detail.calendar.range.half': '6 tháng qua',
+  'mistakes.view.detail.calendar.range.quarter': '3 tháng qua',
+  'mistakes.view.detail.calendar.range.weeks': '{count} tuần qua',
+  'mistakes.view.detail.calendar.range.year': '12 tháng qua',
+  'mistakes.view.detail.calendar.summary':
+    'Vào {hit} trên {traded} ngày giao dịch',
+  'mistakes.view.detail.calendar.tip.clean.one': '1 lệnh, không có lỗi này',
+  'mistakes.view.detail.calendar.tip.clean.other':
+    '{trades} lệnh, không có lỗi này',
+  'mistakes.view.detail.calendar.tip.hit':
+    '{times} trên {trades} lệnh có lỗi này',
+  'mistakes.view.detail.calendar.tip.none': 'Không có lệnh',
+  'mistakes.view.detail.calendar.title': 'Trên lịch của bạn',
+  'mistakes.view.detail.calendar.weekday':
+    'Thường gặp nhất vào {weekday}: {times} trên {trades} lệnh',
+  'mistakes.view.detail.calendar.weekday.mon': 'thứ Hai',
+  'mistakes.view.detail.calendar.weekday.tue': 'thứ Ba',
+  'mistakes.view.detail.calendar.weekday.wed': 'thứ Tư',
+  'mistakes.view.detail.calendar.weekday.thu': 'thứ Năm',
+  'mistakes.view.detail.calendar.weekday.fri': 'thứ Sáu',
+  'mistakes.view.detail.calendar.weekday.sat': 'thứ Bảy',
+  'mistakes.view.detail.calendar.weekday.sun': 'Chủ nhật',
+  'mistakes.view.detail.calendar.weekday.none': 'Không có ngày nào nổi bật',
+  'mistakes.view.detail.chart.repeats': 'Số lần mỗi 10 lệnh',
+  'mistakes.view.detail.chart.empty.title': 'Chưa đủ lệnh',
+  'mistakes.view.detail.chart.empty.detail':
+    'Biểu đồ bắt đầu từ {needed} lệnh. Bạn có {count}.',
+  'mistakes.view.detail.chart.in-window.one': 'trong {count} lệnh gần nhất',
+  'mistakes.view.detail.chart.in-window.few': 'trong {count} lệnh gần nhất',
+  'mistakes.view.detail.chart.in-window.many': 'trong {count} lệnh gần nhất',
+  'mistakes.view.detail.chart.in-window.other': 'trong {count} lệnh gần nhất',
+  'mistakes.view.detail.chart.in-all.one': 'trong tất cả {count} lệnh',
+  'mistakes.view.detail.chart.in-all.few': 'trong tất cả {count} lệnh',
+  'mistakes.view.detail.chart.in-all.many': 'trong tất cả {count} lệnh',
+  'mistakes.view.detail.chart.in-all.other': 'trong tất cả {count} lệnh',
+  'mistakes.view.detail.chart.latest': 'Gần nhất',
+  'mistakes.view.detail.chart.average': 'Trung bình',
+  'mistakes.view.detail.chart.average-per-block': 'Trung bình {count}',
+  'mistakes.view.detail.never.title': 'Chưa gắn với lệnh nào',
+  'mistakes.view.detail.never.detail':
+    'Gắn {name} cho một lệnh và lịch sử của nó sẽ hiện ở đây.',
+  'mistakes.view.detail.never.detail-trades':
+    'Không lệnh nào trong {count} lệnh của bạn có lỗi này. Gắn {name} cho một lệnh và lịch sử của nó sẽ hiện ở đây.',
+  'mistakes.view.detail.stat.clean': 'Sạch',
+  'mistakes.view.detail.stat.cost': 'Chi phí',
+  'mistakes.view.detail.stat.each-time': 'Mỗi lần tốn',
+  'mistakes.view.detail.stat.since': 'Kể từ lần trước',
+  'mistakes.view.detail.stat.since.value': '{count} lệnh sạch',
+  'mistakes.view.detail.stat.with': 'Với {name}',
+  'mistakes.view.detail.times.one': '1 lần',
+  'mistakes.view.detail.times.other': '{count} lần',
+  'mistakes.view.detail.together.title': 'Thường đi cùng',
+  'mistakes.view.detail.together.alone': 'Luôn xuất hiện riêng.',
+  'mistakes.view.detail.trend.up': 'Xảy ra nhiều hơn',
+  'mistakes.view.detail.trend.down': 'Xảy ra ít hơn',
+  'mistakes.view.detail.trend.flat': 'Như thường lệ',
+  'mistakes.view.detail.usual.about': 'thường khoảng {count}',
+  'mistakes.view.detail.usual.after': 'có mức thường lệ sau {count} lệnh',
+  'mistakes.view.detail.usual.none': 'thường không lần nào',
+  'mistakes.view.detail.usual.range': 'thường {low}–{high}',
+  'mistakes.view.detail.usual.under-one': 'thường ít hơn một lần',
+  'mistakes.view.detail.action.gallery': 'Xem ảnh chụp có lỗi này',
+  'mistakes.view.window.aria': 'Khung phân tích',
+  'mistakes.view.filter.aria': 'Lọc lỗi',
+  'mistakes.view.overview.window.one': '{count} giao dịch gần nhất',
+  'mistakes.view.overview.window.few': '{count} giao dịch gần nhất',
+  'mistakes.view.overview.window.many': '{count} giao dịch gần nhất',
+  'mistakes.view.overview.window.other': '{count} giao dịch gần nhất',
+  'mistakes.view.overview.window.all': 'Toàn bộ thời gian',
+  'mistakes.view.detail.chart.in-range.one': 'trong {count} lệnh của khoảng',
+  'mistakes.view.detail.chart.in-range.few': 'trong {count} lệnh của khoảng',
+  'mistakes.view.detail.chart.in-range.many': 'trong {count} lệnh của khoảng',
+  'mistakes.view.detail.chart.in-range.other': 'trong {count} lệnh của khoảng',
+  'mistakes.view.overview.tile.pnl': 'P&L của giao dịch có lỗi',
+  'mistakes.view.overview.tile.leaks': 'Lỗ hổng lặp lại',
+  'mistakes.view.overview.tile.average': 'TB giao dịch có lỗi',
+  'mistakes.view.overview.tile.share': 'Giao dịch có lỗi',
+  'mistakes.view.overview.chart.title': 'Lỗi khiến bạn mất bao nhiêu',
+  'mistakes.view.overview.chart.subtitle':
+    'P&L của bạn so với cùng các giao dịch đó nhưng bỏ những giao dịch có lỗi',
+  'mistakes.view.overview.chart.actual': 'P&L của bạn',
+  'mistakes.view.overview.chart.clean': 'Không có giao dịch có lỗi',
+  'mistakes.view.overview.chart.gap.lost': 'Mất do sai lầm',
+  'mistakes.view.overview.chart.gap.made': 'Lãi từ sai lầm',
+  'mistakes.view.overview.chart.tooltip.trade': 'Giao dịch {index} · {date}',
+  'mistakes.view.overview.chart.tooltip.this-trade':
+    'Giao dịch này: {mistakes} ({pnl})',
+  'mistakes.view.overview.list.empty': 'Không có lỗi đang theo dõi.',
+  'mistakes.view.overview.list.show-all': 'Hiện tất cả {count}',
+  'mistakes.view.overview.list.show-fewer': 'Thu gọn',
+  'mistakes.view.overview.list.unseen': '{count} lỗi gần đây không gặp',
+  'mistakes.view.overview.list.archived': '{count} đã lưu trữ',
+  'mistakes.view.overview.column.mistake': 'Lỗi',
+  'mistakes.view.overview.column.repeats': 'Lặp lại',
+  'mistakes.view.overview.column.repeats-span':
+    '{count} giao dịch gần nhất · mỗi {size}',
+  'mistakes.view.overview.column.repeats-span-all':
+    'tất cả {count} giao dịch · mỗi {size}',
+  'mistakes.view.overview.column.times': 'Số lần',
+  'mistakes.view.overview.column.pnl': 'P&L',
+  'mistakes.view.overview.column.seen': 'Lần cuối',
+  'mistakes.view.overview.repeats.sr':
+    'Số lần trên mỗi {size} giao dịch, cũ nhất trước: {values}',
+  'mistakes.view.overview.repeats.tip.one': '1 lần trong {size} giao dịch',
+  'mistakes.view.overview.repeats.tip.other':
+    '{count} lần trong {size} giao dịch',
+  'mistakes.view.overview.repeats.tip.latest': 'Các giao dịch gần nhất',
+  'mistakes.view.overview.repeats.tip.ago': '{from}–{to} giao dịch trước',
+  'mistakes.view.overview.repeats.tip.average': 'Trung bình {count}',
+  'mistakes.view.overview.times.more': 'Nhiều hơn bình thường',
+  'mistakes.view.overview.times.less': 'Ít hơn bình thường',
+  'mistakes.view.overview.usual.about': 'Thường khoảng {count}',
+  'mistakes.view.overview.usual.under-one': 'Thường ít hơn 1 lần',
+  'mistakes.view.overview.usual.zero': 'Thường không có',
+  'mistakes.view.overview.usual.unknown': 'Chưa có mức thông thường',
+  'mistakes.view.overview.seen.never': 'Chưa bao giờ',
+  'mistakes.view.overview.seen.latest': 'Giao dịch gần nhất',
+  'agent.notice.unreadable-trade-note-at':
+    'Công cụ AI của Journalit bỏ qua ghi chú giao dịch "{note}": thuộc tính của nó không phải YAML hợp lệ ở dòng {line} ({field}). Hãy sửa dòng đó để đưa giao dịch trở lại. Hoặc nhờ tác tử AI của bạn sửa nó.',
+  'agent.notice.unreadable-trade-note':
+    'Công cụ AI của Journalit bỏ qua ghi chú giao dịch "{note}": thuộc tính của nó không phải YAML hợp lệ. Hãy sửa chúng để đưa giao dịch trở lại. Hoặc nhờ tác tử AI của bạn sửa nó.',
+  'agent.notice.duplicate-trade-property':
+    'Công cụ AI của Journalit bỏ qua ghi chú giao dịch "{note}": thuộc tính "{field}" xuất hiện nhiều lần (dòng {line}). Giữ giá trị cuối cùng để sửa, hoặc tự xóa dòng thừa.',
+  'agent.notice.trade-note-problems.title.one':
+    '{count} ghi chú giao dịch không đọc được',
+  'agent.notice.trade-note-problems.title.few':
+    '{count} ghi chú giao dịch không đọc được',
+  'agent.notice.trade-note-problems.title.many':
+    '{count} ghi chú giao dịch không đọc được',
+  'agent.notice.trade-note-problems.title.other':
+    '{count} ghi chú giao dịch không đọc được',
+  'agent.notice.trade-note-problems.duplicate': '{field} bị lặp',
+  'agent.notice.trade-note-problems.unreadable': 'Không đọc được thuộc tính',
+  'agent.notice.trade-note-problems.unreadable-at':
+    'Thuộc tính không hợp lệ ở dòng {line}',
+  'agent.notice.trade-note-problems.fix': 'Sửa',
+  'agent.notice.trade-note-problems.fix-all': 'Sửa tất cả',
+  'agent.notice.trade-note-problems.open': 'Mở',
+  'agent.notice.trade-note-problems.fix-aria':
+    'Sửa "{note}" bằng cách giữ giá trị cuối',
+  'agent.notice.trade-note-problems.open-aria': 'Mở "{note}"',
+  'agent.notice.trade-note-problems.fix-failed':
+    'Không sửa được, hãy mở ghi chú',
+  'filter.modal.review-status.skipped': 'Bỏ qua đánh giá',
+  'tradelog.batch.skip-review.label': 'Bỏ qua đánh giá',
+  'tradelog.batch.skip-review.aria':
+    'Bỏ qua đánh giá cho các giao dịch đã chọn',
+  'tradelog.batch.skipping-review': 'Đang bỏ qua...',
+  'tradelog.batch.mark-unreviewed.label': 'Đánh dấu chưa đánh giá',
+  'tradelog.batch.mark-unreviewed.aria':
+    'Đánh dấu chưa đánh giá cho các giao dịch đã bỏ qua được chọn',
+  'tradelog.batch.skip-review-confirm.title.one':
+    'Bỏ qua đánh giá cho {count} giao dịch?',
+  'tradelog.batch.skip-review-confirm.title.few':
+    'Bỏ qua đánh giá cho {count} giao dịch?',
+  'tradelog.batch.skip-review-confirm.title.many':
+    'Bỏ qua đánh giá cho {count} giao dịch?',
+  'tradelog.batch.skip-review-confirm.title.other':
+    'Bỏ qua đánh giá cho {count} giao dịch?',
+  'tradelog.batch.skip-review-confirm.message':
+    'Chúng rời khỏi danh sách chưa đánh giá và số lượng đánh giá. Chúng vẫn ở trong Trade Log, thống kê và bảng điều khiển.',
+  'notice.undo': 'Hoàn tác',
+  'notice.skip-review.one': 'Đã bỏ qua đánh giá cho {count} giao dịch.',
+  'notice.skip-review.few': 'Đã bỏ qua đánh giá cho {count} giao dịch.',
+  'notice.skip-review.many': 'Đã bỏ qua đánh giá cho {count} giao dịch.',
+  'notice.skip-review.other': 'Đã bỏ qua đánh giá cho {count} giao dịch.',
+  'notice.mark-unreviewed.one': 'Đã đánh dấu {count} giao dịch chưa đánh giá.',
+  'notice.mark-unreviewed.few': 'Đã đánh dấu {count} giao dịch chưa đánh giá.',
+  'notice.mark-unreviewed.many': 'Đã đánh dấu {count} giao dịch chưa đánh giá.',
+  'notice.mark-unreviewed.other':
+    'Đã đánh dấu {count} giao dịch chưa đánh giá.',
+  'notice.error.skip-review': 'Lỗi khi bỏ qua đánh giá.',
+  'notice.error.mark-unreviewed': 'Lỗi khi đánh dấu chưa đánh giá.',
+  'actions.trade.review-skipped.skip': 'Bỏ qua đánh giá',
+  'actions.trade.review-skipped.unskip':
+    'Đánh dấu chưa đánh giá (không còn bỏ qua)',
+  'plan-feature.unlimited-trades-accounts':
+    'Không giới hạn giao dịch và tài khoản',
+  'plan-feature.analytics': 'Bảng phân tích',
+  'plan-feature.trade-sync':
+    'Tự động đồng bộ giao dịch từ các nhà môi giới được hỗ trợ',
+  'plan-feature.trade-import':
+    'Nhập giao dịch từ tệp xuất và sao kê của nhà môi giới',
+  'plan-feature.economic-calendar':
+    'Lịch kinh tế tự động nhập sự kiện hằng tuần',
+  'plan-feature.multi-account-sync': 'Hỗ trợ đồng bộ nhiều tài khoản',
+  'plan-feature.mcp-free': '100 lượt gọi công cụ MCP mỗi tháng',
+  'plan-feature.mcp-pro': '1.000 lượt gọi công cụ MCP mỗi tháng',
+  'plan-feature.manual-entry': 'Nhập giao dịch thủ công',
+  'plan-feature.ai-csv-mapping': 'Ánh xạ AI CSV',
+  'plan-feature.priority-support': 'Hỗ trợ ưu tiên',
+  'plan-feature.verified-pnl': 'Huy hiệu P&L đã xác minh và liên kết chia sẻ',
+  'onboarding.awaiting.first-import.signed-out-body':
+    'Xem trước giao dịch mà không cần tài khoản. Lần nhập đầu tiên miễn phí, và bạn chỉ đăng nhập khi lưu.',
 };
 export default vi;

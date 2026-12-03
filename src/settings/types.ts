@@ -16,6 +16,7 @@ import type { SavedDashboardComparison } from '../components/dashboard/compare/d
 import { createFilterExclusions } from '../components/shared/filters/filterExclusions';
 import { createFilterMatchModes } from '../components/shared/filters/filterMatchModes';
 import type { TradeLogFilters } from '../services/tradelog/types';
+import type { ReviewNoteOpenLocation } from '../navigation/reviewNoteLeaf';
 import type { PersonalPropFirmProfile } from '../services/propChallenge/PersonalPropFirmProfiles';
 import type {
   BrokerClientDiagnosticBatch,
@@ -99,6 +100,11 @@ import {
 import type { SessionModeSettings } from '../types/sessionMode';
 import { DEFAULT_SESSION_MODE_SETTINGS } from '../types/sessionMode';
 import type { UnifiedFilters } from '../components/shared/filters/types';
+import type {
+  RollingStatsWindows,
+  RollingWinLossPeriod,
+} from './dashboardRollingWindows';
+import type { RollingBiasPeriod } from '../services/marketBias/rollingBiasWinRate';
 
 type AccentColorSource = 'journalit' | 'obsidian';
 
@@ -128,12 +134,14 @@ interface DisplaySettings {
   privacyMask: string;
   
   hideDollarAmountsInShares: boolean;
+  verifiedShareMarks: boolean;
 }
 
 
 interface ReviewsSettings {
   
   globalAutoCreate: boolean;
+  openLocation: ReviewNoteOpenLocation;
 }
 
 
@@ -200,6 +208,8 @@ interface YearlyReviewSettings {
 type MaeMfeInputMode = 'price' | 'dollar';
 export type MaeMfeDisplayUnit = 'dollar' | 'ticks';
 
+export type TradeRiskMode = 'fixed' | 'percent';
+
 
 type BreakEvenThresholdMode = 'fixed' | 'percentage_current_balance';
 
@@ -235,6 +245,7 @@ const TRADE_FORM_LAYOUT_ITEM_IDS = [
   'assetSpecific',
   'exchange',
   'directPnlToggle',
+  'tradeStatus',
   'tradingCosts',
   'tradingCostRebate',
   'tradingCostSwap',
@@ -248,6 +259,7 @@ const TRADE_FORM_LAYOUT_ITEM_IDS = [
   'tradeCurrency',
   'pnlPreview',
   'importShortcut',
+  'plan',
   'setup',
   'mistake',
   'tags',
@@ -530,6 +542,8 @@ interface TradeSettings {
   includeUnrealizedPnLInCalculations?: boolean;
   
   defaultRiskAmount?: number;
+  defaultRiskMode?: TradeRiskMode;
+  defaultRiskPercent?: number;
   
   displayRMultiples?: boolean;
   
@@ -548,6 +562,7 @@ interface TradeSettings {
   galleryFolders: string[];
   
   tradeReviewLayoutMigrationVersion?: string;
+  tradeReviewQuestionStorageVersion?: string;
   
   manualTradeImportNudgeShown?: boolean;
 }
@@ -612,6 +627,9 @@ export interface DashboardSettings {
   tagPerformanceViewMode?: PerformanceBreakdownViewMode;
   
   ratingPerformanceMetric?: PerformanceBreakdownMetric;
+  rollingStatsWindows?: RollingStatsWindows;
+  rollingWinLossRatioPeriod?: RollingWinLossPeriod;
+  rollingBiasWinRatePeriod?: RollingBiasPeriod;
   
   savedComparisons?: SavedDashboardComparison[];
   
@@ -639,6 +657,7 @@ export const QUICK_LINK_ACTIONS = [
   'addTrade',
   'openTradeLog',
   'openSetups',
+  'openMistakes',
   'openTradingDashboard',
   'openAccountDashboard',
   'openTodaysDRC',
@@ -748,13 +767,22 @@ const DEFAULT_NAVIGATION_ITEMS: SidebarNavItem[] = [
     order: 3,
   },
   {
+    id: 'nav-mistakes',
+    label: 'Mistakes',
+    icon: 'alert-triangle',
+    action: 'openMistakes',
+    section: 'overview',
+    visible: true,
+    order: 4,
+  },
+  {
     id: 'nav-account-dashboard',
     label: 'Accounts',
     icon: 'users',
     action: 'openAccountDashboard',
     section: 'overview',
     visible: true,
-    order: 4,
+    order: 5,
   },
   {
     id: 'nav-drc',
@@ -1197,6 +1225,8 @@ export interface BackendIntegrationSettings {
   showUpdateNotifications?: boolean;
   
   showAvailableUpdateNotifications?: boolean;
+  showAnnouncements?: boolean;
+  seenAnnouncementIds?: string[];
   
   tradeSyncMapping?: { [tradeId: number]: string };
   
@@ -1332,6 +1362,8 @@ export function createDefaultBackendIntegrationSettings(): BackendIntegrationSet
     showNewTradeNotifications: true,
     showUpdateNotifications: true,
     showAvailableUpdateNotifications: true,
+    showAnnouncements: true,
+    seenAnnouncementIds: [],
   };
 }
 
@@ -1424,9 +1456,36 @@ export interface TradeLogSettings {
 }
 
 
+export const CURRENT_BUILT_IN_REVIEW_LAYOUT_EDITION = 2;
+
+export function resolveBuiltInReviewLayoutEdition(
+  saved: unknown,
+  existingInstall: boolean
+): number {
+  if (
+    typeof saved === 'number' &&
+    Number.isInteger(saved) &&
+    saved >= 1 &&
+    saved <= CURRENT_BUILT_IN_REVIEW_LAYOUT_EDITION
+  ) {
+    return saved;
+  }
+  return existingInstall ? 1 : CURRENT_BUILT_IN_REVIEW_LAYOUT_EDITION;
+}
+
+export function getBuiltInReviewLayoutEdition(
+  settings: Pick<JournalitSettings, 'reviewV2'>
+): number {
+  return (
+    settings.reviewV2?.builtInLayoutEdition ??
+    CURRENT_BUILT_IN_REVIEW_LAYOUT_EDITION
+  );
+}
+
 interface ReviewV2Settings {
   
   openNoteLinksInNewTab?: boolean;
+  builtInLayoutEdition?: number;
   
   customWidgetTypes: CustomWidgetType[];
   
@@ -1495,6 +1554,13 @@ export interface EconomicCalendarViewFilters {
   impacts: EconomicCalendarImpact[];
 }
 
+export interface EconomicCalendarImpactOverride {
+  source: string;
+  event: string;
+  currency: string;
+  impact: EconomicCalendarImpact;
+}
+
 export interface EconomicCalendarSettings {
   
   defaultCurrencies: string[];
@@ -1504,6 +1570,7 @@ export interface EconomicCalendarSettings {
   includeHolidays: boolean;
   
   autoImport: boolean;
+  impactOverrides: EconomicCalendarImpactOverride[];
 }
 
 export function createDefaultEconomicCalendarSettings(): EconomicCalendarSettings {
@@ -1512,6 +1579,7 @@ export function createDefaultEconomicCalendarSettings(): EconomicCalendarSetting
     impacts: ['low', 'medium', 'high'],
     includeHolidays: true,
     autoImport: false,
+    impactOverrides: [],
   };
 }
 
@@ -1671,6 +1739,7 @@ export const DEFAULT_SETTINGS: JournalitSettings = {
     privacyMode: false,
     privacyMask: DEFAULT_PRIVACY_MASK,
     hideDollarAmountsInShares: false,
+    verifiedShareMarks: true,
   },
   trade: {
     autoOpenCreatedTrades: true,
@@ -1694,6 +1763,8 @@ export const DEFAULT_SETTINGS: JournalitSettings = {
     breakEvenThresholdPercent: 0.05,
     includeUnrealizedPnLInCalculations: false, 
     defaultRiskAmount: 0,
+    defaultRiskMode: 'fixed',
+    defaultRiskPercent: 1,
     displayRMultiples: false,
     hideDollarAmountsInRMode: false,
     includeCopyAccountsInAllAccountsAnalytics: false,
@@ -1703,6 +1774,7 @@ export const DEFAULT_SETTINGS: JournalitSettings = {
   },
   reviewV2: {
     openNoteLinksInNewTab: true,
+    builtInLayoutEdition: CURRENT_BUILT_IN_REVIEW_LAYOUT_EDITION,
     customWidgetTypes: [],
     templates: [],
     tradeTemplates: [],
@@ -1717,6 +1789,7 @@ export const DEFAULT_SETTINGS: JournalitSettings = {
   },
   reviews: {
     globalAutoCreate: true,
+    openLocation: 'tab',
   },
   customOptions: DEFAULT_OPTIONS_DATA, 
   customTradeFields: DEFAULT_CUSTOM_FIELDS_DATA, 
@@ -1869,6 +1942,15 @@ export const DEFAULT_SETTINGS: JournalitSettings = {
         action: 'openSetups',
         visible: true,
         order: 3,
+      },
+      {
+        id: 'mistakes',
+        label: 'Mistakes',
+        icon: 'alert-triangle',
+        color: 'var(--text-accent)',
+        action: 'openMistakes',
+        visible: false,
+        order: 4,
       },
       {
         id: 'trading-dashboard',
@@ -2035,6 +2117,8 @@ export const DEFAULT_SETTINGS: JournalitSettings = {
     showNewTradeNotifications: true,
     showUpdateNotifications: true,
     showAvailableUpdateNotifications: true,
+    showAnnouncements: true,
+    seenAnnouncementIds: [],
     lastSeenVersion: '',
     dismissedVersion: '',
     lastAvailableUpdateCheckAt: '',

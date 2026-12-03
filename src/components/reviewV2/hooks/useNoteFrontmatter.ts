@@ -2,7 +2,6 @@ import { useMemo, useSyncExternalStore } from 'react';
 import { TFile } from 'obsidian';
 import type JournalitPlugin from '../../../main';
 
-
 export function useNoteFrontmatter(
   plugin: JournalitPlugin,
   filePath: string

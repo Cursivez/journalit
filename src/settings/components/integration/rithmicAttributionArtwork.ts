@@ -21,12 +21,10 @@ function toPngDataUri(packed: string): string {
 let tradingPlatformMark: string | null = null;
 let omneMark: string | null = null;
 
-
 export function getTradingPlatformByRithmicMark(): string {
   tradingPlatformMark ??= toPngDataUri(tradingPlatformByRithmicArtworkPack);
   return tradingPlatformMark;
 }
-
 
 export function getPoweredByOmneMark(): string {
   omneMark ??= toPngDataUri(poweredByOmneArtworkPack);

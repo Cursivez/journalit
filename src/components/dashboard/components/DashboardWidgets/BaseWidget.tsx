@@ -1,5 +1,3 @@
-
-
 import React, { useMemo, useState } from 'react';
 import { FilterState } from '../../DashboardView';
 import { DashboardData } from '../../utils/dataUtils';
@@ -16,23 +14,19 @@ import { DashboardWidgetSkeleton } from './DashboardWidgetSkeleton';
 import { useWidgetDataTurn } from './widgetDataTurns';
 import { sameDateRange } from '../../compare/dashboardComparison';
 
-
 export interface WidgetCompare {
   data: DashboardData;
   filters: FilterState;
 }
 
 export interface BaseWidgetProps {
-  dateFormat?: string; 
+  dateFormat?: string;
   skeletonType?: React.ComponentProps<typeof DashboardWidgetSkeleton>['type'];
 }
 
-
 export const BaseWidget: React.FC<
   BaseWidgetProps & {
-    
     tradeSource?: 'trades' | 'excursionTrades';
-    
     children: (
       data: DashboardData,
       dateFormat: string,
@@ -48,16 +42,7 @@ export const BaseWidget: React.FC<
 }) => {
   const plugin = usePlugin();
 
-  
-  
-  
-  
-  
-  
   const { dashboardSnapshot, error: dataError } = useDashboardData();
-  
-  
-  
   const compareSource = useDashboardCompareData();
   const comparing = compareSource !== null;
   const compareSnapshot = compareSource?.dashboardSnapshot ?? null;
@@ -82,13 +67,8 @@ export const BaseWidget: React.FC<
     (snapshot?.data[tradeSource]?.length ?? 0) +
     (compare?.data[tradeSource]?.length ?? 0);
 
-  
   const userDateFormat = dateFormat || getUserDateFormat();
 
-  
-  
-
-  
   return useMemo(
     () => (
       <div className="journalit-dashboard-widget-container">
@@ -107,10 +87,8 @@ export const BaseWidget: React.FC<
               iconSize={40}
               actionButtonText={t('button.add-trade')}
               onActionButtonClick={() => {
-                
                 if (!plugin || !plugin.app) return;
 
-                
                 const drawer = new TradeFormDrawer({ app: plugin.app, plugin });
                 drawer.open();
               }}

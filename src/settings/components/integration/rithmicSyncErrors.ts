@@ -1,5 +1,3 @@
-
-
 import { t } from '../../../lang/helpers';
 import { BrokerSyncJobFailedError } from '../../../services/tradeSync/BrokerSyncProvider';
 import { ApiError } from '../../../types/errors';
@@ -17,10 +15,9 @@ export function rithmicSyncErrorMessage(
       return t('trade-sync.rithmic.error.agreements-required');
     case 'rithmic_disabled':
       return t('trade-sync.rithmic.error.disabled');
+    case 'rithmic_history_no_data':
+      return t('trade-sync.rithmic.error.history-no-data');
     default:
-      
-      
-      
       return detail
         ? t('trade-sync.rithmic.error.sync-failed-detail', {
             message: detail,
@@ -43,7 +40,6 @@ export function rithmicSyncErrorCode(error: unknown): string | undefined {
   return typeof body?.error === 'string' ? body.error : undefined;
 }
 
-
 export function rithmicSyncErrorDetail(error: unknown): string | undefined {
   const body = rithmicHttpErrorBody(error);
   return typeof body?.message === 'string' && body.message.trim() !== ''
@@ -51,7 +47,10 @@ export function rithmicSyncErrorDetail(error: unknown): string | undefined {
     : undefined;
 }
 
-
 export function isRithmicRetryingErrorCode(errorCode?: string): boolean {
   return errorCode === 'rithmic_session_conflict';
+}
+
+export function isRithmicWarningErrorCode(errorCode?: string): boolean {
+  return errorCode === 'rithmic_history_no_data';
 }

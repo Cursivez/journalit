@@ -1,5 +1,3 @@
-
-
 import React, { useMemo } from 'react';
 import { t } from '../../../lang/helpers';
 import { cssVars } from '../../../styles/inlineStylePolicy';
@@ -82,7 +80,6 @@ function AccountCardHeader({
   return (
     <div className="account-card-header">
       <div className="account-identity">
-        
         <button
           type="button"
           className="account-name journalit-account-card-name"
@@ -139,7 +136,6 @@ const hasProfitTargetRule = (account: AccountData): boolean =>
 const hasDrawdownRule = (account: AccountData): boolean =>
   account.drawdownType !== DrawdownType.NONE && account.drawdownAmount > 0;
 
-
 const accountDisplayCurrency = (
   account: AccountData,
   globalCurrency: CurrencyCode
@@ -152,7 +148,6 @@ const signedClass = (isMasked: boolean, value: number): string => {
   if (isMasked) return '';
   return value >= 0 ? 'positive' : 'negative';
 };
-
 
 function AccountProgressItem({
   label,
@@ -195,15 +190,10 @@ function AccountProgressItem({
   );
 }
 
-
 const RegularAccountCard: React.FC<{
   account: AccountData;
   onClick: () => void;
 }> = ({ account: sourceAccount, onClick }) => {
-  
-  
-  
-  
   const account = useMemo(
     () => applyPropChallengeRuleProjection(sourceAccount),
     [sourceAccount]
@@ -211,7 +201,6 @@ const RegularAccountCard: React.FC<{
   const { currency: globalCurrency } = useCurrency();
   const { formatValue, shouldMask } = useDisplayFormatter();
 
-  
   const currency = accountDisplayCurrency(account, globalCurrency);
 
   const isPnlMasked = shouldMask('pnl');
@@ -219,7 +208,6 @@ const RegularAccountCard: React.FC<{
   const isDrawdownMasked = shouldMask('drawdown');
   const isProfitTargetMasked = isPnlMasked || isReturnPercentMasked;
 
-  
   const calculatedMetrics = useMemo(
     () => calculateAccountCardMetrics(account),
     [account]
@@ -230,8 +218,6 @@ const RegularAccountCard: React.FC<{
   const growthClass = signedClass(isPnlMasked, calculatedMetrics.growthAmount);
 
   return (
-    
-    
     <div className="account-card" onClick={onClick}>
       <AccountCardHeader
         account={account}
@@ -243,7 +229,6 @@ const RegularAccountCard: React.FC<{
         onOpen={onClick}
       />
 
-      
       <div className="account-card-body">
         <AccountKeyMetrics
           account={account}
@@ -252,9 +237,7 @@ const RegularAccountCard: React.FC<{
           formatValue={formatValue}
         />
 
-        
         <div className="progress-section">
-          
           <AccountProgressItem
             label={t('account.prop-challenge.rule.profit_target')}
             isSet={hasProfitTargetRule(account)}
@@ -269,7 +252,6 @@ const RegularAccountCard: React.FC<{
             })}
           />
 
-          
           <AccountProgressItem
             label={t('account.prop-challenge.rule.drawdown')}
             isSet={hasDrawdownRule(account)}
@@ -311,8 +293,6 @@ const AccountCardComponent: React.FC<AccountCardProps> = ({
   ) : (
     <RegularAccountCard account={account} onClick={onClick} />
   );
-
-
 
 const areEqual = (prevProps: AccountCardProps, nextProps: AccountCardProps) => {
   return (

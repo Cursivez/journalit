@@ -1,8 +1,5 @@
-
-
 import React from 'react';
 import { t } from '../../lang/helpers';
-
 
 export const EconomicCalendarColumnHeader: React.FC = () => (
   <div className="journalit-econ-columns" aria-hidden="true">

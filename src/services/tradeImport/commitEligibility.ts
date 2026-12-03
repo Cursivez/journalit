@@ -19,7 +19,6 @@ type ClassifiedItem = Pick<
   'classification' | 'defaultAction'
 >;
 
-
 export function canImportTradeAnyway(item: ClassifiedItem): boolean {
   return (
     item.classification === 'likely_duplicate' &&
@@ -27,11 +26,9 @@ export function canImportTradeAnyway(item: ClassifiedItem): boolean {
   );
 }
 
-
 export function isTradeImportDuplicate(item: ClassifiedItem): boolean {
   return isTradeImportSkipped(item.defaultAction) || canImportTradeAnyway(item);
 }
-
 
 export function needsTradeImportAttention(item: ClassifiedItem): boolean {
   return (

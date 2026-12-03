@@ -14,8 +14,6 @@ export function canPreserveProfileState(
   after: Pick<PropChallengePolicyRevision, 'rules' | 'payoutPolicy'>
 ): boolean {
   return (
-    
-    
     after.rules
       .filter(isAuthoritativeDrawdown)
       .every((rule) =>
@@ -42,7 +40,6 @@ export function latestCustomTransition(
           ))
     );
 }
-
 
 export function policyAt(
   phase: PropChallengePhase,

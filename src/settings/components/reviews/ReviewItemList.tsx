@@ -10,7 +10,6 @@ type ReviewItemListProps = Omit<
   plugin: JournalitPlugin;
 };
 
-
 function readSavedItems(
   plugin: JournalitPlugin,
   settingsPath: string
@@ -20,7 +19,6 @@ function readSavedItems(
     ? value.filter((item): item is string => typeof item === 'string')
     : [];
 }
-
 
 export function ReviewItemList(props: ReviewItemListProps) {
   const [items, setItems] = useState(() =>

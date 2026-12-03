@@ -1,5 +1,3 @@
-
-
 import React from 'react';
 import { t } from '../../../lang/helpers';
 import { Button } from '../../ui/Button';
@@ -7,7 +5,6 @@ import { GitMerge, Plus, Trophy } from '../../shared/icons/ObsidianIcon';
 
 export const ChallengeEmptyState: React.FC<{
   onCreateChallenge: () => void;
-  
   onSetUpExisting?: () => void;
 }> = ({ onCreateChallenge, onSetUpExisting }) => (
   <div className="journalit-challenge-empty">

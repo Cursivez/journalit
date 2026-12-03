@@ -1,7 +1,5 @@
-
-
 import React, { useReducer, useState } from 'react';
-import { App, Notice } from 'obsidian';
+import { App } from 'obsidian';
 import { ManualDrawdownSnapshot } from '../../../services/account/types';
 import { Button } from '../../ui/Button';
 import {
@@ -17,6 +15,8 @@ import {
 } from '../../core/DateDraftGate';
 import { t } from '../../../lang/helpers';
 import { showActionConfirmationModal } from '../../shared/ConfirmationModal';
+import { Input } from '../../core/Input';
+import { notify } from '../../../utils/notify';
 
 export const MANUAL_DRAWDOWN_MANAGER_STYLES = `
         .journalit-account-form .manual-drawdown-manager {
@@ -58,6 +58,7 @@ export const MANUAL_DRAWDOWN_MANAGER_STYLES = `
 
         .journalit-account-form .manual-drawdown-manager .snapshots-table {
           overflow-x: auto;
+          overflow-y: hidden;
           border: 1px solid var(--background-modifier-border);
           border-radius: 8px;
         }
@@ -411,7 +412,10 @@ const DrawdownSnapshotForm: React.FC<DrawdownSnapshotFormProps> = ({
 
       <div className="column">
         <div className="setting-item-info">
-          <div className="setting-item-name">
+          <div
+            id="journalit-manual-drawdown-limit"
+            className="setting-item-name"
+          >
             {t('manual-drawdown.field.limit')}
           </div>
           <div className="setting-item-description">
@@ -419,12 +423,13 @@ const DrawdownSnapshotForm: React.FC<DrawdownSnapshotFormProps> = ({
           </div>
         </div>
         <div className="setting-item-control">
-          <input
-            aria-label="0"
+          <Input
+            variant="modal"
+            aria-labelledby="journalit-manual-drawdown-limit"
             type="number"
             value={formDrawdownLimit}
-            onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
-              onDrawdownLimitChange(e.target.value);
+            onChange={(nextValue: string) => {
+              onDrawdownLimitChange(nextValue);
               onClearValidationError();
             }}
             placeholder="0"
@@ -438,7 +443,7 @@ const DrawdownSnapshotForm: React.FC<DrawdownSnapshotFormProps> = ({
 
     <div className="setting-item">
       <div className="setting-item-info">
-        <div className="setting-item-name">
+        <div id="journalit-manual-drawdown-note" className="setting-item-name">
           {t('manual-drawdown.field.note')}{' '}
           <span className="setting-item-name-optional">
             {t('form.field.optional')}
@@ -449,11 +454,13 @@ const DrawdownSnapshotForm: React.FC<DrawdownSnapshotFormProps> = ({
         </div>
       </div>
       <div className="setting-item-control">
-        <input
+        <Input
+          variant="modal"
           type="text"
           value={formNote}
-          onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
-            onNoteChange(e.target.value);
+          aria-labelledby="journalit-manual-drawdown-note"
+          onChange={(nextValue: string) => {
+            onNoteChange(nextValue);
           }}
           placeholder={t('manual-drawdown.placeholder.note')}
         />
@@ -475,7 +482,6 @@ const DrawdownSnapshotForm: React.FC<DrawdownSnapshotFormProps> = ({
   </div>
 );
 
-
 export const ManualDrawdownManager = function ManualDrawdownManager({
   app,
   snapshots,
@@ -486,9 +492,8 @@ export const ManualDrawdownManager = function ManualDrawdownManager({
     ManualDrawdownSnapshot[]
   >(() =>
     [...snapshots]
-      .filter((s) => s && s.date) 
+      .filter((s) => s && s.date)
       .sort((a, b) => {
-        
         const dateA = parseLocalDateSafe(a.date);
         const dateB = parseLocalDateSafe(b.date);
         return (dateB?.getTime() || 0) - (dateA?.getTime() || 0);
@@ -527,7 +532,6 @@ export const ManualDrawdownManager = function ManualDrawdownManager({
     validationError,
   } = formState;
 
-  
   const resetForm = () => {
     dispatchFormState({
       formDate: '',
@@ -538,7 +542,6 @@ export const ManualDrawdownManager = function ManualDrawdownManager({
     });
   };
 
-  
   const handleEdit = (index: number) => {
     const snapshot = localSnapshots[index];
     const date =
@@ -555,7 +558,6 @@ export const ManualDrawdownManager = function ManualDrawdownManager({
     });
   };
 
-  
   const handleDelete = (index: number) => {
     const snapshot = localSnapshots[index];
     const date =
@@ -569,18 +571,16 @@ export const ManualDrawdownManager = function ManualDrawdownManager({
       if (shouldDelete) {
         const newSnapshots = localSnapshots.filter((_, i) => i !== index);
         setLocalSnapshots(newSnapshots);
-        onSave(newSnapshots); 
+        onSave(newSnapshots);
         if (editingIndex === index) resetForm();
-        new Notice(t('manual-drawdown.notice.deleted'));
+        notify(t('manual-drawdown.notice.deleted'));
       }
     });
   };
 
-  
   const validateForm = (): boolean => {
     dispatchFormState({ validationError: '' });
 
-    
     if (!formDate) {
       dispatchFormState({
         validationError: t('manual-drawdown.validation.date-required'),
@@ -588,7 +588,6 @@ export const ManualDrawdownManager = function ManualDrawdownManager({
       return false;
     }
 
-    
     const parts = formDate.split('-').map((p) => parseInt(p, 10));
     if (parts.length !== 3 || parts.some((p) => isNaN(p))) {
       dispatchFormState({
@@ -597,10 +596,8 @@ export const ManualDrawdownManager = function ManualDrawdownManager({
       return false;
     }
 
-    
     const date = new Date(parts[0], parts[1] - 1, parts[2]);
 
-    
     if (
       date.getFullYear() !== parts[0] ||
       date.getMonth() !== parts[1] - 1 ||
@@ -612,9 +609,8 @@ export const ManualDrawdownManager = function ManualDrawdownManager({
       return false;
     }
 
-    
     const today = new Date();
-    today.setHours(23, 59, 59, 999); 
+    today.setHours(23, 59, 59, 999);
     if (date > today) {
       dispatchFormState({
         validationError: t('manual-drawdown.validation.future-date'),
@@ -622,7 +618,6 @@ export const ManualDrawdownManager = function ManualDrawdownManager({
       return false;
     }
 
-    
     if (!formDrawdownLimit || formDrawdownLimit.trim() === '') {
       dispatchFormState({
         validationError: t('manual-drawdown.validation.limit-required'),
@@ -638,14 +633,13 @@ export const ManualDrawdownManager = function ManualDrawdownManager({
       return false;
     }
 
-    
     const year = date.getFullYear();
     const month = String(date.getMonth() + 1).padStart(2, '0');
     const day = String(date.getDate()).padStart(2, '0');
     const dateString = `${year}-${month}-${day}`;
     const duplicateIndex = localSnapshots.findIndex((snapshot, index) => {
       if (editingIndex !== null && index === editingIndex) {
-        return false; 
+        return false;
       }
       const snapshotDate =
         snapshot.date instanceof Date ? snapshot.date : new Date(snapshot.date);
@@ -666,14 +660,12 @@ export const ManualDrawdownManager = function ManualDrawdownManager({
     return true;
   };
 
-  
   const handleAddOrUpdate = () => {
     if (!dateDraftGate.confirm()) return;
     if (!validateForm()) {
       return;
     }
 
-    
     const date = parseLocalDateSafe(formDate);
     if (!date) {
       dispatchFormState({
@@ -692,26 +684,22 @@ export const ManualDrawdownManager = function ManualDrawdownManager({
     let newSnapshots: ManualDrawdownSnapshot[];
 
     if (editingIndex !== null) {
-      
       newSnapshots = [...localSnapshots];
       newSnapshots[editingIndex] = newSnapshot;
-      new Notice(t('manual-drawdown.notice.updated'));
+      notify(t('manual-drawdown.notice.updated'));
     } else {
-      
       newSnapshots = [...localSnapshots, newSnapshot];
-      new Notice(t('manual-drawdown.notice.added'));
+      notify(t('manual-drawdown.notice.added'));
     }
 
-    
     newSnapshots.sort((a, b) => {
-      
       const dateA = parseLocalDateSafe(a.date);
       const dateB = parseLocalDateSafe(b.date);
       return (dateB?.getTime() || 0) - (dateA?.getTime() || 0);
     });
 
     setLocalSnapshots(newSnapshots);
-    onSave(newSnapshots); 
+    onSave(newSnapshots);
     resetForm();
   };
 

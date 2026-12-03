@@ -9,9 +9,7 @@ import {
 import { ActionPlanError } from '../ActionErrors';
 import type { ActionInput, TradeNoteContent } from '../ActionTypes';
 
-
 type WireExecutions = NonNullable<ActionInput<'trade.update'>['executions']>;
-
 
 interface ExecutionLeg {
   readonly time: Date;
@@ -25,7 +23,6 @@ export interface Executions {
 }
 
 const EXECUTION_SIZE_TOLERANCE = 1e-9;
-
 
 export async function tradeEditState(
   tradeService: Pick<TradeService, 'getTradeEditRevision'>,
@@ -41,7 +38,6 @@ export async function tradeEditState(
 export function throwIfAborted(signal: AbortSignal): void {
   if (signal.aborted) throw signal.reason;
 }
-
 
 export function normalizeExtractedTradeData(
   value: Record<string, unknown> | null
@@ -63,7 +59,6 @@ export function normalizeExtractedTradeData(
     direction: value.direction,
   };
 }
-
 
 export function parseExecutions(wire: WireExecutions): Executions {
   const legs = (values: WireExecutions['entries']): ExecutionLeg[] =>
@@ -92,14 +87,12 @@ export function parseExecutions(wire: WireExecutions): Executions {
   return { entries, exits };
 }
 
-
 export function firstEntryTime(executions: Executions): Date {
   const first = getFirstEntryTime({ entries: [...executions.entries] });
   if (first === null)
     throw new ActionPlanError('invalid_request', 'executions');
   return first;
 }
-
 
 export function applyExecutions(next: TradeData, executions: Executions): void {
   const { entries, exits } = executions;
@@ -114,7 +107,6 @@ export function applyExecutions(next: TradeData, executions: Executions): void {
   delete next.tradeStatus;
 }
 
-
 export function executionsKey(entries: unknown, exits: unknown): string {
   const legs = (values: unknown) =>
     (Array.isArray(values) ? values : []).map((leg: Partial<ExecutionLeg>) => [
@@ -124,7 +116,6 @@ export function executionsKey(entries: unknown, exits: unknown): string {
     ]);
   return JSON.stringify([legs(entries), legs(exits)]);
 }
-
 
 export function tagCatalog(
   available: readonly string[]
@@ -137,7 +128,6 @@ export function tagCatalog(
   return catalog;
 }
 
-
 export function catalogTags(
   labels: readonly string[],
   available: readonly string[],
@@ -145,7 +135,6 @@ export function catalogTags(
 ): string[] {
   return catalogTagsIn(labels, tagCatalog(available), field);
 }
-
 
 export function catalogTagsIn(
   labels: readonly string[],
@@ -160,7 +149,6 @@ export function catalogTagsIn(
     return known;
   });
 }
-
 
 export function catalogMistakes(
   labels: readonly string[],
@@ -190,7 +178,6 @@ export function catalogMistakes(
   if (result.length === 0) throw new ActionPlanError('invalid_request', field);
   return result;
 }
-
 
 export function normalizedTradeForWrite(
   data: TradeData,

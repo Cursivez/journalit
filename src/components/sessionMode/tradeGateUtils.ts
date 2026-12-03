@@ -15,7 +15,6 @@ import { enqueueFileMutation } from '../../utils/fileMutationQueue';
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 
-
 export function removeNodeFromTradeGateWorkflow(
   workflow: TradeGateWorkflow,
   nodeId: string
@@ -37,7 +36,6 @@ export function removeNodeFromTradeGateWorkflow(
   };
 }
 
-
 export function deleteTradeGateQuestionFromLibrary(
   questions: TradeGateQuestion[],
   workflows: TradeGateWorkflow[],
@@ -56,7 +54,6 @@ export function deleteTradeGateQuestionFromLibrary(
     }),
   };
 }
-
 
 export function getTradeGateQuestion(
   workflow: TradeGateWorkflow,
@@ -175,7 +172,6 @@ export function getTradeGateRoutingSignature(
   const nodeSignatures = workflow.nodes.map((node) => {
     const question = questionById.get(node.questionId);
     if (!question) return `node:${node.id}:${node.questionId}:missing`;
-    
     const optionSignatures = question.options.map(
       (option) => `${option.id}:${option.label ? 'labeled' : 'unlabeled'}`
     );
@@ -230,7 +226,6 @@ export function isTradeGateRunOutsideSession(
     startedAtMs >= currentSession.end.getTime()
   );
 }
-
 
 export function isTradeGateRunCompatibleWithWorkflows(
   run: TradeGateRun,

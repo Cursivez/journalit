@@ -1,5 +1,3 @@
-
-
 import React, { memo, useMemo } from 'react';
 import { SkeletonBox } from '../shared/SkeletonBox';
 import { SkeletonText } from '../shared/SkeletonText';
@@ -21,7 +19,6 @@ const SKELETON_ROW_KEYS = Array.from(
 
 const circleCell = () => <SkeletonCircle size={16} />;
 const textCell = (width: string) => () => <SkeletonText width={width} />;
-
 
 const SKELETON_CELL_BY_COLUMN = new Map<string, () => React.ReactElement>(
   Object.entries({
@@ -70,7 +67,6 @@ export const TradeLogSkeleton = memo<TradeLogSkeletonProps>(
         <span className="journalit-skeleton-screenreader-status">
           {t('skeleton.tradelog.loading')}
         </span>
-        
         <div className="skeleton-header-row">
           {visibleColumns.map((col) => (
             <div key={col.id} className="skeleton-header-cell">
@@ -82,7 +78,6 @@ export const TradeLogSkeleton = memo<TradeLogSkeletonProps>(
           ))}
         </div>
 
-        
         {SKELETON_ROW_KEYS.slice(0, rowCount).map((rowKey) => (
           <div key={rowKey} className="skeleton-data-row">
             {visibleColumns.map((col) => (

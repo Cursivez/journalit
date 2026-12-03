@@ -1,4 +1,3 @@
-
 export const SECTION_ERROR_STYLES = `
 .journalit-section-error {
   display: flex;

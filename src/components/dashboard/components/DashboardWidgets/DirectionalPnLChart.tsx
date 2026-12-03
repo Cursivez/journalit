@@ -1,5 +1,3 @@
-
-
 import React from 'react';
 import { BaseWidget, BaseWidgetProps } from './BaseWidget';
 import { SharedPnLChart } from '../../../charts/SharedPnLChart';
@@ -26,7 +24,6 @@ const directionTranslationKeys = {
     empty: 'widget.directional-pnl.empty.no-short',
   },
 } as const;
-
 
 const directionTradesByList = new WeakMap<
   readonly Trade[],

@@ -11,7 +11,6 @@ import {
   DASHBOARD_WIDGET_SELECTOR_OPENED_ACTION_ID,
 } from './dashboardGuideIds';
 
-
 export function registerDashboardCustomizeGuide(
   guideRegistry: GuideRegistry
 ): void {
@@ -38,7 +37,6 @@ export function registerDashboardCustomizeGuide(
         description: t('dashboard.guide.main.widget-picker.description'),
         progression: 'manual',
         targetId: DASHBOARD_WIDGET_PICKER_TARGET_ID,
-        
         placement: 'left',
         skipIfTargetMissing: false,
       },

@@ -1,6 +1,3 @@
-
-
-import { Notice } from 'obsidian';
 import JournalitPlugin from '../../main';
 import { ApiClient } from './ApiClient';
 import { t } from '../../lang/helpers';
@@ -11,6 +8,7 @@ import {
 import { FTPCredentials, FTPProvisionedCredentials } from './types';
 import { ErrorHandler, ErrorContext } from '../../utils/errorHandler';
 import { BackendSecretStorage } from './BackendSecretStorage';
+import { notify } from '../../utils/notify';
 
 interface FTPUserResponse {
   user_id?: number;
@@ -24,7 +22,6 @@ interface FTPUserResponse {
 export class FTPManagementService {
   private plugin: JournalitPlugin;
 
-  
   private get settings(): BackendIntegrationSettings {
     if (!this.plugin.settings.backendIntegration) {
       console.error(
@@ -39,14 +36,10 @@ export class FTPManagementService {
 
   constructor(plugin: JournalitPlugin, _settings: BackendIntegrationSettings) {
     this.plugin = plugin;
-    
-    
   }
 
-  
   async getFTPCredentials(username: string): Promise<FTPCredentials | null> {
     try {
-      
       const authToken = BackendSecretStorage.getAuthToken(this.plugin);
       const headers: Record<string, string> = {};
       if (authToken) {
@@ -64,7 +57,6 @@ export class FTPManagementService {
         return null;
       }
 
-      
       const credentials = {
         user_id: response.user_id,
         username: response.username,
@@ -75,9 +67,7 @@ export class FTPManagementService {
 
       return credentials;
     } catch (error) {
-      
       if (this.settings.ftpUsername) {
-        
         console.warn(
           'FTP credentials not found for specific username:',
           username
@@ -85,13 +75,10 @@ export class FTPManagementService {
         return null;
       }
 
-      
-      
       if (error instanceof Error && error.message.includes('404')) {
         return null;
       }
 
-      
       const errorContext: ErrorContext = {
         operation: 'get FTP credentials',
         endpoint: `/api/v1/ftp-users/${username}`,
@@ -103,10 +90,8 @@ export class FTPManagementService {
     }
   }
 
-  
   async createOrGetFTPUser(): Promise<FTPProvisionedCredentials | null> {
     try {
-      
       const url = ApiClient.buildUrl('/api/v1/ftp-users/auto-create');
       const response = await ApiClient.makeRequest<FTPUserResponse>(
         url,
@@ -118,7 +103,6 @@ export class FTPManagementService {
         return null;
       }
 
-      
       if (response.user_id) {
         this.settings.ftpUserId = response.user_id;
         await this.plugin.saveSettings();
@@ -139,8 +123,6 @@ export class FTPManagementService {
       });
 
       if (response.password) {
-        
-        
         return toCredentials(
           'created',
           response.password,
@@ -148,8 +130,6 @@ export class FTPManagementService {
         );
       }
 
-      
-      
       const storedPassword = BackendSecretStorage.getFTPPassword(this.plugin);
       if (storedPassword && this.settings.ftpUsername === response.username) {
         return toCredentials(
@@ -159,14 +139,11 @@ export class FTPManagementService {
         );
       }
 
-      
-      
-      
       const rotated = await this.resetFTPPassword(response.username);
       if (!rotated) {
         return null;
       }
-      new Notice(t('notice.ftp-password-rotated'), 10000);
+      notify(t('notice.ftp-password-rotated'), 'long');
       return toCredentials(
         'rotated',
         rotated.password,
@@ -184,19 +161,15 @@ export class FTPManagementService {
     }
   }
 
-  
   async resetFTPPassword(userId: string): Promise<FTPCredentials | null> {
     try {
-      
       const username = this.settings.ftpUsername || userId;
 
-      
       let ftpUserId = this.settings.ftpUserId;
       if (!ftpUserId && username) {
         const existingUser = await this.getFTPCredentials(username);
         if (existingUser && existingUser.user_id) {
           ftpUserId = existingUser.user_id;
-          
           this.settings.ftpUserId = ftpUserId;
           await this.plugin.saveSettings();
         }
@@ -219,7 +192,6 @@ export class FTPManagementService {
         );
       }
 
-      
       const authToken = BackendSecretStorage.getAuthToken(this.plugin);
       const headers: Record<string, string> = {
         'Content-Type': 'application/json',
@@ -242,7 +214,6 @@ export class FTPManagementService {
         return null;
       }
 
-      
       return {
         user_id: ftpUserId,
         username: username,

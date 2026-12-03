@@ -1,5 +1,3 @@
-
-
 import React, {
   createContext,
   use,
@@ -12,22 +10,17 @@ import React, {
 import { CurrencyCode } from '../utils/currencyConfig';
 import { usePlugin } from '../hooks/usePlugin';
 
-
 interface CurrencyContextType {
-  
   currency: CurrencyCode;
 }
-
 
 const CurrencyContext = createContext<CurrencyContextType | undefined>(
   undefined
 );
 
-
 interface CurrencyProviderProps {
   children: ReactNode;
 }
-
 
 export const CurrencyProvider: React.FC<CurrencyProviderProps> = ({
   children,
@@ -41,7 +34,6 @@ export const CurrencyProvider: React.FC<CurrencyProviderProps> = ({
 
   const [currency, setCurrency] = useState<CurrencyCode>(getCurrentCurrency);
 
-  
   useEffect(() => {
     const handleCurrencyChange = () => {
       setCurrency(getCurrentCurrency());
@@ -68,7 +60,6 @@ export const CurrencyProvider: React.FC<CurrencyProviderProps> = ({
     </CurrencyContext.Provider>
   );
 };
-
 
 export const useCurrency = (): CurrencyContextType => {
   const context = use(CurrencyContext);

@@ -1,5 +1,3 @@
-
-
 import { RithmicBrokerSyncClient } from './RithmicBrokerSyncClient';
 import { brokerProviderUnavailableReason } from './http';
 import type {
@@ -50,8 +48,6 @@ export class RithmicBrokerSyncProvider implements BrokerSyncProvider {
         allowRithmicDisabled: true,
       });
       if (reason !== null) {
-        
-        
         if (reason === 'disabled') {
           this.unavailableForSession = true;
         }

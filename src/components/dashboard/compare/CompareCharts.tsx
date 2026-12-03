@@ -1,5 +1,3 @@
-
-
 import React, { useId, useMemo, useRef } from 'react';
 import {
   Area,
@@ -34,7 +32,6 @@ export type CompareSide = 'a' | 'b';
 
 export const COMPARE_SIDES: readonly CompareSide[] = ['a', 'b'];
 
-
 const COMPARE_COLORS: Record<CompareSide, string> = {
   a: 'var(--journalit-chart-series-1)',
   b: 'var(--journalit-chart-series-3)',
@@ -46,7 +43,6 @@ const TICK_STYLE = { fontSize: 11, fontWeight: 500, fill: 'var(--text-muted)' };
 const GRID_STROKE = 'var(--background-modifier-border)';
 const CHART_MARGIN = { top: 6, right: 8, left: 0, bottom: 4 };
 
-
 export const CompareTag: React.FC<{ side: CompareSide }> = ({ side }) => (
   <span
     className={`journalit-compare-tag journalit-compare-tag--${side}`}
@@ -56,11 +52,9 @@ export const CompareTag: React.FC<{ side: CompareSide }> = ({ side }) => (
   </span>
 );
 
-
 export const CompareLegend: React.FC<{
   aFilters: FilterState;
   bFilters: FilterState;
-  
   children?: React.ReactNode;
 }> = ({ aFilters, bFilters, children }) => (
   <div className="journalit-compare-legend">
@@ -87,7 +81,6 @@ export const CompareLegend: React.FC<{
   </div>
 );
 
-
 const TooltipRow: React.FC<{
   side: CompareSide;
   value: string;
@@ -108,7 +101,6 @@ const CompareTooltip: React.FC<{
     side: CompareSide;
     value: string;
     note?: string;
-    
     label?: string;
   }>;
 }> = ({ title, rows }) => (
@@ -136,10 +128,7 @@ const CompareChartFrame: React.FC<{
   );
 };
 
-
-
 export interface CompareCurvePoint {
-  
   x: number;
   y: number;
 }
@@ -150,7 +139,6 @@ interface MergedCurvePoint {
   b: number | null;
 }
 
-
 function mergeCurves(
   a: readonly CompareCurvePoint[],
   b: readonly CompareCurvePoint[]
@@ -158,8 +146,6 @@ function mergeCurves(
   const xs = Array.from(
     new Set([...a.map((point) => point.x), ...b.map((point) => point.x)])
   ).sort((left, right) => left - right);
-  
-  
   const lastAt = (points: readonly CompareCurvePoint[]) => {
     const byX = new Map<number, number>();
     for (const point of points) byX.set(point.x, point.y);
@@ -179,16 +165,12 @@ function mergeCurves(
 interface CompareCurveChartProps {
   a: readonly CompareCurvePoint[];
   b: readonly CompareCurvePoint[];
-  
   xKind: 'time' | 'index';
   dateFormat: string;
   formatValue: (value: number) => string;
-  
   formatIndex?: (x: number) => string;
   masked: boolean;
-  
   fill?: boolean;
-  
   zeroLine?: boolean;
   ariaLabel: string;
 }
@@ -206,10 +188,8 @@ export const CompareCurveChart: React.FC<CompareCurveChartProps> = ({
   ariaLabel,
 }) => {
   const chartRef = useRef<HTMLDivElement>(null);
-  
   const id = `journalit-compare-curve-${useId()}`;
   const merged = useMemo(() => mergeCurves(a, b), [a, b]);
-  
   const plotted = useMemo(
     () =>
       masked
@@ -341,22 +321,15 @@ export const CompareCurveChart: React.FC<CompareCurveChartProps> = ({
   );
 };
 
-
-
-
 type CompareRollingValue = number | null;
 
 export interface CompareRollingSeries {
-  
   key: string;
   side: CompareSide;
-  
   label?: string;
   dashed?: boolean;
-  
   values: readonly CompareRollingValue[];
 }
-
 
 const alignRollingSeries = (
   series: readonly CompareRollingSeries[]
@@ -373,7 +346,6 @@ const alignRollingSeries = (
   });
 };
 
-
 const hasRollingWindow = (line: CompareRollingSeries, x: number): boolean =>
   line.values.length - 1 + x >= 0;
 
@@ -381,13 +353,10 @@ interface CompareRollingChartProps {
   series: readonly CompareRollingSeries[];
   formatValue: (value: number) => string;
   masked: boolean;
-  
   referenceY?: number;
-  
   unit?: CompareRollingUnit;
   ariaLabel: string;
 }
-
 
 type CompareRollingUnit = 'trades' | 'sessions';
 
@@ -412,9 +381,6 @@ export const CompareRollingChart: React.FC<CompareRollingChartProps> = ({
   const chartRef = useRef<HTMLDivElement>(null);
   const rows = useMemo(() => alignRollingSeries(series), [series]);
   const formatX = (x: number) => formatWindowsBack(x, unit);
-  
-  
-  
   const plotted = masked
     ? rows.map((row, index) => {
         const flat: Record<string, number | null> = { x: row.x };
@@ -546,14 +512,11 @@ export const CompareRollingChart: React.FC<CompareRollingChartProps> = ({
   );
 };
 
-
-
 export interface CompareBarRow {
   key: string;
   label: string;
   a: number | null;
   b: number | null;
-  
   aNote?: string;
   bNote?: string;
 }
@@ -562,14 +525,11 @@ interface CompareBarChartProps {
   rows: readonly CompareBarRow[];
   formatValue: (value: number) => string;
   masked: boolean;
-  
   orientation?: 'columns' | 'rows';
-  
   formatCategory?: (label: string) => string;
   ariaLabel: string;
   onCategoryClick?: (key: string) => void;
 }
-
 
 const plotBarRows = (rows: readonly CompareBarRow[], masked: boolean) =>
   rows.map((row) => ({
@@ -769,12 +729,9 @@ export const CompareBarChart: React.FC<CompareBarChartProps> = ({
   );
 };
 
-
-
 export interface CompareScatterPoint {
   x: number;
   y: number;
-  
   id: string;
 }
 
@@ -792,7 +749,6 @@ interface CompareScatterChartProps {
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null;
 
-
 const scatterPointRef = (
   entry: unknown
 ): { side: CompareSide; id: string } | null => {
@@ -800,7 +756,6 @@ const scatterPointRef = (
   if (!isRecord(point) || typeof point.id !== 'string') return null;
   return { side: point.side === 'b' ? 'b' : 'a', id: point.id };
 };
-
 
 const maskedScatter = (points: readonly CompareScatterPoint[], row: number) =>
   points.map((point, index) => ({
@@ -864,7 +819,6 @@ export const CompareScatterChart: React.FC<CompareScatterChartProps> = ({
             {(props) => {
               const hovered = scatterPointRef(props.payload?.[0]);
               if (!props.active || !hovered) return null;
-              
               const original = (hovered.side === 'b' ? b : a).find(
                 (candidate) => candidate.id === hovered.id
               );

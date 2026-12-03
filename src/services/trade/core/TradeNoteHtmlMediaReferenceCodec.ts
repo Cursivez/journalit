@@ -284,8 +284,6 @@ export function mapHtmlMediaElements(
       tagName !== 'audio' &&
       tagName !== 'video'
     ) {
-      
-      
       transformed += ' ';
     } else {
       let rewrittenTag = '';

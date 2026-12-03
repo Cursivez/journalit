@@ -26,18 +26,15 @@ interface RefTarget {
   readonly base: string;
 }
 
-
 const FRAME_EXIT = new Error('Agent schema validation frame exit');
 
 export class AgentSchemaValidator implements KeywordContext {
   private readonly resources = new Map<string, SchemaObject>();
   private readonly targets = new Map<string, RefTarget>();
-  
   private readonly refTargets = new WeakMap<SchemaObject, RefTarget>();
   private readonly patterns = new Map<string, RegExp>();
   private readonly plans = new WeakMap<SchemaObject, Plan>();
 
-  
   constructor(pack: unknown) {
     const schemas: unknown = isRecord(pack) ? pack.schemas : undefined;
     if (!Array.isArray(schemas)) {
@@ -51,13 +48,11 @@ export class AgentSchemaValidator implements KeywordContext {
     }
   }
 
-  
   validate(ref: string, data: unknown): AgentSchemaViolation[] | null {
     const { errors } = this.call(this.resolve(ref, ''), data, '');
     return errors.length === 0 ? null : errors;
   }
 
-  
   private call(
     target: RefTarget,
     data: unknown,
@@ -68,7 +63,6 @@ export class AgentSchemaValidator implements KeywordContext {
       const outcome = this.evaluate(target.schema, {
         data,
         instancePath,
-        
         schemaPath: '#',
         base: target.base,
         frame,
@@ -113,7 +107,6 @@ export class AgentSchemaValidator implements KeywordContext {
     return target;
   }
 
-  
   report(
     at: Location,
     keyword: string,
@@ -182,7 +175,6 @@ export class AgentSchemaValidator implements KeywordContext {
     };
   }
 
-  
   plan(schema: SchemaObject): Plan {
     let plan = this.plans.get(schema);
     if (plan === undefined) {

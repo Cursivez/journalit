@@ -1,7 +1,8 @@
 
 
 import React, { useState, memo, useCallback, useMemo } from 'react';
-import { Notice } from 'obsidian';
+import Checkbox from '../ui/Checkbox';
+import { createDomButton, createDomTextInput } from '../ui/domControls';
 import { t } from '../../lang/helpers';
 import { cssVars } from '../../styles/inlineStylePolicy';
 import {
@@ -9,9 +10,11 @@ import {
   AlertTriangle,
   CheckCircle2,
   Circle,
+  CircleDotDashed,
   Users,
   Tag,
 } from '../shared/icons/ObsidianIcon';
+import { readTradeReviewState } from '../../services/trade/core/TradeReviewState';
 import { Image } from '../shared/icons/ObsidianIcon';
 
 import {
@@ -34,6 +37,14 @@ import {
   getDaysToExpiry,
 } from '../../utils/dateUtils';
 import { Tooltip } from '../shared/Tooltip';
+import { planRewardText } from '../plannedTrade/planDisplay';
+import { planStatusLabel } from '../../services/plannedTrade/planStatusLabel';
+import {
+  PLAN_STATUS_BADGE_CLASS,
+  PLANNED_ROW_COLUMN_IDS,
+  planStatusBadgeLabel,
+} from './plannedRows';
+import { CountBadge } from '../shared/badges';
 import {
   tradeMarketBiasCellLabel,
   tradeMarketBiasHoverLines,
@@ -129,6 +140,7 @@ import {
 import { mergeClassNames } from '../../utils/classNames';
 import { StarRating } from '../shared/StarRating';
 import { JournalitModal } from '../modals/JournalitModal';
+import { notify, notifyError } from '../../utils/notify';
 
 
 type TradeWithPath = TradeLogTrade & {
@@ -192,13 +204,11 @@ class CopyTradePnlAdjustmentModal extends JournalitModal {
       text: t('tradelog.copy-trade.adjustment-description-secondary'),
     });
 
-    const input = contentEl.createEl('input', {
+    const input = createDomTextInput(contentEl, {
       type: 'number',
       value: String(this.currentAdjustment),
-      attr: {
-        step: '0.01',
-        'aria-label': t('tradelog.copy-trade.adjustment-action'),
-      },
+      ariaLabel: t('tradelog.copy-trade.adjustment-action'),
+      attr: { step: '0.01' },
     });
 
     const preview = contentEl.createDiv({
@@ -236,18 +246,18 @@ class CopyTradePnlAdjustmentModal extends JournalitModal {
     updatePreview();
 
     const buttonRow = contentEl.createDiv({ cls: 'modal-button-container' });
-    const cancelButton = buttonRow.createEl('button', {
+    const cancelButton = createDomButton(buttonRow, {
       text: t('button.cancel'),
     });
-    const saveButton = buttonRow.createEl('button', {
+    const saveButton = createDomButton(buttonRow, {
       text: t('button.save-changes'),
-      cls: 'mod-cta',
+      variant: 'primary',
     });
 
     const submit = () => {
       const pnlAdjustment = Number(input.value);
       if (!Number.isFinite(pnlAdjustment)) {
-        new Notice(t('tradelog.copy-trade.adjustment-invalid'));
+        notifyError(t('tradelog.copy-trade.adjustment-invalid'));
         return;
       }
 
@@ -310,7 +320,7 @@ function getDuplicateAwareStringKeys(values: string[]): string[] {
 const MistakesTooltipContent = memo<{ mistakes: string[] }>(({ mistakes }) => {
   const mistakeKeys = getDuplicateAwareStringKeys(mistakes);
   return (
-    <div className="mistakes-tooltip">
+    <div className="badge-tooltip mistakes-tooltip">
       <div className="tooltip-title">{t('tradelog.tooltip.mistakes')}</div>
       {mistakes.map((mistake, index) => (
         <div key={mistakeKeys[index]} className="tooltip-item">
@@ -325,7 +335,7 @@ MistakesTooltipContent.displayName = 'MistakesTooltipContent';
 const SetupsTooltipContent = memo<{ setups: string[] }>(({ setups }) => {
   const setupKeys = getDuplicateAwareStringKeys(setups);
   return (
-    <div className="setups-tooltip">
+    <div className="badge-tooltip setups-tooltip">
       <div className="tooltip-title">{t('tradelog.tooltip.setups')}</div>
       {setups.map((setup, index) => (
         <div key={setupKeys[index]} className="tooltip-item">
@@ -694,20 +704,16 @@ const TradeDetailsContent = memo<{
         plugin?.customFieldsService?.getFields()
       );
 
-    const handleCheckboxChange = useCallback(
-      (e: React.ChangeEvent<HTMLInputElement>) => {
-        e.stopPropagation(); 
-        if (trade.isCopiedTrade) {
-          return;
-        }
+    const handleCheckboxChange = useCallback(() => {
+      if (trade.isCopiedTrade) {
+        return;
+      }
 
-        const tradeId = trade.filePath || trade.path;
-        if (tradeId && onToggleSelection) {
-          onToggleSelection(tradeId, e);
-        }
-      },
-      [trade, onToggleSelection]
-    );
+      const tradeId = trade.filePath || trade.path;
+      if (tradeId && onToggleSelection) {
+        onToggleSelection(tradeId);
+      }
+    }, [trade, onToggleSelection]);
 
     const handleAdjustCopiedPnL = useCallback(
       (event: React.MouseEvent | React.KeyboardEvent) => {
@@ -763,7 +769,7 @@ const TradeDetailsContent = memo<{
                   window as TradeLogFilterSyncWindow
                 ).journalitSyncTradeLogFilters?.();
               }, 0);
-              new Notice(t('tradelog.copy-trade.adjustment-saved'));
+              notify(t('tradelog.copy-trade.adjustment-saved'));
             });
           }
         ).open();
@@ -1000,15 +1006,11 @@ const TradeDetailsContent = memo<{
 
             return (
               <div key={column.id} className="trade-custom-field-cell">
-                <Tooltip
-                  content={tooltipContent}
-                  delay={0}
-                  preferredPosition="top"
-                >
-                  <span className="journalit-count-badge journalit-count-badge--setups">
-                    {values.length}
-                  </span>
-                </Tooltip>
+                <CountBadge
+                  tone="setups"
+                  count={values.length}
+                  tooltip={tooltipContent}
+                />
               </div>
             );
           }
@@ -1136,24 +1138,83 @@ const TradeDetailsContent = memo<{
     
     const renderCell = useCallback(
       (column: ColumnDefinition) => {
+        const columnId = column.id;
+        const plannedTrade = trade.plannedTrade;
+        if (plannedTrade) {
+          if (columnId === 'select') {
+            return isMultiSelectMode ? (
+              <div key="select" className="trade-select-cell" />
+            ) : null;
+          }
+          if (columnId === 'status') {
+            return (
+              <div key="status" className="trade-status-cell">
+                <Tooltip
+                  content={planStatusLabel(plannedTrade.status)}
+                  delay={0}
+                  preferredPosition="top"
+                >
+                  <span
+                    className={`trade-status journalit-tradelog-plan-status ${PLAN_STATUS_BADGE_CLASS[plannedTrade.status]}`}
+                  >
+                    {planStatusBadgeLabel(plannedTrade.status)}
+                  </span>
+                </Tooltip>
+              </div>
+            );
+          }
+          if (columnId === 'pnl') {
+            const { text } = planRewardText(
+              plannedTrade,
+              formatValue,
+              plugin?.settings?.trade?.displayRMultiples === true
+            );
+            return (
+              <div key="pnl" className="trade-pnl-cell">
+                {text ? (
+                  <Tooltip
+                    content={t('tradelog.planned-pnl')}
+                    delay={0}
+                    preferredPosition="top"
+                  >
+                    <span className="journalit-tradelog-planned-pnl">
+                      {text}
+                    </span>
+                  </Tooltip>
+                ) : (
+                  <span className="trade-no-data">-</span>
+                )}
+              </div>
+            );
+          }
+          if (column.customField || !PLANNED_ROW_COLUMN_IDS.has(columnId)) {
+            return (
+              <div key={columnId} className="journalit-tradelog-plan-row-cell">
+                <span className="trade-no-data">-</span>
+              </div>
+            );
+          }
+        }
         if (column.customField) {
           return renderCustomFieldCell(column);
         }
 
-        const columnId = column.id;
         switch (columnId) {
           case 'select':
             if (!isMultiSelectMode) return null;
             return (
-              <div key="select" className="trade-select-cell">
-                <input
-                  type="checkbox"
+              <div
+                key="select"
+                className="trade-select-cell"
+                
+                onClick={(e) => e.stopPropagation()}
+              >
+                <Checkbox
                   className="trade-select-checkbox"
                   checked={isSelected || false}
                   disabled={trade.isCopiedTrade}
                   onChange={handleCheckboxChange}
-                  onClick={(e) => e.stopPropagation()}
-                  aria-label={t('common.select-item', {
+                  ariaLabel={t('common.select-item', {
                     item: trade.instrument || t('common.trade'),
                   })}
                 />
@@ -1672,13 +1733,27 @@ const TradeDetailsContent = memo<{
             );
           }
 
-          case 'reviewed':
+          case 'reviewed': {
+            const reviewState = readTradeReviewState(trade);
             return (
-              <div key="reviewed" className="trade-reviewed-cell">
-                {trade.reviewed ? (
+              <div
+                key="reviewed"
+                className="trade-reviewed-cell"
+                aria-label={
+                  reviewState === 'skipped'
+                    ? t('filter.modal.review-status.skipped')
+                    : undefined
+                }
+              >
+                {reviewState === 'reviewed' ? (
                   <CheckCircle2
                     size={16}
                     className="trade-reviewed-icon trade-reviewed-icon--yes"
+                  />
+                ) : reviewState === 'skipped' ? (
+                  <CircleDotDashed
+                    size={16}
+                    className="trade-reviewed-icon trade-reviewed-icon--skipped"
                   />
                 ) : (
                   <Circle
@@ -1688,6 +1763,7 @@ const TradeDetailsContent = memo<{
                 )}
               </div>
             );
+          }
 
           case 'tradeRating':
             return (
@@ -1916,15 +1992,11 @@ const TradeDetailsContent = memo<{
             
             return (
               <div key="mistakes" className="trade-mistakes-cell">
-                <Tooltip
-                  content={<MistakesTooltipContent mistakes={mistakesArray} />}
-                  delay={0}
-                  preferredPosition="top"
-                >
-                  <span className="journalit-count-badge journalit-count-badge--mistakes">
-                    {mistakesArray.length}
-                  </span>
-                </Tooltip>
+                <CountBadge
+                  tone="mistakes"
+                  count={mistakesArray.length}
+                  tooltip={<MistakesTooltipContent mistakes={mistakesArray} />}
+                />
               </div>
             );
 
@@ -1969,15 +2041,11 @@ const TradeDetailsContent = memo<{
             
             return (
               <div key="setups" className="trade-setups-cell">
-                <Tooltip
-                  content={<SetupsTooltipContent setups={setupsArray} />}
-                  delay={0}
-                  preferredPosition="top"
-                >
-                  <span className="journalit-count-badge journalit-count-badge--setups">
-                    {setupsArray.length}
-                  </span>
-                </Tooltip>
+                <CountBadge
+                  tone="setups"
+                  count={setupsArray.length}
+                  tooltip={<SetupsTooltipContent setups={setupsArray} />}
+                />
               </div>
             );
 
@@ -2927,7 +2995,7 @@ export const TradeDetailsRow = memo<TradeDetailsRowProps>(
     const handleTradeCellActivate = useCallback(
       (event?: React.MouseEvent | React.KeyboardEvent) => {
         if (isMultiSelectMode) {
-          if (trade.isCopiedTrade) {
+          if (trade.isCopiedTrade || trade.plannedTrade) {
             return;
           }
 

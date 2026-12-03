@@ -1,11 +1,8 @@
-
-
 interface ParsedPluginVersion {
   major: number;
   minor: number;
   patch: number;
 }
-
 
 function parsePluginVersion(version: string): ParsedPluginVersion | undefined {
   const match = version.match(/^(\d+)\.(\d+)\.(\d+)/);
@@ -25,7 +22,6 @@ function parsePluginVersion(version: string): ParsedPluginVersion | undefined {
   return { major, minor, patch };
 }
 
-
 function comparePluginVersions(a: string, b: string): number | undefined {
   const left = parsePluginVersion(a);
   const right = parsePluginVersion(b);
@@ -36,7 +32,6 @@ function comparePluginVersions(a: string, b: string): number | undefined {
   if (left.patch !== right.patch) return left.patch < right.patch ? -1 : 1;
   return 0;
 }
-
 
 export function isOlderPluginVersion(
   version: string,

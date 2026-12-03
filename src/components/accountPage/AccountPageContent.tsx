@@ -1,5 +1,3 @@
-
-
 import React, { useEffect } from 'react';
 import { WorkspaceLeaf } from 'obsidian';
 import { useAccountPageData } from './context/AccountPageDataContext';
@@ -25,11 +23,6 @@ import {
   ACCOUNT_PAGE_WHATS_NEW_COCKPIT_GUIDE_ID,
 } from '../../guides/accountPageGuideIds';
 
-
-
-
-
-
 const AccountPageGuideCoordinator: React.FC<{
   leaf: WorkspaceLeaf;
 }> = ({ leaf }) => {
@@ -47,9 +40,6 @@ const AccountPageGuideCoordinator: React.FC<{
       return;
     }
 
-    
-    
-    
     const mainGuideState = guideService.getPersistedGuideState(
       ACCOUNT_PAGE_MAIN_GUIDE_ID
     );
@@ -60,9 +50,6 @@ const AccountPageGuideCoordinator: React.FC<{
       finishedMainGuide &&
       mainGuideState.guideVersion < ACCOUNT_PAGE_MAIN_GUIDE_LAYOUT_VERSION;
 
-    
-    
-    
     const whatsNewApplies =
       !!accountPageData.account.propChallenge ||
       plugin.settings.account?.legacyChallengeOnboarding?.status === 'pending';
@@ -95,7 +82,6 @@ const AccountPageGuideCoordinator: React.FC<{
   return null;
 };
 
-
 export const AccountPageContent: React.FC<{ leaf: WorkspaceLeaf }> = ({
   leaf,
 }) => {
@@ -108,12 +94,10 @@ export const AccountPageContent: React.FC<{ leaf: WorkspaceLeaf }> = ({
       'pending'
   );
 
-  
   const cockpitState = usePropChallengeCockpitState();
   const { showSummaryBand, showGenericRisk } =
     resolveAccountPageTopState(cockpitState);
 
-  
   if (isLoading && !accountPageData) {
     return (
       <>
@@ -123,7 +107,6 @@ export const AccountPageContent: React.FC<{ leaf: WorkspaceLeaf }> = ({
     );
   }
 
-  
   if (error) {
     return (
       <>
@@ -136,7 +119,6 @@ export const AccountPageContent: React.FC<{ leaf: WorkspaceLeaf }> = ({
     );
   }
 
-  
   if (!accountPageData) {
     return (
       <>
@@ -154,28 +136,21 @@ export const AccountPageContent: React.FC<{ leaf: WorkspaceLeaf }> = ({
   return (
     <div className="account-page-content">
       <AccountPageGuideCoordinator leaf={leaf} />
-      
       <AccountHeader cockpitState={cockpitState} />
 
-      
       <AccountBalanceSection />
 
-      
       <AccountMetricsPanel
         cockpitState={cockpitState}
         showSummaryBand={showSummaryBand}
       />
 
-      
       {cockpitState && <PropChallengeSection state={cockpitState} />}
 
-      
       {showGenericRisk && <AccountRiskMetricsSection />}
 
-      
       <AccountMonthlyReturnsSection />
 
-      
       <DepositsWithdrawalsSection />
     </div>
   );

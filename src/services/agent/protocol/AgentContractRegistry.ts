@@ -44,13 +44,11 @@ export type AgentRelayMessageClassification =
 
 let schemaValidator: AgentSchemaValidator | undefined;
 
-
 function validateContract(
   ref: string,
   value: unknown
 ): readonly AgentSchemaViolation[] | null {
   schemaValidator ??= new AgentSchemaValidator(
-    
     decodeCompressedJson(agentContractSchemaPack)
   );
   return schemaValidator.validate(ref, value);
@@ -73,71 +71,106 @@ function safeViolations(
   return violations;
 }
 
+interface ContractCheck {
+  violations: readonly AgentSchemaViolation[];
+}
+
+function conforms(ref: string, value: unknown, check: ContractCheck): boolean {
+  const errors = validateContract(ref, value);
+  if (errors === null) return true;
+  check.violations = errors;
+  return false;
+}
+
+function isToolPayload<
+  Tool extends AgentToolName,
+  Boundary extends 'request' | 'result',
+>(
+  tool: Tool,
+  boundary: Boundary,
+  value: unknown,
+  check: ContractCheck
+): value is AgentToolContracts[Tool][Boundary] {
+  return conforms(agentToolSchemaRefs[tool][boundary], value, check);
+}
+
+function isRelayEnvelope(
+  value: unknown,
+  check: ContractCheck
+): value is AgentRelayValidatedEnvelope {
+  return conforms(agentRelayEnvelopeSchemaRef, value, check);
+}
+
+function hasValidToolPayload(
+  envelope: AgentRelayValidatedEnvelope,
+  check: ContractCheck
+): envelope is AgentRelayMessage {
+  switch (envelope.type) {
+    case 'tool.invoke':
+      return isToolPayload(envelope.tool, 'request', envelope.arguments, check);
+    case 'tool.result':
+      return isToolPayload(envelope.tool, 'result', envelope.result, check);
+    default:
+      return true;
+  }
+}
+
+function parseToolPayload<
+  Tool extends AgentToolName,
+  Boundary extends 'request' | 'result',
+>(
+  tool: Tool,
+  boundary: Boundary,
+  value: unknown
+): AgentToolContracts[Tool][Boundary] {
+  const check: ContractCheck = { violations: [] };
+  if (isToolPayload(tool, boundary, value, check)) return value;
+  throw new AgentContractViolationError({
+    boundary,
+    tool,
+    violations: safeViolations(check.violations),
+  });
+}
+
 export function parseAgentToolRequest<Tool extends AgentToolName>(
   tool: Tool,
   value: unknown
 ): AgentToolContracts[Tool]['request'] {
-  const errors = validateContract(agentToolSchemaRefs[tool].request, value);
-  if (errors !== null) {
-    throw new AgentContractViolationError({
-      boundary: 'request',
-      tool,
-      violations: safeViolations(errors),
-    });
-  }
-  
-  return value as AgentToolContracts[Tool]['request'];
+  return parseToolPayload(tool, 'request', value);
 }
 
 export function parseAgentToolResult<Tool extends AgentToolName>(
   tool: Tool,
   value: unknown
 ): AgentToolContracts[Tool]['result'] {
-  const errors = validateContract(agentToolSchemaRefs[tool].result, value);
-  if (errors !== null) {
-    throw new AgentContractViolationError({
-      boundary: 'result',
-      tool,
-      violations: safeViolations(errors),
-    });
-  }
-  
-  return value as AgentToolContracts[Tool]['result'];
+  return parseToolPayload(tool, 'result', value);
 }
 
 export function classifyAgentRelayMessage(
   value: unknown
 ): AgentRelayMessageClassification {
-  const envelopeErrors = validateContract(agentRelayEnvelopeSchemaRef, value);
-  if (envelopeErrors !== null) {
+  const check: ContractCheck = { violations: [] };
+  if (!isRelayEnvelope(value, check)) {
     return {
       kind: 'invalid_envelope',
-      violations: safeViolations(envelopeErrors),
+      violations: safeViolations(check.violations),
     };
   }
-
-  
-  
-  const envelope = value as AgentRelayValidatedEnvelope;
-  if (envelope.type === 'tool.invoke' || envelope.type === 'tool.result') {
-    const isInvoke = envelope.type === 'tool.invoke';
-    const refs = agentToolSchemaRefs[envelope.tool];
-    const errors = isInvoke
-      ? validateContract(refs.request, envelope.arguments)
-      : validateContract(refs.result, envelope.result);
-    if (errors !== null) {
-      return {
-        kind: 'invalid_tool_payload',
-        messageType: envelope.type,
-        tool: envelope.tool,
-        operationId: envelope.operation_id,
-        contractDigest: envelope.contract_digest,
-        violations: safeViolations(errors, isInvoke ? '/arguments' : '/result'),
-      };
-    }
+  if (!hasValidToolPayload(value, check)) {
+    const isInvoke = value.type === 'tool.invoke';
+    return {
+      kind: 'invalid_tool_payload',
+      messageType: value.type,
+      tool: value.tool,
+      operationId: value.operation_id,
+      contractDigest: value.contract_digest,
+      violations: safeViolations(
+        check.violations,
+        isInvoke ? '/arguments' : '/result'
+      ),
+    };
   }
-  
-  return { kind: 'message', message: value as AgentRelayMessage };
+  return { kind: 'message', message: value };
 }
 
 export function parseAgentRelayMessage(value: unknown): AgentRelayMessage {

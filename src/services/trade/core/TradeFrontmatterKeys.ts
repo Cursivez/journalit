@@ -4,9 +4,6 @@ import {
 } from '../../../demo/DemoOwnership';
 import { MISSED_TRADE_AGENT_ID_KEY } from '../../agent/identity/missedTradeIdentityStore';
 
-
-
-
 export const KNOWN_TRADE_FRONTMATTER_KEYS = new Set<string>([
   'position',
   'type',
@@ -36,6 +33,7 @@ export const KNOWN_TRADE_FRONTMATTER_KEYS = new Set<string>([
   'instrument',
   'direction',
   'tradeStatus',
+  'breakEvenRangeAtClose',
   'entryTime',
   'exitTime',
   'entryPrice',
@@ -57,8 +55,6 @@ export const KNOWN_TRADE_FRONTMATTER_KEYS = new Set<string>([
   'swap',
   'rebate',
   'riskAmount',
-  
-  
   'stopLoss',
   'stopLosses',
   'takeProfits',
@@ -103,6 +99,7 @@ export const KNOWN_TRADE_FRONTMATTER_KEYS = new Set<string>([
   'directPnL',
   'reviewed',
   'reviewedAt',
+  'reviewSkipped',
   'tradeRating',
   'templateId',
   'templateVersion',
@@ -129,6 +126,5 @@ export const KNOWN_TRADE_FRONTMATTER_KEYS = new Set<string>([
   'brokerBaseCurrency',
   'brokerBaseCurrencyPnlSource',
   'mtComment',
-  
   'dayTradeFieldSources',
 ]);

@@ -60,7 +60,6 @@ export function getTradeDirectionDisplayKind(
   return resolveTradePositionSide(input) ?? 'unknown';
 }
 
-
 export function getTradeMarketSide(
   input: TradeDirectionInput
 ): TradePositionSide | null {

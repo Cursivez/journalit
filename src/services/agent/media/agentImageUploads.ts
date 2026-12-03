@@ -5,10 +5,7 @@ import {
   requestTradeSyncWithAuthRetry,
 } from '../../tradeSync/http';
 
-
-
 const IMAGE_UPLOAD_PATH = '/api/v1/agent/image-uploads/';
-
 
 const AGENT_IMAGE_UPLOAD_MAX_BYTES = 10 * 1024 * 1024;
 
@@ -23,14 +20,12 @@ export interface AgentImageUpload {
   readonly data: ArrayBuffer;
 }
 
-
 export class AgentImageUploadNotFoundError extends Error {
   constructor() {
     super('Image upload not found.');
     this.name = 'AgentImageUploadNotFoundError';
   }
 }
-
 
 class AgentImageUploadUnavailableError extends Error {
   constructor() {
@@ -50,7 +45,6 @@ export function agentImageUploadExtension(
 ): string {
   return EXTENSIONS[mediaType];
 }
-
 
 function detectAgentImageUploadType(
   data: ArrayBuffer
@@ -75,7 +69,6 @@ function header(response: RequestUrlResponse, name: string): string {
   );
   return key ? response.headers[key] : '';
 }
-
 
 export async function downloadAgentImageUpload(
   uploadId: string

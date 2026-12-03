@@ -85,7 +85,6 @@ export class TradeReadModel {
     }
   }
 
-  
   public resolveCurrentPath(path: string): string {
     if (this.tradeIdByPath.has(path)) return path;
     for (const entry of this.entries.values()) {

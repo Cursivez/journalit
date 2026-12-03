@@ -29,14 +29,12 @@ interface MediaPreviewProps {
   videoPreload?: 'none' | 'metadata' | 'auto';
   loading?: 'lazy' | 'eager';
   decoding?: 'async' | 'auto' | 'sync';
-  
   onImageSettled?: () => void;
   onClick?: (event: React.MouseEvent<HTMLElement>) => void;
   onKeyDown?: (event: React.KeyboardEvent<HTMLElement>) => void;
   role?: string;
   tabIndex?: number;
 }
-
 
 const VideoPlayBadge: React.FC = () => (
   <span className="journalit-media-preview-video__badge" aria-hidden="true">
@@ -109,8 +107,6 @@ export const MediaPreview: React.FC<MediaPreviewProps> = ({
   if (mediaKind === 'youtube') {
     return (
       <YouTubeMediaPreview
-        
-        
         key={path}
         url={path}
         alt={alt}
@@ -137,8 +133,6 @@ export const MediaPreview: React.FC<MediaPreviewProps> = ({
     />
   );
 };
-
-
 
 const isYouTubePlaceholder = (image: HTMLImageElement) =>
   image.naturalWidth === 120 && image.naturalHeight === 90;
@@ -170,7 +164,6 @@ const YouTubeMediaPreview: React.FC<YouTubeMediaPreviewProps> = ({
   interactiveProps,
 }) => {
   
-  
   const [isUnavailable, setIsUnavailable] = useState(false);
   const thumbnailFallbackUrl = getYouTubeThumbnailFallbackUrl(url);
   const handleMissingThumbnail = (image: HTMLImageElement) => {
@@ -196,8 +189,6 @@ const YouTubeMediaPreview: React.FC<YouTubeMediaPreviewProps> = ({
       </>
     );
 
-    
-    
     if (!interactiveProps.onClick) {
       return (
         <div className={tileClassName} aria-label={alt}>

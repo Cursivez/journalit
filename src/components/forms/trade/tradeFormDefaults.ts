@@ -1,7 +1,6 @@
 import type { TradeFormLayoutSettings } from '../../../settings/types';
 import { normalizeAccountLookupKey } from '../../../services/trade/core/TradeAccountIdentity';
 
-
 export function resolveFavoriteSymbol(value: unknown): string {
   return typeof value === 'string' ? value.trim() : '';
 }
@@ -9,11 +8,9 @@ export function resolveFavoriteSymbol(value: unknown): string {
 interface FavoriteSymbolContext {
   layout: Pick<TradeFormLayoutSettings, 'assetTypeMode' | 'defaultAssetType'>;
   favoriteSymbol: string;
-  
   assetType: string | undefined;
   isSymbolKnownFor: (symbol: string, assetType: string) => boolean;
 }
-
 
 export function resolveFavoriteSymbolForNewTrade({
   layout,
@@ -30,7 +27,6 @@ export function resolveFavoriteSymbolForNewTrade({
     ? favoriteSymbol
     : undefined;
 }
-
 
 export function resolveFavoriteAccountToPrefill(
   favoriteAccounts: readonly string[],

@@ -3,6 +3,7 @@ import { Platform } from 'obsidian';
 import { t } from '../../lang/helpers';
 import { cssVars } from '../../styles/inlineStylePolicy';
 import { Pause, Play, Volume2, VolumeX } from '../shared/icons/ObsidianIcon';
+import { Slider } from '../ui/Slider';
 
 interface FullscreenVideoPlayerProps {
   src: string;
@@ -296,16 +297,14 @@ function FullscreenVideoControls({
       >
         <span className="journalit-fullscreen-video-timeline-rail" />
         <span className="journalit-fullscreen-video-timeline-thumb" />
-        <input
+        <Slider
           className="journalit-fullscreen-video-timeline"
-          type="range"
-          min="0"
-          max={String(safeDuration || 0)}
-          step="0.1"
-          value={String(safeCurrentTime)}
+          min={0}
+          max={safeDuration || 0}
+          step={0.1}
+          value={safeCurrentTime}
           onClick={(event) => event.stopPropagation()}
-          onInput={(event) => onSeekTo(Number(event.currentTarget.value))}
-          onChange={(event) => onSeekTo(Number(event.currentTarget.value))}
+          onChange={onSeekTo}
           aria-label={t('media.viewer.timeline')}
         />
       </div>
@@ -344,19 +343,13 @@ function FullscreenVideoControls({
           )}
         </button>
         {showVolumeSlider ? (
-          <input
+          <Slider
             className="journalit-fullscreen-video-volume"
-            type="range"
-            min="0"
-            max="1"
-            step="0.05"
-            value={String(isMuted ? 0 : volume)}
-            onInput={(event) =>
-              onVolumeChange(Number(event.currentTarget.value))
-            }
-            onChange={(event) =>
-              onVolumeChange(Number(event.currentTarget.value))
-            }
+            min={0}
+            max={1}
+            step={0.05}
+            value={isMuted ? 0 : volume}
+            onChange={onVolumeChange}
             aria-label={t('media.viewer.volume')}
           />
         ) : null}

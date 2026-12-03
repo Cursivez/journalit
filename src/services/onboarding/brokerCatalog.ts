@@ -1,17 +1,12 @@
-
-
 import { BROKER_LOGOS, type BrokerLogo } from './brokerLogos.generated';
 import type { BrokerSyncProviderId } from '../tradeSync/types';
 import type { TradeImportCapabilities } from '../tradeImport/types';
 import type { OnboardingAssetFocus } from './types';
 import { t } from '../../lang/helpers';
 
-
 type OnboardingSyncProviderId = 'metatrader' | BrokerSyncProviderId;
 
-
 export const MANUAL_IMPORT_BROKER_ID = 'MANUAL';
-
 
 export const getBrokerLogo = (id: string): BrokerLogo | undefined =>
   BROKER_LOGOS[id.toLowerCase()];
@@ -20,33 +15,24 @@ export interface OnboardingBrokerOption {
   id: string;
   label: string;
   method: 'sync' | 'import';
-  
   syncProviderId?: OnboardingSyncProviderId;
-  
   importBrokerId?: string;
-  
   inferredAssetFocus?: OnboardingAssetFocus;
-  
   logo?: BrokerLogo;
 }
 
 interface SyncProviderDefinition {
   id: OnboardingSyncProviderId;
   label: () => string;
-  
   importBrokerIds: string[];
-  
   partialImportBrokerIds?: string[];
   inferredAssetFocus: OnboardingAssetFocus;
-  
   scopeDescription?: () => string;
 }
-
 
 const IMPORT_LABEL_OVERRIDES: Readonly<Record<string, () => string>> = {
   METATRADER: () => t('onboarding.broker.option.metatrader5.label'),
 };
-
 
 const IMPORT_USAGE_ORDER: readonly string[] = [
   'METATRADER',
@@ -61,7 +47,6 @@ const IMPORT_USAGE_ORDER: readonly string[] = [
   'RITHMIC',
   'TRADINGVIEW',
 ];
-
 
 interface ImportFormatGroup {
   label: () => string;
@@ -99,7 +84,6 @@ const importFormatGroup = (brokerId: string): ImportFormatGroup | undefined => {
 
 type ImportBrokerCapabilities = Pick<TradeImportCapabilities, 'brokers'>;
 
-
 const availableGroupFormats = (
   group: ImportFormatGroup,
   capabilities: ImportBrokerCapabilities | null
@@ -109,7 +93,6 @@ const availableGroupFormats = (
   );
   return group.formats.filter((format) => available.has(format.brokerId));
 };
-
 
 export const importSourceTileId = (
   brokerId: string,
@@ -125,7 +108,6 @@ interface TradeImportFormatOption {
   label: string;
   hint: string;
 }
-
 
 export function getImportFormatOptions(
   brokerId: string,
@@ -143,7 +125,6 @@ export function getImportFormatOptions(
     : [];
 }
 
-
 export const importPlatformLabel = (
   brokerId: string,
   capabilities: ImportBrokerCapabilities | null
@@ -151,7 +132,6 @@ export const importPlatformLabel = (
   getImportFormatOptions(brokerId, capabilities).length > 0
     ? importFormatGroup(brokerId)?.label()
     : undefined;
-
 
 export const importFormatForTile = (
   tileId: string,
@@ -183,8 +163,6 @@ const SYNC_PROVIDERS: readonly SyncProviderDefinition[] = [
     inferredAssetFocus: 'forex',
   },
   {
-    
-    
     id: 'metatrader',
     label: () => t('onboarding.broker.option.metatrader4.label'),
     importBrokerIds: [],
@@ -192,8 +170,6 @@ const SYNC_PROVIDERS: readonly SyncProviderDefinition[] = [
     inferredAssetFocus: 'forex',
   },
   {
-    
-    
     id: 'hyperliquid',
     label: () => t('onboarding.broker.option.hyperliquid-sync.label'),
     importBrokerIds: [],
@@ -234,13 +210,10 @@ export function getSyncProviderOptions(
   });
 }
 
-
 export interface TradeSyncSuggestion {
   providerId: OnboardingSyncProviderId;
   providerLabel: string;
-  
   coverage: 'full' | 'partial';
-  
   scopeDescription?: string;
 }
 
@@ -259,7 +232,6 @@ export function getTradeSyncSuggestion(
   return undefined;
 }
 
-
 export function getSyncOnlyProviders(
   importBrokerIds: ReadonlySet<string>
 ): TradeSyncSuggestion[] {
@@ -275,7 +247,6 @@ export function getSyncOnlyProviders(
   return providers;
 }
 
-
 export function getUnlistedBrokerOption(): OnboardingBrokerOption {
   return {
     id: 'import:unlisted',
@@ -284,7 +255,6 @@ export function getUnlistedBrokerOption(): OnboardingBrokerOption {
     importBrokerId: MANUAL_IMPORT_BROKER_ID,
   };
 }
-
 
 export function buildOnboardingBrokerOptions(
   capabilities: TradeImportCapabilities | null
@@ -298,7 +268,6 @@ export function buildOnboardingBrokerOptions(
     if (
       broker.id === MANUAL_IMPORT_BROKER_ID ||
       coveredImportIds.has(broker.id.toUpperCase()) ||
-      
       importSourceTileId(broker.id, capabilities) !== broker.id
     ) {
       continue;

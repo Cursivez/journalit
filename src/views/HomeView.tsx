@@ -1,5 +1,3 @@
-
-
 import React from 'react';
 import { ViewStateResult, WorkspaceLeaf } from 'obsidian';
 import { ReactView } from './ReactView';
@@ -16,7 +14,6 @@ export const HOME_VIEW_TYPE = 'journalit-home-view';
 
 export class HomeView extends ReactView {
   plugin: JournalitPlugin;
-  
   private mode: HomeViewMode;
 
   constructor(leaf: WorkspaceLeaf, plugin: JournalitPlugin) {
@@ -58,7 +55,6 @@ export class HomeView extends ReactView {
     return this.mode;
   }
 
-  
   public trackModeChange(mode: HomeViewMode): void {
     this.mode = mode;
     void this.plugin.uiStateManager.updateState({ homeViewMode: mode });

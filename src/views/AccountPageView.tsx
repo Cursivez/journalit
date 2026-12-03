@@ -1,5 +1,3 @@
-
-
 import React from 'react';
 import { WorkspaceLeaf, ViewStateResult } from 'obsidian';
 import { ReactView } from './ReactView';
@@ -11,9 +9,7 @@ import { AccountPageContent } from '../components/accountPage/AccountPageContent
 import { t } from '../lang/helpers';
 import type JournalitPlugin from '../main';
 
-
 export const ACCOUNT_PAGE_VIEW_TYPE = 'journalit-account-page-view';
-
 
 export class AccountPageView extends ReactView {
   private accountName: string = '';
@@ -24,66 +20,51 @@ export class AccountPageView extends ReactView {
     });
   }
 
-  
   getDisplayText(): string {
     return this.accountName
       ? t('view.account-page.title', { name: this.accountName })
       : t('view.account-page.title-default');
   }
 
-  
   getViewType(): string {
     return ACCOUNT_PAGE_VIEW_TYPE;
   }
 
-  
   getIcon(): string {
     return 'user-circle';
   }
 
-  
   async onOpen(): Promise<void> {
     try {
-      
       await super.onOpen();
-
-      
     } catch (error) {
       console.error('Error in AccountPageView.onOpen:', error);
     }
   }
 
-  
   async onClose(): Promise<void> {
     try {
-      
-      
       await super.onClose();
     } catch (error) {
       console.error('Error in AccountPageView.onClose:', error);
     }
   }
 
-  
   public setAccountName(accountName: string): void {
     this.accountName = accountName;
-    
     if (this.leaf) {
-      this.leaf.view = this; 
+      this.leaf.view = this;
     }
   }
 
-  
   public refreshView(): void {
     this.renderComponent();
   }
 
-  
   public getAccountName(): string {
     return this.accountName;
   }
 
-  
   async setState(state: unknown, result: ViewStateResult): Promise<void> {
     await super.setState(state, result);
 
@@ -98,7 +79,6 @@ export class AccountPageView extends ReactView {
     }
   }
 
-  
   getState(): Record<string, unknown> {
     const state = super.getState();
     return {
@@ -107,7 +87,6 @@ export class AccountPageView extends ReactView {
     };
   }
 
-  
   protected getRenderFunction(): RenderFunction {
     const AccountPageRender = () => (
       <AccountPageComponent leaf={this.leaf} view={this} />
@@ -117,9 +96,6 @@ export class AccountPageView extends ReactView {
   }
 }
 
-
-
-
 const AccountPageComponent: React.FC<{
   leaf: WorkspaceLeaf;
   view: AccountPageView;
@@ -127,14 +103,12 @@ const AccountPageComponent: React.FC<{
   const plugin = usePlugin();
   const accountName = view.getAccountName();
 
-  
   if (!plugin) {
     return (
       <div className="journalit-account-page-view">{t('common.loading')}</div>
     );
   }
 
-  
   if (!accountName) {
     return (
       <div className="journalit-account-page-view">
@@ -159,7 +133,6 @@ const AccountPageComponent: React.FC<{
 
 AccountPageComponent.displayName = 'AccountPageComponent';
 
-
 const AccountPageWrapper: React.FC<{
   leaf: WorkspaceLeaf;
   accountName: string;
@@ -167,7 +140,6 @@ const AccountPageWrapper: React.FC<{
 }> = ({ leaf, accountName, plugin }) => {
   const { service: accountPageService } = useAccountPageService();
 
-  
   if (!accountPageService) {
     return (
       <div className="account-page-loading">

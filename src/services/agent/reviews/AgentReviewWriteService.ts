@@ -14,6 +14,7 @@ import {
 import {
   MARKET_BIAS_FIELD,
   marketBiasFrontmatterValue,
+  withSavedMarketBiasOutcomes,
 } from '../../reviews/marketBias';
 import {
   canonicalMarketBias,
@@ -205,13 +206,13 @@ export function keyLevelGroupsAfterWrite(
   );
 }
 
-
 function requestedMarketBias(
+  record: Pick<AgentReviewReadRecord, 'marketBias'>,
   entries: NonNullable<ReviewContent['market_bias']>
 ): AgentReviewReadRecord['marketBias'] {
   const canonical = canonicalMarketBias(entries);
   if (canonical === null) throw new AgentReviewWriteError('invalid_request');
-  return canonical;
+  return withSavedMarketBiasOutcomes(record.marketBias, canonical);
 }
 
 
@@ -238,7 +239,7 @@ function applyContent(
     marketBias:
       content.market_bias === undefined
         ? record.marketBias
-        : requestedMarketBias(content.market_bias),
+        : requestedMarketBias(record, content.market_bias),
     grades: {
       mental:
         content.grades?.mental === undefined
@@ -257,7 +258,7 @@ function applyContent(
 function widgetUpdates(
   record: Pick<
     AgentReviewReadRecord,
-    'period' | 'reviewedRecord' | 'keyLevelGroupsRecord'
+    'period' | 'reviewedRecord' | 'keyLevelGroupsRecord' | 'marketBias'
   >,
   content: ReviewContent,
   now: Date
@@ -305,7 +306,7 @@ function widgetUpdates(
       ? {}
       : {
           [MARKET_BIAS_FIELD]: marketBiasFrontmatterValue(
-            requestedMarketBias(content.market_bias)
+            requestedMarketBias(record, content.market_bias)
           ),
         }),
     ...(content.grades === undefined ? {} : gradeUpdates(content.grades)),
@@ -626,11 +627,11 @@ export class AgentReviewWriteService {
       ...(hasWidgetContent
         ? {
             frontmatter: widgetUpdates(
-              
               {
                 period: preview.review.period,
                 reviewedRecord: null,
                 keyLevelGroupsRecord: undefined,
+                marketBias: [],
               },
               {
                 goals: content.goals,

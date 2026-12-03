@@ -16,7 +16,11 @@ import {
 import { fetchBreakEvenAccountBalanceLookup } from '../trade/core/BreakEvenAccountBalance';
 import { getTradeDirectionDisplayKind } from '../trade/core/TradeDirection';
 import { OptionType } from '../options/CustomOptionsService';
-import type { RecentPeriodScope, TradeLogFilters } from '../tradelog/types';
+import type {
+  PlanLinkFilter,
+  RecentPeriodScope,
+  TradeLogFilters,
+} from '../tradelog/types';
 import type { RecentPeriod } from '../../components/shared/filters/recentPeriod';
 import type {
   ImageGalleryAnnotation,
@@ -76,6 +80,9 @@ import {
   getImageGalleryIndexPath,
 } from './ImageGalleryIndexStorage';
 import { refreshMetadataWithRecovery } from './ImageGalleryMetadataRefresh';
+import { TRADE_PLAN_LINK_KEY } from '../plannedTrade/PlannedTradeService';
+import { readTradeReviewState } from '../trade/core/TradeReviewState';
+import { processFrontmatter } from '../../utils/frontmatterWrite';
 
 
 export type ImageAnnotationChange =
@@ -167,7 +174,30 @@ export class ImageGalleryService {
         itemTradingDay,
       });
     });
-    return { items, totalItemCount: allItems.length };
+    return {
+      items: await this.filterByPlanLinks(items, filters.planLinks),
+      totalItemCount: allItems.length,
+    };
+  }
+
+  private async filterByPlanLinks(
+    items: ImageGalleryItem[],
+    planLinks: readonly PlanLinkFilter[]
+  ): Promise<ImageGalleryItem[]> {
+    if (planLinks.length !== 1) return items;
+    const linked = planLinks[0] === 'linked';
+    const plans = await this.plugin.serviceManager.getPlannedTradeService();
+    const { metadataCache } = this.plugin.app;
+    return items.filter((item) => {
+      if (item.sourceType !== 'trade') return false;
+      const frontmatter: Record<string, unknown> | undefined =
+        metadataCache.getCache(item.sourcePath)?.frontmatter;
+      const plan = plans.resolvePlanLink(
+        frontmatter?.[TRADE_PLAN_LINK_KEY],
+        item.sourcePath
+      );
+      return (plan !== null) === linked;
+    });
   }
 
   
@@ -341,55 +371,49 @@ export class ImageGalleryService {
     let resolvedSourceType: ImageGallerySourceType | 'note' = 'note';
     let tradeType: 'regular' | 'missed' | 'backtest' = 'regular';
 
-    await this.plugin.app.fileManager.processFrontMatter(
-      file,
-      (frontmatter) => {
-        const record = isRecord(frontmatter) ? frontmatter : {};
-        const currentAnnotations = isRecord(record.imageAnnotations)
-          ? { ...record.imageAnnotations }
-          : {};
-        guard?.(currentAnnotations);
-        const noteType = getString(record.type);
-        if (isReviewNoteType(noteType)) {
-          resolvedSourceType = REVIEW_TYPE_TO_SOURCE[noteType];
-        } else if (
-          noteType === 'missed-trade' ||
-          record.isMissedTrade === true
-        ) {
-          resolvedSourceType = 'trade';
-          tradeType = 'missed';
-        } else if (
-          noteType === 'backtest-trade' ||
-          record.isBacktestTrade === true
-        ) {
-          resolvedSourceType = 'trade';
-          tradeType = 'backtest';
-        } else if (noteType === 'trade') {
-          resolvedSourceType = 'trade';
-        }
-
-        for (const { key, persisted, hasCentralEntry, exact } of writes) {
-          if (persisted === null) {
-            delete currentAnnotations[key];
-          } else if (!exact && isEmptyPersistedAnnotation(persisted)) {
-            if (hasCentralEntry) {
-              currentAnnotations[key] = {};
-            } else {
-              delete currentAnnotations[key];
-            }
-          } else {
-            currentAnnotations[key] = persisted;
-          }
-        }
-
-        if (Object.keys(currentAnnotations).length > 0) {
-          record.imageAnnotations = currentAnnotations;
-        } else {
-          delete record.imageAnnotations;
-        }
-        written = structuredClone(currentAnnotations);
+    await processFrontmatter(this.plugin.app, file, (frontmatter) => {
+      const record = isRecord(frontmatter) ? frontmatter : {};
+      const currentAnnotations = isRecord(record.imageAnnotations)
+        ? { ...record.imageAnnotations }
+        : {};
+      guard?.(currentAnnotations);
+      const noteType = getString(record.type);
+      if (isReviewNoteType(noteType)) {
+        resolvedSourceType = REVIEW_TYPE_TO_SOURCE[noteType];
+      } else if (noteType === 'missed-trade' || record.isMissedTrade === true) {
+        resolvedSourceType = 'trade';
+        tradeType = 'missed';
+      } else if (
+        noteType === 'backtest-trade' ||
+        record.isBacktestTrade === true
+      ) {
+        resolvedSourceType = 'trade';
+        tradeType = 'backtest';
+      } else if (noteType === 'trade') {
+        resolvedSourceType = 'trade';
       }
-    );
+
+      for (const { key, persisted, hasCentralEntry, exact } of writes) {
+        if (persisted === null) {
+          delete currentAnnotations[key];
+        } else if (!exact && isEmptyPersistedAnnotation(persisted)) {
+          if (hasCentralEntry) {
+            currentAnnotations[key] = {};
+          } else {
+            delete currentAnnotations[key];
+          }
+        } else {
+          currentAnnotations[key] = persisted;
+        }
+      }
+
+      if (Object.keys(currentAnnotations).length > 0) {
+        record.imageAnnotations = currentAnnotations;
+      } else {
+        delete record.imageAnnotations;
+      }
+      written = structuredClone(currentAnnotations);
+    });
 
     const publishNoteAnnotationChanged = () => {
       this.invalidateMemory();
@@ -886,12 +910,20 @@ export class ImageGalleryService {
             hasOwnAnnotation: hasAnnotationEntry(annotationSource, imagePath),
             sourceCustomFields,
             outcome: showTradePnl
-              ? classifyOutcome(variant.pnl, this.plugin, breakEvenBalance)
+              ? classifyOutcome(
+                  variant.pnl,
+                  this.plugin,
+                  breakEvenBalance,
+                  trade
+                )
               : 'unknown',
             tradeStatus,
             pnl: showTradePnl ? variant.pnl : undefined,
             rMultiple: showTradePnl ? variant.rMultiple : undefined,
             reviewed: trade.reviewed === true,
+            ...(readTradeReviewState(trade) === 'skipped'
+              ? { reviewSkipped: true }
+              : {}),
           };
         })
       );

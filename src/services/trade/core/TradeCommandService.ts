@@ -47,14 +47,12 @@ export class TradeCommitEventBatch {
 }
 
 export interface TradeCreateOptions {
-  
   noteKind?: TradeNoteKind;
   suppressAutoOpen?: boolean;
   deferPostCreateTasks?: boolean;
   suppressPostCreateTasks?: boolean;
   commitEventBatch?: TradeCommitEventBatch;
   creationBatch?: TradeCreationBatch;
-  
   applyLayoutNoteSections?: boolean;
 }
 
@@ -90,7 +88,8 @@ interface TradeServiceMutator {
     data: TradeData,
     filePath: string,
     source?: string,
-    noteKind?: TradeNoteKind
+    noteKind?: TradeNoteKind,
+    commitEventBatch?: TradeCommitEventBatch
   ): Promise<string>;
   getTradeSchemaVersion(): number;
 }
@@ -102,16 +101,13 @@ type TagAssignmentRunner = <T>(
 ) => Promise<T>;
 
 export interface TradeUpdateOptions {
-  
   noteKind?: TradeNoteKind;
   suppressLegacyTradeChanged?: boolean;
   expectedTradeRevision?: number;
   expectedTradeContentRevision?: string;
   commitEventBatch?: TradeCommitEventBatch;
-  
   beforeWrite?: () => Promise<TradeUpdateGuard | undefined>;
 }
-
 
 export type TradeUpdateGuard = Pick<
   TradeUpdateOptions,
@@ -163,7 +159,6 @@ export class TradeCommandService {
     };
   }
 
-  
   public async getTradeEditRevision(
     filePath: string
   ): Promise<{ contentRevision: string; editRevision: string }> {
@@ -251,7 +246,6 @@ export class TradeCommandService {
     return { ...receipt };
   }
 
-  
   public async runSerializedUpdate<T>(
     filePath: string,
     write: () => Promise<T>
@@ -334,7 +328,8 @@ export class TradeCommandService {
           committedData,
           filePath,
           source,
-          options?.noteKind
+          options?.noteKind,
+          options?.commitEventBatch
         ),
       () => this.noteStore.readAssignedTags(filePath)
     );

@@ -4,17 +4,14 @@ import { calculateMonthlyReturns } from '../../../services/account/monthlyReturn
 import { useDisplayFormatter } from '../../../hooks/useDisplayPolicy';
 import { getCurrentLanguage, t } from '../../../lang/helpers';
 
-
 export type MonthlyReturnsPeriodHandler = (
   year: number,
   month: number | null
 ) => void;
 
-
 const MAX_TIMER_MS = 2 ** 31 - 1;
 
 const monthIndexOf = (date: Date) => date.getFullYear() * 12 + date.getMonth();
-
 
 function useCurrentMonthIndex(): number {
   const [monthIndex, setMonthIndex] = useState(() => monthIndexOf(new Date()));
@@ -42,17 +39,13 @@ export function MonthlyReturnsTable({
   excludedCurrencies,
   onOpenPeriod,
 }: {
-  
   accounts: AccountData[];
-  
   excludedCurrencies: string[];
   onOpenPeriod: MonthlyReturnsPeriodHandler;
 }) {
   const { formatValue, shouldMask } = useDisplayFormatter();
   const titleId = useId();
   const monthIndex = useCurrentMonthIndex();
-  
-  
   const rows = useMemo(
     () =>
       calculateMonthlyReturns(
@@ -104,8 +97,6 @@ export function MonthlyReturnsTable({
   }
 
   
-  
-  
   const renderPeriodButton = (
     year: number,
     month: number | null,
@@ -133,8 +124,6 @@ export function MonthlyReturnsTable({
     month: number | null,
     raw: number | null
   ) => {
-    
-    
     const value = raw === null ? null : Math.round(raw * 100) / 100 || 0;
     const tone =
       masked || value === null
@@ -175,7 +164,6 @@ export function MonthlyReturnsTable({
         className="journalit-monthly-returns-scroll"
         tabIndex={0}
         role="region"
-        
         
         aria-labelledby={titleId}
       >

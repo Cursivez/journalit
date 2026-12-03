@@ -1,18 +1,13 @@
-
-
 const sameRect = (a: DOMRect, b: DOMRect): boolean =>
   a.top === b.top &&
   a.left === b.left &&
   a.width === b.width &&
   a.height === b.height;
 
-
 export const trackElementRects = (
   elements: readonly [HTMLElement, ...HTMLElement[]],
   onChange: (rects: DOMRect[]) => void
 ): (() => void) => {
-  
-  
   const win = elements[0].ownerDocument.defaultView ?? window;
   let previousRects: DOMRect[] | null = null;
   let previousViewport = '';

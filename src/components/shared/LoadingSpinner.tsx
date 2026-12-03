@@ -1,5 +1,3 @@
-
-
 import React, { useEffect } from 'react';
 import { cssVars } from '../../styles/inlineStylePolicy';
 import { t } from '../../lang/helpers';
@@ -18,10 +16,8 @@ export const LoadingSpinner: React.FC<LoadingSpinnerProps> = ({
   overlay = false,
 }) => {
   const displayMessage = message ?? t('common.loading');
-  
   useEffect(() => {}, []);
 
-  
   const spinnerSize = size === 'small' ? 16 : size === 'large' ? 32 : 24;
 
   const content = (

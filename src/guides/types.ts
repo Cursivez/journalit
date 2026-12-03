@@ -58,7 +58,6 @@ type GuideStepPlacement =
   | 'right'
   | 'right-top';
 
-
 interface GuideStepAction {
   label: string;
   run: () => void;
@@ -69,12 +68,13 @@ export interface GuideStepDefinition {
   title: string;
   description: string;
   progression: GuideStepProgression;
+  primaryLabel?: string;
   action?: GuideStepAction;
-  
   onDismiss?: () => void;
   targetId?: string;
   requiredActionId?: string;
   placement?: GuideStepPlacement;
+  highlightPadding?: number;
   skipIfTargetMissing?: boolean;
   requiredContext?: {
     key: string;
@@ -91,9 +91,7 @@ export interface GuideDefinition {
   steps: GuideStepDefinition[];
   priority?: number;
   autoShow?: boolean;
-  
   replayGuideId?: string;
-  
   resolvedByView?: boolean;
 }
 

@@ -1,9 +1,10 @@
-
-
 import React, { useState, useMemo, useCallback } from 'react';
 import JournalitPlugin from '../../../main';
 import { t } from '../../../lang/helpers';
-import { classifyPnLWithBreakEvenSettings } from '../../../utils/breakEvenRange';
+import {
+  classifyPnLWithBreakEvenSettings,
+  classifyTradePnL,
+} from '../../../utils/breakEvenRange';
 import { calculateEffectiveRMultiple } from '../../../utils/formatting';
 import {
   useDisplayFormatter,
@@ -77,10 +78,10 @@ interface BestWorstWeeksWidgetProps {
 }
 
 interface BestWorstWeeksWidgetConfig {
-  showBest?: boolean; 
-  showWorst?: boolean; 
-  showTradeCount?: boolean; 
-  showWinRate?: boolean; 
+  showBest?: boolean;
+  showWorst?: boolean;
+  showTradeCount?: boolean;
+  showWinRate?: boolean;
 }
 
 const DEFAULT_CONFIG: BestWorstWeeksWidgetConfig = {
@@ -96,7 +97,7 @@ interface WeekStats {
   weekStart: Date;
   weekEnd: Date;
   pnl: number;
-  pnlR: number | undefined; 
+  pnlR: number | undefined;
   tradeCount: number;
   wins: number;
   losses: number;
@@ -118,7 +119,6 @@ export const BestWorstWeeksWidget: React.FC<BestWorstWeeksWidgetProps> =
     ({ filePath, plugin, config = {}, preview = false, previewData }) => {
       const mergedConfig = { ...DEFAULT_CONFIG, ...config };
 
-      
       const {
         trades: cachedTrades,
         loading: cacheLoading,
@@ -126,13 +126,11 @@ export const BestWorstWeeksWidget: React.FC<BestWorstWeeksWidgetProps> =
         currencyConversion,
       } = useReviewTrades(filePath, plugin);
 
-      
       const trades = asReviewBestWorstTrades(
         preview && previewData ? previewData.trades : cachedTrades
       );
       const loading = preview ? false : cacheLoading;
 
-      
       const [, setSettingsVersion] = useState(0);
 
       useEventBus(
@@ -143,7 +141,6 @@ export const BestWorstWeeksWidget: React.FC<BestWorstWeeksWidgetProps> =
         !preview
       );
 
-      
       const currency = settingsCurrency(plugin);
       const { formatValue, shouldMask } = useDisplayFormatter();
       const { displayRMultiples } = useDisplayPolicy();
@@ -158,7 +155,6 @@ export const BestWorstWeeksWidget: React.FC<BestWorstWeeksWidgetProps> =
         breakEvenRangeMin,
         breakEvenRangeMax,
       } = readReviewTradeSettings(plugin);
-      
       const { bestWeek, worstWeek } = useMemo(() => {
         const closedTrades = asReviewBestWorstTrades(
           trades.flatMap((trade) =>
@@ -172,12 +168,10 @@ export const BestWorstWeeksWidget: React.FC<BestWorstWeeksWidgetProps> =
           return { bestWeek: null, worstWeek: null };
         }
 
-        
         const weekMap = new Map<string, WeekStats>();
         const weekStartDay = getWeekStartDaySetting(plugin);
 
         closedTrades.forEach((trade) => {
-          
           const tradingDay = getReviewTradeTradingDay(trade, plugin);
           if (!tradingDay) {
             return;
@@ -208,7 +202,6 @@ export const BestWorstWeeksWidget: React.FC<BestWorstWeeksWidgetProps> =
             trades: [],
           };
 
-          
           const accountCount = getAccountCount(trade);
           const tradePnL = getDisplayPnL(
             getEffectivePnL(trade),
@@ -216,7 +209,6 @@ export const BestWorstWeeksWidget: React.FC<BestWorstWeeksWidgetProps> =
             applyAccountCountMultiplier
           );
 
-          
           const tradeRMultiple = calculateEffectiveRMultiple(
             getEffectivePnL(trade),
             trade.rMultiple,
@@ -254,7 +246,7 @@ export const BestWorstWeeksWidget: React.FC<BestWorstWeeksWidgetProps> =
             existing.breakEvenBalances.add(breakEvenBalanceForDisplay);
           }
 
-          const tradeOutcome = classifyPnLWithBreakEvenSettings(
+          const tradeOutcome = classifyTradePnL(
             tradePnL,
             {
               breakEvenRangeMin,
@@ -262,7 +254,9 @@ export const BestWorstWeeksWidget: React.FC<BestWorstWeeksWidgetProps> =
               breakEvenThresholdMode,
               breakEvenThresholdPercent,
             },
-            breakEvenBalanceForDisplay
+            breakEvenBalanceForDisplay,
+            trade,
+            { pnlAtSnapshotScale: getEffectivePnL(trade) }
           );
 
           if (tradeOutcome === 'win') {
@@ -279,7 +273,6 @@ export const BestWorstWeeksWidget: React.FC<BestWorstWeeksWidgetProps> =
           weekMap.set(weekKey, existing);
         });
 
-        
         weekMap.forEach((week) => {
           const decidedTrades = week.wins + week.losses;
           week.winRate =
@@ -288,7 +281,6 @@ export const BestWorstWeeksWidget: React.FC<BestWorstWeeksWidgetProps> =
 
         const weeks = Array.from(weekMap.values());
 
-        
         const sortedByPnl = [...weeks].sort((a, b) => b.pnl - a.pnl);
 
         const resolveOutcome = (
@@ -342,13 +334,12 @@ export const BestWorstWeeksWidget: React.FC<BestWorstWeeksWidgetProps> =
         breakEvenRangeMax,
       ]);
 
-      
       const formatWeekName = (week: WeekStats): string => {
         const startFormatted = formatDateDisplay(
           week.weekStart,
           dateFormat,
           '/'
-        ).slice(0, 5); 
+        ).slice(0, 5);
         const endFormatted = formatDateDisplay(
           week.weekEnd,
           dateFormat,
@@ -373,26 +364,21 @@ export const BestWorstWeeksWidget: React.FC<BestWorstWeeksWidgetProps> =
       }
 
       const openWeeklyReview = async (week: WeekStats) => {
-        
         if (preview) return;
 
         try {
-          
           const weeklyPath = plugin.weeklyReviewService?.getWeeklyReviewPath(
             week.weekStart
           );
           if (!weeklyPath) return;
 
-          
           const file = plugin.app.vault.getAbstractFileByPath(weeklyPath);
           if (file) {
             await openReviewWidgetFile(plugin, weeklyPath);
           } else if (
             plugin.settings.weekly.autoCreateWeeklyReviewOnNavigation
           ) {
-            
             await plugin.weeklyReviewService.createWeeklyReview(week.weekStart);
-            
             const newPath = plugin.weeklyReviewService?.getWeeklyReviewPath(
               week.weekStart
             );
@@ -408,7 +394,6 @@ export const BestWorstWeeksWidget: React.FC<BestWorstWeeksWidgetProps> =
 
       const formatWeekPnL = (week: WeekStats): string => {
         const currencies = Object.keys(week.pnlByCurrency).sort();
-        
         if (currencies.length <= 1 || displayRMultiples) {
           return formatValue({
             kind: 'pnl',
@@ -455,7 +440,6 @@ export const BestWorstWeeksWidget: React.FC<BestWorstWeeksWidgetProps> =
         return items;
       };
 
-      
       const allowedNoteTypes = [
         'weekly-review',
         'monthly-review',

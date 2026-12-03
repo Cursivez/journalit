@@ -67,7 +67,8 @@ export function parseTargetList(
 
 
 export function validateTargetTotals(
-  next: TradeData,
+  next: Parameters<typeof resolveTradeStopLossCoverage>[0] &
+    Pick<TradeData, 'positionSize' | 'takeProfits'>,
   requested: { stopLosses: boolean; takeProfits: boolean }
 ): TargetListField | null {
   if (

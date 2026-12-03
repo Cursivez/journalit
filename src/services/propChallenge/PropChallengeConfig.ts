@@ -30,7 +30,6 @@ export function createPropChallengeQualifyingDaysDraft(): NonNullable<
   return { days: 0, minimumDailyProfit: 0 };
 }
 
-
 export function isPropChallengePayoutPolicyComplete(
   policy: PropChallengePayoutPolicy | undefined
 ): boolean {
@@ -38,7 +37,6 @@ export function isPropChallengePayoutPolicyComplete(
     policy === undefined || normalizePropChallengePayoutPolicy(policy) !== null
   );
 }
-
 
 export function resolvePhaseProfitTarget(
   rule: Pick<
@@ -52,7 +50,6 @@ export function resolvePhaseProfitTarget(
     ? (startingBalance * rule.amount) / 100
     : undefined;
 }
-
 
 export function phaseProfitTargetNeedsBalance(
   phase: Pick<PropChallengePhase, 'rules' | 'startingBalance'>
@@ -214,8 +211,6 @@ export function buildPhaseFromProfilePhase(
   phase: PropFirmProfilePhase,
   index: number
 ): PropChallengePhase {
-  
-  
   const cloned = structuredClone(phase);
   return {
     id: generateUUID(),
@@ -291,7 +286,6 @@ export function createPropChallengePriorPayout(): PropChallengePriorPayout {
   return { id: generateUUID(), date: todayLocalDate(), amount: 0 };
 }
 
-
 export function getCurrentPropChallengePhase(
   config: PropChallengeConfig
 ): PropChallengePhase | undefined {
@@ -307,7 +301,6 @@ function parsePhaseTimestamp(value: string | undefined): number | undefined {
   const timestamp = Date.parse(value);
   return Number.isNaN(timestamp) ? undefined : timestamp;
 }
-
 
 export function advancePhase(
   config: PropChallengeConfig,
@@ -339,11 +332,6 @@ export function advancePhase(
       if (index === currentIndex)
         return { ...phase, status: 'passed', completedAt };
       if (index === currentIndex + 1)
-        
-        
-        
-        
-        
         return {
           ...setPropChallengePhaseStart(phase, completedAt),
           status: 'active',
@@ -353,7 +341,6 @@ export function advancePhase(
     }),
   };
 }
-
 
 function parseAttributionTimestamp(value: unknown): number | undefined {
   if (value instanceof Date) {
@@ -417,7 +404,6 @@ interface PropChallengeTradeIdentity {
   entryTime?: unknown;
 }
 
-
 export function resolvePhaseForTrade(
   config: PropChallengeConfig,
   trade: PropChallengeTradeIdentity,
@@ -432,7 +418,6 @@ export function resolvePhaseForTrade(
   if (timestamp === undefined) return undefined;
   return resolvePhaseByTimeWindow(config.phases, timestamp, now.getTime());
 }
-
 
 export function doesPhaseOwnTradeAt(
   phases: readonly PropChallengePhase[],
@@ -449,17 +434,13 @@ export function doesPhaseOwnTradeAt(
   const time = timestamp.getTime();
   if (Number.isNaN(time)) return false;
   if (!phase.startedAt) {
-    
     const end = phase.completedAt
       ? Date.parse(phase.completedAt)
       : now.getTime();
     return !Number.isNaN(end) && time <= end;
   }
-  
-  
   return resolvePhaseByTimeWindow(phases, time, now.getTime())?.id === phase.id;
 }
-
 
 export function resolvePropChallengePhaseAt(
   config: PropChallengeConfig,
@@ -485,13 +466,11 @@ export function resolvePropChallengePhaseAt(
   );
 }
 
-
 function isFundedPropChallengePhase(phase: PropChallengePhase): boolean {
   if (phase.stage === 'sim_funded' || phase.stage === 'live_funded')
     return true;
   return phase.stage === undefined && phase.payoutPolicy !== undefined;
 }
-
 
 export function resolvePropChallengePayoutPhaseAt(
   config: PropChallengeConfig,
@@ -500,7 +479,6 @@ export function resolvePropChallengePayoutPhaseAt(
   const phase = resolvePropChallengePhaseAt(config, date);
   return phase && isFundedPropChallengePhase(phase) ? phase : undefined;
 }
-
 
 export function validatePhaseTimeline(
   config: PropChallengeConfig
@@ -518,10 +496,6 @@ export function validatePhaseTimeline(
         phase: phase.name,
       });
     }
-    
-    
-    
-    
     const history = phase.policyHistory;
     if (history && history.length > 1) {
       for (let revision = 1; revision < history.length; revision += 1) {
@@ -590,7 +564,6 @@ type PropChallengePhaseEvaluation = ReturnType<
   typeof evaluatePropChallengePhase
 >;
 
-
 export function reconcileChallengeHardFailure(
   config: PropChallengeConfig,
   evaluation: PropChallengePhaseEvaluation
@@ -649,10 +622,6 @@ export function reopenChallenge(
       if (phase.id !== currentPhase.id) return phase;
       const reopenedPhase = { ...phase };
       delete reopenedPhase.failure;
-      
-      
-      
-      
       if (phase.failure) {
         reopenedPhase.waivedFailures = [
           ...(phase.waivedFailures ?? []),
@@ -669,10 +638,6 @@ export function reopenChallenge(
       };
     }),
   };
-  
-  
-  
-  
   if (reopened.evaluationOutcome === 'failed') {
     delete reopened.evaluationOutcome;
   }
@@ -709,7 +674,6 @@ export function removePropChallengeCost(
     ),
   };
 }
-
 
 export function invalidPriorPayoutField(
   payout: Pick<PropChallengePriorPayout, 'date' | 'amount'>
@@ -771,7 +735,6 @@ export function updatePropChallengePhase(
   };
 }
 
-
 export function rebasePropChallengeStart(
   config: PropChallengeConfig,
   startedAt: Date
@@ -785,7 +748,6 @@ export function rebasePropChallengeStart(
     setPropChallengePhaseStart(first, startedAt.toISOString())
   );
 }
-
 
 export function setPropChallengePhaseStart(
   phase: PropChallengePhase,
@@ -829,7 +791,6 @@ export function removePropChallengePhase(
     })),
   };
 }
-
 
 export function isPropChallengeRuleComplete(rule: PropChallengeRule): boolean {
   if (!rule.enabled || rule.kind === 'max_position_size') return true;

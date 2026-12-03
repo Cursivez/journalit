@@ -1,4 +1,3 @@
-
 import React, { useMemo } from 'react';
 import { t } from '../../lang/helpers';
 import type { SetupTimesSeenPoint } from '../charts/SetupTimesSeenChart';
@@ -35,7 +34,6 @@ export const SetupTimesSeenPanel: React.FC<{
         summary: <SetupTimesSeenSummary points={points} />,
         metricKey: 'timesSeen',
         metricLabel: t('setups.view.metric.times-seen'),
-        showOutcomeControl: false,
       })}
       {hasData ? (
         <div className="journalit-chart-widget__body journalit-setups-performance-widget__body">
@@ -61,7 +59,6 @@ export const SetupTimesSeenPanel: React.FC<{
 };
 
 SetupTimesSeenPanel.displayName = 'SetupTimesSeenPanel';
-
 
 const SetupTimesSeenSummary: React.FC<{
   points: SetupTimesSeenPoint[];

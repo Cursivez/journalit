@@ -7,7 +7,6 @@ interface DefaultTradeTemplateMetadata {
   templateVersion: number;
 }
 
-
 export function resolveDefaultTradeTemplate(
   plugin: JournalitPlugin
 ): TradeTemplate {

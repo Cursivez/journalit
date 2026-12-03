@@ -1,5 +1,3 @@
-
-
 import React, {
   useMemo,
   useCallback,
@@ -22,15 +20,8 @@ const EMPTY_METRICS: TradeLogMetrics = {
   tradeCount: 0,
 };
 
-
-
-
-
-
-
 const TRADE_LOG_ROW_HEIGHT = 48;
 const TRADE_GROUP_HEADER_ROW_HEIGHT = 32;
-
 
 interface VirtualRowProps {
   flattenedNodes: FlatNode[];
@@ -45,9 +36,6 @@ interface VirtualRowProps {
   isMultiSelectMode?: boolean;
   isExpandedMode?: boolean;
 }
-
-
-
 
 function VirtualRow({
   index,
@@ -66,7 +54,6 @@ function VirtualRow({
 }: RowComponentProps<VirtualRowProps>): React.ReactElement {
   const flatNode = flattenedNodes[index];
 
-  
   if (!flatNode) {
     return <div style={virtualItemStyle(style)} />;
   }
@@ -109,7 +96,6 @@ interface TradeLogTreeProps {
   onToggleTradeSelection?: (tradeId: string) => void;
   isMultiSelectMode?: boolean;
   isExpandedMode?: boolean;
-  
   requestedScrollOffset?: number | null;
   onScrollOffsetChange?: (offset: number) => void;
 }
@@ -399,13 +385,11 @@ function TradeLogTreeComponent({
   const lastScrollOffsetRef = useRef<number>(0);
   const [containerHeight, setContainerHeight] = useState(600);
 
-  
   useEffect(() => {
     const updateHeight = () => {
       if (containerRef.current) {
         const rect = containerRef.current.getBoundingClientRect();
 
-        
         const headerHeight =
           window.activeDocument
             .querySelector('.trade-log-headers')
@@ -413,18 +397,15 @@ function TradeLogTreeComponent({
         const availableHeight =
           rect.height || window.innerHeight - headerHeight - 100;
 
-        setContainerHeight(Math.max(300, availableHeight)); 
+        setContainerHeight(Math.max(300, availableHeight));
       }
     };
 
-    
     const timer = window.setTimeout(updateHeight, 300);
 
-    
     const resizeObserver = new ResizeObserver(updateHeight);
     if (containerRef.current) resizeObserver.observe(containerRef.current);
 
-    
     window.addEventListener('resize', updateHeight);
 
     return () => {
@@ -448,7 +429,6 @@ function TradeLogTreeComponent({
     [flattenedNodes]
   );
 
-  
   const shouldVirtualize = flattenedNodes.length > 50;
 
   useEffect(() => {
@@ -496,8 +476,6 @@ function TradeLogTreeComponent({
     onScrollbarWidthChange,
   ]);
 
-  
-  
   const handleVirtualScroll = useCallback(
     (e: React.UIEvent<HTMLDivElement>) => {
       const scrollOffset = e.currentTarget.scrollTop;
@@ -516,14 +494,11 @@ function TradeLogTreeComponent({
     [onScrollOffsetChange]
   );
 
-  
   useEffect(() => {
-    
     const restore = () => {
       const desiredOffset =
         (requestedScrollOffset ?? lastScrollOffsetRef.current) || 0;
       if (shouldVirtualize) {
-        
         const element = listRef.current?.element;
         if (element) {
           element.scrollTop = desiredOffset;
@@ -535,12 +510,10 @@ function TradeLogTreeComponent({
         }
       }
     };
-    
     const id = window.requestAnimationFrame(restore);
     return () => window.cancelAnimationFrame(id);
   }, [flattenedNodes, shouldVirtualize, requestedScrollOffset]);
 
-  
   const rowProps = useMemo<VirtualRowProps>(
     () => ({
       flattenedNodes,
@@ -586,7 +559,6 @@ function TradeLogTreeComponent({
     );
   }
 
-  
   return (
     <div className="trade-log-tree" ref={containerRef}>
       <RenderedTradeLogTree

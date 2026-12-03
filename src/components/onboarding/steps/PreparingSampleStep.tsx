@@ -1,5 +1,3 @@
-
-
 import React from 'react';
 import { Button } from '../../ui/Button';
 import { cssVars } from '../../../styles/inlineStylePolicy';
@@ -8,7 +6,6 @@ import type { DemoSessionSnapshot } from '../../../demo/DemoSessionService';
 
 interface PreparingSampleStepProps {
   snapshot: DemoSessionSnapshot;
-  
   stalled: boolean;
   busy: boolean;
   onRetry: () => void | Promise<void>;

@@ -1,5 +1,3 @@
-
-
 import React from 'react';
 import { useAccountPageData } from '../context/AccountPageDataContext';
 import { useCurrency } from '../../../contexts/CurrencyContext';
@@ -26,7 +24,6 @@ import {
 type FormatDisplayValue = ReturnType<typeof useDisplayFormatter>['formatValue'];
 
 interface NetPnLDisplay {
-  
   amount: number | undefined;
   value: React.ReactNode;
 }
@@ -51,10 +48,8 @@ function resolveNetPnLDisplay({
     currencyCode: effectiveCurrency,
   });
 
-  
   if (isPnlMasked || !metrics.isMultiCurrency || displayRMultiples) {
     return {
-      
       amount:
         displayRMultiples && !isPnlMasked
           ? metrics.totalPnLRMultiple
@@ -84,10 +79,6 @@ function resolveNetPnLDisplay({
             {formatValue({
               kind: 'pnl',
               value: pnl,
-              
-              
-              
-              
               currencyCode,
             })}
             {index < all.length - 1 && <br />}
@@ -110,8 +101,6 @@ const RCoverageLabel: React.FC<{ warning: string }> = ({ warning }) => (
         />
       }
       delay={200}
-      
-      
       disclosureLabel={`${t('dashboard.metrics.netPnL')}: ${warning}`}
       preferredPosition="bottom"
     >
@@ -182,8 +171,6 @@ export const AccountNetPnLStatCell: React.FC<{
   const { formatValue, shouldMask } = useDisplayFormatter();
   const { displayRMultiples } = useDisplayPolicy();
 
-  
-  
   const metrics = getMetrics();
   if (!accountPageData || !metrics) {
     return null;
@@ -203,7 +190,6 @@ export const AccountNetPnLStatCell: React.FC<{
     formatValue,
   });
 
-  
   const rCoverageWarning =
     displayRMultiples && !isPnlMasked
       ? getRCoverageMessage(metrics.rMultipleTradeCount, metrics.totalTrades)

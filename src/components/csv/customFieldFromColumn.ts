@@ -1,5 +1,3 @@
-
-
 import {
   CustomFieldType,
   validateFieldLabel,
@@ -14,8 +12,6 @@ export type ColumnCustomFieldType =
 
 const MAX_CHOICES = 8;
 const MAX_CHOICE_LENGTH = 30;
-
-
 const NUMBER_PATTERN = /^[-+]?[$€£¥]?\s?\d+(?:[.,]\d+)?$/;
 
 export function columnSampleValues(
@@ -33,7 +29,6 @@ export function columnSampleValues(
   return values;
 }
 
-
 export function inferColumnCustomFieldType(
   values: readonly string[]
 ): ColumnCustomFieldType {
@@ -48,7 +43,6 @@ export function inferColumnCustomFieldType(
     values.every((value) => value.length <= MAX_CHOICE_LENGTH);
   return isChoiceList ? CustomFieldType.DROPDOWN : CustomFieldType.TEXT;
 }
-
 
 export function choiceOptionsFromSamples(
   values: readonly string[]

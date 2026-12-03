@@ -1,9 +1,6 @@
-
-
 import type { CSSProperties } from 'react';
 
 export type CssVarKey = `--${string}`;
-
 
 export function cssVars(
   vars: Partial<Record<CssVarKey, string | number | null | undefined>>
@@ -12,7 +9,6 @@ export function cssVars(
 
   for (const [key, value] of Object.entries(vars)) {
     if (value === null || value === undefined) continue;
-    
     if (!key.startsWith('--')) {
       throw new Error(
         `cssVars() only supports CSS custom properties ("--*"). Invalid key: ${key}`
@@ -23,7 +19,6 @@ export function cssVars(
 
   return out;
 }
-
 
 export function dndKitStyle(
   transform?: string | null,
@@ -47,7 +42,6 @@ const VIRTUAL_ITEM_STYLE_WHITELIST: Array<keyof CSSProperties> = [
   'zIndex',
   'pointerEvents',
 ];
-
 
 export function virtualItemStyle(style?: CSSProperties | null): CSSProperties {
   if (!style) return {};

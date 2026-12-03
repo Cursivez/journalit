@@ -1,5 +1,3 @@
-
-
 import type JournalitPlugin from '../../main';
 import { AccountMergeService } from './AccountMergeService';
 

@@ -1,5 +1,3 @@
-
-
 import { useEffect, useMemo, useState } from 'react';
 import type { ClassifiedPreviewTrade } from '../../services/tradeImport/types';
 import {
@@ -13,7 +11,6 @@ export function useWorkbookImageUrls(
   file: Blob | null,
   classified: readonly ClassifiedPreviewTrade[]
 ): ReadonlyMap<string, string> {
-  
   const pathsKey = useMemo(() => {
     const paths = new Set<string>();
     for (const item of classified) {

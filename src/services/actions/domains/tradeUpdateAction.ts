@@ -1,3 +1,5 @@
+import { planRiskFromBalance } from './tradeRiskFromBalance';
+import type { RiskBalanceAccount } from '../../trade/core/TradeRiskBalance';
 import type { AgentEntityIdentityService } from '../../agent/identity/AgentEntityIdentityService';
 import type {
   AgentTradeIdentityRecord,
@@ -52,6 +54,12 @@ import {
   type TradeUpdateInput,
 } from './tradeUpdateChanges';
 import { captureRestore } from './tradeUpdateRestore';
+import {
+  planTradeReviewAnswers,
+  type TradeReviewAnswerPlan,
+  type TradeReviewAnswerSource,
+  type WireReviewAnswers,
+} from './tradeReviewAnswerPlan';
 import { targetListKey, validateTargetTotals } from './tradePlannedTargets';
 import {
   normalizeUserOwnedTradeNotes,
@@ -80,7 +88,6 @@ import {
 } from '../ActionTypes';
 
 type TradeUpdateSummary = ActionSummary<'trade.update'>;
-
 const MANUAL_ONLY_FIELDS: readonly FieldName[] = [
   'instrument',
   'asset_type',
@@ -102,7 +109,7 @@ const MANUAL_ONLY_FIELDS: readonly FieldName[] = [
 interface TradeUpdateActionDependencies {
   tradeIdentityService: Pick<
     AgentTradeIdentityService,
-    'listTradeIdentitiesStrict'
+    'resolveTradeId' | 'readTradeSource'
   >;
   entityIdentityService: Pick<
     AgentEntityIdentityService,
@@ -113,7 +120,6 @@ interface TradeUpdateActionDependencies {
   >;
   tradeService: Pick<
     TradeService,
-    | 'getTradeData'
     | 'getCurrentTradeMutationRevision'
     | 'getTradeEditRevision'
     | 'extractTradeDataFromDisk'
@@ -124,13 +130,10 @@ interface TradeUpdateActionDependencies {
   writer: Pick<TradeNoteWriter, 'update'>;
   getAvailableTags: () => readonly string[];
   getAvailableMistakes: () => readonly string[];
-  
   customFields: CustomFieldCatalog & {
     addFieldOption(fieldId: string, option: string): Promise<boolean>;
   };
-  
   calculateCommission?: InstrumentCommissionCalculator;
-  
   instruments: {
     has(instrument: string, assetType: string): boolean;
     add(instrument: string, assetType: string): Promise<void>;
@@ -138,15 +141,13 @@ interface TradeUpdateActionDependencies {
       instrument: string,
       assetType: string
     ): InstrumentContractFields;
-    
     currency(instrument: string, assetType: string): string | undefined;
   };
-  
   getGlobalCurrency: () => string;
-  
   forexRates: ForexRateLookup;
+  getRiskAccounts?: () => Promise<readonly RiskBalanceAccount[]>;
+  tradeReview: TradeReviewAnswerSource;
 }
-
 
 function effectiveJournalEdit(
   changes: TradeChanges,
@@ -154,14 +155,22 @@ function effectiveJournalEdit(
   currentNotes: string | undefined,
   reviewedAt: string
 ): TradeJournalEntryEdit {
-  const { thesis, reviewed, rating, notes } = changes.journal;
+  const { thesis, reviewed, review_skipped, rating, notes } = changes.journal;
   const edit: TradeJournalEntryEdit = {};
   if (thesis !== undefined && thesis !== thesisValue(current)) {
-    
     edit.thesis = thesis ?? '';
   }
   if (reviewed !== undefined && reviewed !== (current.reviewed === true)) {
     edit.reviewed = { reviewed, reviewedAt };
+  }
+  if (review_skipped !== undefined) {
+    const reviewedAfter = reviewed ?? current.reviewed === true;
+    if (review_skipped && reviewedAfter) {
+      throw new ActionPlanError('invalid_request', 'set.review_skipped');
+    }
+    if (review_skipped !== (current.reviewSkipped === true)) {
+      edit.reviewSkipped = review_skipped;
+    }
   }
   if (rating !== undefined && rating !== ratingValue(current)) {
     edit.tradeRating = rating;
@@ -179,11 +188,12 @@ function hasJournalEdit(edit: TradeJournalEntryEdit): boolean {
   return (
     edit.thesis !== undefined ||
     edit.reviewed !== undefined ||
+    edit.reviewSkipped !== undefined ||
     edit.tradeRating !== undefined ||
-    edit.notes !== undefined
+    edit.notes !== undefined ||
+    edit.reviewAnswers !== undefined
   );
 }
-
 
 function effectiveSummary(
   tradeId: string,
@@ -200,6 +210,9 @@ function effectiveSummary(
     set.thesis = journal.thesis === '' ? null : journal.thesis;
   }
   if (journal.reviewed !== undefined) set.reviewed = journal.reviewed.reviewed;
+  if (journal.reviewSkipped !== undefined) {
+    set.review_skipped = journal.reviewSkipped;
+  }
   if (journal.tradeRating !== undefined) set.rating = journal.tradeRating;
   if (journal.notes !== undefined) set.notes = journal.notes;
   for (const field of FIELD_ORDER) {
@@ -280,7 +293,6 @@ function effectiveSummary(
   ) {
     summary.dividends = structuredClone(input.dividends);
   }
-  
   const customFields = (input.custom_fields ?? []).filter((change, index) => {
     const id = changes.customFields[index].field.id;
     return (
@@ -308,7 +320,6 @@ function effectiveSummary(
     summary.remove_mistakes !== undefined;
   return summary;
 }
-
 
 const MONEY_FIELDS = new Set<string>([
   'risk_amount',
@@ -346,8 +357,10 @@ function displayValue(
         : 'form.field.commission-type.fixed'
     );
   }
+  if (Array.isArray(value)) {
+    return value.length === 0 ? t('actions.value.cleared') : value.join(', ');
+  }
   if (typeof value === 'object') {
-    
     return 'strike' in value
       ? `${value.type.toUpperCase()} ${value.strike} ${value.expiration}`
       : value.time === undefined
@@ -384,6 +397,15 @@ function describeChanges(
       )
     );
   }
+  if (set.review_skipped !== undefined) {
+    lines.push(
+      t(
+        set.review_skipped
+          ? 'actions.trade.review-skipped.skip'
+          : 'actions.trade.review-skipped.unskip'
+      )
+    );
+  }
   if (set.rating !== undefined) {
     lines.push(
       set.rating === null
@@ -399,15 +421,18 @@ function describeChanges(
       field === 'account_id' && value !== null
         ? (entities.account ?? value)
         : field === 'setup_id' && value !== null
-          ? (entities.setup ?? value)
-          : value;
+          ? (entities.setups?.[0] ?? value)
+          : field === 'setup_ids'
+            ? entities.setups
+              ? [...entities.setups]
+              : value
+            : value;
     lines.push(
       t(`actions.trade.set.${field}`, {
         value: displayValue(field, shown, next),
       })
     );
   }
-  
   if (set.currency === undefined && next.currency !== trade.current.currency) {
     lines.push(
       t('actions.trade.set.currency', {
@@ -522,17 +547,13 @@ function describeChanges(
   return lines;
 }
 
-
 function hasPricedLegs(trade: TradeData): boolean {
-  
-  
   return [...(trade.entries ?? []), ...(trade.exits ?? [])].some(
     (leg) =>
       (typeof leg.size === 'number' && leg.size > 0) ||
       (typeof leg.price === 'number' && leg.price > 0)
   );
 }
-
 
 function checkAgainstTrade(
   changes: TradeChanges,
@@ -554,8 +575,6 @@ function checkAgainstTrade(
   checkDetailFields(
     {
       ...set,
-      
-      
       commission:
         set.commission === undefined && current.hasExplicitCommission
           ? current.commission
@@ -588,8 +607,6 @@ function checkAgainstTrade(
   if (set.entry_time !== undefined || set.exit_time !== undefined) {
     const field =
       set.entry_time !== undefined ? 'set.entry_time' : 'set.exit_time';
-    
-    
     if (
       !directPnl ||
       changes.executions !== undefined ||
@@ -603,7 +620,6 @@ function checkAgainstTrade(
     }
   }
 }
-
 
 function addedInstrument(
   instruments: TradeUpdateActionDependencies['instruments'],
@@ -622,7 +638,6 @@ function addedInstrument(
   return { instrument: next.instrument, assetType: next.assetType };
 }
 
-
 export class TradeUpdateAction implements ActionDefinition<'trade.update'> {
   constructor(private readonly deps: TradeUpdateActionDependencies) {}
 
@@ -632,6 +647,10 @@ export class TradeUpdateAction implements ActionDefinition<'trade.update'> {
   ): Promise<ActionPlan<'trade.update'>> {
     const { signal } = context;
     throwIfAborted(signal);
+    const balanceRisk = input.set?.risk_from_balance;
+    if (balanceRisk !== undefined && input.set?.risk_amount !== undefined) {
+      throw new ActionPlanError('invalid_request', 'set.risk_from_balance');
+    }
     let changes = this.resolveChanges(input);
 
     const record = await this.resolveTrade(input.trade_id, signal);
@@ -652,7 +671,6 @@ export class TradeUpdateAction implements ActionDefinition<'trade.update'> {
       changes.set.take_profit !== undefined &&
       record.tradeType !== 'regular'
     ) {
-      
       throw new ActionPlanError('unsupported_capability', 'set.take_profit');
     }
     if (changes.takeProfits !== undefined && record.tradeType !== 'regular') {
@@ -662,12 +680,15 @@ export class TradeUpdateAction implements ActionDefinition<'trade.update'> {
     if (lookup.account === null) {
       throw new ActionPlanError('not_found', 'set.account_id');
     }
-    if (lookup.setup === null) {
-      throw new ActionPlanError('not_found', 'set.setup_id');
+    if (lookup.setups === null) {
+      throw new ActionPlanError(
+        'not_found',
+        changes.set.setup_ids === undefined ? 'set.setup_id' : 'set.setup_ids'
+      );
     }
     const entities: ResolvedEntities = {
       account: lookup.account,
-      setup: lookup.setup,
+      setups: lookup.setups,
     };
     if (changes.set.take_profit !== undefined) {
       await this.validateSingleTakeProfit(record, signal);
@@ -685,6 +706,16 @@ export class TradeUpdateAction implements ActionDefinition<'trade.update'> {
       (current.stopLosses?.length ?? 0) > 1
     ) {
       throw new ActionPlanError('unsupported_capability', 'set.stop_loss');
+    }
+    if (
+      changes.set.setup_id !== undefined &&
+      (current.setup?.length ?? 0) > 1
+    ) {
+      throw new ActionPlanError(
+        'unsupported_capability',
+        'set.setup_id',
+        'trade_has_multiple_setups'
+      );
     }
     if (isTradeExecutionOwnedBySync(current)) {
       if (changes.executions)
@@ -707,7 +738,6 @@ export class TradeUpdateAction implements ActionDefinition<'trade.update'> {
     checkAgainstTrade(changes, current, record.tradeType);
     const changeContext = this.changeContext();
     if (affectsForexConversion(changes)) {
-      
       const unresolved = applyChanges(
         current,
         changes,
@@ -732,6 +762,20 @@ export class TradeUpdateAction implements ActionDefinition<'trade.update'> {
     const applied = applyChanges(current, changes, entities, changeContext);
     if (!applied)
       throw new ActionPlanError('unsupported_capability', 'set.take_profit');
+    if (balanceRisk) {
+      const amount = await planRiskFromBalance({
+        trade: applied,
+        input: balanceRisk,
+        getAccounts: this.deps.getRiskAccounts,
+        resolveAccountId: (id) =>
+          this.deps.entityIdentityService.resolveAccountId(id),
+        currency: changeContext.globalCurrency,
+        field: 'set.risk_from_balance',
+      });
+      throwIfAborted(signal);
+      changes.set.risk_amount = amount;
+      applied.riskAmount = amount;
+    }
     const next = prepareWrite(applied, changes, record.tradeType, current);
     if (!next) {
       throw new ActionPlanError(
@@ -750,7 +794,6 @@ export class TradeUpdateAction implements ActionDefinition<'trade.update'> {
       changes.set.unrealized_price_snapshot !== null &&
       !isTradeOpenWithContext(next)
     ) {
-      
       throw new ActionPlanError(
         'invalid_request',
         'set.unrealized_price_snapshot'
@@ -766,6 +809,17 @@ export class TradeUpdateAction implements ActionDefinition<'trade.update'> {
       changes.journal.notes,
       signal
     );
+    const reviewAnswers =
+      changes.reviewAnswers === undefined
+        ? null
+        : await planTradeReviewAnswers({
+            requested: changes.reviewAnswers,
+            file: record.file,
+            content: await this.deps.tradeService.readTradeContent(record.file),
+            source: this.deps.tradeReview,
+            signal,
+          });
+    throwIfAborted(signal);
     const fieldsSummary = effectiveSummary(
       record.tradeId,
       revision.tradeRevision,
@@ -784,6 +838,10 @@ export class TradeUpdateAction implements ActionDefinition<'trade.update'> {
       next,
       effectiveJournalEdit(changes, current, currentNotes, '')
     );
+    if (reviewAnswers) {
+      summary.review_answers = structuredClone(reviewAnswers.requested);
+      summary.effective = true;
+    }
 
     return {
       target: `trade:${record.tradeId}`,
@@ -805,6 +863,15 @@ export class TradeUpdateAction implements ActionDefinition<'trade.update'> {
             ])
           ),
           { current, next }
+        ).concat(
+          (reviewAnswers?.labels ?? []).map(({ label, cleared }) =>
+            t(
+              cleared
+                ? 'actions.trade.review-answer.clear'
+                : 'actions.trade.review-answer.set',
+              { question: label }
+            )
+          )
         ),
       },
       baseContent:
@@ -824,6 +891,7 @@ export class TradeUpdateAction implements ActionDefinition<'trade.update'> {
           revision,
           effective: summary.effective,
           fieldsEffective: fieldsSummary.effective,
+          reviewAnswers,
           origin: context.origin,
           signal: executionSignal,
         }),
@@ -843,7 +911,6 @@ export class TradeUpdateAction implements ActionDefinition<'trade.update'> {
     };
   }
 
-  
   private changeContext(): TradeChangeContext {
     return {
       calculateCommission: this.deps.calculateCommission,
@@ -858,13 +925,12 @@ export class TradeUpdateAction implements ActionDefinition<'trade.update'> {
   private async execute(frozen: {
     record: AgentTradeIdentityRecord;
     changes: TradeChanges;
-    
     adds?: { instrument: string; assetType: string };
     wireCustomFields: NonNullable<TradeUpdateInput['custom_fields']>;
     revision: { tradeRevision: number; contentRevision: string };
     effective: boolean;
-    
     fieldsEffective: boolean;
+    reviewAnswers: TradeReviewAnswerPlan | null;
     origin: ActionPlanContext['origin'];
     signal: AbortSignal;
   }): Promise<ActionExecution<'trade.update'>> {
@@ -878,7 +944,6 @@ export class TradeUpdateAction implements ActionDefinition<'trade.update'> {
       throw new ActionExecutionError('conflict', false);
     }
     if (!frozen.effective) {
-      
       const current =
         await this.deps.tradeService.getCurrentTradeMutationRevision(
           record.file.path
@@ -914,11 +979,10 @@ export class TradeUpdateAction implements ActionDefinition<'trade.update'> {
     );
     if (!applied)
       throw new ActionExecutionError('unsupported_operation', false);
-    
     const next = prepareWrite(applied, changes, record.tradeType, current);
     if (!next) throw new ActionExecutionError('conflict', false);
     let previousContent: string | undefined;
-    if (changes.journal.notes !== undefined) {
+    if (changes.journal.notes !== undefined || frozen.reviewAnswers) {
       try {
         previousContent = await this.deps.tradeService.readTradeContent(
           record.file
@@ -935,9 +999,7 @@ export class TradeUpdateAction implements ActionDefinition<'trade.update'> {
       previousContent === undefined ? undefined : userNotes(previousContent),
       new Date().toISOString()
     );
-    
-    
-    
+    if (frozen.reviewAnswers) journal.reviewAnswers = frozen.reviewAnswers.edit;
     const latest = await this.deps.tradeService.getCurrentTradeMutationRevision(
       record.file.path
     );
@@ -949,12 +1011,9 @@ export class TradeUpdateAction implements ActionDefinition<'trade.update'> {
       throw new ActionExecutionError('conflict', false);
     }
     if (!frozen.fieldsEffective && !hasJournalEdit(journal)) {
-      
       throw new ActionExecutionError('conflict', false);
     }
     await this.addCreatedOptions(frozen.wireCustomFields, changes);
-    
-    
     if (
       frozen.adds &&
       !this.deps.instruments.has(frozen.adds.instrument, frozen.adds.assetType)
@@ -975,9 +1034,6 @@ export class TradeUpdateAction implements ActionDefinition<'trade.update'> {
       revision: revision.tradeRevision,
     };
     const journaled = hasJournalEdit(journal);
-    
-    
-    
     let fieldsBase = { previous: current, next, expected: revision };
     if (journaled) {
       const written = await this.writeJournal(record, journal, revision);
@@ -1004,7 +1060,6 @@ export class TradeUpdateAction implements ActionDefinition<'trade.update'> {
       trade_id: record.tradeId,
       trade_revision: receipt.revision,
     };
-    
     if (frozen.origin !== 'agent') {
       return new ActionExecution(result, { restoreInput: null });
     }
@@ -1013,14 +1068,17 @@ export class TradeUpdateAction implements ActionDefinition<'trade.update'> {
       await this.captureUndo(
         record,
         receipt,
-        { trade: current, content: previousContent },
+        {
+          trade: current,
+          content: previousContent,
+          reviewAnswers: frozen.reviewAnswers?.previous,
+        },
         changes,
         signal
       )
     );
   }
 
-  
   private async afterJournal(
     record: AgentTradeIdentityRecord,
     changes: TradeChanges,
@@ -1052,7 +1110,6 @@ export class TradeUpdateAction implements ActionDefinition<'trade.update'> {
     return { previous, next, expected };
   }
 
-  
   private async writeTradeFields(
     record: AgentTradeIdentityRecord,
     base: {
@@ -1092,7 +1149,6 @@ export class TradeUpdateAction implements ActionDefinition<'trade.update'> {
     }
   }
 
-  
   private async writeJournal(
     record: AgentTradeIdentityRecord,
     journal: TradeJournalEntryEdit,
@@ -1115,7 +1171,6 @@ export class TradeUpdateAction implements ActionDefinition<'trade.update'> {
     }
   }
 
-  
   private async readNotesForEdit(
     record: AgentTradeIdentityRecord,
     notes: string | undefined,
@@ -1124,8 +1179,6 @@ export class TradeUpdateAction implements ActionDefinition<'trade.update'> {
     if (notes === undefined) return undefined;
     const content = await this.deps.tradeService.readTradeContent(record.file);
     throwIfAborted(signal);
-    
-    
     if (textLength(userNotes(content)) > MAX_TEXT) {
       throw new ActionPlanError('unsupported_capability', 'set.notes');
     }
@@ -1140,19 +1193,19 @@ export class TradeUpdateAction implements ActionDefinition<'trade.update'> {
     return userNotes(content);
   }
 
-  
   private async captureUndo(
     record: AgentTradeIdentityRecord,
     receipt: { path: string; revision: number },
-    previous: { trade: TradeData; content?: string },
+    previous: {
+      trade: TradeData;
+      content?: string;
+      reviewAnswers?: WireReviewAnswers;
+    },
     requested: TradeChanges,
     signal: AbortSignal
   ): Promise<ActionExecution<'trade.update'>['undo']> {
     const { tradeService } = this.deps;
     try {
-      
-      
-      
       const edit = await tradeService.getTradeEditRevision(receipt.path);
       const after = await tradeService.getCurrentTradeMutationRevision(
         receipt.path
@@ -1193,6 +1246,9 @@ export class TradeUpdateAction implements ActionDefinition<'trade.update'> {
             previous.content === undefined || writtenContent === undefined
               ? undefined
               : { previous: previous.content, written: writtenContent },
+          ...(previous.reviewAnswers
+            ? { reviewAnswers: previous.reviewAnswers }
+            : {}),
           signal,
         }
       );
@@ -1209,10 +1265,9 @@ export class TradeUpdateAction implements ActionDefinition<'trade.update'> {
     tradeId: string,
     signal: AbortSignal
   ): Promise<AgentTradeIdentityRecord | undefined> {
-    const catalog =
-      await this.deps.tradeIdentityService.listTradeIdentitiesStrict();
+    const record = await this.deps.tradeIdentityService.resolveTradeId(tradeId);
     throwIfAborted(signal);
-    return catalog.find((record) => record.tradeId === tradeId);
+    return record ?? undefined;
   }
 
   private async readTrade(
@@ -1226,41 +1281,47 @@ export class TradeUpdateAction implements ActionDefinition<'trade.update'> {
     return data;
   }
 
-  
   private async resolveEntities(
     changes: TradeChanges,
     signal: AbortSignal
   ): Promise<EntityLookup> {
     const accountId = changes.set.account_id;
     const setupId = changes.set.setup_id;
+    const setupIds =
+      setupId === undefined || setupId === null
+        ? changes.set.setup_ids
+        : [setupId];
     let account: string | null | undefined;
-    let setup: string | null | undefined;
+    let setups: string[] | null | undefined;
     if (accountId !== undefined && accountId !== null) {
       account =
         await this.deps.entityIdentityService.resolveAccountId(accountId);
       throwIfAborted(signal);
     }
-    if (setupId !== undefined && setupId !== null) {
-      setup = await this.deps.entityIdentityService.resolveSetupId(setupId);
-      throwIfAborted(signal);
+    if (setupIds !== undefined) {
+      setups = [];
+      for (const id of setupIds) {
+        const name = await this.deps.entityIdentityService.resolveSetupId(id);
+        throwIfAborted(signal);
+        if (name === null) return { account, setups: null };
+        setups.push(name);
+      }
     }
-    return { account, setup };
+    return { account, setups };
   }
 
   private async validateSingleTakeProfit(
     record: AgentTradeIdentityRecord,
     signal: AbortSignal
   ): Promise<void> {
-    const rows = await this.deps.tradeService.getTradeData({ fresh: true });
+    const row = await this.deps.tradeIdentityService.readTradeSource(record);
     throwIfAborted(signal);
-    const row = rows.find((candidate) => candidate.path === record.file.path);
     if (!row) throw new ActionPlanError('not_found', 'trade_id');
     if (Array.isArray(row.takeProfits) && row.takeProfits.length > 1) {
       throw new ActionPlanError('unsupported_capability', 'set.take_profit');
     }
   }
 
-  
   private async addCreatedOptions(
     wire: NonNullable<TradeUpdateInput['custom_fields']>,
     changes: TradeChanges
@@ -1283,8 +1344,6 @@ export class TradeUpdateAction implements ActionDefinition<'trade.update'> {
       throw new ActionExecutionError('conflict', false);
     }
     try {
-      
-      
       for (const change of current) {
         for (const option of change.createdOptions) {
           await this.deps.customFields.addFieldOption(change.field.id, option);
@@ -1295,7 +1354,6 @@ export class TradeUpdateAction implements ActionDefinition<'trade.update'> {
     }
   }
 
-  
   private canonicalizeAddedTags(changes: TradeChanges): TradeChanges {
     if (changes.addTags.length === 0) return changes;
     return {
@@ -1308,7 +1366,6 @@ export class TradeUpdateAction implements ActionDefinition<'trade.update'> {
     };
   }
 
-  
   private canonicalizeAddedMistakes(changes: TradeChanges): TradeChanges {
     if (changes.addMistakes.length === 0) return changes;
     return {

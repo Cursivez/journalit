@@ -3,7 +3,9 @@ import { ECONOMIC_CALENDAR_VIEW_TYPE } from '../views/EconomicCalendarView';
 import { GuideRegistry } from './GuideRegistry';
 import {
   ECONOMIC_CALENDAR_FILTERS_TARGET_ID,
+  ECONOMIC_CALENDAR_IMPACT_TARGET_ID,
   ECONOMIC_CALENDAR_MAIN_GUIDE_ID,
+  ECONOMIC_CALENDAR_MAIN_GUIDE_TEACHES_IMPACT_SINCE,
   ECONOMIC_CALENDAR_MANUAL_IMPORT_TARGET_ID,
   ECONOMIC_CALENDAR_RESTORE_TARGET_ID,
   ECONOMIC_CALENDAR_SETTINGS_TARGET_ID,
@@ -15,10 +17,8 @@ export function registerEconomicCalendarMainGuide(
   guideRegistry.registerGuide({
     id: ECONOMIC_CALENDAR_MAIN_GUIDE_ID,
     viewType: ECONOMIC_CALENDAR_VIEW_TYPE,
-    version: 2,
+    version: ECONOMIC_CALENDAR_MAIN_GUIDE_TEACHES_IMPACT_SINCE,
     autoShow: true,
-    
-    
     resolvedByView: true,
     priority: 100,
     initialStepId: 'intro',
@@ -37,6 +37,13 @@ export function registerEconomicCalendarMainGuide(
         progression: 'manual',
         targetId: ECONOMIC_CALENDAR_FILTERS_TARGET_ID,
         skipIfTargetMissing: false,
+      },
+      {
+        id: 'impact',
+        title: t('economicCalendar.guide.impact.title'),
+        description: t('economicCalendar.guide.impact.description'),
+        progression: 'manual',
+        targetId: ECONOMIC_CALENDAR_IMPACT_TARGET_ID,
       },
       {
         id: 'settings',

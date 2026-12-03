@@ -22,7 +22,6 @@ import {
   isExecutableRule,
 } from './PropChallengeRuleReview';
 
-
 const PROP_CHALLENGE_WARNING_THRESHOLD = 0.8;
 
 export type PropChallengePhaseEvaluationStatus =
@@ -48,7 +47,6 @@ interface ProfitTargetRuleEvaluation extends RuleEvaluationBase {
   kind: 'profit_target';
   targetBalance: number;
   targetReached: boolean;
-  
   targetNeedsBalance: boolean;
 }
 
@@ -56,17 +54,11 @@ interface DrawdownRuleEvaluation extends RuleEvaluationBase {
   kind: 'drawdown';
   mode: Extract<PropChallengeRule, { kind: 'drawdown' }>['mode'];
   currentFloor: number;
-  
   maximumUsed: number;
-  
   limit: number;
-  
   currentUsed: number;
-  
   currentBufferWarning: boolean;
-  
   floorLocked: boolean;
-  
   firmFloorRecordedAt?: Date;
 }
 
@@ -82,13 +74,9 @@ interface DailyLossLimitRuleEvaluation extends RuleEvaluationBase {
   kind: 'daily_loss_limit';
   breachAction: 'fail' | 'suspend_until_next_session';
   dailyUsage: DailyLossUsage[];
-  
   currentTradingDay: string;
-  
   currentTradingDayMaximumLoss: number;
-  
   currentTradingDayBreached: boolean;
-  
   currentTradingDayWarning: boolean;
 }
 
@@ -123,7 +111,6 @@ interface ConsistencyRuleEvaluation extends RuleEvaluationBase {
   bestDayProfit: number;
   bestDayPercent: number;
   totalProfit: number;
-  
   requiredTotalProfit: number;
 }
 
@@ -150,7 +137,6 @@ export function hasFundedLimitWarning(
   );
 }
 
-
 export function isUnconfirmedTerm(rule: PropChallengeRuleEvaluation): boolean {
   return rule.kind === 'manual_review' && rule.target === 0;
 }
@@ -162,7 +148,6 @@ function isFundedRiskWarning(rule: PropChallengeRuleEvaluation): boolean {
       ? rule.currentTradingDayWarning
       : false;
 }
-
 
 export function isReviewOnlyWarning(
   rules: readonly PropChallengeRuleEvaluation[],
@@ -234,7 +219,6 @@ export interface PropChallengePhaseEvaluation {
   >;
   rules: PropChallengeRuleEvaluation[];
   failure?: PropChallengeFailure;
-  
   targetReachedAt?: Date;
   failureAfterTargetReached: boolean;
 }
@@ -249,7 +233,6 @@ interface PropChallengeRuleEngineInput {
 }
 
 type ScopedEvent = {
-  
   source?: AccountTransaction;
   date: Date;
   amount: number;
@@ -260,7 +243,6 @@ type ScopedEvent = {
   payoutAftermath?: NonNullable<
     PropChallengePhase['payoutPolicy']
   >['afterPayout'];
-  
   drawdownFloor?: { ruleId: string; floor: number };
 };
 
@@ -322,12 +304,6 @@ function transactionOwnedByPhase(
       );
     }
   }
-  
-  
-  
-  
-  
-  
   if (!withinRange(transaction.date, start, end)) return false;
   const startsHere = transaction.date.getTime() === start;
   if (!startsHere) return true;
@@ -338,7 +314,6 @@ function transactionOwnedByPhase(
       Date.parse(candidate.completedAt) === start
   );
 }
-
 
 export function doesPhaseOwnTransaction(
   transaction: AccountTransaction,
@@ -364,7 +339,6 @@ function scopeInput(
   evaluatedAt: Date
 ): {
   events: ScopedEvent[];
-  
   drawdownEvents: ScopedEvent[];
   closedTrades: ScopedTrade[];
   positionTrades: ScopedTrade[];
@@ -407,8 +381,6 @@ function scopeInput(
         : {}),
     });
   }
-  
-  
   for (const adjustment of input.phase.balanceAdjustments ?? []) {
     const date = new Date(adjustment.recordedAt);
     if (date.getTime() > end) continue;
@@ -453,9 +425,6 @@ function scopeInput(
     )
     .sort((left, right) => left.closedAt.getTime() - right.closedAt.getTime());
 
-  
-  
-  
   const floorEvents: ScopedEvent[] = [];
   for (const adjustment of input.phase.drawdownFloorAdjustments ?? []) {
     const date = new Date(adjustment.recordedAt);
@@ -478,7 +447,6 @@ function scopeInput(
   return { events, drawdownEvents, closedTrades, positionTrades };
 }
 
-
 function waivedThrough(phase: PropChallengePhase, ruleId: string): number {
   let through = Number.NEGATIVE_INFINITY;
   for (const waiver of phase.waivedFailures ?? []) {
@@ -498,16 +466,13 @@ function applyTrailingFloorLock(
     : Math.min(candidate, lockAtBalance);
 }
 
-
 function evaluateDrawdown(
   rule: Extract<PropChallengeRule, { kind: 'drawdown' }>,
   phase: PropChallengePhase,
   events: readonly ScopedEvent[],
   cutoffTime?: string,
   revision?: PropChallengePolicyRevision,
-  
   endedUnderFloorBefore?: boolean,
-  
   floorTrace?: Map<ScopedEvent, number>
 ): DrawdownRuleEvaluation {
   let balance = phase.startingBalance;
@@ -516,8 +481,6 @@ function evaluateDrawdown(
   let lowestBuffer = balance - floor;
   let breachDate: Date | undefined;
   const breachesAfter = waivedThrough(phase, rule.id);
-  
-  
   let insideWaivedBreach = false;
   let trailingFloorLocked = false;
   let firmFloorRecordedAt: Date | undefined;
@@ -541,12 +504,6 @@ function evaluateDrawdown(
     trailingFloorLocked = transition.locked;
     lowestBuffer = balance - floor;
     if (lowestBuffer <= 0) {
-      
-      
-      
-      
-      
-      
       const continuesWaivedExcursion =
         breachesAfter !== Number.NEGATIVE_INFINITY &&
         (carriedRevision !== revision || endedUnderFloorBefore !== false);
@@ -560,16 +517,8 @@ function evaluateDrawdown(
 
   const inspectPoint = (event: ScopedEvent) => {
     if (event.drawdownFloor) {
-      
-      
       if (event.drawdownFloor.ruleId !== rule.id || rule.mode === 'static')
         return;
-      
-      
-      
-      
-      
-      
       if (event.drawdownFloor.floor < floor) trailingFloorLocked = false;
       floor = event.drawdownFloor.floor;
       highestBalance = floor + rule.amount;
@@ -581,7 +530,6 @@ function evaluateDrawdown(
         ? phase.startingBalance
         : balance + event.amount;
     if (payoutAftermath?.drawdownAction === 'raise_to_starting_balance') {
-      
       if (floor < phase.startingBalance) {
         floor = phase.startingBalance;
         trailingFloorLocked = true;
@@ -658,9 +606,6 @@ function evaluateDrawdown(
   const currentBuffer = balance - floor;
   const maximumUsed = Math.max(0, rule.amount - lowestBuffer);
   const progress = rule.amount > 0 ? maximumUsed / rule.amount : 0;
-  
-  
-  
   const currentUsed = Math.max(0, rule.amount - currentBuffer);
   const currentProgress = rule.amount > 0 ? currentUsed / rule.amount : 0;
   return {
@@ -765,8 +710,6 @@ function evaluateDailyLoss(
   let maximumUsageRatio = 0;
   let breachDate: Date | undefined;
   const breachesAfter = waivedThrough(phase, rule.id);
-  
-  
   const waivedTradingDay =
     breachesAfter === Number.NEGATIVE_INFINITY
       ? undefined
@@ -896,8 +839,6 @@ function evaluateDailyLoss(
     });
   }
 
-  
-  
   const currentTradingDay = tradingDayKey(now, cutoffTime);
   const currentTradingDayUsage = dailyUsage.find(
     (usage) => usage.tradingDay === currentTradingDay
@@ -930,9 +871,6 @@ function evaluateDailyLoss(
     current: worstLoss,
     target: currentLimit,
     progress,
-    
-    
-    
     remaining: Math.max(0, currentLimit - currentTradingDayMaximumLoss),
     satisfied: !breached,
     breached,
@@ -973,9 +911,6 @@ function evaluateRule(
 ): PropChallengeRuleEvaluation {
   switch (rule.kind) {
     case 'profit_target': {
-      
-      
-      
       const resolvedTarget = resolvePhaseProfitTarget(
         rule,
         phase.startingBalance
@@ -1012,11 +947,6 @@ function evaluateRule(
       };
     }
     case 'minimum_trading_days': {
-      
-      
-      
-      
-      
       const tradingDays = Array.from(
         new Set(
           positionTrades.map(({ closedAt }) =>
@@ -1067,7 +997,6 @@ function evaluateRule(
         current += event.amount;
         peakProfit = Math.max(peakProfit, current);
       }
-      
       const reviewRequired =
         rule.amount === undefined || peakProfit >= rule.amount;
       return {
@@ -1083,8 +1012,6 @@ function evaluateRule(
           : Math.max(0, (rule.amount ?? 0) - current),
         satisfied: false,
         breached: false,
-        
-        
         warning: rule.amount !== undefined && reviewRequired,
       };
     }
@@ -1116,8 +1043,6 @@ function evaluateRule(
       const dailyProfits = Array.from(groupedTradePnl.values()).map((events) =>
         events.reduce((sum, event) => sum + event.amount, 0)
       );
-      
-      
       const strict = rule.comparison === 'strictly_below';
       const profits = strict
         ? dailyProfits.map((profit) => Math.round(profit * 100))
@@ -1230,7 +1155,6 @@ function withdrawalCreditThrough(eventsToDate: readonly ScopedEvent[]): number {
   );
 }
 
-
 function findTargetReachedAt(
   rules: readonly PropChallengeRule[],
   events: readonly ScopedEvent[],
@@ -1247,12 +1171,6 @@ function findTargetReachedAt(
   const dailyCapAmounts = rules.flatMap((rule) =>
     rule.kind === 'daily_profit_cap' ? [rule.amount] : []
   );
-  
-  
-  
-  
-  
-  
   for (const { date } of events) {
     const eventsToDate = eventsThrough(events, date);
     const profit = objectiveProfitThrough(
@@ -1291,12 +1209,8 @@ function withTargetReachFacts(
 function evaluateSinglePolicy(
   input: PropChallengeRuleEngineInput,
   revision?: PropChallengePolicyRevision,
-  
   endedUnderFloor?: ReadonlySet<string>
 ): PropChallengePhaseEvaluation {
-  
-  
-  
   const evaluatedAt = input.now ?? new Date();
   const { events, drawdownEvents, closedTrades, positionTrades } = scopeInput(
     input,
@@ -1305,10 +1219,6 @@ function evaluateSinglePolicy(
   const currentBalance =
     input.phase.startingBalance +
     events.reduce((sum, event) => sum + event.amount, 0);
-  
-  
-  
-  
   const phaseRules: ExecutablePropChallengeRule[] = [];
   for (const rule of input.phase.rules) {
     if (!rule.enabled || !isExecutableRule(rule)) continue;
@@ -1498,8 +1408,6 @@ function evaluateSinglePolicy(
   );
 }
 
-
-
 export function propChallengePhaseBalancesAfter(
   input: PropChallengeRuleEngineInput
 ): ReadonlyMap<AccountTransaction, number> {
@@ -1515,14 +1423,10 @@ export function propChallengePhaseBalancesAfter(
 export interface PropChallengeBalanceTimelinePoint {
   date: Date;
   balance: number;
-  
   transaction?: AccountTransaction;
-  
   firmFloor?: true;
-  
   drawdownFloor?: number;
 }
-
 
 function shownDrawdownRule(
   rules: readonly PropChallengeRule[]
@@ -1532,7 +1436,6 @@ function shownDrawdownRule(
       rule.enabled && isAuthoritativeDrawdown(rule) && rule.amount > 0
   );
 }
-
 
 export function propChallengePhaseBalanceTimeline(
   input: PropChallengeRuleEngineInput
@@ -1610,7 +1513,6 @@ export class InactivePropChallengeBalanceError extends Error {
   }
 }
 
-
 export function calibratePropChallengeBalance(
   input: PropChallengeRuleEngineInput,
   liveBalance: number | null
@@ -1635,7 +1537,6 @@ export function calibratePropChallengeBalance(
       (event) =>
         event.source && event.date.getTime() >= Date.parse(last.recordedAt)
     );
-  
   if (last && !hasActivityAfterLast) {
     adjustments.pop();
     const amount = normalizeLiveBalanceAdjustment(last.amount + delta);
@@ -1663,7 +1564,6 @@ export type TrailingDrawdownRule = Extract<
   mode: 'eod_trailing' | 'intraday_trailing';
 };
 
-
 export function trailingDrawdownForFirmFloor(
   phase: PropChallengePhase,
   now: Date
@@ -1677,7 +1577,6 @@ export function trailingDrawdownForFirmFloor(
   );
 }
 
-
 export function latestPropChallengeDrawdownFloor(
   phase: PropChallengePhase,
   ruleId: string
@@ -1685,7 +1584,6 @@ export function latestPropChallengeDrawdownFloor(
   const adjustments = phase.drawdownFloorAdjustments ?? [];
   return adjustments[latestFloorIndex(adjustments, ruleId)];
 }
-
 
 export function setPropChallengeDrawdownFloor(
   input: PropChallengeRuleEngineInput,
@@ -1709,7 +1607,6 @@ export function setPropChallengeDrawdownFloor(
   return { ...input.phase, drawdownFloorAdjustments: adjustments };
 }
 
-
 export function removeLatestPropChallengeDrawdownFloor(
   phase: PropChallengePhase,
   ruleId: string
@@ -1728,8 +1625,6 @@ export function evaluatePropChallengePhase(
   input: PropChallengeRuleEngineInput
 ): PropChallengePhaseEvaluation {
   const result = evaluatePhasePolicies(input);
-  
-  
   return input.phase.status === 'failed'
     ? { ...result, status: 'failed' }
     : result;
@@ -1746,9 +1641,6 @@ function evaluatePhasePolicies(
   );
   let result: PropChallengePhaseEvaluation | undefined;
   let firstFailure: PropChallengePhaseEvaluation['failure'];
-  
-  
-  
   let endedUnderFloor: Set<string> | undefined;
   for (const [index, revision] of history.entries()) {
     if (Date.parse(revision.effectiveAt) > end) break;

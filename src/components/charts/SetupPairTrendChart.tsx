@@ -48,10 +48,6 @@ export const SetupPairTrendChart: React.FC<SetupPairTrendChartProps> = ({
     (rawMax - rawMin) * 0.12,
     displayKind === 'pnl' ? 50 : 0.5
   );
-  
-  
-  
-  
   const axisMin =
     baseline === 1 ? 0 : rawMin >= baseline ? baseline : rawMin - padding;
   const axisMax = rawMax <= baseline ? baseline + padding : rawMax + padding;
@@ -338,7 +334,6 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 const MAX_TRADE_TICKS = 6;
-
 
 function wholeTradeTicks(points: readonly SetupPairTrendPoint[]): number[] {
   if (points.length === 0) return [];

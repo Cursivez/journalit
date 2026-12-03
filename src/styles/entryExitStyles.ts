@@ -1,5 +1,3 @@
-
-
 export const ENTRY_EXIT_STYLES = `
     
     .trade-form-view-container .entries-section,
@@ -43,7 +41,7 @@ export const ENTRY_EXIT_STYLES = `
       color: var(--text-on-accent);
       font-size: 12px;
       padding: 2px 6px;
-      border-radius: 10px;
+      border-radius: var(--journalit-radius-sm);
       margin-left: 8px;
     }
 
@@ -130,7 +128,11 @@ export const ENTRY_EXIT_STYLES = `
       margin-bottom: 12px;
     }
 
-    .trade-form-view-container .journalit-direct-pnl-value-field,
+    .trade-form-view-container .journalit-direct-pnl-value-field {
+      width: 180px;
+      max-width: 100%;
+    }
+
     .trade-form-view-container .journalit-direct-pnl-value-field .inputContainer {
       width: 100%;
     }

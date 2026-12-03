@@ -20,8 +20,6 @@ function applyAnnotationDraft(
   draft: ImageAnnotation
 ): ImageAnnotations {
   const normalized = normalizeImageAnnotation(draft);
-  
-  
   const hadExistingEntry = imagePath in annotations;
   const nextAnnotations = { ...annotations };
   if (hasVisibleImageAnnotation(normalized) || hadExistingEntry) {
@@ -111,8 +109,6 @@ export function useTradeAttachmentAnnotations({
   const saveFullscreenAnnotation = useCallback(
     (imagePath: string, annotation: ImageAnnotation) => {
       applyDraft(imagePath, annotation);
-      
-      
       if (
         editingImagePath &&
         editingImagePath !== imagePath &&

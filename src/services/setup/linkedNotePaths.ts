@@ -34,3 +34,16 @@ export function replaceSetupLinkedNotePath(
     )
   );
 }
+
+export function prioritizeSetupLinkedNote(
+  linkedNotes: string[],
+  notePath: string
+): string[] {
+  const noteKey = normalizeSetupLinkedNotePath(notePath);
+  return [
+    notePath,
+    ...linkedNotes.filter(
+      (path) => normalizeSetupLinkedNotePath(path) !== noteKey
+    ),
+  ];
+}

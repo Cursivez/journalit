@@ -1,9 +1,7 @@
-
 import { ItemView } from 'obsidian';
 import { t } from '../../lang/helpers';
 
 export const DASHBOARD_VIEW_TYPE = 'journalit-dashboard-view';
-
 
 export class LegacyDashboardRedirectView extends ItemView {
   getViewType(): string {

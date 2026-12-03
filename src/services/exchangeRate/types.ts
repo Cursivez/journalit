@@ -1,7 +1,4 @@
-
-
 import type { BreakEvenAccountBalanceSnapshot } from '../trade/core/BreakEvenAccountBalance';
-
 
 export interface FrankfurterResponse {
   amount: number;
@@ -10,36 +7,22 @@ export interface FrankfurterResponse {
   rates: Record<string, number>;
 }
 
-
 export interface CachedExchangeRates {
-  
   baseCurrency: string;
-  
   rates: Record<string, number>;
-  
   rateDate: string;
-  
   cachedAt: number;
 }
 
-
 export interface ConvertedPnL {
-  
   total: number;
-  
   baseCurrency: string;
-  
   fullyConverted: boolean;
-  
   unconvertedCurrencies: string[];
-  
   originalByCurrency: Record<string, number>;
-  
   convertedByCurrency: Record<string, number>;
-  
   rateDate: string;
 }
-
 
 const FRANKFURTER_SUPPORTED_CURRENCIES = [
   'AUD',
@@ -77,7 +60,6 @@ const FRANKFURTER_SUPPORTED_CURRENCIES = [
 
 type FrankfurterCurrency = (typeof FRANKFURTER_SUPPORTED_CURRENCIES)[number];
 
-
 export function isFrankfurterSupported(
   currency: string
 ): currency is FrankfurterCurrency {
@@ -85,7 +67,6 @@ export function isFrankfurterSupported(
     (supportedCurrency) => supportedCurrency === currency
   );
 }
-
 
 export interface ConvertibleTrade {
   pnl?: number | null;
@@ -98,72 +79,40 @@ export interface ConvertibleTrade {
   fees?: number;
   rebate?: number;
   dividends?: Array<{ amount?: number | null }>;
-  
   riskAmount?: number;
-  
   mae?: number;
-  
   mfe?: number;
-  
   originalMaeBeforeConversion?: number;
-  
   originalMfeBeforeConversion?: number;
-  
   maeAmountDerivedFromPrice?: boolean;
-  
   mfeAmountDerivedFromPrice?: boolean;
-  
   maeTicksBeforeConversion?: number;
-  
   mfeTicksBeforeConversion?: number;
-  
   maePrice?: number;
-  
   mfePrice?: number;
-  
   breakEvenAccountCurrentBalanceSnapshots?: BreakEvenAccountBalanceSnapshot[];
   breakEvenAccountCurrentBalance?: number;
-  
   breakEvenAccountCurrentBalanceCurrency?: string;
-  
   breakEvenAccountCurrentBalanceTotal?: number;
-  
   breakEvenAccountCurrentBalanceTotalCurrency?: string;
-  
   brokerBaseCurrencyPnl?: number | null;
-  
   brokerBaseCurrency?: string;
-  
   brokerBaseCurrencyPnlSource?: string;
-  
   unrealizedPriceSnapshot?: number | null;
-  
   fxRate?: number;
-  
   fxRateBaseCurrency?: string;
 }
 
-
 export interface ConvertedTradesResult<T extends ConvertibleTrade> {
-  
   trades: T[];
-  
   excludedTrades: T[];
-  
   baseCurrency: string;
-  
   rateDate: string;
-  
   unconvertedCurrencies: string[];
-  
   partiallyConvertedCurrencies?: string[];
-  
   originalTradeCount: number;
-  
   convertedTradeCount: number;
-  
   brokerBaseCurrencyTradeCount?: number;
-  
   manualFxRateTradeCount?: number;
 }
 

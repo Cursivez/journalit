@@ -12,7 +12,6 @@ import {
   ACCOUNT_DASHBOARD_MODE_SWITCH_TARGET_ID,
 } from './accountDashboardGuideIds';
 
-
 export function registerAccountDashboardMainGuide(
   guideRegistry: GuideRegistry
 ): void {
@@ -46,7 +45,6 @@ export function registerAccountDashboardMainGuide(
         targetId: ACCOUNT_DASHBOARD_METRICS_TARGET_ID,
       },
       {
-        
         id: 'monthly-returns',
         title: t('account-dashboard.guide.main.monthly-returns.title'),
         description: t(

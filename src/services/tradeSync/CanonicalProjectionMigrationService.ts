@@ -18,6 +18,7 @@ import {
   SAMPLE_INSTANCE_FRONTMATTER_KEY,
 } from '../../demo/DemoOwnership';
 import { DemoSyncGate } from '../../demo/DemoSyncGate';
+import { processFrontmatter } from '../../utils/frontmatterWrite';
 
 const CANONICAL_PROJECTION_SCHEMA_VERSION = 1;
 const CANONICAL_PROJECTION_MIGRATION_VERSION = 4;
@@ -148,9 +149,6 @@ function projectionIdentity(
   ) {
     return null;
   }
-  
-  
-  
   if (!hasIndependentOwnershipMarker) return null;
   throw new Error(`Invalid projection identity in ${filePath}`);
 }
@@ -272,8 +270,6 @@ export class CanonicalProjectionMigrationService {
           frontmatter,
           file.path,
           journalFolderPath,
-          
-          
           MIGRATABLE_CUSTOM_FIELD_KEYS
         )
       ) {
@@ -319,8 +315,6 @@ export class CanonicalProjectionMigrationService {
       Array<{ path: string; version: number }>
     >();
 
-    
-    
     for (const { file, frontmatter } of documents) {
       if (
         !isCustomFieldTradeNote(
@@ -352,7 +346,8 @@ export class CanonicalProjectionMigrationService {
       if (fileCustomFieldMigrations.length === 0 && !identity?.legacy) {
         continue;
       }
-      await this.plugin.app.fileManager.processFrontMatter(
+      await processFrontmatter(
+        this.plugin.app,
         file,
         (current: Record<string, unknown>) => {
           migrateCustomFieldValues(
@@ -520,7 +515,6 @@ export class CanonicalProjectionMigrationService {
     for (let attempt = 0; attempt < 100; attempt += 1) {
       const frontmatter =
         this.plugin.app.metadataCache.getFileCache(file)?.frontmatter;
-      
       if (!frontmatter) return;
       if (
         frontmatter.canonicalTradeId === tradeId &&
