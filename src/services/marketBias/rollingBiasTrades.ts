@@ -7,7 +7,7 @@ import {
   isPnlContributingTrade,
 } from '../../utils/tradeStatusUtils';
 import {
-  classifyPnLWithBreakEvenSettings,
+  classifyTradePnL,
   normalizeBreakEvenRange,
   type BreakEvenRangeSettings,
 } from '../../utils/breakEvenRange';
@@ -18,7 +18,7 @@ import type {
 } from './tradeMarketBias';
 import type JournalitPlugin from '../../main';
 
-type RollingSourceTrade = Parameters<typeof isPnlContributingTrade>[0] &
+export type RollingSourceTrade = Parameters<typeof isPnlContributingTrade>[0] &
   Parameters<typeof getTradeAnalyticsDate>[0] &
   Parameters<typeof getEffectivePnL>[0] &
   TradeMarketBiasInput & {
@@ -52,10 +52,11 @@ export function toRollingBiasTrades(
     return [
       {
         alignment: resolveBias({ ...trade, entryTime }).alignment,
-        outcome: classifyPnLWithBreakEvenSettings(
+        outcome: classifyTradePnL(
           getEffectivePnL(trade),
           breakEvenSettings,
-          trade.breakEvenAccountCurrentBalance
+          trade.breakEvenAccountCurrentBalance,
+          trade
         ),
         time: time.getTime(),
       },

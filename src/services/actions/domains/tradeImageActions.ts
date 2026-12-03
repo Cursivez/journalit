@@ -11,10 +11,8 @@ import {
   listAgentOwnerMedia,
   type AgentMediaOwner,
 } from '../../agent/media/agentOwnerMedia';
-import type {
-  AgentTradeIdentityRecord,
-  AgentTradeIdentityService,
-} from '../../agent/identity/AgentTradeIdentityService';
+import type { AgentTradeIdentityService } from '../../agent/identity/AgentTradeIdentityService';
+import type { PlannedTradeService } from '../../plannedTrade/PlannedTradeService';
 import { imageService } from '../../image/ImageService';
 import { TradeRevisionConflictError } from '../../trade/core/TradeCommandService';
 import {
@@ -32,6 +30,12 @@ import {
   normalizeExtractedTradeData,
   throwIfAborted,
 } from './tradeActionSupport';
+import {
+  findPlan,
+  planWriteError,
+  previewPlan,
+  type PlanLookup,
+} from './tradePlanSupport';
 
 type TradeImageActionId = 'trade.add_images' | 'trade.remove_images';
 
@@ -56,10 +60,21 @@ interface TradeImageActionDependencies {
     signal: AbortSignal
   ): Promise<AgentMediaOwner | null>;
   resolveMediaFile(source: string, sourcePath: string): TFile | null;
-  
-  resolveImageUrl(url: string, sourcePath: string): string;
+  resolveImageUrl(url: string, sourcePath: string): Promise<string>;
   
   downloadImageUpload(uploadId: string): Promise<AgentImageUpload>;
+  getPlannedTradeService: () => Promise<
+    Pick<
+      PlannedTradeService,
+      | 'getAgentPlans'
+      | 'readPlanRevision'
+      | 'readPlanSnapshot'
+      | 'getPlanFile'
+      | 'mediaFolderFor'
+      | 'ownsMedia'
+      | 'changeImages'
+    >
+  >;
 }
 
 
@@ -83,33 +98,33 @@ async function uploadDigest(upload: AgentImageUpload): Promise<string> {
   return sha256Hex(new Uint8Array(upload.data));
 }
 
-function tradeInstrument(stored: StoredTrade): string | undefined {
-  return typeof stored.data.instrument === 'string'
-    ? stored.data.instrument
-    : undefined;
+interface ImageOwner {
+  readonly tradeId: string;
+  readonly file: TFile;
+  readonly images: readonly string[];
+  readonly baseRevision: number;
+  readonly mediaFolder: { directory: string; namePrefix: string } | null;
+  ownsUpload(path: string): boolean;
+  writeImages(images: { add?: string[]; remove?: string[] }): Promise<number>;
 }
 
-
-interface StoredTrade {
-  readonly record: AgentTradeIdentityRecord;
-  readonly data: TradeData;
-  readonly images: readonly string[];
-  readonly revision: { tradeRevision: number; contentRevision: string };
+function tradeInstrument(data: TradeData): string | undefined {
+  return typeof data.instrument === 'string' ? data.instrument : undefined;
 }
 
 
 export function createTradeImageActions(
   deps: TradeImageActionDependencies
 ): Pick<ActionDefinitions, TradeImageActionId> {
-  const readTrade = async (
-    tradeId: string,
+  const planLookup: PlanLookup = {
+    getPlannedTradeService: deps.getPlannedTradeService,
+    tradeIdentityService: deps.tradeIdentityService,
+  };
+
+  const tradeOwner = async (
+    record: { tradeId: string; file: TFile },
     signal: AbortSignal
-  ): Promise<StoredTrade> => {
-    const record = (
-      await deps.tradeIdentityService.listTradeIdentitiesStrict()
-    ).find((candidate) => candidate.tradeId === tradeId);
-    throwIfAborted(signal);
-    if (!record) throw new ActionPlanError('not_found', 'trade_id');
+  ): Promise<ImageOwner> => {
     const revision = await deps.tradeService.getCurrentTradeMutationRevision(
       record.file.path
     );
@@ -118,18 +133,109 @@ export function createTradeImageActions(
     );
     throwIfAborted(signal);
     if (!data) throw new ActionPlanError('not_found', 'trade_id');
-    return { record, data, images: data.images ?? [], revision };
+    const instrument = tradeInstrument(data);
+    const media = getTradeMediaOwner(record.file.path, instrument);
+    return {
+      tradeId: record.tradeId,
+      file: record.file,
+      images: data.images ?? [],
+      baseRevision: revision.tradeRevision,
+      mediaFolder: media
+        ? {
+            directory: media.directory,
+            namePrefix: media.fileNamePrefix.slice(0, -1),
+          }
+        : null,
+      ownsUpload: (path) =>
+        isManagedTradeMediaPath({
+          mediaPath: path,
+          tradeFilePath: record.file.path,
+          instrument,
+        }),
+      writeImages: async (images) => {
+        try {
+          return (
+            await deps.tradeService.updateTradeJournalEntry(
+              record.file.path,
+              { images },
+              revision
+            )
+          ).tradeRevision;
+        } catch (error) {
+          if (error instanceof TradeJournalPartialWriteError) {
+            throw new ActionExecutionError('outcome_unknown', false);
+          }
+          if (error instanceof TradeRevisionConflictError) {
+            throw new ActionExecutionError('conflict', false);
+          }
+          throw new ActionExecutionError('write_failed', true);
+        }
+      },
+    };
+  };
+
+  const planOwner = async (
+    tradeId: string,
+    signal: AbortSignal
+  ): Promise<ImageOwner | null> => {
+    const found = await findPlan(planLookup, tradeId);
+    if (!found) return null;
+    const previewed = await previewPlan(planLookup, found, 'trade_id');
+    const { plan } = previewed;
+    const plans = await deps.getPlannedTradeService();
+    const file = plans.getPlanFile(plan.path);
+    throwIfAborted(signal);
+    if (!file) throw new ActionPlanError('not_found', 'trade_id');
+    const media = plans.mediaFolderFor(plan, plan.path);
+    return {
+      tradeId,
+      file,
+      images: plan.images,
+      baseRevision: plan.tradeRevision ?? 0,
+      mediaFolder: {
+        directory: media.folder,
+        namePrefix: media.fileNamePrefix,
+      },
+      ownsUpload: (path) => plans.ownsMedia(plan.path, path),
+      writeImages: async (images) => {
+        try {
+          await plans.changeImages(plan.path, images, previewed.revision);
+        } catch (error) {
+          throw await planWriteError(planLookup, previewed, error);
+        }
+        const after = await findPlan(planLookup, tradeId).catch(
+          () => undefined
+        );
+        if (!after) throw new ActionExecutionError('outcome_unknown', false);
+        return after.tradeRevision ?? 0;
+      },
+    };
+  };
+
+  const readOwner = async (
+    tradeId: string,
+    signal: AbortSignal
+  ): Promise<ImageOwner> => {
+    const record = (
+      await deps.tradeIdentityService.listTradeIdentitiesStrict()
+    ).find((candidate) => candidate.tradeId === tradeId);
+    throwIfAborted(signal);
+    const owner = record
+      ? await tradeOwner(record, signal)
+      : await planOwner(tradeId, signal);
+    if (!owner) throw new ActionPlanError('not_found', 'trade_id');
+    return owner;
   };
 
   
   const ownMedia = async (
-    stored: StoredTrade,
+    stored: ImageOwner,
     installationId: string
   ): Promise<Map<string, { source: string; file: TFile }>> =>
     new Map(
       (
         await listAgentOwnerMedia({
-          owner: { file: stored.record.file, sources: stored.images },
+          owner: { file: stored.file, sources: stored.images },
           installationId,
           resolveMediaFile: (path, sourcePath) =>
             deps.resolveMediaFile(path, sourcePath),
@@ -141,50 +247,24 @@ export function createTradeImageActions(
     );
 
   
-  const writeImages = async (
-    stored: StoredTrade,
-    images: { add?: string[]; remove?: string[] }
-  ): Promise<number> => {
-    try {
-      const revision = await deps.tradeService.updateTradeJournalEntry(
-        stored.record.file.path,
-        { images },
-        stored.revision
-      );
-      return revision.tradeRevision;
-    } catch (error) {
-      if (error instanceof TradeJournalPartialWriteError) {
-        throw new ActionExecutionError('outcome_unknown', false);
-      }
-      if (error instanceof TradeRevisionConflictError) {
-        throw new ActionExecutionError('conflict', false);
-      }
-      throw new ActionExecutionError('write_failed', true);
-    }
-  };
-
-  
   const saveIntoTrade = async (
-    stored: StoredTrade,
+    stored: ImageOwner,
     data: ArrayBuffer,
     fileName: string
   ): Promise<string> => {
-    const owner = getTradeMediaOwner(
-      stored.record.file.path,
-      tradeInstrument(stored)
-    );
-    if (!owner) throw new Error('The trade has no media folder');
+    const folder = stored.mediaFolder;
+    if (!folder) throw new Error('The trade has no media folder');
     return normalizePath(
       await imageService.saveImage(
         new File([data], fileName),
-        owner.directory,
-        owner.fileNamePrefix.slice(0, -1)
+        folder.directory,
+        folder.namePrefix
       )
     );
   };
 
   const saveImage = async (
-    stored: StoredTrade,
+    stored: ImageOwner,
     image: PlannedTradeImage
   ): Promise<string> => {
     switch (image.kind) {
@@ -243,8 +323,8 @@ export function createTradeImageActions(
       if (installationId === undefined) {
         throw new ActionPlanError('unsupported_capability', 'sources');
       }
-      const stored = await readTrade(input.trade_id, signal);
-      const sourcePath = stored.record.file.path;
+      const stored = await readOwner(input.trade_id, signal);
+      const sourcePath = stored.file.path;
       
       
       
@@ -259,7 +339,7 @@ export function createTradeImageActions(
       }
       if (
         input.sources.some((source) => !('url' in source)) &&
-        !getTradeMediaOwner(sourcePath, tradeInstrument(stored))
+        !stored.mediaFolder
       ) {
         throw new ActionPlanError('invalid_request', 'sources');
       }
@@ -272,10 +352,8 @@ export function createTradeImageActions(
         throwIfAborted(signal);
         if ('url' in source) {
           try {
-            added.push({
-              kind: 'url',
-              entry: deps.resolveImageUrl(source.url, sourcePath),
-            });
+            const entry = await deps.resolveImageUrl(source.url, sourcePath);
+            added.push({ kind: 'url', entry });
           } catch {
             throw new ActionPlanError('invalid_request', 'sources');
           }
@@ -344,17 +422,17 @@ export function createTradeImageActions(
           : []
       );
       return {
-        target: `trade:${stored.record.tradeId}:images`,
+        target: `trade:${stored.tradeId}:images`,
         writes: [`note:${sourcePath}`],
         summary: {
           trade_id: input.trade_id,
-          base_revision: stored.revision.tradeRevision,
+          base_revision: stored.baseRevision,
           image_count: added.length,
           ...(uploads.length > 0 ? { uploads } : {}),
         },
         affectedNotes: 1,
         display: {
-          target: stored.record.file.basename,
+          target: stored.file.basename,
           changes: [tPlural('actions.review.images.add', added.length)],
         },
         execute: async (executionSignal) => {
@@ -374,6 +452,7 @@ export function createTradeImageActions(
           for (const image of added) {
             let path: string;
             try {
+              
               path = await saveImage(stored, image);
             } catch (error) {
               await discardCopies();
@@ -385,7 +464,7 @@ export function createTradeImageActions(
           }
           let revision: number;
           try {
-            revision = await writeImages(stored, { add: written });
+            revision = await stored.writeImages({ add: written });
           } catch (error) {
             if (
               !(error instanceof ActionExecutionError) ||
@@ -418,7 +497,7 @@ export function createTradeImageActions(
       if (installationId === undefined) {
         throw new ActionPlanError('unsupported_capability', 'media_ids');
       }
-      const stored = await readTrade(input.trade_id, signal);
+      const stored = await readOwner(input.trade_id, signal);
       const media = await ownMedia(stored, installationId);
       const removed = new Set<string>();
       const uploads: TFile[] = [];
@@ -428,13 +507,7 @@ export function createTradeImageActions(
         removed.add(found.source);
         
         
-        if (
-          isManagedTradeMediaPath({
-            mediaPath: found.file.path,
-            tradeFilePath: stored.record.file.path,
-            instrument: tradeInstrument(stored),
-          })
-        ) {
+        if (stored.ownsUpload(found.file.path)) {
           uploads.push(found.file);
         }
       }
@@ -447,21 +520,21 @@ export function createTradeImageActions(
       }
       const count = (input.media_ids?.length ?? 0) + (input.urls?.length ?? 0);
       return {
-        target: `trade:${stored.record.tradeId}:images`,
-        writes: [`note:${stored.record.file.path}`],
+        target: `trade:${stored.tradeId}:images`,
+        writes: [`note:${stored.file.path}`],
         summary: {
           trade_id: input.trade_id,
-          base_revision: stored.revision.tradeRevision,
+          base_revision: stored.baseRevision,
           image_count: count,
         },
         affectedNotes: 1,
         display: {
-          target: stored.record.file.basename,
+          target: stored.file.basename,
           changes: [tPlural('actions.review.images.remove', count)],
         },
         execute: async (executionSignal) => {
           throwIfAborted(executionSignal);
-          const revision = await writeImages(stored, { remove: [...removed] });
+          const revision = await stored.writeImages({ remove: [...removed] });
           
           
           await trashFiles(uploads, 'move a removed trade image to the trash');

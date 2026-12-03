@@ -12,6 +12,8 @@ import {
 } from '../../actions/ActionBatchService';
 import { previewUnavailableMessage } from './previewUnavailableMessage';
 import { setupReadErrorResult } from './setupReadError';
+import { verifiedSharesUnavailableResult } from '../configuration/verifiedShareConfiguration';
+import { logAgentToolFailure } from './toolFailure';
 
 type ApplyChangesResult = AgentToolContracts['apply_changes']['result'];
 type ErrorResult = Extract<ApplyChangesResult, { status: 'error' }>;
@@ -50,7 +52,8 @@ const DETAIL_REASONS: Record<
 
 function errorResult(
   code: ActionBatchErrorCode | 'internal_error',
-  field?: string
+  field?: string,
+  reason?: ErrorDetailReason
 ): ErrorResult {
   const result: ErrorResult = {
     status: 'error',
@@ -61,7 +64,12 @@ function errorResult(
   
   
   if (field !== undefined) {
-    result.details = [{ field, reason: DETAIL_REASONS[code] }];
+    result.details = [
+      {
+        field,
+        reason: reason ?? DETAIL_REASONS[code],
+      },
+    ];
   }
   return result;
 }
@@ -120,11 +128,16 @@ export function createApplyChangesHandler(
     } catch (error) {
       if (context.signal.aborted) throw context.signal.reason;
       if (error instanceof ActionBatchError) {
-        return { result: errorResult(error.code, error.field) };
+        return {
+          result: errorResult(error.code, error.field, error.reason),
+        };
       }
-      return {
-        result: setupReadErrorResult(error) ?? errorResult('internal_error'),
-      };
+      const setupError = setupReadErrorResult(error);
+      if (setupError) return { result: setupError };
+      const sharesError = verifiedSharesUnavailableResult(error);
+      if (sharesError) return { result: sharesError };
+      logAgentToolFailure('apply_changes', error);
+      return { result: errorResult('internal_error') };
     }
   };
 }

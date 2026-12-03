@@ -774,7 +774,6 @@ export async function clearLocalDeletedTradeProjection(
   await clearLocalDeletedTradeProjections(plugin, [tradeId]);
 }
 
-
 export async function clearLocalDeletedTradeProjections(
   plugin: JournalitPlugin,
   tradeIds: Iterable<string>

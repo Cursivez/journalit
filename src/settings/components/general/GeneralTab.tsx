@@ -1,7 +1,5 @@
-
-
 import React, { useCallback, useEffect, useState, useRef } from 'react';
-import { normalizePath, Notice, TFile, TFolder } from 'obsidian';
+import { normalizePath, TFile, TFolder } from 'obsidian';
 import JournalitPlugin from '../../../main';
 import ToggleSwitch from '../../../components/ui/ToggleSwitch';
 import { Button } from '../../../components/ui/Button';
@@ -29,6 +27,7 @@ import {
 import { ensureHomeSettings } from '../../homeSettings';
 import type { JournalSettingsContext } from '../../../demo/DemoSettingsScope';
 import { canApplyJournalFolderEdit } from './journalFolderEditContext';
+import { notify, notifyError } from '../../../utils/notify';
 
 const RESOLVED_SETTINGS_SAVE_PROMISE = Promise.resolve();
 
@@ -49,29 +48,23 @@ function SettingsSection({
 
 function useAdvancedSettingsModel({ plugin }: { plugin: JournalitPlugin }) {
   const [settingsVersion, setSettingsVersion] = useState(0);
-  
   const [journalFolderPath, setJournalFolderPath] = useState(
     plugin.settings.general?.journalFolderPath || ''
   );
   const [journalFolderResetVersion, setJournalFolderResetVersion] = useState(0);
 
-  
   const [isUpdatingImages, setIsUpdatingImages] = useState(false);
 
-  
   const [isExporting, setIsExporting] = useState(false);
   const [isImporting, setIsImporting] = useState(false);
   const [isResetting, setIsResetting] = useState(false);
 
-  
   const [settingsExporter] = useState(() => new SettingsExporter(plugin));
 
-  
   useEffect(() => {
     setJournalFolderPath(plugin.settings.general?.journalFolderPath || '');
   }, [plugin.settings.general?.journalFolderPath, settingsVersion]);
 
-  
   const applyJournalFolderPathChange = useDebouncedFunction(
     async (request: {
       newPath: string;
@@ -84,28 +77,25 @@ function useAdvancedSettingsModel({ plugin }: { plugin: JournalitPlugin }) {
         !folderPathService ||
         !canApplyJournalFolderEdit(originContext, folderPathService.context);
       if (contextChanged()) {
-        new Notice(t('sample.notice.folder-locked'), 5000);
+        notifyError(t('sample.notice.folder-locked'));
         setJournalFolderPath(currentPath);
         setJournalFolderResetVersion((version) => version + 1);
         return;
       }
 
-      
       const backendService =
         await plugin.serviceManager.getBackendIntegrationService();
       if (backendService?.getIsSyncing()) {
-        new Notice(t('notice.error.cannot-change-folder-during-sync'), 5000);
-        
+        notifyError(t('notice.error.cannot-change-folder-during-sync'));
         setJournalFolderPath(currentPath);
         setJournalFolderResetVersion((version) => version + 1);
         return;
       }
 
       if (newPath === currentPath) {
-        return; 
+        return;
       }
 
-      
       let hasExistingTrades = false;
       try {
         const vault = plugin.app.vault;
@@ -118,16 +108,12 @@ function useAdvancedSettingsModel({ plugin }: { plugin: JournalitPlugin }) {
         console.warn('Failed to check for existing trades:', error);
       }
 
-      
       const effectiveCurrentPath = currentPath || '!Journalit';
 
-      
       let effectiveNewPath: string;
       if (!newPath || newPath.trim() === '') {
-        
         effectiveNewPath = '!Journalit';
       } else {
-        
         const normalizedNewPath = newPath.endsWith('/')
           ? newPath.slice(0, -1)
           : newPath;
@@ -147,7 +133,6 @@ function useAdvancedSettingsModel({ plugin }: { plugin: JournalitPlugin }) {
         effectiveNewPath,
         hasExistingTrades,
         async () => {
-          
           try {
             if (
               !folderPathService ||
@@ -160,35 +145,28 @@ function useAdvancedSettingsModel({ plugin }: { plugin: JournalitPlugin }) {
             }
             await folderPathService.updatePath(effectiveNewPath);
 
-            
             eventBus.publish('settings:changed', { source: 'user-input' });
 
-            
             setJournalFolderPath(effectiveNewPath);
             setSettingsVersion((prev) => prev + 1);
 
-            new Notice(
+            notify(
               t('settings.general.folder-updated', { path: effectiveNewPath })
             );
           } catch (error) {
             console.error('Failed to update journal folder path:', error);
-            new Notice(
-              t('settings.general.folder-update-failed', {
-                error: error instanceof Error ? error.message : String(error),
-              })
-            );
-            setJournalFolderPath(currentPath); 
+            notifyError(t('settings.general.folder-update-failed'), error);
+            setJournalFolderPath(currentPath);
             setJournalFolderResetVersion((version) => version + 1);
           }
         },
         () => {
-          
           setJournalFolderPath(currentPath);
           setJournalFolderResetVersion((version) => version + 1);
         }
       );
     },
-    2000, 
+    2000,
     { leading: false, trailing: true }
   );
 
@@ -232,10 +210,6 @@ export function GalleryFoldersSettingsControl({
 
   useEventBus('settings:changed', (payload) => {
     if (payload.source === 'gallery-folders') return;
-    
-    
-    
-    
     if (pendingSavesRef.current > 0) return;
     const canonicalFolders = [...plugin.settings.trade.galleryFolders];
     foldersRef.current = canonicalFolders;
@@ -289,7 +263,7 @@ export function GalleryFoldersSettingsControl({
             foldersRef.current = result.folders;
             setFolders(result.folders);
           }
-          new Notice(t('settings.gallery-folders.save-failed'), 5000);
+          notifyError(t('settings.gallery-folders.save-failed'));
         }
       } finally {
         pendingSavesRef.current -= 1;
@@ -304,7 +278,7 @@ export function GalleryFoldersSettingsControl({
     const currentFolders = foldersRef.current;
     if (!normalized || currentFolders.includes(normalized)) return;
     if (plugin.app.vault.getAbstractFileByPath(normalized) instanceof TFile) {
-      new Notice(t('settings.gallery-folders.not-a-folder'), 5000);
+      notify(t('settings.gallery-folders.not-a-folder'));
       return;
     }
     const save = saveFolders({ kind: 'add', path: normalized });
@@ -401,7 +375,7 @@ export function SyncNotificationSettingsSection({
       ...current,
       [key]: value,
     }));
-    new Notice(
+    notify(
       t(noticeKey, {
         status: value
           ? t('settings.general.enabled')
@@ -509,7 +483,6 @@ function GeneralDataManagementSection({
 
   return (
     <SettingsSection title={t('settings.general.backup-restore-section')}>
-      
       <div className="setting-item">
         <div className="setting-item-info">
           <div className="setting-item-name">
@@ -542,7 +515,6 @@ function GeneralDataManagementSection({
         </div>
       </div>
 
-      
       <div className="setting-item">
         <div className="setting-item-info">
           <div className="setting-item-name">
@@ -576,7 +548,6 @@ function GeneralDataManagementSection({
         </div>
       </div>
 
-      
       <div className="setting-item journalit-settings-divider">
         <div className="setting-item-info">
           <div className="setting-item-name">
@@ -641,7 +612,6 @@ function GeneralFolderSettingsSection({
     plugin.serviceManager.getFolderPathService().context === 'sample';
   return (
     <SettingsSection title={t('settings.general.folder-section')}>
-      
       <div className="setting-item">
         <div className="setting-item-info">
           <div className="setting-item-name">
@@ -668,7 +638,6 @@ function GeneralFolderSettingsSection({
         </div>
       </div>
 
-      
       <div className="setting-item journalit-settings-divider journalit-settings-divider--compact">
         <div className="setting-item-info">
           <div className="setting-item-name">
@@ -696,7 +665,6 @@ function GeneralFolderSettingsSection({
                   const normalizedCurrentPath =
                     currentPath.replace(/\/$/, '') + '/';
 
-                  
                   const allFiles = plugin.app.vault.getMarkdownFiles();
                   const oldBasePaths = new Set<string>();
 
@@ -706,7 +674,6 @@ function GeneralFolderSettingsSection({
                   );
 
                   for (const file of allFiles) {
-                    
                     const oldPaths = utility.getImageBasePaths(
                       file,
                       normalizedCurrentPath
@@ -718,12 +685,11 @@ function GeneralFolderSettingsSection({
                   }
 
                   if (oldBasePaths.size === 0) {
-                    new Notice(t('settings.general.update-image-paths-match'));
+                    notify(t('settings.general.update-image-paths-match'));
                     setIsUpdatingImages(false);
                     return;
                   }
 
-                  
                   let totalFilesUpdated = 0;
                   let totalFailed = 0;
                   const allErrors: string[] = [];
@@ -736,7 +702,6 @@ function GeneralFolderSettingsSection({
                   totalFailed += pathStats.failed;
                   allErrors.push(...pathStats.errors);
 
-                  
                   try {
                     const quarterlyStats = await utility.fixQuarterlyImagePaths(
                       currentPath.replace(/\/$/, '')
@@ -751,35 +716,26 @@ function GeneralFolderSettingsSection({
                     );
                   }
 
-                  
                   if (allErrors.length > 0) {
-                    new Notice(
+                    notifyError(
                       t('settings.general.update-image-paths-errors', {
                         updated: String(totalFilesUpdated),
                         failed: String(totalFailed),
-                      }),
-                      8000
+                      })
                     );
                     console.error('Image path update errors:', allErrors);
                   } else if (totalFilesUpdated > 0) {
-                    new Notice(
+                    notify(
                       t('settings.general.update-image-paths-success', {
                         count: String(totalFilesUpdated),
-                      }),
-                      5000
+                      })
                     );
                   } else {
-                    new Notice(
-                      t('settings.general.update-image-paths-no-update'),
-                      3000
-                    );
+                    notify(t('settings.general.update-image-paths-no-update'));
                   }
                 } catch (error) {
                   console.error('Failed to update image paths:', error);
-                  new Notice(
-                    t('settings.general.update-image-paths-failed'),
-                    5000
-                  );
+                  notifyError(t('settings.general.update-image-paths-failed'));
                 } finally {
                   setIsUpdatingImages(false);
                 }
@@ -827,7 +783,7 @@ export function HomeBackgroundControls({
       if (!file) return;
 
       if (!isSupportedHomeBackgroundFile(file)) {
-        new Notice(t('settings.general.home-background-invalid-file'));
+        notifyError(t('settings.general.home-background-invalid-file'));
         return;
       }
 
@@ -835,10 +791,10 @@ export function HomeBackgroundControls({
       try {
         const savedPath = await saveHomeBackgroundFile(plugin.app, file);
         await persistPath(savedPath);
-        new Notice(t('settings.general.home-background-saved'));
+        notify(t('settings.general.home-background-saved'));
       } catch (error) {
         console.error('Failed to import Home background image:', error);
-        new Notice(t('settings.general.home-background-save-failed'));
+        notifyError(t('settings.general.home-background-save-failed'));
       } finally {
         setIsSaving(false);
       }
@@ -850,10 +806,10 @@ export function HomeBackgroundControls({
     setIsSaving(true);
     try {
       await persistPath('');
-      new Notice(t('settings.general.home-background-cleared'));
+      notify(t('settings.general.home-background-cleared'));
     } catch (error) {
       console.error('Failed to clear Home background image:', error);
-      new Notice(t('settings.general.home-background-save-failed'));
+      notifyError(t('settings.general.home-background-save-failed'));
     } finally {
       setIsSaving(false);
     }
@@ -907,7 +863,7 @@ export function NavigationSidebarOpenControl({
         '[Journalit] Failed to open navigation sidebar from settings:',
         error
       );
-      new Notice(t('notice.error.open-navigation-sidebar'));
+      notifyError(t('notice.error.open-navigation-sidebar'));
     }
   };
 
@@ -932,7 +888,7 @@ export function CalendarSidebarOpenControl({
         '[Journalit] Failed to open calendar sidebar from settings:',
         error
       );
-      new Notice(t('notice.error.open-calendar-sidebar'));
+      notifyError(t('notice.error.open-calendar-sidebar'));
     }
   };
 

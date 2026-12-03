@@ -1,6 +1,5 @@
 export type TooltipPosition = 'top' | 'bottom' | 'left' | 'right' | 'auto';
 
-
 export function calculateTooltipPosition({
   triggerRect,
   tooltipRect,

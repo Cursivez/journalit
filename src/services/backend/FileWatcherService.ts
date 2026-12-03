@@ -1,6 +1,4 @@
-
-
-import { TFile, Notice } from 'obsidian';
+import { TFile } from 'obsidian';
 import JournalitPlugin from '../../main';
 import {
   BackendIntegrationSettings,
@@ -11,6 +9,7 @@ import { t } from '../../lang/helpers';
 import { isPnlContributingTrade } from '../../utils/tradeStatusUtils';
 import { backgroundIssuesStore } from '../diagnostics/BackgroundIssuesStore';
 import { hasSampleMarkerInMarkdown } from '../../demo/DemoOwnership';
+import { notify } from '../../utils/notify';
 
 function asRecord(value: unknown): Record<string, unknown> | undefined {
   return value && typeof value === 'object' && !Array.isArray(value)
@@ -44,7 +43,6 @@ export class FileWatcherService {
   private plugin: JournalitPlugin;
   private tradeSyncService: TradeSyncService;
 
-  
   private get settings(): BackendIntegrationSettings {
     if (!this.plugin.settings.backendIntegration) {
       console.error(
@@ -58,17 +56,12 @@ export class FileWatcherService {
   }
   private lastProcessedFiles = new Set<string>();
 
-  
   private readonly MAX_TRACKED_FILES = 1000;
-  
   private readonly MAX_FILE_AGE_MS = 24 * 60 * 60 * 1000;
-  
   private fileProcessTimestamps = new Map<string, number>();
 
-  
   public batchModifiedFiles = new Set<string>();
   private ignoredModifyCounts = new Map<string, number>();
-  
   private createdAt = new Map<string, number>();
   private static readonly NEW_TRADE_WINDOW_MS = 2 * 60 * 1000;
 
@@ -78,8 +71,6 @@ export class FileWatcherService {
     tradeSyncService: TradeSyncService
   ) {
     this.plugin = plugin;
-    
-    
     this.tradeSyncService = tradeSyncService;
   }
 
@@ -107,9 +98,7 @@ export class FileWatcherService {
     return true;
   }
 
-  
   setupFileWatcher(): void {
-    
     this.plugin.registerEvent(
       this.plugin.app.vault.on('create', (file) => {
         if (file instanceof TFile && this.tradeSyncService.isTradeFile(file)) {
@@ -119,7 +108,6 @@ export class FileWatcherService {
       })
     );
 
-    
     this.plugin.registerEvent(
       this.plugin.app.vault.on('modify', (file) => {
         if (
@@ -138,7 +126,6 @@ export class FileWatcherService {
       })
     );
 
-    
     this.plugin.registerEvent(
       this.plugin.app.vault.on('delete', (file) => {
         if (file instanceof TFile) {
@@ -148,7 +135,6 @@ export class FileWatcherService {
       })
     );
 
-    
     this.plugin.registerEvent(
       this.plugin.app.vault.on('rename', (file, oldPath) => {
         if (file instanceof TFile) {
@@ -158,16 +144,11 @@ export class FileWatcherService {
             this.createdAt.delete(oldPath);
             this.createdAt.set(file.path, created);
           }
-          
-          
-          
           const wasBatchModifiedRename =
             this.batchModifiedFiles.has(oldPath) ||
             this.batchModifiedFiles.has(file.path);
 
           if (wasBatchModifiedRename) {
-            
-            
             this.batchModifiedFiles.add(file.path);
             window.setTimeout(() => {
               this.batchModifiedFiles.delete(file.path);
@@ -182,15 +163,11 @@ export class FileWatcherService {
       })
     );
 
-    
     this.startPeriodicCleanup();
   }
 
-  
   private async processNewTradeFile(file: TFile): Promise<void> {
     try {
-      
-      
       if (this.plugin.tradeService?.recentlyCreatedFiles?.has(file.path)) {
         return;
       }
@@ -200,9 +177,6 @@ export class FileWatcherService {
         return;
       }
 
-      
-      
-      
       const extractedTrade = this.plugin.tradeService?.extractTradeData
         ? asRecord(await this.plugin.tradeService.extractTradeData(file))
         : null;
@@ -246,11 +220,8 @@ export class FileWatcherService {
       const tradeForNotificationRecord = asRecord(tradeForNotification);
 
       if (trade) {
-        
         this.addFileToTracking(file.path);
 
-        
-        
         const isFromSync =
           tradeForRefreshRecord?.backendTradeId !== undefined ||
           tradeForNotificationRecord?.backendTradeId !== undefined;
@@ -265,7 +236,6 @@ export class FileWatcherService {
           try {
             const accounts = getStringArray(tradeForRefreshRecord.account);
 
-            
             if (
               accounts.some(
                 (accountName: unknown) =>
@@ -301,7 +271,6 @@ export class FileWatcherService {
           }
         }
 
-        
         if (
           this.settings.showNewTradeNotifications &&
           this.wasCreatedRecently(file.path) &&
@@ -309,7 +278,7 @@ export class FileWatcherService {
           getStringValue(tradeForNotificationRecord, 'direction') &&
           !isFromSync
         ) {
-          new Notice(
+          notify(
             t('notice.new-trade-created', {
               instrument:
                 getStringValue(tradeForNotificationRecord, 'instrument') ?? '',
@@ -319,7 +288,6 @@ export class FileWatcherService {
           );
         }
 
-        
         this.plugin.app.workspace.trigger('journalit:trade-file-added', trade);
       }
     } catch (error) {
@@ -354,7 +322,6 @@ export class FileWatcherService {
     return false;
   }
 
-  
   async checkForNewTradeFiles(): Promise<void> {
     const tradeFiles = this.plugin.app.vault
       .getMarkdownFiles()
@@ -367,27 +334,22 @@ export class FileWatcherService {
     }
   }
 
-  
   private addFileToTracking(filePath: string): void {
     this.lastProcessedFiles.add(filePath);
     this.fileProcessTimestamps.set(filePath, Date.now());
 
-    
     if (this.lastProcessedFiles.size > this.MAX_TRACKED_FILES) {
       this.performCleanup();
     }
   }
 
-  
   private removeFileFromTracking(filePath: string): void {
     this.lastProcessedFiles.delete(filePath);
     this.fileProcessTimestamps.delete(filePath);
   }
 
-  
   private startPeriodicCleanup(): void {
-    
-    const CLEANUP_INTERVAL_MS = 60 * 60 * 1000; 
+    const CLEANUP_INTERVAL_MS = 60 * 60 * 1000;
 
     this.plugin.registerInterval(
       window.setInterval(() => {
@@ -396,41 +358,35 @@ export class FileWatcherService {
     );
   }
 
-  
   private performCleanup(): void {
     const now = Date.now();
     const filesToRemove: string[] = [];
 
-    
     for (const [filePath, timestamp] of this.fileProcessTimestamps) {
       const age = now - timestamp;
 
-      
       if (age > this.MAX_FILE_AGE_MS) {
         filesToRemove.push(filePath);
         continue;
       }
 
-      
       const file = this.plugin.app.vault.getAbstractFileByPath(filePath);
       if (!file) {
         filesToRemove.push(filePath);
       }
     }
 
-    
     for (const filePath of filesToRemove) {
       this.removeFileFromTracking(filePath);
     }
 
-    
     if (this.lastProcessedFiles.size > this.MAX_TRACKED_FILES) {
       const sortedByAge = Array.from(this.fileProcessTimestamps.entries()).sort(
         (a, b) => a[1] - b[1]
-      ); 
+      );
 
       const toRemoveCount =
-        this.lastProcessedFiles.size - Math.floor(this.MAX_TRACKED_FILES * 0.8); 
+        this.lastProcessedFiles.size - Math.floor(this.MAX_TRACKED_FILES * 0.8);
 
       for (let i = 0; i < toRemoveCount && i < sortedByAge.length; i++) {
         this.removeFileFromTracking(sortedByAge[i][0]);
@@ -445,7 +401,6 @@ export class FileWatcherService {
     }
   }
 
-  
   clearProcessedFiles(): void {
     this.lastProcessedFiles.clear();
     this.fileProcessTimestamps.clear();

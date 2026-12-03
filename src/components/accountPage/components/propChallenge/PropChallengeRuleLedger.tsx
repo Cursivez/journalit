@@ -1,5 +1,3 @@
-
-
 import React, { useId } from 'react';
 import { t } from '../../../../lang/helpers';
 import { cssVars } from '../../../../styles/inlineStylePolicy';
@@ -19,7 +17,6 @@ import type {
   PropChallengeLedgerTone,
 } from './propChallengeLedgerModel';
 
-
 const STATE_GLYPH_PROPS = { 'aria-hidden': true as const, size: 13 };
 
 const StateGlyph: React.FC<{ tone: PropChallengeLedgerTone }> = ({ tone }) => {
@@ -29,11 +26,9 @@ const StateGlyph: React.FC<{ tone: PropChallengeLedgerTone }> = ({ tone }) => {
   return <Circle {...STATE_GLYPH_PROPS} size={8} />;
 };
 
-
 const MAX_SEGMENTS = 20;
 
 const LedgerRow: React.FC<{ row: PropChallengeLedgerEntry }> = ({ row }) => {
-  
   
   const ruleId = useId();
   const percent = Math.round(row.progressRatio * 100);
@@ -79,7 +74,6 @@ const LedgerRow: React.FC<{ row: PropChallengeLedgerEntry }> = ({ row }) => {
       </span>
 
       <span className="journalit-prop-ledger-cell is-value" role="cell">
-        
         <span className="journalit-prop-ledger-value-text">
           {row.progressText}
         </span>
@@ -108,7 +102,6 @@ const LedgerRow: React.FC<{ row: PropChallengeLedgerEntry }> = ({ row }) => {
       </span>
 
       <span className="journalit-prop-ledger-cell is-progress" role="cell">
-        
         <span
           aria-labelledby={ruleId}
           aria-valuemax={100}
@@ -136,7 +129,6 @@ const LedgerRow: React.FC<{ row: PropChallengeLedgerEntry }> = ({ row }) => {
                   })}
                 />
               ) : null}
-              
               <span
                 className="journalit-prop-ledger-progress-fill"
                 data-is-zero={percent <= 0}
@@ -165,13 +157,9 @@ export const PropChallengeRuleLedger: React.FC<{
   };
 }> = ({ caption, rows, payoutSection }) => {
   
-  
-  
   const captionId = useId();
 
   return (
-    
-    
     <div
       aria-labelledby={captionId}
       className="journalit-prop-ledger"

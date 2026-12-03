@@ -1,5 +1,3 @@
-
-
 import React, { memo, useMemo, useCallback, useId } from 'react';
 import JournalitPlugin from '../../../main';
 import { useCurrency } from '../../../contexts/CurrencyContext';
@@ -12,6 +10,7 @@ import { aggregatePropChallengeEconomics } from '../../../services/propChallenge
 import { SkeletonBox } from '../../shared/SkeletonBox';
 import { SkeletonText } from '../../shared/SkeletonText';
 import { t } from '../../../lang/helpers';
+import { formatRecentPeriodLabel } from '../../shared/filters/CustomPeriodEditor';
 import { SVG_LABEL_TOOLTIP_PROPS } from '../../charts/svgLabelTooltip';
 
 interface EvalRoiWidgetProps {
@@ -68,7 +67,6 @@ function EvalRoiEmptyState({ message }: { message: string }) {
   );
 }
 
-
 const GAUGE_LIMIT = 100;
 const GAUGE_RADIUS = 48;
 const GAUGE_STROKE = 6;
@@ -101,7 +99,6 @@ function EvalRoiGauge({
   const cx = GAUGE_WIDTH / 2;
   const cy = GAUGE_RADIUS + GAUGE_STROKE / 2;
   const top = `${cx} ${cy - GAUGE_RADIUS}`;
-  
   const rightArc = `M ${top} A ${GAUGE_RADIUS} ${GAUGE_RADIUS} 0 0 1 ${cx + GAUGE_RADIUS} ${cy}`;
   const leftArc = `M ${top} A ${GAUGE_RADIUS} ${GAUGE_RADIUS} 0 0 0 ${cx - GAUGE_RADIUS} ${cy}`;
   const { side, fraction } = isMasked
@@ -116,8 +113,6 @@ function EvalRoiGauge({
         : ' journalit-home-eval-roi__gauge-fill--empty';
   const tickInner = GAUGE_RADIUS - GAUGE_STROKE;
   const tickOuter = GAUGE_RADIUS + GAUGE_STROKE;
-  
-  
   const clipId = useId();
   const clipX = side === 'negative' ? -GAUGE_STROKE : cx;
   const clipWidth = GAUGE_WIDTH / 2 + GAUGE_STROKE;
@@ -184,7 +179,6 @@ const singleCurrencyTotals = <T,>(
 ): T | undefined =>
   totalsByCurrency.length === 1 ? totalsByCurrency[0] : undefined;
 
-
 const toneClassSuffix = (
   isMasked: boolean,
   value: number | null | undefined
@@ -250,7 +244,6 @@ const EvalRoiWidgetComponent: React.FC<EvalRoiWidgetProps> = ({ plugin }) => {
   }
 
   const { challengeCount, totalsByCurrency } = economics;
-  
   const singleCurrency = singleCurrencyTotals(totalsByCurrency);
   const roi = singleCurrency?.roi;
   const isReturnMasked = shouldMask('returnPercent');
@@ -305,7 +298,10 @@ const EvalRoiWidgetComponent: React.FC<EvalRoiWidgetProps> = ({ plugin }) => {
           {t('home.widget.eval-roi.title')}
         </span>
         <span className="journalit-home-widget__faint">
-          {countLabel} · {getPeriodLabel(period)}
+          {countLabel} ·{' '}
+          {periodContext?.recentPeriod
+            ? formatRecentPeriodLabel(periodContext.recentPeriod)
+            : getPeriodLabel(period)}
         </span>
       </div>
 

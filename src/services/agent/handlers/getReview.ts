@@ -1,9 +1,15 @@
 import {
+  projectTradeReviewQuestionsByOutcome,
+  readTradeReviewWidgetConfig,
+  TradeReviewQuestionLimitError,
+} from '../reviews/tradeReviewQuestions';
+import {
   AgentResultCacheError,
   type AgentResultCache,
 } from '../AgentResultCache';
 import type { AgentToolHandler } from '../AgentToolRegistry';
 import { setupReadErrorResult } from './setupReadError';
+import { logAgentToolFailure } from './toolFailure';
 import type { AgentAnalyticsReadService } from '../analytics';
 import {
   agentContractManifest,
@@ -54,15 +60,12 @@ interface GetReviewDependencies {
     Pick<AgentAnalyticsReadService, 'evaluate'>
   >;
   cache: Pick<AgentResultCache, 'findPrior' | 'store'>;
-  
   readSessionLog(file: TFile): readonly SessionLogEntry[];
   readContent(file: TFile): Promise<string>;
   readFrontmatter(file: TFile): Promise<Readonly<Record<string, unknown>>>;
   resolveMediaFile(source: string, sourcePath: string): TFile | null;
-  
   readImageAnnotation(sourcePath: string, source: string): ImageAnnotation;
   getCustomFields(): CustomFieldDefinition[];
-  
   getSetupIds(
     names: readonly string[]
   ): Promise<ReadonlyMap<string, string | null>>;
@@ -71,7 +74,6 @@ interface GetReviewDependencies {
 const MAX_SESSION_LOG_ENTRIES = 500;
 const MAX_SESSION_LOG_TEXT = 2_000;
 const MAX_IMAGE_WIDGETS = 20;
-
 export const MAX_WIDGET_IMAGES = 100;
 
 const MAX_KEY_EVENT_NAME = 500;
@@ -84,7 +86,6 @@ class ReviewSectionLimitError extends Error {}
 function codePoints(value: string): number {
   return Array.from(value).length;
 }
-
 
 function projectKeyEvents(
   frontmatter: Readonly<Record<string, unknown>>
@@ -129,7 +130,6 @@ function projectKeyEvents(
   });
 }
 
-
 function boundedList(values: readonly string[]): string[] {
   if (
     values.length > MAX_DAY_FIELD_VALUES ||
@@ -139,7 +139,6 @@ function boundedList(values: readonly string[]): string[] {
   }
   return [...values];
 }
-
 
 async function projectDayTradeFields(
   frontmatter: Readonly<Record<string, unknown>>,
@@ -169,8 +168,6 @@ async function projectDayTradeFields(
       case 'setup': {
         boundedList(names);
         const ids = await dependencies.getSetupIds(names);
-        
-        
         const matched = names.flatMap((name) => {
           const id = ids.get(name);
           return id ? [id] : [];
@@ -194,7 +191,6 @@ async function projectDayTradeFields(
   if (customFields.length > 0) projected.custom_fields = customFields;
   return projected;
 }
-
 
 function projectSessionLog(
   entries: readonly SessionLogEntry[]
@@ -222,7 +218,6 @@ function projectSessionLog(
     })
     .sort((left, right) => left.time.localeCompare(right.time));
 }
-
 
 async function projectImages(
   file: TFile,
@@ -448,8 +443,16 @@ function errorResult(error: unknown): GetReviewResult {
   if (error instanceof AgentResultCacheError) {
     return error.code === 'limit_exceeded' ? LIMIT_EXCEEDED : INVALID_REQUEST;
   }
-  if (error instanceof ReviewSectionLimitError) return LIMIT_EXCEEDED;
-  return setupReadErrorResult(error) ?? INTERNAL_ERROR;
+  if (
+    error instanceof ReviewSectionLimitError ||
+    error instanceof TradeReviewQuestionLimitError
+  ) {
+    return LIMIT_EXCEEDED;
+  }
+  const setupError = setupReadErrorResult(error);
+  if (setupError) return setupError;
+  logAgentToolFailure('get_review', error);
+  return INTERNAL_ERROR;
 }
 
 export function createGetReviewHandler(
@@ -580,6 +583,15 @@ export function createGetReviewHandler(
               dependencies,
               context.signal
             );
+            break;
+          case 'trade_review_questions':
+            sections.trade_review_questions =
+              projectTradeReviewQuestionsByOutcome(
+                readTradeReviewWidgetConfig(
+                  await dependencies.readContent(review.file)
+                )
+              );
+            throwIfAborted(context.signal);
             break;
           case 'performance': {
             const analyticsReadService =

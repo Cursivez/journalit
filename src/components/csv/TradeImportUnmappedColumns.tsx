@@ -1,5 +1,3 @@
-
-
 import React, { useId } from 'react';
 import { t } from '../../lang/helpers';
 import { Button } from '../ui/Button';
@@ -8,7 +6,6 @@ import { columnSampleValues } from './customFieldFromColumn';
 export const TradeImportUnmappedColumns: React.FC<{
   headers: readonly string[];
   sampleRows: readonly string[][];
-  
   assignments: Readonly<Record<string, string>>;
   busy: boolean;
   onKeep: (header: string, sampleValues: string[]) => void;

@@ -1,5 +1,3 @@
-
-
 import type { evaluatePropChallengePhase } from './PropChallengeRuleEngine';
 import type { PropChallengePayoutEvaluation } from './PropChallengePayoutEngine';
 import { getCurrentPropChallengePhase } from './PropChallengeConfig';
@@ -24,19 +22,14 @@ export interface PropChallengeNotice {
   fingerprint: string;
   kind: PropChallengeNoticeKind;
   phase: PropChallengePhase;
-  
   nextPhase?: PropChallengePhase;
   failure?: PropChallengeFailure;
-  
   amount?: number;
-  
   suggestedAmount?: number;
-  
   requirements?: string[];
   lostAt?: string;
   reachedAt?: string;
   breachAfterReached?: boolean;
-  
   identity?: string;
   identityLabel?: string;
   firstTradeAt?: string;
@@ -50,9 +43,7 @@ export interface DeriveNoticesInput {
   payoutEvaluation?: PropChallengePayoutEvaluation;
   trades?: readonly PropChallengeIdentityTrade[];
   resolveIdentityLabel?: (identity: string) => string | undefined;
-  
   accountName?: string;
-  
   now?: Date;
 }
 
@@ -89,7 +80,6 @@ function roundCents(value: number): number {
   return Math.round(value * 100) / 100;
 }
 
-
 export function suggestPropChallengePayoutAmount(
   plan: PropChallengePayoutPlan | undefined,
   payout: Pick<
@@ -119,7 +109,6 @@ function isDismissed(
 ): boolean {
   return Boolean(state?.dismissed?.[fingerprint]);
 }
-
 
 export function derivePropChallengeNotices(
   input: DeriveNoticesInput
@@ -253,9 +242,6 @@ export function derivePropChallengeNotices(
         phase.id,
         `${lost.payoutCount}:${lost.at}`
       );
-      
-      
-      
       if (!isDismissed(state, fingerprint))
         notices.push({
           fingerprint,
@@ -300,7 +286,6 @@ function withNoticeState(
   delete rest.notices;
   return state ? { ...rest, notices: state } : rest;
 }
-
 
 export function reconcilePropChallengeNoticeState(
   input: ReconcileNoticeStateInput
@@ -388,7 +373,6 @@ export function reconcilePropChallengeNoticeState(
 
   return withNoticeState(config, pruneState(state));
 }
-
 
 export function dismissPropChallengeNotice(
   config: PropChallengeConfig,

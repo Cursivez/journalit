@@ -1,5 +1,3 @@
-
-
 export const BATCH_ACTION_TOOLBAR_STYLES = `
   .batch-action-toolbar {
     display: flex;
@@ -50,6 +48,7 @@ export const BATCH_ACTION_TOOLBAR_STYLES = `
   .batch-action-modal-body {
     flex: 1;
     overflow-y: auto;
+    scrollbar-gutter: stable;
     overflow-x: hidden;
     padding: 16px;
     min-height: 0;

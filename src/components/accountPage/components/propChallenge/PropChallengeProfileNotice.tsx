@@ -30,7 +30,6 @@ export function PropChallengeProfileNotice(
 
 type PropChallengeConfigValue = NonNullable<AccountData['propChallenge']>;
 
-
 const archivedWithoutCorrections = (
   account: AccountData,
   config: PropChallengeConfigValue,
@@ -187,7 +186,6 @@ function ProfileNoticeCore({
 
   if (!plugin || !config || archivedWithoutCorrections(account, config, state))
     return null;
-  
   if (!config.profileRef) return null;
   if (state.kind === 'unavailable')
     return (
@@ -214,8 +212,6 @@ function ProfileNoticeCore({
   const unmatchedNotice = (
     <UnmatchedPhasesNotice config={config} comparison={state.comparison} />
   );
-  
-  
   if (!state.comparison.unreviewedPhaseIds.length) return unmatchedNotice;
   return (
     <>

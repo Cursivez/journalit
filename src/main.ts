@@ -1,6 +1,6 @@
 
 
-import { Plugin, Notice, TFile } from 'obsidian';
+import { Plugin, TFile } from 'obsidian';
 import { t } from './lang/helpers';
 import { JournalitModal } from './components/modals/JournalitModal';
 import { JournalitSettingsTab } from './settings';
@@ -47,6 +47,7 @@ import { TradeProjectionSyncService } from './services/tradeSync/TradeProjection
 import { TradeSyncCoordinator } from './services/tradeSync/TradeSyncCoordinator';
 import { SessionPhaseWatcher } from './services/sessionMode/SessionPhaseWatcher';
 import { TradeOperationResultService } from './services/tradeOperations/TradeOperationResultService';
+import { PlanLinkPickService } from './services/plannedTrade/PlanLinkPickService';
 import {
   readTradeOperationResultNotice,
   TRADE_OPERATION_RESULT_NOTICE_EVENT,
@@ -66,6 +67,7 @@ import { UIStateManager } from './settings/UIStateManager';
 import { NavigationManager } from './navigation/NavigationManager';
 import { PluginInitializer } from './core/PluginInitializer';
 import { UpdateNotificationService } from './services/UpdateNotificationService';
+import type { AnnouncementService } from './services/announcements/AnnouncementService';
 import { GraphLinkService } from './services/graph/GraphLinkService';
 import type { DayTradeFieldsService } from './services/drc/DayTradeFieldsService';
 import type { ExternalTradeEditWatcher } from './services/trade/ExternalTradeEditWatcher';
@@ -77,11 +79,13 @@ import { clearBacktestSessionDay } from './services/backtestTrade/backtestSessio
 import { GuideRegistry } from './guides/GuideRegistry';
 import { ViewGuideService } from './guides/ViewGuideService';
 import { mergeFreshTradeFormEditData } from './components/forms/trade/tradeFormEditData';
+import { TRADE_PLAN_LINK_KEY } from './services/plannedTrade/PlannedTradeService';
 import { DemoSessionService } from './demo/DemoSessionService';
 import {
   handleUpgradeReturn,
   parseUpgradeReturnFeature,
 } from './services/upgrade/UpgradeReturnService';
+import { notifyError } from './utils/notify';
 
 
 
@@ -189,10 +193,12 @@ export default class JournalitPlugin extends Plugin {
   private cleanupManager: PluginCleanupManager;
   navigationManager: NavigationManager;
   updateNotificationService: UpdateNotificationService | null = null;
+  announcementService: AnnouncementService | null = null;
   tradeProjectionSyncService: TradeProjectionSyncService | null = null;
   tradeSyncCoordinator: TradeSyncCoordinator | null = null;
   sessionPhaseWatcher: SessionPhaseWatcher | null = null;
   tradeOperationResultService: TradeOperationResultService | null = null;
+  planLinkPickService: PlanLinkPickService | null = null;
   tradeOperationSyncToast: TradeOperationSyncToast | null = null;
   canonicalProjectionMigrationService: CanonicalProjectionMigrationService | null =
     null;
@@ -260,7 +266,7 @@ export default class JournalitPlugin extends Plugin {
     this.registerObsidianProtocolHandler('journalit-upgrade', (params) => {
       const feature = parseUpgradeReturnFeature(params.feature);
       if (!feature) {
-        new Notice(t('onboarding.activation.notice.invalid-url'), 5000);
+        notifyError(t('onboarding.activation.notice.invalid-url'));
         return;
       }
 
@@ -269,7 +275,7 @@ export default class JournalitPlugin extends Plugin {
         await handleUpgradeReturn(this, feature);
       })().catch((error) => {
         console.error('[Journalit] Upgrade return failed:', error);
-        new Notice(t('onboarding.activation.error.generic'));
+        notifyError(t('onboarding.activation.error.generic'));
       });
     });
     this.initializationReady = this.pluginInitializer.initialize();
@@ -402,6 +408,22 @@ export default class JournalitPlugin extends Plugin {
     return this.tradeOperationResultService;
   }
 
+  ensurePlanLinkPickService(): PlanLinkPickService {
+    if (!this.planLinkPickService) {
+      const service = new PlanLinkPickService();
+      this.planLinkPickService = service;
+      this.registerEvent(
+        this.app.vault.on('delete', (file) => service.clearForPlan(file.path))
+      );
+      this.registerEvent(
+        this.app.vault.on('rename', (_file, oldPath) =>
+          service.clearForPlan(oldPath)
+        )
+      );
+    }
+    return this.planLinkPickService;
+  }
+
   
   ensureSessionPhaseWatcher(): SessionPhaseWatcher {
     if (!this.sessionPhaseWatcher) {
@@ -444,7 +466,7 @@ export default class JournalitPlugin extends Plugin {
         })
         .catch((error) => {
           console.error('[Journalit] Failed to load UpgradeModal:', error);
-          new Notice(t('notice.error.open-upgrade-modal'));
+          notifyError(t('notice.error.open-upgrade-modal'));
         });
     };
 
@@ -482,11 +504,7 @@ export default class JournalitPlugin extends Plugin {
       await this.viewManager.openAccountDashboardView();
     } catch (error) {
       console.error('Error opening account dashboard:', error);
-      new Notice(
-        t('notice.error.open-account-dashboard', {
-          error: error instanceof Error ? error.message : String(error),
-        })
-      );
+      notifyError(t('notice.error.open-account-dashboard'), error);
     }
   }
 
@@ -562,6 +580,16 @@ export default class JournalitPlugin extends Plugin {
               freshTradeData
             );
           }
+          if (
+            this.app.metadataCache.getFileCache(file)?.frontmatter?.[
+              TRADE_PLAN_LINK_KEY
+            ] !== undefined
+          ) {
+            const planPath = (
+              await this.serviceManager.getPlannedTradeService()
+            ).getLinkedPlanTarget(filePath);
+            if (planPath) initialData = { ...initialData, planPath };
+          }
         }
       }
 
@@ -576,11 +604,7 @@ export default class JournalitPlugin extends Plugin {
       drawer.open();
     } catch (error) {
       console.error('Failed to open trade form in edit mode:', error);
-      new Notice(
-        t('notice.error.open-trade-form-edit', {
-          error: error instanceof Error ? error.message : String(error),
-        })
-      );
+      notifyError(t('notice.error.open-trade-form-edit'), error);
     }
   }
 
@@ -596,6 +620,21 @@ export default class JournalitPlugin extends Plugin {
       createNewLeaf,
       focusLeaf,
       source
+    );
+  }
+
+  async openReviewNote(
+    filePath: string,
+    createNewLeaf: boolean = true,
+    focusLeaf: boolean = true,
+    source: NavigationSource = 'standard'
+  ): Promise<void> {
+    await this.navigationManager.openFile(
+      filePath,
+      createNewLeaf,
+      focusLeaf,
+      source,
+      true
     );
   }
 

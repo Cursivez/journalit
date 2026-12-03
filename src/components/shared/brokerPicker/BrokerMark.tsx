@@ -1,5 +1,3 @@
-
-
 import React from 'react';
 import type { BrokerLogo } from '../../../services/onboarding/brokerLogos.generated';
 import { cssVars } from '../../../styles/inlineStylePolicy';
@@ -9,7 +7,6 @@ type BrokerMarkSize = 'lg' | 'md';
 interface BrokerMarkProps {
   label: string;
   logo?: BrokerLogo;
-  
   icon?: React.ReactNode;
   size?: BrokerMarkSize;
 }

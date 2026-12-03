@@ -1,5 +1,3 @@
-
-
 import React from 'react';
 import type { EconomicCalendarEvent } from '../../services/economicCalendar/types';
 import type { NewsEventImpact } from '../../services/weekly/types';
@@ -7,6 +5,10 @@ import { t, type TranslationKey } from '../../lang/helpers';
 import { formatTimeOfDay } from '../../utils/timeFormat';
 import { CalendarCheck, CalendarOff } from '../shared/icons/ObsidianIcon';
 import type { EconomicCalendarImportState } from './economicCalendarImportState';
+import Checkbox from '../ui/Checkbox';
+import { DropdownSelect } from '../shared/DropdownSelect';
+import { ECONOMIC_CALENDAR_IMPACTS_DISPLAY_ORDER } from '../../settings/types';
+import { isImpact } from '../../services/economicCalendar/impactOverrides';
 
 const IMPACT_LABEL_KEYS: Record<NewsEventImpact, TranslationKey> = {
   high: 'view.economic-calendar.impact.high',
@@ -26,7 +28,67 @@ interface EconomicCalendarEventRowProps {
   isPast: boolean;
   use24HourTime: boolean;
   onToggleSelected: (eventId: number) => void;
+  onChangeImpact: (
+    event: EconomicCalendarEvent,
+    impact: NewsEventImpact
+  ) => Promise<void>;
+  onImpactMenuOpen: () => void;
+  impactTriggerRef?: React.Ref<HTMLButtonElement>;
 }
+
+const ImpactDot: React.FC<{ impact: NewsEventImpact }> = ({ impact }) => (
+  <span
+    className={`journalit-econ-impact journalit-econ-impact--${impact}`}
+    aria-hidden="true"
+  />
+);
+
+const EconomicCalendarImpactSelect: React.FC<{
+  event: EconomicCalendarEvent;
+  onChangeImpact: EconomicCalendarEventRowProps['onChangeImpact'];
+  onMenuOpen: () => void;
+  triggerRef?: React.Ref<HTMLButtonElement>;
+}> = ({ event, onChangeImpact, onMenuOpen, triggerRef }) => {
+  const calendarImpact = event.calendarImpact ?? event.impact;
+  const impact = getImpactLabel(event.impact);
+  return (
+    <DropdownSelect
+      value={event.impact}
+      ariaLabel={
+        event.calendarImpact === undefined
+          ? t('view.economic-calendar.impact-change-aria', { impact })
+          : t('view.economic-calendar.impact-changed-aria', {
+              impact,
+              calendarImpact: getImpactLabel(calendarImpact),
+            })
+      }
+      className="journalit-econ-row__impact"
+      triggerRef={triggerRef}
+      onOpen={onMenuOpen}
+      menuWidth="content"
+      width="content"
+      showOptionTooltips={false}
+      trigger={{
+        className: 'journalit-econ-impact-trigger',
+        content: <ImpactDot impact={event.impact} />,
+      }}
+      options={ECONOMIC_CALENDAR_IMPACTS_DISPLAY_ORDER.map((option) => ({
+        value: option,
+        label: getImpactLabel(option),
+        description:
+          option === calendarImpact
+            ? t('view.economic-calendar.impact-calendar-default')
+            : undefined,
+        leading: <ImpactDot impact={option} />,
+      }))}
+      onChange={(value) => {
+        if (isImpact(value)) {
+          void onChangeImpact(event, value);
+        }
+      }}
+    />
+  );
+};
 
 type ReadingKind = 'actual' | 'forecast' | 'previous';
 
@@ -36,7 +98,6 @@ interface ReadingProps {
   value: number | undefined;
 }
 
-
 const EconomicCalendarReading: React.FC<ReadingProps> = ({
   kind,
   label,
@@ -45,7 +106,6 @@ const EconomicCalendarReading: React.FC<ReadingProps> = ({
   <span className={`journalit-econ-reading journalit-econ-reading--${kind}`}>
     {value !== undefined && (
       <>
-        
         <span className="journalit-econ-reading__label">{label}</span>
         <span className="journalit-econ-reading__value">{value}</span>
       </>
@@ -62,11 +122,12 @@ export const EconomicCalendarEventRow: React.FC<
   isPast,
   use24HourTime,
   onToggleSelected,
+  onChangeImpact,
+  onImpactMenuOpen,
+  impactTriggerRef,
 }) => {
   const scheduledDate = new Date(event.scheduledAt);
   const isSelectable = importState !== 'imported';
-  
-  
   const isHoliday = event.eventType === 'holiday';
 
   return (
@@ -77,12 +138,11 @@ export const EconomicCalendarEventRow: React.FC<
     >
       <div className="journalit-econ-row__select">
         {isSelectable ? (
-          <input
-            type="checkbox"
+          <Checkbox
             className="journalit-econ-row__checkbox"
             checked={selected}
             onChange={() => onToggleSelected(event.id)}
-            aria-label={t('view.economic-calendar.select-aria', {
+            ariaLabel={t('view.economic-calendar.select-aria', {
               event: event.name,
             })}
           />
@@ -111,12 +171,11 @@ export const EconomicCalendarEventRow: React.FC<
           aria-label={t('view.economic-calendar.holiday-aria')}
         />
       ) : (
-        <span
-          className={`journalit-econ-impact journalit-econ-impact--${event.impact}`}
-          role="img"
-          aria-label={t('view.economic-calendar.impact-aria', {
-            impact: getImpactLabel(event.impact),
-          })}
+        <EconomicCalendarImpactSelect
+          event={event}
+          onChangeImpact={onChangeImpact}
+          onMenuOpen={onImpactMenuOpen}
+          triggerRef={impactTriggerRef}
         />
       )}
 
@@ -129,7 +188,6 @@ export const EconomicCalendarEventRow: React.FC<
         )}
       </div>
 
-      
       <div className="journalit-econ-row__readings">
         <EconomicCalendarReading
           kind="actual"

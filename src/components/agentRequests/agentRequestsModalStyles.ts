@@ -1,4 +1,3 @@
-
 export const AGENT_REQUESTS_MODAL_STYLES = `
   .journalit-agent-requests {
     display: flex;
@@ -114,6 +113,7 @@ export const AGENT_REQUESTS_MODAL_STYLES = `
     margin: 0;
     padding: 0 0 0 10px;
     overflow-y: auto;
+    scrollbar-gutter: stable;
     border-left: 2px solid var(--background-modifier-border);
     list-style: none;
   }

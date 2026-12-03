@@ -1,17 +1,9 @@
-
-
 import React from 'react';
-
-
-
-
-
 import { ReferenceLine } from 'recharts';
 import { t } from '../../../lang/helpers';
 
 interface AccountBalanceOffScaleLevelsProps {
   domain: [number, number];
-  
   drawdownFloorValue?: number;
   drawdownFloorOffScaleBy?: number;
   profitTargetValue?: number;

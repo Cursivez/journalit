@@ -1,14 +1,20 @@
-
-
 export const MARKET_BIAS_FIELD = 'marketBias';
 
 export const MARKET_BIAS_DIRECTIONS = ['long', 'neutral', 'short'] as const;
 export type MarketBiasDirection = (typeof MARKET_BIAS_DIRECTIONS)[number];
 
+export const MARKET_BIAS_OUTCOMES = [
+  'played-out',
+  'mixed',
+  'not-played-out',
+] as const;
+export type MarketBiasOutcome = (typeof MARKET_BIAS_OUTCOMES)[number];
+
 export interface MarketBiasEntry {
   
   readonly ticker?: string;
   readonly bias: MarketBiasDirection;
+  readonly outcome?: MarketBiasOutcome;
 }
 
 export type MarketBiasFor = 'overall' | 'tickers';
@@ -32,10 +38,25 @@ export function normalizeMarketBiasTicker(value: string): string | undefined {
   return ticker.length <= MAX_MARKET_BIAS_TICKER_LENGTH ? ticker : undefined;
 }
 
+function isMarketBiasOutcome(value: unknown): value is MarketBiasOutcome {
+  return MARKET_BIAS_OUTCOMES.some((outcome) => outcome === value);
+}
+
+function entryOf(
+  ticker: string | undefined,
+  bias: MarketBiasDirection,
+  outcome: MarketBiasOutcome | undefined
+): MarketBiasEntry {
+  return {
+    ...(ticker === undefined ? {} : { ticker }),
+    bias,
+    ...(outcome === undefined ? {} : { outcome }),
+  };
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
-
 
 export function readMarketBias(
   frontmatter: Readonly<Record<string, unknown>> | null | undefined
@@ -56,7 +77,11 @@ export function readMarketBias(
     if (seen.has(key)) continue;
     seen.add(key);
     entries.push(
-      ticker === undefined ? { bias: item.bias } : { ticker, bias: item.bias }
+      entryOf(
+        ticker,
+        item.bias,
+        isMarketBiasOutcome(item.outcome) ? item.outcome : undefined
+      )
     );
   }
   return entries;
@@ -70,7 +95,6 @@ export function findMarketBias(
   return entries.find((entry) => entry.ticker === ticker)?.bias ?? null;
 }
 
-
 export function withMarketBias(
   entries: readonly MarketBiasEntry[],
   ticker: string | undefined,
@@ -80,22 +104,56 @@ export function withMarketBias(
   if (bias === null) {
     return index < 0 ? [...entries] : entries.filter((_, i) => i !== index);
   }
-  const entry: MarketBiasEntry =
-    ticker === undefined ? { bias } : { ticker, bias };
-  if (index < 0) return [...entries, entry];
-  return entries.map((current, i) => (i === index ? entry : current));
+  if (index < 0) return [...entries, entryOf(ticker, bias, undefined)];
+  return entries.map((current, i) =>
+    i === index
+      ? entryOf(
+          ticker,
+          bias,
+          current.bias === bias ? current.outcome : undefined
+        )
+      : current
+  );
+}
+
+export function withMarketBiasOutcome(
+  entries: readonly MarketBiasEntry[],
+  ticker: string | undefined,
+  outcome: MarketBiasOutcome | null
+): MarketBiasEntry[] {
+  return entries.map((entry) =>
+    entry.ticker === ticker
+      ? entryOf(entry.ticker, entry.bias, outcome ?? undefined)
+      : entry
+  );
+}
+
+export function withSavedMarketBiasOutcomes(
+  saved: readonly MarketBiasEntry[],
+  requested: readonly MarketBiasEntry[]
+): MarketBiasEntry[] {
+  return requested.map((entry) => {
+    const previous = saved.find((current) => current.ticker === entry.ticker);
+    return entryOf(
+      entry.ticker,
+      entry.bias,
+      previous?.bias === entry.bias ? previous.outcome : undefined
+    );
+  });
 }
 
 
 export function marketBiasFrontmatterValue(
   entries: readonly MarketBiasEntry[]
-): Array<{ ticker?: string; bias: MarketBiasDirection }> | undefined {
+):
+  | Array<{
+      ticker?: string;
+      bias: MarketBiasDirection;
+      outcome?: MarketBiasOutcome;
+    }>
+  | undefined {
   return entries.length
-    ? entries.map((entry) =>
-        entry.ticker === undefined
-          ? { bias: entry.bias }
-          : { ticker: entry.ticker, bias: entry.bias }
-      )
+    ? entries.map((entry) => entryOf(entry.ticker, entry.bias, entry.outcome))
     : undefined;
 }
 
@@ -108,6 +166,18 @@ export function marketBiasUpdate(
   return {
     [MARKET_BIAS_FIELD]: marketBiasFrontmatterValue(
       withMarketBias(readMarketBias(frontmatter), ticker, bias)
+    ),
+  };
+}
+
+export function marketBiasOutcomeUpdate(
+  frontmatter: Readonly<Record<string, unknown>>,
+  ticker: string | undefined,
+  outcome: MarketBiasOutcome | null
+): Record<string, unknown> {
+  return {
+    [MARKET_BIAS_FIELD]: marketBiasFrontmatterValue(
+      withMarketBiasOutcome(readMarketBias(frontmatter), ticker, outcome)
     ),
   };
 }

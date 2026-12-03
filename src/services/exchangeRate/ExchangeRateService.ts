@@ -1,8 +1,7 @@
-
-
 import { requestUrl } from 'obsidian';
 import { DemoSyncGate } from '../../demo/DemoSyncGate';
 import type JournalitPlugin from '../../main';
+import { readBreakEvenRangeAtClose } from '../../utils/breakEvenRange';
 import { hasUnrealizedPriceSnapshot } from '../../utils/unrealizedPnl';
 import type { BreakEvenAccountBalanceSnapshot } from '../trade/core/BreakEvenAccountBalance';
 import {
@@ -72,19 +71,16 @@ function asCachedExchangeRates(value: unknown): CachedExchangeRates | null {
 }
 
 const FRANKFURTER_BASE_URL = 'https://api.frankfurter.dev/v1';
-const CACHE_TTL_MS = 24 * 60 * 60 * 1000; 
+const CACHE_TTL_MS = 24 * 60 * 60 * 1000;
 const CACHE_KEY = 'journalit-exchange-rates';
-
 
 interface ConversionAttribution {
   conversionUsedManualRate?: boolean;
   conversionUsedFetchedRates?: boolean;
   conversionPnlFactor?: number;
-  
   conversionAmountFactor?: number;
   conversionPartialCurrencies?: string[];
 }
-
 
 export class SameCurrencyConversionMemo<T extends ConvertibleTrade> {
   private readonly byTrade = new WeakMap<
@@ -114,9 +110,7 @@ export class ExchangeRateService {
     this.plugin = plugin;
   }
 
-  
   async getRates(baseCurrency: string): Promise<CachedExchangeRates | null> {
-    
     if (
       this.memoryCache &&
       this.memoryCache.baseCurrency === baseCurrency &&
@@ -125,7 +119,6 @@ export class ExchangeRateService {
       return this.memoryCache;
     }
 
-    
     const storedCache = this.loadFromStorage();
     if (
       storedCache &&
@@ -136,7 +129,6 @@ export class ExchangeRateService {
       return storedCache;
     }
 
-    
     try {
       const rates = await this.fetchRates(baseCurrency);
       if (rates) {
@@ -148,7 +140,6 @@ export class ExchangeRateService {
       console.warn('[ExchangeRateService] Failed to fetch rates:', error);
     }
 
-    
     if (storedCache && storedCache.baseCurrency === baseCurrency) {
       console.warn('[ExchangeRateService] Using stale cache');
       this.memoryCache = storedCache;
@@ -158,12 +149,10 @@ export class ExchangeRateService {
     return null;
   }
 
-  
   private async fetchRates(
     baseCurrency: string
   ): Promise<CachedExchangeRates | null> {
     if (DemoSyncGate.isActive()) return null;
-    
     if (!isFrankfurterSupported(baseCurrency)) {
       console.warn(
         `[ExchangeRateService] Base currency ${baseCurrency} not supported by Frankfurter`
@@ -189,7 +178,6 @@ export class ExchangeRateService {
         return null;
       }
 
-      
       const rates: Record<string, number> = { ...data.rates };
       rates[baseCurrency] = 1;
 
@@ -205,14 +193,12 @@ export class ExchangeRateService {
     }
   }
 
-  
   async convertPnLToBaseCurrency(
     pnlByCurrency: Record<string, number>,
     baseCurrency: string
   ): Promise<ConvertedPnL | null> {
     const currencies = Object.keys(pnlByCurrency);
 
-    
     if (currencies.length === 1 && currencies[0] === baseCurrency) {
       return {
         total: pnlByCurrency[baseCurrency],
@@ -225,7 +211,6 @@ export class ExchangeRateService {
       };
     }
 
-    
     const ratesData = await this.getRates(baseCurrency);
     if (!ratesData) {
       return null;
@@ -237,17 +222,14 @@ export class ExchangeRateService {
 
     for (const [currency, amount] of Object.entries(pnlByCurrency)) {
       if (currency === baseCurrency) {
-        
         convertedByCurrency[currency] = amount;
         total += amount;
       } else if (ratesData.rates[currency] !== undefined) {
-        
         const rate = ratesData.rates[currency];
         const converted = amount / rate;
         convertedByCurrency[currency] = converted;
         total += converted;
       } else {
-        
         unconvertedCurrencies.push(currency);
       }
     }
@@ -263,7 +245,6 @@ export class ExchangeRateService {
     };
   }
 
-  
   async convertTrades<T extends ConvertibleTrade>(
     trades: T[],
     baseCurrency: string,
@@ -279,8 +260,6 @@ export class ExchangeRateService {
       Number.isFinite(trade.brokerBaseCurrencyPnl) &&
       trade.brokerBaseCurrency === baseCurrency;
 
-    
-    
     const getManualFxRate = (trade: T): number | null =>
       typeof trade.fxRate === 'number' &&
       Number.isFinite(trade.fxRate) &&
@@ -297,7 +276,12 @@ export class ExchangeRateService {
         currency: string | undefined
       ): boolean =>
         value !== undefined && value !== 0 && currency !== baseCurrency;
+      const lockedRange = readBreakEvenRangeAtClose(trade);
       return (
+        (typeof lockedRange === 'object' &&
+          lockedRange.currency !== baseCurrency &&
+          (lockedRange.min !== 0 || lockedRange.max !== 0) &&
+          !(lockedRange.currency === tradeCurrency && manualFxRate !== null)) ||
         (trade.riskAmount !== undefined &&
           tradeCurrency !== baseCurrency &&
           manualFxRate === null) ||
@@ -316,11 +300,6 @@ export class ExchangeRateService {
       );
     };
 
-    
-    
-    
-    
-    
     const hasMeaningfulAmount = (value: number | undefined): boolean =>
       typeof value === 'number' && Number.isFinite(value) && value !== 0;
     const hasForeignBrokerAuxiliaryFields = (trade: T): boolean => {
@@ -356,8 +335,6 @@ export class ExchangeRateService {
         tradeCurrency !== baseCurrency &&
         getManualFxRate(trade) === null &&
         (!hasUsableBrokerBasePnl(trade) ||
-          
-          
           (includeUnrealizedPnl && hasUnrealizedPriceSnapshot(trade)))
       );
     };
@@ -373,11 +350,6 @@ export class ExchangeRateService {
     const hasTradesRequiringFxRates = trades.some(requiresFetchedRates);
 
     if (hasTradesRequiringFxRates && !ratesData) {
-      
-      
-      
-      
-      
       const hasOfflineConvertibleSource = trades.some(
         (trade) =>
           hasUsableBrokerBasePnl(trade) ||
@@ -398,29 +370,36 @@ export class ExchangeRateService {
     const convertTrade = (trade: T) => {
       const tradeCurrency = trade.currency || defaultCurrency;
 
-      
-      
       const manualFxRate =
         tradeCurrency !== baseCurrency ? getManualFxRate(trade) : null;
 
-      
-      
       let usedManualRate = false;
       let usedFetchedDailyRates = false;
-      
-      
       let conversionPnlFactor: number | null = null;
       let conversionAmountFactor: number | null = null;
       const tradePartialCurrencies = new Set<string>();
+      const lockedRange = readBreakEvenRangeAtClose(trade);
 
       const finalizeConvertedTrade = <TConverted extends object>(
         converted: TConverted
       ) => {
+        let breakEvenRangeAtClose = lockedRange;
+        if (
+          typeof lockedRange === 'object' &&
+          lockedRange.currency !== baseCurrency
+        ) {
+          const min = convertValue(lockedRange.min, lockedRange.currency);
+          const max = convertValue(lockedRange.max, lockedRange.currency);
+          breakEvenRangeAtClose =
+            min === undefined || max === undefined
+              ? 'unresolved'
+              : { min, max, currency: baseCurrency };
+        }
         if (usedManualRate) {
           manualFxRateTradeCount += 1;
         }
-        
         return Object.assign(converted, {
+          ...(breakEvenRangeAtClose !== undefined && { breakEvenRangeAtClose }),
           conversionUsedManualRate: usedManualRate ? true : undefined,
           conversionUsedFetchedRates: usedFetchedDailyRates ? true : undefined,
           conversionPnlFactor: conversionPnlFactor ?? undefined,
@@ -453,15 +432,10 @@ export class ExchangeRateService {
           return undefined;
         }
 
-        
-        
         if (value === 0) {
           return 0;
         }
 
-        
-        
-        
         if (manualFxRate !== null && sourceCurrency === tradeCurrency) {
           usedManualRate = true;
           return value * manualFxRate;
@@ -469,8 +443,6 @@ export class ExchangeRateService {
 
         const rate = lookupRate(sourceCurrency);
         if (rate === null) {
-          
-          
           partiallyConvertedCurrencies.add(sourceCurrency);
           tradePartialCurrencies.add(sourceCurrency);
           return undefined;
@@ -479,7 +451,6 @@ export class ExchangeRateService {
         if (sourceCurrency !== baseCurrency) {
           usedFetchedDailyRates = true;
         }
-        
         return value / rate;
       };
 
@@ -495,9 +466,6 @@ export class ExchangeRateService {
           return 0;
         }
 
-        
-        
-        
         const rate = lookupRate(sourceCurrency);
         if (rate === null) {
           partiallyConvertedCurrencies.add(sourceCurrency);
@@ -568,9 +536,6 @@ export class ExchangeRateService {
         };
       };
 
-      
-      
-      
       const derivedAmountRate = lookupRate(tradeCurrency);
       const unrealizedPnlConversionRate = includeUnrealizedPnl
         ? (manualFxRate ??
@@ -588,9 +553,6 @@ export class ExchangeRateService {
         } else if (unrealizedPnlConversionRate !== undefined) {
           usedFetchedDailyRates = true;
         } else {
-          
-          
-          
           partiallyConvertedCurrencies.add(tradeCurrency);
           tradePartialCurrencies.add(tradeCurrency);
         }
@@ -600,10 +562,6 @@ export class ExchangeRateService {
         if (tradeCurrency !== baseCurrency) {
           brokerBaseCurrencyTradeCount += 1;
         }
-        
-        
-        
-        
         const convertTradeCurrencyAmount = (
           value: number | undefined
         ): number | undefined => convertValue(value, tradeCurrency);
@@ -614,10 +572,6 @@ export class ExchangeRateService {
             : fetchedTradeRate !== null
               ? 1 / fetchedTradeRate
               : null;
-        
-        
-        
-        
         const originalEffectivePnl = Number(getEffectivePnL(trade)) || 0;
         const impliedBrokerFactor =
           typeof trade.brokerBaseCurrencyPnl === 'number' &&
@@ -652,14 +606,6 @@ export class ExchangeRateService {
           dividendMultiplier === null &&
           hasForeignBrokerAuxiliaryFields(trade)
         ) {
-          
-          
-          
-          
-          
-          
-          
-          
           partiallyConvertedCurrencies.add(tradeCurrency);
           tradePartialCurrencies.add(tradeCurrency);
           return finalizeConvertedTrade({
@@ -680,8 +626,6 @@ export class ExchangeRateService {
             originalMfeBeforeConversion: undefined,
             maeAmountDerivedFromPrice: undefined,
             mfeAmountDerivedFromPrice: undefined,
-            
-            
             maePrice: undefined,
             mfePrice: undefined,
             dividends: undefined,
@@ -729,9 +673,6 @@ export class ExchangeRateService {
         });
       }
 
-      
-      
-      
       const hasConvertibleTradeCurrencyValue =
         hasMeaningfulAmount(
           typeof trade.pnl === 'number' ? trade.pnl : undefined
@@ -753,16 +694,10 @@ export class ExchangeRateService {
               typeof dividend?.amount === 'number' ? dividend.amount : undefined
             )
           ));
-      
-      
-      
       const tradeRate =
         manualFxRate !== null ? 1 / manualFxRate : lookupRate(tradeCurrency);
       if (tradeRate === null) {
         if (!hasConvertibleTradeCurrencyValue) {
-          
-          
-          
           const convertedBreakEvenAccountBalanceFields =
             convertBreakEvenAccountBalanceFields();
           return finalizeConvertedTrade({
@@ -776,8 +711,6 @@ export class ExchangeRateService {
             ...convertedBreakEvenAccountBalanceFields,
           });
         }
-        
-        
         unconvertedCurrencies.add(tradeCurrency);
         excludedTrades.push(trade);
         return null;
@@ -794,7 +727,6 @@ export class ExchangeRateService {
         conversionAmountFactor = 1 / tradeRate;
       }
 
-      
       const convertedPnl =
         trade.pnl !== undefined && trade.pnl !== null
           ? trade.pnl / tradeRate
@@ -874,7 +806,6 @@ export class ExchangeRateService {
       return converted;
     });
 
-    
     const validTrades = convertedTrades.filter((trade) => trade !== null);
     const usedFetchedRates = validTrades.some(
       (trade) => trade.conversionUsedFetchedRates === true
@@ -896,12 +827,10 @@ export class ExchangeRateService {
     };
   }
 
-  
   private isCacheFresh(cachedAt: number): boolean {
     return Date.now() - cachedAt < CACHE_TTL_MS;
   }
 
-  
   private loadFromStorage(): CachedExchangeRates | null {
     try {
       const stored: unknown = this.plugin.app.loadLocalStorage(CACHE_KEY);
@@ -916,7 +845,6 @@ export class ExchangeRateService {
     return null;
   }
 
-  
   private saveToStorage(rates: CachedExchangeRates): void {
     try {
       this.plugin.app.saveLocalStorage(CACHE_KEY, rates);
@@ -925,7 +853,6 @@ export class ExchangeRateService {
     }
   }
 
-  
   clearCache(): void {
     this.memoryCache = null;
     try {

@@ -1,5 +1,3 @@
-
-
 import {
   CustomFieldType,
   type CustomFieldDefinition,
@@ -9,7 +7,6 @@ import {
   type TradeJournalValues,
 } from '../trade/core/TradeJournalFields';
 import { parseTradeRating } from '../../utils/tradeRating';
-
 
 const RATING_SOURCE_TYPES: ReadonlySet<CustomFieldType> = new Set([
   CustomFieldType.NUMBER,
@@ -23,7 +20,6 @@ export function canConvertFieldToRating(field: CustomFieldDefinition): boolean {
   return RATING_SOURCE_TYPES.has(field.type) && isEditableJournalField(field);
 }
 
-
 export function readSourceValueKey(value: unknown): string | null | undefined {
   if (value === null || value === undefined) return null;
   if (typeof value === 'number') {
@@ -36,7 +32,6 @@ export function readSourceValueKey(value: unknown): string | null | undefined {
   return Number.isFinite(numeric) ? String(numeric) : trimmed;
 }
 
-
 export function suggestRating(
   valueKey: string,
   scaleMax: number
@@ -45,7 +40,6 @@ export function suggestRating(
   if (!Number.isFinite(value) || value < 0 || value > scaleMax) return null;
   return Math.max(0.5, Math.round((value / scaleMax) * 10) / 2);
 }
-
 
 export function suggestRatingScale(
   field: CustomFieldDefinition,
@@ -69,33 +63,23 @@ export function suggestRatingScale(
 
 export interface RatingConversionNote {
   path: string;
-  
   value: unknown;
-  
   tradeRating: unknown;
-  
   readOnly: boolean;
 }
 
 type RatingConversionStatus =
-  
   | 'convert'
-  
   | 'converted'
-  
   | 'conflict'
-  
   | 'unmapped'
   | 'read-only';
 
 export interface PlannedRatingNote {
   path: string;
-  
   valueKey: string | undefined;
   status: RatingConversionStatus;
-  
   rating?: number;
-  
   currentRating: number | undefined;
 }
 
@@ -103,7 +87,6 @@ export interface RatingValueSummary {
   valueKey: string;
   noteCount: number;
 }
-
 
 export function summarizeSourceValues(notes: readonly RatingConversionNote[]): {
   values: RatingValueSummary[];
@@ -132,7 +115,6 @@ export function summarizeSourceValues(notes: readonly RatingConversionNote[]): {
   });
   return { values, unreadableCount };
 }
-
 
 export type RatingValueMapping = ReadonlyMap<string, number | null>;
 
@@ -175,7 +157,6 @@ export function countRatingConversion(
   for (const note of plan) counts[note.status] += 1;
   return counts;
 }
-
 
 export function isPlannedNoteUnchanged(
   current: Pick<TradeJournalValues, 'customFields' | 'tradeRating'>,

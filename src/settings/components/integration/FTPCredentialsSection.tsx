@@ -1,7 +1,4 @@
-
-
 import React, { useState, useCallback } from 'react';
-import { Notice } from 'obsidian';
 import {
   AlertTriangle,
   Copy,
@@ -20,6 +17,8 @@ import { SupportErrorDetails } from '../../../utils/supportReport';
 import { BackendSecretStorage } from '../../../services/backend/BackendSecretStorage';
 import { writeClipboardText } from '../../../utils/clipboard';
 import { Button } from '../../../components/ui/Button';
+import { Input } from '../../../components/core/Input';
+import { notify } from '../../../utils/notify';
 
 interface FTPCredentialsSectionProps {
   userId: string;
@@ -70,13 +69,10 @@ function useFTPCredentialsSectionModel({
     try {
       const creds = await backendService.getFTPCredentials(userId);
       if (creds) {
-        
         const savedPassword = plugin
           ? BackendSecretStorage.getFTPPassword(plugin)
           : null;
         if (savedPassword && !creds.password) {
-          
-          
           setIsPasswordMasked(true);
           setCredentials({ ...creds, password: '' });
         } else {
@@ -88,7 +84,6 @@ function useFTPCredentialsSectionModel({
         setIsPasswordMasked(false);
       }
     } catch (err) {
-      
       if (!(err instanceof Error) || !err.message?.includes('404')) {
         const errorContext: ErrorContext = {
           operation: 'load FTP credentials',
@@ -115,19 +110,16 @@ function useFTPCredentialsSectionModel({
     }
   }, [userId, backendService, plugin, onErrorChange]);
 
-  
   React.useEffect(() => {
     void loadCredentials();
   }, [userId, loadCredentials]);
 
-  
   React.useEffect(() => {
     const handleCredentialsCreated = (event: Event) => {
       const eventCredentials = getCredentialsFromEvent(event);
       if (eventCredentials) {
-        
         setCredentials(eventCredentials);
-        setIsPasswordMasked(false); 
+        setIsPasswordMasked(false);
         onErrorChange?.(null);
       } else {
         void loadCredentials();
@@ -174,11 +166,10 @@ function useFTPCredentialsSectionModel({
       const newCredentials = await backendService.resetFTPPassword(userId);
       if (newCredentials) {
         setCredentials(newCredentials);
-        setIsPasswordMasked(false); 
-        setShowPassword(true); 
-        new Notice(t('notice.ftp-reset'));
+        setIsPasswordMasked(false);
+        setShowPassword(true);
+        notify(t('notice.ftp-reset'));
 
-        
         if (plugin) {
           if (newCredentials.password) {
             BackendSecretStorage.setFTPPassword(
@@ -218,7 +209,6 @@ function useFTPCredentialsSectionModel({
         timestamp: new Date().toISOString(),
       });
 
-      
       ErrorHandler.handleError(err, errorContext);
     } finally {
       setIsResettingPassword(false);
@@ -281,12 +271,16 @@ const FTPPasswordField: React.FC<
 
   return (
     <div className="ftp-credential-field">
-      <label>{t('settings.ftp.label.password')}</label>
+      <label htmlFor="journalit-ftp-password">
+        {t('settings.ftp.label.password')}
+      </label>
       <div className="input-with-action">
-        <input
+        <Input
           type={showPassword ? 'text' : 'password'}
           value={isPasswordMasked ? '*'.repeat(12) : credentials.password}
           readOnly
+          id="journalit-ftp-password"
+          containerClassName="ftp-readonly-field"
           className="ftp-readonly-input"
         />
         <button
@@ -372,12 +366,16 @@ export const FTPCredentialsSection: React.FC<FTPCredentialsSectionProps> = (
 
           <div className="ftp-credentials-grid">
             <div className="ftp-credential-field">
-              <label>{t('settings.ftp.label.server')}</label>
+              <label htmlFor="journalit-ftp-server">
+                {t('settings.ftp.label.server')}
+              </label>
               <div className="input-with-action">
-                <input
+                <Input
                   type="text"
                   value={`${credentials.server}:${credentials.port}`}
                   readOnly
+                  id="journalit-ftp-server"
+                  containerClassName="ftp-readonly-field"
                   className="ftp-readonly-input"
                 />
                 <button
@@ -400,12 +398,16 @@ export const FTPCredentialsSection: React.FC<FTPCredentialsSectionProps> = (
             </div>
 
             <div className="ftp-credential-field">
-              <label>{t('settings.ftp.label.login')}</label>
+              <label htmlFor="journalit-ftp-login">
+                {t('settings.ftp.label.login')}
+              </label>
               <div className="input-with-action">
-                <input
+                <Input
                   type="text"
                   value={credentials.username}
                   readOnly
+                  id="journalit-ftp-login"
+                  containerClassName="ftp-readonly-field"
                   className="ftp-readonly-input"
                 />
                 <button

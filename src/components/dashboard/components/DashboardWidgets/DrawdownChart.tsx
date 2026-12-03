@@ -1,5 +1,3 @@
-
-
 import React from 'react';
 import { BaseWidget, BaseWidgetProps } from './BaseWidget';
 import { SharedDrawdownChart } from '../../../charts/SharedDrawdownChart';
@@ -15,7 +13,6 @@ import {
   CompareCurveWidget,
   drawdownCurves,
 } from '../../compare/CompareCurveWidget';
-
 
 const drawdownChartData = (
   data: DashboardData,
@@ -48,7 +45,6 @@ const drawdownChartData = (
     drawdownCapitalBasis
   );
 };
-
 
 const DrawdownChartComponent: React.FC<BaseWidgetProps> = ({ dateFormat }) => {
   const plugin = usePlugin();
@@ -84,13 +80,11 @@ const DrawdownChartComponent: React.FC<BaseWidgetProps> = ({ dateFormat }) => {
         }
         const applyAccountCountMultiplier = false;
 
-        
         const tradesWithDisplayPnL = mapTradesToDisplayPnL(
           data.trades,
           applyAccountCountMultiplier
         );
 
-        
         const currencyOverride = data.metrics.isMultiCurrency
           ? data.metrics.conversionBaseCurrency
           : undefined;
@@ -114,17 +108,14 @@ const DrawdownChartComponent: React.FC<BaseWidgetProps> = ({ dateFormat }) => {
           drawdownCapitalBasis
         );
 
-        
         return (
           <SharedDrawdownChart
             data={chartData}
             plugin={plugin}
             currencyOverride={currencyOverride}
-            
             showTooltip={true}
             tooltipProps={{
-              
-              wrapperStyle: { zIndex: 1001 }, 
+              wrapperStyle: { zIndex: 1001 },
             }}
           />
         );

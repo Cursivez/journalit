@@ -12,7 +12,7 @@ export type DashboardStatusValues = ("open" | "win" | "loss" | "breakeven" | "ca
 
 export type TradeTypeValues = ("regular" | "missed" | "backtest")[]
 
-export type ReviewStatusValues = ("reviewed" | "unreviewed")[]
+export type ReviewStatusValues = ("reviewed" | "unreviewed" | "skipped")[]
 
 export type RatingValues = ("5" | "4" | "3" | "2" | "1" | "unrated")[]
 
@@ -28,11 +28,24 @@ value: (string | number | boolean | string[])
 
 export type StatusValues = ("open" | "partially_closed" | "closed" | "win" | "loss" | "breakeven" | "cancelled")[]
 
+export type TradeNoteTypeValues = ("regular" | "missed" | "backtest" | "planned")[]
+
 export interface Success {
 status: "ok"
 meta: ResultMeta
 target: ({
 kind: "home"
+
+period?: ({
+preset: ("this_week" | "this_month" | "this_quarter" | "this_year" | "all_time")
+} | {
+date: {
+from: string
+to: string
+}
+} | {
+recent: RecentPeriod
+})
 } | {
 kind: "dashboard"
 filters?: DashboardFilters
@@ -80,6 +93,11 @@ kind: "account_dashboard"
 } | {
 kind: "setups"
 } | {
+kind: "mistakes"
+} | {
+kind: "mistake"
+name: string
+} | {
 kind: "economic_calendar"
 } | {
 kind: "review_for_date"
@@ -106,6 +124,22 @@ contract_version: "1.0.0"
 contract_digest: string
 cached: boolean
 row_count?: number
+
+warnings?: AgentWarning[]
+}
+
+export interface AgentWarning {
+code: "unreadable_trade_note"
+path: string
+line?: number
+field?: string
+message: string
+hint: string
+}
+
+export interface RecentPeriod {
+unit: ("sessions" | "trades" | "days")
+count: number
 }
 
 export interface DashboardFilters {
@@ -128,11 +162,6 @@ custom_fields?: CustomFieldClauses
 export interface DateRange {
 from?: string
 to?: string
-}
-
-export interface RecentPeriod {
-unit: ("sessions" | "trades" | "days")
-count: number
 }
 
 export interface DashboardComparisonFilters {
@@ -162,7 +191,11 @@ mistakes?: StringValues
 directions?: DirectionValues
 status?: StatusValues
 pnl?: NumberRange
-trade_types?: TradeTypeValues
+trade_types?: TradeNoteTypeValues
+
+plan_statuses?: ("open" | "taken" | "missed" | "not_triggered" | "cancelled")[]
+
+has_plan?: boolean
 review_status?: ReviewStatusValues
 ratings?: RatingValues
 market_bias?: MarketBiasValues
@@ -188,6 +221,6 @@ retryable: boolean
 details?: {
 field: string
 
-reason: ("connection_not_usable" | "connection_not_found" | "connection_busy" | "connection_needs_reconnect" | "journalit_offline" | "connection_limit_exceeded" | "connection_action_unsupported" | "connection_unavailable" | "missed_trades_unsupported" | "action_invalid" | "action_target_not_found" | "action_conflict" | "action_limit_exceeded" | "action_unsupported" | "action_not_permitted" | "preview_expired" | "changes_unavailable" | "result_too_large" | "request_contract_violation")
+reason: ("connection_not_usable" | "connection_not_found" | "connection_busy" | "connection_needs_reconnect" | "journalit_offline" | "connection_limit_exceeded" | "connection_action_unsupported" | "connection_unavailable" | "missed_trades_unsupported" | "planned_trades_unsupported" | "action_invalid" | "action_overlaps_batch" | "action_target_not_found" | "action_conflict" | "action_limit_exceeded" | "action_unsupported" | "action_not_permitted" | "trade_has_multiple_setups" | "preview_expired" | "changes_unavailable" | "result_too_large" | "request_contract_violation")
 }[]
 }

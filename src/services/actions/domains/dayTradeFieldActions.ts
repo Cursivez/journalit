@@ -44,9 +44,7 @@ const CHANGED_FIELD_ORDER: readonly ChangedField[] = [
   'custom_fields',
 ];
 
-
 interface DayTradeFieldActionDependencies {
-  
   resolveDayReview(
     review: Input['review'],
     signal: AbortSignal
@@ -57,10 +55,8 @@ interface DayTradeFieldActionDependencies {
   };
   getAvailableTags(): readonly string[];
   getAvailableMistakes(): readonly string[];
-  
   resolveSetupId(setupId: string): Promise<string | null>;
   getDayTradePaths(day: string): string[];
-  
   readTradeJournalValues(path: string): TradeJournalValues | null;
   saveRules(
     file: TFile,
@@ -74,7 +70,6 @@ interface DayTradeFieldActionDependencies {
   ): Promise<{ changed: number; failedPaths: string[] }>;
 }
 
-
 class DayTradeFieldsConflictError extends Error {}
 
 function changedField(ref: DayTradeFieldRef): ChangedField {
@@ -84,11 +79,9 @@ function changedField(ref: DayTradeFieldRef): ChangedField {
   return 'custom_fields';
 }
 
-
 export function createDayTradeFieldActions(
   deps: DayTradeFieldActionDependencies
 ): Pick<ActionDefinitions, 'review.set_day_trade_fields'> {
-  
   const requestedRules = async (
     fields: Input['fields'],
     definitions: CustomFieldDefinition[],
@@ -96,8 +89,6 @@ export function createDayTradeFieldActions(
   ): Promise<Map<DayTradeFieldRef, unknown>> => {
     const requested = new Map<DayTradeFieldRef, unknown>();
     if (fields.setup_ids !== undefined) {
-      
-      
       const resolved = await Promise.allSettled(
         fields.setup_ids.map((setupId) => deps.resolveSetupId(setupId))
       );
@@ -139,12 +130,10 @@ export function createDayTradeFieldActions(
         throw new ActionPlanError('invalid_request', 'fields.custom_fields');
       }
       seen.add(ref);
-      
       if (!resolveDayTradeField(ref, definitions)) {
         throw new ActionPlanError('not_found', 'fields.custom_fields');
       }
       if (change.value === null) {
-        
         requested.set(ref, undefined);
         continue;
       }
@@ -154,7 +143,6 @@ export function createDayTradeFieldActions(
         'fields.custom_fields'
       );
       if (resolved.createdOptions.length > 0) {
-        
         throw new ActionPlanError('invalid_request', 'fields.custom_fields');
       }
       requested.set(ref, resolved.value);
@@ -196,7 +184,6 @@ export function createDayTradeFieldActions(
         changes.some((change) => changedField(change.ref) === field)
       );
 
-      
       const resolved = changes.flatMap((change) => {
         const field = resolveDayTradeField(change.ref, definitions);
         return field ? [{ ...change, field }] : [];
@@ -222,7 +209,6 @@ export function createDayTradeFieldActions(
           changed_fields: changed,
           trade_count: touched.length,
         },
-        
         affectedNotes: changes.length > 0 ? 1 + touched.length : 0,
         display: {
           target: t('actions.review.target.day', { date: day }),
@@ -236,11 +222,6 @@ export function createDayTradeFieldActions(
                   ),
                 ],
         },
-        
-        
-        
-        
-        
         execute: async (executionSignal) => {
           throwIfAborted(executionSignal);
           const result = {
@@ -261,8 +242,6 @@ export function createDayTradeFieldActions(
             }
             throw new ActionExecutionError('write_failed', true);
           }
-          
-          
           const applied = await deps.applyRuleChanges(
             day,
             deps.getDayTradePaths(day),

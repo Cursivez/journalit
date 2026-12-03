@@ -1,5 +1,3 @@
-
-
 import { App } from 'obsidian';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
@@ -73,7 +71,6 @@ const LegacyAccountRowView: React.FC<{
   assignment: Assignment | undefined;
   group: ChallengeGroup | undefined;
   outcome: Outcome | undefined;
-  
   isFirstPending: boolean;
   options: { value: string; label: string }[];
   disabled: boolean;
@@ -250,7 +247,6 @@ const LegacyChallengeSetupContent: React.FC<{
     [groups.length]
   );
 
-  
   const jobs = useMemo(() => {
     const pending = (rows ?? []).filter((row) => !outcomes[row.name]);
     const members = new Map<string, LegacyAccountRow[]>();
@@ -443,11 +439,6 @@ class LegacyChallengeOnboardingModal extends JournalitModal {
   onClose(): void {
     this.root?.unmount();
     this.root = null;
-    
-    
-    
-    
-    
     if (
       !this.closingForUnload &&
       this.plugin.settings.account?.legacyChallengeOnboarding?.status ===

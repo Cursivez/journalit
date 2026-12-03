@@ -118,7 +118,7 @@ function getSetupMarkdownReference(state: SetupsViewState): string | undefined {
     : undefined;
 }
 
-function normalizeSetupsViewState(state: unknown): SetupsViewState {
+export function normalizeSetupsViewState(state: unknown): SetupsViewState {
   if (!state || typeof state !== 'object') {
     return DEFAULT_SETUPS_VIEW_STATE;
   }

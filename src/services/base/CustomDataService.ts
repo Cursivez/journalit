@@ -1,5 +1,3 @@
-
-
 import {
   App,
   TFile,
@@ -16,6 +14,7 @@ import {
   isPathWithinDirectory,
 } from './pluginStoragePaths';
 import { CoalescedWriter } from './CoalescedWriter';
+import { processFrontmatter } from '../../utils/frontmatterWrite';
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
@@ -25,24 +24,15 @@ function ensureRecord(value: unknown): Record<string, unknown> {
   return isRecord(value) ? value : {};
 }
 
-
 const frontmatterSnapshots = new WeakMap<object, Record<string, unknown>>();
 
-
 export interface CustomDataServiceConfig {
-  
   folder?: string;
-  
   extension?: string;
-  
   cacheTTL?: number;
-  
   persistCache?: boolean;
-  
   namespace?: string;
-  
   enableIndexing?: boolean;
-  
   indexes?: IndexConfig[];
 }
 
@@ -50,7 +40,6 @@ export interface FrontmatterReadOptions {
   diagnostics?: 'default' | 'silent';
   errorMode?: 'fallback' | 'throw';
 }
-
 
 interface CacheEntry<T> {
   data: T;
@@ -69,13 +58,11 @@ function getErrorCode(error: unknown): string | undefined {
     : undefined;
 }
 
-
 interface QueryOptions {
   useCache?: boolean;
   cacheTTL?: number;
   offlineCapable?: boolean;
 }
-
 
 export type CachedQueryDependency = 'all' | readonly string[] | null;
 
@@ -89,17 +76,13 @@ function mergeDependencies(
   return [...new Set([...a, ...b])];
 }
 
-
 export class CustomDataService {
-  
-  private static readonly DEFAULT_CACHE_TTL = 5 * 60 * 1000; 
+  private static readonly DEFAULT_CACHE_TTL = 5 * 60 * 1000;
   private static readonly PERSISTENT_CACHE_SAVE_DELAY_MS = 1000;
   private static readonly PERSISTENT_CACHE_MAX_SAVE_DELAY_MS = 30_000;
 
-  
   private cache: Map<string, CacheEntry<unknown>>;
   private isCacheInvalidated: boolean;
-  
   private cacheGeneration: number = 0;
   private persistentCacheWriter: CoalescedWriter;
   private config: Required<
@@ -109,22 +92,16 @@ export class CustomDataService {
     }
   >;
 
-  
   private pendingQueries: Map<string, Promise<unknown>> = new Map();
 
-  
   private pendingNoteDependencies = new Map<string, CachedQueryDependency>();
 
-  
   protected indexManager: IndexManager | null = null;
 
-  
   private static sharedIndexManager: IndexManager | null = null;
 
-  
   protected plugin: JournalitPlugin | null = null;
 
-  
   public static async unloadSharedIndexManager(): Promise<void> {
     if (CustomDataService.sharedIndexManager) {
       await CustomDataService.sharedIndexManager.unload();
@@ -132,12 +109,10 @@ export class CustomDataService {
     }
   }
 
-  
   constructor(
     protected app: App,
     config: CustomDataServiceConfig = {}
   ) {
-    
     this.config = {
       folder: config.folder || '',
       extension: config.extension || '.md',
@@ -164,20 +139,16 @@ export class CustomDataService {
       },
     });
 
-    
     if (this.config.enableIndexing) {
       this.setupIndexing();
     }
 
-    
     void this.initializeService();
   }
 
-  
   public setPlugin(plugin: JournalitPlugin): void {
     this.plugin = plugin;
 
-    
     const { vault, metadataCache } = this.app;
     plugin.registerEvent(
       vault.on('create', (file) => this.handleFileCreated(file))
@@ -204,19 +175,15 @@ export class CustomDataService {
       )
     );
 
-    
     if (this.indexManager) {
       this.indexManager.setPlugin(plugin);
     }
   }
 
-  
   private setupIndexing(): void {
-    
     if (CustomDataService.sharedIndexManager) {
       this.indexManager = CustomDataService.sharedIndexManager;
     } else {
-      
       this.indexManager = new IndexManager(this.app, async (file: TFile) => {
         try {
           return await this.readFrontmatterSnapshot(file);
@@ -226,19 +193,15 @@ export class CustomDataService {
         }
       });
 
-      
       if (this.plugin) {
         this.indexManager.setPlugin(this.plugin);
       }
 
-      
       CustomDataService.sharedIndexManager = this.indexManager;
 
-      
       void this.indexManager.initialize();
     }
 
-    
     if (this.config.indexes.length > 0) {
       for (const indexConfig of this.config.indexes) {
         this.indexManager.registerIndex(indexConfig);
@@ -246,32 +209,24 @@ export class CustomDataService {
     }
   }
 
-  
   private async initializeService(): Promise<void> {
-    
     await this.loadPersistentCache();
-
-    
   }
 
-  
   private getNamespacedKey(key: string): string {
     return `${this.config.namespace}:${key}`;
   }
 
-  
   protected setMonitoredFolder(folder: string): void {
     this.config.folder = folder;
   }
 
-  
   protected isPathInMonitoredFolder(path: string): boolean {
     return (
       !this.config.folder || isPathWithinDirectory(path, this.config.folder)
     );
   }
 
-  
   protected async query<T>(
     queryFn: () => Promise<T>,
     cacheKey: string,
@@ -283,11 +238,9 @@ export class CustomDataService {
       offlineCapable = true,
     } = options;
 
-    
     const namespacedKey = this.getNamespacedKey(cacheKey);
 
     try {
-      
       if (useCache && !this.isCacheInvalidated) {
         const cached = this.getCached<T>(namespacedKey, cacheTTL);
         if (cached !== null) {
@@ -295,33 +248,24 @@ export class CustomDataService {
         }
       }
 
-      
-      
       const pendingQuery = this.pendingQueries.get(namespacedKey);
       if (pendingQuery) {
-        
-        
-        
         return pendingQuery as Promise<T>;
       }
 
       const queryGeneration = this.cacheGeneration;
 
-      
       const executeQuery = async (): Promise<T> => {
         const result = await queryFn();
 
-        
         if (useCache && queryGeneration === this.cacheGeneration) {
           this.setCache(namespacedKey, result);
-          
           this.isCacheInvalidated = false;
         }
 
         return result;
       };
 
-      
       const queryPromise = executeQuery();
       this.pendingQueries.set(namespacedKey, queryPromise);
 
@@ -333,9 +277,8 @@ export class CustomDataService {
         }
       }
     } catch (error) {
-      
       if (offlineCapable && useCache) {
-        const offlineCache = this.getCached<T>(namespacedKey, Infinity); 
+        const offlineCache = this.getCached<T>(namespacedKey, Infinity);
         if (offlineCache !== null) {
           return offlineCache;
         }
@@ -345,7 +288,6 @@ export class CustomDataService {
     }
   }
 
-  
   private getCached<T>(key: string, ttl: number): T | null {
     const cached = this.cache.get(key);
     if (!isCacheEntry(cached)) return null;
@@ -353,18 +295,14 @@ export class CustomDataService {
     const { data, timestamp } = cached;
     const now = Date.now();
 
-    
     if (now - timestamp > ttl) {
       this.cache.delete(key);
       return null;
     }
 
-    
-    
     return data as T;
   }
 
-  
   private setCache<T>(key: string, data: T): void {
     const entry: CacheEntry<T> = {
       data,
@@ -373,18 +311,15 @@ export class CustomDataService {
 
     this.cache.set(key, entry);
 
-    
     if (this.config.persistCache) {
       this.persistentCacheWriter.markDirty();
     }
   }
 
-  
   private getCacheFilePath(): string {
     return `${getJournalitCachePath(this.app)}/${this.config.namespace}-cache.json`;
   }
 
-  
   private async loadPersistentCache(): Promise<void> {
     try {
       const cachePath = this.getCacheFilePath();
@@ -431,13 +366,11 @@ export class CustomDataService {
     await this.app.vault.adapter.write(cachePath, serializedCache);
   }
 
-  
   public async flushPersistentCache(): Promise<void> {
     if (!this.config.persistCache) return;
     await this.persistentCacheWriter.flush();
   }
 
-  
   protected cachedQueriesDependingOn(
     path: string,
     _frontmatter: FrontMatterCache | undefined
@@ -459,7 +392,6 @@ export class CustomDataService {
     return this.cachedQueriesDependingOn(path, frontmatter);
   }
 
-  
   private clearDependentQueries(dependency: CachedQueryDependency): void {
     const prefixes = dependency === 'all' ? [''] : (dependency ?? []);
     for (const prefix of prefixes) {
@@ -467,7 +399,6 @@ export class CustomDataService {
     }
   }
 
-  
   private handleFileCreated(file: TAbstractFile): void {
     if (!(file instanceof TFile)) return;
     this.clearDependentQueries(
@@ -489,7 +420,6 @@ export class CustomDataService {
       this.clearDependentQueries(before);
       return;
     }
-    
     if (!before) return;
     this.pendingNoteDependencies.set(
       file.path,
@@ -511,7 +441,6 @@ export class CustomDataService {
     );
   }
 
-  
   private handleFileDeleted(file: TAbstractFile): void {
     if (file instanceof TFolder) {
       this.handleFolderChanged([file.path]);
@@ -532,7 +461,6 @@ export class CustomDataService {
     );
   }
 
-  
   private handleFileRenamed(file: TAbstractFile, oldPath: string): void {
     if (file instanceof TFolder) {
       this.handleFolderChanged([file.path, oldPath]);
@@ -553,7 +481,6 @@ export class CustomDataService {
     );
   }
 
-  
   private handleFolderChanged(paths: string[]): void {
     const folder = this.config.folder;
     if (
@@ -568,7 +495,6 @@ export class CustomDataService {
     }
   }
 
-  
   private handleError(error: unknown): Error {
     if (error instanceof Error) {
       return error;
@@ -576,13 +502,10 @@ export class CustomDataService {
     return new Error('An unknown error occurred');
   }
 
-  
   public async clearCache(): Promise<void> {
-    
     this.cacheGeneration += 1;
     this.isCacheInvalidated = true;
 
-    
     const namespacedPrefix = `${this.config.namespace}:`;
     for (const key of this.pendingQueries.keys()) {
       if (key.startsWith(namespacedPrefix)) {
@@ -590,40 +513,32 @@ export class CustomDataService {
       }
     }
 
-    
     for (const key of this.cache.keys()) {
       if (key.startsWith(namespacedPrefix)) {
         this.cache.delete(key);
       }
     }
 
-    
     if (this.config.persistCache) {
       this.persistentCacheWriter.markDirty();
     }
   }
 
-  
   public async clearCacheKey(key: string): Promise<void> {
-    
     const namespacedKey = this.getNamespacedKey(key);
     this.cacheGeneration += 1;
     this.pendingQueries.delete(namespacedKey);
 
-    
     const deleted = this.cache.delete(namespacedKey);
 
     if (deleted) {
-      
       if (this.config.persistCache) {
         this.persistentCacheWriter.markDirty();
       }
     }
   }
 
-  
   public async clearCacheWithPrefix(prefix: string): Promise<void> {
-    
     const namespacedPrefix = this.getNamespacedKey(prefix);
     this.cacheGeneration += 1;
 
@@ -635,7 +550,6 @@ export class CustomDataService {
 
     let keysDeleted = false;
 
-    
     for (const key of this.cache.keys()) {
       if (key.startsWith(namespacedPrefix)) {
         this.cache.delete(key);
@@ -644,19 +558,16 @@ export class CustomDataService {
     }
 
     if (keysDeleted) {
-      
       if (this.config.persistCache) {
         this.persistentCacheWriter.markDirty();
       }
     }
   }
 
-  
   public async clearCacheByPattern(
     pattern: string,
     useNamespacing: boolean = true
   ): Promise<void> {
-    
     const searchPattern = useNamespacing
       ? this.getNamespacedKey(pattern)
       : pattern;
@@ -670,7 +581,6 @@ export class CustomDataService {
 
     let keysDeleted = false;
 
-    
     for (const key of this.cache.keys()) {
       if (key.startsWith(searchPattern)) {
         this.cache.delete(key);
@@ -679,20 +589,17 @@ export class CustomDataService {
     }
 
     if (keysDeleted) {
-      
       if (this.config.persistCache) {
         this.persistentCacheWriter.markDirty();
       }
     }
   }
 
-  
   public invalidateCache(): void {
     this.cacheGeneration += 1;
     this.isCacheInvalidated = true;
   }
 
-  
   protected getFiles(): TFile[] {
     const files = this.app.vault.getFiles();
     return files.filter((file) => {
@@ -704,7 +611,6 @@ export class CustomDataService {
     });
   }
 
-  
   public registerIndex(config: IndexConfig): void {
     if (!this.indexManager) {
       console.warn(
@@ -716,7 +622,6 @@ export class CustomDataService {
     this.indexManager.registerIndex(config);
   }
 
-  
   protected queryIndex(
     indexName: string,
     filters: Record<string, unknown> = {},
@@ -733,7 +638,6 @@ export class CustomDataService {
     return this.indexManager.queryIndex(indexName, filters, options);
   }
 
-  
   protected getUniqueIndexValues(indexName: string, field: string): unknown[] {
     if (!this.indexManager) {
       return [];
@@ -742,8 +646,6 @@ export class CustomDataService {
     return this.indexManager.getUniqueValues(indexName, field);
   }
 
-  
-  
   public whenIndexesCurrent(): Promise<void> | null {
     return this.indexManager?.whenNotesApplied() ?? null;
   }
@@ -756,12 +658,7 @@ export class CustomDataService {
     return this.config.namespace;
   }
 
-  
   public async cleanup(): Promise<void> {
-    
-
-    
-    
     this.cacheGeneration += 1;
     this.pendingQueries.clear();
 
@@ -774,7 +671,6 @@ export class CustomDataService {
       );
     }
 
-    
     if (this.indexManager) {
       await this.indexManager.unload();
       this.indexManager = null;
@@ -797,30 +693,24 @@ export class CustomDataService {
     return snapshot;
   }
 
-  
   protected async readFrontmatter(
     file: TFile,
     options?: FrontmatterReadOptions
   ): Promise<Record<string, unknown>> {
     try {
-      
-      
       const cache = this.app.metadataCache.getFileCache(file);
 
       if (cache?.frontmatter) {
-        
         const cloned: unknown = structuredClone(cache.frontmatter);
         return isRecord(cloned) ? cloned : {};
       }
 
-      
       const content = await this.app.vault.read(file);
       const frontmatterMatch = content.match(/^---\n([\s\S]*?)\n---/);
 
       if (!frontmatterMatch) return {};
 
       try {
-        
         return this.parseYamlFrontmatter(frontmatterMatch[1]);
       } catch (parseError) {
         if (options?.diagnostics !== 'silent') {
@@ -829,7 +719,6 @@ export class CustomDataService {
             parseError
           );
         }
-        
         return this.simpleYamlParse(frontmatterMatch[1]);
       }
     } catch (error) {
@@ -847,7 +736,6 @@ export class CustomDataService {
     }
   }
 
-  
   private parseYamlFrontmatter(yamlString: string): Record<string, unknown> {
     const result: Record<string, unknown> = {};
     let currentKey: string | null = null;
@@ -856,18 +744,15 @@ export class CustomDataService {
     let currentSequenceItem: Record<string, unknown> | null = null;
     let indentLevel = 0;
 
-    
     const lines = yamlString.split('\n');
 
     for (let i = 0; i < lines.length; i++) {
       const line = lines[i];
-      if (!line.trim()) continue; 
+      if (!line.trim()) continue;
 
       const lineIndent = line.search(/\S|$/);
 
-      
       if (lineIndent === 0 && this.hasYamlSeparator(line)) {
-        
         if (inSequence && currentKey) {
           result[currentKey] = sequenceItems;
           inSequence = false;
@@ -877,64 +762,51 @@ export class CustomDataService {
         const [key, value] = this.parseKeyValue(line);
         currentKey = key;
 
-        
         if (value === '') {
-          
           if (i + 1 < lines.length) {
             const nextLine = lines[i + 1];
             const nextLineIndent = nextLine.search(/\S|$/);
 
-            
             if (
               nextLineIndent > lineIndent ||
               nextLine.trim().startsWith('-')
             ) {
-              
               inSequence = false;
             } else {
-              
               result[key] = '';
               currentKey = null;
             }
           } else {
-            
             result[key] = '';
             currentKey = null;
           }
         } else if (value === '|' || value === '|-') {
-          
           let multilineValue = '';
           let baseIndent = -1;
 
-          
           for (let j = i + 1; j < lines.length; j++) {
             const nextLine = lines[j];
             const nextIndent = nextLine.search(/\S|$/);
 
-            
             if (nextIndent === 0 && nextLine.trim() !== '') {
               break;
             }
 
-            
             if (baseIndent === -1 && nextLine.trim() !== '') {
               baseIndent = nextIndent;
             }
 
-            
             if (nextLine.trim() !== '' || multilineValue !== '') {
               if (multilineValue !== '') multilineValue += '\n';
-              
               multilineValue += nextLine.substring(baseIndent);
             }
 
-            i = j; 
+            i = j;
           }
 
           result[key] = multilineValue.trimEnd();
           currentKey = null;
         } else if (value.startsWith('[') && value.endsWith(']')) {
-          
           result[key] = value
             .slice(1, -1)
             .split(',')
@@ -944,8 +816,6 @@ export class CustomDataService {
             });
           currentKey = null;
         } else {
-          
-          
           if (value === '""' || value === "''") {
             result[key] = '';
           } else {
@@ -953,51 +823,38 @@ export class CustomDataService {
           }
           currentKey = null;
         }
-      }
-      
-      else if (line.trim().startsWith('-') && currentKey) {
+      } else if (line.trim().startsWith('-') && currentKey) {
         const dashIndex = line.search(/-/);
         inSequence = true;
         indentLevel = dashIndex;
 
-        
         const afterDash = line.substring(dashIndex + 1).trim();
 
         if (!afterDash) {
-          
           currentSequenceItem = {};
           sequenceItems.push(currentSequenceItem);
         } else if (this.hasYamlSeparator(afterDash)) {
-          
           currentSequenceItem = {};
           sequenceItems.push(currentSequenceItem);
 
-          
           const [subKey, subValue] = this.parseKeyValue(afterDash);
           if (currentSequenceItem) {
             currentSequenceItem[subKey] = subValue;
           }
         } else {
-          
           sequenceItems.push(afterDash);
           currentSequenceItem = null;
         }
-      }
-      
-      else if (
+      } else if (
         currentSequenceItem &&
         this.hasYamlSeparator(line.trim()) &&
         line.search(/\S|$/) > indentLevel
       ) {
         const [subKey, subValue] = this.parseKeyValue(line);
         currentSequenceItem[subKey.trim()] = subValue;
-      }
-      
-      else if (this.hasYamlSeparator(line) && currentKey) {
-        
+      } else if (this.hasYamlSeparator(line) && currentKey) {
         const [subKey, subValue] = this.parseKeyValue(line);
 
-        
         if (
           typeof result[currentKey] !== 'object' ||
           result[currentKey] === null
@@ -1005,12 +862,10 @@ export class CustomDataService {
           result[currentKey] = {};
         }
 
-        
         ensureRecord(result[currentKey])[subKey.trim()] = subValue;
       }
     }
 
-    
     if (inSequence && currentKey) {
       result[currentKey] = sequenceItems;
     }
@@ -1026,7 +881,6 @@ export class CustomDataService {
     return this.findYamlSeparator(line) !== -1;
   }
 
-  
   private parseKeyValue(line: string): [string, string] {
     const colonIndex = this.findYamlSeparator(line);
     if (colonIndex === -1) return [line.trim(), ''];
@@ -1037,22 +891,18 @@ export class CustomDataService {
     return [key, value];
   }
 
-  
   private simpleYamlParse(yamlString: string): Record<string, unknown> {
     const parsed: Record<string, unknown> = {};
 
     yamlString.split('\n').forEach((line) => {
-      
       if (!line.trim()) return;
 
-      
       const colonIndex = this.findYamlSeparator(line);
       if (colonIndex === -1) return;
 
       const key = line.slice(0, colonIndex).trim();
       const value = line.slice(colonIndex + 1).trim();
 
-      
       if (value.startsWith('[') && value.endsWith(']')) {
         parsed[key] = value
           .slice(1, -1)
@@ -1061,11 +911,7 @@ export class CustomDataService {
             const trimmed = v.trim();
             return trimmed ? [trimmed] : [];
           });
-      }
-      
-      else if (line.startsWith('  ') && key.startsWith('  ')) {
-        
-        
+      } else if (line.startsWith('  ') && key.startsWith('  ')) {
         const parentKey = Object.keys(parsed).pop();
         if (parentKey && !Array.isArray(parsed[parentKey])) {
           if (typeof parsed[parentKey] !== 'object') {
@@ -1081,14 +927,13 @@ export class CustomDataService {
     return parsed;
   }
 
-  
   protected async updateFrontmatter(
     file: TFile,
     data: Record<string, unknown>,
     mutate?: (frontmatter: Record<string, unknown>) => void,
     onCommitted?: () => void
   ): Promise<void> {
-    await this.app.fileManager.processFrontMatter(file, (frontmatter) => {
+    await processFrontmatter(this.app, file, (frontmatter) => {
       const record = ensureRecord(frontmatter);
       Object.entries(data).forEach(([key, value]) => {
         if (value === undefined) {
@@ -1101,7 +946,6 @@ export class CustomDataService {
       mutate?.(record);
     });
     onCommitted?.();
-    
     await forceMetadataCacheRefresh(this.app, file);
   }
 }

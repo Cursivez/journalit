@@ -50,7 +50,6 @@ function fail(code: OptionCatalogMutationError['code']): never {
   throw new OptionCatalogMutationError(code);
 }
 
-
 function failInUse(): never {
   throw new OptionCatalogMutationError('conflict', true);
 }
@@ -508,7 +507,6 @@ export function materializeAccountTypeLifecycle(input: {
   ownedFields: AccountTypeOwnedFields;
   affectedEntry: { value: string };
   affectedAccountCount: number;
-  
   discardsUserSettings?: true;
 } {
   const change = input.change;

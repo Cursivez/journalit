@@ -63,13 +63,11 @@ export type PropChallengePayoutRequirement =
   | {
       kind: 'consistency';
       basis?: 'lifetime_gross_profit';
-      
       current: number;
       target: number;
       satisfied: boolean;
       bestDayProfit: number;
       cycleProfit: number;
-      
       requiredCycleProfit: number;
     }
   | {
@@ -178,7 +176,6 @@ function weekdayInTimeZone(
   }
 }
 
-
 function firstPhaseTradeEntryAfter(
   trades: readonly AccountTradeData[],
   phases: readonly PropChallengePhase[],
@@ -199,7 +196,6 @@ function firstPhaseTradeEntryAfter(
   }
   return earliest;
 }
-
 
 function cycleTradingDayCount(
   trades: readonly AccountTradeData[],
@@ -258,7 +254,6 @@ function maximumForPayout(
   }
 }
 
-
 function strictestDrawdownFloor(
   evaluation: PayoutEngineInput['evaluation']
 ): number | undefined {
@@ -272,7 +267,6 @@ function strictestDrawdownFloor(
   }
   return strictest;
 }
-
 
 function availableAboveFloor(
   availability: PropChallengePayoutAvailability,
@@ -295,7 +289,6 @@ function availableAboveFloor(
   if (availability.belowFloorAllowance === undefined) {
     return Math.max(0, balance - availability.balanceFloor) * share;
   }
-  
   return balance >= availability.balanceFloor
     ? (balance - availability.balanceFloor) * share +
         availability.belowFloorAllowance
@@ -319,7 +312,6 @@ function currentProfitSharePercent(
 ): number | null {
   switch (split.kind) {
     case 'account_profit_marginal':
-      
       return null;
     case 'fixed':
       return split.percent;
@@ -341,8 +333,6 @@ function traderProceeds(
   accountProfit: number
 ): number | null {
   if (split.kind === 'account_profit_marginal') {
-    
-    
     const profitCents = Math.round(accountProfit * 100);
     const requestCents = Math.round(requestedAmount * 100);
     const thresholdCents = Math.round(split.thresholdProfit * 100);
@@ -396,11 +386,6 @@ export function evaluatePropChallengePayout(
   for (const trade of input.trades) {
     if (trade.path) tradesByPath.set(trade.path, trade);
   }
-  
-  
-  
-  
-  
   const payoutTransactions = input.transactions
     .filter(
       (transaction) =>
@@ -456,9 +441,6 @@ export function evaluatePropChallengePayout(
       }
     }
   }
-  
-  
-  
   const phaseRealizedEvents = input.transactions
     .flatMap((transaction) =>
       transaction.type === TransactionType.TRADE &&
@@ -711,8 +693,6 @@ export function evaluatePropChallengePayout(
       ? phaseRealizedEvents.reduce((total, event) => total + event.amount, 0)
       : cycleProfit;
     const bestDay = Math.max(0, ...consistencyDailyProfit.values());
-    
-    
     const current =
       consistencyProfit > 0 ? (bestDay / consistencyProfit) * 100 : 0;
     requirements.push({
@@ -785,8 +765,6 @@ export function evaluatePropChallengePayout(
       ? effectiveMaximumRequest.reason
       : undefined);
   return {
-    
-    
     status: reviewReason
       ? 'needs_review'
       : input.evaluation.status !== 'failed' &&
@@ -852,10 +830,6 @@ export function previewPropChallengePayout(
     afterPayout.balanceAction === 'reset_to_starting_balance'
       ? input.phase.startingBalance
       : input.evaluation.currentBalance - input.requestedAmount;
-  
-  
-  
-  
   const strictestFloor = strictestDrawdownFloor(input.evaluation);
   let drawdownFloor: number | undefined;
   switch (afterPayout.drawdownAction) {
@@ -872,10 +846,6 @@ export function previewPropChallengePayout(
       drawdownFloor = afterPayout.drawdownFloor;
       break;
     case 'reset_from_starting_balance': {
-      
-      
-      
-      
       let resetFloor: number | undefined;
       for (const rule of input.phase.rules) {
         if (!rule.enabled || !isAuthoritativeDrawdown(rule)) continue;

@@ -47,7 +47,6 @@ const TradeImportAccountRow: React.FC<{
   onSelectLocalAccount: (accountName: string) => void;
   onCreateLocalAccount: () => void;
   onRestore: () => void;
-  
   onDeleteFromServer?: () => void;
 }> = ({
   account,
@@ -206,7 +205,6 @@ interface TradeProjectionInventoryProps {
   mappingRetryAtByAccountId: Record<string, number>;
   restoreRetryAtByAccountId: Record<string, number>;
   now: number;
-  
   onSelectLocalAccount: (
     account: TradeProjectionAccountInventoryItem,
     localAccountName: string

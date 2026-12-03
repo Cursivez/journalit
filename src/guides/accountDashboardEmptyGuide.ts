@@ -14,7 +14,7 @@ export function registerAccountDashboardEmptyGuide(
   guideRegistry.registerGuide({
     id: ACCOUNT_DASHBOARD_EMPTY_GUIDE_ID,
     viewType: ACCOUNT_DASHBOARD_VIEW_TYPE,
-    version: 2,
+    version: 3,
     autoShow: true,
     priority: 100,
     initialStepId: 'intro',
@@ -34,21 +34,13 @@ export function registerAccountDashboardEmptyGuide(
         targetId: ACCOUNT_DASHBOARD_EMPTY_STATE_TARGET_ID,
       },
       {
+        
         id: 'create-account',
         title: t('account-dashboard.guide.empty.create.title'),
         description: t('account-dashboard.guide.empty.create.description'),
         progression: 'action-required',
         targetId: ACCOUNT_DASHBOARD_CREATE_ACCOUNT_BUTTON_TARGET_ID,
         requiredActionId: ACCOUNT_DASHBOARD_CREATE_ACCOUNT_OPENED_ACTION_ID,
-      },
-      {
-        id: 'after-create',
-        title: t('account-dashboard.guide.empty.after-create.title'),
-        description: t(
-          'account-dashboard.guide.empty.after-create.description'
-        ),
-        progression: 'manual',
-        placement: 'center',
       },
     ],
   });

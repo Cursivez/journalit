@@ -42,28 +42,23 @@ interface PropChallengeStats {
 }
 
 interface PropPhaseNameStats {
-  
   name: string;
   total: number;
   completed: number;
   passed: number;
   failed: number;
   passRate: number | undefined;
-  
   averageDurationDays: number | undefined;
 }
 
 interface PropPhaseStats {
   completedPhases: number;
-  
   mostFailedPhase: { name: string; failedCount: number } | undefined;
-  
   phaseNames: PropPhaseNameStats[];
 }
 
 interface PropFirmStats {
   firms: Array<{
-    
     name: string;
     total: number;
     completed: number;
@@ -99,7 +94,6 @@ interface PhaseNameAccumulator {
   durationCount: number;
 }
 
-
 function getPropPhaseDurationDays(
   phase: PropChallengePhase
 ): number | undefined {
@@ -115,7 +109,6 @@ function getPropPhaseDurationDays(
 
   return (completedAt - startedAt) / MS_PER_DAY;
 }
-
 
 export function aggregatePropPhaseStats(
   accounts: readonly AccountData[]
@@ -188,14 +181,12 @@ export function aggregatePropPhaseStats(
   };
 }
 
-
 function getPropChallengeOutcome(
   challenge: PropChallengeConfig
 ): PropChallengeOutcome {
   if (challenge.evaluationOutcome) return challenge.evaluationOutcome;
   return challenge.status;
 }
-
 
 export function aggregatePropFirmStats(
   accounts: readonly AccountData[]
@@ -265,7 +256,6 @@ export function aggregatePropFirmStats(
   };
 }
 
-
 function fundedPhasePayoutTotal(
   challenge: PropChallengeConfig,
   transactions: readonly AccountTransaction[]
@@ -278,7 +268,6 @@ function fundedPhasePayoutTotal(
     )
   ).traderNet;
 }
-
 
 export function priorPayoutTotal(
   challenge: PropChallengeConfig,
@@ -294,7 +283,6 @@ export function priorPayoutTotal(
   }
   return total;
 }
-
 
 function challengePayoutTotal(
   challenge: PropChallengeConfig,
@@ -335,11 +323,6 @@ export function aggregatePropChallengeStats(
 
     const archived = account.accountType === 'archived';
     if (archived) archivedChallenges += 1;
-    
-    
-    
-    
-    
     if (challenge.status === 'active' && !archived) activeChallenges += 1;
     const outcome = getPropChallengeOutcome(challenge);
     if (outcome === 'passed') passedChallenges += 1;
@@ -420,24 +403,18 @@ interface PropChallengeEconomicsTotals {
   totalCosts: number;
   totalPayouts: number | null;
   netPayouts: number | null;
-  
   roi: number | undefined;
 }
 
 interface PropChallengeEconomics {
-  
   challengeCount: number;
-  
   totalsByCurrency: PropChallengeEconomicsTotals[];
 }
-
 
 export function aggregatePropChallengeEconomics(
   accounts: readonly AccountData[],
   period?: {
-    
     includesCostDate: (date: Date) => boolean;
-    
     includesPayoutTimestamp: (timestamp: Date) => boolean;
   }
 ): PropChallengeEconomics {

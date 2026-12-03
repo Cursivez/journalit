@@ -1,5 +1,3 @@
-
-
 import { t } from '../../../lang/helpers';
 import { describeTradeChoiceFilters } from '../../shared/filters/tradeChoiceLabels';
 import {
@@ -27,7 +25,6 @@ const isNoValueSentinel = (
 
 const valueLabel = (value: string): string =>
   isNoValueSentinel(value) ? t(NO_VALUE_LABEL_KEYS[value]) : value;
-
 
 const describeParts = (filters: DashboardComparisonFilters): string[] => {
   const included = [
@@ -61,12 +58,10 @@ const describeParts = (filters: DashboardComparisonFilters): string[] => {
   ];
 };
 
-
 export const selectsAllTrades = (
   filters: DashboardComparisonFilters
 ): boolean =>
   describeParts(filters).length === 0 && filters.accountPhases.length === 0;
-
 
 export const describeComparisonFilters = (
   filters: DashboardComparisonFilters

@@ -1,5 +1,3 @@
-
-
 import React, {
   useCallback,
   useEffect,
@@ -8,7 +6,6 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import { Notice } from 'obsidian';
 import type JournalitPlugin from '../../../main';
 import type { AccountProgressWidgetConfig } from '../../../settings/types';
 import { t } from '../../../lang/helpers';
@@ -31,7 +28,8 @@ import {
   type AccountProgressListItem,
   type AccountProgressListWidgetProps,
 } from './AccountProgressListWidget';
-
+import { Input } from '../../core/Input';
+import { notifyError } from '../../../utils/notify';
 
 const SEARCH_THRESHOLD = 8;
 
@@ -45,22 +43,16 @@ interface Props<TStatus extends string> {
   instanceId: string;
   isEditing: boolean;
   title: string;
-  
   items: AccountProgressListItem<TStatus>[];
-  
   isShown: (accountName: string) => boolean;
-  
   isLoading: boolean;
   errorMessage: string | null;
   loadingTitleWidth: number;
-  
   automaticHint: string;
-  
   emptyMessage: string;
   emptyIcon: React.ReactNode;
   listProps: ListProps<TStatus>;
 }
-
 
 function useAccountProgressConfig(plugin: JournalitPlugin, instanceId: string) {
   const [, rerender] = useReducer((count: number) => count + 1, 0);
@@ -87,7 +79,7 @@ function useAccountProgressConfig(plugin: JournalitPlugin, instanceId: string) {
         return true;
       } catch (error) {
         setAccountProgressConfig(home, instanceId, previous);
-        new Notice(t('error.settings.save-failed'), 5000);
+        notifyError(t('error.settings.save-failed'));
         console.error(
           '[AccountProgressWidget] Failed to save account selection:',
           error
@@ -127,10 +119,7 @@ const AccountProgressConfigPanel: React.FC<ConfigPanelProps> = ({
   const [draft, setDraft] = useState(initial);
   const [query, setQuery] = useState('');
   const activeModeRef = useRef<HTMLButtonElement>(null);
-  
   const searchable = accounts.length > SEARCH_THRESHOLD;
-  
-  
   const needle = searchable ? query.trim().toLowerCase() : '';
   const listed = needle
     ? accounts.filter((account) => account.name.toLowerCase().includes(needle))
@@ -184,7 +173,6 @@ const AccountProgressConfigPanel: React.FC<ConfigPanelProps> = ({
 
   return (
     <div className="journalit-home-account-progress journalit-home-account-progress--configuring">
-      
       <div className="journalit-home-streak__config-header journalit-home-account-progress__config-header">
         <div
           className="journalit-home-widget__option-list"
@@ -254,13 +242,14 @@ const AccountProgressConfigPanel: React.FC<ConfigPanelProps> = ({
           ) : (
             <div className="journalit-home-account-progress__account-toolbar">
               {searchable ? (
-                <input
+                <Input
                   type="search"
+                  containerClassName="journalit-home-account-progress__account-search-field"
                   className="journalit-home-account-progress__account-search"
                   value={query}
                   placeholder={t('home.widget.account-progress.search')}
                   aria-label={t('home.widget.account-progress.search')}
-                  onChange={(event) => setQuery(event.target.value)}
+                  onChange={(nextValue: string) => setQuery(nextValue)}
                 />
               ) : (
                 <span className="journalit-home-account-progress__config-hint">
@@ -334,7 +323,6 @@ const AccountProgressConfigPanel: React.FC<ConfigPanelProps> = ({
   );
 };
 
-
 function emptyStateMessage(
   config: AccountProgressWidgetConfig,
   emptyMessage: string
@@ -366,25 +354,17 @@ export function ConfigurableAccountProgressWidget<TStatus extends string>({
     instanceId
   );
   const [isConfiguring, setIsConfiguring] = useState(false);
-  
-  
-  
-  
-  
   const configKey = JSON.stringify(config);
   const [panelKey, setPanelKey] = useState(configKey);
   if (!isSaving && panelKey !== configKey) setPanelKey(configKey);
   const configureRef = useRef<HTMLButtonElement>(null);
   const restoreFocusRef = useRef(false);
-  
   const openConfig = isEditing ? undefined : () => setIsConfiguring(true);
   const closeConfig = () => {
     restoreFocusRef.current = true;
     setIsConfiguring(false);
   };
 
-  
-  
   useEffect(() => {
     if (isConfiguring || !restoreFocusRef.current) return;
     restoreFocusRef.current = false;
@@ -397,7 +377,6 @@ export function ConfigurableAccountProgressWidget<TStatus extends string>({
         key={panelKey}
         automaticHint={automaticHint}
         accounts={[...items].sort((a, b) =>
-          
           a.name.localeCompare(b.name, undefined, {
             numeric: true,
             sensitivity: 'base',

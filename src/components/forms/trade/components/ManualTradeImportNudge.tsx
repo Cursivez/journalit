@@ -1,22 +1,18 @@
-
-
 import React, { useEffect, useId, useState } from 'react';
-import { Notice } from 'obsidian';
 import type JournalitPlugin from '../../../../main';
 import { ArrowRight, Info } from '../../../shared/icons/ObsidianIcon';
 import { t, tPlural } from '../../../../lang/helpers';
 import { useCachedBackendProEntitlement } from '../../../../hooks/useBackendProEntitlement';
 import { evaluateManualTradeNudge } from '../../../../services/upgrade/manualTradeNudge';
 import { markUpgradeOrigin } from '../../../../services/upgrade/upgradeOrigin';
+import { notifyError } from '../../../../utils/notify';
 
 type CachedEntitlementStatus = ReturnType<
   typeof useCachedBackendProEntitlement
 >['entitlementStatus'];
 
-
 const isKnownNonPro = (status: CachedEntitlementStatus): boolean =>
   status === 'free' || status === 'signed_out';
-
 
 function resolveQualifiedManualTradeCount(
   plugin: JournalitPlugin,
@@ -40,7 +36,6 @@ function markManualTradeImportNudgeShown(plugin: JournalitPlugin): void {
   });
 }
 
-
 async function openTradeImportFromNudge(
   plugin: JournalitPlugin,
   closeForm: () => Promise<boolean> | boolean
@@ -52,19 +47,13 @@ async function openTradeImportFromNudge(
     markUpgradeOrigin('manualTradeNudge', 'csvImport');
   } catch (error) {
     console.error('[TradeForm] Failed to open Trade Import:', error);
-    new Notice(
-      t('notice.error.open-csv-import', {
-        error: error instanceof Error ? error.message : String(error),
-      })
-    );
+    notifyError(t('notice.error.open-csv-import'), error);
   }
 }
-
 
 interface ManualTradeImportNudgeProps {
   plugin: JournalitPlugin;
   disabled: boolean;
-  
   closeForm: () => Promise<boolean> | boolean;
 }
 
@@ -75,22 +64,16 @@ export const ManualTradeImportNudge: React.FC<ManualTradeImportNudgeProps> = ({
 }) => {
   const headingId = useId();
   const { entitlementStatus } = useCachedBackendProEntitlement(plugin);
-  
-  
   const [manualTradeCount] = useState(() =>
     resolveQualifiedManualTradeCount(plugin, entitlementStatus)
   );
   const [isDismissed, setIsDismissed] = useState(false);
 
-  
-  
   const isVisible =
     manualTradeCount !== null &&
     !isDismissed &&
     isKnownNonPro(entitlementStatus);
 
-  
-  
   useEffect(() => {
     if (isVisible) markManualTradeImportNudgeShown(plugin);
   }, [isVisible, plugin]);

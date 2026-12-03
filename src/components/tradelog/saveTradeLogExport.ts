@@ -1,4 +1,4 @@
-import { type App, Notice, Platform } from 'obsidian';
+import { type App, Platform } from 'obsidian';
 import { createElement, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { t } from '../../lang/helpers';
@@ -9,6 +9,7 @@ import {
   type TradeLogExportFormat,
   type TradeLogExportTable,
 } from './tradeLogExport';
+import { notify } from '../../utils/notify';
 
 const EXPORT_FORMAT_OPTIONS = [
   { value: 'csv', label: 'CSV' }, 
@@ -44,7 +45,7 @@ export async function offerTradeLogExport(
   signal: AbortSignal
 ): Promise<void> {
   if (table.rows.length === 0 || table.columns.length === 0) {
-    new Notice(t('tradelog.export.empty'));
+    notify(t('tradelog.export.empty'));
     return;
   }
   let format: TradeLogExportFormat = 'csv';
@@ -85,13 +86,12 @@ export async function offerTradeLogExport(
   const filename = `journalit-trades-${new Date().toISOString().replace(/[:.]/g, '-')}-${crypto.randomUUID().slice(0, 8)}.${format}`;
   if (Platform.isMobileApp) {
     await app.vault.create(filename, content);
-    new Notice(t('tradelog.export.saved', { filename }));
+    notify(t('tradelog.export.saved', { filename }));
     return;
   }
 
   downloadBlob(doc, new Blob([content], { type: mimeType }), filename);
 }
-
 
 export function downloadBlob(
   doc: Document,
@@ -106,9 +106,6 @@ export function downloadBlob(
     anchor.click();
   } finally {
     anchor.remove();
-    
-    
-    
     window.setTimeout(() => URL.revokeObjectURL(url), 10_000);
   }
 }

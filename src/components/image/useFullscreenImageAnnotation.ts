@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef } from 'react';
-import { Notice, TFile } from 'obsidian';
+import { TFile } from 'obsidian';
 import { t } from '../../lang/helpers';
 import { ImageGalleryService } from '../../services/imageGallery/ImageGalleryService';
 import type { FullscreenImageViewerProps } from '../../types/image';
 import type { ImageAnnotation } from '../../types/imageAnnotations';
 import { usePlugin } from '../../hooks/usePlugin';
 import { resolveVaultMediaFile } from '../../utils/imageMediaUtils';
+import { notifyError } from '../../utils/notify';
 
 interface FullscreenAnnotationTarget {
   imagePath: string;
@@ -63,7 +64,6 @@ interface UseFullscreenImageAnnotationOptions {
   imagePath: string;
   sourcePath: string;
 }
-
 
 const resolveVaultAnnotationAdapters = (
   plugin: ReturnType<typeof usePlugin>,
@@ -167,7 +167,7 @@ export function useFullscreenImageAnnotation({
         if (cancelled) return;
         console.error('Failed to load image annotation:', error);
         dispatch({ type: 'close' });
-        new Notice(t('imageGallery.annotation.error.load-failed'));
+        notifyError(t('imageGallery.annotation.error.load-failed'));
       }
     };
 

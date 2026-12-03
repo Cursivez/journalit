@@ -16,13 +16,14 @@ import {
   formatCostDate,
   parseCostDate,
 } from './PropChallengeCostsEditor';
+import { Input } from '../../../core/Input';
+import { IconButton } from '../../../ui/IconButton';
 
 interface Props {
   value: PropChallengeConfig;
   disabled: boolean;
   onChange: (value: PropChallengeConfig) => void;
 }
-
 
 export function PropChallengePriorPayoutsEditor({
   value,
@@ -99,30 +100,30 @@ export function PropChallengePriorPayoutsEditor({
           </label>
           <label className="journalit-prop-challenge-field">
             <span>{t('account.prop-challenge.costs.note')}</span>
-            <input
+            <Input
+              variant="modal"
               value={payout.note ?? ''}
               disabled={disabled}
-              onChange={(event) =>
+              onChange={(nextValue: string) =>
                 onChange(
                   updatePropChallengePriorPayout(value, {
                     ...payout,
-                    note: event.target.value || undefined,
+                    note: nextValue || undefined,
                   })
                 )
               }
             />
           </label>
-          <button
-            type="button"
-            className="journalit-prop-challenge-cost-remove journalit-icon-button"
-            aria-label={`${t('button.remove')}: ${payout.date}`}
+          <IconButton
+            className="journalit-prop-challenge-cost-remove"
+            ariaLabel={`${t('button.remove')}: ${payout.date}`}
             disabled={disabled}
             onClick={() =>
               onChange(removePropChallengePriorPayout(value, payout.id))
             }
           >
             <Trash2 size={16} aria-hidden="true" />
-          </button>
+          </IconButton>
         </div>
       ))}
     </div>

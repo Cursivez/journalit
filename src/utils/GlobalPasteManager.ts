@@ -1,50 +1,34 @@
-
-
 import { PasteManager, PasteContext } from './PasteManager';
 import { PasteEventData } from '../types/image';
 import { ErrorHandler, ErrorContext } from './errorHandler';
 
-
 interface PasteHandler {
-  
   id: string;
 
-  
   element: HTMLElement;
 
-  
   context: PasteContext;
 
-  
   handlePaste: (files: File[]) => Promise<void>;
 
-  
   acceptsMultiple: boolean;
 }
-
 
 export class GlobalPasteManager {
   private static instance: GlobalPasteManager | null = null;
 
-  
   private handlers: PasteHandler[] = [];
 
-  
   private enabled: boolean = false;
 
-  
   private globalPasteListener: ((e: ClipboardEvent) => void) | null = null;
 
-  
   private lastMousePosition: { x: number; y: number } = { x: 0, y: 0 };
 
-  
   private mouseMoveListener: ((e: MouseEvent) => void) | null = null;
 
-  
   private registeredDocument: Document | null = null;
 
-  
   public static getInstance(): GlobalPasteManager {
     if (!this.instance) {
       this.instance = new GlobalPasteManager();
@@ -52,18 +36,15 @@ export class GlobalPasteManager {
     return this.instance;
   }
 
-  
   public initialize(): void {
     if (this.enabled) return;
 
     this.enabled = true;
 
-    
     this.globalPasteListener = (e: ClipboardEvent) => {
       void this.handleGlobalPaste(e);
     };
 
-    
     this.mouseMoveListener = (e: MouseEvent) => {
       this.lastMousePosition = { x: e.clientX, y: e.clientY };
     };
@@ -75,7 +56,6 @@ export class GlobalPasteManager {
     activeDocument.addEventListener('mousemove', this.mouseMoveListener, true);
   }
 
-  
   public cleanup(): void {
     if (!this.enabled) return;
 
@@ -83,7 +63,6 @@ export class GlobalPasteManager {
 
     const registeredDocument = this.registeredDocument;
 
-    
     if (this.globalPasteListener) {
       registeredDocument?.removeEventListener(
         'paste',
@@ -104,35 +83,26 @@ export class GlobalPasteManager {
 
     this.registeredDocument = null;
 
-    
     this.handlers = [];
   }
 
-  
   public registerHandler(handler: PasteHandler): void {
-    
     this.handlers = this.handlers.filter((h) => h.id !== handler.id);
 
-    
     this.handlers.push(handler);
   }
 
-  
   public unregisterHandler(id: string): void {
     this.handlers = this.handlers.filter((h) => h.id !== id);
   }
 
-  
   private async handleGlobalPaste(e: ClipboardEvent): Promise<void> {
-    
     if (!PasteManager.isClipboardSupported()) {
       return;
     }
 
-    
     const activeElement = window.activeDocument.activeElement;
 
-    
     if (
       this.isTextInput(activeElement) &&
       !this.isImageUploadArea(activeElement)
@@ -140,21 +110,16 @@ export class GlobalPasteManager {
       return;
     }
 
-    
     const handler = this.findHandlerForContext(activeElement);
 
     if (!handler) {
-      
-      
       return;
     }
 
-    
     e.preventDefault();
     e.stopPropagation();
 
     try {
-      
       const result = await PasteManager.extractClipboardImages();
 
       if (!result.success) {
@@ -164,24 +129,19 @@ export class GlobalPasteManager {
         return;
       }
 
-      
       const contextualFiles = PasteManager.createContextualFiles(
         result.files,
         handler.context
       );
 
-      
       const filesToProcess = handler.acceptsMultiple
         ? contextualFiles
         : [contextualFiles[0]];
 
-      
       await handler.handlePaste(filesToProcess);
 
-      
       PasteManager.showPasteResult(result, filesToProcess.length);
 
-      
       this.dispatchPasteEvent({
         files: filesToProcess,
         context: {
@@ -194,7 +154,6 @@ export class GlobalPasteManager {
     } catch (error: unknown) {
       console.error('Global paste handler error:', error);
 
-      
       this.dispatchPasteEvent({
         files: [],
         context: {
@@ -218,11 +177,9 @@ export class GlobalPasteManager {
     }
   }
 
-  
   private findHandlerForContext(
     activeElement: Element | null
   ): PasteHandler | null {
-    
     if (activeElement) {
       for (const handler of this.handlers) {
         if (
@@ -233,7 +190,6 @@ export class GlobalPasteManager {
         }
       }
 
-      
       const uploadArea = this.findNearbyImageUploadArea(activeElement);
       if (uploadArea) {
         return (
@@ -244,13 +200,11 @@ export class GlobalPasteManager {
       }
     }
 
-    
     const handlerUnderMouse = this.findHandlerUnderMouse();
     if (handlerUnderMouse) {
       return handlerUnderMouse;
     }
 
-    
     const visibleHandlers = this.handlers.filter((handler) => {
       const element = handler.element;
       const rect = element.getBoundingClientRect();
@@ -262,21 +216,18 @@ export class GlobalPasteManager {
       );
     });
 
-    
     if (visibleHandlers.length === 1) {
       return visibleHandlers[0];
     }
 
-    
     const hoveredHandler = this.findHoveredHandler();
     if (hoveredHandler) {
       return hoveredHandler;
     }
 
-    return null; 
+    return null;
   }
 
-  
   private isTextInput(element: Element | null): boolean {
     if (!element) return false;
 
@@ -290,11 +241,10 @@ export class GlobalPasteManager {
         ['text', 'email', 'password', 'search', 'url'].includes(inputType)) ||
       tagName === 'textarea' ||
       element.hasAttribute('contenteditable') ||
-      element.classList.contains('cm-editor') 
+      element.classList.contains('cm-editor')
     );
   }
 
-  
   private isImageUploadArea(element: Element | null): boolean {
     if (!element) return false;
 
@@ -306,14 +256,12 @@ export class GlobalPasteManager {
     );
   }
 
-  
   private findHandlerUnderMouse(): PasteHandler | null {
     const elementsAtPoint = window.activeDocument.elementsFromPoint(
       this.lastMousePosition.x,
       this.lastMousePosition.y
     );
 
-    
     for (const element of elementsAtPoint) {
       for (const handler of this.handlers) {
         if (handler.element === element || handler.element.contains(element)) {
@@ -325,14 +273,11 @@ export class GlobalPasteManager {
     return null;
   }
 
-  
   private findHoveredHandler(): PasteHandler | null {
-    
     for (const handler of this.handlers) {
       const element = handler.element;
       const rect = element.getBoundingClientRect();
 
-      
       if (rect.width > 0 && rect.height > 0) {
         const isUnderMouse =
           this.lastMousePosition.x >= rect.left &&
@@ -349,13 +294,11 @@ export class GlobalPasteManager {
     return null;
   }
 
-  
   private findNearbyImageUploadArea(
     element: Element | null
   ): HTMLElement | null {
     if (!element) return null;
 
-    
     const container = element.closest(
       '.trade-form, .drc-note, .weekly-review, .account-note, .modal-content, .workspace-leaf-content'
     );
@@ -366,10 +309,9 @@ export class GlobalPasteManager {
       return uploadArea?.instanceOf(HTMLElement) ? uploadArea : null;
     }
 
-    return null; 
+    return null;
   }
 
-  
   private dispatchPasteEvent(eventData: PasteEventData): void {
     const event = new CustomEvent('journalit:paste', {
       detail: eventData,
@@ -380,7 +322,6 @@ export class GlobalPasteManager {
     window.activeDocument.dispatchEvent(event);
   }
 
-  
   public static createImageUploaderHandler(
     element: HTMLElement,
     context: PasteContext,
@@ -396,12 +337,10 @@ export class GlobalPasteManager {
     };
   }
 
-  
   public static isPasteSupported(): boolean {
     return PasteManager.isClipboardSupported();
   }
 
-  
   public getDebugInfo(): object {
     return {
       enabled: this.enabled,

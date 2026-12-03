@@ -21,8 +21,10 @@ import {
   plannedTargets,
   reviewContentRestore,
   setupFieldsRestore,
+  mistakeFieldsRestore,
   shaped,
   tradeFieldsRestore,
+  tradeReviewAnswersRestore,
   idealExitsRestore,
   dividendsRestore,
   type InputShape,
@@ -34,30 +36,22 @@ import {
   catalogKey,
 } from './createdItemInverses';
 
-
 export interface ActionInverse {
   readonly calls: readonly ActionCall[];
-  
   readonly tradeContent?: TradeContentGuard;
-  
   readonly entryContent?: EntryContentGuard;
-  
   readonly itemGuard?: InverseItemGuard;
-  
   readonly createdItems?: readonly string[];
 }
-
 
 interface TradeContentGuard extends TradeNoteContent {
   readonly tradeId: string;
 }
 
-
 interface EntryContentGuard {
   readonly entryId: string;
   readonly snapshot: string;
 }
-
 
 export interface InverseItemGuard extends EditableItem {
   readonly snapshot: string;
@@ -71,7 +65,6 @@ export interface EditableItem {
   readonly accountId: string;
   readonly itemId: string;
 }
-
 
 export function editableItemOf(
   action: ActionId,
@@ -119,7 +112,6 @@ function ids(...keys: string[]): InputShape {
   };
 }
 
-
 const INVERSE_INPUT_TABLE: Partial<Record<ActionId, InputShape>> = {
   'trade.delete': ids('trade_id'),
   'trade.update': {
@@ -134,6 +126,7 @@ const INVERSE_INPUT_TABLE: Partial<Record<ActionId, InputShape>> = {
       remove_tags: isTexts,
       add_mistakes: isTexts,
       remove_mistakes: isTexts,
+      review_answers: tradeReviewAnswersRestore,
       custom_fields: (value) =>
         Array.isArray(value) &&
         value.length > 0 &&
@@ -189,6 +182,13 @@ const INVERSE_INPUT_TABLE: Partial<Record<ActionId, InputShape>> = {
       fields: setupFieldsRestore,
     },
   },
+  'mistake.update': {
+    required: {
+      name: isText,
+      expected_revision: isText,
+      fields: mistakeFieldsRestore,
+    },
+  },
   'custom_field.update': {
     required: {
       field_id: isText,
@@ -232,7 +232,6 @@ const INVERSE_INPUT_TABLE: Partial<Record<ActionId, InputShape>> = {
   'review.set_image_annotations': {
     required: { review: isReview, images: imageAnnotationsRestore },
   },
-  
   'review.delete_key_event': {
     required: { review: isReview, key: isKeyEventContentKey },
   },
@@ -254,14 +253,12 @@ const INVERSE_INPUT_TABLE: Partial<Record<ActionId, InputShape>> = {
   'home_layout.delete': ids('name'),
   'review_template.delete': ids('template_id'),
   'session_workflow.delete': ids('workflow_id'),
-  
   'tag.delete': ids('value'),
   'mistake.delete': ids('value'),
   'account_type.delete': ids('value'),
   'event.delete': ids('name'),
   'setup.delete': ids('setup_id'),
 };
-
 
 const REMOVAL_INVERSES: ReadonlySet<ActionId> = new Set<ActionId>([
   'trade.delete',
@@ -287,7 +284,6 @@ const REMOVAL_INVERSES: ReadonlySet<ActionId> = new Set<ActionId>([
   'setup.delete',
 ]);
 
-
 export function isRemovalInverse(action: ActionId): boolean {
   return REMOVAL_INVERSES.has(action);
 }
@@ -297,7 +293,6 @@ const INVERSE_INPUTS = new Map<unknown, InputShape>(
     shape ? [[action, shape] as const] : []
   )
 );
-
 
 export function inverseGuarded(
   calls: readonly ActionCall[],
@@ -324,14 +319,12 @@ export function inverseGuarded(
   });
 }
 
-
 function reviewEntryId(review: unknown): string | undefined {
   const { period, period_start } = record(review);
   return isText(period) && isText(period_start)
     ? `${period}:${period_start}`
     : undefined;
 }
-
 
 export function readEntryContentGuard(
   value: unknown
@@ -342,7 +335,6 @@ export function readEntryContentGuard(
     ? { entryId, snapshot }
     : null;
 }
-
 
 export function readTradeContentGuard(
   value: unknown
@@ -357,7 +349,6 @@ export function readTradeContentGuard(
     : null;
 }
 
-
 export function inverseCall(
   action: unknown,
   input: unknown
@@ -365,7 +356,6 @@ export function inverseCall(
   const shape = INVERSE_INPUTS.get(action) ?? settingsRestoreShape(action);
   const given = record(input);
   if (!shape || !matchesShape(shape, input)) return null;
-  
   return { action, input: given } as unknown as ActionCall;
 }
 
@@ -376,7 +366,6 @@ function call(action: ActionId, input: Values): ActionCall {
 }
 
 class InverseUnavailable extends Error {}
-
 
 interface UndoReport {
   readonly restoreInput?: unknown;
@@ -393,7 +382,6 @@ function sameTarget(left: unknown, right: unknown): boolean {
         record(left).period === record(right).period &&
         record(left).period_start === record(right).period_start;
 }
-
 
 function restoreInverse(
   action: ActionId,
@@ -418,7 +406,6 @@ function restoreInverse(
     action === 'trade.set_image_annotations' ||
     action === 'review.set_image_annotations'
   ) {
-    
     const entryId =
       action === 'trade.set_image_annotations'
         ? text(target)
@@ -454,7 +441,6 @@ export function inverseOf(
   input: unknown,
   summary: unknown,
   result: unknown,
-  
   undo?: UndoReport
 ): ActionInverse | null {
   try {
@@ -465,13 +451,13 @@ export function inverseOf(
   }
 }
 
-
 const RESTORE_TARGETS: Partial<Record<ActionId, string>> = {
   'trade.update': 'trade_id',
   'account.update': 'account_id',
   'session_log_tag.update': 'tag_id',
   'dashboard_comparison.update': 'comparison_id',
   'setup.update': 'setup_id',
+  'mistake.update': 'name',
   'custom_field.update': 'field_id',
   'review.update': 'review',
   'review.update_session_log_entry': 'entry_id',
@@ -563,10 +549,6 @@ function buildInverse(
         : null;
     }
     case 'prop_challenge.set_drawdown_floor': {
-      
-      
-      
-      
       const accountId = text(output.account_id);
       const revision = text(output.revision);
       const ruleId = text(planned.rule_id);
@@ -589,8 +571,6 @@ function buildInverse(
         : null;
     }
     case 'dashboard_comparison.create': {
-      
-      
       const comparisonId = text(output.comparison_id);
       const revision = text(output.revision);
       return comparisonId && revision
@@ -624,14 +604,6 @@ function buildInverse(
         : null;
     }
     case 'review.add_key_events': {
-      
-      
-      
-      
-      
-      
-      
-      
       const keys = strings(output.keys);
       if (keys.length === 0) return null;
       const seen = new Map<string, number>();
@@ -652,7 +624,6 @@ function buildInverse(
       return { calls };
     }
     case 'trade.add_images': {
-      
       const mediaIds = strings(output.media_ids);
       const urls = strings(output.urls);
       return mediaIds.length + urls.length > 0
@@ -707,8 +678,6 @@ function buildInverse(
     case 'mistake.create':
     case 'account_type.create':
     case 'event.create': {
-      
-      
       const remove = CATALOG_DELETES[action];
       const key = catalogKey(remove);
       const created = Array.isArray(output.created) ? output.created : [];
@@ -726,8 +695,6 @@ function buildInverse(
       return { calls, createdItems };
     }
     case 'setup.create': {
-      
-      
       const setupId = text(output.setup_id);
       const content = text(record(undo.noteContent).editRevision);
       return setupId && content

@@ -1,5 +1,3 @@
-
-
 import React, {
   memo,
   useCallback,
@@ -183,7 +181,7 @@ const KeyEventsHomeWidgetComponent: React.FC<KeyEventsHomeWidgetProps> = ({
           onClick={() => void openWeeklyReview()}
         >
           <span className="journalit-home-key-events__header-title">
-            <span className="journalit-home-widget__eyebrow">
+            <span className="journalit-home-widget__eyebrow journalit-cap-label">
               {t('widget.key-events.title')}
             </span>
             {!loading && events.length > 0 && (
@@ -194,7 +192,7 @@ const KeyEventsHomeWidgetComponent: React.FC<KeyEventsHomeWidgetProps> = ({
           </span>
           <ChevronRight
             className="journalit-home-key-events__chevron"
-            size={15}
+            size={14}
             aria-hidden="true"
           />
         </button>
@@ -247,9 +245,6 @@ const KeyEventsHomeWidgetComponent: React.FC<KeyEventsHomeWidgetProps> = ({
               </div>
               {group.events.map((event) => {
                 const color = getKeyEventColor(event.color);
-                
-                
-                
                 const scheduledTime = formatIsoTimeOfDay(
                   event.time,
                   use24HourTime

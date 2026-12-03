@@ -67,6 +67,7 @@ export interface TradeTemplate {
       showMistakes: boolean;
       showTags: boolean;
       showCustomFields?: boolean;
+      showPlan?: boolean;
     };
     details: {
       show: boolean;
@@ -77,6 +78,9 @@ export interface TradeTemplate {
       show: boolean;
     };
     missedReason?: {
+      show: boolean;
+    };
+    planVsExecution?: {
       show: boolean;
     };
     
@@ -102,10 +106,38 @@ export type TradeNoteSectionId =
   | 'navigation'
   | 'images'
   | 'metrics'
+  | 'planVsExecution'
   | 'thesis'
   | 'missedReason'
   | 'metadata'
   | 'reviewButton';
+
+const DEFAULT_TRADE_NOTE_SECTION_ORDER: readonly TradeNoteSectionId[] = [
+  'images',
+  'metrics',
+  'planVsExecution',
+  'thesis',
+  'missedReason',
+  'metadata',
+  'reviewButton',
+];
+
+export function normalizeTradeNoteSectionOrder(
+  order: readonly TradeNoteSectionId[] | undefined
+): TradeNoteSectionId[] {
+  const configured: readonly unknown[] = Array.isArray(order) ? order : [];
+  const result: TradeNoteSectionId[] = [];
+  for (const sectionId of DEFAULT_TRADE_NOTE_SECTION_ORDER) {
+    if (configured.includes(sectionId)) result.push(sectionId);
+  }
+  result.sort((a, b) => configured.indexOf(a) - configured.indexOf(b));
+  DEFAULT_TRADE_NOTE_SECTION_ORDER.forEach((sectionId, index) => {
+    if (result.includes(sectionId)) return;
+    const previous = DEFAULT_TRADE_NOTE_SECTION_ORDER[index - 1];
+    result.splice(previous ? result.indexOf(previous) + 1 : 0, 0, sectionId);
+  });
+  return result;
+}
 
 export type TradeTemplateAssetType =
   | 'stock'
@@ -252,6 +284,7 @@ type DRCWidgetType =
   | 'backtest-trades'
   | 'key-events'
   | 'market-bias'
+  | 'trade-plans'
   | 'previous-trading-day-context'
   | 'images'
   | 'markdown-zone'
@@ -266,6 +299,7 @@ type WeeklyWidgetType =
   | 'key-levels'
   | 'key-events'
   | 'market-bias'
+  | 'trade-plans'
   | 'weekly-drc-context'
   | 'stats'
   | 'account-breakdown'
@@ -403,6 +437,7 @@ export type ReviewTemplateType =
 
 
 import { Trade } from '../components/drc/types';
+import type { MarketBiasEntry } from '../services/reviews/marketBias';
 
 
 export interface GoalsPreviewData {
@@ -436,6 +471,7 @@ export interface ReviewPreviewData {
 export interface MarkReviewedPreviewData {
   reviewed: boolean;
   reviewedAt?: string;
+  biasEntries?: MarketBiasEntry[];
 }
 
 

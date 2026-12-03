@@ -10,6 +10,7 @@ export interface TradovateConnectionAccount {
   displayName?: string;
   environment: string;
   currency?: string;
+  providerAvailable: boolean;
   syncEnabled: boolean;
   historyMode: 'all_available' | 'from_date' | 'from_connection';
   historyFrom?: string;
@@ -90,6 +91,7 @@ export interface RithmicConnectionAccount {
   canonicalAccountId: string;
   displayName?: string;
   currency?: string;
+  providerAvailable: boolean;
   syncEnabled: boolean;
   lastSuccessfulSyncAt?: string;
 }
@@ -422,10 +424,16 @@ export interface TradeProjectionAccountVaultMapping {
 }
 
 
+export type TradeVerificationAccount =
+  | { type: 'prop_firm'; propFirm: string | null }
+  | { type: 'sim' }
+  | { type: 'live' };
+
 export interface TradeVerificationRecord {
+  version: number;
   sourceKind: string;
   broker: string;
-  environment: 'demo' | 'live' | null;
+  account: TradeVerificationAccount | null;
   previewTrade: TradeImportPreviewTrade;
 }
 

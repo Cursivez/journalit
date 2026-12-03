@@ -78,8 +78,6 @@ export function serializeImageAnnotations(
     left.localeCompare(right)
   );
   for (const [imagePath, annotation] of entries) {
-    
-    
     persisted[imagePath] = serializeImageAnnotation(annotation);
   }
   return persisted;
@@ -114,9 +112,7 @@ export function rekeyImageAnnotations(
   return rekeyed;
 }
 
-
 export type EmptiedImageAnnotation = 'tombstone' | 'remove';
-
 
 export function rewriteImageAnnotationTags(
   annotations: unknown,

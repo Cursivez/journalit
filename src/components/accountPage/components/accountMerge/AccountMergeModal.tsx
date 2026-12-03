@@ -1,8 +1,6 @@
-
-
 import { App } from 'obsidian';
 import { isExecutableRule } from '../../../../services/propChallenge/PropChallengeRuleReview';
-import React, { useEffect, useId, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import type JournalitPlugin from '../../../../main';
 import { t, tPlural, type TranslationKey } from '../../../../lang/helpers';
@@ -39,6 +37,8 @@ import { ModalEscapeProvider } from '../../../shared/disclosureEscape';
 import { formatDateDisplay } from '../../../../utils/dateUtils';
 import { Button } from '../../../ui/Button';
 import Checkbox from '../../../ui/Checkbox';
+import { RadioGroup } from '../../../ui/RadioGroup';
+import { Input } from '../../../core/Input';
 import ToggleSwitch from '../../../ui/ToggleSwitch';
 import { DropdownSelect } from '../../../shared/DropdownSelect';
 import { MoneyValue } from '../../../shared/display/DisplayValue';
@@ -72,9 +72,7 @@ import { JournalitModal } from '../../../modals/JournalitModal';
 type AccountMergeOutcome = 'merged' | 'cancelled';
 
 interface AccountMergeModalOptions {
-  
   accounts?: string[];
-  
   sequence?: { index: number; total: number };
   onMerged?: (targetAccountName: string) => void;
 }
@@ -97,7 +95,6 @@ interface PhaseOverride {
   startedAt?: string;
   completedAt?: string;
   startingBalance?: number;
-  
   rules?: PropChallengeRule[];
 }
 
@@ -105,7 +102,6 @@ type PlanState = (
   | { status: 'ready'; plan: AccountMergePlan }
   | {
       status: 'idle' | 'loading' | 'error';
-      
       plan?: AccountMergePlan;
     }
 ) & {
@@ -200,10 +196,6 @@ function formatShortDate(iso: string | undefined): string {
   return iso ? formatDateDisplay(new Date(iso)) : '—';
 }
 
-
-
-
-
 const StepperHeader: React.FC<{
   steps: readonly WizardStep[];
   step: WizardStep;
@@ -253,17 +245,14 @@ const PlanErrorRow: React.FC<{ state: PlanState }> = ({ state }) => {
   );
 };
 
-const SectionTitle: React.FC<{ children: React.ReactNode }> = ({
+const SectionTitle: React.FC<{ id?: string; children: React.ReactNode }> = ({
+  id,
   children,
 }) => (
-  <span className="journalit-account-merge-modal__section-title">
+  <span id={id} className="journalit-account-merge-modal__section-title">
     {children}
   </span>
 );
-
-
-
-
 
 interface AccountsStepProps {
   candidates: AccountMergeCandidate[] | null;
@@ -345,10 +334,6 @@ const AccountsStep: React.FC<AccountsStepProps> = ({
   );
 };
 
-
-
-
-
 interface ChallengeStepProps {
   selected: string[];
   lockedAccounts: boolean;
@@ -389,9 +374,6 @@ const ChallengeStep: React.FC<ChallengeStepProps> = ({
   onProfileChange,
 }) => {
   const single = selected.length === 1;
-  const targetFieldId = useId();
-  const keepRadioId = `${targetFieldId}-keep`;
-  const newRadioId = `${targetFieldId}-new`;
   return (
     <>
       <section className="journalit-account-merge-modal__section">
@@ -405,10 +387,8 @@ const ChallengeStep: React.FC<ChallengeStepProps> = ({
                   className="journalit-account-merge-modal__chain-arrow"
                 />
               )}
-              <span className="journalit-account-merge-modal__chip">
-                <span className="journalit-account-merge-modal__chip-index">
-                  {index + 1}
-                </span>
+              <span className="journalit-chip journalit-chip--static">
+                <span className="journalit-chip__lead">{index + 1}</span>
                 {name}
                 {!single && (
                   <span className="journalit-account-merge-modal__chip-move">
@@ -457,59 +437,51 @@ const ChallengeStep: React.FC<ChallengeStepProps> = ({
           className="journalit-account-merge-modal__section"
           data-journalit-guide-target="account-merge.target"
         >
-          <SectionTitle>{t('account.merge.target.title')}</SectionTitle>
-          <div className="journalit-account-merge-modal__target">
-            <div className="journalit-account-merge-modal__target-row">
-              <input
-                type="radio"
-                id={keepRadioId}
-                name="journalit-account-merge-target"
-                checked={targetMode === 'keep'}
-                onChange={() => onTargetModeChange('keep')}
-              />
-              <label
-                htmlFor={keepRadioId}
-                className="journalit-account-merge-modal__target-label"
-              >
-                {t('account.merge.target.keep')}
-              </label>
-              <div className="journalit-account-merge-modal__target-input">
-                <DropdownSelect
-                  value={targetKeep}
-                  options={selected.map((name) => ({
-                    value: name,
-                    label: name,
-                  }))}
-                  onChange={onTargetKeepChange}
-                  ariaLabel={t('account.merge.target.keep')}
-                  disabled={targetMode !== 'keep'}
-                />
-              </div>
-            </div>
-            <div className="journalit-account-merge-modal__target-row">
-              <input
-                type="radio"
-                id={newRadioId}
-                name="journalit-account-merge-target"
-                checked={targetMode === 'new'}
-                onChange={() => onTargetModeChange('new')}
-              />
-              <label
-                htmlFor={newRadioId}
-                className="journalit-account-merge-modal__target-label"
-              >
-                {t('account.merge.target.new')}
-              </label>
-              <input
-                type="text"
-                className="journalit-account-merge-modal__target-input"
-                value={targetName}
-                disabled={targetMode !== 'new'}
-                aria-label={t('account.merge.target.new')}
-                onChange={(event) => onTargetNameChange(event.target.value)}
-              />
-            </div>
-          </div>
+          <SectionTitle id="journalit-account-merge-target-title">
+            {t('account.merge.target.title')}
+          </SectionTitle>
+          <RadioGroup<'keep' | 'new'>
+            className="journalit-account-merge-modal__target"
+            name="journalit-account-merge-target"
+            ariaLabelledBy="journalit-account-merge-target-title"
+            value={targetMode}
+            onChange={onTargetModeChange}
+            options={[
+              {
+                value: 'keep',
+                label: t('account.merge.target.keep'),
+                content: (
+                  <div className="journalit-account-merge-modal__target-input">
+                    <DropdownSelect
+                      value={targetKeep}
+                      options={selected.map((name) => ({
+                        value: name,
+                        label: name,
+                      }))}
+                      onChange={onTargetKeepChange}
+                      ariaLabel={t('account.merge.target.keep')}
+                      disabled={targetMode !== 'keep'}
+                    />
+                  </div>
+                ),
+              },
+              {
+                value: 'new',
+                label: t('account.merge.target.new'),
+                content: (
+                  <Input
+                    variant="modal"
+                    type="text"
+                    containerClassName="journalit-account-merge-modal__target-input"
+                    value={targetName}
+                    disabled={targetMode !== 'new'}
+                    aria-label={t('account.merge.target.new')}
+                    onChange={onTargetNameChange}
+                  />
+                ),
+              },
+            ]}
+          />
         </section>
       )}
 
@@ -525,10 +497,6 @@ const ChallengeStep: React.FC<ChallengeStepProps> = ({
     </>
   );
 };
-
-
-
-
 
 interface PhasesStepProps {
   selected: string[];
@@ -590,8 +558,6 @@ const PhasesStep: React.FC<PhasesStepProps> = ({
               invalidRow === index ? ' is-invalid' : ''
             }`}
             key={name}
-            
-            
             data-journalit-guide-target={
               index === 0 ? 'account-merge.phases' : undefined
             }
@@ -632,14 +598,13 @@ const PhasesStep: React.FC<PhasesStepProps> = ({
                 <span className="journalit-account-merge-modal__field-label">
                   {t('account.merge.phase.name')}
                 </span>
-                <input
+                <Input
+                  variant="modal"
                   type="text"
                   value={override.phaseName ?? phase?.name ?? name}
-                  onChange={(event) =>
+                  onChange={(phaseName) =>
                     onOverrideChange(name, {
-                      phaseName: event.target.value.trim()
-                        ? event.target.value
-                        : undefined,
+                      phaseName: phaseName.trim() ? phaseName : undefined,
                     })
                   }
                 />
@@ -727,7 +692,6 @@ const PhasesStep: React.FC<PhasesStepProps> = ({
         );
       })}
 
-      
       {trailing.map((phase, offset) => {
         const previous = phases[selected.length + offset - 1];
         const visibleRules = phase.rules.filter(isExecutableRule);
@@ -772,10 +736,6 @@ const PhasesStep: React.FC<PhasesStepProps> = ({
   );
 };
 
-
-
-
-
 const ReviewStep: React.FC<{
   selected: string[];
   planState: PlanState;
@@ -799,7 +759,6 @@ const ReviewStep: React.FC<{
     if (group) group.push(warning);
     else warningGroups.set(warning.kind, [warning]);
   }
-  
   const converting = selected.length === 1;
   const notesByAccount = new Map<string, number>();
   const challengeIdentity = plan.targetMetadata.propChallenge;
@@ -965,17 +924,12 @@ const ReviewStep: React.FC<{
   );
 };
 
-
-
-
-
 const ALL_STEPS: readonly WizardStep[] = [
   'accounts',
   'challenge',
   'phases',
   'review',
 ];
-
 const LOCKED_ACCOUNT_STEPS: readonly WizardStep[] = [
   'challenge',
   'phases',
@@ -1011,7 +965,6 @@ function canAdvanceStep({
   }
   return planState.status === 'ready' && !hasIncompleteRules;
 }
-
 
 function readyPlanPhases(planState: PlanState): readonly PropChallengePhase[] {
   return planState.status === 'ready' ? planState.plan.phases : [];
@@ -1058,7 +1011,6 @@ const MergeStepGuide: React.FC<{
 
 interface PrimaryMergeAction {
   label: string;
-  
   isMerge: boolean;
   disabled: boolean;
   onClick: () => void;
@@ -1101,7 +1053,6 @@ function primaryMergeAction({
 
 const MergeModalActions: React.FC<{
   running: boolean;
-  
   canGoBack: boolean;
   onBack: () => void;
   onCancel: () => void;
@@ -1131,9 +1082,6 @@ const MergeModalActions: React.FC<{
   </div>
 );
 
-
-
-
 const AccountMergeModalContent: React.FC<{
   plugin: JournalitPlugin;
   options: AccountMergeModalOptions;
@@ -1144,7 +1092,6 @@ const AccountMergeModalContent: React.FC<{
   const lockedAccounts = !!options.accounts?.length;
   const steps = lockedAccounts ? LOCKED_ACCOUNT_STEPS : ALL_STEPS;
   const [step, setStepState] = useState<WizardStep>(steps[0]);
-  
   const setStep = (next: WizardStep) => {
     if (!dateDraftGate.confirm()) return;
     onStepChange(next);
@@ -1165,9 +1112,6 @@ const AccountMergeModalContent: React.FC<{
   const [profile, setProfile] = useState<PropFirmProfileSelection>();
   const isPro = useWizardProTier(plugin);
 
-  
-  
-  
   const applyProfile = async (
     next: PropFirmProfileSelection | undefined
   ): Promise<boolean> => {
@@ -1394,8 +1338,6 @@ const AccountMergeModalContent: React.FC<{
     planPhases.map((phase) => phase.payoutPolicy)
   );
   const rulesIssue = accountMergeRulesIssue(hasIncompleteRules, planPhases);
-  
-  
   const rulesBlocked = rulesIssue !== undefined;
   const canAdvance = canAdvanceStep({
     step,

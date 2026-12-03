@@ -1,6 +1,4 @@
-
-
-import { Notice, TFile } from 'obsidian';
+import { TFile } from 'obsidian';
 import type JournalitPlugin from '../../main';
 import { DemoSyncGate } from '../../demo/DemoSyncGate';
 import { t } from '../../lang/helpers';
@@ -16,6 +14,7 @@ import {
   runWithTradeProjectionWriteLock,
 } from './TradeProjectionWriteLock';
 import { projectedTradesByBackendId } from './TradeProjectionWriter';
+import { notify } from '../../utils/notify';
 
 type DeletedTradesClient = Pick<
   TradeImportManagementClient,
@@ -24,7 +23,6 @@ type DeletedTradesClient = Pick<
 
 const activeSyncs = new WeakMap<JournalitPlugin, Promise<number>>();
 const queuedSyncs = new WeakMap<JournalitPlugin, Promise<number>>();
-
 
 export function syncServerDeletedTrades(
   plugin: JournalitPlugin,
@@ -88,7 +86,7 @@ async function runServerDeletedTradeSync(
     if (!page.hasMore) break;
   }
   if (removed > 0) {
-    new Notice(
+    notify(
       t('trade-import.server-deletion.notice', { count: String(removed) })
     );
   }
@@ -119,25 +117,18 @@ async function storeCursor(
   await plugin.saveSettings();
 }
 
-
 async function removeServerDeletedTradeNotes(
   plugin: JournalitPlugin,
   tradeIds: string[]
 ): Promise<number> {
   const deleted = new Set(tradeIds);
   if (deleted.size === 0) return 0;
-  
-  
   markServerDeletedTradeProjections(plugin, deleted);
 
-  
-  
   const removedPaths = await runWithTradeProjectionWriteLock(
     plugin,
     async () => {
       const byBackendId = await projectedTradesByBackendId(plugin);
-      
-      
       const paths: string[] = [];
       for (const tradeId of deleted) {
         for (const trade of byBackendId.get(tradeId) ?? []) {

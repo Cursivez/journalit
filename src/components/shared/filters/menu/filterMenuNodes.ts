@@ -36,9 +36,12 @@ import {
   getIncludedValues,
   toggleFieldValue,
 } from './filterMenuUpdates';
+import { planStatusLabel } from '../../../../services/plannedTrade/planStatusLabel';
 import {
   DIRECTION_OPTIONS,
   IMAGE_ANNOTATION_OPTIONS,
+  PLAN_LINK_OPTIONS,
+  PLAN_STATUS_FILTER_VALUES,
   REVIEW_STATUS_OPTIONS,
   STATUS_OPTIONS,
   TRADE_TYPE_OPTIONS,
@@ -570,8 +573,37 @@ function buildFilterMenuDrafts(
         },
         filters.reviewStatus,
         (next) => ({ ...filters, reviewStatus: next })
+      ),
+      includeOnlyNode(
+        filters,
+        {
+          id: 'planLinks',
+          label: t('planned-trade.plan'),
+          icon: FILTER_MENU_ICONS.plan,
+          options: translated(PLAN_LINK_OPTIONS),
+        },
+        filters.planLinks ?? [],
+        (next) => ({ ...filters, planLinks: next })
       )
     );
+    if (sources.resolveTradeTypes(filters.tradeTypes).includes('planned')) {
+      entries.push(
+        includeOnlyNode(
+          filters,
+          {
+            id: 'planStatuses',
+            label: t('filter.menu.plan-outcome'),
+            icon: FILTER_MENU_ICONS.planOutcome,
+            options: PLAN_STATUS_FILTER_VALUES.map((value) => ({
+              value,
+              label: planStatusLabel(value),
+            })),
+          },
+          filters.planStatuses ?? [],
+          (next) => ({ ...filters, planStatuses: next })
+        )
+      );
+    }
   }
 
   const trailing: NodeDraft[] = [];

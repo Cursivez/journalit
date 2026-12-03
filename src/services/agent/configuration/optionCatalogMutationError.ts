@@ -8,7 +8,6 @@ type OptionCatalogMutationErrorCode =
 export class OptionCatalogMutationError extends Error {
   constructor(
     readonly code: OptionCatalogMutationErrorCode,
-    
     readonly inUse = false
   ) {
     super('Option catalog mutation failed.');

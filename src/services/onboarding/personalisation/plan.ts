@@ -1,5 +1,3 @@
-
-
 import type { JournalitSettings } from '../../../settings/types';
 import { DEFAULT_SETTINGS } from '../../../settings/types';
 import { AccountType, DrawdownType } from '../../account/types';
@@ -28,7 +26,6 @@ export type PersonalisationLever =
 
 interface PersonalisationChange {
   lever: PersonalisationLever;
-  
   apply: (settings: JournalitSettings) => void;
 }
 
@@ -51,7 +48,6 @@ const isDefaultHomeLayout = (settings: JournalitSettings): boolean => {
 };
 
 interface HomePlan {
-  
   widgets: HomeDefaultWidgetId[];
   streakKind?: CurrentStreakKind;
   goal?: { type: 'tradesJournaled'; target: number };
@@ -136,7 +132,6 @@ const setNavItemVisibility = (
   }
 };
 
-
 export function buildPersonalisationPlan(
   answers: OnboardingAnswers,
   settings: JournalitSettings,
@@ -145,7 +140,6 @@ export function buildPersonalisationPlan(
   const changes: PersonalisationChange[] = [];
   const defaults = DEFAULT_SETTINGS;
 
-  
   if (isDefaultHomeLayout(settings)) {
     const plan = homePlanFor(answers);
     changes.push({
@@ -192,7 +186,6 @@ export function buildPersonalisationPlan(
     });
   }
 
-  
   const quickLinksAtDefault =
     JSON.stringify(settings.home?.quickLinks) ===
     JSON.stringify(DEFAULT_HOME?.quickLinks);
@@ -230,7 +223,6 @@ export function buildPersonalisationPlan(
     });
   }
 
-  
   if (style === 'scalping') {
     if (
       settings.trade.autoOpenCreatedTrades ===
@@ -258,7 +250,6 @@ export function buildPersonalisationPlan(
     }
   }
 
-  
   if (style === 'swing' || style === 'position') {
     if (
       settings.drc.autoCreateDRCOnNavigation ===
@@ -286,7 +277,6 @@ export function buildPersonalisationPlan(
     }
   }
 
-  
   if (
     answers.accountKind === 'prop' &&
     settings.account?.defaultAccountType ===
@@ -304,7 +294,6 @@ export function buildPersonalisationPlan(
     });
   }
 
-  
   const asset = answers.assetFocus;
   if (asset && asset !== 'mixed') {
     const layout = settings.trade.tradeFormLayout;

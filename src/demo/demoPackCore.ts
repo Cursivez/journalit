@@ -104,7 +104,6 @@ export const ACCOUNTS = [
   'Example Failed Challenge',
 ] as const;
 
-
 export type DemoAccountName = (typeof ACCOUNTS)[number];
 
 export const INSTRUMENTS = ['MES', 'MNQ', 'AAPL', 'MSFT'] as const;
@@ -238,7 +237,6 @@ export interface SampleAccountTimeline {
   futuresStart: Date;
   evaluationStart: Date;
   equitiesStart: Date;
-  
   fundedStart: Date;
   failedStart: Date;
 }
@@ -256,11 +254,6 @@ export function createSampleAccountTimeline(
     futuresStart: new Date(Date.UTC(previousYear, 0, 1)),
     evaluationStart: new Date(Date.UTC(previousYear, 4, 5)),
     equitiesStart,
-    
-    
-    
-    
-    
     fundedStart: dateBetween(equitiesStart, latestSession, 0.3),
     failedStart: dateBetween(equitiesStart, latestSession, 0.62),
   };
@@ -291,7 +284,6 @@ export interface SamplePropChallengeConfigs {
   funded: PropChallengeConfig;
   failed: PropChallengeConfig;
 }
-
 
 export interface SampleChallengePayoutRecord {
   account: DemoAccountName;
@@ -333,8 +325,6 @@ export function createSampleAccountMetadata(
             source: policy.source,
           },
           description: payout.description,
-          
-          
           balanceAfter: 0,
         },
       ];
@@ -493,8 +483,6 @@ export function createSampleAccountMetadata(
       profitTarget: 0,
       profitTargetType: ProfitTargetType.ABSOLUTE,
       monthlyCost: 0,
-      
-      
       manualTransactions: [
         transaction(
           'sample-funded-allocation',
@@ -616,9 +604,6 @@ export function getInstrumentProfile(
     case 'MNQ':
       return {
         assetType: 'futures',
-        
-        
-        
         account: 'Example Futures',
         tickSize: 0.25,
         dollarPerPoint: 2,

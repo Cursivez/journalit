@@ -1,5 +1,3 @@
-
-
 import React, {
   useState,
   useEffect,
@@ -8,7 +6,7 @@ import React, {
   useMemo,
   useRef,
 } from 'react';
-import { Notice, type TFile, type WorkspaceLeaf } from 'obsidian';
+import { type TFile, type WorkspaceLeaf } from 'obsidian';
 import {
   Check,
   Plus,
@@ -31,6 +29,9 @@ import { generateUUID } from '../../utils/uuid';
 import { DashboardDataProvider } from '../dashboard/context/DashboardDataContext';
 import { HomePeriodProvider } from './context/HomePeriodContext';
 import {
+  homePeriodUIState,
+  isHomeRecentSelection,
+  readHomePeriodSelection,
   resolveHomePeriodSelection,
   type HomePeriodSelection,
 } from '../../settings/homePeriod';
@@ -51,7 +52,6 @@ import { DashboardPage } from '../dashboard/DashboardView';
 import {
   QuickLinkButton,
   DEFAULT_SETTINGS,
-  HomePeriod,
   HomeQuickLinksPosition,
   HomeViewMode,
   SETTINGS_TAB_IDS,
@@ -114,6 +114,7 @@ import {
   markHomeVisited,
   resolveIsFirstHomeVisit,
 } from '../../utils/homeVisitState';
+import { notifyError } from '../../utils/notify';
 
 const toSnapshotAccount = (
   value: unknown
@@ -124,7 +125,6 @@ const toSnapshotAccount = (
   }
   return undefined;
 };
-
 
 const getMissedTradeAccountSnapshots = (
   app: JournalitPlugin['app'],
@@ -152,17 +152,9 @@ interface HomePageProps {
   plugin: JournalitPlugin;
   leaf: WorkspaceLeaf;
   modeEventTarget: HTMLElement;
-  
   getInitialMode: () => HomeViewMode;
-  
   onModeChange: (mode: HomeViewMode) => void;
 }
-
-
-
-
-
-
 
 const questionOnlyGreetingKeys = [
   'home.greeting.still-up',
@@ -173,25 +165,6 @@ const questionOnlyGreetingKeys = [
   'home.greeting.winding-down',
   'home.greeting.how-did-today-go',
 ];
-
-const HOME_PERIODS: HomePeriod[] = [
-  'week',
-  'month',
-  'quarter',
-  'year',
-  'lifetime',
-  'custom',
-];
-
-
-const getPeriodLabels = (): Record<HomePeriod, string> => ({
-  week: t('home.period.week'),
-  custom: t('home.period.custom'),
-  month: t('home.period.month'),
-  quarter: t('home.period.quarter'),
-  year: t('home.period.year'),
-  lifetime: t('home.period.lifetime'),
-});
 
 function useHomePageModel(plugin: JournalitPlugin, isActive: boolean) {
   const [isFirstHomeVisit, setIsFirstHomeVisit] = useState(() =>
@@ -215,8 +188,6 @@ function useHomePageModel(plugin: JournalitPlugin, isActive: boolean) {
     (firstHomeVisit = isFirstHomeVisit): HomeGreetingResult => {
       const displayName = plugin.settings.general?.displayName || '';
       if (firstHomeVisit) {
-        
-        
         const welcomeMessage = t('home.greeting.welcome');
         return {
           prefix: welcomeMessage,
@@ -346,17 +317,14 @@ function useHomePageModel(plugin: JournalitPlugin, isActive: boolean) {
 
   const [isEditing, setIsEditing] = useState(false);
 
-  
   const [periodSelection, setPeriodSelection] = useState<HomePeriodSelection>(
-    () => {
-      const state = plugin.uiStateManager.getState();
-      return resolveHomePeriodSelection(
-        state.selectedPeriod,
-        state.selectedHomeCustomRange
-      );
-    }
+    () => readHomePeriodSelection(plugin.uiStateManager.getState())
   );
-  const selectedPeriod = periodSelection.period;
+  useEventBus('home:period-requested', () => {
+    setPeriodSelection(
+      readHomePeriodSelection(plugin.uiStateManager.getState())
+    );
+  });
   const [selectedAccounts, setSelectedAccounts] = useState<string[]>(() => {
     return (
       plugin.uiStateManager.getState().selectedHomeAccounts ?? [
@@ -411,25 +379,19 @@ function useHomePageModel(plugin: JournalitPlugin, isActive: boolean) {
     selectedAccountsRef.current = selectedAccounts;
   }, [selectedAccounts]);
 
-  
   const getWidgetsFromLayout = useCallback((): string[] => {
     const homeSettings = plugin.settings.home;
     if (!homeSettings?.layouts) return DEFAULT_HOME_WIDGETS;
 
     const activeLayoutName = homeSettings.activeLayout || 'Default';
     const layout = homeSettings.layouts[activeLayoutName];
-    
-    
     if (!layout?.lg) return DEFAULT_HOME_WIDGETS;
 
-    
-    
     const allWidgetIds = layout.lg.map((item) => item.i);
     const knownWidgetIds = allWidgetIds.filter(
       (widgetId) => getHomeWidgetById(widgetId) !== undefined
     );
 
-    
     const knownWidgetIdsSet = new Set(knownWidgetIds);
     const unknownWidgetIds = allWidgetIds.filter(
       (id) => !knownWidgetIdsSet.has(id)
@@ -444,17 +406,14 @@ function useHomePageModel(plugin: JournalitPlugin, isActive: boolean) {
     return knownWidgetIds;
   }, [plugin]);
 
-  
   const [activeWidgets, setActiveWidgets] =
     useState<string[]>(getWidgetsFromLayout);
 
-  
   const initializeWidgets = useCallback(() => {
     const widgetsFromLayout = getWidgetsFromLayout();
     setActiveWidgets(widgetsFromLayout);
   }, [getWidgetsFromLayout]);
 
-  
   useEventBus(
     'layout:changed',
     useCallback(
@@ -479,13 +438,9 @@ function useHomePageModel(plugin: JournalitPlugin, isActive: boolean) {
     previousIsEditingRef.current = isEditing;
   }, [emitGuideAction, isEditing]);
 
-  
   const [showWidgetSelector, setShowWidgetSelector] = useState(false);
   const [showEntityShortcutPicker, setShowEntityShortcutPicker] =
     useState(false);
-  
-  
-  
   const isWidgetSelectorOpen =
     showWidgetSelector ||
     (isActive &&
@@ -509,7 +464,6 @@ function useHomePageModel(plugin: JournalitPlugin, isActive: boolean) {
     setShowEntityShortcutPicker(false);
   }, []);
 
-  
   useEffect(() => {
     if (
       currentGuideStepId !== 'move-and-resize' &&
@@ -564,11 +518,9 @@ function useHomePageModel(plugin: JournalitPlugin, isActive: boolean) {
 
   useGuideBackHandler(isActive ? handleGuideBack : null);
 
-  
   useEffect(() => {
     initializeWidgets();
   }, [initializeWidgets]);
-  
   const [quickLinks, setQuickLinks] = useState<QuickLinkButton[]>(() => {
     return (
       plugin.settings.home?.quickLinks ||
@@ -585,9 +537,6 @@ function useHomePageModel(plugin: JournalitPlugin, isActive: boolean) {
       );
     });
 
-  
-  
-  
   const [
     { greeting: memoizedGreeting, subtitle: memoizedSubtitle },
     setGreetingState,
@@ -600,7 +549,6 @@ function useHomePageModel(plugin: JournalitPlugin, isActive: boolean) {
     };
   });
 
-  
   useEffect(() => {
     if (!plugin.settings.home) {
       plugin.settings.home = {
@@ -651,7 +599,6 @@ function useHomePageModel(plugin: JournalitPlugin, isActive: boolean) {
         activeLayout: 'Default',
         quickLinksPosition: 'belowWidgets',
       };
-      
       void plugin.saveSettings();
     }
   }, [plugin]);
@@ -662,7 +609,7 @@ function useHomePageModel(plugin: JournalitPlugin, isActive: boolean) {
         await saveDisplayName(plugin, displayName);
       } catch (error) {
         console.error('Failed to save display name from Home:', error);
-        new Notice(t('settings.general.display-name-save-failed'), 5000);
+        notifyError(t('settings.general.display-name-save-failed'));
         throw error;
       }
     },
@@ -709,7 +656,6 @@ function useHomePageModel(plugin: JournalitPlugin, isActive: boolean) {
     plugin,
   ]);
 
-  
   useEffect(() => {
     if (isFirstHomeVisit) {
       return;
@@ -760,28 +706,24 @@ function useHomePageModel(plugin: JournalitPlugin, isActive: boolean) {
     }
   }, [plugin, quickLinksPosition]);
 
-  
   const handlePeriodChange = useCallback(
     async (selection: HomePeriodSelection) => {
       setPeriodSelection(selection);
 
-      
-      await plugin.uiStateManager.updateState({
-        selectedPeriod: selection.period,
-        selectedHomeCustomRange:
-          selection.period === 'custom' ? selection.range : undefined,
-      });
+      await plugin.uiStateManager.updateState(homePeriodUIState(selection));
     },
     [plugin]
   );
 
   const getPeriodDateRange = useCallback(
-    () =>
-      getHomePeriodRange(
-        periodSelection,
-        getTradingDay(new Date(), plugin),
-        getWeekStartDaySetting(plugin)
-      ),
+    (): [Date | null, Date | null] =>
+      isHomeRecentSelection(periodSelection)
+        ? [null, null]
+        : getHomePeriodRange(
+            periodSelection,
+            getTradingDay(new Date(), plugin),
+            getWeekStartDaySetting(plugin)
+          ),
     [periodSelection, plugin]
   );
 
@@ -833,6 +775,7 @@ function useHomePageModel(plugin: JournalitPlugin, isActive: boolean) {
     await plugin.uiStateManager.updateState({
       selectedPeriod: DEFAULT_HOME_FILTERS.period,
       selectedHomeCustomRange: undefined,
+      selectedHomeRecentPeriod: undefined,
       selectedHomeTradeTypes: defaultTradeTypes,
       selectedHomeAccounts: defaultAccounts,
       homeAccountFilterSelectAllActive:
@@ -858,7 +801,6 @@ function useHomePageModel(plugin: JournalitPlugin, isActive: boolean) {
 
   const getHomeAccountCatalogNames = useCallback(
     async (tradeTypes: string[]): Promise<string[]> => {
-      
       if (!tradeTypes.includes('regular') && !tradeTypes.includes('missed')) {
         return [];
       }
@@ -1068,9 +1010,6 @@ function useHomePageModel(plugin: JournalitPlugin, isActive: boolean) {
     );
   }, [bootstrapHomeAuthoritativeData, ensureHomeTradeDataReady, plugin]);
 
-  
-  
-  
   useEventBus('trade-data:changed', () => {
     void refreshTradeCount();
     void refreshAvailableAccounts();
@@ -1203,22 +1142,18 @@ function useHomePageModel(plugin: JournalitPlugin, isActive: boolean) {
     selectedAccounts,
   ]);
 
-  
   const hiddenQuickLinks = useMemo(() => {
     return quickLinks.filter((ql) => !ql.visible);
   }, [quickLinks]);
 
-  
   const handleRestoreQuickLink = useCallback(
     async (quickLinkId: string) => {
       const updatedQuickLinks = quickLinks.map((ql) =>
         ql.id === quickLinkId ? { ...ql, visible: true } : ql
       );
 
-      
       setQuickLinks(updatedQuickLinks);
 
-      
       plugin.settings.home = {
         ...plugin.settings.home!,
         quickLinks: updatedQuickLinks,
@@ -1232,18 +1167,14 @@ function useHomePageModel(plugin: JournalitPlugin, isActive: boolean) {
     [quickLinks, plugin]
   );
 
-  
   const prevQuickLinksRef = useRef<QuickLinkButton[] | undefined>(undefined);
 
-  
   useEffect(() => {
     const settingsQuickLinks = plugin.settings.home?.quickLinks;
     if (!settingsQuickLinks) return;
 
-    
     if (settingsQuickLinks === prevQuickLinksRef.current) return;
 
-    
     const hasChanged =
       settingsQuickLinks.length !== quickLinks.length ||
       settingsQuickLinks.some(
@@ -1268,18 +1199,13 @@ function useHomePageModel(plugin: JournalitPlugin, isActive: boolean) {
     }
   }, [plugin.settings.home?.quickLinksPosition, quickLinksPosition]);
 
-  
   const handleAddWidget = useCallback(
     async (widgetId: string) => {
-      
       const widgetDef = AVAILABLE_HOME_WIDGETS.find((w) => w.id === widgetId);
       const finalWidgetId = widgetDef?.configurable
         ? `${widgetId}-${generateUUID()}`
         : widgetId;
 
-      
-
-      
       if (plugin.settings.home) {
         const widgetDef = getHomeWidgetById(finalWidgetId);
         if (widgetDef) {
@@ -1290,7 +1216,6 @@ function useHomePageModel(plugin: JournalitPlugin, isActive: boolean) {
             plugin.settings.home.layouts[currentLayoutName];
 
           if (currentLayouts) {
-            
             if (!currentLayouts.lg?.some((item) => item.i === finalWidgetId)) {
               currentLayouts.lg = [
                 ...(currentLayouts.lg || []),
@@ -1354,10 +1279,8 @@ function useHomePageModel(plugin: JournalitPlugin, isActive: boolean) {
           }
         }
 
-        
         await plugin.saveSettings();
 
-        
         setActiveWidgets(getWidgetsFromLayout());
       }
     },
@@ -1389,12 +1312,9 @@ function useHomePageModel(plugin: JournalitPlugin, isActive: boolean) {
     void handleAddWidget('gettingStarted');
   }, [tradeCount, gettingStartedDismissed, activeWidgets, handleAddWidget]);
 
-  
   const handleRemoveWidget = useCallback(
     async (widgetId: string) => {
-      
       if (plugin.settings.home) {
-        
         if (
           widgetId.startsWith('embeddedNote-') &&
           plugin.settings.home.embeddedNotes
@@ -1402,7 +1322,6 @@ function useHomePageModel(plugin: JournalitPlugin, isActive: boolean) {
           delete plugin.settings.home.embeddedNotes[widgetId];
         }
 
-        
         if (
           widgetId.startsWith('goalsProgress-') &&
           plugin.settings.home.goals
@@ -1410,7 +1329,6 @@ function useHomePageModel(plugin: JournalitPlugin, isActive: boolean) {
           delete plugin.settings.home.goals[widgetId];
         }
 
-        
         if (
           (widgetId === 'setupLeaderboard' ||
             widgetId.startsWith('setupLeaderboard-')) &&
@@ -1438,7 +1356,6 @@ function useHomePageModel(plugin: JournalitPlugin, isActive: boolean) {
           });
         }
 
-        
         const currentLayoutName =
           plugin.settings.home.activeLayout || 'Default';
         const currentLayouts = plugin.settings.home.layouts[currentLayoutName];
@@ -1455,10 +1372,8 @@ function useHomePageModel(plugin: JournalitPlugin, isActive: boolean) {
             currentLayouts.xxs?.filter((item) => item.i !== widgetId) || [];
         }
 
-        
         await plugin.saveSettings();
 
-        
         setActiveWidgets(getWidgetsFromLayout());
       }
     },
@@ -1473,10 +1388,6 @@ function useHomePageModel(plugin: JournalitPlugin, isActive: boolean) {
     return selectedAccounts;
   }, [explicitAllAccountsSelected, selectedAccounts]);
 
-  
-  
-  
-  
   const lifetimeFilters = useMemo(
     () => ({
       dateRange: [null, null] as [Date | null, Date | null],
@@ -1508,8 +1419,6 @@ function useHomePageModel(plugin: JournalitPlugin, isActive: boolean) {
       activeWidgets.includes('challengeAlerts'),
     [activeWidgets]
   );
-  
-  
   const showsChallengeRuleProgress =
     activeWidgets.includes('drawdownMonitor') ||
     activeWidgets.includes('profitTarget');
@@ -1520,7 +1429,6 @@ function useHomePageModel(plugin: JournalitPlugin, isActive: boolean) {
     isFirstHomeVisit,
     handleSaveDisplayName,
     registerFiltersTarget,
-    selectedPeriod,
     periodSelection,
     handlePeriodChange,
     getPeriodDateRange,
@@ -1566,8 +1474,6 @@ interface HomeModeContextValue {
   mode: HomeViewMode;
   changeMode: (mode: HomeViewMode) => void;
 }
-
-
 
 const HomeModeContext = React.createContext<HomeModeContextValue | null>(null);
 
@@ -1619,10 +1525,8 @@ const HomeModeToggle: React.FC<HomeModeToggleProps> = ({
 interface HomeSettingsButtonProps {
   plugin: JournalitPlugin;
   registerTarget?: (element: HTMLButtonElement | null) => void;
-  
   dotForGrace?: boolean;
 }
-
 
 const HomeSettingsButton: React.FC<HomeSettingsButtonProps> = ({
   plugin,
@@ -1708,14 +1612,7 @@ const HomeOverviewPanel: React.FC<HomeOverviewPanelProps> = ({
               <div ref={model.registerFiltersTarget}>
                 <HomeFilterPopover
                   app={plugin.app}
-                  periods={HOME_PERIODS}
-                  periodLabels={getPeriodLabels()}
-                  selectedPeriod={model.selectedPeriod}
-                  customRange={
-                    model.periodSelection.period === 'custom'
-                      ? model.periodSelection.range
-                      : undefined
-                  }
+                  periodSelection={model.periodSelection}
                   onPeriodChange={model.handlePeriodChange}
                   getPeriodDateRange={model.getPeriodDateRange}
                   selectedTradeTypes={model.selectedTradeTypes}
@@ -1827,7 +1724,6 @@ const HomeOverviewPanel: React.FC<HomeOverviewPanelProps> = ({
                 className="journalit-home-section"
                 ref={model.registerGridTarget}
               >
-                
                 <HomeAccountsDataProvider
                   plugin={plugin}
                   enabled={model.hasAccountBackedHomeWidgets}
@@ -1875,7 +1771,6 @@ interface HomeOverviewSectionProps {
   modeToggle: React.ReactNode;
 }
 
-
 const HomeOverviewSection: React.FC<HomeOverviewSectionProps> = ({
   plugin,
   leaf,
@@ -1922,21 +1817,11 @@ const HomePageComponent: React.FC<HomePageProps> = ({
   getInitialMode,
   onModeChange,
 }) => {
-  
-  
-  
-  
   const [mode, setMode] = useState<HomeViewMode>(getInitialMode);
-  
-  
   const panelMode = useDeferredValue(mode);
   const isLeafActive = useLeafActive(leaf);
   const isOverviewPanelActive = panelMode === 'overview';
   const isDashboardPanelActive = panelMode === 'dashboard';
-  
-  
-  
-  
   const [overviewMounted, setOverviewMounted] = useState(isOverviewPanelActive);
   if (isOverviewPanelActive && !overviewMounted) {
     setOverviewMounted(true);
@@ -2034,6 +1919,5 @@ const HomePageComponent: React.FC<HomePageProps> = ({
     </HomeModeContext.Provider>
   );
 };
-
 
 export const HomePage = React.memo(HomePageComponent);

@@ -1,5 +1,3 @@
-
-
 import React, { useState, memo } from 'react';
 import { Trash } from '../../../components/shared/icons/ObsidianIcon';
 import {
@@ -14,6 +12,7 @@ import { Button } from '../../../components/ui/Button';
 import { Select } from '../../../components/core/Select';
 import { NumberInput } from '../../../components/core/NumberInput';
 import { Input } from '../../../components/core/Input';
+import Checkbox from '../../../components/ui/Checkbox';
 import { t } from '../../../lang/helpers';
 import { cssVars } from '../../../styles/inlineStylePolicy';
 
@@ -51,7 +50,6 @@ interface FieldEditorProps {
   onDelete: (fieldId: string) => void | Promise<void>;
   generateUniqueKey: (label: string, excludeFieldId?: string) => string;
   validateLabel?: (label: string, excludeFieldId?: string) => string | null;
-  
   onConvertToRating?: () => void;
 }
 
@@ -162,14 +160,13 @@ const FieldEditorTradeLogSettings: React.FC<
           </div>
         </div>
         <div className="setting-item-control">
-          <input
-            aria-label={t(
+          <Checkbox
+            ariaLabel={t(
               'settings.customization.custom-fields.editor.display-as-currency'
             )}
-            type="checkbox"
             checked={editingField.tradeLog?.displayAsCurrency || false}
-            onChange={(e) =>
-              void handleTradeLogChange('displayAsCurrency', e.target.checked)
+            onChange={(checked) =>
+              void handleTradeLogChange('displayAsCurrency', checked)
             }
             className="custom-fields-checkbox"
           />
@@ -316,14 +313,13 @@ const FieldEditorValidationSettings: React.FC<
         </div>
       </div>
       <div className="setting-item-control">
-        <input
-          aria-label={t(
+        <Checkbox
+          ariaLabel={t(
             'settings.customization.custom-fields.editor.validation.required'
           )}
-          type="checkbox"
           checked={editingField.validation?.required || false}
-          onChange={(e) =>
-            void handleValidationChange('required', e.target.checked)
+          onChange={(checked) =>
+            void handleValidationChange('required', checked)
           }
           className="custom-fields-checkbox"
         />
@@ -489,8 +485,8 @@ const FieldEditorOptionsConfig: React.FC<FieldEditorOptionsConfigProps> = ({
         <div className="setting-item-control">
           <div className="journalit-u-flex journalit-u-gap-8 journalit-u-items-center">
             <Button
-              variant="outline"
-              size="sm"
+              variant="secondary"
+              size="small"
               className="custom-fields-option-move-button"
               onClick={() => handleMoveOption(index, 'up')}
               disabled={index === 0}
@@ -499,8 +495,8 @@ const FieldEditorOptionsConfig: React.FC<FieldEditorOptionsConfigProps> = ({
               ↑
             </Button>
             <Button
-              variant="outline"
-              size="sm"
+              variant="secondary"
+              size="small"
               className="custom-fields-option-move-button"
               onClick={() => handleMoveOption(index, 'down')}
               disabled={index === (editingField.options || []).length - 1}
@@ -509,8 +505,8 @@ const FieldEditorOptionsConfig: React.FC<FieldEditorOptionsConfigProps> = ({
               ↓
             </Button>
             <Button
-              variant="outline"
-              size="sm"
+              variant="secondary"
+              size="small"
               onClick={() => handleRemoveOption(index)}
               aria-label={`${t('button.remove')}: ${option.label}`}
               className="custom-fields-option-delete-button"
@@ -561,7 +557,7 @@ const FieldEditorOptionsConfig: React.FC<FieldEditorOptionsConfigProps> = ({
           </div>
           <Button
             variant="primary"
-            size="md"
+            size="medium"
             onClick={() => void handleAddOption()}
             disabled={!newOption.trim() || !!optionError}
           >
@@ -587,14 +583,13 @@ const FieldEditorOptionsConfig: React.FC<FieldEditorOptionsConfigProps> = ({
           </div>
         </div>
         <div className="setting-item-control">
-          <input
-            aria-label={t(
+          <Checkbox
+            ariaLabel={t(
               'settings.customization.custom-fields.editor.allow-create'
             )}
-            type="checkbox"
             checked={editingField.allowCreateOptions || false}
-            onChange={(e) =>
-              void handleFieldChange('allowCreateOptions', e.target.checked)
+            onChange={(checked) =>
+              void handleFieldChange('allowCreateOptions', checked)
             }
             className="custom-fields-checkbox"
           />
@@ -667,9 +662,7 @@ const useFieldEditorController = ({
       [field]: value,
     };
 
-    
     if (field === 'type') {
-      
       const typesWithoutValidation = [
         CustomFieldType.DATE,
         CustomFieldType.DATETIME,
@@ -683,7 +676,6 @@ const useFieldEditorController = ({
         updatedField.validation = {};
       }
 
-      
       if (
         value !== CustomFieldType.DROPDOWN &&
         value !== CustomFieldType.MULTISELECT
@@ -719,9 +711,6 @@ const useFieldEditorController = ({
       }
     }
 
-    
-    
-    
     if (field === 'label' && isNewField) {
       updatedField.fieldKey = generateUniqueKey(
         typeof value === 'string' ? value : '',
@@ -870,7 +859,7 @@ const useFieldEditorController = ({
     void onSave(editingField);
   };
 
-  const showValidationOptions = true; 
+  const showValidationOptions = true;
   const showOptionsConfig = [
     CustomFieldType.DROPDOWN,
     CustomFieldType.MULTISELECT,
@@ -983,7 +972,6 @@ const FieldEditorComponent: React.FC<FieldEditorProps> = ({
         </div>
       </div>
 
-      
       <div className="setting-item">
         <div className="setting-item-info">
           <div className="setting-item-name">
@@ -1078,7 +1066,6 @@ const FieldEditorComponent: React.FC<FieldEditorProps> = ({
         handleTradeLogChange={handleTradeLogChange}
       />
 
-      
       {showValidationOptions && (
         <FieldEditorValidationSettings
           editingField={editingField}
@@ -1086,7 +1073,6 @@ const FieldEditorComponent: React.FC<FieldEditorProps> = ({
         />
       )}
 
-      
       {showOptionsConfig && (
         <FieldEditorOptionsConfig
           editingField={editingField}
@@ -1115,7 +1101,7 @@ const FieldEditorComponent: React.FC<FieldEditorProps> = ({
             </div>
           </div>
           <div className="setting-item-control">
-            <Button variant="outline" onClick={onConvertToRating}>
+            <Button variant="secondary" onClick={onConvertToRating}>
               {t('settings.customization.custom-fields.convert.action', {
                 fieldLabel: field.label,
               })}
@@ -1124,7 +1110,6 @@ const FieldEditorComponent: React.FC<FieldEditorProps> = ({
         </div>
       )}
 
-      
       <FieldEditorActions
         fieldId={field.id}
         labelValidationError={labelValidationError}
@@ -1140,14 +1125,11 @@ const FieldEditorWithKeyedState: React.FC<FieldEditorProps> = (props) => (
   <FieldEditorComponent key={props.field.id} {...props} />
 );
 
-
 export const FieldEditor = memo(
   FieldEditorWithKeyedState,
   (prevProps, nextProps) => {
-    
     if (prevProps.field === nextProps.field) return true;
 
-    
     if (prevProps.field.id !== nextProps.field.id) return false;
     if (prevProps.field.label !== nextProps.field.label) return false;
     if (prevProps.field.type !== nextProps.field.type) return false;
@@ -1178,13 +1160,10 @@ export const FieldEditor = memo(
       }
     }
 
-    
     const prevValidation = prevProps.field.validation;
     const nextValidation = nextProps.field.validation;
     if (prevValidation !== nextValidation) {
-      
       if (!prevValidation || !nextValidation) return false;
-      
       if (prevValidation.required !== nextValidation.required) return false;
       if (prevValidation.minLength !== nextValidation.minLength) return false;
       if (prevValidation.maxLength !== nextValidation.maxLength) return false;
@@ -1192,7 +1171,6 @@ export const FieldEditor = memo(
       if (prevValidation.max !== nextValidation.max) return false;
     }
 
-    
     const prevOptions = prevProps.field.options;
     const nextOptions = nextProps.field.options;
     if (prevOptions !== nextOptions) {
@@ -1206,7 +1184,6 @@ export const FieldEditor = memo(
 
     if (prevProps.isNewField !== nextProps.isNewField) return false;
 
-    
     return true;
   }
 );

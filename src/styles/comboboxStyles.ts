@@ -1,4 +1,3 @@
-
 export const comboboxCSS = `
 .journalit-combobox.combobox-container {
   position: relative;
@@ -112,6 +111,7 @@ transition: outline-color 85ms ease-out, box-shadow 85ms ease-out;
   box-shadow: var(--shadow-s);
   max-height: 240px;
   overflow-y: auto;
+  scrollbar-gutter: stable;
   overscroll-behavior: contain;
   list-style: none;
   z-index: 100000;
@@ -162,6 +162,43 @@ transition: outline-color 85ms ease-out, box-shadow 85ms ease-out;
   display: flex;
   flex: 0 0 14px;
   color: var(--text-accent);
+}
+
+.journalit-combobox .journalit-combobox-group {
+  padding: 6px 8px 2px;
+  margin: 0;
+  color: var(--text-faint);
+  font-size: var(--font-ui-smaller);
+  font-weight: var(--font-medium);
+  list-style: none;
+}
+
+.journalit-combobox .journalit-combobox-separator {
+  height: 1px;
+  margin: 4px 0;
+  background: var(--background-modifier-border);
+  list-style: none;
+}
+
+.journalit-combobox .journalit-combobox-suggestion .journalit-combobox-option-label {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  overflow: hidden;
+}
+
+.journalit-combobox .journalit-combobox-option-description {
+  overflow: hidden;
+  color: var(--text-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.journalit-combobox .journalit-combobox-option-detail {
+  flex: 0 0 auto;
+  color: var(--text-faint);
+  font-size: var(--font-ui-smaller);
+  font-variant-numeric: tabular-nums;
 }
 
 .journalit-combobox .journalit-combobox-empty {

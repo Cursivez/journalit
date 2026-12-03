@@ -1,6 +1,3 @@
-
-
-
 interface AutoCommissionData {
   instrument?: string;
   assetType?: string;
@@ -17,7 +14,6 @@ interface AutoCommissionData {
   isMissedTrade?: boolean;
   isBacktestTrade?: boolean;
 }
-
 
 export type InstrumentCommissionCalculator = (input: {
   instrument: string;

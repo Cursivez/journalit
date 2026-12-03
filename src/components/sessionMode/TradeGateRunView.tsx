@@ -19,6 +19,7 @@ import {
   getRunnableTradeGateOptions,
   getTradeGateQuestion,
 } from './tradeGateUtils';
+import { IconButton } from '../ui/IconButton';
 
 interface TradeGateRunViewProps {
   workflow: TradeGateWorkflow;
@@ -55,8 +56,6 @@ export const TradeGateRunView: React.FC<TradeGateRunViewProps> = ({
     questions,
     run.currentNodeId
   );
-  
-  
   const lastAnswer = run.answers[run.answers.length - 1];
   const currentOutcomeTarget =
     copySource === 'current-workflow' && run.status === 'completed'
@@ -76,8 +75,6 @@ export const TradeGateRunView: React.FC<TradeGateRunViewProps> = ({
       getDefaultOutcomeDescription(currentOutcome.outcome))
     : (run.outcomeDescription ??
       (run.outcome ? getDefaultOutcomeDescription(run.outcome) : undefined));
-  
-  
   const runnableOptions = useMemo(() => {
     if (!currentQuestion) return [];
     const answeredNodeIds = new Set(run.answers.map((answer) => answer.nodeId));
@@ -163,14 +160,13 @@ export const TradeGateRunView: React.FC<TradeGateRunViewProps> = ({
               </div>
             )}
           </div>
-          <button
-            type="button"
-            className="journalit-trade-gate-restart-button journalit-icon-button"
+          <IconButton
+            className="journalit-trade-gate-restart-button"
             onClick={onRestart}
-            aria-label={t('trade-gate.action.start-another')}
+            ariaLabel={t('trade-gate.action.start-another')}
           >
             <RefreshCw size={16} />
-          </button>
+          </IconButton>
         </div>
       )}
     </div>

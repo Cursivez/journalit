@@ -13,6 +13,7 @@ import {
 } from '../../../utils/tradeTagNormalization';
 import { normalizeStringArray } from '../../../utils/dataUtils';
 import { KNOWN_TRADE_FRONTMATTER_KEYS } from './TradeFrontmatterKeys';
+import { readTradeReviewState } from './TradeReviewState';
 import {
   isValidTradeRating,
   parseTradeRating,
@@ -58,11 +59,17 @@ export interface TradeJournalPatch {
 
 export type TradeJournalBatchEdit =
   | { type: 'mark-reviewed'; reviewedAt: string }
+  
+  | { type: 'skip-review' }
+  
+  | { type: 'unskip-review' }
   | { type: 'add'; field: 'setup' | 'mistake' | 'tags'; values: string[] };
 
 export interface TradeJournalBatchResult {
   
   processed: number;
+  
+  writtenPaths: string[];
   
   skipped: number;
   errors: number;
@@ -213,6 +220,17 @@ export function applyTradeJournalBatchEdit(
     if (frontmatter.reviewed === true) return false;
     frontmatter.reviewed = true;
     frontmatter.reviewedAt = edit.reviewedAt;
+    delete frontmatter.reviewSkipped;
+    return true;
+  }
+  if (edit.type === 'skip-review') {
+    if (readTradeReviewState(frontmatter) !== 'unreviewed') return false;
+    frontmatter.reviewSkipped = true;
+    return true;
+  }
+  if (edit.type === 'unskip-review') {
+    if (readTradeReviewState(frontmatter) !== 'skipped') return false;
+    delete frontmatter.reviewSkipped;
     return true;
   }
   const selectionField = edit.field === 'tags' ? undefined : edit.field;
@@ -242,9 +260,41 @@ export function applyTradeReviewStatus(
   reviewedAt: string
 ): void {
   frontmatter.reviewed = reviewed;
+  
+  if (reviewed) delete frontmatter.reviewSkipped;
   if (reviewed) frontmatter.reviewedAt = reviewedAt;
   else if (kind === 'missed-trade') frontmatter.reviewedAt = '';
   else delete frontmatter.reviewedAt;
+}
+
+export function applyImageListChange(
+  frontmatter: Record<string, unknown>,
+  change: { add?: readonly string[]; remove?: readonly string[] }
+): void {
+  if (change.add)
+    frontmatter.images = [
+      ...new Set([...journalStringList(frontmatter.images), ...change.add]),
+    ];
+  if (change.remove?.length) {
+    const removed = new Set(change.remove);
+    const images = journalStringList(frontmatter.images).filter(
+      (entry) => !removed.has(entry)
+    );
+    if (images.length > 0) frontmatter.images = images;
+    else delete frontmatter.images;
+    const annotations: unknown = frontmatter.imageAnnotations;
+    if (
+      typeof annotations === 'object' &&
+      annotations !== null &&
+      !Array.isArray(annotations)
+    ) {
+      const kept = Object.fromEntries(
+        Object.entries(annotations).filter(([entry]) => !removed.has(entry))
+      );
+      if (Object.keys(kept).length > 0) frontmatter.imageAnnotations = kept;
+      else delete frontmatter.imageAnnotations;
+    }
+  }
 }
 
 
@@ -291,33 +341,10 @@ export function applyTradeJournalPatch(
     );
   if (patch.tags)
     frontmatter.tags = applySelection(frontmatter.tags, patch.tags);
-  if (patch.addImages)
-    frontmatter.images = [
-      ...new Set([
-        ...journalStringList(frontmatter.images),
-        ...patch.addImages,
-      ]),
-    ];
-  if (patch.removeImages?.length) {
-    const removed = new Set(patch.removeImages);
-    const images = journalStringList(frontmatter.images).filter(
-      (entry) => !removed.has(entry)
-    );
-    if (images.length > 0) frontmatter.images = images;
-    else delete frontmatter.images;
-    const annotations: unknown = frontmatter.imageAnnotations;
-    if (
-      typeof annotations === 'object' &&
-      annotations !== null &&
-      !Array.isArray(annotations)
-    ) {
-      const kept = Object.fromEntries(
-        Object.entries(annotations).filter(([entry]) => !removed.has(entry))
-      );
-      if (Object.keys(kept).length > 0) frontmatter.imageAnnotations = kept;
-      else delete frontmatter.imageAnnotations;
-    }
-  }
+  applyImageListChange(frontmatter, {
+    add: patch.addImages,
+    remove: patch.removeImages,
+  });
   for (const { key, value } of customWrites) {
     if (value === undefined) delete frontmatter[key];
     else frontmatter[key] = value;

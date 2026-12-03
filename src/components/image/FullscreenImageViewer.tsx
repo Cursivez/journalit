@@ -1,7 +1,4 @@
-
-
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { Notice } from 'obsidian';
 import { FullscreenImageViewerProps, ImageZoomState } from '../../types/image';
 import { imageService } from '../../services/image/ImageService';
 import { t } from '../../lang/helpers';
@@ -35,6 +32,7 @@ import { ExcalidrawMediaEmbed } from './ExcalidrawMediaEmbed';
 import { FullscreenVideoPlayer } from './FullscreenVideoPlayer';
 import { FullscreenYouTubeEmbed } from './FullscreenYouTubeEmbed';
 import { mergeClassNames } from '../../utils/classNames';
+import { notify, notifyError } from '../../utils/notify';
 
 const PAN_CLICK_SUPPRESSION_THRESHOLD = 2;
 
@@ -53,7 +51,6 @@ const createInitialZoomState = (): ImageZoomState => ({
   initialPinchScale: 1.0,
 });
 
-
 function useFullscreenImageViewerModel({
   imagePath,
   useResolveMediaPath,
@@ -63,25 +60,21 @@ function useFullscreenImageViewerModel({
   FullscreenImageViewerProps,
   'imagePath' | 'useResolveMediaPath' | 'sourcePath' | 'navigationContext'
 >) {
-  
   const [zoomState, setZoomState] = useState<ImageZoomState>(
     createInitialZoomState
   );
   const [contextMenu, setContextMenu] =
     useState<FullscreenContextMenuState | null>(null);
 
-  
   const imageRef = useRef<HTMLImageElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const contextMenuCloseTimeoutRef = useRef<number | null>(null);
 
-  
   const suppressNextClickRef = useRef(false);
   const didPanDuringGestureRef = useRef(false);
   const mousePanActiveRef = useRef(false);
   const panPointerPositionRef = useRef({ x: 0, y: 0 });
 
-  
   const resolvedSourcePath = navigationContext?.sourcePath ?? sourcePath;
   const isExcalidraw = isExcalidrawMediaPath(
     getApp(),
@@ -145,7 +138,6 @@ function useFullscreenImageViewerModel({
   }, [contextMenu]);
 
   const toggleZoom = useCallback(() => {
-    
     if (zoomState.isPanning) return;
 
     setZoomState((prev) => {
@@ -153,20 +145,18 @@ function useFullscreenImageViewerModel({
       return {
         ...prev,
         isZoomed: newIsZoomed,
-        scale: newIsZoomed ? 2.0 : 1.0, 
-        panOffset: { x: 0, y: 0 }, 
+        scale: newIsZoomed ? 2.0 : 1.0,
+        panOffset: { x: 0, y: 0 },
         isPanning: false,
       };
     });
   }, [zoomState.isPanning]);
 
-  
   const handleImageClick = useCallback(
     (e: React.MouseEvent) => {
       e.preventDefault();
       e.stopPropagation();
 
-      
       if (suppressNextClickRef.current) {
         suppressNextClickRef.current = false;
         return;
@@ -185,7 +175,7 @@ function useFullscreenImageViewerModel({
 
     if (!canWriteClipboardItems()) {
       setContextMenu(null);
-      new Notice(t('image.viewer.copy-unsupported'));
+      notify(t('image.viewer.copy-unsupported'));
       return;
     }
 
@@ -226,7 +216,7 @@ function useFullscreenImageViewerModel({
     } catch (error) {
       setContextMenu(null);
       console.error('Failed to copy image to clipboard:', error);
-      new Notice(t('image.viewer.copy-failed'));
+      notifyError(t('image.viewer.copy-failed'));
     }
   }, [imagePath, imageUrl, isExcalidraw, resolvedSourcePath]);
 
@@ -241,10 +231,8 @@ function useFullscreenImageViewerModel({
     [mediaKind]
   );
 
-  
   const handlePanStart = useCallback(
     (e: React.MouseEvent) => {
-      
       if (zoomState.scale <= 1) return;
 
       e.preventDefault();
@@ -262,7 +250,6 @@ function useFullscreenImageViewerModel({
     [zoomState.scale]
   );
 
-  
   const handlePanEnd = useCallback(() => {
     mousePanActiveRef.current = false;
     if (didPanDuringGestureRef.current) {
@@ -276,7 +263,6 @@ function useFullscreenImageViewerModel({
     }));
   }, []);
 
-  
   const handleNavigate = useCallback(
     (direction: 'prev' | 'next') => {
       if (!navigationContext) return;
@@ -295,7 +281,6 @@ function useFullscreenImageViewerModel({
     [navigationContext]
   );
 
-  
   useEffect(() => {
     if (mediaKind === 'video') return;
 
@@ -316,7 +301,6 @@ function useFullscreenImageViewerModel({
     return () => listenerDocument.removeEventListener('keydown', handleKeyDown);
   }, [handleNavigate, mediaKind]);
 
-  
   const handleGlobalMouseMove = useCallback(
     (e: MouseEvent) => {
       if (!mousePanActiveRef.current || zoomState.scale <= 1) return;
@@ -332,7 +316,6 @@ function useFullscreenImageViewerModel({
         didPanDuringGestureRef.current = true;
       }
 
-      
       const sensitivity = 0.8;
       setZoomState((current) => ({
         ...current,
@@ -368,7 +351,6 @@ function useFullscreenImageViewerModel({
     handleGlobalMouseUpRef.current = handleGlobalMouseUp;
   }, [handleGlobalMouseUp]);
 
-  
   useEffect(() => {
     if (zoomState.isPanning) {
       const handleCurrentGlobalMouseMove = (event: MouseEvent) => {
@@ -398,7 +380,6 @@ function useFullscreenImageViewerModel({
     }
   }, [zoomState.isPanning]);
 
-  
   const getTouchDistance = useCallback((touches: React.TouchList): number => {
     if (touches.length < 2) return 0;
     const dx = touches[0].clientX - touches[1].clientX;
@@ -406,11 +387,9 @@ function useFullscreenImageViewerModel({
     return Math.sqrt(dx * dx + dy * dy);
   }, []);
 
-  
   const handleTouchStart = useCallback(
     (e: React.TouchEvent) => {
       if (e.touches.length === 2) {
-        
         e.preventDefault();
         didPanDuringGestureRef.current = true;
         const distance = getTouchDistance(e.touches);
@@ -421,7 +400,6 @@ function useFullscreenImageViewerModel({
           isPanning: false,
         }));
       } else if (e.touches.length === 1 && zoomState.scale > 1) {
-        
         e.preventDefault();
         didPanDuringGestureRef.current = false;
         const touch = e.touches[0];
@@ -438,11 +416,9 @@ function useFullscreenImageViewerModel({
     [getTouchDistance, zoomState.scale]
   );
 
-  
   const handleTouchMove = useCallback(
     (e: React.TouchEvent) => {
       if (e.touches.length === 2 && zoomState.initialPinchDistance !== null) {
-        
         e.preventDefault();
         const currentDistance = getTouchDistance(e.touches);
         const scaleFactor = currentDistance / zoomState.initialPinchDistance;
@@ -461,8 +437,7 @@ function useFullscreenImageViewerModel({
         zoomState.isPanning &&
         zoomState.scale > 1
       ) {
-        
-        e.preventDefault(); 
+        e.preventDefault();
         const touch = e.touches[0];
         const deltaX = touch.clientX - panPointerPositionRef.current.x;
         const deltaY = touch.clientY - panPointerPositionRef.current.y;
@@ -478,7 +453,6 @@ function useFullscreenImageViewerModel({
           didPanDuringGestureRef.current = true;
         }
 
-        
         const sensitivity = 0.8;
         setZoomState((current) => ({
           ...current,
@@ -498,18 +472,14 @@ function useFullscreenImageViewerModel({
     ]
   );
 
-  
   const handleTouchEnd = useCallback((e: React.TouchEvent) => {
     if (e.touches.length === 0) {
-      
       if (didPanDuringGestureRef.current) {
         suppressNextClickRef.current = true;
         didPanDuringGestureRef.current = false;
       }
 
-      
       setZoomState((prev) => {
-        
         const finalScale = prev.scale < 1.1 ? 1.0 : prev.scale;
         return {
           ...prev,
@@ -518,12 +488,10 @@ function useFullscreenImageViewerModel({
           scale: finalScale,
           isZoomed: finalScale > 1.0,
           isPanning: false,
-          
           panOffset: finalScale <= 1.0 ? { x: 0, y: 0 } : prev.panOffset,
         };
       });
     } else if (e.touches.length === 1) {
-      
       const touch = e.touches[0];
       panPointerPositionRef.current = {
         x: touch.clientX,
@@ -537,7 +505,6 @@ function useFullscreenImageViewerModel({
           initialPinchScale: finalScale,
           scale: finalScale,
           isZoomed: finalScale > 1.0,
-          
           isPanning: finalScale > 1.0,
           panOffset: finalScale <= 1.0 ? { x: 0, y: 0 } : prev.panOffset,
         };
@@ -545,11 +512,9 @@ function useFullscreenImageViewerModel({
     }
   }, []);
 
-  
   const zoomScale = zoomState.scale;
   const imageTransform = `scale(${zoomScale}) translate(${zoomState.panOffset.x / zoomScale}px, ${zoomState.panOffset.y / zoomScale}px)`;
 
-  
   const isPinching = zoomState.initialPinchDistance !== null;
 
   return {
@@ -590,7 +555,6 @@ function FullscreenNavigationButtons({
 }) {
   return (
     <>
-      
       {navigationContext && navigationContext.images.length > 1 && (
         <>
           <button

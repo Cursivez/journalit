@@ -1,5 +1,3 @@
-
-
 import type { App } from 'obsidian';
 import React from 'react';
 import { createRoot } from 'react-dom/client';
@@ -13,12 +11,10 @@ interface TemplateSwitchWarningOptions {
   hasContent: boolean;
 }
 
-
 const TemplateSwitchWarningContent: React.FC<TemplateSwitchWarningOptions> =
   React.memo(({ fromTemplateName, toTemplateName, hasContent }) => {
     return (
       <div className="template-switch-warning-content">
-        
         <div className="template-switch-warning-header">
           <AlertTriangle size={24} className="template-switch-warning-icon" />
           <h2 className="template-switch-warning-title">
@@ -26,7 +22,6 @@ const TemplateSwitchWarningContent: React.FC<TemplateSwitchWarningOptions> =
           </h2>
         </div>
 
-        
         <p className="template-switch-warning-description">
           {t('modal.template-switch.switching-from')}{' '}
           <strong>{fromTemplateName}</strong>{' '}
@@ -34,7 +29,6 @@ const TemplateSwitchWarningContent: React.FC<TemplateSwitchWarningOptions> =
           <strong>{toTemplateName}</strong>.
         </p>
 
-        
         {hasContent && (
           <div className="template-switch-warning-alert">
             <div className="template-switch-warning-alert-content">
@@ -54,7 +48,6 @@ const TemplateSwitchWarningContent: React.FC<TemplateSwitchWarningOptions> =
           </div>
         )}
 
-        
         <p className="template-switch-warning-note">
           {t('modal.template-switch.cannot-undo')}
         </p>
@@ -63,7 +56,6 @@ const TemplateSwitchWarningContent: React.FC<TemplateSwitchWarningOptions> =
   });
 
 TemplateSwitchWarningContent.displayName = 'TemplateSwitchWarningContent';
-
 
 export function showTemplateSwitchWarning(
   app: App,

@@ -24,7 +24,7 @@ import { SharedPnLChart } from '../charts/SharedPnLChart';
 import { SharedTradesChart } from '../charts/SharedTradesChart';
 import { DropdownMenu, type DropdownMenuOption } from '../shared/DropdownMenu';
 import { EmptyState } from '../shared/EmptyState';
-import { ToolbarButton } from '../shared/ToolbarButton';
+import { Button } from '../ui/Button';
 import { Tooltip } from '../shared/Tooltip';
 import { ChevronDown, Info } from '../shared/icons/ObsidianIcon';
 import {
@@ -49,6 +49,7 @@ import {
   getMetricTone,
   getSetupDetailPerformanceSummary,
 } from './setupsViewModel';
+import { EntityStat, EntityStatStrip } from '../shared/entity/EntityStatStrip';
 
 const LazySetupExecutionGapChart = React.lazy(async () => {
   const module = await import('../charts/SetupExecutionGapChart');
@@ -217,10 +218,8 @@ const SetupDetailExecutionGapChart: React.FC<{
   );
 };
 
-
 const SetupDetailPerformanceChart: React.FC<{
   plugin: JournalitPlugin;
-  
   executionGapStats: SetupOpportunityStats | undefined;
   useRMultiples: boolean;
   hasData: boolean;
@@ -290,7 +289,9 @@ export const SetupDetailPerformanceSection: React.FC<{
   plugin: JournalitPlugin;
   viewModel: SetupViewModel;
   linkedTrades: SetupLinkedTrade[];
-}> = ({ plugin, viewModel, linkedTrades }) => {
+  main: React.ReactNode;
+  aside: React.ReactNode;
+}> = ({ plugin, viewModel, linkedTrades, main, aside }) => {
   const { shouldMask } = useDisplayFormatter();
   const registerDetailPerformanceTarget = useGuideTarget(
     SETUPS_DETAIL_PERFORMANCE_TARGET_ID
@@ -406,41 +407,21 @@ export const SetupDetailPerformanceSection: React.FC<{
       listenerDocument.removeEventListener('pointerdown', handlePointerDown);
   }, [chartModeMenuOpen]);
 
+  const chartModeControl =
+    effectiveAnalysisMode === 'performance' ? (
+      <SetupDetailChartModeControl
+        chartMode={chartMode}
+        currentLabel={currentChartModeLabel}
+        menuOpen={chartModeMenuOpen}
+        menuRef={chartModeMenuRef}
+        options={chartModeOptions}
+        onChartModeChange={setChartMode}
+        onMenuOpenChange={setChartModeMenuOpen}
+      />
+    ) : null;
+
   return (
-    <section
-      className={`journalit-setups-detail-scaffold__hero journalit-setups-detail-scaffold__panel journalit-setups-detail-performance ${lineToneClass}`}
-      ref={registerDetailPerformanceTarget}
-    >
-      {hasExecutionGap ? (
-        <div className="journalit-setups-detail-performance__toolbar">
-          <SetupDetailTabs
-            activeId={effectiveAnalysisMode}
-            ariaLabel={t('setups.view.detail.analysis.tabs-aria')}
-            onChange={handleAnalysisModeChange}
-            options={[
-              {
-                id: 'performance',
-                label: t('setups.view.detail.analysis.performance'),
-              },
-              {
-                id: 'execution-gap',
-                label: t('setups.view.detail.analysis.execution-gap'),
-              },
-            ]}
-          />
-          {effectiveAnalysisMode === 'performance' ? (
-            <SetupDetailChartModeControl
-              chartMode={chartMode}
-              currentLabel={currentChartModeLabel}
-              menuOpen={chartModeMenuOpen}
-              menuRef={chartModeMenuRef}
-              options={chartModeOptions}
-              onChartModeChange={setChartMode}
-              onMenuOpenChange={setChartModeMenuOpen}
-            />
-          ) : null}
-        </div>
-      ) : null}
+    <>
       <SetupDetailPerformanceStats
         displayedExpectancy={displayedExpectancy}
         displayedTotal={displayedTotal}
@@ -455,42 +436,62 @@ export const SetupDetailPerformanceSection: React.FC<{
         useRMultiples={useRMultiples}
         viewModel={viewModel}
       />
-
-      <div
-        className={`journalit-setups-detail-performance__chart${hasExecutionGap ? '' : ' journalit-setups-detail-performance__chart--overlay-control'}`}
-      >
-        {!hasExecutionGap ? (
-          <SetupDetailChartModeControl
-            chartMode={chartMode}
-            currentLabel={currentChartModeLabel}
-            menuOpen={chartModeMenuOpen}
-            menuRef={chartModeMenuRef}
-            options={chartModeOptions}
-            onChartModeChange={setChartMode}
-            onMenuOpenChange={setChartModeMenuOpen}
-          />
-        ) : null}
-        <SetupDetailPerformanceChart
-          plugin={plugin}
-          executionGapStats={
-            effectiveAnalysisMode === 'execution-gap'
-              ? viewModel.opportunityStats
-              : undefined
-          }
-          useRMultiples={useRMultiples}
-          hasData={hasData}
-          chartMode={chartMode}
-          chartData={chartData}
-          tradesChartData={tradesChartData}
-          drawdownChartData={drawdownChartData}
-        />
+      <div className="journalit-entity-page__cols">
+        <div className="journalit-entity-page__col">
+          <section
+            className={`journalit-entity-page__section journalit-setups-detail-performance ${lineToneClass}`}
+            ref={registerDetailPerformanceTarget}
+          >
+            <div className="journalit-entity-page__head journalit-setups-detail-performance__head">
+              {hasExecutionGap ? (
+                <SetupDetailTabs
+                  activeId={effectiveAnalysisMode}
+                  ariaLabel={t('setups.view.detail.analysis.tabs-aria')}
+                  onChange={handleAnalysisModeChange}
+                  options={[
+                    {
+                      id: 'performance',
+                      label: t('setups.view.detail.analysis.performance'),
+                    },
+                    {
+                      id: 'execution-gap',
+                      label: t('setups.view.detail.analysis.execution-gap'),
+                    },
+                  ]}
+                />
+              ) : (
+                <h2 className="journalit-entity-page__title">
+                  {t('setups.view.detail.analysis.performance')}
+                </h2>
+              )}
+              {chartModeControl}
+            </div>
+            <div className="journalit-setups-detail-performance__chart">
+              <SetupDetailPerformanceChart
+                plugin={plugin}
+                executionGapStats={
+                  effectiveAnalysisMode === 'execution-gap'
+                    ? viewModel.opportunityStats
+                    : undefined
+                }
+                useRMultiples={useRMultiples}
+                hasData={hasData}
+                chartMode={chartMode}
+                chartData={chartData}
+                tradesChartData={tradesChartData}
+                drawdownChartData={drawdownChartData}
+              />
+            </div>
+          </section>
+          {main}
+        </div>
+        <div className="journalit-entity-page__col">{aside}</div>
       </div>
-    </section>
+    </>
   );
 };
 
 SetupDetailPerformanceSection.displayName = 'SetupDetailPerformanceSection';
-
 
 const toneUnlessMasked = (
   isMasked: boolean,
@@ -512,7 +513,6 @@ const captureRateTone = (captureRate: number): SetupDetailMetricTone => {
   if (captureRate >= 75) return 'positive';
   return captureRate >= 40 ? 'warning' : 'negative';
 };
-
 
 const executionGapValues = (
   stats: SetupOpportunityStats,
@@ -586,9 +586,10 @@ const SetupDetailPerformanceStats: React.FC<{
   maxDrawdown,
   useRMultiples,
   viewModel,
-}) => (
-  <div className="journalit-setups-detail-performance__header">
-    <div className="journalit-setups-detail-performance__stats">
+}) => {
+  const hasTrades = viewModel.metrics.totalTrades > 0;
+  return (
+    <EntityStatStrip className="journalit-setups-detail-stats">
       {effectiveAnalysisMode === 'execution-gap' &&
       viewModel.opportunityStats ? (
         <SetupExecutionGapStats
@@ -601,14 +602,18 @@ const SetupDetailPerformanceStats: React.FC<{
             label={t('setups.view.metric.profit-factor')}
             tone={toneUnlessMasked(
               masking.metric,
-              viewModel.metrics.profitFactor - 1
+              hasTrades ? viewModel.metrics.profitFactor - 1 : null
             )}
             value={
-              <MetricValue
-                kind="metric"
-                value={viewModel.metrics.profitFactor}
-                precision={2}
-              />
+              hasTrades ? (
+                <MetricValue
+                  kind="metric"
+                  value={viewModel.metrics.profitFactor}
+                  precision={2}
+                />
+              ) : (
+                SETUP_METRIC_NOT_AVAILABLE
+              )
             }
           />
           <SetupDetailPerformanceStat
@@ -626,13 +631,17 @@ const SetupDetailPerformanceStats: React.FC<{
             label={t('setups.view.metric.win-rate')}
             tone={toneUnlessMasked(
               masking.percentage,
-              viewModel.metrics.winRate - 50
+              hasTrades ? viewModel.metrics.winRate - 50 : null
             )}
             value={
-              <PercentValue
-                kind="percentage"
-                value={viewModel.metrics.winRate}
-              />
+              hasTrades ? (
+                <PercentValue
+                  kind="percentage"
+                  value={viewModel.metrics.winRate}
+                />
+              ) : (
+                SETUP_METRIC_NOT_AVAILABLE
+              )
             }
           />
           <SetupDetailPerformanceStat
@@ -660,9 +669,9 @@ const SetupDetailPerformanceStats: React.FC<{
           />
         </>
       )}
-    </div>
-  </div>
-);
+    </EntityStatStrip>
+  );
+};
 
 SetupDetailPerformanceStats.displayName = 'SetupDetailPerformanceStats';
 
@@ -687,7 +696,9 @@ const SetupDetailChartModeControl: React.FC<{
     className="journalit-setups-detail-performance__chart-mode"
     ref={menuRef}
   >
-    <ToolbarButton
+    <Button
+      variant="secondary"
+      size="small"
       aria-expanded={menuOpen}
       aria-haspopup="menu"
       className="journalit-setups-detail-performance__chart-mode-trigger"
@@ -700,7 +711,7 @@ const SetupDetailChartModeControl: React.FC<{
         aria-hidden="true"
         className={`journalit-home-period-chevron${menuOpen ? ' journalit-home-period-chevron--open' : ''}`}
       />
-    </ToolbarButton>
+    </Button>
     {menuOpen ? (
       <DropdownMenu
         className="journalit-setups-detail-performance__chart-mode-dropdown"
@@ -810,12 +821,12 @@ const SetupExecutionGapStats: React.FC<{
 SetupExecutionGapStats.displayName = 'SetupExecutionGapStats';
 
 const SetupExecutionGapCaptureRateLabel: React.FC = () => (
-  <span className="journalit-setups-detail-performance__stat-label-with-info">
+  <span className="journalit-setups-detail-stat__label-with-info">
     {t('setups.view.detail.execution-gap.capture-rate')}
     <Tooltip
       content={t('setups.view.detail.execution-gap.capture-rate-tooltip')}
       preferredPosition="left"
-      triggerClassName="journalit-setups-detail-performance__stat-info-trigger"
+      triggerClassName="journalit-setups-detail-stat__info-trigger"
     >
       <span
         className="journalit-dashboard-metric-info journalit-currency-conversion-info"
@@ -835,18 +846,11 @@ const SetupDetailPerformanceStat: React.FC<{
   value: React.ReactNode;
   tone: SetupDetailMetricTone;
 }> = ({ label, value, tone }) => (
-  <div
-    className={`journalit-setups-detail-performance__stat journalit-setups-detail-performance__stat--${tone}`}
-  >
-    <div className="journalit-setups-detail-performance__stat-label">
-      {label}
-    </div>
-    <div className="journalit-setups-detail-performance__stat-value">
-      <span className="journalit-setups-detail-performance__stat-primary">
-        {value}
-      </span>
-    </div>
-  </div>
+  <EntityStat
+    className={`journalit-setups-detail-stat journalit-setups-detail-stat--${tone}`}
+    label={label}
+    value={value}
+  />
 );
 
 SetupDetailPerformanceStat.displayName = 'SetupDetailPerformanceStat';
@@ -870,7 +874,7 @@ const SetupDetailPnlMetricValue: React.FC<{ value: number }> = ({ value }) => {
   return (
     <>
       {centsMatch[1]}
-      <span className="journalit-setups-detail-performance__stat-cents">
+      <span className="journalit-setups-detail-stat__cents">
         {centsMatch[2]}
       </span>
     </>

@@ -10,7 +10,6 @@ import {
   HOME_QUICK_LINKS_TARGET_ID,
 } from './homeGuideIds';
 
-
 export function registerHomeMainGuide(guideRegistry: GuideRegistry): void {
   guideRegistry.registerGuide({
     id: HOME_MAIN_GUIDE_ID,
@@ -48,7 +47,6 @@ export function registerHomeMainGuide(guideRegistry: GuideRegistry): void {
         progression: 'manual',
         targetId: HOME_EDIT_BUTTON_TARGET_ID,
       },
-      
       {
         id: 'modes',
         title: t('home.guide.modes.title'),

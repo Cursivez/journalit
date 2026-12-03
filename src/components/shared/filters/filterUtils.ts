@@ -1,5 +1,3 @@
-
-
 import { UnifiedFilters } from './types';
 import {
   type ResolvedAccountPhaseWindow,
@@ -11,9 +9,11 @@ import {
 } from '../../../utils/tradeStatusUtils';
 import {
   type BreakEvenRangeSettings,
-  classifyPnLWithBreakEvenSettings,
+  classifyTradePnL,
 } from '../../../utils/breakEvenRange';
 import type { PartialTradeFrontmatter } from '../../../types/TradeFrontmatter';
+import { REVIEW_STATUS_FILTER_VALUES } from '../../../services/tradelog/types';
+import { readTradeReviewState } from '../../../services/trade/core/TradeReviewState';
 
 import {
   type CustomFieldDefinition,
@@ -87,7 +87,6 @@ function getTradeCustomFieldRawValue(
   return undefined;
 }
 
-
 export function applyTradeFilters<T extends object>(
   trades: T[],
   filters: UnifiedFilters | null,
@@ -103,7 +102,6 @@ export function applyTradeFilters<T extends object>(
 
   let filtered = trades;
 
-  
   const hasWholeAccountSelection = Boolean(filters.accounts?.length);
   const hasAccountPhaseSelection = Boolean(filters.accountPhases?.length);
   if (hasWholeAccountSelection || hasAccountPhaseSelection) {
@@ -142,10 +140,6 @@ export function applyTradeFilters<T extends object>(
             trade,
             'canonicalAccountIdentity'
           ),
-          
-          
-          
-          
           isCopiedTrade: Reflect.get(trade, 'isCopiedTrade'),
         }),
         accountPhaseWindows
@@ -153,7 +147,6 @@ export function applyTradeFilters<T extends object>(
     });
   }
 
-  
   if (filters.tickers?.length > 0) {
     const matchesSelectedTicker = createTickerMatcher(filters.tickers);
     filtered = filtered.filter((t) =>
@@ -161,11 +154,7 @@ export function applyTradeFilters<T extends object>(
     );
   }
 
-  
-  
-  
   if (filters.setups?.length > 0) {
-    
     const selected = new Set<string>();
     for (const setup of filters.setups) {
       if (setup !== '__NO_SETUP__') selected.add(setup.toLowerCase());
@@ -215,9 +204,6 @@ export function applyTradeFilters<T extends object>(
     );
   }
 
-  
-  
-  
   if (filters.tradeTypes?.length > 0) {
     const tradeTypesSet = new Set(filters.tradeTypes);
     filtered = filtered.filter((t) => {
@@ -238,7 +224,6 @@ export function applyTradeFilters<T extends object>(
     });
   }
 
-  
   if (filters.statuses?.length > 0) {
     const explicitlyIncludesAllStatuses = ALL_SELECTABLE_TRADE_STATUSES.every(
       (status) => filters.statuses.includes(status)
@@ -260,39 +245,33 @@ export function applyTradeFilters<T extends object>(
         return explicitlyIncludesAllStatuses;
       }
 
-      
       const pnl = getEffectivePnL(t);
-      const outcome = options.breakEvenSettings
-        ? classifyPnLWithBreakEvenSettings(
-            pnl,
-            options.breakEvenSettings,
-            options.getBreakEvenBalance?.(t)
-          )
-        : pnl > 0
-          ? 'win'
-          : pnl < 0
-            ? 'loss'
-            : 'breakeven';
+      const outcome = classifyTradePnL(
+        pnl,
+        options.breakEvenSettings,
+        options.getBreakEvenBalance?.(t),
+        t
+      );
 
       return statusesSet.has(outcome === 'unknown' ? 'breakeven' : outcome);
     });
   }
 
-  
-  if (filters.reviewStatus?.length > 0) {
-    const includeReviewed = filters.reviewStatus.includes('reviewed');
-    const includeUnreviewed = filters.reviewStatus.includes('unreviewed');
-
-    if (includeReviewed !== includeUnreviewed) {
-      filtered = filtered.filter((t) => {
-        const isReviewed = (t as PartialTradeFrontmatter).reviewed === true;
-        return includeReviewed ? isReviewed : !isReviewed;
-      });
-    }
+  if (
+    filters.reviewStatus?.length > 0 &&
+    filters.reviewStatus.length < REVIEW_STATUS_FILTER_VALUES.length
+  ) {
+    const selectedReviewStates = new Set(filters.reviewStatus);
+    filtered = filtered.filter((t) =>
+      selectedReviewStates.has(
+        readTradeReviewState({
+          reviewed: Reflect.get(t, 'reviewed'),
+          reviewSkipped: Reflect.get(t, 'reviewSkipped'),
+        })
+      )
+    );
   }
 
-  
-  
   if (filters.ratings.length > 0) {
     const selectedRatings = new Set(filters.ratings);
     filtered = filtered.filter((t) =>
@@ -302,7 +281,6 @@ export function applyTradeFilters<T extends object>(
     );
   }
 
-  
   if (filters.directions?.length > 0) {
     const selectedDirections = new Set(filters.directions);
 
@@ -312,7 +290,6 @@ export function applyTradeFilters<T extends object>(
     });
   }
 
-  
   if (
     filters.customFieldFilters &&
     Object.keys(filters.customFieldFilters).length > 0
@@ -404,7 +381,6 @@ function getTradeCustomFieldValues(
   }
   return values;
 }
-
 
 function applyTradeExclusions<T extends object>(
   trades: T[],

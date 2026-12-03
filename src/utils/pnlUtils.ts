@@ -1,5 +1,3 @@
-
-
 import { getEffectivePnL } from './tradeStatusUtils';
 import { calculateActualCommission } from './pnlCalculation';
 
@@ -30,7 +28,6 @@ export function calculateCommissionCost(trade: CommissionCostInput): number {
   );
 }
 
-
 export function getDisplayPnL(
   pnl: number | undefined,
   _accountCount: number,
@@ -42,7 +39,6 @@ export function getDisplayPnL(
 
   return pnl;
 }
-
 
 export function getAccountCount(trade: {
   account?: string[] | string;
@@ -57,7 +53,6 @@ export function getAccountCount(trade: {
 
   return 1;
 }
-
 
 export function mapTradesToDisplayPnL<
   TTrade extends {

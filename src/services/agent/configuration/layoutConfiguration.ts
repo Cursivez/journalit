@@ -351,8 +351,6 @@ function projectPlacement(
     (value.static !== undefined && typeof value.static !== 'boolean')
   )
     return undefined;
-  
-  
   const fitted = fitLayoutItemToBreakpoint(
     {
       i: value.i,
@@ -818,7 +816,6 @@ export async function projectDashboardLayoutConfiguration(
   };
 }
 
-
 export async function projectHomeLayoutConfiguration(
   settings: RawHomeLayoutSettings,
   widgets: readonly HomeWidgetDefinition[],
@@ -857,7 +854,6 @@ export async function projectHomeLayoutConfiguration(
           }),
   };
 }
-
 
 export function homeGoalAccountNames(goals: unknown): string[] {
   const names = new Set<string>();

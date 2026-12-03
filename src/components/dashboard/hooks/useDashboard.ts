@@ -1,5 +1,3 @@
-
-
 import {
   useState,
   useEffect,
@@ -36,7 +34,6 @@ import { useDatePresetRollover } from '../../../hooks/useDatePresetRollover';
 export const useDashboard = () => {
   const plugin = usePlugin();
 
-  
   const [filters, setFilters] = useState<FilterState>(() =>
     createDashboardFilters()
   );
@@ -48,7 +45,6 @@ export const useDashboard = () => {
 
   const [isFiltersHydrated, setIsFiltersHydrated] = useState(false);
 
-  
   const [compareFilters, setCompareFilters] =
     useState<DashboardComparisonFilters | null>(null);
   const compareFiltersRef = useRef(compareFilters);
@@ -56,7 +52,6 @@ export const useDashboard = () => {
     (next: DashboardComparisonFilters | null) => {
       compareFiltersRef.current = next;
       setCompareFilters(next);
-      
       void plugin?.uiStateManager.updateState({
         dashboardCompare: next ?? undefined,
       });
@@ -64,8 +59,6 @@ export const useDashboard = () => {
     [plugin]
   );
 
-  
-  
   useLayoutEffect(() => {
     if (!plugin || isFiltersHydrated) return;
 
@@ -80,7 +73,6 @@ export const useDashboard = () => {
     setIsFiltersHydrated(true);
   }, [applyFilters, isFiltersHydrated, plugin]);
 
-  
   useEventBus('dashboard:view-requested', () => {
     if (!plugin) return;
     const uiState = plugin.uiStateManager.getState();
@@ -92,18 +84,14 @@ export const useDashboard = () => {
     setCompareFilters(persistedCompare);
   });
 
-  
   const [isEditing, setIsEditing] = useState<boolean>(false);
 
-  
   const [showUnifiedSelector, setShowUnifiedSelector] =
     useState<boolean>(false);
 
-  
   const [activeMetrics, setActiveMetrics] = useState<string[]>([]);
   const [activeWidgets, setActiveWidgets] = useState<string[]>([]);
 
-  
   const handleWidgetsChanged = useCallback(
     (payload: { activeWidgets: string[] }) => {
       setActiveWidgets(payload.activeWidgets);
@@ -126,7 +114,6 @@ export const useDashboard = () => {
         payload
       );
 
-      
       const currentCompare = compareFiltersRef.current;
       if (currentCompare) {
         const compareState = withSharedDateRange(
@@ -156,35 +143,27 @@ export const useDashboard = () => {
     [applyCompareFilters, applyFilters, plugin]
   );
 
-  
   useEventBus('account:changed', handleAccountChanged);
 
-  
   useEventBus('widgets:changed', handleWidgetsChanged);
 
-  
   const activeLayout = useMemo(() => {
     return plugin ? getActiveLayout(plugin) : null;
   }, [plugin]);
 
-  
   useEffect(() => {
-    
     if (
       !window.activeDocument.querySelector('[data-dashboard-styles="true"]')
     ) {
-      
       window.activeDocument.documentElement.setAttribute(
         'data-dashboard-styles',
         'true'
       );
     }
 
-    
     const initializeDashboard = async () => {
       try {
         if (plugin && activeLayout) {
-          
           setActiveMetrics(activeLayout.topSection);
           setActiveWidgets(
             normalizeDashboardWidgetIds(
@@ -192,7 +171,6 @@ export const useDashboard = () => {
             )
           );
 
-          
           window.requestAnimationFrame(() => {
             applyAllCalendarFixes();
           });
@@ -205,12 +183,9 @@ export const useDashboard = () => {
     void initializeDashboard();
   }, [plugin, activeLayout]);
 
-  
   useEventBus('metrics:changed', handleMetricsChanged);
 
-  
   useEffect(() => {
-    
     if (plugin?.settings?.trade?.skipWeekends !== undefined) {
       window.requestAnimationFrame(() => {
         applyAllCalendarFixes();
@@ -218,13 +193,11 @@ export const useDashboard = () => {
     }
   }, [plugin?.settings?.trade?.skipWeekends]);
 
-  
   const handleFilterChange = useCallback(
     (newFilters: FilterState) => {
       const normalizedFilters = normalizeDashboardFilters(newFilters);
       applyFilters(normalizedFilters);
 
-      
       if (plugin) {
         persistViewFilter(
           plugin.uiStateManager,
@@ -236,10 +209,8 @@ export const useDashboard = () => {
     [applyFilters, plugin]
   );
 
-  
   useDatePresetRollover(filters, handleFilterChange);
 
-  
   const handleCompareFilterChange = useCallback(
     (newFilters: FilterState) => {
       applyCompareFilters(
@@ -249,7 +220,6 @@ export const useDashboard = () => {
     [applyCompareFilters]
   );
 
-  
   const startComparison = useCallback(
     (comparison?: {
       a: DashboardComparisonFilters;
@@ -270,14 +240,12 @@ export const useDashboard = () => {
     applyCompareFilters(null);
   }, [applyCompareFilters]);
 
-  
   const compareFilterState = useMemo(
     () =>
       compareFilters ? withSharedDateRange(compareFilters, filters) : null,
     [compareFilters, filters]
   );
 
-  
   const toggleEditMode = useCallback(() => {
     const nextIsEditing = !isEditing;
     if (!nextIsEditing && showUnifiedSelector) {
@@ -286,13 +254,10 @@ export const useDashboard = () => {
     setIsEditing(nextIsEditing);
   }, [isEditing, showUnifiedSelector]);
 
-  
   const openUnifiedSelector = useCallback(() => {
     setShowUnifiedSelector(true);
-    
   }, []);
 
-  
   const closeUnifiedSelector = useCallback(() => {
     setShowUnifiedSelector(false);
   }, []);

@@ -1,5 +1,3 @@
-
-
 import { useCallback, useMemo } from 'react';
 import type JournalitPlugin from '../../../main';
 import type {
@@ -18,15 +16,12 @@ interface PhaseScopedTradesArgs {
   accountPageData: AccountPageData | null;
   accountName: string;
   plugin: JournalitPlugin | null | undefined;
-  
   selectedPhaseId: string | undefined;
   trades: AccountTradeData[];
-  
   excludedTrades: AccountTradeData[];
 }
 
 interface PhaseScopedTrades {
-  
   effectivePhaseId: string | null;
   trades: AccountTradeData[];
   excludedTrades: AccountTradeData[];
@@ -40,17 +35,9 @@ export function usePhaseScopedTrades({
   trades,
   excludedTrades,
 }: PhaseScopedTradesArgs): PhaseScopedTrades {
-  
-  
   const effectivePhaseId = useMemo(() => {
     const challenge = accountPageData?.account.propChallenge;
     if (!challenge) return null;
-    
-    
-    
-    
-    
-    
     if (selectedPhaseId === null) return null;
     if (
       selectedPhaseId !== undefined &&
@@ -73,22 +60,13 @@ export function usePhaseScopedTrades({
     [effectivePhaseId, accountPageData, accountName, plugin]
   );
 
-  
-  
-  
   const accountLookupKeys = useMemo(() => {
     const lookupKey = normalizeAccountLookupKey(accountName);
     return new Set(lookupKey ? [lookupKey] : []);
   }, [accountName]);
 
-  
-  
   const scopeToPhase = useCallback(
     (rows: AccountTradeData[]): AccountTradeData[] => {
-      
-      
-      
-      
       if (!effectivePhaseId) return rows;
       if (phaseWindows.length === 0) return [];
       return rows.filter((trade) =>
@@ -102,11 +80,6 @@ export function usePhaseScopedTrades({
               trade,
               'canonicalAccountIdentity'
             ),
-            
-            
-            
-            
-            
             isCopiedTrade: trade.isCopiedTrade,
           }),
           phaseWindows
@@ -120,9 +93,6 @@ export function usePhaseScopedTrades({
     () => scopeToPhase(trades),
     [trades, scopeToPhase]
   );
-  
-  
-  
   const scopedExcludedTrades = useMemo(
     () => scopeToPhase(excludedTrades),
     [excludedTrades, scopeToPhase]

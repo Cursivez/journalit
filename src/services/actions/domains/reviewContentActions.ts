@@ -71,7 +71,6 @@ function validateKnownAnswerIds(
   }
 }
 
-
 function validatePeriodSections(
   review: ReviewIdentity,
   content: ReviewContent
@@ -129,7 +128,6 @@ function describeMarketBias(
       .join(', '),
   });
 }
-
 
 function validateKeyLevelGroupNames(content: ReviewContent): void {
   const seen = new Set<string>();
@@ -232,7 +230,6 @@ function executionError(error: unknown): never {
   throw error;
 }
 
-
 class ReviewContentPlanner {
   constructor(private readonly deps: ReviewContentActionDependencies) {}
 
@@ -258,7 +255,6 @@ class ReviewContentPlanner {
     signal: AbortSignal
   ): Promise<Map<string, string>> {
     const labels = this.deps.getConfiguredQuestionLabels(period);
-    
     const ids = await Promise.all(
       labels.map((label) =>
         createAgentReviewQuestionId(period, label, this.deps.hash)
@@ -295,7 +291,6 @@ class ReviewContentPlanner {
     }
   }
 }
-
 
 export class ReviewCreateAction implements ActionDefinition<'review.create'> {
   private readonly planner: ReviewContentPlanner;
@@ -338,7 +333,6 @@ export class ReviewCreateAction implements ActionDefinition<'review.create'> {
     };
   }
 }
-
 
 export class ReviewUpdateAction implements ActionDefinition<'review.update'> {
   private readonly planner: ReviewContentPlanner;
@@ -405,7 +399,6 @@ export class ReviewUpdateAction implements ActionDefinition<'review.update'> {
     };
   }
 
-  
   private async captureRestore(
     input: ActionInput<'review.update'>,
     previous: AgentReviewReadRecord,

@@ -83,6 +83,7 @@ function normalizeImageGalleryItem(value: unknown): ImageGalleryItem | null {
     pnl: getOptionalNumber(value.pnl),
     rMultiple: getOptionalNumber(value.rMultiple),
     reviewed: typeof value.reviewed === 'boolean' ? value.reviewed : undefined,
+    ...(value.reviewSkipped === true ? { reviewSkipped: true } : {}),
   };
 }
 

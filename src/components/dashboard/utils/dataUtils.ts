@@ -27,6 +27,7 @@ import {
   isTradeOpenPreservingNullPnl,
 } from '../../../utils/tradeStatusUtils';
 import { parseTradeRating } from '../../../utils/tradeRating';
+import { readTradeReviewState } from '../../../services/trade/core/TradeReviewState';
 import {
   areSnapshotKeysClaimedByCustomFields,
   calculateUnrealizedPnL,
@@ -51,9 +52,10 @@ import {
 } from './tradeDerivationCache';
 import {
   type BreakEvenRangeSettings,
-  classifyPnLByBreakEvenRange,
-  classifyPnLWithBreakEvenSettings,
+  classifyTradePnL,
   normalizeBreakEvenRange,
+  readBreakEvenRangeAtClose,
+  type BreakEvenRangeAtClose,
 } from '../../../utils/breakEvenRange';
 import {
   createDateWithoutTime,
@@ -143,6 +145,7 @@ import {
   calculateExpectancyR,
 } from '../../../services/analytics/metrics';
 import type { CustomFieldDefinition } from '../../../types/customFields';
+import { isServiceCleanupCancellation } from '../../../services/ServiceManager';
 
 
 
@@ -229,6 +232,22 @@ const getFiniteNonNegativeNumberField = (
         ? Number(value)
         : Number.NaN;
   return Number.isFinite(parsed) && parsed >= 0 ? parsed : undefined;
+};
+
+const parseIdealExits = (value: unknown): Trade['idealExits'] => {
+  if (!Array.isArray(value)) return undefined;
+  const exits = value.flatMap((exit) => {
+    if (!isRecord(exit)) return [];
+    const price = Number(exit.price);
+    const size = Number(exit.size);
+    return [
+      {
+        ...(Number.isFinite(price) && { price }),
+        ...(Number.isFinite(size) && { size }),
+      },
+    ];
+  });
+  return exits.length > 0 ? exits : undefined;
 };
 
 const hasDashboardEntryDate = (
@@ -698,6 +717,7 @@ export interface Trade {
   _dashboardClosesSourceTrade?: boolean;
   _dashboardExcursionPnL?: number;
   _dashboardExcursionFxExcluded?: boolean;
+  breakEvenRangeAtClose?: BreakEvenRangeAtClose;
   instrument?: string;
   setup?: string[];
   mistake?: string[];
@@ -774,6 +794,7 @@ export interface Trade {
   mfe?: number; 
   maePrice?: number; 
   mfePrice?: number; 
+  idealExits?: Array<{ price?: number; size?: number }>;
   
   unrealizedPriceSnapshot?: number;
   
@@ -798,6 +819,9 @@ export interface Trade {
 
   
   reviewed?: boolean;
+
+  
+  reviewSkipped?: boolean;
 
   
   tradeRating?: number;
@@ -831,6 +855,7 @@ const TRADE_PROPERTY_KEYS = new Set<string>([
   'exits',
   'entries',
   '_originalPnlWasNull',
+  'breakEvenRangeAtClose',
   'instrument',
   'setup',
   'mistake',
@@ -883,6 +908,7 @@ const TRADE_PROPERTY_KEYS = new Set<string>([
   'mfe',
   'maePrice',
   'mfePrice',
+  'idealExits',
   'unrealizedPriceSnapshot',
   'unrealizedPriceSnapshotTime',
   
@@ -895,6 +921,7 @@ const TRADE_PROPERTY_KEYS = new Set<string>([
   'isMissedTrade',
   'isBacktestTrade',
   'reviewed',
+  'reviewSkipped',
   'tradeRating',
   'customFields',
 ]);
@@ -1083,6 +1110,7 @@ const buildDashboardTrade = (
         ? Number(frontmatter.rebate)
         : undefined,
     _originalPnlWasNull: originalPnlWasNull,
+    breakEvenRangeAtClose: readBreakEvenRangeAtClose(frontmatter),
     _analyticsRangeStart: context.startDate,
     _analyticsRangeEnd: context.analyticsRangeEnd,
     instrument: getStringField(frontmatter, 'instrument'),
@@ -1234,6 +1262,7 @@ const buildDashboardTrade = (
       frontmatter.mfePrice !== undefined
         ? Number(frontmatter.mfePrice)
         : undefined,
+    idealExits: parseIdealExits(frontmatter.idealExits),
     
     
     unrealizedPriceSnapshot: !context.snapshotKeysClaimedByCustomFields
@@ -1245,6 +1274,8 @@ const buildDashboardTrade = (
     isMissedTrade: storedTradeType === 'missed',
     isBacktestTrade: storedTradeType === 'backtest',
     reviewed: getBooleanField(frontmatter, 'reviewed') ?? false,
+    reviewSkipped:
+      readTradeReviewState(frontmatter) === 'skipped' ? true : undefined,
     tradeRating: parseTradeRating(frontmatter.tradeRating),
     customFields:
       Object.keys(customFields).length > 0 ? customFields : undefined,
@@ -1618,7 +1649,9 @@ const prepareTradeDataForRange = async (
     };
   } catch (error) {
     if (mode.kind === 'strict') throw error;
-    console.error('Error fetching trade data:', error);
+    if (!isServiceCleanupCancellation(error)) {
+      console.error('Error fetching trade data:', error);
+    }
     return {
       trades: [],
       customFieldDefinitions: [],
@@ -1985,13 +2018,14 @@ const calculateExcursionMetrics = (
     const excursionPnL = trade._dashboardExcursionPnL ?? getEffectivePnL(trade);
     
     
-    const outcome = trade._dashboardExcursionFxExcluded
-      ? classifyPnLByBreakEvenRange(excursionPnL, { min: 0, max: 0 })
-      : classifyPnLWithBreakEvenSettings(
-          excursionPnL,
-          breakEvenSettings,
-          trade.breakEvenAccountCurrentBalance
-        );
+    const fxExcluded = trade._dashboardExcursionFxExcluded;
+    const outcome = classifyTradePnL(
+      excursionPnL,
+      fxExcluded ? undefined : breakEvenSettings,
+      trade.breakEvenAccountCurrentBalance,
+      trade,
+      { pnlCurrency: fxExcluded ? trade.currency : undefined }
+    );
     const bucket =
       outcome === 'win' ? winners : outcome === 'loss' ? losers : null;
     if (!bucket) continue;
@@ -2284,10 +2318,11 @@ export const calculateMetrics = (
 
   for (const [index, trade] of closedTrades.entries()) {
     const pnl = netPnLValues[index] ?? getEffectivePnL(trade);
-    const outcome = classifyPnLWithBreakEvenSettings(
+    const outcome = classifyTradePnL(
       pnl,
       breakEvenSettings,
-      trade.breakEvenAccountCurrentBalance
+      trade.breakEvenAccountCurrentBalance,
+      trade
     );
 
     if (outcome === 'win') {
@@ -2344,10 +2379,11 @@ export const calculateMetrics = (
       effectiveRMultiples.push(effectiveR);
 
       const pnl = getEffectivePnL(trade);
-      const outcome = classifyPnLWithBreakEvenSettings(
+      const outcome = classifyTradePnL(
         pnl,
         breakEvenSettings,
-        trade.breakEvenAccountCurrentBalance
+        trade.breakEvenAccountCurrentBalance,
+        trade
       );
 
       if (outcome === 'win') {
@@ -3386,7 +3422,9 @@ export const fetchDashboardData = async (
       recentPeriodRange,
     };
   } catch (error) {
-    console.error('Error fetching dashboard data:', error);
+    if (!isServiceCleanupCancellation(error)) {
+      console.error('Error fetching dashboard data:', error);
+    }
     return {
       trades: [],
       metrics: calculateMetrics([], defaultRiskAmount),

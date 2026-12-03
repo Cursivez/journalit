@@ -1,4 +1,3 @@
-
 import type { PartialTradeFrontmatter } from '../../../../types/TradeFrontmatter';
 import type {
   DisplayValueKind,
@@ -34,7 +33,6 @@ export const MOTION_CARD_ROWS: readonly MotionCardRow[] = [
   'return',
 ];
 
-
 export const MOTION_CARD_SIZES: Record<
   MotionCardAspect,
   { width: number; height: number }
@@ -48,12 +46,9 @@ export const MOTION_CARD_FPS = 30;
 export const MOTION_CARD_MAX_SECONDS = 60;
 const STILL_BACKGROUND_SECONDS = 8;
 
-
 export interface MotionCardOutcomeSlot {
   char: string;
-  
   digitIndex: number | null;
-  
   small: boolean;
 }
 
@@ -62,9 +57,7 @@ export type MotionCardTone = 'positive' | 'negative' | 'plain';
 export interface MotionCardContent {
   instrument: string;
   subtitle: string;
-  
   outcome: MotionCardOutcomeSlot[];
-  
   tone: MotionCardTone;
   rows: { label: string; value: string }[];
 }
@@ -74,11 +67,8 @@ export type MotionCardOutcomeClass = 'win' | 'loss' | 'breakeven';
 export interface MotionCardContentInput {
   data: PartialTradeFrontmatter;
   pnl: number;
-  
   unrealizedPnL: number | null;
-  
   verified: boolean;
-  
   outcomeClass: MotionCardOutcomeClass;
   currency: string;
   defaultRiskAmount: number | undefined;
@@ -93,11 +83,9 @@ export interface MotionCardContentInput {
 
 interface MotionCardOutcome {
   value: number | null;
-  
   status: string | null;
   isLiveOpen: boolean;
 }
-
 
 export function resolveMotionCardOutcome(
   data: PartialTradeFrontmatter,
@@ -164,7 +152,6 @@ export function resolveMotionCardOutcome(
   };
 }
 
-
 export function motionCardOutcomeSlots(
   text: string,
   smallDecimals: boolean
@@ -212,7 +199,6 @@ function subtitleOf(
           day: 'numeric',
         }).format(date)
       : null;
-  
   return [direction, isLiveOpen ? t('tradelog.filter.open') : null, dateLabel]
     .filter((part) => part !== null)
     .join(' · ')
@@ -243,13 +229,11 @@ export function buildMotionCardContent(
     data.riskAmount,
     defaultRiskAmount
   );
-  
   const positionReturn = calculateTradeReturnPercent(
     input.verified ? { ...data, leverageRatio: undefined } : data
   );
   const averageEntry = getWeightedAverageEntryPrice(data);
   const resolvedExit = getResolvedWeightedAverageExitPrice(data);
-  
   const averageExit =
     isLiveOpen ||
     (data.useDirectPnLInput === true &&
@@ -285,8 +269,6 @@ export function buildMotionCardContent(
     !formatted.startsWith('+')
       ? `+${formatted}`
       : formatted;
-  
-  
   const shownValue = headline?.value ?? 0;
   const followsBreakEven =
     !isLiveOpen && (pnlMode === 'currency' || pnlMode === 'r');
@@ -336,7 +318,6 @@ export function buildMotionCardContent(
       value: formatValue({ kind: 'positionSize', value: size }),
     });
   }
-  
   const returnValue: DisplayValueOptions =
     pnlMode !== 'r' && rMultiple !== undefined && !input.verified
       ? { kind: 'rMultiple', value: rMultiple, signed: true, precision: 2 }
@@ -361,7 +342,6 @@ export function buildMotionCardContent(
   };
 }
 
-
 export function resolveMotionCardSeconds(
   selected: number | null,
   backgroundSeconds: number | null
@@ -376,7 +356,6 @@ export function resolveMotionCardSeconds(
 }
 
 const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
-
 
 function cubicBezier(x1: number, y1: number, x2: number, y2: number) {
   const axis = (a: number, b: number, t: number) =>
@@ -396,14 +375,11 @@ function cubicBezier(x1: number, y1: number, x2: number, y2: number) {
 }
 
 const easeOut = cubicBezier(0.23, 1, 0.32, 1);
-
 const easeCount = cubicBezier(0.33, 1, 0.68, 1);
-
 
 export function motionCardFrameCount(seconds: number): number {
   return Math.max(1, Math.round(seconds * MOTION_CARD_FPS));
 }
-
 
 export function motionCardFrameTime(
   index: number,
@@ -413,29 +389,23 @@ export function motionCardFrameTime(
   return index === frameCount - 1 ? seconds : index / MOTION_CARD_FPS;
 }
 
-
 const SETTLE_SECONDS = 0.8;
-
 const NUMBER_SETTLE_SECONDS = 1.6;
 const SETTLE_SHARE_OF_LENGTH = 0.7;
 const NUMBER_START_SECONDS = 0.05;
 const FADE_SECONDS = 0.25;
 
 const HEADLINE_FADE_SECONDS = 0.12;
-
 export const MOTION_CARD_SEAL_DELAY_SECONDS = 0.25;
 const COUNT_SECONDS = 1.5;
-
 
 export function motionCardHeadlineAlpha(time: number): number {
   return clamp01(time / HEADLINE_FADE_SECONDS);
 }
 
-
 function decimalPlaces(text: string): number {
   return /[.,]([0-9]{1,2})[^0-9]*$/.exec(text)?.[1].length ?? 0;
 }
-
 
 export function motionCardCountSlots(
   outcome: MotionCardOutcomeSlot[],
@@ -464,7 +434,6 @@ export function motionCardCountSlots(
   ];
 }
 
-
 export function motionCardOutcomeAt(
   outcome: MotionCardOutcomeSlot[],
   time: number
@@ -473,20 +442,15 @@ export function motionCardOutcomeAt(
 }
 
 export interface MotionCardTimeline {
-  
   numberTime: number;
-  
   enter: (delay: number) => number;
-  
   sealScale: () => number;
 }
-
 
 export function motionCardTimeline(
   time: number,
   seconds: number
 ): MotionCardTimeline {
-  
   const longest = seconds * SETTLE_SHARE_OF_LENGTH;
   const clock =
     clamp01(time / Math.min(longest, SETTLE_SECONDS)) * SETTLE_SECONDS;

@@ -47,7 +47,7 @@ SetupViewSkeleton.displayName = 'SetupViewSkeleton';
 
 const SetupOverviewSkeleton: React.FC = () => (
   <div
-    className="journalit-setups-view journalit-setups-skeleton"
+    className="journalit-entity-view journalit-setups-view journalit-setups-skeleton"
     role="status"
     aria-live="polite"
     aria-busy="true"
@@ -55,13 +55,13 @@ const SetupOverviewSkeleton: React.FC = () => (
     <span className="journalit-skeleton-screenreader-status">
       {t('setups.view.loading')}
     </span>
-    <header className="journalit-setups-view__header">
+    <header className="journalit-entity-view__header">
       <div />
       <div className="journalit-setups-skeleton__tabs">
         <SkeletonBox width={106} height={32} borderRadius="6px" />
         <SkeletonBox width={104} height={32} borderRadius="6px" />
       </div>
-      <div className="journalit-setups-view__actions">
+      <div className="journalit-entity-view__actions">
         <SkeletonBox width={112} height={32} borderRadius="6px" />
       </div>
     </header>
@@ -120,7 +120,7 @@ SetupCardSkeleton.displayName = 'SetupCardSkeleton';
 
 const SetupDetailSkeleton: React.FC = () => (
   <div
-    className="journalit-setups-view journalit-setups-skeleton"
+    className="journalit-entity-view journalit-setups-view journalit-setups-skeleton"
     role="status"
     aria-live="polite"
     aria-busy="true"
@@ -128,73 +128,59 @@ const SetupDetailSkeleton: React.FC = () => (
     <span className="journalit-skeleton-screenreader-status">
       {t('setups.view.loading')}
     </span>
-    <header className="journalit-setups-detail-header">
-      <div className="journalit-setups-detail-header__back">
-        <SkeletonBox width={74} height={30} borderRadius="6px" />
-      </div>
-      <div className="journalit-setups-detail-header__identity">
-        <SkeletonText width={260} height={28} />
-        <div className="journalit-setups-badges">
-          <SkeletonBox width={58} height={20} borderRadius="999px" />
-          <SkeletonBox width={118} height={20} borderRadius="999px" />
-          <SkeletonBox width={96} height={20} borderRadius="999px" />
+    <div className="journalit-entity-page journalit-setups-detail">
+      <header className="journalit-entity-detail-header">
+        <div className="journalit-entity-detail-header__back">
+          <SkeletonBox width={74} height={30} borderRadius="6px" />
         </div>
-      </div>
-      <div className="journalit-setups-detail-header__actions">
-        <SkeletonBox width={32} height={32} borderRadius="6px" />
-        <SkeletonBox width={32} height={32} borderRadius="6px" />
-        <SkeletonBox width={32} height={32} borderRadius="6px" />
-      </div>
-    </header>
-    <div className="journalit-setups-detail-scaffold">
-      <section className="journalit-setups-detail-scaffold__hero journalit-setups-detail-scaffold__panel journalit-setups-detail-performance">
-        <div className="journalit-setups-detail-performance__header">
-          <div className="journalit-setups-detail-performance__stats">
-            {SETUP_SKELETON_STATS.map((stat) => (
-              <div
-                key={stat}
-                className="journalit-setups-detail-performance__stat"
-              >
-                <SkeletonText width="54%" height={10} />
-                <SkeletonText width="62%" height={24} />
-              </div>
-            ))}
+        <div className="journalit-entity-detail-header__identity">
+          <SkeletonText width={260} height={28} />
+          <div className="journalit-entity-badges">
+            <SkeletonBox width={58} height={20} borderRadius="999px" />
+            <SkeletonBox width={118} height={20} borderRadius="999px" />
+            <SkeletonBox width={96} height={20} borderRadius="999px" />
           </div>
         </div>
-        <div className="journalit-setups-detail-performance__chart">
-          <SkeletonBox
-            className="journalit-setups-skeleton__chart-toggle"
-            width={176}
-            height={30}
-            borderRadius="8px"
-          />
-          <SkeletonBox width="100%" height="100%" borderRadius="10px" />
+        <div className="journalit-entity-detail-header__actions">
+          <SkeletonBox width={32} height={32} borderRadius="6px" />
+          <SkeletonBox width={32} height={32} borderRadius="6px" />
+          <SkeletonBox width={32} height={32} borderRadius="6px" />
         </div>
-      </section>
-      <aside className="journalit-setups-detail-scaffold__panel journalit-setups-brief">
-        <SkeletonText width={128} height={14} />
-        <SkeletonBox width="100%" height={12} borderRadius="0" />
-        <SkeletonText width="82%" height={13} />
-        <SkeletonText width="64%" height={13} />
-        <SkeletonBox width="100%" height={1} borderRadius="0" />
-        <SkeletonText width={148} height={14} />
-        <SkeletonText width="72%" height={13} />
-      </aside>
-      <section className="journalit-setups-detail-scaffold__main journalit-setups-detail-scaffold__panel journalit-setups-playbook-panel">
-        <SkeletonText width={120} height={22} />
-        <SkeletonText width="90%" lines={3} height={13} />
-      </section>
-      <section className="journalit-setups-detail-scaffold__side journalit-setups-detail-scaffold__panel journalit-setups-rules-panel">
-        <SkeletonText width={92} height={20} />
-        {SETUP_SKELETON_RULES.map((rule) => (
-          <SkeletonBox
-            key={rule}
-            width="72%"
-            height={28}
-            borderRadius="999px"
-          />
+      </header>
+      <div className="journalit-entity-stats">
+        {SETUP_SKELETON_STATS.map((stat) => (
+          <div key={stat} className="journalit-entity-stats__item">
+            <SkeletonText width="54%" height={10} />
+            <SkeletonText width="62%" height={24} />
+          </div>
         ))}
-      </section>
+      </div>
+      <div className="journalit-entity-page__cols">
+        <div className="journalit-entity-page__col">
+          <section className="journalit-entity-page__section">
+            <SkeletonText width={140} height={18} />
+            <SkeletonBox width="100%" height={300} borderRadius="4px" />
+          </section>
+          <section className="journalit-entity-page__section">
+            <SkeletonText width={120} height={18} />
+            <SkeletonText width="90%" lines={3} height={13} />
+          </section>
+        </div>
+        <div className="journalit-entity-page__col">
+          <section className="journalit-entity-page__section">
+            <SkeletonText width={92} height={18} />
+            {SETUP_SKELETON_RULES.map((rule) => (
+              <SkeletonText key={rule} width="72%" height={14} />
+            ))}
+          </section>
+          <section className="journalit-entity-page__section">
+            <SkeletonText width={128} height={18} />
+            <SkeletonBox width="100%" height={8} borderRadius="0" />
+            <SkeletonText width="82%" height={13} />
+            <SkeletonText width="64%" height={13} />
+          </section>
+        </div>
+      </div>
     </div>
   </div>
 );
@@ -203,7 +189,7 @@ SetupDetailSkeleton.displayName = 'SetupDetailSkeleton';
 
 const SetupCompareSkeleton: React.FC = () => (
   <div
-    className="journalit-setups-view journalit-setups-compare-page journalit-setups-skeleton"
+    className="journalit-entity-view journalit-setups-view journalit-setups-compare-page journalit-setups-skeleton"
     role="status"
     aria-live="polite"
     aria-busy="true"

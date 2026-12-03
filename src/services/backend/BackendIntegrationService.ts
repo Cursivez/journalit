@@ -9,14 +9,7 @@ import { parseTakeProfitTargets } from '../trade/core/TakeProfitTargets';
 import { hasStopLossRiskBasis } from '../../utils/riskCalculation';
 import { logger } from '../../utils/logger';
 
-
-import {
-  Notice,
-  TFile,
-  FileSystemAdapter,
-  Platform,
-  parseYaml,
-} from 'obsidian';
+import { TFile, FileSystemAdapter, Platform, parseYaml } from 'obsidian';
 import { t } from '../../lang/helpers';
 import { DemoSyncGate } from '../../demo/DemoSyncGate';
 import {
@@ -78,7 +71,8 @@ import { deduplicateOptions } from '../../utils/stringNormalization';
 import { normalizeTradeSelectionForWrite } from '../../utils/tradeTagNormalization';
 import { inferStoredTradeType } from '../../utils/tradeTypeRouting';
 import { formatTagForYAML } from '../../utils/tagSchema';
-
+import { processFrontmatter } from '../../utils/frontmatterWrite';
+import { notify, notifyError } from '../../utils/notify';
 
 const AUTO_CHECK_INTERVAL_MINUTES = 60;
 const ACCOUNT_DISPLAY_NAME_PREFIX_PATTERN = /Account-/;
@@ -159,7 +153,6 @@ const getSyncOwnedTakeProfitPrice = (value: unknown): number | null => {
   return target.price ?? Number.NaN;
 };
 
-
 export class BackendIntegrationService {
   private plugin: JournalitPlugin;
   private syncIntervalId: number | null = null;
@@ -171,13 +164,11 @@ export class BackendIntegrationService {
     void this.expireAuthentication();
   };
 
-  
   private get settings(): BackendIntegrationSettings {
     if (!this.plugin.settings.backendIntegration) {
       console.error(
         'BackendIntegrationService: backendIntegration is undefined, using defaults'
       );
-      
       this.plugin.settings.backendIntegration = {
         ...DEFAULT_SETTINGS.backendIntegration!,
       };
@@ -224,7 +215,7 @@ export class BackendIntegrationService {
 
     if (!this.authExpiredNoticeShown) {
       this.authExpiredNoticeShown = true;
-      new Notice(t('error.session-expired'));
+      notifyError(t('error.session-expired'));
     }
   }
 
@@ -239,7 +230,6 @@ export class BackendIntegrationService {
     this.stopAutoSync();
   }
 
-  
   private syncMutex: Mutex = new Mutex();
   private activeSyncSession: SyncSession | null = null;
   private pendingSyncSession: SyncSession | null = null;
@@ -249,7 +239,6 @@ export class BackendIntegrationService {
   private syncedAccountDisplayNameCacheTime: number = 0;
   private readonly SYNC_ACCOUNT_CACHE_TTL = 5 * 60 * 1000;
 
-  
   public getIsSyncing(): boolean {
     return this.pendingForceSyncRequests > 0 || this.syncMutex.isLocked();
   }
@@ -257,14 +246,12 @@ export class BackendIntegrationService {
   private tradesProcessedSoFar: number = 0;
   private autoContinueTimeoutId: number | null = null;
 
-  
   private tradeSyncService: TradeSyncService;
   private accountManagementService: AccountManagementService;
   private ftpManagementService: FTPManagementService;
   private fileWatcherService: FileWatcherService;
   private folderPathService: FolderPathService;
 
-  
   private debouncedForceSync: ((
     isAutoContinue?: boolean,
     isAutomaticCheck?: boolean
@@ -279,17 +266,12 @@ export class BackendIntegrationService {
 
   constructor(plugin: JournalitPlugin) {
     this.plugin = plugin;
-    
-    
 
-    
-    
     const authToken = BackendSecretStorage.getAuthToken(plugin);
     if (authToken) {
       ApiClient.setAuthToken(authToken);
     }
 
-    
     this.folderPathService =
       plugin.serviceManager?.getFolderPathService() ||
       new FolderPathService(plugin.app, plugin);
@@ -309,24 +291,19 @@ export class BackendIntegrationService {
       this.tradeSyncService
     );
 
-    
     void this.tradeSyncService.loadSyncMapping();
 
-    
     this.fileWatcherService.setupFileWatcher();
 
-    
-    
     this.debouncedForceSync = debounceAsync(
       (isAutoContinue?: boolean, isAutomaticCheck?: boolean) =>
         this.forceSync(isAutoContinue, isAutomaticCheck),
-      5000 
+      5000
     );
 
-    
     this.debouncedCheckForNewTrades = debounceAsync(
       () => this.checkForNewTrades(),
-      30000 
+      30000
     );
 
     window.addEventListener(
@@ -353,16 +330,13 @@ export class BackendIntegrationService {
     await Promise.allSettled([session.completion]);
   }
 
-  
   private getUserId(): string {
     try {
-      
       const vaultName = this.plugin.app.vault.getName();
       if (vaultName && vaultName !== 'Obsidian Vault') {
         return vaultName.toLowerCase().replace(/[^a-z0-9]/g, '');
       }
 
-      
       const adapter = this.plugin.app.vault.adapter;
       let vaultPath = '';
       if (Platform.isDesktopApp && adapter instanceof FileSystemAdapter) {
@@ -370,35 +344,25 @@ export class BackendIntegrationService {
       }
 
       if (!vaultPath) {
-        
         return `anon_${Date.now()}_${Math.random().toString(36).slice(2, 11)}`;
       }
       const folderName = vaultPath.split(/[/\\]/).pop() || 'unknown';
       return folderName.toLowerCase().replace(/[^a-z0-9]/g, '');
     } catch {
-      
       const uniqueUserId = `anon_${Date.now()}_${Math.random().toString(36).slice(2, 11)}`;
       return this.settings.userId || uniqueUserId;
     }
   }
 
-  
   async registerVault(
     options: { suppressPremiumPrompt?: boolean } = {}
   ): Promise<boolean> {
-    
     const preAuthToken = BackendSecretStorage.getAuthToken(this.plugin);
     if (!preAuthToken) {
-      
-      
-      
-      
-
       return false;
     }
 
     const authToken = preAuthToken;
-    
     const userId = this.settings.ftpUsername || this.getUserId();
     const vaultIdentifier = await getOrCreateVaultIdentifier(this.plugin);
 
@@ -435,13 +399,12 @@ export class BackendIntegrationService {
     );
 
     if (result) {
-      
       this.settings.userId = userId;
       this.settings.vaultPath = vaultIdentifier;
       await this.plugin.saveSettings();
 
       if (this.settings.showSyncNotifications) {
-        new Notice(t('backend.notice.vault-registered'));
+        notify(t('backend.notice.vault-registered'));
       }
       return true;
     }
@@ -449,11 +412,9 @@ export class BackendIntegrationService {
     return false;
   }
 
-  
   cancelSync(): void {
     const session = this.activeSyncSession ?? this.pendingSyncSession;
     if (!session) {
-      
       this.debouncedForceSync.cancel();
       return;
     }
@@ -478,7 +439,7 @@ export class BackendIntegrationService {
     }
 
     if (showNotice && this.settings.showSyncNotifications) {
-      new Notice(t('backend.notice.sync-cancelled'));
+      notify(t('backend.notice.sync-cancelled'));
     }
   }
 
@@ -672,7 +633,6 @@ export class BackendIntegrationService {
     };
   }
 
-  
   async forceSync(
     isAutoContinue: boolean = false,
     isAutomaticCheck: boolean = false,
@@ -738,7 +698,7 @@ export class BackendIntegrationService {
       if (isAutomaticCheck) {
         this.stopAutoSync();
       } else if (showUserFeedback) {
-        new Notice(
+        notify(
           t(
             tierRefresh.status === 'unverified'
               ? 'premium.gate.offline'
@@ -747,8 +707,6 @@ export class BackendIntegrationService {
         );
       }
 
-      
-      
       const terminalResult = this.accumulateSyncBatchResult(
         session,
         this.createUnavailableSyncResponse(
@@ -765,12 +723,10 @@ export class BackendIntegrationService {
       return this.finishCancelledSync(session);
     }
 
-    
     if (!isAutoContinue) {
-      
       if (!this.syncMutex.tryLock()) {
         if (showUserFeedback) {
-          new Notice(t('backend.notice.sync-in-progress'));
+          notify(t('backend.notice.sync-in-progress'));
         }
         return this.finishSyncSession(session, null);
       }
@@ -778,13 +734,11 @@ export class BackendIntegrationService {
       session.lockAcquired = true;
       this.activeSyncSession = session;
 
-      
       this.totalTradesToSync = 0;
       this.tradesProcessedSoFar = 0;
     }
 
     try {
-      
       if (!isAutoContinue) {
         try {
           const authToken = BackendSecretStorage.getAuthToken(this.plugin);
@@ -807,32 +761,27 @@ export class BackendIntegrationService {
             // intentional
           } else {
             console.warn('FTP sync failed:', ftpSyncResult?.error);
-            
           }
         } catch (ftpError) {
           console.warn('Failed to trigger FTP sync:', ftpError);
-
-          
         }
-      } 
+      }
 
       if (session.cancelled) {
         return this.finishCancelledSync(session);
       }
 
-      
       const accountId = await this.getFTPUserAccountId();
       if (session.cancelled) {
         return this.finishCancelledSync(session);
       }
       if (!accountId) {
         if (showUserFeedback) {
-          new Notice(t('backend.notice.account-info-failed'));
+          notifyError(t('backend.notice.account-info-failed'));
         }
         return this.finishSyncSession(session, null);
       }
 
-      
       const fetchedTrades =
         await this.tradeSyncService.fetchAllTrades(accountId);
       if (session.cancelled) {
@@ -861,10 +810,8 @@ export class BackendIntegrationService {
         return this.finishCancelledSync(session);
       }
 
-      
-      
       const newTrades: Trade[] = [];
-      const BATCH_SIZE = 100; 
+      const BATCH_SIZE = 100;
 
       for (let i = 0; i < allTrades.length; i += BATCH_SIZE) {
         if (session.cancelled) {
@@ -872,7 +819,6 @@ export class BackendIntegrationService {
         }
         const batch = allTrades.slice(i, i + BATCH_SIZE);
 
-        
         const batchResults = [];
         for (const trade of batch) {
           const existingPath =
@@ -881,17 +827,15 @@ export class BackendIntegrationService {
             const file =
               this.plugin.app.vault.getAbstractFileByPath(existingPath);
             if (!file) {
-              batchResults.push(trade); 
-              continue;
-            }
-
-            if (!(file instanceof TFile)) {
-              
               batchResults.push(trade);
               continue;
             }
 
-            
+            if (!(file instanceof TFile)) {
+              batchResults.push(trade);
+              continue;
+            }
+
             try {
               const frontmatter =
                 this.plugin.app.metadataCache.getFileCache(file)?.frontmatter;
@@ -921,7 +865,7 @@ export class BackendIntegrationService {
                   (trade.exit_time || trade.useDirectPnLInput === true);
 
                 if (wasOpen && isNowClosed) {
-                  batchResults.push(trade); 
+                  batchResults.push(trade);
                   continue;
                 }
 
@@ -977,28 +921,24 @@ export class BackendIntegrationService {
               );
             }
 
-            
             continue;
           }
 
-          batchResults.push(trade); 
+          batchResults.push(trade);
         }
 
         newTrades.push(...batchResults);
 
-        
         if (i + BATCH_SIZE < allTrades.length) {
           await new Promise((resolve) => window.setTimeout(resolve, 0));
         }
       }
 
-      
       if (this.totalTradesToSync === 0) {
         this.totalTradesToSync = newTrades.length;
       }
 
-      
-      const MAX_TRADES_PER_SYNC = 500; 
+      const MAX_TRADES_PER_SYNC = 500;
       const trades =
         newTrades.length > MAX_TRADES_PER_SYNC
           ? newTrades.slice(0, MAX_TRADES_PER_SYNC)
@@ -1012,7 +952,7 @@ export class BackendIntegrationService {
           const progressPct = Math.round(
             (this.tradesProcessedSoFar / this.totalTradesToSync) * 100
           );
-          new Notice(
+          notify(
             t('backend.notice.sync-batch-progress', {
               count: String(MAX_TRADES_PER_SYNC),
               progress: String(progressPct),
@@ -1022,7 +962,7 @@ export class BackendIntegrationService {
         }
       } else if (newTrades.length === 0 && allTrades.length > 0) {
         if (showUserFeedback && this.settings.showSyncNotifications) {
-          new Notice(
+          notify(
             t('backend.notice.all-trades-synced', {
               count: String(allTrades.length),
             })
@@ -1030,21 +970,16 @@ export class BackendIntegrationService {
         }
       }
 
-      
       await this.tradeSyncService.buildTradeFileCache();
 
-      
       const errors: string[] = [];
 
-      
       if (session.cancelled) {
         return this.finishCancelledSync(session);
       }
 
-      
       const detectedAccounts = new Set<string>();
       for (const trade of trades) {
-        
         if (
           trade.mt_account_number &&
           typeof trade.mt_account_number === 'string'
@@ -1053,11 +988,9 @@ export class BackendIntegrationService {
         }
       }
 
-      
       const newAccounts =
         this.accountManagementService.checkForNewAccounts(detectedAccounts);
 
-      
       if (newAccounts.length > 0) {
         const tradeSampleByAccountId = new Map<string, Trade>();
         for (const trade of trades) {
@@ -1075,7 +1008,6 @@ export class BackendIntegrationService {
             return this.finishCancelledSync(session);
           }
 
-          
           const tradeSample = tradeSampleByAccountId.get(newAccountId);
           const defaultDisplayName =
             tradeSample?.mt_account_display_name || `Account-${newAccountId}`;
@@ -1083,11 +1015,10 @@ export class BackendIntegrationService {
           const accountInfo: AccountInfo = {
             accountId: newAccountId,
             displayName: defaultDisplayName,
-            brokerName: 'MetaTrader', 
+            brokerName: 'MetaTrader',
             firstSeen: tradeSample?.entry_time || new Date().toISOString(),
           };
 
-          
           const userDecision = await new Promise<{
             action: 'create' | 'link' | 'default' | 'cancel';
             displayName?: string;
@@ -1112,7 +1043,6 @@ export class BackendIntegrationService {
                 }
               },
               () => {
-                
                 resolve({ action: 'cancel' });
               }
             );
@@ -1125,18 +1055,13 @@ export class BackendIntegrationService {
             return this.finishCancelledSync(session);
           }
 
-          
           if (userDecision.action === 'cancel') {
-            
-            
             return this.finishCancelledSync(session);
           }
 
           let finalDisplayName = defaultDisplayName;
 
           if (userDecision.action === 'link' && userDecision.linkToPath) {
-            
-            
             await this.accountManagementService.createAccountMapping(
               newAccountId,
               userDecision.linkToPath
@@ -1144,7 +1069,7 @@ export class BackendIntegrationService {
             if (session.cancelled) {
               return this.finishCancelledSync(session);
             }
-            continue; 
+            continue;
           } else if (
             userDecision.action === 'create' &&
             userDecision.displayName
@@ -1152,7 +1077,6 @@ export class BackendIntegrationService {
             finalDisplayName = userDecision.displayName;
           }
 
-          
           await this.accountManagementService.createAccountMapping(
             newAccountId,
             finalDisplayName
@@ -1161,11 +1085,9 @@ export class BackendIntegrationService {
             return this.finishCancelledSync(session);
           }
 
-          
           if (this.plugin.accountPageService) {
             try {
               accountInfo.displayName = finalDisplayName;
-              
               const availableAccountTypes =
                 this.plugin.optionsService?.getOptions(
                   OptionType.ACCOUNT_TYPE
@@ -1181,7 +1103,7 @@ export class BackendIntegrationService {
                   name: finalDisplayName,
                   accountType: userDecision.accountType || defaultAccountType,
                   createdDate: new Date(),
-                  initialBalance: 0, 
+                  initialBalance: 0,
                 }
               );
 
@@ -1190,7 +1112,7 @@ export class BackendIntegrationService {
               }
 
               if (showUserFeedback && this.settings.showSyncNotifications) {
-                new Notice(
+                notify(
                   t('backend.notice.account-created', {
                     name: finalDisplayName,
                   })
@@ -1209,13 +1131,10 @@ export class BackendIntegrationService {
         }
       }
 
-      
       let newFiles = 0;
       let updatedFiles = 0;
       let failedTradeWriteCount = 0;
       const importedFiles: MetaTraderSyncResult['importedTrades'] = [];
-      
-      
       const finishCancelledWrites = (): SyncResponse => {
         session.importedTrades.push(...importedFiles);
         session.failedTradeWriteCount += failedTradeWriteCount;
@@ -1262,7 +1181,6 @@ export class BackendIntegrationService {
             });
           }
 
-          
           if (tradeTime > 1000) {
             console.warn(
               `Slow trade processing: ${trade.symbol} ${trade.id} took ${tradeTime}ms (result: ${result.status})`
@@ -1281,20 +1199,16 @@ export class BackendIntegrationService {
         return finishCancelledWrites();
       }
 
-      
       this.settings.lastSyncTime = new Date().toISOString();
       this.settings.syncCount = (this.settings.syncCount || 0) + 1;
       await this.plugin.saveSettings();
 
-      
       if (this.plugin.accountPageService && trades.length > 0) {
         try {
           const accountRefreshStartTime = Date.now();
 
-          
           this.tradeSyncService.clearTradeFileCache();
 
-          
           const accountNames = new Set<string>();
           for (const trade of trades) {
             if (trade.mt_account_number) {
@@ -1306,7 +1220,6 @@ export class BackendIntegrationService {
                 `Account-${trade.mt_account_number}`;
               accountNames.add(accountName);
             } else {
-              
               console.warn(
                 `Trade ${trade.id} missing mt_account_number - using fallback account name`
               );
@@ -1318,7 +1231,6 @@ export class BackendIntegrationService {
             `Batch refreshing ${accountNames.size} accounts after sync of ${trades.length} trades`
           );
 
-          
           await this.plugin.accountPageService.refreshAccountData();
 
           const accountRefreshTime = Date.now() - accountRefreshStartTime;
@@ -1326,7 +1238,6 @@ export class BackendIntegrationService {
             `Account refresh completed in ${accountRefreshTime}ms for ${accountNames.size} accounts`
           );
 
-          
           eventBus.publish('account:changed', {
             action: 'batch-updated',
             accountNames: Array.from(accountNames),
@@ -1342,7 +1253,6 @@ export class BackendIntegrationService {
         }
       }
 
-      
       this.tradesProcessedSoFar += trades.length;
 
       const syncResponse = this.accumulateSyncBatchResult(
@@ -1362,14 +1272,12 @@ export class BackendIntegrationService {
         return this.finishCancelledSync(session);
       }
 
-      
       if (hasMoreToSync && !session.cancelled) {
-        
         if (showUserFeedback && this.settings.showSyncNotifications) {
           const progressPct = Math.round(
             (this.tradesProcessedSoFar / this.totalTradesToSync) * 100
           );
-          new Notice(
+          notify(
             t('backend.notice.batch-complete', {
               processed: String(this.tradesProcessedSoFar),
               total: String(this.totalTradesToSync),
@@ -1378,13 +1286,10 @@ export class BackendIntegrationService {
           );
         }
 
-        
         this.autoContinueTimeoutId = window.setTimeout(() => {
-          
           const timeoutId = this.autoContinueTimeoutId;
           this.autoContinueTimeoutId = null;
 
-          
           if (!session.cancelled && timeoutId !== null) {
             logger.debug('Auto-continuing sync with next batch...');
             this.forceSync(true, false, { showUserFeedback }).catch((error) => {
@@ -1397,7 +1302,6 @@ export class BackendIntegrationService {
         return isAutoContinue ? syncResponse : await session.completion;
       }
 
-      
       const operationResultAccepted = this.recordSyncSessionOperationResult(
         session,
         syncResponse
@@ -1420,14 +1324,13 @@ export class BackendIntegrationService {
             accounts: String(accountCount),
           });
           if (!operationResultAccepted) {
-            new Notice(message);
+            notify(message);
           }
         } else {
-          new Notice(t('backend.notice.sync-complete-no-trades'));
+          notify(t('backend.notice.sync-complete-no-trades'));
         }
       }
 
-      
       return this.finishSyncSession(session, syncResponse);
     } catch (error) {
       if (session.cancelled) {
@@ -1436,25 +1339,21 @@ export class BackendIntegrationService {
 
       console.error('Force sync failed:', error);
       if (showUserFeedback) {
-        new Notice(
-          t('backend.notice.sync-failed', { error: getErrorMessage(error) })
-        );
+        notifyError(t('backend.notice.sync-failed'), error);
       }
 
       return this.finishFailedSyncSession(session, error);
     }
   }
 
-  
   async getSyncStatus(): Promise<SyncStatus | null> {
-    
     const url = ApiClient.buildUrl('/api/v1/obsidian/status');
     const result = await ApiClient.makeRequest<SyncStatus>(
       url,
       {
         method: 'GET',
         headers: {
-          'x-endpoint': '/api/v1/obsidian/status', 
+          'x-endpoint': '/api/v1/obsidian/status',
         },
       },
       'sync status'
@@ -1467,7 +1366,6 @@ export class BackendIntegrationService {
     return null;
   }
 
-  
   async checkForNewTrades(): Promise<void> {
     if (!this.settings.syncEnabled) {
       return;
@@ -1479,18 +1377,14 @@ export class BackendIntegrationService {
     }
 
     try {
-      
-      
       await this.forceSync(false, true);
     } catch (error) {
       console.error('Check for new trades failed:', error);
 
-      
       throw error;
     }
   }
 
-  
   private startAutoSync(): void {
     if (this.syncIntervalId) {
       window.clearInterval(this.syncIntervalId);
@@ -1499,36 +1393,29 @@ export class BackendIntegrationService {
     const intervalMs = AUTO_CHECK_INTERVAL_MINUTES * 60 * 1000;
     this.syncIntervalId = this.plugin.registerInterval(
       window.setInterval(() => {
-        
         void this.debouncedCheckForNewTrades();
       }, intervalMs)
     );
   }
 
-  
   private stopAutoSync(): void {
     if (this.syncIntervalId) {
       window.clearInterval(this.syncIntervalId);
       this.syncIntervalId = null;
     }
 
-    
-    
     if (!this.activeSyncSession && !this.pendingSyncSession) {
       this.debouncedForceSync.cancel();
     }
     this.debouncedCheckForNewTrades.cancel();
   }
 
-  
   async updateSettings(
     newSettings: Partial<BackendIntegrationSettings>
   ): Promise<void> {
     const oldSettings = { ...this.settings };
     Object.assign(this.settings, newSettings);
 
-    
-    
     await this.plugin.saveSettings();
 
     if (oldSettings.syncEnabled !== this.settings.syncEnabled) {
@@ -1538,20 +1425,16 @@ export class BackendIntegrationService {
     this.reconcileAutoSyncState();
   }
 
-  
   private async getFTPUserAccountId(): Promise<number | null> {
-    
     if (this.settings.ftpUserId) {
       return this.settings.ftpUserId;
     }
 
-    
     const ftpUsername = this.settings.ftpUsername;
     if (ftpUsername) {
       const credentials =
         await this.ftpManagementService.getFTPCredentials(ftpUsername);
       if (credentials && credentials.user_id) {
-        
         this.settings.ftpUserId = credentials.user_id;
         await this.updateSettings({ ftpUserId: credentials.user_id });
         return credentials.user_id;
@@ -1587,25 +1470,22 @@ export class BackendIntegrationService {
 
     let frontmatterUpdated = false;
 
-    await this.plugin.app.fileManager.processFrontMatter(
-      abstractFile,
-      (frontmatter) => {
-        if (!isRecord(frontmatter)) return;
-        const frontmatterRecord = frontmatter;
-        if (isTradeIdentityEligibleNote(frontmatterRecord, abstractFile.path)) {
-          const identityResult =
-            ensureTradeIdentityFrontmatter(frontmatterRecord);
-          frontmatterUpdated = frontmatterUpdated || identityResult.changed;
-        }
-        if (
-          isTradeIdentityEligibleNote(frontmatterRecord, abstractFile.path) &&
-          !frontmatterRecord.backendTradeId
-        ) {
-          frontmatterRecord.backendTradeId = backendTradeId;
-          frontmatterUpdated = true;
-        }
+    await processFrontmatter(this.plugin.app, abstractFile, (frontmatter) => {
+      if (!isRecord(frontmatter)) return;
+      const frontmatterRecord = frontmatter;
+      if (isTradeIdentityEligibleNote(frontmatterRecord, abstractFile.path)) {
+        const identityResult =
+          ensureTradeIdentityFrontmatter(frontmatterRecord);
+        frontmatterUpdated = frontmatterUpdated || identityResult.changed;
       }
-    );
+      if (
+        isTradeIdentityEligibleNote(frontmatterRecord, abstractFile.path) &&
+        !frontmatterRecord.backendTradeId
+      ) {
+        frontmatterRecord.backendTradeId = backendTradeId;
+        frontmatterUpdated = true;
+      }
+    });
 
     if (frontmatterUpdated) {
       await forceMetadataCacheRefresh(this.plugin.app, abstractFile);
@@ -1973,9 +1853,7 @@ export class BackendIntegrationService {
       TradeMetadata,
       'tradeId' | 'schemaVersion' | 'riskAmount'
     >,
-    
     userOwnedStopLosses?: StopLossTarget[],
-    
     userOwnedTakeProfits?: TakeProfitTarget[]
   ): Promise<TradeData> {
     const entryTime = safeParseDateValue(trade.entry_time);
@@ -2032,7 +1910,6 @@ export class BackendIntegrationService {
     const account = [fallbackName];
     const accountId = trade.mt_account_number || undefined;
 
-    
     const setupNames = normalizeTradeSelectionForWrite(
       trade.setup ?? [],
       'setup'
@@ -2188,9 +2065,6 @@ export class BackendIntegrationService {
       mapped.tradeId = backendTradeId;
     }
 
-    
-    
-    
     if (
       typeof currentTrade?.riskAmount === 'number' &&
       Number.isFinite(currentTrade.riskAmount) &&
@@ -2269,13 +2143,11 @@ export class BackendIntegrationService {
     await forceMetadataCacheRefresh(this.plugin.app, abstractFile);
   }
 
-  
   private async createTradeFile(
     trade: Trade
   ): Promise<
     { status: 'created' | 'updated'; filePath: string } | { status: 'skipped' }
   > {
-    
     const existingPath = this.tradeSyncService.getValidatedFilePathForTrade(
       trade.id
     );
@@ -2292,7 +2164,6 @@ export class BackendIntegrationService {
       }
     }
 
-    
     const entryTime = safeParseDateValue(trade.entry_time);
     if (!entryTime) {
       console.error(
@@ -2358,7 +2229,6 @@ export class BackendIntegrationService {
     return { status: 'created', filePath };
   }
 
-  
   private async updateExistingTradeFile(
     file: TFile,
     trade: Trade
@@ -2543,19 +2413,16 @@ export class BackendIntegrationService {
 
     const tradeService = this.plugin.tradeService;
     if (!tradeService) {
-      await this.plugin.app.fileManager.processFrontMatter(
-        file,
-        (frontmatter) => {
-          if (!isRecord(frontmatter)) return;
-          const frontmatterRecord = frontmatter;
-          if (nextMTComment === undefined) {
-            delete frontmatterRecord.mtComment;
-            return;
-          }
-
-          frontmatterRecord.mtComment = nextMTComment;
+      await processFrontmatter(this.plugin.app, file, (frontmatter) => {
+        if (!isRecord(frontmatter)) return;
+        const frontmatterRecord = frontmatter;
+        if (nextMTComment === undefined) {
+          delete frontmatterRecord.mtComment;
+          return;
         }
-      );
+
+        frontmatterRecord.mtComment = nextMTComment;
+      });
 
       await forceMetadataCacheRefresh(this.plugin.app, file);
       eventBus.publish('trade:changed', {
@@ -2597,30 +2464,24 @@ export class BackendIntegrationService {
     return 'updated';
   }
 
-  
   async getFTPCredentials(username: string): Promise<FTPCredentials | null> {
     return this.ftpManagementService.getFTPCredentials(username);
   }
 
-  
   async resetFTPPassword(userId: string): Promise<FTPCredentials | null> {
     return this.ftpManagementService.resetFTPPassword(userId);
   }
 
-  
   async fetchUserAccounts(options?: {
     status?: 'active' | 'ignored';
   }): Promise<AccountInfo[]> {
-    
     return await this.accountManagementService.fetchUserAccounts(options);
   }
 
-  
   async updateAccountDisplayName(
     accountId: string,
     displayName: string
   ): Promise<boolean> {
-    
     const userId =
       this.settings.userId ??
       (this.settings.ftpUserId !== undefined
@@ -2644,12 +2505,9 @@ export class BackendIntegrationService {
     this.invalidateSyncedAccountDisplayNameCache();
   }
 
-  
   getAccountDisplayName(accountId: string): string {
     return this.accountManagementService.getAccountDisplayName(accountId);
   }
-
-  
 
   async getAccountTrades(
     accountId: string,
@@ -2665,7 +2523,6 @@ export class BackendIntegrationService {
     );
   }
 
-  
   async createOrGetFTPUser(): Promise<FTPProvisionedCredentials | null> {
     return this.ftpManagementService.createOrGetFTPUser();
   }
@@ -2807,22 +2664,19 @@ export class BackendIntegrationService {
   ): Promise<boolean> {
     let didUpdate = false;
 
-    await this.plugin.app.fileManager.processFrontMatter(
-      file,
-      (frontmatter) => {
-        if (!isRecord(frontmatter)) return;
-        const frontmatterRecord = frontmatter;
-        if (isTradeIdentityEligibleNote(frontmatterRecord, file.path)) {
-          ensureTradeIdentityFrontmatter(frontmatterRecord);
-        }
-
-        const mutationResult = this.applyAccountRelinkToMutableRecord(
-          frontmatterRecord,
-          context
-        );
-        didUpdate = mutationResult.didUpdate;
+    await processFrontmatter(this.plugin.app, file, (frontmatter) => {
+      if (!isRecord(frontmatter)) return;
+      const frontmatterRecord = frontmatter;
+      if (isTradeIdentityEligibleNote(frontmatterRecord, file.path)) {
+        ensureTradeIdentityFrontmatter(frontmatterRecord);
       }
-    );
+
+      const mutationResult = this.applyAccountRelinkToMutableRecord(
+        frontmatterRecord,
+        context
+      );
+      didUpdate = mutationResult.didUpdate;
+    });
 
     return didUpdate;
   }
@@ -2897,7 +2751,6 @@ export class BackendIntegrationService {
     }
   }
 
-  
   async updateAccountMapping(
     mtAccountId: string,
     newDisplayName: string,
@@ -2915,13 +2768,11 @@ export class BackendIntegrationService {
     this.invalidateSyncedAccountDisplayNameCache();
   }
 
-  
   async updateAccountMappings(accounts: AccountInfo[]): Promise<void> {
     await this.accountManagementService.updateAccountMappings(accounts);
     this.invalidateSyncedAccountDisplayNameCache();
   }
 
-  
   async relinkAccountTrades(
     _mtAccountId: string,
     oldAccountName: string,
@@ -2948,7 +2799,6 @@ export class BackendIntegrationService {
     const normalizeAccountName = (value: string | undefined): string =>
       value?.trim().toLowerCase() || '';
 
-    
     if (
       normalizeAccountName(oldAccountName) ===
         normalizeAccountName(newAccountName) &&
@@ -2999,7 +2849,6 @@ export class BackendIntegrationService {
     };
 
     try {
-      
       const tradeFiles = this.plugin.app.vault
         .getMarkdownFiles()
         .filter(
@@ -3159,9 +3008,9 @@ export class BackendIntegrationService {
           );
 
           if (!extractedTradeData) {
-            await forceMetadataCacheRefresh(this.plugin.app, file).catch(() => {
-              // intentional
-            });
+            await forceMetadataCacheRefresh(this.plugin.app, file).catch(
+              () => {}
+            );
             extractedTradeData = await extractCanonicalTradeData(
               tradeService,
               file
@@ -3247,13 +3096,11 @@ export class BackendIntegrationService {
         }
       }
 
-      
       if (this.plugin.accountPageService) {
         try {
           await this.plugin.accountPageService.refreshAccountData();
 
           if (!suppressPostRelinkEvents) {
-            
             eventBus.publish('account:changed', {
               action: 'updated',
               accountName: oldAccountName,
@@ -3280,7 +3127,6 @@ export class BackendIntegrationService {
     return { updatedCount, errors, updatedFilePaths };
   }
 
-  
   async requestForceSync(): Promise<SyncResponse | null> {
     this.pendingForceSyncRequests += 1;
     try {
@@ -3291,12 +3137,10 @@ export class BackendIntegrationService {
     }
   }
 
-  
   async requestCheckForNewTrades(): Promise<void> {
     return this.debouncedCheckForNewTrades();
   }
 
-  
   async forceSyncImmediate(
     options: {
       showUserFeedback?: boolean;
@@ -3308,7 +3152,7 @@ export class BackendIntegrationService {
     const ownerUserId = getTradeProjectionOwnerId(this.plugin);
     if (this.syncMutex.isLocked()) {
       if (showUserFeedback) {
-        new Notice(t('backend.notice.sync-in-progress'));
+        notify(t('backend.notice.sync-in-progress'));
       }
       return null;
     }
@@ -3334,14 +3178,12 @@ export class BackendIntegrationService {
       : null;
   }
 
-  
   public addBatchModifiedFiles(filePaths: string[]): void {
     filePaths.forEach((path) => {
       this.fileWatcherService.batchModifiedFiles.add(path);
     });
   }
 
-  
   public removeBatchModifiedFiles(filePaths: string[]): void {
     filePaths.forEach((path) => {
       this.fileWatcherService.batchModifiedFiles.delete(path);
@@ -3356,7 +3198,6 @@ export class BackendIntegrationService {
     this.fileWatcherService.cancelIgnoredModify(filePath);
   }
 
-  
   cleanup(): void {
     window.removeEventListener(
       'journalit:subscription-changed',
@@ -3366,7 +3207,6 @@ export class BackendIntegrationService {
     this.stopAutoSync();
     this.fileWatcherService.clearProcessedFiles();
 
-    
     this.tradeSyncService.cleanup();
 
     const session = this.activeSyncSession ?? this.pendingSyncSession;
@@ -3374,14 +3214,11 @@ export class BackendIntegrationService {
       this.cancelSyncSession(session, false);
     }
 
-    
-    
     if (!this.activeSyncSession && !this.pendingSyncSession) {
       this.debouncedForceSync.cancel();
     }
     this.debouncedCheckForNewTrades.cancel();
 
-    
     if (this.autoContinueTimeoutId !== null) {
       window.clearTimeout(this.autoContinueTimeoutId);
       this.autoContinueTimeoutId = null;

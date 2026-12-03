@@ -1,5 +1,3 @@
-
-
 import {
   createDateWithoutTime,
   formatLocalDateString,
@@ -30,7 +28,6 @@ const isRollingDatePreset = (value: unknown): value is RollingDatePreset =>
 
 export interface DatePresetSelection {
   preset: RollingDatePreset;
-  
   asOf: string;
 }
 
@@ -43,7 +40,6 @@ interface DatedFilters {
 
 const DAY_KEY_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
 
-
 function parseDayKey(key: string): Date | null {
   const match = DAY_KEY_PATTERN.exec(key);
   if (!match) return null;
@@ -54,7 +50,6 @@ function parseDayKey(key: string): Date | null {
   );
   return formatLocalDateString(date) === key ? date : null;
 }
-
 
 function getDatePresetRange(
   preset: RollingDatePreset,
@@ -91,7 +86,6 @@ function getDatePresetRange(
   ];
 }
 
-
 export function selectDatePreset(
   preset: RollingDatePreset,
   weekStartDay: WeekStartDaySetting,
@@ -106,7 +100,6 @@ export function selectDatePreset(
 const sameLocalDay = (date: Date | null, expected: Date): boolean =>
   date !== null &&
   formatLocalDateString(date) === formatLocalDateString(expected);
-
 
 export function activeDatePreset(
   filters: DatedFilters,
@@ -123,7 +116,6 @@ export function activeDatePreset(
     : null;
 }
 
-
 export function rollDatePreset<T extends DatedFilters>(
   filters: T,
   weekStartDay: WeekStartDaySetting,
@@ -135,7 +127,6 @@ export function rollDatePreset<T extends DatedFilters>(
   if (filters.datePreset.asOf === formatLocalDateString(now)) return filters;
   return { ...filters, ...selectDatePreset(preset, weekStartDay, now) };
 }
-
 
 export function normalizeDatePresetSelection(
   value: unknown

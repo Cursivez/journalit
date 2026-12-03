@@ -17,12 +17,10 @@ export class SetupDefinitionProjectionError extends Error {
   }
 }
 
-
 export interface SetupDefinitionExtras {
   readonly revision: string;
   readonly linkedNotes: readonly SetupLinkedNote[];
 }
-
 
 export function projectSetupDefinitions(
   setups: readonly Setup[],
@@ -68,8 +66,6 @@ export function projectSetupDefinitions(
       )
     )
       throw new SetupDefinitionProjectionError('limit_exceeded');
-    
-    
     const groupIds = new Set(setup.ruleGroups.map((group) => group.id));
     for (const rule of setup.rules) {
       if (

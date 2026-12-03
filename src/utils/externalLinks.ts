@@ -1,7 +1,6 @@
-
-
-import { Notice, Platform } from 'obsidian';
+import { Platform } from 'obsidian';
 import { t } from '../lang/helpers';
+import { notify, notifyError } from './notify';
 
 const DEFAULT_ALLOWED_HOSTNAMES = [
   'journalit.co',
@@ -28,16 +27,15 @@ function openObsidianProtocolLink(uri: string): void {
       '[ExternalLinks] Failed to open Obsidian protocol URI:',
       error
     );
-    new Notice(
-      t('onboarding.activation.notice.popup-blocked-manual', { url: uri }),
-      5000
+    notify(
+      t('onboarding.activation.notice.popup-blocked-manual', { url: uri })
     );
   }
 }
 
 export function openObsidianPluginPage(pluginId: string): void {
   if (!OBSIDIAN_PLUGIN_ID_PATTERN.test(pluginId)) {
-    new Notice(t('onboarding.activation.notice.invalid-url'), 5000);
+    notifyError(t('onboarding.activation.notice.invalid-url'));
     return;
   }
 
@@ -88,17 +86,17 @@ export function openExternalUrl(
   try {
     parsedUrl = new URL(url);
   } catch {
-    new Notice(t('onboarding.activation.notice.invalid-url'), 5000);
+    notifyError(t('onboarding.activation.notice.invalid-url'));
     return;
   }
 
   if (parsedUrl.protocol !== 'https:') {
-    new Notice(t('onboarding.activation.notice.invalid-url'), 5000);
+    notifyError(t('onboarding.activation.notice.invalid-url'));
     return;
   }
 
   if (!allowedHostnames.includes(parsedUrl.hostname)) {
-    new Notice(t('onboarding.activation.notice.invalid-url'), 5000);
+    notifyError(t('onboarding.activation.notice.invalid-url'));
     return;
   }
 
@@ -134,10 +132,7 @@ export function openExternalUrl(
       if (options.onPopupBlocked) {
         void options.onPopupBlocked(url);
       } else {
-        new Notice(
-          t('onboarding.activation.notice.popup-blocked-manual', { url }),
-          5000
-        );
+        notify(t('onboarding.activation.notice.popup-blocked-manual', { url }));
       }
     }
   } catch (error) {
@@ -145,10 +140,7 @@ export function openExternalUrl(
     if (options.onPopupBlocked) {
       void options.onPopupBlocked(url);
     } else {
-      new Notice(
-        t('onboarding.activation.notice.popup-blocked-manual', { url }),
-        5000
-      );
+      notify(t('onboarding.activation.notice.popup-blocked-manual', { url }));
     }
   }
 }

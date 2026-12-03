@@ -3,7 +3,6 @@ import type { ItemView, View } from 'obsidian';
 type ExportAction = (checking: boolean) => boolean;
 const actions = new WeakMap<View, ExportAction>();
 
-
 export function registerTradeLogExportAction(
   view: ItemView,
   action: ExportAction

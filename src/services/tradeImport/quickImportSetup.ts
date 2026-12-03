@@ -24,7 +24,6 @@ export interface TradeImportQuickSetup {
   state: TradeImportQuickSetupState;
   source: TradeImportQuickSetupSource;
   accountName: string;
-  
   accountNames: string[];
   broker: string;
   brokerLabel: string;

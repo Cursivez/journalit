@@ -1,9 +1,6 @@
-
-
 const CANONICAL_UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const NIL_UUID = '00000000-0000-0000-0000-000000000000';
-
 
 export function isCanonicalNonNilUuid(value: unknown): value is string {
   return (
@@ -13,25 +10,19 @@ export function isCanonicalNonNilUuid(value: unknown): value is string {
   );
 }
 
-
 export function generateUUID(): string {
-  
   if (typeof crypto !== 'undefined' && crypto.randomUUID) {
     return crypto.randomUUID();
   }
 
-  
   if (typeof crypto !== 'undefined' && crypto.getRandomValues) {
     const bytes = new Uint8Array(16);
     crypto.getRandomValues(bytes);
 
-    
     bytes[6] = (bytes[6] & 0x0f) | 0x40;
 
-    
     bytes[8] = (bytes[8] & 0x3f) | 0x80;
 
-    
     const hex = Array.from(bytes, (byte) =>
       byte.toString(16).padStart(2, '0')
     ).join('');

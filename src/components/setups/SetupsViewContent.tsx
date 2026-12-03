@@ -1,4 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  usePersistedViewFilter,
+  writeViewFilters,
+} from '../../hooks/usePersistedViewFilter';
 import type { Component } from 'obsidian';
 
 import type JournalitPlugin from '../../main';
@@ -17,7 +21,9 @@ import {
   SETUPS_COUNT_CONTEXT_KEY,
   SETUPS_DETAIL_GUIDE_ID,
   SETUPS_MAIN_GUIDE_ID,
+  SETUPS_WHATS_NEW_MISTAKES_GUIDE_ID,
 } from '../../guides/setupsGuideIds';
+import { isSetupsMistakesWhatsNewEligible } from '../../guides/setupsWhatsNewMistakesGuide';
 import type { EventName } from '../../services/events';
 import type { Setup, SetupMetricsResult } from '../../services/setup/types';
 import type { SetupService } from '../../services/setup/SetupService';
@@ -35,7 +41,7 @@ import {
 import { SetupOverviewPage } from './SetupOverviewPage';
 import { SetupViewSkeleton } from './SetupViewSkeleton';
 import { buildSetupTradeIndex, getCompletenessBadges } from './setupsViewModel';
-import { EMPTY_SETUP_METRICS, type SetupOutcome } from './setupOverviewScope';
+import { EMPTY_SETUP_METRICS } from './setupOverviewScope';
 import type {
   SetupOutcomeMetricsSource,
   SetupTradeIndex,
@@ -57,6 +63,17 @@ import {
   fetchBreakEvenAccountBalanceLookup,
 } from '../../services/trade/core/BreakEvenAccountBalance';
 import { Button } from '../ui/Button';
+import {
+  normalizeHomePeriodSelection,
+  type HomePeriodSelection,
+} from '../../settings/homePeriod';
+import { getTradingDay } from '../../utils/tradingDayUtils';
+import { getWeekStartDaySetting } from '../../utils/dateUtils';
+import {
+  filterSetupTradesToPeriod,
+  getSetupPeriodDateRange,
+  type SetupPeriodContext,
+} from './setupPeriod';
 
 export type { SetupsViewState } from './setupsViewTypes';
 
@@ -67,6 +84,8 @@ interface SetupsViewContentProps {
   onStateChange: (state: SetupsViewState) => void;
 }
 
+const SETUPS_FILTERS_EVENT = 'setups:filters-changed';
+
 const SETUPS_VIEW_REFRESH_EVENTS: EventName[] = [
   'setup:changed',
   'trade-data:changed',
@@ -74,21 +93,16 @@ const SETUPS_VIEW_REFRESH_EVENTS: EventName[] = [
   'backtest-trade:changed',
   'options:changed',
   'settings:changed',
-  
   'account:changed',
 ];
-
 
 interface SetupsLoadedData {
   setupService: SetupService;
   setups: Setup[];
-  
   trades: Array<Record<string, unknown>>;
   classifyOutcome: SetupTradeOutcomeClassifier;
   defaultRiskAmount: number | undefined;
   analyticsDateBasis: AnalyticsDateBasis;
-  
-  opportunityStatsBySetupId: Record<string, SetupOpportunityStats>;
 }
 
 interface SetupsDataState {
@@ -115,42 +129,78 @@ const EMPTY_SETUPS_VIEW_DATA: SetupsViewData = {
   outcomeMetrics: () => ({ metricsBySetupId: new Map(), tradeCount: 0 }),
 };
 
-
 function createOutcomeMetricsSource(
   loaded: SetupsLoadedData,
+  trades: SetupsLoadedData['trades'],
   tradeTypes: ReadonlySet<SetupTradeType>
 ): SetupOutcomeMetricsSource {
-  const cache = new Map<SetupOutcome, SetupMetricsResult>();
+  const cache = new Map<string, SetupMetricsResult>();
   return (outcome) => {
-    const cached = cache.get(outcome);
+    const key = outcome.join(',');
+    const cached = cache.get(key);
     if (cached) return cached;
     const metrics = loaded.setupService.getAllSetupMetricsFromTradeData(
       loaded.setups,
-      loaded.trades,
+      trades,
       loaded.classifyOutcome,
       outcome,
       tradeTypes
     );
-    cache.set(outcome, metrics);
+    cache.set(key, metrics);
     return metrics;
   };
 }
 
+function tradedSetupIdsOf(
+  metricsBySetupId: SetupMetricsResult['metricsBySetupId']
+): Set<string> {
+  const ids = new Set<string>();
+  for (const [id, metrics] of metricsBySetupId) {
+    if (metrics.totalTrades > 0) ids.add(id);
+  }
+  return ids;
+}
 
 function buildSetupsViewData(
   loaded: SetupsLoadedData,
-  selectedTradeTypes: readonly SetupTradeType[]
+  selectedTradeTypes: readonly SetupTradeType[],
+  period: HomePeriodSelection,
+  periodContext: Omit<SetupPeriodContext, 'analyticsDateBasis' | 'tradeTypes'>
 ): SetupsViewData {
   const tradeTypes = new Set(selectedTradeTypes);
-  const { setups, trades, classifyOutcome } = loaded;
+  const { setups, classifyOutcome } = loaded;
+  const trades = filterSetupTradesToPeriod(loaded.trades, period, {
+    ...periodContext,
+    analyticsDateBasis: loaded.analyticsDateBasis,
+    tradeTypes,
+  });
+  const opportunityStatsBySetupId: Record<string, SetupOpportunityStats> =
+    buildSetupOpportunityStats(
+      setups,
+      trades,
+      classifyOutcome,
+      loaded.defaultRiskAmount
+    );
   const { metricsBySetupId } =
     loaded.setupService.getAllSetupMetricsFromTradeData(
       setups,
       trades,
       classifyOutcome,
-      'all',
+      [],
       tradeTypes
     );
+  const tradedSetupIds =
+    trades === loaded.trades
+      ? null
+      : tradedSetupIdsOf(
+          loaded.setupService.getAllSetupMetricsFromTradeData(
+            setups,
+            loaded.trades,
+            classifyOutcome,
+            [],
+            tradeTypes
+          ).metricsBySetupId
+        );
   const advancedAnalytics = buildSetupAdvancedAnalytics(
     setups,
     trades,
@@ -158,13 +208,18 @@ function buildSetupsViewData(
     tradeTypes
   );
   return {
-    viewModels: setups.map((setup) => ({
-      setup,
-      metrics: metricsBySetupId.get(setup.id) ?? EMPTY_SETUP_METRICS,
-      advancedAnalytics: advancedAnalytics.bySetup[setup.id],
-      opportunityStats: loaded.opportunityStatsBySetupId[setup.id],
-      completenessBadges: getCompletenessBadges(setup),
-    })),
+    viewModels: setups.map((setup) => {
+      const metrics = metricsBySetupId.get(setup.id) ?? EMPTY_SETUP_METRICS;
+      return {
+        setup,
+        metrics,
+        tradedOutsideRange:
+          metrics.totalTrades === 0 && (tradedSetupIds?.has(setup.id) ?? false),
+        advancedAnalytics: advancedAnalytics.bySetup[setup.id],
+        opportunityStats: opportunityStatsBySetupId[setup.id],
+        completenessBadges: getCompletenessBadges(setup),
+      };
+    }),
     tradeIndex: buildSetupTradeIndex(
       setups,
       trades,
@@ -173,10 +228,9 @@ function buildSetupsViewData(
       classifyOutcome,
       tradeTypes
     ),
-    outcomeMetrics: createOutcomeMetricsSource(loaded, tradeTypes),
+    outcomeMetrics: createOutcomeMetricsSource(loaded, trades, tradeTypes),
   };
 }
-
 
 async function loadBreakEvenBalanceAttacher(
   plugin: JournalitPlugin
@@ -200,16 +254,24 @@ function isTradeRecord<T>(value: T): value is T & Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-
-const SetupsGuideResolution: React.FC<{ page: SetupsViewState['page'] }> = ({
-  page,
-}) => {
+const SetupsGuideResolution: React.FC<{
+  plugin: JournalitPlugin;
+  page: SetupsViewState['page'];
+}> = ({ plugin, page }) => {
+  const isMistakesWhatsNewEligible = isSetupsMistakesWhatsNewEligible(
+    plugin.viewGuideService?.getPersistedGuideState(SETUPS_MAIN_GUIDE_ID) ??
+      null
+  );
   const contextualGuides = useMemo(
     () => [
       { guideId: SETUPS_DETAIL_GUIDE_ID, active: page === 'detail' },
       { guideId: SETUPS_COMPARE_GUIDE_ID, active: page === 'compare' },
+      {
+        guideId: SETUPS_WHATS_NEW_MISTAKES_GUIDE_ID,
+        active: page === 'overview' && isMistakesWhatsNewEligible,
+      },
     ],
-    [page]
+    [isMistakesWhatsNewEligible, page]
   );
   useContextualGuideResolution({
     baseGuideId: SETUPS_MAIN_GUIDE_ID,
@@ -309,7 +371,9 @@ const SetupsCompareRoute: React.FC<{
     );
   return (
     <>
-      {hasValidComparison && <SetupsGuideResolution page="compare" />}
+      {hasValidComparison && (
+        <SetupsGuideResolution plugin={plugin} page="compare" />
+      )}
       <SetupComparePage
         displayRMultiples={plugin.settings.trade?.displayRMultiples ?? false}
         viewModels={viewModels}
@@ -334,25 +398,57 @@ const SetupsViewBody: React.FC<SetupsViewContentProps> = ({
     INITIAL_SETUPS_DATA_STATE
   );
   const { loaded, loadError, hasLoadedData } = dataState;
-  const [tradeTypes, setTradeTypes] = useState<SetupTradeType[]>(() =>
-    normalizeSetupTradeTypes(
-      plugin.uiStateManager.getState().setupOverviewTradeTypes
-    )
+  const { uiStateManager } = plugin;
+  const savedTradeTypes = usePersistedViewFilter(
+    uiStateManager,
+    SETUPS_FILTERS_EVENT,
+    (saved) => saved.setupOverviewTradeTypes
+  );
+  const tradeTypes = useMemo(
+    () => normalizeSetupTradeTypes(savedTradeTypes),
+    [savedTradeTypes]
   );
   const handleTradeTypesChange = useCallback(
-    (nextTradeTypes: SetupTradeType[]) => {
-      const normalized = normalizeSetupTradeTypes(nextTradeTypes);
-      setTradeTypes(normalized);
-      void plugin.uiStateManager.updateState({
-        setupOverviewTradeTypes: normalized,
-      });
-    },
-    [plugin.uiStateManager]
+    (nextTradeTypes: SetupTradeType[]) =>
+      writeViewFilters(uiStateManager, SETUPS_FILTERS_EVENT, {
+        setupOverviewTradeTypes: normalizeSetupTradeTypes(nextTradeTypes),
+      }),
+    [uiStateManager]
+  );
+  const savedPeriod = usePersistedViewFilter(
+    uiStateManager,
+    SETUPS_FILTERS_EVENT,
+    (saved) => saved.setupOverviewPeriod
+  );
+  const period = useMemo(
+    () => normalizeHomePeriodSelection(savedPeriod),
+    [savedPeriod]
+  );
+  const handlePeriodChange = useCallback(
+    (nextPeriod: HomePeriodSelection) =>
+      writeViewFilters(uiStateManager, SETUPS_FILTERS_EVENT, {
+        setupOverviewPeriod: nextPeriod,
+      }),
+    [uiStateManager]
+  );
+  const getPeriodDateRange = useCallback(
+    () =>
+      getSetupPeriodDateRange(period, {
+        today: getTradingDay(new Date(), plugin),
+        weekStartDay: getWeekStartDaySetting(plugin),
+      }),
+    [period, plugin]
   );
   const { viewModels, tradeIndex, outcomeMetrics } = useMemo(
     () =>
-      loaded ? buildSetupsViewData(loaded, tradeTypes) : EMPTY_SETUPS_VIEW_DATA,
-    [loaded, tradeTypes]
+      loaded
+        ? buildSetupsViewData(loaded, tradeTypes, period, {
+            tradingDaySettings: plugin,
+            today: getTradingDay(new Date(), plugin),
+            weekStartDay: getWeekStartDaySetting(plugin),
+          })
+        : EMPTY_SETUPS_VIEW_DATA,
+    [loaded, tradeTypes, period, plugin]
   );
 
   const loadData = useCallback(
@@ -368,7 +464,6 @@ const SetupsViewBody: React.FC<SetupsViewContentProps> = ({
         const [setups, rawTrades, rawMissedTrades, attachBalances] =
           await Promise.all([
             setupService.listSetups(),
-            
             plugin.tradeService.getTradeData(),
             loadSetupMissedTradeData(plugin),
             loadBreakEvenBalanceAttacher(plugin),
@@ -386,12 +481,6 @@ const SetupsViewBody: React.FC<SetupsViewContentProps> = ({
             classifyOutcome,
             defaultRiskAmount,
             analyticsDateBasis: getAnalyticsDateBasis(plugin.settings),
-            opportunityStatsBySetupId: buildSetupOpportunityStats(
-              setups,
-              trades,
-              classifyOutcome,
-              defaultRiskAmount
-            ),
           },
           loadError: null,
           hasLoadedData: true,
@@ -429,14 +518,14 @@ const SetupsViewBody: React.FC<SetupsViewContentProps> = ({
   useSetupsGuideNavigation(state, viewModels, onStateChange);
   if (currentError) {
     return (
-      <div className="journalit-setups-view">
+      <div className="journalit-entity-view journalit-setups-view">
         <div className="journalit-setups-error">
           <strong>{t('setups.view.error.title')}</strong>
           <p>{currentError}</p>
           <Button
             variant="secondary"
             size="small"
-            className="journalit-setups-button"
+            className="journalit-entity-button"
             onClick={() => void loadData({ forceFresh: true })}
           >
             {t('setups.view.action.retry')}
@@ -464,7 +553,7 @@ const SetupsViewBody: React.FC<SetupsViewContentProps> = ({
 
     return (
       <>
-        <SetupsGuideResolution page="detail" />
+        <SetupsGuideResolution plugin={plugin} page="detail" />
         <SetupDetailPage
           hoverParent={hoverParent}
           plugin={plugin}
@@ -506,9 +595,8 @@ const SetupsViewBody: React.FC<SetupsViewContentProps> = ({
   }
 
   if (state.page === 'detail') {
-    
     return (
-      <div className="journalit-setups-view">
+      <div className="journalit-entity-view journalit-setups-view">
         <div className="journalit-setups-error">
           {t('setups.view.error.load-failed')}
         </div>
@@ -553,7 +641,7 @@ const SetupsViewBody: React.FC<SetupsViewContentProps> = ({
 
   return (
     <>
-      <SetupsGuideResolution page="overview" />
+      <SetupsGuideResolution plugin={plugin} page="overview" />
       <SetupOverviewPage
         plugin={plugin}
         viewModels={viewModels}
@@ -561,6 +649,9 @@ const SetupsViewBody: React.FC<SetupsViewContentProps> = ({
         outcomeMetrics={outcomeMetrics}
         tradeTypes={tradeTypes}
         onTradeTypesChange={handleTradeTypesChange}
+        period={period}
+        onPeriodChange={handlePeriodChange}
+        getPeriodDateRange={getPeriodDateRange}
         onOpenSetup={(setupId, setupName, setupPath) => {
           onStateChange({
             page: 'detail',
@@ -587,7 +678,6 @@ const SetupsViewBody: React.FC<SetupsViewContentProps> = ({
     </>
   );
 };
-
 
 export const SetupsViewContent: React.FC<SetupsViewContentProps> = (props) => (
   <SetupsViewBody {...props} />

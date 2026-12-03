@@ -12,7 +12,6 @@ import {
   previewPropChallengePayout,
 } from './PropChallengePayoutEngine';
 
-
 export interface PayoutReceipt {
   basis: 'policy_estimate';
   grossRequest: number;
@@ -73,8 +72,6 @@ export function buildPayoutReceipt(
   date: Date,
   tradingDayCutoffTime?: string
 ): PayoutReceipt | undefined {
-  
-  
   data = {
     ...data,
     account: {
@@ -139,7 +136,6 @@ export function buildPayoutReceipt(
     ...(impact.reviewReason ? { reviewReason: impact.reviewReason } : {}),
   };
 }
-
 
 export function payoutReceiptTotals(
   transactions: readonly AccountTransaction[]

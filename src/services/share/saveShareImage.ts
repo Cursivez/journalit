@@ -1,6 +1,6 @@
-import { type App, Notice, Platform } from 'obsidian';
+import { type App, Platform } from 'obsidian';
 import { t } from '../../lang/helpers';
-
+import { notify } from '../../utils/notify';
 
 export async function saveShareImage(
   app: App,
@@ -10,7 +10,7 @@ export async function saveShareImage(
   const filename = `journalit-share-${new Date().toISOString().replace(/[:.]/g, '-')}-${crypto.randomUUID().slice(0, 8)}.png`;
   if (Platform.isMobileApp) {
     await app.vault.createBinary(filename, await png.arrayBuffer());
-    new Notice(t('share.saved-to-vault', { filename }));
+    notify(t('share.saved-to-vault', { filename }));
     return;
   }
 
@@ -22,10 +22,6 @@ export async function saveShareImage(
     anchor.click();
   } finally {
     anchor.remove();
-    
-    
-    
-    
     window.setTimeout(() => URL.revokeObjectURL(url), 10_000);
   }
 }

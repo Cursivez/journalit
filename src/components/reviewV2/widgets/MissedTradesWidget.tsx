@@ -1,7 +1,7 @@
 
 
 import React, { useState, useEffect, useCallback, useRef, memo } from 'react';
-import { TFile, Notice } from 'obsidian';
+import { TFile } from 'obsidian';
 import { Plus, Ghost } from '../../shared/icons/ObsidianIcon';
 import { SkeletonBox } from '../../shared/SkeletonBox';
 import { Tooltip } from '../../shared/Tooltip';
@@ -21,6 +21,7 @@ import { t, TranslationKey } from '../../../lang/helpers';
 import { parseDisplayText } from '../../../utils/tagSchema';
 import type { TradeFormData } from '../../forms/trade/types';
 import type JournalitPlugin from '../../../main';
+import { tradeFormInitialDataForDay } from '../../forms/trade/executionDates';
 import { openReviewWidgetFile } from '../reviewWidgetNavigation';
 import { shareCaptureExcludeProps } from '../../../services/share/brandedCapture';
 import { useReviewReadOnly } from '../ReviewReadOnlyContext';
@@ -40,6 +41,7 @@ import {
   type BreakEvenAccountBalanceLookup,
 } from '../../../services/trade/core/BreakEvenAccountBalance';
 import { Button } from '../../ui/Button';
+import { notifyError } from '../../../utils/notify';
 
 
 const MAX_FRONTMATTER_RETRIES = 5;
@@ -645,14 +647,14 @@ export const MissedTradesWidget: React.FC<MissedTradesWidgetProps> = memo(
 
     const handleCreateMissedTrade = useCallback(async () => {
       if (!noteDate) {
-        new Notice(t('widget.missed-trades.error-no-date'));
+        notifyError(t('widget.missed-trades.error-no-date'));
         return;
       }
 
       try {
         const initialData: Partial<TradeFormData> = {
           isMissedTrade: true,
-          entryTime: noteDate,
+          ...tradeFormInitialDataForDay(noteDate, plugin),
         };
 
         try {
@@ -670,7 +672,7 @@ export const MissedTradesWidget: React.FC<MissedTradesWidgetProps> = memo(
         }
       } catch (error) {
         console.error('[MissedTradesWidget] Error opening trade form:', error);
-        new Notice(t('widget.missed-trades.error-open-form'));
+        notifyError(t('widget.missed-trades.error-open-form'));
       }
     }, [plugin, noteDate]);
 
@@ -777,7 +779,7 @@ export const MissedTradesWidget: React.FC<MissedTradesWidgetProps> = memo(
                           className="journalit-reviewv2-missed-reviewed-dot"
                           aria-hidden="true"
                         />
-                        <span className="journalit-reviewv2-missed-reviewed-text">
+                        <span className="journalit-reviewv2-missed-reviewed-text journalit-cap-label">
                           {t('trade.review.reviewed')}
                         </span>
                       </span>
@@ -876,11 +878,11 @@ export const MissedTradesWidget: React.FC<MissedTradesWidgetProps> = memo(
             {missedTrades.length === 0 && (
               <span className="journalit-reviewv2-missed-empty-inline">
                 <Ghost
-                  size={14}
+                  size={13}
                   className="journalit-reviewv2-missed-empty-inline-icon"
                   aria-hidden="true"
                 />
-                {emptyLabel}
+                <span className="journalit-cap-label">{emptyLabel}</span>
               </span>
             )}
             {!readOnly && noteType === 'drc' && (

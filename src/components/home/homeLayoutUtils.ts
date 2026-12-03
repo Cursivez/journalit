@@ -1,5 +1,3 @@
-
-
 import type { Layout } from '../shared/gridLayout/reactGridLayoutCompat';
 import {
   createDefaultHomeLayout,
@@ -16,7 +14,6 @@ import {
 import { eventBus } from '../../services/events/EventBus';
 import { defineOwnEntry } from '../../utils/defineOwnEntry';
 
-
 let saveLayoutTimer: number | null = null;
 let pendingSaveWaiters: Array<{
   resolve: () => void;
@@ -24,8 +21,6 @@ let pendingSaveWaiters: Array<{
 }> = [];
 
 export type { HomeLayout };
-
-
 
 const cloneHomeLayout = (layout: HomeLayout): HomeLayout => ({
   lg: layout.lg.map((item) => ({ ...item })),
@@ -40,9 +35,7 @@ interface HomeLayoutSettings {
   activeLayout: string;
 }
 
-
 const DEFAULT_LAYOUT: HomeLayout = createDefaultHomeLayout();
-
 
 const DEFAULT_LAYOUT_SETTINGS: HomeLayoutSettings = {
   layouts: {
@@ -51,12 +44,10 @@ const DEFAULT_LAYOUT_SETTINGS: HomeLayoutSettings = {
   activeLayout: 'Default',
 };
 
-
 export const getSavedHomeLgLayouts = (plugin: JournalitPlugin): Layout[][] =>
   Object.values(plugin.settings.home?.layouts ?? {}).map(
     (layout) => layout?.lg ?? []
   );
-
 
 function safeLayoutSettingsCopy(
   layoutSettings: HomeLayoutSettings
@@ -78,7 +69,6 @@ function safeLayoutSettingsCopy(
     activeLayout: layoutSettings.activeLayout,
   };
 }
-
 
 const getLayoutSettings = (plugin: JournalitPlugin): HomeLayoutSettings => {
   if (!plugin.settings.home) {
@@ -121,7 +111,6 @@ const getLayoutSettings = (plugin: JournalitPlugin): HomeLayoutSettings => {
   };
 };
 
-
 const applyLayoutSettings = (
   plugin: JournalitPlugin,
   layoutSettings: HomeLayoutSettings
@@ -138,7 +127,6 @@ const applyLayoutSettings = (
   plugin.settings.home.layouts = safeCopy.layouts;
   plugin.settings.home.activeLayout = safeCopy.activeLayout;
 };
-
 
 const persistLayoutSettings = async (
   plugin: JournalitPlugin
@@ -157,7 +145,6 @@ const persistLayoutSettings = async (
     layoutName: getLayoutSettings(plugin).activeLayout,
   });
 };
-
 
 export const getActiveLayout = (plugin: JournalitPlugin): HomeLayout => {
   try {
@@ -222,7 +209,6 @@ export const getActiveLayout = (plugin: JournalitPlugin): HomeLayout => {
   }
 };
 
-
 export const saveLayout = (
   plugin: JournalitPlugin,
   layout: HomeLayout
@@ -261,9 +247,7 @@ export const saveLayout = (
   });
 };
 
-
 const applyLayout = (plugin: JournalitPlugin, layout: HomeLayout): void => {
-  
   const layoutCopy: HomeLayout = {
     lg: normalizeLayoutForSave(layout.lg || []),
     md: normalizeLayoutForSave(layout.md || []),
@@ -272,7 +256,6 @@ const applyLayout = (plugin: JournalitPlugin, layout: HomeLayout): void => {
     xxs: normalizeLayoutForSave(layout.xxs || []),
   };
 
-  
   const allWidgetIds = new Set<string>();
   for (const breakpoint of HOME_LAYOUT_BREAKPOINTS) {
     layoutCopy[breakpoint].forEach((item: Layout) => allWidgetIds.add(item.i));

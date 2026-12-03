@@ -1,5 +1,3 @@
-
-
 import { defineOwnEntry } from '../utils/defineOwnEntry';
 
 const GRID_RESOLUTION_SCALE = 2;
@@ -22,7 +20,6 @@ function scaleItem(item: unknown): unknown {
   }
   return scaled;
 }
-
 
 function scaleBreakpoints(
   target: UnknownRecord,
@@ -63,12 +60,9 @@ function migrateNamedLayouts(
     defineOwnEntry(migrated, name, withBreakpoints(layout, scaled));
     changed = true;
   }
-  
-  
   if (changed) section.layouts = migrated;
   return changed;
 }
-
 
 export function migrateLayoutGridResolution(
   settings: UnknownRecord,

@@ -1,5 +1,3 @@
-
-
 import {
   CurrencyCode,
   CurrencyConfig,
@@ -17,7 +15,6 @@ function affixCurrency(
     : `${formattedNumber}${spacing}${currencyConfig.symbol}`;
 }
 
-
 export function formatCost(
   value: number | undefined | null,
   currencyCode: string = CurrencyCode.USD
@@ -33,7 +30,6 @@ export function formatCost(
 
   const maxDecimals = currencyConfig.decimalPlaces;
 
-  
   if (absValue === Math.floor(absValue) || maxDecimals === 0) {
     const formatted = Math.floor(absValue).toLocaleString(
       currencyConfig.locale
@@ -41,7 +37,6 @@ export function formatCost(
     return affixCurrency(formatted, currencyConfig);
   }
 
-  
   const formatted = absValue.toLocaleString(currencyConfig.locale, {
     minimumFractionDigits: maxDecimals,
     maximumFractionDigits: maxDecimals,
@@ -49,7 +44,6 @@ export function formatCost(
 
   return affixCurrency(formatted, currencyConfig);
 }
-
 
 export function formatMoney(
   value: number | undefined | null,
@@ -62,7 +56,6 @@ export function formatMoney(
   return showPlusSign && value > 0 ? `+${formatted}` : formatted;
 }
 
-
 export function formatCurrency(
   value: number | undefined | null,
   showPlusSign: boolean = false,
@@ -72,31 +65,24 @@ export function formatCurrency(
 
   const currencyConfig = getCurrencyConfig(currencyCode);
 
-  
   const isNegative = value < 0;
   const absValue = Math.abs(value);
   const sign = showPlusSign && value > 0 ? '+' : '';
 
-  
   let minimumFractionDigits = currencyConfig.decimalPlaces;
   let maximumFractionDigits = currencyConfig.decimalPlaces;
 
-  
   if (currencyConfig.decimalPlaces > 0) {
-    
     if (absValue === 0) {
       minimumFractionDigits = 0;
       maximumFractionDigits = 0;
-    }
-    
-    else if (absValue < 10) {
+    } else if (absValue < 10) {
       minimumFractionDigits = 4;
       maximumFractionDigits = 5;
     } else if (absValue < 100) {
       minimumFractionDigits = 3;
       maximumFractionDigits = 4;
     } else if (absValue >= 100) {
-      
       if (absValue === Math.floor(absValue)) {
         minimumFractionDigits = 0;
         maximumFractionDigits = 0;
@@ -121,7 +107,6 @@ export function formatCurrency(
   return sign + withCurrency;
 }
 
-
 export function calculateEffectiveRMultiple(
   pnl: number | undefined,
   tradeRMultiple: number | undefined,
@@ -131,8 +116,6 @@ export function calculateEffectiveRMultiple(
   const hasSentinelZeroRMultiple =
     tradeRMultiple === 0 && pnl !== undefined && pnl !== 0;
 
-  
-  
   if (
     tradeRMultiple !== undefined &&
     !isNaN(tradeRMultiple) &&
@@ -141,7 +124,6 @@ export function calculateEffectiveRMultiple(
     return tradeRMultiple;
   }
 
-  
   const effectiveRiskAmount = tradeRiskAmount ?? defaultRiskAmount;
 
   if (
@@ -155,7 +137,6 @@ export function calculateEffectiveRMultiple(
   return undefined;
 }
 
-
 export function formatPnL(
   value: number | undefined,
   showCents: boolean = true,
@@ -165,11 +146,9 @@ export function formatPnL(
 ): string {
   if (value === undefined || isNaN(value)) return 'N/A';
 
-  
   if (displayAsRMultiple === true) {
     if (rMultiple === undefined || isNaN(rMultiple)) return 'N/A';
 
-    
     const sign = rMultiple >= 0 ? '+' : '';
     const formatted = rMultiple.toFixed(1);
     return `${sign}${formatted}R`;
@@ -179,16 +158,13 @@ export function formatPnL(
   const isNegative = value < 0;
   const absValue = Math.abs(value);
 
-  
   if (absValue >= 1000000) {
     const valueInM = absValue / 1000000;
 
     let result;
     if (!showCents || currencyConfig.decimalPlaces === 0) {
-      
       result = Math.round(valueInM) + 'M';
     } else {
-      
       const maxDecimals = Math.min(currencyConfig.decimalPlaces, 2);
       result =
         valueInM.toLocaleString(currencyConfig.locale, {
@@ -201,16 +177,13 @@ export function formatPnL(
     return isNegative ? `-${withCurrency}` : withCurrency;
   }
 
-  
   if (absValue >= 100000) {
     const valueInK = absValue / 1000;
 
     let result;
     if (!showCents || currencyConfig.decimalPlaces === 0) {
-      
       result = Math.round(valueInK) + 'K';
     } else {
-      
       const maxDecimals = Math.min(currencyConfig.decimalPlaces, 2);
       result =
         valueInK.toLocaleString(currencyConfig.locale, {
@@ -223,36 +196,28 @@ export function formatPnL(
     return isNegative ? `-${withCurrency}` : withCurrency;
   }
 
-  
-  
   const hasDecimalPlaces = absValue !== Math.floor(absValue);
 
   let formattedNumber;
 
   if (!showCents || currencyConfig.decimalPlaces === 0) {
-    
     formattedNumber = Math.round(absValue).toLocaleString(
       currencyConfig.locale
     );
   } else if (hasDecimalPlaces) {
-    
-    
     formattedNumber = absValue.toLocaleString(currencyConfig.locale, {
       minimumFractionDigits: currencyConfig.decimalPlaces,
       maximumFractionDigits: currencyConfig.decimalPlaces,
     });
   } else {
-    
     formattedNumber = Math.floor(absValue).toLocaleString(
       currencyConfig.locale
     );
   }
 
-  
   const withCurrency = affixCurrency(formattedNumber, currencyConfig);
   return isNegative ? `-${withCurrency}` : withCurrency;
 }
-
 
 export function formatDuration(
   milliseconds: number | null | undefined
@@ -267,15 +232,13 @@ export function formatDuration(
   }
   if (milliseconds === 0) return '<1s';
 
-  
   const MS_PER_SECOND = 1000;
   const MS_PER_MINUTE = MS_PER_SECOND * 60;
   const MS_PER_HOUR = MS_PER_MINUTE * 60;
   const MS_PER_DAY = MS_PER_HOUR * 24;
-  const MS_PER_MONTH = MS_PER_DAY * 30; 
-  const MS_PER_YEAR = MS_PER_DAY * 365; 
+  const MS_PER_MONTH = MS_PER_DAY * 30;
+  const MS_PER_YEAR = MS_PER_DAY * 365;
 
-  
   const years = Math.floor(milliseconds / MS_PER_YEAR);
   const monthsRemainder = milliseconds % MS_PER_YEAR;
   const months = Math.floor(monthsRemainder / MS_PER_MONTH);
@@ -292,7 +255,6 @@ export function formatDuration(
   const secondsRemainder = minutesRemainder % MS_PER_MINUTE;
   const seconds = Math.floor(secondsRemainder / MS_PER_SECOND);
 
-  
   const units: Array<{ value: number; label: string }> = [];
 
   if (years > 0) units.push({ value: years, label: 'y' });
@@ -302,12 +264,10 @@ export function formatDuration(
   if (minutes > 0) units.push({ value: minutes, label: 'm' });
   if (seconds > 0) units.push({ value: seconds, label: 's' });
 
-  
   if (units.length === 0) {
     return '<1s';
   }
 
-  
   const significantUnits = units.slice(0, 2);
 
   return significantUnits.map((u) => `${u.value}${u.label}`).join(' ');

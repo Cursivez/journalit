@@ -1,5 +1,3 @@
-
-
 import React from 'react';
 import { useAccountPageData } from '../context/AccountPageDataContext';
 import { useCurrency } from '../../../contexts/CurrencyContext';
@@ -15,15 +13,11 @@ import { calculateAccountCostSummary } from './accountSummaryMetrics';
 
 type FormatDisplayValue = ReturnType<typeof useDisplayFormatter>['formatValue'];
 
-
 function accountCostTiles(
   accountCosts: ReturnType<typeof calculateAccountCostSummary>,
   formatValue: FormatDisplayValue,
   effectiveCurrency: CurrencyCode
 ): MetricTile[] {
-  
-  
-  
   if (!accountCosts.hasCosts) return [];
   const tiles: MetricTile[] = [];
   tiles.push(
@@ -83,7 +77,6 @@ function accountCostTiles(
 
   return tiles;
 }
-
 
 export function useAccountMetricsTiles(
   includePromotedMetrics: boolean

@@ -1,11 +1,9 @@
-
 function canonicalTimeZone(value: string): string | null {
   if (value.length === 0) return null;
   try {
     const canonical = new Intl.DateTimeFormat('en-US', {
       timeZone: value,
     }).resolvedOptions().timeZone;
-    
     return canonical.startsWith('+') || canonical.startsWith('-')
       ? null
       : canonical;

@@ -133,11 +133,6 @@ export function planAccountMerge(
       );
     }
   }
-  
-  
-  
-  
-  
   const failedIndex = sourcePhases.findIndex(
     (phase) => phase.status === 'failed'
   );
@@ -162,8 +157,6 @@ export function planAccountMerge(
   const currentPhaseIndex = resolveCurrentPhaseIndex(sourcePhases);
   const currentPhase = sourcePhases[currentPhaseIndex];
   const currentSource = sources[currentPhaseIndex];
-  
-  
   const lifecycle = resolveLifecycleAfterSources(phases, currentPhaseIndex);
   const propChallenge: PropChallengeConfig = {
     challengeName:
@@ -312,8 +305,6 @@ function resolveStartedAtByPhase(
     }
     startedAtByPhase.push(startedAt);
   }
-  
-  
   for (let index = 0; index < sources.length - 1; index += 1) {
     const override = sources[index].completedAt;
     if (
@@ -321,9 +312,6 @@ function resolveStartedAtByPhase(
       Date.parse(parseOverride(override)) >
         Date.parse(startedAtByPhase[index + 1])
     ) {
-      
-      
-      
       throw new AccountMergePlanError(
         'invalid_override',
         'Phase completedAt override is later than the next phase start.'
@@ -439,7 +427,6 @@ function buildPhase({
   const phase: PropChallengePhase = profilePhase
     ? {
         ...buildPhaseFromProfilePhase(profilePhase, profilePhaseIndex),
-        
         ...(source.rules ? { rules: source.rules } : {}),
         name: source.phaseName ?? profilePhase.name,
         stage: source.stage ?? profilePhase.stage,
@@ -451,8 +438,6 @@ function buildPhase({
       }
     : {
         id: generateUUID(),
-        
-        
         name:
           source.phaseName ??
           (convertsSingleAccount
@@ -513,17 +498,12 @@ function resolveCompletedAt({
   nextStartedAt: string | undefined;
   now: Date;
 }): string | undefined {
-  
-  
-  
-  
   const isActivePhase = isLast && status !== 'passed' && status !== 'failed';
   if (isActivePhase) return undefined;
   if (override !== undefined) return override;
   if (!isLast) return nextStartedAt;
   return now.toISOString();
 }
-
 
 function resolveLifecycleAfterSources(
   phases: PropChallengePhase[],
@@ -575,11 +555,6 @@ function collectOutOfWindowWarnings(
       if (getTradeBrokerIdentity(trade)) continue;
       const attributed = resolvePhaseForTrade(config, trade, now);
       if (attributed?.id === sourcePhase.id) continue;
-      
-      
-      
-      
-      
       warnings.push({
         kind: 'trade_outside_phase_window',
         path: trade.path,
@@ -625,7 +600,6 @@ function filterCopyTradingPeriods(
   assertCopyTradingPeriodsDoNotOverlap(periods);
   return { periods, warnings };
 }
-
 
 function assertCopyTradingPeriodsDoNotOverlap(
   periods: readonly CopyTradingPeriod[]

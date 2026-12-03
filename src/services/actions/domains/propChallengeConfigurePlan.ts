@@ -1,4 +1,3 @@
-
 import { generateUUID } from '../../../utils/uuid';
 import { parseLocalDateSafe } from '../../../utils/dateUtils';
 import {
@@ -28,7 +27,6 @@ function sameJson(left: unknown, right: unknown): boolean {
   );
 }
 
-
 function phaseRules(
   input: PhaseInput,
   existing: PropChallengePhase | undefined,
@@ -49,14 +47,9 @@ function phaseRules(
       throw new ActionPlanError('not_found', field);
     }
     const rule = ruleFromWire(wire, ruleId ?? generateUUID());
-    
-    
     if (!rule || !isPropChallengeRuleComplete(rule)) {
       throw new ActionPlanError('invalid_request', field);
     }
-    
-    
-    
     if (
       !isExecutableRule(rule) &&
       !existing?.rules.some(
@@ -77,7 +70,6 @@ function phaseStart(value: string): string {
   return new Date(time).toISOString();
 }
 
-
 export function configuredChallenge(
   existing: PropChallengeConfig | undefined,
   input: ChallengeInput,
@@ -85,8 +77,6 @@ export function configuredChallenge(
 ): PropChallengeConfig {
   const field = 'challenge.phases';
   const byId = new Map(existing?.phases.map((phase) => [phase.id, phase]));
-  
-  
   const phaseIds = input.phases.flatMap((phase) =>
     phase.phase_id === undefined ? [] : [phase.phase_id]
   );
@@ -110,7 +100,6 @@ export function configuredChallenge(
           old.startingBalance !== phaseInput.starting_balance ||
           !sameJson(old.rules, rules))
       ) {
-        
         throw new ActionPlanError('unsupported_capability', field);
       }
       const kept: PropChallengePhase = {
@@ -162,8 +151,6 @@ export function configuredChallenge(
       throw new ActionPlanError('conflict', field);
     }
   }
-  
-  
   const keptOrder = phases.flatMap((phase) => {
     const index = existing?.phases.findIndex((old) => old.id === phase.id);
     return index === undefined || index < 0 ? [] : [index];
@@ -205,8 +192,6 @@ export function configuredChallenge(
   if (validatePhaseTimeline(config) !== undefined) {
     throw new ActionPlanError('invalid_request', field);
   }
-  
-  
   const loaded = normalizePropChallengeConfig(structuredClone(config));
   if (!loaded || !sameJson(config, loaded)) {
     throw new ActionPlanError('invalid_request', field);

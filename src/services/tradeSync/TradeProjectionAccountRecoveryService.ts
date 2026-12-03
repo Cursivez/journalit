@@ -100,8 +100,6 @@ export class TradeProjectionAccountRecoveryService {
     if (!restorableProjections.length) return null;
 
     const restoredProjectionIds = new Set<string>();
-    
-    
     try {
       for (const projection of restorableProjections) {
         if (shouldStop()) return null;

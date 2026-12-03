@@ -1,6 +1,3 @@
-
-
-
 export function scheduleIdle(
   fn: () => unknown,
   fallbackTimeoutMs: number = 200
@@ -26,7 +23,6 @@ export function scheduleIdle(
     }, fallbackTimeoutMs);
   }
 }
-
 
 export function scheduleSequence(
   operations: Array<() => unknown>,
@@ -60,12 +56,10 @@ export function scheduleSequence(
           `Error in scheduled operation at index ${index - 1}:`,
           error
         );
-        
         window.setTimeout(executeNext, delayBetweenMs);
       }
     }
 
-    
     executeNext();
   });
 }

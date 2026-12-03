@@ -6,6 +6,7 @@ import {
   tradeShareSectionProps,
   tradeSharePnlValue,
   tradeSharePnlLabel,
+  tradeShareMetrics,
   type TradeShareOptions,
 } from '../../share/tradeShare/tradeShareModel';
 import { calculateTradeReturnPercent } from '../../tradelog/tradeMetricUtils';
@@ -89,7 +90,7 @@ const MAX_METRIC_COLUMNS = { lg: 8, md: 5, sm: 3, xs: 2 } as const;
 interface ConfiguredMetricCardsProps {
   displayPolicy: ReturnType<typeof useDisplayPolicy>;
   shareOptions?: TradeShareOptions;
-  allowedMetrics: TradeMetricType[];
+  allowedMetrics: readonly TradeMetricType[];
   data: PartialTradeFrontmatter;
   pnl?: number;
   defaultRiskAmount?: number;
@@ -364,7 +365,7 @@ const getValidExecutionDates = (items: ExecutionItem[]) => {
   return dates;
 };
 
-const MetricCard: React.FC<MetricCardProps> = ({
+export const MetricCard: React.FC<MetricCardProps> = ({
   label,
   value,
   subtitle,
@@ -568,7 +569,7 @@ const buildConfiguredMetricCards = ({
 };
 
 
-const TradeMetricsGrid: React.FC<{ cards: React.ReactNode[] }> = ({
+export const TradeMetricsGrid: React.FC<{ cards: React.ReactNode[] }> = ({
   cards,
 }) => {
   
@@ -649,12 +650,28 @@ function resolveExitDisplay(
     (data.exitPrice === 0 && !hasExplicitExitPrice && !hasSizedExplicitExit)
       ? null
       : data.exitPrice;
+  const firstExitSize = exitItems[0]?.size;
   return {
     hasNoExitExecution,
     displayExitPrice,
-    exitSize: exitItems[0]?.size,
+    exitSize:
+      displayExitPrice === null && !firstExitSize ? undefined : firstExitSize,
     exitTime: data.exitTime ?? exitItems[0]?.time,
   };
+}
+
+function resolveEntryDisplay(
+  data: PartialTradeFrontmatter,
+  entryItems: ExecutionItem[]
+) {
+  const isUnpriced =
+    !data.entryPrice && entryItems.every((item) => !item.price && !item.size);
+  return isUnpriced
+    ? { entryPrice: null, entrySize: null }
+    : {
+        entryPrice: data.entryPrice,
+        entrySize: entryItems[0]?.size ?? data.positionSize,
+      };
 }
 
 export const TradeDetailsSection: React.FC<TradeDetailsSectionProps> = ({
@@ -701,7 +718,10 @@ export const TradeDetailsSection: React.FC<TradeDetailsSectionProps> = ({
   };
 
   
-  const allowedMetrics = config?.metrics || DEFAULT_DETAIL_METRICS;
+  const allowedMetrics = tradeShareMetrics(
+    config?.metrics || DEFAULT_DETAIL_METRICS,
+    shareOptions
+  );
   const showMetrics = section !== 'thesis';
   const showThesis = showsThesis(section, config);
 
@@ -825,15 +845,13 @@ export const TradeDetailsSection: React.FC<TradeDetailsSectionProps> = ({
   const exitTooltipContent = showExecutionSummary
     ? buildExecutionTooltip(t('trade.details.exit'), exitItems, formatExitPrice)
     : undefined;
+  const { entryPrice, entrySize } = resolveEntryDisplay(data, entryItems);
   const entrySubtitle =
     entryItems.length > 1
       ? t('trade.details.entries-summary', {
           count: String(entryItems.length),
         })
-      : buildExecutionSubtitle(
-          data.entryTime,
-          entryItems[0]?.size ?? data.positionSize
-        );
+      : buildExecutionSubtitle(data.entryTime, entrySize);
   const priceValueClassName = isPriceMasked ? 'journalit-privacy-mask' : '';
 
   return (
@@ -850,7 +868,7 @@ export const TradeDetailsSection: React.FC<TradeDetailsSectionProps> = ({
                 <MetricCard
                   key="entry"
                   label={t('trade.details.entry')}
-                  value={formatEntryPrice(data.entryPrice)}
+                  value={formatEntryPrice(entryPrice)}
                   subtitle={entrySubtitle}
                   valueClassName={priceValueClassName}
                   tooltipContent={entryTooltipContent}

@@ -101,6 +101,17 @@ field_id: string
 value: (string | number | string[])
 }[]
 }
+
+trade_review_questions?: {
+
+win: TradeReviewQuestion[]
+
+loss: TradeReviewQuestion[]
+
+breakeven: TradeReviewQuestion[]
+
+open: TradeReviewQuestion[]
+}
 }
 }
 export interface ResultMeta {
@@ -108,6 +119,17 @@ contract_version: "1.0.0"
 contract_digest: string
 cached: boolean
 row_count?: number
+
+warnings?: AgentWarning[]
+}
+
+export interface AgentWarning {
+code: "unreadable_trade_note"
+path: string
+line?: number
+field?: string
+message: string
+hint: string
 }
 export interface ReviewIdentity {
 period: ("day" | "week" | "month" | "quarter" | "year")
@@ -178,6 +200,23 @@ notes?: string
 
 path?: string
 }
+export interface TradeReviewQuestion {
+
+question_id: string
+label: string
+type: ("text" | "choice")
+
+options?: {
+option_id: string
+label: string
+}[]
+
+shown_when?: {
+
+question_id: string
+option_id: string
+}
+}
 export interface Error {
 status: "error"
 code: ("invalid_request" | "permission_denied" | "not_found" | "conflict" | "cursor_expired" | "preview_expired" | "offline" | "timeout" | "cancelled" | "limit_exceeded" | "unsupported_capability" | "plugin_update_required" | "integration_unavailable" | "internal_error")
@@ -187,6 +226,6 @@ retryable: boolean
 details?: {
 field: string
 
-reason: ("connection_not_usable" | "connection_not_found" | "connection_busy" | "connection_needs_reconnect" | "journalit_offline" | "connection_limit_exceeded" | "connection_action_unsupported" | "connection_unavailable" | "missed_trades_unsupported" | "action_invalid" | "action_target_not_found" | "action_conflict" | "action_limit_exceeded" | "action_unsupported" | "action_not_permitted" | "preview_expired" | "changes_unavailable" | "result_too_large" | "request_contract_violation")
+reason: ("connection_not_usable" | "connection_not_found" | "connection_busy" | "connection_needs_reconnect" | "journalit_offline" | "connection_limit_exceeded" | "connection_action_unsupported" | "connection_unavailable" | "missed_trades_unsupported" | "planned_trades_unsupported" | "action_invalid" | "action_overlaps_batch" | "action_target_not_found" | "action_conflict" | "action_limit_exceeded" | "action_unsupported" | "action_not_permitted" | "trade_has_multiple_setups" | "preview_expired" | "changes_unavailable" | "result_too_large" | "request_contract_violation")
 }[]
 }

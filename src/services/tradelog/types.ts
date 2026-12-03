@@ -13,6 +13,10 @@ import type {
   TradeBiasAlignment,
   TradeMarketBias,
 } from '../marketBias/tradeMarketBias';
+import type {
+  PlannedTrade,
+  PlanStatus,
+} from '../plannedTrade/plannedTradeModel';
 
 export type ViewLevel =
   | 'years'
@@ -72,6 +76,7 @@ export type TradeLogTrade = PartialTradeFrontmatter &
     file?: { path?: string };
     
     marketBias?: TradeMarketBias;
+    plannedTrade?: PlannedTrade;
     
     _analyticsEventContext?: {
       ownsSourceCashflows: boolean;
@@ -96,7 +101,9 @@ export interface TimeNode {
   performanceIndicator?: 'best' | 'worst'; 
 }
 
-export type TradeType = 'all' | 'regular' | 'missed' | 'backtest';
+export type TradeType = 'all' | 'regular' | 'missed' | 'backtest' | 'planned';
+
+export type PlanLinkFilter = 'linked' | 'unlinked';
 
 export type TradeStatus =
   | 'all'
@@ -108,7 +115,13 @@ export type TradeStatus =
   | 'breakeven'
   | 'cancelled';
 
-export type ReviewStatusFilter = 'reviewed' | 'unreviewed';
+
+export const REVIEW_STATUS_FILTER_VALUES = [
+  'reviewed',
+  'unreviewed',
+  'skipped',
+] as const;
+export type ReviewStatusFilter = (typeof REVIEW_STATUS_FILTER_VALUES)[number];
 
 export type DirectionFilter = 'long' | 'short';
 
@@ -152,6 +165,8 @@ export interface TradeLogFilters {
   reviewStatus: ReviewStatusFilter[];
   ratings: RatingFilter[];
   marketBias: TradeBiasAlignment[];
+  planLinks: PlanLinkFilter[];
+  planStatuses: PlanStatus[];
   customFieldFilters: CustomFieldFilterSelections;
   exclusions: FilterExclusions;
   matchModes: FilterMatchModes;

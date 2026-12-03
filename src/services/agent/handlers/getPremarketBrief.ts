@@ -1,5 +1,6 @@
 import type { AgentToolHandler } from '../AgentToolRegistry';
 import { setupReadErrorResult } from './setupReadError';
+import { logAgentToolFailure } from './toolFailure';
 import {
   agentContractManifest,
   parseAgentToolResult,
@@ -64,7 +65,6 @@ interface GetPremarketBriefDependencies {
     trade?: { tradingDayCutoffTime?: string };
     general?: { currency?: string };
   };
-  
   skipsWeekends(): boolean;
   now(): Date;
 }
@@ -117,14 +117,16 @@ function errorResult(error: unknown): GetPremarketBriefResult {
   ) {
     return error.code === 'invalid_request' ? INVALID_REQUEST : LIMIT_EXCEEDED;
   }
-  return setupReadErrorResult(error) ?? INTERNAL_ERROR;
+  const setupError = setupReadErrorResult(error);
+  if (setupError) return setupError;
+  logAgentToolFailure('get_premarket_brief', error);
+  return INTERNAL_ERROR;
 }
 
 type Grade = 'A' | 'B' | 'C' | null;
 
 const letterGrade = (value: unknown): Grade =>
   value === 'A' || value === 'B' || value === 'C' ? value : null;
-
 
 function projectLastReview(
   reviewsByDate: ReadonlyMap<string, Readonly<Record<string, unknown>>>,
@@ -161,7 +163,6 @@ function projectLastReview(
   }
   return null;
 }
-
 
 function projectGoals(
   frontmatter: Readonly<Record<string, unknown>> | undefined
@@ -230,8 +231,6 @@ export function createGetPremarketBriefHandler(
 
       const analytics = await dependencies.getAnalyticsReadService();
       throwIfAborted(signal);
-      
-      
       const selection = await analytics.readBehaviorTrades(
         {
           trade_types: ['regular'],
@@ -259,9 +258,6 @@ export function createGetPremarketBriefHandler(
       const calculation = projectAnalyticsCalculationContext(
         selection.calculationFor([...covered].map((trade) => trade.path))
       );
-      
-      
-      
       const statsAvailable =
         !calculation.input.contains_unconverted_foreign_currencies &&
         ![...covered].some((trade) => trade.conversionIssue);
@@ -442,9 +438,6 @@ async function projectPropChallenges(
       ? []
       : [{ challenge, currency, name }];
   });
-  
-  
-  
   const agentIds = await Promise.all(
     candidates.map(({ challenge }) =>
       identity.getOrCreateAccountId(challenge.accountName)

@@ -1,22 +1,13 @@
-
-
 import { getCurrencyConfig } from './currencyConfig';
 import { getEffectivePnL } from './tradeStatusUtils';
 
-
 export interface CurrencyGroupedPnL {
-  
   byCurrency: Record<string, number>;
-  
   isMultiCurrency: boolean;
-  
   currencies: string[];
-  
   singleTotal?: number;
-  
   defaultCurrency: string;
 }
-
 
 type TradeWithCurrency = {
   pnl?: number | null;
@@ -30,9 +21,7 @@ type TradeWithCurrency = {
   currency?: string;
 };
 
-
 const DEFAULT_CURRENCY = 'USD';
-
 
 export function aggregatePnLByCurrency<TTrade extends TradeWithCurrency>(
   trades: TTrade[],
@@ -63,7 +52,6 @@ export function aggregatePnLByCurrency<TTrade extends TradeWithCurrency>(
   };
 }
 
-
 export function formatPnLWithCurrency(
   amount: number,
   currency: string,
@@ -89,7 +77,6 @@ export function formatPnLWithCurrency(
   return `${prefix}${withCurrency}`;
 }
 
-
 export function formatGroupedPnL(
   grouped: CurrencyGroupedPnL,
   showPlusSign: boolean = false
@@ -106,7 +93,6 @@ export function formatGroupedPnL(
     formatPnLWithCurrency(grouped.byCurrency[currency], currency, showPlusSign)
   );
 }
-
 
 export function getSingleExplicitCurrency(
   trades: TradeWithCurrency[]

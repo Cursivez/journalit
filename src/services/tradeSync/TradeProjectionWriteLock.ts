@@ -42,7 +42,6 @@ export function hasPendingTradeProjectionDeletionIntent(
 
 const serverDeletedTrades = new WeakMap<JournalitPlugin, Set<string>>();
 
-
 export function markServerDeletedTradeProjections(
   plugin: JournalitPlugin,
   tradeIds: Iterable<string>

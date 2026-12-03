@@ -4,12 +4,10 @@ import { isPathWithinRoot } from './DemoCleanupPlanner';
 import type { DemoOwnedEntity } from './DemoManifest';
 import { getDemoOwnedEntityKind, getSampleInstanceId } from './DemoOwnership';
 
-
 export type DiscoveredOwnedEntities = Map<string, DemoOwnedEntity[]>;
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   value !== null && typeof value === 'object' && !Array.isArray(value);
-
 
 export async function discoverOwnedMarkdownFiles(
   app: App,
@@ -49,7 +47,6 @@ export async function discoverOwnedMarkdownFiles(
   }
   return discovered;
 }
-
 
 export async function discoverOwnedMediaFiles(
   app: App,

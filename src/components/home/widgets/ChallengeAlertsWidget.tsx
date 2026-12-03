@@ -1,5 +1,3 @@
-
-
 import React, { memo, useCallback, useMemo } from 'react';
 import { DEFAULT_PRIVACY_MASK } from '../../../constants';
 import JournalitPlugin from '../../../main';
@@ -67,12 +65,9 @@ const ChallengeAlertsWidgetComponent: React.FC<ChallengeAlertsWidgetProps> = ({
   plugin,
 }) => {
   const { shouldMask } = useDisplayFormatter();
-  
   const outcomeMasked = shouldMask('pnl');
   const accountContext = useHomeAccount();
   const { accounts, isLoading, error: loadError } = useHomeAccountsState();
-  
-  
 
   const rows = useMemo((): AlertRow[] => {
     const result: AlertRow[] = [];
@@ -87,7 +82,6 @@ const ChallengeAlertsWidgetComponent: React.FC<ChallengeAlertsWidgetProps> = ({
         )
       )
         continue;
-      
       const notice = [...active].sort(
         (a, b) => PRIORITY[a.kind] - PRIORITY[b.kind]
       )[0];
@@ -185,11 +179,10 @@ const ChallengeAlertsWidgetComponent: React.FC<ChallengeAlertsWidgetProps> = ({
                     : TONE[notice.kind]
                 }`}
               />
-              <span className="journalit-home-challenge-alerts__account">
+              <span className="journalit-home-challenge-alerts__account journalit-cap-label">
                 {accountName}
               </span>
-              
-              <span className="journalit-home-challenge-alerts__label">
+              <span className="journalit-home-challenge-alerts__label journalit-cap-label">
                 {outcomeMasked && notice.kind !== 'unknown_account'
                   ? DEFAULT_PRIVACY_MASK
                   : kindLabel(notice)}

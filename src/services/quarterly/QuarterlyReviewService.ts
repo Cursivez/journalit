@@ -1,5 +1,3 @@
-
-
 import { App, TFile, normalizePath, FileView, WorkspaceLeaf } from 'obsidian';
 import {
   CustomDataService,
@@ -51,6 +49,7 @@ import {
   getEffectivePnL,
   isPnlContributingTrade,
 } from '../../utils/tradeStatusUtils';
+import { processFrontmatter } from '../../utils/frontmatterWrite';
 
 const getPnlContributingTrades = (trades: Trade[]): Trade[] =>
   trades.filter((trade) => isPnlContributingTrade(trade));
@@ -110,18 +109,16 @@ export class QuarterlyReviewService extends CustomDataService {
     super(app, {
       ...config,
       namespace: 'quarterly-reviews',
-      cacheTTL: 5 * 60 * 1000, 
+      cacheTTL: 5 * 60 * 1000,
       persistCache: true,
     });
     this.setPlugin(plugin);
     this.folderPathService = folderPathService || null;
 
-    
     if (!this.folderPathService) {
       void this.initializeFolderPathService();
     }
 
-    
     eventBus.subscribe(
       'review:changed',
       async (payload: ReviewChangedPayload) => {
@@ -136,7 +133,6 @@ export class QuarterlyReviewService extends CustomDataService {
     );
   }
 
-  
   private getPlugin(): JournalitPlugin {
     if (!this.plugin) {
       throw new Error('Plugin not initialized');
@@ -144,7 +140,6 @@ export class QuarterlyReviewService extends CustomDataService {
     return this.plugin;
   }
 
-  
   private async initializeFolderPathService(): Promise<void> {
     try {
       if (this.getPlugin()?.serviceManager) {
@@ -157,7 +152,6 @@ export class QuarterlyReviewService extends CustomDataService {
     }
   }
 
-  
   private getTemplateServices(): {
     templateService: ReviewTemplateService;
     transformService: TemplateTransformationService;
@@ -202,7 +196,6 @@ export class QuarterlyReviewService extends CustomDataService {
     return asRecord(frontmatter)?.type === 'quarterly-review';
   }
 
-  
   private async ensureDirectoryExists(filePath: string): Promise<void> {
     const dirPath = filePath.substring(0, filePath.lastIndexOf('/'));
     if (!(await this.app.vault.adapter.exists(dirPath))) {
@@ -210,7 +203,6 @@ export class QuarterlyReviewService extends CustomDataService {
     }
   }
 
-  
   private getJournalFolderPath(): string {
     if (this.folderPathService) {
       return this.folderPathService.journalFolderPath;
@@ -218,13 +210,11 @@ export class QuarterlyReviewService extends CustomDataService {
     return '!Journalit';
   }
 
-  
   async getQuarterlyReviewPath(date: Date): Promise<string> {
     const year = date.getFullYear();
     const quarter = getQuarterForMonth(date.getMonth() + 1);
     const quarterStr = getQuarterString(quarter);
 
-    
     if (!this.folderPathService) {
       await this.initializeFolderPathService();
     }
@@ -239,7 +229,6 @@ export class QuarterlyReviewService extends CustomDataService {
     );
   }
 
-  
   private formatDateForDisplay(date: Date): string {
     const year = date.getFullYear();
     const month = String(date.getMonth() + 1).padStart(2, '0');
@@ -247,24 +236,19 @@ export class QuarterlyReviewService extends CustomDataService {
     return `${year}-${month}-${day}`;
   }
 
-  
   async createQuarterlyReview(
     date: Date,
     options: { sampleMaterialization?: SampleReviewMaterialization } = {}
   ): Promise<TFile | null> {
     const filePath = await this.getQuarterlyReviewPath(date);
 
-    
     const existingFile = this.app.vault.getAbstractFileByPath(filePath);
     if (existingFile instanceof TFile) {
       return existingFile;
     }
 
-    
     await this.ensureDirectoryExists(filePath);
 
-    
-    
     const quarter = getQuarterForMonth(date.getMonth() + 1);
     const frontmatter: QuarterlyReviewFrontmatter = {
       ...this.defaultFrontmatter(),
@@ -273,7 +257,6 @@ export class QuarterlyReviewService extends CustomDataService {
       year: date.getFullYear(),
     };
 
-    
     const generatedContent = this.generateInitialContent(
       frontmatter,
       undefined,
@@ -286,7 +269,6 @@ export class QuarterlyReviewService extends CustomDataService {
       ? addSampleOwnershipToMarkdown(generatedContent, claimedOwnership)
       : generatedContent;
 
-    
     try {
       const file = await this.app.vault.create(filePath, content);
       if (claimedOwnership) {
@@ -342,7 +324,6 @@ export class QuarterlyReviewService extends CustomDataService {
     return { file, created: true };
   }
 
-  
   public async openQuarterlyReview(
     date: Date,
     createNewLeaf: boolean = true,
@@ -358,7 +339,6 @@ export class QuarterlyReviewService extends CustomDataService {
       const targetQuarter = getQuarterForMonth(date.getMonth() + 1);
       const targetYear = date.getFullYear();
 
-      
       let existingQuarterlyLeaf: WorkspaceLeaf | null = null;
 
       this.app.workspace.iterateAllLeaves((leaf) => {
@@ -389,7 +369,7 @@ export class QuarterlyReviewService extends CustomDataService {
       const exists = await this.app.vault.adapter.exists(quarterlyReviewPath);
 
       if (exists) {
-        await this.getPlugin().openFile(
+        await this.getPlugin().openReviewNote(
           quarterlyReviewPath,
           createNewLeaf,
           focusLeaf,
@@ -398,7 +378,7 @@ export class QuarterlyReviewService extends CustomDataService {
       } else {
         const quarterlyReview = await this.createQuarterlyReview(date);
         if (quarterlyReview) {
-          await this.getPlugin().openFile(
+          await this.getPlugin().openReviewNote(
             quarterlyReview.path,
             createNewLeaf,
             focusLeaf,
@@ -419,13 +399,11 @@ export class QuarterlyReviewService extends CustomDataService {
     }
   }
 
-  
   private generateInitialContent(
     frontmatter: QuarterlyReviewFrontmatter,
     initialContent?: ReviewInitialContent,
     sampleMaterialization?: SampleReviewMaterialization
   ): string {
-    
     const quarterlyData: Record<string, unknown> = {
       type: frontmatter.type,
       date: frontmatter.date,
@@ -459,7 +437,6 @@ export class QuarterlyReviewService extends CustomDataService {
       : content;
   }
 
-  
   async getQuarterlyTrades(year: number, quarter: number): Promise<Trade[]> {
     try {
       const endDate = getQuarterEndDate(year, quarter);
@@ -484,7 +461,6 @@ export class QuarterlyReviewService extends CustomDataService {
 
             const tradingDay = getTradingDay(entryTime, this.plugin);
 
-            
             const tradeQuarter = getQuarterForMonth(tradingDay.getMonth() + 1);
             if (tradingDay.getFullYear() === year && tradeQuarter === quarter) {
               trades.push(
@@ -509,7 +485,6 @@ export class QuarterlyReviewService extends CustomDataService {
     }
   }
 
-  
   async getMonthlyPerformance(
     year: number,
     quarter: number
@@ -523,12 +498,10 @@ export class QuarterlyReviewService extends CustomDataService {
       const monthlyData = new Map<number, MonthlyPerformanceData>();
       const monthsInQuarter = getMonthsInQuarter(quarter);
 
-      
       const monthlyService = this.getPlugin()?.serviceManager
         ? await this.getPlugin().serviceManager.getMonthlyReviewService()
         : null;
 
-      
       for (const month of monthsInQuarter) {
         const monthStart = new Date(year, month - 1, 1);
         const monthEnd = new Date(year, month, 0);
@@ -552,7 +525,6 @@ export class QuarterlyReviewService extends CustomDataService {
 
       const pnlContributingTrades = getPnlContributingTrades(trades);
 
-      
       pnlContributingTrades.forEach((trade: Trade) => {
         const tradeDate = new Date(trade.entryTime);
         const tradeMonth = tradeDate.getMonth() + 1;
@@ -564,7 +536,6 @@ export class QuarterlyReviewService extends CustomDataService {
         }
       });
 
-      
       monthlyData.forEach((monthStats, month) => {
         const monthTrades = pnlContributingTrades.filter((trade) => {
           const tradeDate = new Date(trade.entryTime);
@@ -603,7 +574,6 @@ export class QuarterlyReviewService extends CustomDataService {
     }
   }
 
-  
   async getDemonTrackerData(
     year: number,
     quarter: number
@@ -617,7 +587,6 @@ export class QuarterlyReviewService extends CustomDataService {
     }
   }
 
-  
   private getDemonTrackerDataFromTrades(
     trades: Trade[]
   ): QuarterlyDemonTrackerEntry[] {
@@ -646,7 +615,6 @@ export class QuarterlyReviewService extends CustomDataService {
     );
   }
 
-  
   async getAdjacentQuarterlyReview(
     currentDate: Date,
     offset: number,
@@ -655,7 +623,6 @@ export class QuarterlyReviewService extends CustomDataService {
     const currentQuarter = getQuarterForMonth(currentDate.getMonth() + 1);
     const currentYear = currentDate.getFullYear();
 
-    
     let targetQuarter = currentQuarter + offset;
     let targetYear = currentYear;
 
@@ -688,7 +655,6 @@ export class QuarterlyReviewService extends CustomDataService {
     return null;
   }
 
-  
   async getBestPerformingMonth(
     year: number,
     quarter: number
@@ -701,7 +667,6 @@ export class QuarterlyReviewService extends CustomDataService {
     );
   }
 
-  
   async getWorstPerformingMonth(
     year: number,
     quarter: number
@@ -714,7 +679,6 @@ export class QuarterlyReviewService extends CustomDataService {
     );
   }
 
-  
   async getMonthlyGamePerformance(
     year: number,
     quarter: number
@@ -747,7 +711,6 @@ export class QuarterlyReviewService extends CustomDataService {
           C: 0,
         };
 
-        
         const monthStart = monthData.monthStartDate;
         const monthEnd = monthData.monthEndDate;
 
@@ -776,7 +739,6 @@ export class QuarterlyReviewService extends CustomDataService {
           }
         }
 
-        
         let mentalRating: number | undefined;
         let technicalRating: number | undefined;
         let mentalNotes: string | undefined;
@@ -825,7 +787,6 @@ export class QuarterlyReviewService extends CustomDataService {
     }
   }
 
-  
   public async updateQuarterlyReviewFrontmatter(
     filePath: string,
     updates: Partial<Record<string, unknown>>
@@ -869,7 +830,8 @@ export class QuarterlyReviewService extends CustomDataService {
     const file = this.app.vault.getAbstractFileByPath(filePath);
     if (!(file instanceof TFile))
       throw new Error(`Quarterly Review file not found: ${filePath}`);
-    await this.app.fileManager.processFrontMatter(
+    await processFrontmatter(
+      this.app,
       file,
       (frontmatter: Record<string, unknown>) => {
         guard(frontmatter);

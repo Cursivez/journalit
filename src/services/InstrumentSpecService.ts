@@ -1,5 +1,3 @@
-
-
 import {
   FUTURES_SPECS,
   FOREX_SPECS,
@@ -14,7 +12,6 @@ import { eventBus } from './events/EventBus';
 import { Unsubscribe } from './events/types';
 import type { InstrumentData } from './options/CustomOptionsService';
 
-
 interface CfdSpec {
   contractSize: number;
   name?: string;
@@ -22,43 +19,34 @@ interface CfdSpec {
 
 type InstrumentSpecs = FuturesSpec | ForexSpec | CfdSpec;
 
-
 export class InstrumentSpecService {
   private plugin: JournalitPlugin;
   private customMappings: Map<string, string>;
-  
   private customInstrumentsCache: Map<string, InstrumentData>;
-  
   private unsubscribeOptions?: Unsubscribe;
 
-  
   constructor(plugin: JournalitPlugin) {
     this.plugin = plugin;
     this.customMappings = new Map<string, string>();
     this.customInstrumentsCache = new Map<string, InstrumentData>();
 
-    
     this.unsubscribeOptions = eventBus.subscribe('options:changed', () => {
       this.refreshCustomInstrumentsCache();
     });
   }
 
-  
   public dispose(): void {
     this.unsubscribeOptions?.();
     this.customMappings.clear();
     this.customInstrumentsCache.clear();
   }
 
-  
   public loadMappings(): void {
     const symbolMappings: SymbolMapping[] =
       this.plugin.settings.symbolMappings || [];
 
-    
     this.customMappings.clear();
 
-    
     for (const mapping of symbolMappings) {
       this.customMappings.set(
         mapping.importedSymbol.toUpperCase(),
@@ -66,7 +54,6 @@ export class InstrumentSpecService {
       );
     }
 
-    
     this.customInstrumentsCache.clear();
 
     const customOptions = this.plugin.optionsService?.getAllOptions?.();
@@ -77,7 +64,6 @@ export class InstrumentSpecService {
     }
   }
 
-  
   public refreshCustomInstrumentsCache(): void {
     this.customInstrumentsCache.clear();
 
@@ -89,7 +75,6 @@ export class InstrumentSpecService {
     }
   }
 
-  
   public getSpecsForSymbol(
     symbol: string,
     assetType: string
@@ -100,16 +85,12 @@ export class InstrumentSpecService {
 
     const upperSymbol = symbol.toUpperCase();
 
-    
-    
     const cacheKey = `${upperSymbol}_${assetType}`;
     const customInstrument = this.customInstrumentsCache.get(cacheKey);
 
     if (customInstrument) {
-      
       if (assetType === 'futures' && customInstrument.futuresData) {
         const futuresData = customInstrument.futuresData;
-        
         if (
           futuresData.dollarPerPoint &&
           futuresData.dollarPerPoint > 0 &&
@@ -128,7 +109,6 @@ export class InstrumentSpecService {
         }
       } else if (assetType === 'forex' && customInstrument.forexData) {
         const forexData = customInstrument.forexData;
-        
         if (
           forexData.lotSize &&
           forexData.lotSize > 0 &&
@@ -157,7 +137,6 @@ export class InstrumentSpecService {
       }
     }
 
-    
     const specsDatabase =
       assetType === 'futures'
         ? FUTURES_SPECS
@@ -166,16 +145,13 @@ export class InstrumentSpecService {
           : null;
 
     if (!specsDatabase) {
-      
       return null;
     }
 
-    
     if (specsDatabase[upperSymbol]) {
       return specsDatabase[upperSymbol];
     }
 
-    
     if (this.customMappings.has(upperSymbol)) {
       const mappedSymbol = this.customMappings.get(upperSymbol)!;
       if (specsDatabase[mappedSymbol]) {
@@ -188,22 +164,18 @@ export class InstrumentSpecService {
       }
     }
 
-    
     if (assetType === 'futures') {
       const baseSymbol = extractBaseSymbol(upperSymbol);
       if (baseSymbol && baseSymbol !== upperSymbol) {
-        
         if (specsDatabase[baseSymbol]) {
           return specsDatabase[baseSymbol];
         }
       }
     }
 
-    
     return null;
   }
 
-  
   public async saveMapping(
     importedSymbol: string,
     baseSymbol: string,
@@ -219,7 +191,6 @@ export class InstrumentSpecService {
     const upperImportedSymbol = importedSymbol.trim().toUpperCase();
     const upperBaseSymbol = baseSymbol.trim().toUpperCase();
 
-    
     if (!FUTURES_SPECS[upperBaseSymbol] && !FOREX_SPECS[upperBaseSymbol]) {
       console.warn(
         `InstrumentSpecService: Base symbol "${upperBaseSymbol}" not found in specs database. ` +
@@ -227,16 +198,13 @@ export class InstrumentSpecService {
           `Available futures: ${Object.keys(FUTURES_SPECS).join(', ')}. ` +
           `Available forex: ${Object.keys(FOREX_SPECS).join(', ')}`
       );
-      
     }
 
-    
     const pluginInstance = this.plugin;
     if (!pluginInstance.settings.symbolMappings) {
       pluginInstance.settings.symbolMappings = [];
     }
 
-    
     const existingIndex = pluginInstance.settings.symbolMappings.findIndex(
       (m: SymbolMapping) =>
         m.importedSymbol.toUpperCase() === upperImportedSymbol
@@ -254,7 +222,6 @@ export class InstrumentSpecService {
       dateCreated: new Date().toISOString(),
     };
 
-    
     this.customMappings.set(upperImportedSymbol, upperBaseSymbol);
     if (existingIndex !== -1) {
       pluginInstance.settings.symbolMappings[existingIndex] = newMapping;
@@ -262,7 +229,6 @@ export class InstrumentSpecService {
       pluginInstance.settings.symbolMappings.push(newMapping);
     }
 
-    
     try {
       await pluginInstance.saveSettings();
       this.publishMappingsChanged();
@@ -273,18 +239,15 @@ export class InstrumentSpecService {
         error
       );
 
-      
       if (previousInMemoryValue !== undefined) {
         this.customMappings.set(upperImportedSymbol, previousInMemoryValue);
       } else {
         this.customMappings.delete(upperImportedSymbol);
       }
 
-      
       if (previousMapping !== undefined) {
         pluginInstance.settings.symbolMappings[existingIndex] = previousMapping;
       } else {
-        
         pluginInstance.settings.symbolMappings.pop();
       }
 
@@ -292,13 +255,10 @@ export class InstrumentSpecService {
     }
   }
 
-  
   public getAllMappings(): SymbolMapping[] {
     return this.plugin.settings.symbolMappings || [];
   }
 
-  
-  
   private publishMappingsChanged(): void {
     eventBus.publish('settings:changed', {
       section: 'symbolMappings',
@@ -316,18 +276,15 @@ export class InstrumentSpecService {
     const pluginInstance = this.plugin;
 
     if (!pluginInstance.settings.symbolMappings) {
-      
       this.customMappings.delete(upperImportedSymbol);
       return;
     }
 
-    
     const previousInMemoryValue = this.customMappings.get(upperImportedSymbol);
     const previousSettingsMappings = [
       ...pluginInstance.settings.symbolMappings,
     ];
 
-    
     this.customMappings.delete(upperImportedSymbol);
     const filteredMappings = pluginInstance.settings.symbolMappings.filter(
       (m: SymbolMapping) =>
@@ -335,7 +292,6 @@ export class InstrumentSpecService {
     );
     pluginInstance.settings.symbolMappings = filteredMappings;
 
-    
     try {
       await pluginInstance.saveSettings();
       this.publishMappingsChanged();
@@ -345,12 +301,10 @@ export class InstrumentSpecService {
         error
       );
 
-      
       if (previousInMemoryValue !== undefined) {
         this.customMappings.set(upperImportedSymbol, previousInMemoryValue);
       }
 
-      
       pluginInstance.settings.symbolMappings = previousSettingsMappings;
 
       throw error;

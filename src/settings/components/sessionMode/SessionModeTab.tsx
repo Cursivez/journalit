@@ -1,5 +1,3 @@
-
-
 import {
   SESSION_LOG_TAG_COLORS,
   SESSION_LOG_TAG_SHORT_LABEL_MAX_LENGTH,
@@ -19,8 +17,11 @@ import { TFile } from 'obsidian';
 import JournalitPlugin from '../../../main';
 import { Button } from '../../../components/ui/Button';
 import { DraftInput } from '../../../components/ui/DraftInput';
-import { NoTooltipButton } from '../../../components/ui/NoTooltipButton';
+import { IconButton } from '../../../components/ui/IconButton';
 import ToggleSwitch from '../../../components/ui/ToggleSwitch';
+import Checkbox from '../../../components/ui/Checkbox';
+import { Input } from '../../../components/core/Input';
+import { FastDateTimeInput } from '../../../components/core/FastDateTimeInput';
 import { Tooltip } from '../../../components/shared/Tooltip';
 import { TradeGateSection } from './tradeGate/TradeGateSection';
 import { SessionModeSettingsGuide } from './SessionModeSettingsGuide';
@@ -119,13 +120,12 @@ function SessionModeWindowNameInput({
   };
 
   return (
-    <input
+    <Input
       id={`session-mode-window-name-${sessionWindow.id}`}
       type="text"
       defaultValue={sessionWindow.name}
       placeholder={t('settings.session-mode.window-name-placeholder')}
-      onChange={(event) => updateName(event.target.value)}
-      className="setting-input journalit-settings-input"
+      onChange={updateName}
       aria-label={t('settings.session-mode.window-name')}
     />
   );
@@ -232,6 +232,17 @@ function SessionModeWindowRow({
   ) => Promise<void>;
   removeWindow: (id: string) => Promise<void>;
 }) {
+  const [rejectedClears, setRejectedClears] = useState(0);
+  const commitTime = (
+    field: 'startTime' | 'endTime',
+    value: string | Date | undefined
+  ) => {
+    if (typeof value === 'string') {
+      void updateWindow(window.id, { [field]: value });
+    } else {
+      setRejectedClears((count) => count + 1);
+    }
+  };
   return (
     <div className="journalit-session-mode-window-row">
       <div className="journalit-session-mode-window-field journalit-session-mode-window-name-field">
@@ -248,53 +259,48 @@ function SessionModeWindowRow({
         />
       </div>
       <div className="journalit-session-mode-window-field">
-        <label
+        <span
+          id={`session-mode-window-startTime-${window.id}`}
           className="setting-item-description"
-          htmlFor={`session-mode-window-start-${window.id}`}
         >
           {t('settings.session-mode.start-time')}
-        </label>
-        <input
-          id={`session-mode-window-start-${window.id}`}
-          type="time"
+        </span>
+        <FastDateTimeInput
+          key={`startTime-${rejectedClears}`}
+          timeOnly
           value={window.startTime}
-          onChange={(event) =>
-            void updateWindow(window.id, {
-              startTime: event.target.value,
-            })
-          }
-          className="setting-input time-input journalit-settings-input journalit-settings-input--time"
-          aria-label={t('settings.session-mode.start-time')}
+          onChange={(value) => commitTime('startTime', value)}
+          className="journalit-settings-input--time"
+          ariaLabel={t('settings.session-mode.start-time')}
+          ariaLabelledBy={`session-mode-window-startTime-${window.id}`}
         />
       </div>
       <div className="journalit-session-mode-window-field">
-        <label
+        <span
+          id={`session-mode-window-endTime-${window.id}`}
           className="setting-item-description"
-          htmlFor={`session-mode-window-end-${window.id}`}
         >
           {t('settings.session-mode.end-time')}
-        </label>
-        <input
-          id={`session-mode-window-end-${window.id}`}
-          type="time"
+        </span>
+        <FastDateTimeInput
+          key={`endTime-${rejectedClears}`}
+          timeOnly
           value={window.endTime}
-          onChange={(event) =>
-            void updateWindow(window.id, {
-              endTime: event.target.value,
-            })
-          }
-          className="setting-input time-input journalit-settings-input journalit-settings-input--time"
-          aria-label={t('settings.session-mode.end-time')}
+          onChange={(value) => commitTime('endTime', value)}
+          className="journalit-settings-input--time"
+          ariaLabel={t('settings.session-mode.end-time')}
+          ariaLabelledBy={`session-mode-window-endTime-${window.id}`}
         />
       </div>
       <div className="journalit-session-mode-window-delete-field">
-        <NoTooltipButton
-          label={t('button.delete')}
+        <IconButton
+          tooltip={false}
+          ariaLabel={t('button.delete')}
           className="journalit-session-mode-delete-window-button"
           onClick={() => void removeWindow(window.id)}
         >
           <Trash2 size={24} aria-hidden="true" />
-        </NoTooltipButton>
+        </IconButton>
       </div>
     </div>
   );
@@ -453,7 +459,7 @@ function SessionModeSettingsSection({ plugin }: SessionModeTabProps) {
         </div>
         <div className="setting-item-control">
           <Button
-            size="sm"
+            size="small"
             onClick={() => setGuideReplayToken((token) => token + 1)}
           >
             {t('settings.session-mode.guide.replay')}
@@ -478,7 +484,7 @@ function SessionModeSettingsSection({ plugin }: SessionModeTabProps) {
         </div>
         <div className="setting-item-control">
           <Button
-            size="sm"
+            size="small"
             className="journalit-session-mode-add-window-button"
             onClick={() => void addWindow()}
           >
@@ -810,7 +816,6 @@ function SessionModeLayoutSettings({
             const enabled = enabledModuleIdSet.has(module.id);
             const orderIndex = enabledModuleIds.indexOf(module.id);
             const inputId = `session-mode-layout-${activePhase}-${module.id}`;
-            const labelId = `${inputId}-label`;
             return (
               <div
                 key={module.id}
@@ -820,37 +825,20 @@ function SessionModeLayoutSettings({
                     : 'journalit-session-mode-layout-module'
                 }
               >
-                <div className="journalit-session-mode-layout-module__toggle">
-                  <input
-                    id={inputId}
-                    type="checkbox"
-                    checked={enabled}
-                    aria-labelledby={labelId}
-                    onChange={(event) =>
-                      void setPhaseModuleEnabled(
-                        activePhase,
-                        module.id,
-                        event.target.checked
-                      )
-                    }
-                  />
-                  <span>
-                    <label
-                      id={labelId}
-                      className="journalit-session-mode-layout-module__label"
-                      htmlFor={inputId}
-                    >
-                      {t(module.labelKey)}
-                    </label>
-                    <span className="journalit-session-mode-layout-module__description">
-                      {t(module.descriptionKey)}
-                    </span>
-                  </span>
-                </div>
+                <Checkbox
+                  id={inputId}
+                  className="journalit-session-mode-layout-module__toggle"
+                  checked={enabled}
+                  onChange={(checked) =>
+                    void setPhaseModuleEnabled(activePhase, module.id, checked)
+                  }
+                  label={t(module.labelKey)}
+                  description={t(module.descriptionKey)}
+                />
                 <div className="journalit-session-mode-layout-module__order custom-fields-reorder-controls">
                   <Button
-                    variant="outline"
-                    size="sm"
+                    variant="secondary"
+                    size="small"
                     disabled={!enabled || orderIndex <= 0}
                     aria-label={`${t('button.move-up')}: ${t(module.labelKey)}`}
                     className="custom-fields-reorder-button journalit-session-mode-layout-reorder-button"
@@ -861,8 +849,8 @@ function SessionModeLayoutSettings({
                     ↑
                   </Button>
                   <Button
-                    variant="outline"
-                    size="sm"
+                    variant="secondary"
+                    size="small"
                     disabled={
                       !enabled || orderIndex >= enabledModuleIds.length - 1
                     }
@@ -926,14 +914,14 @@ function SessionModeLinkedResourcesSettings({
               size={15}
               aria-hidden="true"
             />
-            <input
+            <Input
               type="search"
               value={resourceSearchQuery}
               placeholder={t(
                 'settings.session-mode.search-resource-placeholder'
               )}
-              onChange={(event) => setResourceSearchQuery(event.target.value)}
-              className="setting-input journalit-settings-input journalit-session-mode-resource-search"
+              onChange={setResourceSearchQuery}
+              className="journalit-session-mode-resource-search"
               aria-label={t(
                 'settings.session-mode.search-resource-placeholder'
               )}
@@ -1007,13 +995,14 @@ function SessionModeLinkedResourcesSettings({
                         {resource.path}
                       </span>
                     </div>
-                    <NoTooltipButton
-                      label={t('button.delete')}
+                    <IconButton
+                      tooltip={false}
+                      ariaLabel={t('button.delete')}
                       className="journalit-session-mode-delete-window-button"
                       onClick={() => void removeLinkedResource(resource.path)}
                     >
                       <Trash2 size={24} aria-hidden="true" />
-                    </NoTooltipButton>
+                    </IconButton>
                   </div>
                 );
               })}
@@ -1120,22 +1109,24 @@ function SessionLogTagsSettings({
                   labelPrefix={tag.id}
                 />
                 <div className="option-actions journalit-session-log-tag-edit-actions">
-                  <NoTooltipButton
-                    label={t(
+                  <IconButton
+                    tooltip={false}
+                    ariaLabel={t(
                       'settings.customization.options.label.save-changes'
                     )}
                     onClick={() => void saveEditing(tag.id)}
                   >
                     <Check size={24} />
-                  </NoTooltipButton>
-                  <NoTooltipButton
-                    label={t(
+                  </IconButton>
+                  <IconButton
+                    tooltip={false}
+                    ariaLabel={t(
                       'settings.customization.options.label.cancel-editing'
                     )}
                     onClick={cancelEditing}
                   >
                     <X size={24} />
-                  </NoTooltipButton>
+                  </IconButton>
                 </div>
               </div>
             </div>
@@ -1163,24 +1154,26 @@ function SessionLogTagsSettings({
               </div>
               <div className="setting-item-control">
                 <div className="option-actions">
-                  <NoTooltipButton
-                    label={t(
+                  <IconButton
+                    tooltip={false}
+                    ariaLabel={t(
                       'settings.customization.options.label.edit-option',
                       { option: tag.label }
                     )}
                     onClick={() => startEditing(tag)}
                   >
                     <Edit size={24} />
-                  </NoTooltipButton>
-                  <NoTooltipButton
-                    label={t(
+                  </IconButton>
+                  <IconButton
+                    tooltip={false}
+                    ariaLabel={t(
                       'settings.customization.options.label.remove-option',
                       { option: tag.label }
                     )}
                     onClick={() => void removeTag(tag.id)}
                   >
                     <Trash2 size={24} />
-                  </NoTooltipButton>
+                  </IconButton>
                 </div>
               </div>
             </div>
@@ -1234,40 +1227,42 @@ function SessionLogTagDraftFields({
   const tagColorLabelId = `${labelPrefix}-color-label`;
   return (
     <div className="journalit-session-log-tag-draft-fields">
-      <label className="journalit-session-log-tag-field">
-        <span className="journalit-session-log-tag-field__label">
+      <div className="journalit-session-log-tag-field">
+        <label
+          htmlFor={`${labelPrefix}-label`}
+          className="journalit-session-log-tag-field__label"
+        >
           {t('settings.session-mode.tag-label-placeholder')}
-        </span>
-        <input
+        </label>
+        <Input
           id={`${labelPrefix}-label`}
           type="text"
           value={draft.label}
-          onChange={(event) =>
-            setDraft((current) => ({ ...current, label: event.target.value }))
-          }
+          onChange={(label) => setDraft((current) => ({ ...current, label }))}
           placeholder={t('settings.session-mode.tag-label-example')}
-          className="setting-input journalit-settings-input"
         />
-      </label>
-      <label className="journalit-session-log-tag-field">
-        <span className="journalit-session-log-tag-field__label">
+      </div>
+      <div className="journalit-session-log-tag-field">
+        <label
+          htmlFor={`${labelPrefix}-short-label`}
+          className="journalit-session-log-tag-field__label"
+        >
           {t('settings.session-mode.tag-short-label-placeholder')}
-        </span>
-        <input
+        </label>
+        <Input
           id={`${labelPrefix}-short-label`}
           type="text"
           value={draft.shortLabel}
           maxLength={SESSION_LOG_TAG_SHORT_LABEL_MAX_LENGTH}
-          onChange={(event) =>
+          onChange={(shortLabel) =>
             setDraft((current) => ({
               ...current,
-              shortLabel: event.target.value.toUpperCase(),
+              shortLabel: shortLabel.toUpperCase(),
             }))
           }
           placeholder={t('settings.session-mode.tag-short-label-example')}
-          className="setting-input journalit-settings-input journalit-session-log-tag-short-input"
         />
-      </label>
+      </div>
       <label className="journalit-session-log-tag-field">
         <span
           id={tagColorLabelId}
@@ -1289,38 +1284,40 @@ function SessionLogTagDraftFields({
         />
       </label>
       <div className="journalit-session-log-tag-toggles">
-        <label className="journalit-session-log-tag-toggle">
-          <input
-            type="checkbox"
-            checked={draft.requiresResolution ?? false}
-            onChange={(event) =>
-              setDraft((current) => ({
-                ...current,
-                requiresResolution: event.target.checked,
-              }))
-            }
-          />
-          <span>{t('settings.session-mode.tag-requires-resolution')}</span>
-          <SessionLogTagSettingInfoTooltip
-            content={t('settings.session-mode.tag-requires-resolution-tooltip')}
-          />
-        </label>
-        <label className="journalit-session-log-tag-toggle">
-          <input
-            type="checkbox"
-            checked={draft.lessonTag ?? false}
-            onChange={(event) =>
-              setDraft((current) => ({
-                ...current,
-                lessonTag: event.target.checked,
-              }))
-            }
-          />
-          <span>{t('settings.session-mode.tag-lesson')}</span>
-          <SessionLogTagSettingInfoTooltip
-            content={t('settings.session-mode.tag-lesson-tooltip')}
-          />
-        </label>
+        <Checkbox
+          className="journalit-session-log-tag-toggle"
+          checked={draft.requiresResolution ?? false}
+          onChange={(requiresResolution) =>
+            setDraft((current) => ({ ...current, requiresResolution }))
+          }
+          ariaLabel={t('settings.session-mode.tag-requires-resolution')}
+          label={
+            <>
+              {t('settings.session-mode.tag-requires-resolution')}
+              <SessionLogTagSettingInfoTooltip
+                content={t(
+                  'settings.session-mode.tag-requires-resolution-tooltip'
+                )}
+              />
+            </>
+          }
+        />
+        <Checkbox
+          className="journalit-session-log-tag-toggle"
+          checked={draft.lessonTag ?? false}
+          onChange={(lessonTag) =>
+            setDraft((current) => ({ ...current, lessonTag }))
+          }
+          ariaLabel={t('settings.session-mode.tag-lesson')}
+          label={
+            <>
+              {t('settings.session-mode.tag-lesson')}
+              <SessionLogTagSettingInfoTooltip
+                content={t('settings.session-mode.tag-lesson-tooltip')}
+              />
+            </>
+          }
+        />
       </div>
     </div>
   );

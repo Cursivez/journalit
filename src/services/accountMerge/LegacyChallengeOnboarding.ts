@@ -1,5 +1,3 @@
-
-
 import type JournalitPlugin from '../../main';
 import type {
   AccountMetadata,
@@ -7,15 +5,12 @@ import type {
 } from '../../settings/types';
 import { isOlderPluginVersion } from '../../utils/pluginVersion';
 
-
 export const LEGACY_CHALLENGE_ONBOARDING_GUIDE_CONTEXT_KEY =
   'legacyChallengeOnboardingPending';
-
 
 const LEGACY_CHALLENGE_ONBOARDING_MIN_VERSION = '1.9.0';
 
 interface LegacyChallengeOnboardingEligibilityInput {
-  
   previousVersion?: string;
   accountMetadata?: Record<string, AccountMetadata>;
 }
@@ -25,13 +20,11 @@ function isLegacyAccount(metadata: AccountMetadata): boolean {
   return metadata.accountType?.toLowerCase() !== 'archived';
 }
 
-
 export function hasLegacyChallengeCandidates(
   accountMetadata: Record<string, AccountMetadata> | undefined
 ): boolean {
   return Object.values(accountMetadata ?? {}).some(isLegacyAccount);
 }
-
 
 function isEligibleForLegacyChallengeOnboarding({
   previousVersion,
@@ -49,7 +42,6 @@ function isEligibleForLegacyChallengeOnboarding({
 
   return hasLegacyChallengeCandidates(accountMetadata);
 }
-
 
 export async function evaluateLegacyChallengeOnboarding(
   plugin: JournalitPlugin
@@ -102,7 +94,6 @@ function normalizeGroupKey(value: string): string {
     .replace(/[\s\-_#]+/g, ' ')
     .trim();
 }
-
 
 export function suggestLegacyAccountGroups(
   accounts: readonly LegacyAccountSuggestionInput[]

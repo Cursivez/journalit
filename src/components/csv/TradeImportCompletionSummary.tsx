@@ -60,7 +60,6 @@ interface CompletionFollowUp {
   text: React.ReactNode;
 }
 
-
 function completionFollowUps(
   result: TradeImportCompletionResult
 ): CompletionFollowUp[] {
@@ -109,7 +108,6 @@ function completionFollowUps(
     });
   return rows;
 }
-
 
 const completionLiveRegion = (
   headingId: string | undefined,

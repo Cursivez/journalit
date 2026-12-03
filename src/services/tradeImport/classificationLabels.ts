@@ -4,7 +4,6 @@ import type {
   TradeImportPreviewClassification,
 } from './types';
 
-
 export function tradeImportClassificationLabel(
   classification: TradeImportPreviewClassification
 ): string {
@@ -36,7 +35,6 @@ export function tradeImportClassificationLabel(
   }
 }
 
-
 export function tradeImportCommitFailureLabel(
   errorCode: string | undefined
 ): string | undefined {
@@ -57,7 +55,6 @@ export function tradeImportCommitFailureLabel(
   }
 }
 
-
 export function tradeImportClassificationDetail(item: {
   classification: TradeImportPreviewClassification;
   otherAccount?: TradeImportOtherAccountMatch;
@@ -70,8 +67,6 @@ export function tradeImportClassificationDetail(item: {
         })
       : undefined;
   }
-  
-  
   if (
     item.classification === 'conflict' &&
     item.decisionReasons.some(

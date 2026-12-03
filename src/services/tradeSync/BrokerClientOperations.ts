@@ -1,5 +1,3 @@
-
-
 import type JournalitPlugin from '../../main';
 import { generateUUID } from '../../utils/uuid';
 import { getTradeProjectionOwnerId } from './TradeProjectionOwnership';

@@ -47,66 +47,80 @@ import { extractUserOwnedTradeNotes } from '../../trade/core/TradeNoteDocumentCo
 import { ActionPlanError } from '../ActionErrors';
 import type { ActionInput } from '../ActionTypes';
 
-
 export type TradeUpdateInput = ActionInput<'trade.update'>;
-export type FieldChanges = NonNullable<TradeUpdateInput['set']>;
-
-type JournalFieldName = 'thesis' | 'reviewed' | 'rating' | 'notes';
+export type FieldChanges = Omit<
+  NonNullable<TradeUpdateInput['set']>,
+  'risk_from_balance'
+>;
+type JournalFieldName =
+  | 'thesis'
+  | 'reviewed'
+  | 'review_skipped'
+  | 'rating'
+  | 'notes';
 export type JournalChanges = Pick<FieldChanges, JournalFieldName>;
-
 export type FieldName = Exclude<keyof FieldChanges, JournalFieldName>;
 
-
 export interface TradeChanges {
-  
   readonly set: Omit<FieldChanges, JournalFieldName>;
   readonly journal: JournalChanges;
-  
   readonly stopLosses?: readonly PlannedTarget[];
-  
   readonly takeProfits?: readonly PlannedTarget[];
   readonly executions?: Executions;
-  
   readonly removeExecutions: boolean;
-  
   readonly idealExits?: readonly IdealExitTransaction[];
-  
   readonly dividends?: readonly DividendTransaction[];
-  
   readonly forex?: ForexConversion;
-  
   readonly requestedAt: Date;
-  
   readonly customFields: readonly CustomFieldChange[];
   readonly addTags: readonly string[];
   readonly removeTags: readonly string[];
   readonly addMistakes: readonly string[];
   readonly removeMistakes: readonly string[];
+  readonly reviewAnswers?: ReviewAnswerChanges;
 }
 
+export interface ReviewAnswerChanges {
+  readonly review: NonNullable<TradeUpdateInput['review_answers']>['review'];
+  readonly answers: ReadonlyArray<{
+    readonly questionId: string;
+    readonly answer: string;
+  }>;
+}
+
+function reviewAnswerChanges(
+  raw: NonNullable<TradeUpdateInput['review_answers']>
+): ReviewAnswerChanges {
+  const seen = new Set<string>();
+  const answers = raw.answers.map(({ question_id, answer }) => {
+    if (seen.has(question_id)) {
+      throw new ActionPlanError('invalid_request', 'review_answers.answers');
+    }
+    seen.add(question_id);
+    return { questionId: question_id, answer: answer.trim() };
+  });
+  return { review: raw.review, answers };
+}
 
 export interface EntityLookup {
   readonly account: string | null | undefined;
-  readonly setup: string | null | undefined;
+  readonly setups: readonly string[] | null | undefined;
 }
-
 
 export interface ResolvedEntities {
   readonly account?: string;
-  readonly setup?: string;
+  readonly setups?: readonly string[];
 }
 
 export function requireResolved(lookup: EntityLookup): ResolvedEntities | null {
-  if (lookup.account === null || lookup.setup === null) return null;
-  return { account: lookup.account, setup: lookup.setup };
+  if (lookup.account === null || lookup.setups === null) return null;
+  return { account: lookup.account, setups: lookup.setups };
 }
-
 
 export const MAX_TEXT = 20_000;
 const MIN_PRICE = -1_000_000_000;
 const MAX_VALUE = 1_000_000_000;
 const MAX_AMOUNT = 1_000_000_000_000;
-
 export const INSTRUMENT_PATTERN = /^[A-Z0-9.]{1,40}$/;
 export const FIELD_ORDER: readonly FieldName[] = [
   'instrument',
@@ -115,6 +129,7 @@ export const FIELD_ORDER: readonly FieldName[] = [
   'entry_time',
   'exit_time',
   'setup_id',
+  'setup_ids',
   'account_id',
   'direction',
   'stop_loss',
@@ -140,7 +155,6 @@ export const FIELD_ORDER: readonly FieldName[] = [
   'exit_reason',
 ];
 
-
 export function rederivesTrade(changes: TradeChanges): boolean {
   const { set } = changes;
   return (
@@ -157,7 +171,6 @@ export function rederivesTrade(changes: TradeChanges): boolean {
   );
 }
 
-
 export function affectsForexConversion(changes: TradeChanges): boolean {
   const { set } = changes;
   return (
@@ -166,8 +179,6 @@ export function affectsForexConversion(changes: TradeChanges): boolean {
     set.currency !== undefined ||
     set.direct_pnl !== undefined ||
     set.forex_conversion_rate !== undefined ||
-    
-    
     set.lot_size !== undefined ||
     set.pip_value !== undefined ||
     set.pip_size !== undefined ||
@@ -175,18 +186,13 @@ export function affectsForexConversion(changes: TradeChanges): boolean {
   );
 }
 
-
 export interface TradeChangeContext {
-  
   readonly calculateCommission?: InstrumentCommissionCalculator;
-  
   contractDefaults(
     instrument: string,
     assetType: string
   ): InstrumentContractFields;
-  
   instrumentCurrency(instrument: string, assetType: string): string | undefined;
-  
   readonly globalCurrency: string;
 }
 
@@ -216,11 +222,9 @@ function validateNumber(field: FieldName, value: number | null): void {
   if (!valid) throw new ActionPlanError('invalid_request', `set.${field}`);
 }
 
-
 export function textLength(value: string): number {
   return [...value].length;
 }
-
 
 export function thesisValue(data: TradeData): string | null {
   return typeof data.thesis === 'string' && data.thesis !== ''
@@ -228,20 +232,18 @@ export function thesisValue(data: TradeData): string | null {
     : null;
 }
 
-
 export function ratingValue(data: TradeData): TradeRating | null {
   return data.tradeRating !== undefined && isValidTradeRating(data.tradeRating)
     ? data.tradeRating
     : null;
 }
 
-
 export function userNotes(content: string): string {
   return extractUserOwnedTradeNotes(content) ?? '';
 }
 
 function journalChanges(input: TradeUpdateInput): JournalChanges {
-  const { thesis, reviewed, rating, notes } = input.set ?? {};
+  const { thesis, reviewed, review_skipped, rating, notes } = input.set ?? {};
   if (
     thesis !== undefined &&
     thesis !== null &&
@@ -252,9 +254,13 @@ function journalChanges(input: TradeUpdateInput): JournalChanges {
   if (notes !== undefined && textLength(notes) > MAX_TEXT) {
     throw new ActionPlanError('invalid_request', 'set.notes');
   }
+  if (reviewed === true && review_skipped === true) {
+    throw new ActionPlanError('invalid_request', 'set.review_skipped');
+  }
   return {
     ...(thesis === undefined ? {} : { thesis }),
     ...(reviewed === undefined ? {} : { reviewed }),
+    ...(review_skipped === undefined ? {} : { review_skipped }),
     ...(rating === undefined ? {} : { rating }),
     ...(notes === undefined ? {} : { notes }),
   };
@@ -264,9 +270,13 @@ export function normalizeInput(
   input: TradeUpdateInput,
   requestedAt: Date = new Date()
 ): TradeChanges {
-  const set: FieldChanges = { ...(input.set ?? {}) };
+  const {
+    risk_from_balance: _balanceRisk,
+    ...set
+  }: NonNullable<TradeUpdateInput['set']> = input.set ?? {};
   delete set.thesis;
   delete set.reviewed;
+  delete set.review_skipped;
   delete set.rating;
   delete set.notes;
   if (input.stop_losses !== undefined && set.stop_loss !== undefined) {
@@ -274,6 +284,9 @@ export function normalizeInput(
   }
   if (input.take_profits !== undefined && set.take_profit !== undefined) {
     throw new ActionPlanError('invalid_request', 'take_profits');
+  }
+  if (set.setup_id !== undefined && set.setup_ids !== undefined) {
+    throw new ActionPlanError('invalid_request', 'set.setup_ids');
   }
   if (input.remove_executions && input.executions !== undefined) {
     throw new ActionPlanError('invalid_request', 'remove_executions');
@@ -290,8 +303,6 @@ export function normalizeInput(
       throw new ActionPlanError('invalid_request', `set.${field}`);
     }
   }
-  
-  
   for (const field of ['missed_reason', 'exit_reason'] as const) {
     const value = set[field];
     if (typeof value === 'string' && value.trim() === '')
@@ -350,6 +361,9 @@ export function normalizeInput(
     removeTags: tags('remove_tags'),
     addMistakes: mistakes('add_mistakes'),
     removeMistakes: mistakes('remove_mistakes'),
+    ...(input.review_answers === undefined
+      ? {}
+      : { reviewAnswers: reviewAnswerChanges(input.review_answers) }),
   };
   const removedTags = new Set(
     changes.removeTags.map((tag) => tag.toLowerCase())
@@ -397,7 +411,6 @@ export function currentTags(data: TradeData): string[] {
   return normalizeTradeTagList(data.tags ?? []);
 }
 
-
 export function applyChanges(
   current: TradeData,
   changes: TradeChanges,
@@ -406,14 +419,11 @@ export function applyChanges(
 ): TradeData | null {
   const next: TradeData = { ...current };
   const { set } = changes;
-  
-  
   if (set.instrument !== undefined) next.instrument = set.instrument;
   if (set.asset_type !== undefined && set.asset_type !== current.assetType) {
     changeAssetType(next, set.asset_type);
   }
   if (set.option !== undefined) {
-    
     applyOption(
       next,
       set.option,
@@ -451,10 +461,11 @@ export function applyChanges(
         }
         break;
       case 'setup_id':
-        next.setup =
-          value === null || entities.setup === undefined
-            ? []
-            : [entities.setup];
+        if ((current.setup?.length ?? 0) > 1) return null;
+        next.setup = value === null ? [] : [...(entities.setups ?? [])];
+        break;
+      case 'setup_ids':
+        next.setup = [...(entities.setups ?? [])];
         break;
       case 'direction':
         next.direction = changes.set.direction ?? next.direction;
@@ -470,11 +481,9 @@ export function applyChanges(
         break;
       case 'commission':
         if (value === null) {
-          
           next.hasExplicitCommission = false;
           clearTradeFields(next, 'commission', 'commissionType');
         } else {
-          
           next.commissionType = current.hasExplicitCommission
             ? (current.commissionType ?? 'fixed')
             : 'fixed';
@@ -491,7 +500,6 @@ export function applyChanges(
         else next.swap = Number(value);
         break;
       case 'stop_loss': {
-        
         const stops = current.stopLosses ?? [];
         if (stops.length > 1) return null;
         next.stopLosses =
@@ -532,8 +540,6 @@ export function applyChanges(
     next.takeProfits = changes.takeProfits.map((target) => ({ ...target }));
   }
   if (changes.executions) applyExecutions(next, changes.executions);
-  
-  
   const detailFields =
     instrumentChanged && next.assetType === 'cfd' && set.currency === undefined
       ? {
@@ -579,8 +585,6 @@ export function applyChanges(
       changes.removeMistakes
     );
   }
-  
-  
   const commissionInputsChanged =
     changes.executions !== undefined ||
     changes.removeExecutions ||
@@ -593,7 +597,6 @@ export function applyChanges(
     ? applyAutoCommission(next, context.calculateCommission, current)
     : next;
 }
-
 
 export function resultOnlyTimes(
   current: TradeData,
@@ -611,7 +614,6 @@ export function resultOnlyTimes(
   return { entry, exit };
 }
 
-
 export function prepareWrite(
   next: TradeData,
   changes: TradeChanges,
@@ -627,9 +629,6 @@ export function prepareWrite(
       ? next
       : (normalizedTradeForWrite(next, type, { requireAccount: false })?.data ??
         null);
-  
-  
-  
   return base && isTradeExecutionOwnedBySync(current)
     ? {
         ...base,
@@ -645,6 +644,7 @@ export function fieldValue(data: TradeData, field: FieldName): unknown {
     case 'account_id':
       return data.clearAccountAssignment ? [] : (data.account ?? []);
     case 'setup_id':
+    case 'setup_ids':
       return data.setup ?? [];
     case 'stop_loss':
       return data.stopLosses?.[0]?.price;

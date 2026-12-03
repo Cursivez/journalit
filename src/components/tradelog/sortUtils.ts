@@ -1,5 +1,3 @@
-
-
 import { getDaysToExpiry } from '../../utils/dateUtils';
 import {
   calculateTradePriceMove,
@@ -248,7 +246,6 @@ function sortByCustomField(
   });
 }
 
-
 function getSortablePnL(
   trade: TradeLogTrade,
   snapshotKeysClaimedByCustomFields: boolean
@@ -291,7 +288,6 @@ function sortByDividends(
   });
 }
 
-
 function sortByDate(nodes: TimeNode[], direction: SortDirection): TimeNode[] {
   return [...nodes].sort((a, b) => {
     if (a.type !== 'trade' || b.type !== 'trade') return 0;
@@ -302,7 +298,6 @@ function sortByDate(nodes: TimeNode[], direction: SortDirection): TimeNode[] {
     return direction === 'asc' ? dateA - dateB : dateB - dateA;
   });
 }
-
 
 function sortByPositionSize(
   nodes: TimeNode[],
@@ -318,7 +313,6 @@ function sortByPositionSize(
   });
 }
 
-
 function sortByDuration(
   nodes: TimeNode[],
   direction: SortDirection
@@ -332,7 +326,7 @@ function sortByDuration(
       const entry = getFirstEntryTime(trade ?? {})?.getTime();
       const exit = getLastExitTime(trade ?? {})?.getTime();
       if (entry === undefined || exit === undefined) return 0;
-      return exit - entry; 
+      return exit - entry;
     };
 
     const durationA = getDuration(a.trade);
@@ -341,7 +335,6 @@ function sortByDuration(
     return direction === 'asc' ? durationA - durationB : durationB - durationA;
   });
 }
-
 
 function sortByExitDate(
   nodes: TimeNode[],
@@ -353,7 +346,6 @@ function sortByExitDate(
     const exitA = getLastExitTime(a.trade ?? {});
     const exitB = getLastExitTime(b.trade ?? {});
 
-    
     if (!exitA && !exitB) return 0;
     if (!exitA) return 1;
     if (!exitB) return -1;
@@ -365,7 +357,6 @@ function sortByExitDate(
     return direction === 'asc' ? comparison : -comparison;
   });
 }
-
 
 function sortByRMultiple(
   nodes: TimeNode[],
@@ -399,7 +390,6 @@ function sortByRMultiple(
       defaultRiskAmount
     );
 
-    
     if (rMultipleA === undefined && rMultipleB === undefined) return 0;
     if (rMultipleA === undefined) return 1;
     if (rMultipleB === undefined) return -1;
@@ -459,7 +449,6 @@ function sortByReturnPercent(
     return direction === 'asc' ? returnA - returnB : returnB - returnA;
   });
 }
-
 
 function sortByMae(
   nodes: TimeNode[],
@@ -589,7 +578,6 @@ function sortByReviewed(
   });
 }
 
-
 function sortByTradeRating(
   nodes: TimeNode[],
   direction: SortDirection
@@ -639,7 +627,6 @@ function sortByDirection(
     return rankA - rankB;
   });
 }
-
 
 export function applySorting(
   nodes: TimeNode[],

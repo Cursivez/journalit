@@ -72,17 +72,14 @@ function historyReducer(
 
 interface TradeImportHistorySectionProps {
   plugin: JournalitPlugin;
-  
   onDeleted: () => void;
-  
   defaultOpen?: boolean;
-  
   revision: number;
 }
 
-function historyCountLabel(state: HistoryState): string {
-  if (state.status !== 'loaded') return '';
-  return ` (${String(state.imports.length)}${state.nextCursor ? '+' : ''})`;
+function historyCountBadge(state: HistoryState): string | undefined {
+  if (state.status !== 'loaded') return undefined;
+  return `${String(state.imports.length)}${state.nextCursor ? '+' : ''}`;
 }
 
 const TradeImportHistoryBody: React.FC<{
@@ -156,9 +153,6 @@ const TradeImportHistoryBody: React.FC<{
   );
 };
 
-
-
-
 function deleteImportMessage(entry: TradeImportHistoryEntry): string {
   if (entry.deletableTradeCount === 0) {
     return entry.createdCount === 0 && entry.updatedCount > 0
@@ -173,7 +167,6 @@ function deleteImportMessage(entry: TradeImportHistoryEntry): string {
     ? `${message} ${t('trade-import.history.delete.updates-kept')}`
     : message;
 }
-
 
 export const TradeImportHistorySection: React.FC<
   TradeImportHistorySectionProps
@@ -204,8 +197,6 @@ export const TradeImportHistorySection: React.FC<
   }, [loadPage, revision]);
 
   useEffect(() => {
-    
-    
     void syncServerDeletedTrades(plugin).catch((error: unknown) => {
       logger.warn('Server-deleted trade cleanup failed', error);
     });
@@ -253,12 +244,12 @@ export const TradeImportHistorySection: React.FC<
     );
     menu.showAtMouseEvent(event.nativeEvent);
   };
-  const countLabel = historyCountLabel(state);
 
   return (
     <Accordion
       className="journalit-trade-import-history"
-      title={`${t('trade-import.history.title')}${countLabel}`}
+      title={t('trade-import.history.title')}
+      badge={historyCountBadge(state)}
       defaultExpanded={defaultOpen}
     >
       <TradeImportHistoryBody

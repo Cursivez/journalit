@@ -1,5 +1,3 @@
-
-
 import type { WeekStartDay } from '../settings/types';
 import { getWeekStartDate } from './dateUtils';
 
@@ -22,32 +20,24 @@ export interface ReviewStreakItem {
 type ReviewStreakUnitType = 'trade' | 'day' | 'week' | 'month';
 
 interface ReviewStreakCalculationOptions {
-  
   now?: Date;
-  
   skipWeekends?: boolean;
-  
   weekStartDay?: WeekStartDay;
 }
 
 interface ReviewStreakUnit {
-  
   key: string;
-  
   date: Date;
   reviewed: boolean;
   required: boolean;
-  
   pending: boolean;
   type: ReviewStreakUnitType;
 }
 
 interface ReviewStreakSummary {
   currentStreak: number;
-  
   missedRequiredUnits: number;
   hasReviewedAnchor: boolean;
-  
   waitingCount?: number;
 }
 
@@ -67,7 +57,6 @@ const parseLocalDateKey = (key: string): Date => {
   const [year, month, day] = key.split('-').map(Number);
   return new Date(year, month - 1, day);
 };
-
 
 const addLocalDays = (key: string, amount: number): string => {
   const date = parseLocalDateKey(key);
@@ -141,8 +130,6 @@ const createReviewedByKey = (
   const reviewedByKey = new Map<string, boolean>();
   for (const item of sourceItems) {
     const key = getKey(item.date);
-    
-    
     reviewedByKey.set(key, (reviewedByKey.get(key) ?? false) || item.reviewed);
   }
   return reviewedByKey;
@@ -190,16 +177,12 @@ const createScheduledUnits = ({
   return units;
 };
 
-
 const buildTradeReviewUnits = (
   items: readonly ReviewStreakItem[],
   options: ReviewStreakCalculationOptions = {}
 ): ReviewStreakUnit[] => {
   const now = getNow(options);
   const todayKey = formatLocalDateKey(now);
-  
-  
-  
   return getSourceItems(items, formatLocalDateKey, todayKey)
     .sort((left, right) => left.date.getTime() - right.date.getTime())
     .map((item, index) => ({
@@ -211,7 +194,6 @@ const buildTradeReviewUnits = (
       type: 'trade',
     }));
 };
-
 
 const buildDRCReviewUnits = (
   items: readonly ReviewStreakItem[],
@@ -238,7 +220,6 @@ const buildDRCReviewUnits = (
   });
 };
 
-
 const buildWeeklyReviewUnits = (
   items: readonly ReviewStreakItem[],
   options: ReviewStreakCalculationOptions = {}
@@ -262,7 +243,6 @@ const buildWeeklyReviewUnits = (
     type: 'week',
   });
 };
-
 
 const buildMonthlyReviewUnits = (
   items: readonly ReviewStreakItem[],
@@ -289,7 +269,6 @@ const buildMonthlyReviewUnits = (
     type: 'month',
   });
 };
-
 
 const buildReviewStreakUnits = (
   kind: ReviewStreakKind,
@@ -332,8 +311,6 @@ const summarizeUnits = (
   for (let index = units.length - 1; index >= 0; index -= 1) {
     const unit = units[index];
 
-    
-    
     if (unit.pending) {
       if (unit.reviewed) currentStreak += 1;
       continue;
@@ -344,7 +321,6 @@ const summarizeUnits = (
       continue;
     }
 
-    
     if (!unit.required) continue;
     break;
   }
@@ -364,7 +340,6 @@ const summarizeUnits = (
     ...(waitingCount === undefined ? {} : { waitingCount }),
   };
 };
-
 
 export const calculateReviewStreakSummary = (
   kind: ReviewStreakKind,

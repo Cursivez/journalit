@@ -1,4 +1,3 @@
-
 declare module 'gifenc' {
   type GifPixelFormat = 'rgb565' | 'rgb444' | 'rgba4444';
   export type GifPalette = number[][];

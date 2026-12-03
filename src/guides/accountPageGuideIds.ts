@@ -3,7 +3,6 @@ export const ACCOUNT_PAGE_MAIN_GUIDE_ID = 'account-page.main';
 export const ACCOUNT_PAGE_WHATS_NEW_COCKPIT_GUIDE_ID =
   'account-page.whats-new.challenge-cockpit';
 
-
 export const ACCOUNT_PAGE_MAIN_GUIDE_LAYOUT_VERSION = 5;
 
 export const ACCOUNT_PAGE_HEADER_TARGET_ID = 'account-page.header';

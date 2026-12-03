@@ -10,7 +10,6 @@ interface HomeGuideResolutionInput {
   dashboardToggleGuideFinished: boolean;
 }
 
-
 export const resolveHomeGuideId = ({
   hasFinishedHomeGuide,
   homeGuideVersion,

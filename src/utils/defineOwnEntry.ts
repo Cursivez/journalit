@@ -1,4 +1,3 @@
-
 export function defineOwnEntry<T>(
   target: Record<string, T>,
   key: string,

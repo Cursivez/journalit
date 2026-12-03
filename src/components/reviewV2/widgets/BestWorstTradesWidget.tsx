@@ -3,7 +3,7 @@
 import React, { useMemo } from 'react';
 import JournalitPlugin from '../../../main';
 import { t } from '../../../lang/helpers';
-import { classifyPnLWithBreakEvenSettings } from '../../../utils/breakEvenRange';
+import { classifyTradePnL } from '../../../utils/breakEvenRange';
 import { calculateEffectiveRMultiple } from '../../../utils/formatting';
 import { useDisplayFormatter } from '../../../hooks/useDisplayPolicy';
 import { CurrencyCode } from '../../../utils/currencyConfig';
@@ -142,10 +142,12 @@ export const BestWorstTradesWidget: React.FC<BestWorstTradesWidgetProps> =
           t,
           applyAccountCountMultiplier
         );
-        const status = classifyPnLWithBreakEvenSettings(
+        const status = classifyTradePnL(
           displayPnL,
           plugin?.settings?.trade,
-          breakEvenBalanceForDisplay
+          breakEvenBalanceForDisplay,
+          t,
+          { pnlAtSnapshotScale: getEffectivePnL(t) }
         );
         const originalPnlForDisplay =
           typeof t.originalPnlBeforeConversion === 'number'

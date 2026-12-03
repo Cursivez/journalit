@@ -1,5 +1,3 @@
-
-
 import {
   formatDateDisplay,
   safeParseDateValue,
@@ -41,9 +39,6 @@ function buildPhaseBalanceChartData(
     now: new Date(overlay.endMs),
     tradingDayCutoffTime: plugin?.settings.trade.tradingDayCutoffTime,
   });
-  
-  
-  
   const showsFloor = overlay.drawdown !== undefined;
   const floorAt = (floor: number | undefined) =>
     showsFloor && floor !== undefined ? { drawdownLevel: floor } : {};
@@ -66,8 +61,6 @@ function buildPhaseBalanceChartData(
   }
   for (const events of days.values()) {
     const transactions: AccountTransaction[] = [];
-    
-    
     const tradingDay = events.some((event) => event.transaction);
     for (const event of events) {
       if (event.transaction) transactions.push(event.transaction);
@@ -109,12 +102,9 @@ function buildPhaseBalanceChartData(
         ),
       });
     }
-    
-    
   }
   return data;
 }
-
 
 export interface BalanceChartDataPoint {
   date: string;
@@ -125,19 +115,16 @@ export interface BalanceChartDataPoint {
   isDeposit?: boolean;
   isWithdrawal?: boolean;
   isTrade?: boolean;
-  
   isConsolidated?: boolean;
   tradeCount?: number;
   dailyPnL?: number;
-  hasEvents?: boolean; 
-  dayTransactions?: AccountTransaction[]; 
-  isInitialBalance?: boolean; 
+  hasEvents?: boolean;
+  dayTransactions?: AccountTransaction[];
+  isInitialBalance?: boolean;
 }
-
 
 const localDateKey = (date: Date): string =>
   `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
-
 
 export const startOfLocalDay = (ms: number): number => {
   const date = new Date(ms);
@@ -150,7 +137,6 @@ export const buildBalanceChartData = (
   userDateFormat: string,
   plugin: ReturnType<typeof usePlugin>,
   getTradingDayKey: (date: Date) => string,
-  
   propChallengeOverlay: ProjectedPropChallengeRules | undefined,
   trades: readonly AccountTradeData[]
 ): BalanceChartDataPoint[] => {
@@ -164,25 +150,20 @@ export const buildBalanceChartData = (
       getTradingDayKey
     );
   }
-  
   if (!account.transactions || account.transactions.length === 0) {
     return [];
   }
 
-  
   const sortedTransactions = [...account.transactions].sort(
     (a, b) => new Date(a.date).getTime() - new Date(b.date).getTime()
   );
 
-  
-  
   let initialDrawdownLevel = account.initialBalance - account.drawdownAmount;
   if (
     account.drawdownType === DrawdownType.MANUAL &&
     account.allDrawdownSnapshots &&
     account.allDrawdownSnapshots.length > 0
   ) {
-    
     let applicableSnapshot: ManualDrawdownSnapshot | undefined;
     let latestSnapshotTime = Number.NEGATIVE_INFINITY;
 
@@ -210,32 +191,18 @@ export const buildBalanceChartData = (
     }
   }
 
-  
   const data: BalanceChartDataPoint[] = [];
 
-  
-  
-  
-  
-  
   if (account.createdDate) {
-    
     const createdDate =
       account.createdDate instanceof Date
         ? account.createdDate
         : new Date(account.createdDate);
 
-    
     if (!isNaN(createdDate.getTime())) {
-      
-      
-      
-      
-      
       const creationDateString = localDateKey(createdDate);
       const hasTransactionOnCreationDate = sortedTransactions.some(
         (transaction) => {
-          
           const transactionDate =
             transaction.date instanceof Date
               ? transaction.date
@@ -249,14 +216,11 @@ export const buildBalanceChartData = (
           date: formatDateDisplay(createdDate, userDateFormat),
           rawDate: createdDate,
           balance: account.initialBalance,
-          
           ...(account.drawdownType !== DrawdownType.NONE && {
             drawdownLevel: initialDrawdownLevel,
           }),
         });
       } else {
-        
-        
         const hasInitialDeposit = sortedTransactions.some(
           (t) =>
             t.type === TransactionType.DEPOSIT &&
@@ -264,16 +228,14 @@ export const buildBalanceChartData = (
         );
 
         if (hasInitialDeposit) {
-          
           const initialBalanceDate = new Date(createdDate);
-          initialBalanceDate.setHours(0, 0, 0, 0); 
+          initialBalanceDate.setHours(0, 0, 0, 0);
 
           data.push({
             date: formatDateDisplay(initialBalanceDate, userDateFormat),
             rawDate: initialBalanceDate,
             balance: account.initialBalance,
-            isInitialBalance: true, 
-            
+            isInitialBalance: true,
             ...(account.drawdownType !== DrawdownType.NONE && {
               drawdownLevel: initialDrawdownLevel,
             }),
@@ -283,7 +245,6 @@ export const buildBalanceChartData = (
     }
   }
 
-  
   const transactionsByDay = new Map<
     string,
     {
@@ -296,23 +257,17 @@ export const buildBalanceChartData = (
     }
   >();
 
-  
-  
   let peakBalance = account.initialBalance;
   let currentDrawdownLevel = initialDrawdownLevel;
 
-  
-  
   const nonCostTransactions = sortedTransactions.filter(
     (t) => t.type !== TransactionType.COST
   );
   nonCostTransactions.forEach((transaction) => {
     const transactionDate = new Date(transaction.date);
     const tradingDay = getTradingDay(transactionDate, plugin);
-    
     const tradingDayKey = getTradingDayKey(tradingDay);
 
-    
     if (!transactionsByDay.has(tradingDayKey)) {
       transactionsByDay.set(tradingDayKey, {
         dayEnd: tradingDay,
@@ -326,19 +281,15 @@ export const buildBalanceChartData = (
 
     const dayRecord = transactionsByDay.get(tradingDayKey)!;
 
-    
     dayRecord.transactions.push(transaction);
 
-    
     dayRecord.finalBalance = transaction.balanceAfter;
 
-    
     if (transaction.type === TransactionType.TRADE) {
       dayRecord.tradeCount++;
       dayRecord.dailyPnL += transaction.amount;
     }
 
-    
     if (
       transaction.type === TransactionType.DEPOSIT ||
       transaction.type === TransactionType.WITHDRAWAL
@@ -346,46 +297,29 @@ export const buildBalanceChartData = (
       dayRecord.hasEvents = true;
     }
 
-    
     if (transactionDate > dayRecord.dayEnd) {
       dayRecord.dayEnd = transactionDate;
     }
   });
 
-  
   const tradingDays = Array.from(transactionsByDay.keys()).sort();
 
-  
   tradingDays.forEach((dayKey) => {
     const dayRecord = transactionsByDay.get(dayKey)!;
-    
-    
-    
     const dayDate = new Date(dayRecord.dayEnd);
 
-    
     let drawdownLevel: number | undefined = initialDrawdownLevel;
 
     if (account.drawdownType === DrawdownType.EOD_TRAILING) {
-      
       if (dayRecord.finalBalance > peakBalance) {
         peakBalance = dayRecord.finalBalance;
       }
 
-      
-      
-      
-      
-      
       const newDrawdownLevel = Math.min(
-        account.initialBalance, 
-        Math.max(
-          peakBalance - account.drawdownAmount, 
-          currentDrawdownLevel 
-        )
+        account.initialBalance,
+        Math.max(peakBalance - account.drawdownAmount, currentDrawdownLevel)
       );
 
-      
       currentDrawdownLevel = newDrawdownLevel;
       drawdownLevel = newDrawdownLevel;
     } else if (
@@ -393,8 +327,7 @@ export const buildBalanceChartData = (
       account.allDrawdownSnapshots &&
       account.allDrawdownSnapshots.length > 0
     ) {
-      
-      const dayDate = dayRecord.dayEnd; 
+      const dayDate = dayRecord.dayEnd;
 
       let applicableSnapshot: ManualDrawdownSnapshot | undefined;
       let latestSnapshotTime = Number.NEGATIVE_INFINITY;
@@ -423,7 +356,6 @@ export const buildBalanceChartData = (
       }
     }
 
-    
     const hasDeposits = dayRecord.transactions.some(
       (t: AccountTransaction) =>
         t.type === TransactionType.DEPOSIT &&
@@ -436,14 +368,10 @@ export const buildBalanceChartData = (
         (t.type === TransactionType.DEPOSIT && t.amount < 0)
     );
 
-    
     data.push({
       date: formatDateDisplay(dayDate, userDateFormat),
       rawDate: dayDate,
-      
-      
       balance: dayRecord.finalBalance,
-      
       ...(account.drawdownType !== DrawdownType.NONE && {
         drawdownLevel: drawdownLevel,
       }),
@@ -452,21 +380,12 @@ export const buildBalanceChartData = (
       dailyPnL: dayRecord.dailyPnL,
       hasEvents: dayRecord.hasEvents,
       isTrade: dayRecord.tradeCount > 0,
-      dayTransactions: dayRecord.transactions, 
-      
+      dayTransactions: dayRecord.transactions,
       isDeposit: hasDeposits,
       isWithdrawal: hasWithdrawals,
     });
   });
 
-  
-  
-  
-  
-
-  
-  
-  
   const finalData = data
     .sort((a, b) => a.rawDate.getTime() - b.rawDate.getTime())
     .filter((point, index, sortedData) => {
@@ -515,10 +434,6 @@ export const calculateBalanceChartParams = (
     return null;
   }
 
-  
-  
-  
-  
   const overlayProfitTargetValue = propChallengeOverlay?.profitTargetValue;
   const accountProfitTargetAmount =
     propChallengeOverlay?.profitTargetNeedsBalance
@@ -538,28 +453,23 @@ export const calculateBalanceChartParams = (
     };
   }
 
-  
   const balanceValues = displayChartData.map((point) => point.displayBalance);
   const minBalanceValue = Math.min(...balanceValues);
   const maxBalanceValue = Math.max(...balanceValues);
   let minValue = minBalanceValue;
   let maxValue = maxBalanceValue;
 
-  
   const profitTargetValue =
     overlayProfitTargetValue ??
     (accountProfitTargetAmount === undefined
       ? undefined
       : account.initialBalance + accountProfitTargetAmount);
 
-  
   if (profitTargetValue !== undefined) {
     maxValue = Math.max(maxValue, profitTargetValue);
   }
   let meaningfulMaxValue = maxValue;
 
-  
-  
   const drawdownLevels = displayChartData.flatMap((point) =>
     point.displayDrawdownLevel === undefined ? [] : [point.displayDrawdownLevel]
   );
@@ -568,24 +478,9 @@ export const calculateBalanceChartParams = (
 
   const dataMinValue = Math.min(minValue, drawdownLevel ?? minValue);
 
-  
-  
-  
-  
-  
-  
   const balanceRange = maxBalanceValue - minBalanceValue;
-  
-  
-  
-  
-  
-  
   const allowance =
-    balanceRange > 0
-      ? balanceRange
-      : 
-        Math.abs(maxBalanceValue) * 0.01 || 1;
+    balanceRange > 0 ? balanceRange : Math.abs(maxBalanceValue) * 0.01 || 1;
 
   const desiredMin = Math.min(
     minBalanceValue,
@@ -597,8 +492,6 @@ export const calculateBalanceChartParams = (
   );
   minValue = Math.max(desiredMin, minBalanceValue - allowance);
   maxValue = Math.min(desiredMax, maxBalanceValue + allowance);
-  
-  
   if (minValue === desiredMin) {
     minValue -= allowance * 0.05;
   }
@@ -606,25 +499,17 @@ export const calculateBalanceChartParams = (
     maxValue += allowance * 0.05;
   }
   if (balanceRange === 0) {
-    
-    
     meaningfulMaxValue = maxValue;
   }
 
-  
-  
   if (dataMinValue >= 0) {
     minValue = Math.max(0, minValue);
   }
 
-  
   if (minValue > 0 && minValue < maxValue * 0.05) {
     minValue = 0;
   }
 
-  
-  
-  
   let { domain, ticks } = generateNiceAxis(minValue, maxValue, 6, false, false);
 
   while (ticks.length > 2 && ticks[ticks.length - 2] >= meaningfulMaxValue) {
@@ -666,13 +551,6 @@ export const calculateBalanceChartParams = (
     }
   }
 
-  
-  
-  
-  
-  
-  
-  
   const highestDrawdownLevel =
     drawdownLevels.length > 0 ? Math.max(...drawdownLevels) : undefined;
   const latestDrawdownLevel = drawdownLevels[drawdownLevels.length - 1];
@@ -713,7 +591,6 @@ export function clampDrawdownSeriesToDomain<
       : point
   );
 }
-
 
 export function resolveBalanceAxisPrecision(
   ticks: readonly number[] | undefined

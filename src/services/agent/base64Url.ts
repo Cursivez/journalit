@@ -1,5 +1,3 @@
-
-
 export function isCanonicalBase64Url32(value: unknown): value is string {
   return (
     typeof value === 'string' &&

@@ -1,5 +1,6 @@
 import { ANALYTICS_METRIC_IDS } from '../../analytics/types';
 import { setupReadErrorResult } from './setupReadError';
+import { logAgentToolFailure } from './toolFailure';
 import { OptionType } from '../../options/CustomOptionsService';
 import {
   normalizeBreakEvenRange,
@@ -41,12 +42,10 @@ interface InspectJournalDependencies {
   listSetups(): Promise<readonly { name: string; agentEntityId?: string }[]>;
   ensureSetupId(name: string): Promise<string>;
   getOptions(type: OptionType.TAG | OptionType.MISTAKE): readonly string[];
-  
   readSessionMode(): Promise<{
     phase: NonNullable<Journal['session_mode']>['phase'];
     canStartUnplanned: boolean;
     runningUnplanned?: { id: string; startedAt: Date };
-    
     timeZone: string;
   }>;
 }
@@ -327,7 +326,10 @@ export function createInspectJournalHandler(
       };
     } catch (error) {
       if (context.signal.aborted) throw context.signal.reason;
-      return { result: setupReadErrorResult(error) ?? INTERNAL_ERROR };
+      const setupError = setupReadErrorResult(error);
+      if (setupError) return { result: setupError };
+      logAgentToolFailure('inspect_journal', error);
+      return { result: INTERNAL_ERROR };
     }
   };
 }

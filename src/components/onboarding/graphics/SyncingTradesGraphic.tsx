@@ -1,5 +1,3 @@
-
-
 import React, { useEffect, useReducer, useRef, useState } from 'react';
 import {
   RefreshCw,
@@ -9,7 +7,6 @@ import {
 } from '../../shared/icons/ObsidianIcon';
 import { t } from '../../../lang/helpers';
 import { cssVars } from '../../../styles/inlineStylePolicy';
-
 
 const usePrefersReducedMotion = (): boolean => {
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(() => {
@@ -150,16 +147,13 @@ const SyncingTradesGraphicComponent: React.FC = () => {
   const timeoutsRef = useRef<number[]>([]);
 
   useEffect(() => {
-    
     isMountedRef.current = true;
 
-    
     if (prefersReducedMotion) {
       dispatchAnimation({ type: 'reduced-motion' });
       return;
     }
 
-    
     const createTimeout = (
       callback: () => void,
       delay: number
@@ -175,14 +169,11 @@ const SyncingTradesGraphicComponent: React.FC = () => {
       });
     };
 
-    
     const showTrades = async () => {
       if (!isMountedRef.current) return;
 
-      
       dispatchAnimation({ type: 'restart' });
 
-      
       for (let i = 0; i < DEMO_TRADES.length; i++) {
         if (!isMountedRef.current) return;
         await createTimeout(() => {
@@ -190,13 +181,11 @@ const SyncingTradesGraphicComponent: React.FC = () => {
         }, 600);
       }
 
-      
       if (!isMountedRef.current) return;
       await createTimeout(() => {
         dispatchAnimation({ type: 'complete' });
       }, 400);
 
-      
       if (!isMountedRef.current) return;
       await createTimeout(() => {
         void showTrades();
@@ -205,7 +194,6 @@ const SyncingTradesGraphicComponent: React.FC = () => {
 
     void showTrades();
 
-    
     return () => {
       isMountedRef.current = false;
       timeoutsRef.current.forEach((timeoutId) =>
@@ -217,7 +205,6 @@ const SyncingTradesGraphicComponent: React.FC = () => {
 
   return (
     <div className="syncing-trades-graphic">
-      
       <div className="sync-header">
         <div className={`sync-icon ${syncingState}`}>
           {syncingState === 'syncing' ? (
@@ -233,7 +220,6 @@ const SyncingTradesGraphicComponent: React.FC = () => {
         </span>
       </div>
 
-      
       <div className="trade-cards-container">
         {DEMO_TRADES.map((trade, index) => (
           <div

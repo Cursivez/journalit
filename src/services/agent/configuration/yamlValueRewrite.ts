@@ -1,4 +1,3 @@
-
 import { isRecord } from './configurationPrimitives';
 import {
   assertUniqueOwnedYamlKeys,
@@ -50,12 +49,10 @@ function serializeYamlBlockEntry(
   return `${head} ${serializeYamlLeaf(value)}${newline}`;
 }
 
-
 interface YamlValueWrite {
   readonly key: string;
   readonly value: unknown;
 }
-
 
 export function rewriteFrontmatterValues(input: {
   yaml: string;
@@ -86,8 +83,6 @@ export function rewriteFrontmatterValues(input: {
       input.newline
     );
   }
-  
-  
   for (const write of writeByKey.values()) {
     if (!written.has(write.key)) failNoteRewrite('internal_error');
   }

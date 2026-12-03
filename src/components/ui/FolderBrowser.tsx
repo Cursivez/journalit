@@ -1,5 +1,3 @@
-
-
 import React, {
   useState,
   useEffect,
@@ -17,7 +15,6 @@ import {
   Folder,
 } from '../shared/icons/ObsidianIcon';
 import { mergeClassNames } from '../../utils/classNames';
-
 
 const CLASS_NAMES = {
   FOLDER_BROWSER_CONTAINER: 'journalit-folder-browser-container',
@@ -46,40 +43,28 @@ interface FolderItem {
 }
 
 interface FolderBrowserProps {
-  
   selectedPath?: string;
 
-  
   onChange: (path: string) => void;
 
-  
   onInputChange?: (value: string) => void;
 
-  
   resetToken?: unknown;
 
-  
   placeholder?: string;
 
-  
   label?: string;
 
-  
   error?: string;
 
-  
   helperText?: string;
 
-  
   required?: boolean;
 
-  
   app: App;
 
-  
   includeJournalitTree?: boolean;
 }
-
 
 function useFolderBrowserModel({
   selectedPath = '',
@@ -97,14 +82,12 @@ function useFolderBrowserModel({
   | 'app'
   | 'includeJournalitTree'
 >) {
-  
   const uniqueId = useId();
   const inputId = `folder-browser-${uniqueId}`;
   const listId = `folder-browser-list-${uniqueId}`;
   const helperId = `helper-${uniqueId}`;
   const errorId = `error-${uniqueId}`;
 
-  
   const [inputState, setInputState] = useState(() => ({
     selectedPath,
     resetToken,
@@ -121,11 +104,9 @@ function useFolderBrowserModel({
     new Set()
   );
 
-  
   const browserRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  
   const isSelectingFolder = useRef(false);
 
   const isVisibleFolder = useCallback(
@@ -135,7 +116,6 @@ function useFolderBrowserModel({
     [includeJournalitTree]
   );
 
-  
   const getAllFolders = useCallback((): TFolder[] => {
     const folders: TFolder[] = [];
 
@@ -143,7 +123,6 @@ function useFolderBrowserModel({
       if (isVisibleFolder(folder)) {
         folders.push(folder);
 
-        
         folder.children.forEach((child) => {
           if (child instanceof TFolder) {
             addFoldersRecursively(child);
@@ -152,11 +131,9 @@ function useFolderBrowserModel({
       }
     };
 
-    
     const vault = app.vault;
     const rootFolder = vault.getRoot();
 
-    
     rootFolder.children.forEach((child) => {
       if (child instanceof TFolder) {
         addFoldersRecursively(child);
@@ -166,7 +143,6 @@ function useFolderBrowserModel({
     return folders;
   }, [app, isVisibleFolder]);
 
-  
   const buildFolderTree = useCallback((): FolderItem[] => {
     const allFolders = getAllFolders();
     const folderItems: FolderItem[] = [];
@@ -186,7 +162,6 @@ function useFolderBrowserModel({
         hasChildren,
       });
 
-      
       if (isExpanded && hasChildren) {
         for (const child of folder.children) {
           if (child instanceof TFolder && isVisibleFolder(child)) {
@@ -196,7 +171,6 @@ function useFolderBrowserModel({
       }
     };
 
-    
     const rootFolders = allFolders
       .filter((folder) => folder.parent === app.vault.getRoot())
       .sort((a, b) => a.name.localeCompare(b.name));
@@ -206,10 +180,8 @@ function useFolderBrowserModel({
     return folderItems;
   }, [getAllFolders, expandedFolders, app, isVisibleFolder]);
 
-  
   const folderTree = useMemo(() => buildFolderTree(), [buildFolderTree]);
 
-  
   const filteredFolders = useMemo(() => {
     if (!inputValue.trim()) return folderTree;
 
@@ -221,7 +193,6 @@ function useFolderBrowserModel({
     );
   }, [folderTree, inputValue]);
 
-  
   const handleInputChange = useCallback(
     (e: React.ChangeEvent<HTMLInputElement>) => {
       setInputState({ selectedPath, resetToken, inputValue: e.target.value });
@@ -232,7 +203,6 @@ function useFolderBrowserModel({
     [selectedPath, resetToken, onInputChange]
   );
 
-  
   const handleSelect = useCallback(
     (folderPath: string) => {
       setInputState({ selectedPath, resetToken, inputValue: folderPath });
@@ -243,7 +213,6 @@ function useFolderBrowserModel({
     [onChange, resetToken, selectedPath]
   );
 
-  
   const toggleExpansion = useCallback((folderPath: string) => {
     setExpandedFolders((prev) => {
       const newSet = new Set(prev);
@@ -256,14 +225,12 @@ function useFolderBrowserModel({
     });
   }, []);
 
-  
   const handleClear = useCallback(() => {
     setInputState({ selectedPath, resetToken, inputValue: '' });
     onChange('');
     setIsOpen(false);
   }, [onChange, resetToken, selectedPath]);
 
-  
   useEffect(() => {
     const handleFolderSelection = (e: MouseEvent) => {
       const target = e.target;
@@ -273,7 +240,6 @@ function useFolderBrowserModel({
       const folderItem = target.closest('[data-folder-item="true"]');
 
       if (folderItem && browserRef.current?.contains(target)) {
-        
         const toggle = target.closest('[data-folder-toggle="true"]');
         if (toggle) {
           const folderPath = toggle.getAttribute('data-folder-path');
@@ -306,7 +272,6 @@ function useFolderBrowserModel({
     };
   }, [handleSelect, toggleExpansion]);
 
-  
   useEffect(() => {
     if (!isOpen) return;
 
@@ -332,7 +297,6 @@ function useFolderBrowserModel({
     };
   }, [isOpen]);
 
-  
   useEffect(() => {
     if (!isOpen) return;
 
@@ -353,7 +317,6 @@ function useFolderBrowserModel({
     };
   }, [isOpen]);
 
-  
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent<HTMLInputElement>) => {
       const folderCount = filteredFolders.length;
@@ -412,7 +375,6 @@ function useFolderBrowserModel({
           ) {
             handleSelect(filteredFolders[highlightedIndex].path);
           } else {
-            
             const trimmedValue = inputValue.trim();
             if (trimmedValue !== selectedPath) {
               onChange(trimmedValue);
@@ -440,7 +402,6 @@ function useFolderBrowserModel({
     ]
   );
 
-  
   const handleInputFocus = useCallback(() => {
     setIsOpen(true);
   }, []);
@@ -461,7 +422,6 @@ function useFolderBrowserModel({
             setIsOpen(false);
             setHighlightedIndex(-1);
 
-            
             const trimmedValue = inputValue.trim();
             if (trimmedValue !== selectedPath) {
               onChange(trimmedValue);
@@ -486,7 +446,6 @@ function useFolderBrowserModel({
     []
   );
 
-  
   const renderedFolders = useMemo(() => {
     return filteredFolders.map((item, index) => (
       <li
@@ -499,13 +458,11 @@ function useFolderBrowserModel({
         data-folder-item="true"
         data-folder-path={item.path}
       >
-        
         <div
           className={CLASS_NAMES.FOLDER_INDENT}
           style={cssVars({ '--folder-depth': item.depth })}
         />
 
-        
         {item.hasChildren ? (
           <span
             className="journalit-folder-browser-toggle"
@@ -526,14 +483,12 @@ function useFolderBrowserModel({
           />
         )}
 
-        
         <Folder
           aria-hidden="true"
           className={CLASS_NAMES.FOLDER_ICON}
           size={15}
         />
 
-        
         <span className={CLASS_NAMES.FOLDER_NAME}>
           {item.folder.name || t('ui.folder-browser.root')}
         </span>
@@ -541,7 +496,6 @@ function useFolderBrowserModel({
     ));
   }, [filteredFolders, highlightedIndex]);
 
-  
   useEffect(() => {}, []);
 
   return {
@@ -645,7 +599,6 @@ export const FolderBrowser: React.FC<FolderBrowserProps> = ({
           className={CLASS_NAMES.INPUT}
         />
 
-        
         {selectedPath && (
           <button
             type="button"
@@ -660,7 +613,6 @@ export const FolderBrowser: React.FC<FolderBrowserProps> = ({
           </button>
         )}
 
-        
         {isOpen && filteredFolders.length > 0 && (
           <ul id={listId} role="listbox" className={CLASS_NAMES.DROPDOWN}>
             {renderedFolders}
@@ -668,14 +620,12 @@ export const FolderBrowser: React.FC<FolderBrowserProps> = ({
         )}
       </div>
 
-      
       {error && (
         <div id={errorId} role="alert" className={CLASS_NAMES.ERROR}>
           {error}
         </div>
       )}
 
-      
       {!error && helperText && (
         <div id={helperId} className={CLASS_NAMES.HELPER}>
           {helperText}
@@ -684,6 +634,5 @@ export const FolderBrowser: React.FC<FolderBrowserProps> = ({
     </div>
   );
 };
-
 
 FolderBrowser.displayName = 'FolderBrowser';

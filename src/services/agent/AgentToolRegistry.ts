@@ -5,6 +5,7 @@ import {
   type AgentToolName,
 } from './protocol';
 import type { AgentScope } from './AgentPermissions';
+import type { AgentWarning } from './protocol/generated/query_trades.result.generated';
 
 type AgentInvoke = Extract<AgentRelayMessage, { type: 'tool.invoke' }>;
 
@@ -17,7 +18,6 @@ export interface AgentToolContext {
   deadline: string;
   traceparent?: string;
   priorResultHint?: string;
-  
   maxResultBytes?: number;
   signal: AbortSignal;
 }
@@ -43,8 +43,33 @@ type HandlerSlots = {
   [Tool in AgentToolName]?: AgentToolHandler<Tool>;
 };
 
+export interface AgentResultWarningSource {
+  mark(): number;
+  warningsSince(mark: number): readonly AgentWarning[];
+}
+
+const MAX_RESULT_WARNINGS = 50;
+
+function withWarnings(
+  handlerResult: AgentToolHandlerResult<AgentToolName>,
+  warnings: readonly AgentWarning[]
+): AgentToolHandlerResult<AgentToolName> {
+  const { result } = handlerResult;
+  if (warnings.length === 0 || result.status !== 'ok') return handlerResult;
+  const merged = [...(result.meta.warnings ?? []), ...warnings].slice(
+    0,
+    MAX_RESULT_WARNINGS
+  );
+  return {
+    ...handlerResult,
+    result: { ...result, meta: { ...result.meta, warnings: merged } },
+  };
+}
+
 export class AgentToolRegistry {
   private readonly handlers: HandlerSlots = {};
+
+  constructor(private readonly warnings?: AgentResultWarningSource) {}
 
   register(registration: AgentToolRegistration): void {
     if (this.has(registration.tool)) {
@@ -104,6 +129,16 @@ export class AgentToolRegistry {
   }
 
   async execute(
+    invocation: AgentInvoke,
+    context: AgentToolContext
+  ): Promise<AgentToolHandlerResult<AgentToolName>> {
+    if (this.warnings === undefined) return this.dispatch(invocation, context);
+    const mark = this.warnings.mark();
+    const handlerResult = await this.dispatch(invocation, context);
+    return withWarnings(handlerResult, this.warnings.warningsSince(mark));
+  }
+
+  private dispatch(
     invocation: AgentInvoke,
     context: AgentToolContext
   ): Promise<AgentToolHandlerResult<AgentToolName>> {

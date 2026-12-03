@@ -1,11 +1,10 @@
-
-
 import { unzipSync } from 'fflate';
 import { TFile, type App } from 'obsidian';
 import { eventBus } from '../events/EventBus';
 import { imageService } from '../image/ImageService';
 import { getTradeMediaOwner } from '../trade/core/TradeMediaOwnership';
 import type { ClassifiedPreviewTrade, TradeImportEmbeddedImage } from './types';
+import { processFrontmatter } from '../../utils/frontmatterWrite';
 
 const IMAGE_TYPES: Readonly<Record<string, string>> = {
   png: 'image/png',
@@ -15,7 +14,6 @@ const IMAGE_TYPES: Readonly<Record<string, string>> = {
   webp: 'image/webp',
   bmp: 'image/bmp',
 };
-
 
 export function workbookImageCountForImport(
   classified: readonly ClassifiedPreviewTrade[],
@@ -33,11 +31,8 @@ export function workbookImageCountForImport(
   return count;
 }
 
-
 const MAX_WORKBOOK_IMAGE_BYTES = 20 * 1024 * 1024;
-
 const MAX_WORKBOOK_IMAGES_TOTAL_BYTES = 100 * 1024 * 1024;
-
 
 function compareColumns(left = '', right = ''): number {
   return left.length - right.length || left.localeCompare(right);
@@ -47,7 +42,6 @@ function imageExtension(path: string): string {
   return path.slice(path.lastIndexOf('.') + 1).toLowerCase();
 }
 
-
 function isImportableWorkbookImage(path: string): boolean {
   return /^xl\/media\/[^/]+$/.test(path) && imageExtension(path) in IMAGE_TYPES;
 }
@@ -55,7 +49,6 @@ function isImportableWorkbookImage(path: string): boolean {
 export function workbookImageMimeType(path: string): string {
   return IMAGE_TYPES[imageExtension(path)] ?? 'application/octet-stream';
 }
-
 
 export async function readWorkbookImages(
   file: Blob,
@@ -84,7 +77,6 @@ async function trashSavedImages(
   app: App,
   paths: readonly string[]
 ): Promise<void> {
-  
   for (const path of paths) {
     const file = app.vault.getAbstractFileByPath(path);
     if (!(file instanceof TFile)) continue;
@@ -97,7 +89,6 @@ async function trashSavedImages(
 }
 
 export interface WorkbookImageTarget {
-  
   filePath: string;
   symbol: string;
   images: readonly TradeImportEmbeddedImage[];
@@ -107,7 +98,6 @@ export interface WorkbookImageAttachResult {
   attachedCount: number;
   failedCount: number;
 }
-
 
 export async function attachWorkbookImagesToTrades(
   app: App,
@@ -137,8 +127,6 @@ export async function attachWorkbookImagesToTrades(
       (left, right) =>
         left.row - right.row || compareColumns(left.column, right.column)
     );
-    
-    
     for (const image of ordered) {
       const bytes = bytesByPath.get(image.path);
       if (!bytes) {
@@ -147,7 +135,6 @@ export async function attachWorkbookImagesToTrades(
       }
       try {
         const name = image.path.slice(image.path.lastIndexOf('/') + 1);
-        
         const content = new Uint8Array(bytes.byteLength);
         content.set(bytes);
         savedPaths.push(
@@ -156,7 +143,6 @@ export async function attachWorkbookImagesToTrades(
               type: workbookImageMimeType(image.path),
             }),
             owner.directory,
-            
             owner.fileNamePrefix.slice(0, -1)
           )
         );
@@ -168,7 +154,8 @@ export async function attachWorkbookImagesToTrades(
     if (savedPaths.length === 0) continue;
 
     try {
-      await app.fileManager.processFrontMatter(
+      await processFrontmatter(
+        app,
         note,
         (frontmatter: Record<string, unknown>) => {
           const existing = frontmatter.images;
@@ -185,8 +172,6 @@ export async function attachWorkbookImagesToTrades(
         }
       );
     } catch (error) {
-      
-      
       console.warn('[TradeImport] Failed to link workbook images:', error);
       await trashSavedImages(app, savedPaths);
       failedCount += savedPaths.length;

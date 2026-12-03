@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { Bar, BarChart, LabelList, XAxis, YAxis } from 'recharts';
 import { useDisplayFormatter } from '../../hooks/useDisplayPolicy';
@@ -20,9 +19,7 @@ const SVG_TEXT_ANCHOR_START = 'start';
 export interface SetupTimesSeenPoint {
   id: string;
   name: string;
-  
   taken: number;
-  
   missed: number;
   seen: number;
 }
@@ -49,7 +46,6 @@ interface SetupTimesSeenBarShapeProps {
   height?: number;
   payload?: SetupTimesSeenPoint;
 }
-
 
 const SetupTimesSeenBarShape: React.FC<
   SetupTimesSeenBarShapeProps & {
@@ -132,9 +128,7 @@ interface SetupTimesSeenEndLabelProps {
   index?: number;
 }
 
-
 const TIMES_SEEN_COMPACT_WIDTH = 560;
-
 
 export const SetupTimesSeenChart: React.FC<{
   data: SetupTimesSeenPoint[];
@@ -153,7 +147,6 @@ export const SetupTimesSeenChart: React.FC<{
     </ChartBase>
   );
 };
-
 
 const SetupTimesSeenBars: React.FC<{
   chartRef: React.RefObject<HTMLDivElement | null>;

@@ -1,8 +1,5 @@
-
-
-import { App, Notice } from 'obsidian';
-import React, { useState } from 'react';
-import { createRoot, Root } from 'react-dom/client';
+import { App } from 'obsidian';
+import React, { useCallback, useState, type Ref } from 'react';
 import JournalitPlugin from '../../../main';
 import { TransactionType } from '../../../services/account/types';
 import { Button } from '../../ui/Button';
@@ -36,8 +33,15 @@ import {
   accountEventDateForSave,
   isFutureAccountEvent,
 } from './accountEventDate';
-import { JournalitModal } from '../../modals/JournalitModal';
 import { DropdownSelect } from '../../shared/DropdownSelect';
+import { Input } from '../../core/Input';
+import {
+  FormDrawer,
+  useFormDrawerCloseState,
+  type FormDrawerCloseHandle,
+} from '../../shared/drawer/FormDrawer';
+import { DrawerBody, DrawerFooter } from '../../shared/drawer/Drawer';
+import { notify, notifyError } from '../../../utils/notify';
 
 const EVENT_TYPES: readonly AccountEventType[] = [
   TransactionType.DEPOSIT,
@@ -60,10 +64,6 @@ function eventTypeLabel(type: AccountEventType): string {
     : t('account.add-event.type.withdrawal');
 }
 
-function errorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
-}
-
 interface EventData {
   type: AccountEventType;
   amount: string;
@@ -81,9 +81,14 @@ interface AddEventModalProps {
   app: App;
   plugin: JournalitPlugin;
   accountName: string;
-  onClose: () => void;
   onSave: () => void;
   initial?: AddEventInitialValues;
+}
+
+interface AddEventDrawerContentProps extends AddEventModalProps {
+  requestClose: () => void;
+  closeDrawer: () => void;
+  closeHandle: Ref<FormDrawerCloseHandle>;
 }
 
 interface AddEventConfirmationOptions {
@@ -164,60 +169,21 @@ function showAddEventConfirmation({
   });
 }
 
-
-class AddEventModal extends JournalitModal {
-  private props: AddEventModalProps;
-  private container: HTMLDivElement;
-  private root: Root;
-
-  constructor(props: AddEventModalProps) {
-    super(props.app);
-    this.titleEl.setText(t('account.add-event.title'));
-    this.props = props;
-  }
-
-  onOpen() {
-    const { contentEl } = this;
-    contentEl.empty();
-    this.modalEl.addClass('journalit-modal');
-
-    
-    this.container = contentEl.createDiv({ cls: 'add-event-modal-container' });
-
-    
-    this.renderComponent();
-  }
-
-  onClose() {
-    
-    if (this.root) {
-      this.root.unmount();
-    }
-    this.props.onClose();
-  }
-
-  private renderComponent() {
-    this.root = createRoot(this.container);
-    this.root.render(
-      <CurrencyProvider>
-        <AddEventModalContent
-          {...this.props}
-          onModalClose={() => this.close()}
-        />
-      </CurrencyProvider>
-    );
-  }
-}
-
-
-const AddEventModalContent: React.FC<
-  AddEventModalProps & { onModalClose: () => void }
-> = ({ app, plugin, accountName, onSave, onModalClose, initial }) => {
+const AddEventModalContent: React.FC<AddEventDrawerContentProps> = ({
+  app,
+  plugin,
+  accountName,
+  onSave,
+  initial,
+  requestClose,
+  closeDrawer,
+  closeHandle,
+}) => {
   const dateDraftGate = useDateDraftGate();
   const [isSaving, setIsSaving] = useState(false);
+  const [dateEdited, setDateEdited] = useState(false);
   const { currency: globalCurrency } = useCurrency();
 
-  
   const accountCurrency =
     plugin.settings?.account?.accountMetadata?.[accountName]?.currency;
   const currency = accountCurrency || globalCurrency;
@@ -225,7 +191,6 @@ const AddEventModalContent: React.FC<
     plugin.settings.account?.accountMetadata?.[accountName]?.propChallenge
   );
 
-  
   const formatCurrency = (amount: number): string => {
     return amount.toLocaleString('en-US', {
       style: 'currency',
@@ -233,17 +198,28 @@ const AddEventModalContent: React.FC<
     });
   };
 
-  
   const [eventData, setEventData] = useState<EventData>({
     type: initial?.type ?? TransactionType.DEPOSIT,
     amount: initial?.amount !== undefined ? initial.amount.toFixed(2) : '',
     date: new Date(),
     description: initial?.description ?? '',
   });
+  const [initialValues] = useState(() => ({
+    type: initial?.type ?? TransactionType.DEPOSIT,
+    amount: initial?.amount !== undefined ? initial.amount.toFixed(2) : '',
+    description: initial?.description ?? '',
+  }));
+  const hasUnsavedInput = useCallback(
+    () =>
+      dateEdited ||
+      eventData.type !== initialValues.type ||
+      eventData.amount.trim() !== initialValues.amount ||
+      eventData.description.trim() !== initialValues.description,
+    [dateEdited, eventData, initialValues]
+  );
+  useFormDrawerCloseState(closeHandle, isSaving, hasUnsavedInput);
   const isPriorPayout = eventData.type === PRIOR_PAYOUT_EVENT;
-  
   const includeTime = isProp && !isPriorPayout;
-  
   const typeOptions = EVENT_TYPES.filter(
     (type) => isProp || type !== PRIOR_PAYOUT_EVENT
   ).map((value) => ({
@@ -256,21 +232,20 @@ const AddEventModalContent: React.FC<
     try {
       setIsSaving(true);
 
-      
       if (!eventData.amount || parseFloat(eventData.amount) <= 0) {
-        new Notice(t('account.add-event.error.amount-required'));
+        notifyError(t('account.add-event.error.amount-required'));
         return;
       }
 
       if (!eventData.date) {
-        new Notice(t('account.add-event.error.date-required'));
+        notifyError(t('account.add-event.error.date-required'));
         return;
       }
 
       const amount = parseFloat(eventData.amount);
 
       if (!isValidDate(eventData.date)) {
-        new Notice(t('account.add-event.error.invalid-date'));
+        notifyError(t('account.add-event.error.invalid-date'));
         return;
       }
 
@@ -285,27 +260,24 @@ const AddEventModalContent: React.FC<
           now: new Date(),
         })
       ) {
-        new Notice(t('account.add-event.error.future-date'));
+        notifyError(t('account.add-event.error.future-date'));
         return;
       }
 
-      
       const shouldProceed = await showAddEventConfirmation({
         app,
         eventData,
         amount,
         accountName,
         currency,
-        
         eventDate: eventData.date,
         includeTime,
         use24HourTime: getUse24HourTimeSetting(plugin),
       });
       if (!shouldProceed) {
-        return; 
+        return;
       }
 
-      
       if (eventData.type === PRIOR_PAYOUT_EVENT) {
         await plugin.accountPageService?.addPriorPayout(accountName, {
           date: formatLocalDateString(eventData.date),
@@ -330,24 +302,19 @@ const AddEventModalContent: React.FC<
         );
       }
 
-      
-      new Notice(
+      notify(
         t('account.add-event.success', {
           type: eventTypeLabel(eventData.type),
           amount: formatCurrency(amount),
         })
       );
 
-      
       onSave();
 
-      
-      onModalClose();
+      closeDrawer();
     } catch (error: unknown) {
       console.error('Error adding transaction:', error);
-      new Notice(
-        t('account.add-event.error.failed', { error: errorMessage(error) })
-      );
+      notifyError(t('account.add-event.error.failed'), error);
     } finally {
       setIsSaving(false);
     }
@@ -355,141 +322,136 @@ const AddEventModalContent: React.FC<
 
   return (
     <DateDraftGateContext.Provider value={dateDraftGate}>
-      <div className="add-event-form">
-        
-        <div className="setting-item two-column">
-          <div className="column">
-            <div className="setting-item-info">
-              <div className="setting-item-name">
-                {t('account.add-event.field.type')}
+      <DrawerBody>
+        <div className="add-event-form">
+          <div className="setting-item two-column">
+            <div className="column">
+              <div className="setting-item-info">
+                <div className="setting-item-name">
+                  {t('account.add-event.field.type')}
+                </div>
+                <div className="setting-item-description">
+                  {isPriorPayout
+                    ? t('account.add-event.field.type-desc.prior-payout')
+                    : t('account.add-event.field.type-desc')}
+                </div>
               </div>
-              <div className="setting-item-description">
-                {isPriorPayout
-                  ? t('account.add-event.field.type-desc.prior-payout')
-                  : t('account.add-event.field.type-desc')}
-              </div>
-            </div>
-            <div className="setting-item-control">
-              <DropdownSelect
-                ariaLabel={t('account.add-event.field.type')}
-                value={eventData.type}
-                options={typeOptions}
-                disabled={isSaving}
-                
-                
-                onBeforeChange={() => dateDraftGate.confirm()}
-                onChange={(nextValue) =>
-                  setEventData((currentData) => ({
-                    ...currentData,
-                    type: eventTypeFromSelect(nextValue),
-                    description: '', 
-                  }))
-                }
-              />
-            </div>
-          </div>
-          <div className="column">
-            <div className="setting-item-info">
-              <div className="setting-item-name">
-                {t('account.add-event.field.amount')}
-              </div>
-              <div className="setting-item-description">
-                {t('account.add-event.field.amount-desc', { currency })}
-              </div>
-            </div>
-            <div className="setting-item-control">
-              <input
-                aria-label={t('account.add-event.field.amount')}
-                type="number"
-                value={eventData.amount}
-                onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-                  setEventData((currentData) => ({
-                    ...currentData,
-                    amount: e.target.value,
-                  }))
-                }
-                onFocus={(e: React.FocusEvent<HTMLInputElement>) => {
-                  if (eventData.amount === '0' || eventData.amount === '') {
-                    e.target.value = '';
+              <div className="setting-item-control">
+                <DropdownSelect
+                  ariaLabel={t('account.add-event.field.type')}
+                  value={eventData.type}
+                  options={typeOptions}
+                  disabled={isSaving}
+                  onBeforeChange={() => dateDraftGate.confirm()}
+                  onChange={(nextValue) =>
+                    setEventData((currentData) => ({
+                      ...currentData,
+                      type: eventTypeFromSelect(nextValue),
+                      description: '',
+                    }))
                   }
+                />
+              </div>
+            </div>
+            <div className="column">
+              <div className="setting-item-info">
+                <div className="setting-item-name">
+                  {t('account.add-event.field.amount')}
+                </div>
+                <div className="setting-item-description">
+                  {t('account.add-event.field.amount-desc', { currency })}
+                </div>
+              </div>
+              <div className="setting-item-control">
+                <Input
+                  variant="modal"
+                  aria-label={t('account.add-event.field.amount')}
+                  type="number"
+                  value={eventData.amount}
+                  onChange={(nextValue: string) =>
+                    setEventData((currentData) => ({
+                      ...currentData,
+                      amount: nextValue,
+                    }))
+                  }
+                  onFocus={(e: React.FocusEvent<HTMLInputElement>) => {
+                    if (eventData.amount === '0' || eventData.amount === '') {
+                      e.target.value = '';
+                    }
+                  }}
+                  min="0.01"
+                  step="0.01"
+                  placeholder="0.00"
+                  disabled={isSaving}
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className="setting-item">
+            <div className="setting-item-info">
+              <div className="setting-item-name">
+                {t('account.add-event.field.date')}
+              </div>
+              <div className="setting-item-description">
+                {t('account.add-event.field.date-desc')}
+              </div>
+            </div>
+            <div className="setting-item-control">
+              <FastDateTimeInput
+                value={eventData.date ?? undefined}
+                includeTime={includeTime}
+                showSeconds={includeTime}
+                use24HourTime={getUse24HourTimeSetting(plugin)}
+                onChange={(value) => {
+                  setDateEdited(true);
+                  setEventData((currentData) => ({
+                    ...currentData,
+                    date: value instanceof Date ? value : null,
+                  }));
                 }}
-                min="0.01"
-                step="0.01"
-                placeholder="0.00"
                 disabled={isSaving}
               />
             </div>
           </div>
-        </div>
+          <AccountEventDescriptionField
+            label={t('account.add-event.field.description')}
+            hint={t('account.add-event.field.description-desc')}
+            value={eventData.description}
+            eventType={eventData.type}
+            disabled={isSaving}
+            onChange={(description) =>
+              setEventData((currentData) => ({ ...currentData, description }))
+            }
+          />
 
-        
-        <div className="setting-item">
-          <div className="setting-item-info">
-            <div className="setting-item-name">
-              {t('account.add-event.field.date')}
+          <DrawerFooter>
+            <div className="journalit-modal-actions">
+              <Button
+                variant="secondary"
+                onClick={requestClose}
+                disabled={isSaving}
+                className="journalit-modal-actions__cancel cancel-button"
+              >
+                {t('button.cancel')}
+              </Button>
+              <Button
+                variant="primary"
+                onClick={handleSave}
+                disabled={isSaving}
+                className="journalit-modal-actions__primary add-event-button accent-button"
+              >
+                {isSaving
+                  ? t('account.add-event.button.adding')
+                  : t('account.add-event.button.add')}
+              </Button>
             </div>
-            <div className="setting-item-description">
-              {t('account.add-event.field.date-desc')}
-            </div>
-          </div>
-          <div className="setting-item-control">
-            <FastDateTimeInput
-              value={eventData.date ?? undefined}
-              includeTime={includeTime}
-              showSeconds={includeTime}
-              use24HourTime={getUse24HourTimeSetting(plugin)}
-              onChange={(value) => {
-                setEventData((currentData) => ({
-                  ...currentData,
-                  date: value instanceof Date ? value : null,
-                }));
-              }}
-              disabled={isSaving}
-            />
-          </div>
+          </DrawerFooter>
         </div>
-        <AccountEventDescriptionField
-          label={t('account.add-event.field.description')}
-          hint={t('account.add-event.field.description-desc')}
-          value={eventData.description}
-          eventType={eventData.type}
-          disabled={isSaving}
-          onChange={(description) =>
-            setEventData((currentData) => ({ ...currentData, description }))
-          }
-        />
-
-        
-        <div className="add-event-buttons">
-          <div className="button-group-left">
-            
-          </div>
-          <div className="button-group-right">
-            <Button
-              variant="plain"
-              onClick={onModalClose}
-              disabled={isSaving}
-              className="cancel-button"
-            >
-              {t('button.cancel')}
-            </Button>
-            <Button
-              variant="primary"
-              onClick={handleSave}
-              disabled={isSaving}
-              className="add-event-button accent-button"
-            >
-              {isSaving
-                ? t('account.add-event.button.adding')
-                : t('account.add-event.button.add')}
-            </Button>
-          </div>
-        </div>
-      </div>
+      </DrawerBody>
     </DateDraftGateContext.Provider>
   );
 };
-
 
 export function openAddEventModal(
   app: App,
@@ -498,13 +460,25 @@ export function openAddEventModal(
   onSave: () => void,
   initial?: AddEventInitialValues
 ): void {
-  const modal = new AddEventModal({
-    app,
+  new FormDrawer({
     plugin,
-    accountName,
-    onClose: () => {}, 
-    onSave,
-    ...(initial ? { initial } : {}),
-  });
-  modal.open();
+    key: `account-event:${accountName}`,
+    title: t('account.add-event.title'),
+    panelClassName: 'journalit-account-event-drawer',
+    unsavedChangesMessage: [{ text: t('form.modal.unsaved-changes.body2') }],
+    render: (controls) => (
+      <CurrencyProvider>
+        <AddEventModalContent
+          app={app}
+          plugin={plugin}
+          accountName={accountName}
+          onSave={onSave}
+          requestClose={controls.requestClose}
+          closeDrawer={controls.closeWithoutConfirm}
+          closeHandle={controls.closeHandle}
+          {...(initial ? { initial } : {})}
+        />
+      </CurrencyProvider>
+    ),
+  }).open();
 }

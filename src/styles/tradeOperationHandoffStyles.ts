@@ -220,6 +220,7 @@ export const TRADE_OPERATION_HANDOFF_STYLES = `
 
   .journalit-trade-log-operation-scope {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
@@ -236,15 +237,14 @@ export const TRADE_OPERATION_HANDOFF_STYLES = `
 
   .journalit-trade-log-operation-scope__label {
     display: flex;
-    align-items: center;
+    flex: 1 1 240px;
+    align-items: flex-start;
     gap: 7px;
     min-width: 0;
   }
 
   .journalit-trade-log-operation-scope__label span {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    overflow-wrap: anywhere;
   }
 
   @media (max-width: 600px) {
@@ -265,6 +265,10 @@ export const TRADE_OPERATION_HANDOFF_STYLES = `
     .journalit-trade-log-operation-scope {
       align-items: stretch;
       flex-direction: column;
+    }
+
+    .journalit-trade-log-operation-scope__label {
+      flex: none;
     }
   }
 `;

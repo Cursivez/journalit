@@ -1,5 +1,3 @@
-
-
 import { useMemo } from 'react';
 import type JournalitPlugin from '../../../main';
 import {
@@ -67,6 +65,7 @@ const TRADOVATE_SYNC_PANEL_COPY: OAuthBrokerSyncCopy = {
   docsUrl: 'https://journalit.co/docs/trade-sync-tradovate',
   integrationsUrl:
     'https://journalit.co/dashboard/integrations?provider=tradovate',
+  syncStoppedProvider: 'tradovate',
   localAccountFieldPrefix: 'tradovate-local-account',
 };
 

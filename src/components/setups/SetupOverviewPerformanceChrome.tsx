@@ -4,7 +4,6 @@ import type { Setup } from '../../services/setup/types';
 import { t, type TranslationKey } from '../../lang/helpers';
 import type { DropdownMenuOption } from '../shared/DropdownMenu';
 import { EmptyState } from '../shared/EmptyState';
-import { ToolbarButton } from '../shared/ToolbarButton';
 import { ChevronDown } from '../shared/icons/ObsidianIcon';
 import { SetupPerformanceMetricSelect } from './SetupPairsPanel';
 import type { SetupOverviewMetricKey } from './setupsViewTypes';
@@ -15,7 +14,6 @@ interface SetupPerformanceHeaderContent {
   summary: React.ReactNode;
   metricKey: SetupOverviewMetricKey;
   metricLabel: string;
-  showOutcomeControl: boolean;
 }
 
 export type SetupPerformanceHeaderRenderer = (
@@ -33,8 +31,7 @@ export function getOverviewChartHeight(setupCount: number): number {
 type SetupPerformanceEmptyReason =
   | 'pairs'
   | 'ranking'
-  | 'wins'
-  | 'losses'
+  | 'outcome'
   | 'outcomePrivacy'
   | 'timesSeen';
 
@@ -47,12 +44,8 @@ const EMPTY_STATE_COPY = {
     message: 'setups.view.ranking.empty',
     subMessage: 'setups.view.ranking.empty-submessage',
   },
-  wins: {
-    message: 'setups.view.overview.outcome.empty.wins',
-    subMessage: 'setups.view.overview.outcome.empty-submessage',
-  },
-  losses: {
-    message: 'setups.view.overview.outcome.empty.losses',
+  outcome: {
+    message: 'setups.view.overview.outcome.empty',
     subMessage: 'setups.view.overview.outcome.empty-submessage',
   },
   outcomePrivacy: {
@@ -83,7 +76,6 @@ SetupPerformanceEmptyState.displayName = 'SetupPerformanceEmptyState';
 
 export const SetupPerformanceWidgetHeader: React.FC<{
   headerSummary: React.ReactNode;
-  outcomeControl: React.ReactNode;
   metricMenuOpen: boolean;
   setupMenuOpen: boolean;
   metricKey: SetupOverviewMetricKey;
@@ -100,7 +92,6 @@ export const SetupPerformanceWidgetHeader: React.FC<{
   onSelectedSetupIdsChange: (setupIds: string[] | undefined) => void;
 }> = ({
   headerSummary,
-  outcomeControl,
   metricMenuOpen,
   setupMenuOpen,
   metricKey,
@@ -121,7 +112,6 @@ export const SetupPerformanceWidgetHeader: React.FC<{
       {headerSummary}
     </div>
     <div className="journalit-chart-widget__selector">
-      {outcomeControl}
       <SetupPerformanceMetricSelect
         menuOpen={metricMenuOpen}
         metricKey={metricKey}
@@ -193,7 +183,9 @@ const SetupOverviewSetupSelector: React.FC<{
       className="journalit-setups-performance-widget__metric-menu"
       ref={menuRef}
     >
-      <ToolbarButton
+      <Button
+        variant="secondary"
+        size="small"
         aria-expanded={menuOpen}
         aria-haspopup="menu"
         aria-label={t('setups.view.overview.setup-filter.aria')}
@@ -207,7 +199,7 @@ const SetupOverviewSetupSelector: React.FC<{
           aria-hidden="true"
           className={`journalit-home-period-chevron${menuOpen ? ' journalit-home-period-chevron--open' : ''}`}
         />
-      </ToolbarButton>
+      </Button>
       {menuOpen ? (
         <div
           className="journalit-setups-performance-widget__metric-dropdown journalit-setups-performance-widget__setup-dropdown"

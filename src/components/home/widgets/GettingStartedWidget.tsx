@@ -1,5 +1,3 @@
-
-
 import React, {
   memo,
   useCallback,
@@ -13,7 +11,6 @@ import {
   ChevronRight,
   Circle,
 } from '../../shared/icons/ObsidianIcon';
-import { Notice } from 'obsidian';
 import JournalitPlugin from '../../../main';
 import { t } from '../../../lang/helpers';
 import { DeviceFlowSignInModal } from '../../auth/DeviceFlowSignInModal';
@@ -24,14 +21,12 @@ import { TEMPLATE_BUILDER_VIEW_TYPE } from '../../../views/TemplateBuilderView';
 import { NAVIGATION_VIEW_TYPE } from '../../../views/NavigationView';
 import { mergeClassNames } from '../../../utils/classNames';
 import { openCreateAccountModal } from '../../accountPage/components/CreateAccountModal';
+import { notify, notifyError } from '../../../utils/notify';
 
 interface AccountSetupState {
-  
   hasConfiguredAccount: boolean;
-  
   hasUnconfiguredAccount: boolean;
 }
-
 
 function resolveAccountSetupState(
   catalogAccountNames: readonly string[],
@@ -78,16 +73,6 @@ export const GettingStartedWidget = memo<GettingStartedWidgetProps>(
     const hasTrade = tradeCount !== null && tradeCount > 0;
     const isProComplete = isPro;
 
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
     const [accountSetup, setAccountSetup] = useState({
       hasConfiguredAccount: false,
       hasUnconfiguredAccount: false,
@@ -167,29 +152,18 @@ export const GettingStartedWidget = memo<GettingStartedWidgetProps>(
     );
 
     const handleSetUpAccount = useCallback(async () => {
-      
-      
-      
-      
-      
       const setup = (await refreshAccountSetup()) ?? accountSetup;
 
-      
-      
-      
-      
       if (setup.hasUnconfiguredAccount) {
         void plugin.viewManager.openAccountDashboardView();
         return;
       }
 
       openCreateAccountModal(
-        plugin.app,
         plugin,
         () => {
           void refreshAccountSetup();
         },
-        
         { navigateOnSave: false }
       );
     }, [plugin, accountSetup, refreshAccountSetup]);
@@ -199,7 +173,7 @@ export const GettingStartedWidget = memo<GettingStartedWidgetProps>(
         await plugin.viewManager.openCSVImportView();
       } catch (error) {
         console.error('[GettingStarted] Failed to open Trade Import:', error);
-        new Notice(t('trade-import.notice.open-failed'));
+        notifyError(t('trade-import.notice.open-failed'));
       }
     }, [plugin]);
 
@@ -209,11 +183,7 @@ export const GettingStartedWidget = memo<GettingStartedWidgetProps>(
         markOpenedTradeLog();
       } catch (error) {
         console.error('[GettingStarted] Failed to open trade log:', error);
-        new Notice(
-          t('notice.error.open-trade-log', {
-            error: error instanceof Error ? error.message : String(error),
-          })
-        );
+        notifyError(t('notice.error.open-trade-log'), error);
       }
     }, [plugin, markOpenedTradeLog]);
 
@@ -223,11 +193,7 @@ export const GettingStartedWidget = memo<GettingStartedWidgetProps>(
         markOpenedLayoutBuilder();
       } catch (error) {
         console.error('[GettingStarted] Failed to open layout builder:', error);
-        new Notice(
-          t('notice.error.open-layout-builder', {
-            error: error instanceof Error ? error.message : String(error),
-          })
-        );
+        notifyError(t('notice.error.open-layout-builder'), error);
       }
     }, [plugin, markOpenedLayoutBuilder]);
 
@@ -240,7 +206,7 @@ export const GettingStartedWidget = memo<GettingStartedWidgetProps>(
           '[GettingStarted] Failed to open navigation sidebar:',
           error
         );
-        new Notice(t('notice.error.open-navigation-sidebar'));
+        notifyError(t('notice.error.open-navigation-sidebar'));
       }
     }, [plugin, markOpenedNavigationSidebar]);
 
@@ -250,11 +216,9 @@ export const GettingStartedWidget = memo<GettingStartedWidgetProps>(
           plugin.app,
           plugin,
           () => {
-            new Notice(t('notice.login-success'));
+            notify(t('notice.login-success'));
           },
-          () => {
-            // intentional
-          }
+          () => {}
         );
 
         modal.open();
@@ -262,7 +226,6 @@ export const GettingStartedWidget = memo<GettingStartedWidgetProps>(
       }
 
       if (!isPro) {
-        
         import('../../modals/UpgradeModal')
           .then(({ openUpgradeModal }) => {
             openUpgradeModal({
@@ -276,12 +239,11 @@ export const GettingStartedWidget = memo<GettingStartedWidgetProps>(
               '[GettingStarted] Failed to load UpgradeModal:',
               error
             );
-            new Notice(t('notice.error.open-upgrade-modal'));
+            notifyError(t('notice.error.open-upgrade-modal'));
           });
       }
     }, [plugin, isAuthenticated, isPro]);
 
-    
     const handleRecentItemsChanged = useCallback(() => {
       const recentItems = plugin.uiStateManager.getState().recentItems || [];
       const mostRecent = recentItems[0];
@@ -311,7 +273,6 @@ export const GettingStartedWidget = memo<GettingStartedWidgetProps>(
     useEventBus('recent-items:changed', handleRecentItemsChanged);
 
     useEffect(() => {
-      
       handleRecentItemsChanged();
     }, [handleRecentItemsChanged]);
 
@@ -439,15 +400,15 @@ export const GettingStartedWidget = memo<GettingStartedWidgetProps>(
             ].join(' ');
             const itemContent = (
               <>
-                <div className="journalit-home-getting-started__item-icon">
+                <div className="journalit-home-getting-started__item-icon journalit-cap-slot">
                   {item.completed ? (
                     <CheckCircle
-                      size={16}
+                      size={15}
                       className="journalit-home-getting-started__item-icon--complete"
                     />
                   ) : (
                     <Circle
-                      size={16}
+                      size={15}
                       className="journalit-home-getting-started__item-icon--pending"
                     />
                   )}
@@ -455,10 +416,10 @@ export const GettingStartedWidget = memo<GettingStartedWidgetProps>(
 
                 <div className="journalit-home-getting-started__item-body">
                   <div className="journalit-home-getting-started__item-header">
-                    <span className="journalit-home-getting-started__item-title">
+                    <span className="journalit-home-getting-started__item-title journalit-cap-label">
                       {item.title}
                     </span>
-                    <span className="journalit-home-getting-started__item-time">
+                    <span className="journalit-home-getting-started__item-time journalit-cap-label">
                       {item.time}
                     </span>
                   </div>
@@ -469,9 +430,9 @@ export const GettingStartedWidget = memo<GettingStartedWidgetProps>(
                 </div>
 
                 {isClickable && (
-                  <div className="journalit-home-getting-started__item-chevron">
+                  <div className="journalit-home-getting-started__item-chevron journalit-cap-slot">
                     <ChevronRight
-                      size={14}
+                      size={13}
                       className="journalit-home-getting-started__item-chevron-icon"
                     />
                   </div>

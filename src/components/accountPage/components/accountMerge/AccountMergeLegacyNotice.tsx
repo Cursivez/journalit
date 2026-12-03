@@ -1,7 +1,4 @@
-
-
 import React, { useState } from 'react';
-import { Notice } from 'obsidian';
 import { isExecutableRule } from '../../../../services/propChallenge/PropChallengeRuleReview';
 import { usePlugin } from '../../../../hooks/usePlugin';
 import { useDisplayFormatter } from '../../../../hooks/useDisplayPolicy';
@@ -22,6 +19,7 @@ import {
 } from '../../../../services/propChallenge/PropChallengeConfig';
 import type { AccountPageData } from '../../../../services/accountPage/types';
 import { formatDateDisplay } from '../../../../utils/dateUtils';
+import { notifyError } from '../../../../utils/notify';
 
 interface SetupSummaryLine {
   ok: boolean;
@@ -33,7 +31,6 @@ const STAGE_LABEL_KEYS = {
   sim_funded: 'account.prop-challenge.stage.sim-funded',
   live_funded: 'account.prop-challenge.stage.live-funded',
 } as const;
-
 
 function buildSetupSummary(
   data: AccountPageData,
@@ -58,7 +55,6 @@ function buildSetupSummary(
       : '-';
     lines.push({
       ok: true,
-      
       text:
         current.name === stage
           ? t('account.merge.summary.current-stage', { phase: stage, date })
@@ -115,8 +111,6 @@ export const AccountMergeLegacyNotice: React.FC<{ accountName: string }> = ({
   const { accountPageData } = useAccountPageData();
   const [busy, setBusy] = useState(false);
   const [dismissed, setDismissed] = useState(false);
-  
-  
   const [, setRevision] = useState(0);
   useEventBus('account:changed', () => setRevision((value) => value + 1));
 
@@ -132,11 +126,8 @@ export const AccountMergeLegacyNotice: React.FC<{ accountName: string }> = ({
   }
   const { shown, extra } = summarizeMergedFrom(sourceNames);
   const names = extra > 0 ? [...shown, `+${extra}`] : shown;
-  
   const converted = sourceNames.length === 0;
 
-  
-  
   const run = async (
     confirmed: () => Promise<boolean>,
     work: () => Promise<void>,
@@ -146,12 +137,10 @@ export const AccountMergeLegacyNotice: React.FC<{ accountName: string }> = ({
     setBusy(true);
     try {
       await work();
-      
-      
       if (removesRecord) setDismissed(true);
     } catch (error) {
       console.error('Failed to apply account merge action:', error);
-      new Notice(t('account.merge.notice.error'));
+      notifyError(t('account.merge.notice.error'));
     } finally {
       setBusy(false);
     }
@@ -199,7 +188,6 @@ export const AccountMergeLegacyNotice: React.FC<{ accountName: string }> = ({
           (value) => formatValue({ kind: 'count', value })
         )
       : [];
-  
   if (record.reviewedAt && converted) return null;
 
   const title = converted

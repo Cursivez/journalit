@@ -1,53 +1,36 @@
-
-
 import type { ImageAnnotation } from '../imageAnnotations';
 import type { ReactNode } from 'react';
 
-
 interface ImageBaseProps {
-  
   className?: string;
 }
 
-
 export interface ImageUploadProps extends ImageBaseProps {
-  
-  variant?: 'dropzone' | 'thumbnail';
-  
+  variant?: 'dropzone' | 'thumbnail' | 'slot';
   onUploadStart?: () => void;
-  
   onImageUploaded: (path: string) => void | Promise<void>;
 
-  
   onMultipleImagesUploaded?: (paths: string[]) => void | Promise<void>;
 
-  
   onError?: (error: Error) => void;
 
-  
   label?: string;
 
-  
   enableDragDrop?: boolean;
 
-  
   draggingOverClass?: string;
 
-  
   inputId?: string;
 
-  
   saveImageFunction?: (file: File) => Promise<string>;
 
-  
   multiple?: boolean;
 
-  
   enablePaste?: boolean;
 
-  
+  onPasteText?: (text: string | undefined) => Promise<void>;
+
   pasteContext?: {
-    
     contextType:
       | 'trade'
       | 'drc'
@@ -58,40 +41,26 @@ export interface ImageUploadProps extends ImageBaseProps {
       | 'account'
       | 'generic';
 
-    
     contextData?: {
-      
       ticker?: string;
       tradeNumber?: number;
-      
       sectionName?: string;
-      
       weekNumber?: number;
-      
       monthNumber?: number;
-      
       quarterNumber?: number;
-      
       year?: number;
-      
       accountId?: string;
-      
       date?: string;
     };
 
-    
     multiple?: boolean;
   };
 }
 
-
 export interface ImageCarouselProps extends ImageBaseProps {
-  
   thumbnailActions?: ReactNode;
-  
   images: string[];
 
-  
   altPrefix?: string;
 
   displayOptions?: {
@@ -115,53 +84,38 @@ export interface ImageCarouselProps extends ImageBaseProps {
 
   onSelectedImageChange?: (index: number, path: string) => void;
 
-  
   useResolveMediaPath?: boolean;
 
-  
   sourcePath?: string;
 }
 
-
 export interface PasteEventData {
-  
   files: File[];
 
-  
   context: {
     element: Element;
     contextType: string;
     contextData?: Record<string, unknown>;
   };
 
-  
   success: boolean;
 
-  
   error?: string;
 }
 
-
 export interface ImageNavigationContext {
-  
   images: string[];
 
-  
   currentIndex: number;
 
-  
   onNavigate: (index: number) => void;
 
-  
   altPrefix?: string;
 
-  
   useResolveMediaPath?: boolean;
 
-  
   sourcePath?: string;
 
-  
   indicatorLabel?: string;
 }
 
@@ -182,51 +136,36 @@ type FullscreenImageAnnotationOptions =
       ) => void | Promise<void>;
     };
 
-
 export interface ImageZoomState {
-  
   isZoomed: boolean;
 
-  
   scale: number;
 
-  
   panOffset: {
     x: number;
     y: number;
   };
 
-  
   isPanning: boolean;
 
-  
   initialPinchDistance: number | null;
 
-  
   initialPinchScale: number;
 }
 
-
 export interface FullscreenImageViewerProps {
-  
   imagePath: string;
 
-  
   alt?: string;
 
-  
   useResolveMediaPath?: boolean;
 
-  
   sourcePath?: string;
 
-  
   navigationContext?: ImageNavigationContext;
 
-  
   annotationOptions?: FullscreenImageAnnotationOptions;
 
-  
   onClose: () => void;
 }
 

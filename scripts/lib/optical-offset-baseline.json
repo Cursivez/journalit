@@ -1,0 +1,43 @@
+[
+  [".journalit-account-merge-notice__summary li svg", "margin-top", "2px"],
+  [
+    ".journalit-confirmation-modal .path-change-instruction-alert-icon",
+    "margin-top",
+    "2px"
+  ],
+  [
+    ".journalit-confirmation-modal .template-switch-warning-alert-icon",
+    "margin-top",
+    "2px"
+  ],
+  [".account-link-modal .account-link-error svg", "margin-top", "2px"],
+  [
+    ".journalit-account-dashboard .account-card.is-action-hover .journalit-account-phase-ribbon-action-icon.is-leading, .journalit-account-dashboard .account-card.is-action-hover .journalit-account-phase-ribbon-action-icon.is-leading:is(button):defined",
+    "transform",
+    "translateY(-1px)"
+  ],
+  [".create-account-error svg", "margin-top", "2px"],
+  [
+    ".device-activation-modal-container .activation-error-help-icon",
+    "margin-top",
+    "2px"
+  ],
+  [
+    ".journalit-csv-import .journalit-trade-import-preview-partial svg",
+    "margin-top",
+    "1px"
+  ],
+  [".journalit-shared-selector-icon", "margin-top", "1px"],
+  [
+    ".journalit-template-builder-container .template-editor-notice__icon",
+    "margin-top",
+    "1px"
+  ],
+  [
+    ".trade-form-view-container .journalit-trade-form-import-nudge__icon",
+    "margin-top",
+    "1px"
+  ],
+  [".option-radio", "margin-top", "1px"],
+  [".journalit-radio-group__radio", "margin-top", "1px"]
+]

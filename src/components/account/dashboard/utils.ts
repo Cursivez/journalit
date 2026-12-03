@@ -1,5 +1,3 @@
-
-
 import {
   AccountData,
   DrawdownType,
@@ -16,7 +14,6 @@ import { normalizeLiveBalanceAdjustment } from '../../../services/account/liveBa
 import { getCurrentLanguage } from '../../../lang/helpers';
 import { resolveProfitTargetAmount } from '../../../services/account/accountDefinitionRules';
 import { priorPayoutTotal } from '../../../services/propChallenge/PropChallengeAggregation';
-
 
 type SettingsWithAccount = { account?: AccountSettings };
 
@@ -71,12 +68,6 @@ export function getDisplayAccountTypeKeys(
   const customTypeKeys = customTypes.map((type) => type.toLowerCase());
   const validTypeKeys = new Set(customTypeKeys);
 
-  
-  
-  
-  
-  
-  
   const configuredTypeKeys = customTypes.length
     ? orderWithArchived.filter(
         (type) => type === 'archived' || validTypeKeys.has(type)
@@ -121,7 +112,6 @@ export function getDisplayAccountTypes(
   );
 }
 
-
 export function calculateAccountGrowthAmount(account: AccountData): number {
   const tradePnL = Number.isFinite(account.metrics.totalPnL)
     ? account.metrics.totalPnL
@@ -132,7 +122,6 @@ export function calculateAccountGrowthAmount(account: AccountData): number {
   return tradePnL + liveBalanceAdjustment;
 }
 
-
 export function calculateAccountGrowthPercent(account: AccountData): number {
   if (account.initialBalance <= 0) {
     return 0;
@@ -140,7 +129,6 @@ export function calculateAccountGrowthPercent(account: AccountData): number {
 
   return (calculateAccountGrowthAmount(account) / account.initialBalance) * 100;
 }
-
 
 export function calculateDashboardMetrics(
   accounts: AccountData[],
@@ -157,13 +145,10 @@ export function calculateDashboardMetrics(
     };
   }
 
-  
-  
   const excludedTypes = settings?.account?.excludedAccountTypes || ['archived'];
   const includeWithdrawalsMap = settings?.account
     ?.includeWithdrawalsFromExcluded || { archived: true };
 
-  
   const excludedTypesSet = new Set(excludedTypes);
   const includedAccounts = accounts.filter(
     (account) =>
@@ -171,7 +156,6 @@ export function calculateDashboardMetrics(
       !excludedTypesSet.has(account.accountType.toLowerCase())
   );
 
-  
   const excludedTypesSet2 = new Set(excludedTypes);
   const withdrawalAccounts = [
     ...includedAccounts,
@@ -206,7 +190,6 @@ export function calculateDashboardMetrics(
     0
   );
 
-  
   const totalTrades = includedAccounts.reduce(
     (sum, account) => sum + account.metrics.totalTrades,
     0
@@ -221,7 +204,6 @@ export function calculateDashboardMetrics(
     totalTrades,
   };
 }
-
 
 export function generateAUMChartData(
   accounts: AccountData[],
@@ -367,13 +349,11 @@ export function generateAUMChartData(
   });
 }
 
-
 export function groupAccountsByType(
   accounts: AccountData[]
 ): Record<string, AccountData[]> {
   if (!accounts || accounts.length === 0) return {};
 
-  
   const groupedByLowercase = accounts.reduce(
     (acc, account) => {
       const type = account.accountType?.toLowerCase() || 'unknown';
@@ -386,11 +366,8 @@ export function groupAccountsByType(
     {} as Record<string, AccountData[]>
   );
 
-  
-  
   const result: Record<string, AccountData[]> = {};
   Object.entries(groupedByLowercase).forEach(([, accountsInGroup]) => {
-    
     const displayType = accountsInGroup[0].accountType;
     result[displayType] = accountsInGroup;
   });
@@ -399,7 +376,6 @@ export function groupAccountsByType(
 }
 
 export { formatAccountTypeLabel as formatAccountType } from '../../../utils/accountTypeLabel';
-
 
 export function calculateAccountAge(createdDate: Date): string {
   const now = new Date();
@@ -424,7 +400,6 @@ export function calculateAccountAge(createdDate: Date): string {
   }
 }
 
-
 function calculateAccountDrawdownFloor(account: AccountData): number {
   if (account.drawdownType === DrawdownType.EOD_TRAILING) {
     const peakBalance = Math.max(
@@ -442,7 +417,6 @@ function calculateAccountDrawdownFloor(account: AccountData): number {
   return account.initialBalance - account.drawdownAmount;
 }
 
-
 export function calculateProfitTargetProgress(account: AccountData): number {
   const targetAmount = resolveProfitTargetAmount(account);
   if (targetAmount === undefined) return 0;
@@ -453,16 +427,13 @@ export function calculateProfitTargetProgress(account: AccountData): number {
   return Math.min(100, Math.max(0, progress));
 }
 
-
 function accountTotalWithdrawals(account: AccountData): number {
   return (account.metrics.totalWithdrawals || 0) + accountPriorPayouts(account);
 }
 
-
 export function accountPriorPayouts(account: AccountData): number {
   return account.propChallenge ? priorPayoutTotal(account.propChallenge) : 0;
 }
-
 
 export function calculateAccountWithdrawals(account: AccountData): number {
   return account.transactions
@@ -552,7 +523,6 @@ export function getWithdrawalsByMonth(
       );
     }
 
-    
     for (const payout of account.propChallenge?.priorPayouts ?? []) {
       const date = parseLocalDateSafe(payout.date);
       if (date && payout.amount > 0) add(date, payout.amount);
@@ -604,16 +574,11 @@ export function getWithdrawalAccountsForDashboard(
   ];
 }
 
-
 export function calculateDrawdownUsed(account: AccountData): number {
   if (account.drawdownType === DrawdownType.NONE) {
     return 0;
   }
 
-  
-  
-  
-  
   if (
     account.drawdownType === DrawdownType.MANUAL &&
     account.currentDrawdownSnapshot
@@ -647,17 +612,15 @@ export function calculateDrawdownUsed(account: AccountData): number {
   return (used / account.drawdownAmount) * 100;
 }
 
-
 export interface AccountTypeMetrics {
-  aumAmount: number; 
-  aumWeightPercent: number; 
-  totalWithdrawals: number; 
-  accountCount: number; 
-  totalTrades: number; 
-  totalGrowthAmount: number; 
-  totalGrowthPercent: number; 
+  aumAmount: number;
+  aumWeightPercent: number;
+  totalWithdrawals: number;
+  accountCount: number;
+  totalTrades: number;
+  totalGrowthAmount: number;
+  totalGrowthPercent: number;
 }
-
 
 export function calculateAccountTypeMetrics(
   accounts: AccountData[],
@@ -675,13 +638,11 @@ export function calculateAccountTypeMetrics(
     };
   }
 
-  
   const aumAmount = accounts.reduce(
     (sum, account) => sum + account.currentBalance,
     0
   );
 
-  
   const aumWeightPercent = totalAUM > 0 ? (aumAmount / totalAUM) * 100 : 0;
 
   const totalWithdrawals = accounts.reduce(
@@ -689,16 +650,13 @@ export function calculateAccountTypeMetrics(
     0
   );
 
-  
   const accountCount = accounts.length;
 
-  
   const totalTrades = accounts.reduce(
     (sum, account) => sum + account.metrics.totalTrades,
     0
   );
 
-  
   const totalInitialBalance = accounts.reduce(
     (sum, account) => sum + account.initialBalance,
     0

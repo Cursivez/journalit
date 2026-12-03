@@ -1,5 +1,4 @@
 import React from 'react';
-import { Notice } from 'obsidian';
 import { t } from '../../../../lang/helpers';
 import { usePlugin } from '../../../../hooks/usePlugin';
 import type JournalitPlugin from '../../../../main';
@@ -11,6 +10,7 @@ import {
   normalizeMetric,
   normalizeViewMode,
 } from './performanceBreakdownChartModel';
+import { notifyError } from '../../../../utils/notify';
 
 export type PerformanceBreakdownKind = 'ticker' | 'setup' | 'tag' | 'rating';
 
@@ -24,7 +24,6 @@ type PerformanceBreakdownViewModeKey =
   | 'tickerPerformanceViewMode'
   | 'setupPerformanceViewMode'
   | 'tagPerformanceViewMode';
-
 
 const SETTINGS_KEYS = {
   ticker: {
@@ -58,9 +57,6 @@ interface PerformanceBreakdownPreferences {
   selectedViewMode: PerformanceBreakdownViewMode;
   handleViewModeChange: (viewMode: PerformanceBreakdownViewMode) => void;
 }
-
-const getErrorMessage = (error: unknown): string =>
-  error instanceof Error ? error.message : String(error);
 
 const usePersistedSelection = <T extends string>(
   persistedValue: T,
@@ -104,9 +100,7 @@ export const usePerformanceBreakdownPreferences = (
         await plugin.saveSettings();
       } catch (error) {
         console.error(`Failed to save ${kind} performance metric:`, error);
-        new Notice(
-          t('notice.error.save-settings', { error: getErrorMessage(error) })
-        );
+        notifyError(t('notice.error.save-settings'), error);
       }
     },
     [kind, plugin, settingsKeys.metric]
@@ -130,9 +124,7 @@ export const usePerformanceBreakdownPreferences = (
         await plugin.saveSettings();
       } catch (error) {
         console.error(`Failed to save ${kind} performance view mode:`, error);
-        new Notice(
-          t('notice.error.save-settings', { error: getErrorMessage(error) })
-        );
+        notifyError(t('notice.error.save-settings'), error);
       }
     },
     [kind, plugin, viewModeKey]

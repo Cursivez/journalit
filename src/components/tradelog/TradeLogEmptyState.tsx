@@ -1,7 +1,7 @@
 import React from 'react';
 import { t } from '../../lang/helpers';
 import { EmptyState } from '../shared/EmptyState';
-import { Import, RotateCcw } from '../shared/icons/ObsidianIcon';
+import { Import, ListFilter, RotateCcw } from '../shared/icons/ObsidianIcon';
 import { SampleJournalEntryButton } from '../shared/SampleJournalControls';
 
 interface TradeLogEmptyStateProps {
@@ -49,3 +49,28 @@ export const TradeLogEmptyState: React.FC<TradeLogEmptyStateProps> = ({
     />
   );
 };
+
+export const PlanLinkPickEmptyState: React.FC<{
+  onAddTrade: () => void;
+  onShowAllUnlinked?: () => void;
+}> = ({ onAddTrade, onShowAllUnlinked }) => (
+  <EmptyState
+    message={t('planned-trade.pick.empty')}
+    subMessage={t(
+      onShowAllUnlinked
+        ? 'planned-trade.pick.empty-hint'
+        : 'planned-trade.pick.empty-all-hint'
+    )}
+    iconSize={56}
+    actionButtonText={t('planned-trade.pick.add-trade')}
+    onActionButtonClick={onAddTrade}
+    secondaryActionButtonText={
+      onShowAllUnlinked ? t('planned-trade.pick.show-all-unlinked') : undefined
+    }
+    secondaryActionIcon={
+      <ListFilter size={16} className="journalit-empty-state-action-icon" />
+    }
+    onSecondaryActionButtonClick={onShowAllUnlinked}
+    actionsLayout="stacked"
+  />
+);

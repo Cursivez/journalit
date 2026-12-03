@@ -36,7 +36,6 @@ function newAccountSettings(): AccountSettings {
   };
 }
 
-
 export async function commitAccountMetadata(
   host: Host,
   name: string,
@@ -95,7 +94,6 @@ export async function commitAccountMetadata(
         'Account metadata could not be saved and recovery was incomplete because settings changed.'
       );
     }
-    
     const restored = { ...installed };
     if (before === undefined) delete restored[key];
     else defineOwnEntry(restored, key, before);
@@ -126,9 +124,6 @@ export async function commitAccountMetadata(
     }
     throw error;
   }
-  
-  
-  
   const current = host.settings.account?.accountMetadata;
   const retained =
     current !== undefined &&

@@ -1,6 +1,5 @@
 import { GuideDefinition } from './types';
 
-
 export function guidesRequireResolution(
   guidesForView: readonly GuideDefinition[]
 ): boolean {

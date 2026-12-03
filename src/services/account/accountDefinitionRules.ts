@@ -5,8 +5,6 @@ import {
   phaseProfitTargetNeedsBalance,
 } from '../propChallenge/PropChallengeConfig';
 
-
-
 interface AccountDefinitionDraft {
   readonly initialBalance: number;
   readonly drawdownType: DrawdownType;
@@ -15,11 +13,9 @@ interface AccountDefinitionDraft {
   readonly profitTarget: number;
   readonly profitTargetType: ProfitTargetType;
   readonly monthlyCost: number;
-  
   readonly createdDate: Date | null;
   readonly propChallenge?: PropChallengeConfig;
 }
-
 
 export type AccountDefinitionIssue =
   | 'balance-negative'
@@ -38,7 +34,6 @@ export function accountDefinitionIssue(
 ): AccountDefinitionIssue | null {
   const phases = draft.propChallenge?.phases ?? [];
   if (phases.length > 0) {
-    
     if (
       phases.some(
         (phase) =>
@@ -47,8 +42,6 @@ export function accountDefinitionIssue(
     ) {
       return 'balance-negative';
     }
-    
-    
     if (phases.some((phase) => !isPropChallengePhaseComplete(phase))) {
       return 'rule-incomplete';
     }
@@ -64,8 +57,6 @@ export function accountDefinitionIssue(
   if (draft.drawdownType !== DrawdownType.NONE && !(draft.drawdownAmount > 0)) {
     return 'drawdown-required';
   }
-  
-  
   if (
     phases.length === 0 &&
     draft.hasProfitTarget &&
@@ -101,7 +92,6 @@ interface ProfitTargetDefinition {
   readonly profitTargetType: ProfitTargetType;
 }
 
-
 export function profitTargetNeedsBalance(
   account: Pick<ProfitTargetDefinition, 'initialBalance' | 'profitTargetType'>
 ): boolean {
@@ -110,7 +100,6 @@ export function profitTargetNeedsBalance(
     !(account.initialBalance > 0)
   );
 }
-
 
 export function resolveProfitTargetAmount(
   account: ProfitTargetDefinition

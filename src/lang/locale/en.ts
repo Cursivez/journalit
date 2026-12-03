@@ -10,7 +10,7 @@ const en = {
     'Unmasked values, even in Privacy Mode. P&L is money, not R; images are paths only.',
   'tradelog.export.mobile': 'On mobile, the file is saved to the vault root.',
   'tradelog.export.saved': 'Export saved to vault: {filename}',
-  'tradelog.export.failed': 'Could not export trades. Please try again.',
+  'tradelog.export.failed': "Couldn't export the trades.",
   'tradelog.export.empty':
     'No matching trades or visible data columns to export.',
   'tradelog.export.guide':
@@ -22,6 +22,11 @@ const en = {
   'trade-import.recovery.bybit-header.message':
     'The selected header does not match Bybit Trade History. Check the header row or export trades with filled prices and quantities, not just order prices. To map another format, explicitly choose {manualSource}.',
   'update.installed.title': "What's New",
+  'settings.general.announcements': 'Show announcements',
+  'settings.general.announcements-desc':
+    'Occasional news from Journalit, such as sales and new features, in a small card. When off, Journalit does not download announcements.',
+  'announcements.card.aria-label': 'Journalit announcement',
+  'announcements.card.hide': 'Hide this announcement',
   'settings.general.available-update-notifications':
     'When an update is available',
   'settings.general.available-update-notifications-desc':
@@ -198,7 +203,7 @@ const en = {
   'trade-sync.tradovate.discover-accounts': 'Discover Tradovate accounts',
   'trade-sync.tradovate.discovering': 'Discovering accounts…',
   'trade-sync.tradovate.discovery-failed':
-    'Tradovate account discovery failed. Try again or manage the connection on Journalit.co.',
+    "Couldn't find your Tradovate accounts. Try again or manage the connection on Journalit.co.",
   'trade-sync.tradovate.sync-account': 'Include in sync',
   'trade-sync.tradovate.history-label': 'Initial history',
   'trade-sync.tradovate.history-all': 'All available history',
@@ -258,7 +263,7 @@ const en = {
   'trade-sync.ctrader.discover-accounts': 'Discover cTrader accounts',
   'trade-sync.ctrader.discovering': 'Discovering accounts…',
   'trade-sync.ctrader.discovery-failed':
-    'cTrader account discovery failed. Try again or manage the connection on Journalit.co.',
+    "Couldn't find your cTrader accounts. Try again or manage the connection on Journalit.co.",
   'trade-sync.ctrader.sync-account': 'Include in sync',
   'trade-sync.ctrader.history-label': 'Initial history',
   'trade-sync.ctrader.history-all': 'All available history',
@@ -316,7 +321,8 @@ const en = {
   'trade-sync.hyperliquid.pending-acks':
     '{count} vault update(s) waiting to be confirmed.',
   'trade-sync.hyperliquid.disabled': 'Hyperliquid sync is not available yet.',
-  'trade-sync.hyperliquid.status-failed': 'Unable to load Hyperliquid status.',
+  'trade-sync.hyperliquid.status-failed':
+    "Couldn't load the Hyperliquid status.",
   'trade-sync.hyperliquid.no-connections':
     'No Hyperliquid connections yet. Connect a wallet address on Journalit.co, then return here.',
   'trade-sync.hyperliquid.never': 'Never',
@@ -355,7 +361,7 @@ const en = {
     'Synchronized {succeeded} of {total} Hyperliquid connections · sync partly finished',
   'trade-sync.source.ctrader.description':
     'Synchronize cTrader trades in the cloud and project them into this vault.',
-  'trade-sync.ctrader.status-failed': 'Unable to load cTrader status.',
+  'trade-sync.ctrader.status-failed': "Couldn't load the cTrader status.",
   'trade-sync.ctrader.last-sync': 'Last sync',
   'trade-sync.ctrader.pending-acks': '{count} pending local ACK(s)',
   'trade-sync.ctrader.never': 'Never',
@@ -395,14 +401,14 @@ const en = {
 
   
   'notice.guide.replay-unavailable':
-    'Guide system is not ready yet. Please try again.',
+    "The guide isn't ready yet. Try again in a moment.",
   'notice.guide.no-active-view':
     'Open a supported Journalit view first, then run this command.',
   'notice.guide.no-guide-for-view':
     'No guide is registered for this view yet ({viewType}).',
   'notice.guide.unavailable-in-current-state':
     "This view's guide isn't available in its current state.",
-  'notice.guide.replay-failed': 'Failed to start the guide. Please try again.',
+  'notice.guide.replay-failed': "Couldn't start the guide.",
   'notice.guide.replay-started': 'Guide restarted for this view.',
 
   
@@ -421,8 +427,10 @@ const en = {
   
   'template.builder.select-template': 'Select a layout to edit',
   'template.builder.loading': 'Loading layout builder...',
-  'template.builder.create-from-sidebar':
-    'Or create a new one from the sidebar',
+  'template.builder.empty-subtitle':
+    'Pick a layout below, or create a new one from the menu next to it.',
+  'builder.picker.placeholder': 'Choose a layout',
+  'builder.picker.actions': 'Layout actions',
   'template.builder.snippet-coming-soon': 'Snippet editor coming soon',
 
   'template.preview.empty': 'No widgets in this layout',
@@ -435,6 +443,7 @@ const en = {
   'template.preview.widget.game-performance-desc':
     'Mental/Technical grade distributions',
   'template.preview.widget.unknown-desc': 'Unknown widget type',
+  'template.preview.widget.unpicked-desc': 'Choose a widget to see it here',
 
   
   'template.section.forecast': 'Forecast',
@@ -496,16 +505,15 @@ const en = {
   
   
   
-  'tradelog.settings.modal.unsaved-changes.body1':
-    'You have unsaved changes in the column settings.',
+  'tradelog.settings.modal.unsaved-changes.body1': 'You have unsaved changes.',
   'tradelog.settings.modal.unsaved-changes.body2':
     'Are you sure you want to close without saving?',
 
   'notice.trade-updated': '{type} updated: {path}',
   'notice.trade-created': '{type} created: {path}',
   'notice.new-trade-created': 'New trade created: {instrument} {direction}',
-  'notice.error.trade-update-failed': 'Failed to update {type}: {error}',
-  'notice.error.trade-create-failed': 'Failed to create {type}: {error}',
+  'notice.error.trade-update-failed': "Couldn't update the {type}.",
+  'notice.error.trade-create-failed': "Couldn't create the {type}.",
 
   
   
@@ -533,16 +541,12 @@ const en = {
   
   
   'form.import-shortcut.open': 'Import trades',
-  'form.manual-import-nudge.title.one':
-    "Tip: you've added {count} trade by hand",
-  'form.manual-import-nudge.title.few':
-    "Tip: you've added {count} trades by hand",
-  'form.manual-import-nudge.title.many':
-    "Tip: you've added {count} trades by hand",
-  'form.manual-import-nudge.title.other':
-    "Tip: you've added {count} trades by hand",
+  'form.manual-import-nudge.title.one': "You've typed {count} trade by hand",
+  'form.manual-import-nudge.title.few': "You've typed {count} trades by hand",
+  'form.manual-import-nudge.title.many': "You've typed {count} trades by hand",
+  'form.manual-import-nudge.title.other': "You've typed {count} trades by hand",
   'form.manual-import-nudge.body':
-    'Trade Import can bring in your broker or spreadsheet history as a batch, instead of one trade at a time.',
+    'Import them from your broker or a spreadsheet instead. Preview your trades free before you decide.',
   'form.manual-import-nudge.cta': 'Preview my trades',
   'form.manual-import-nudge.dismiss': 'Not now',
   'form.layout.customize': 'Customise form',
@@ -588,6 +592,9 @@ const en = {
   'form.layout.item.exchange-desc': 'Venue field for stock and crypto trades.',
   'form.layout.item.direct-pnl-toggle-desc':
     'Switch a single trade to entering a total P&L instead of exit prices.',
+  'form.layout.item.trade-status': 'Open/Closed status',
+  'form.layout.item.trade-status-desc':
+    'Mark a result-entered trade as still open. When hidden, trades save as closed.',
   'form.layout.manual-fx-rate': 'FX rate override',
   'form.layout.take-profit-unit': 'Take profit close amount as',
   'form.layout.take-profit-unit-percent': 'Close %',
@@ -637,11 +644,29 @@ const en = {
   'form.field.stop-price': 'Stop Price',
   'form.field.stop-loss-percent': '% of Position',
   'form.field.stop-loss-size': 'Size',
+  'form.risk.unit': 'Risk amount unit',
+  'form.risk.amount-percent': 'Risk amount (percent)',
+  'form.risk.based-on': 'Risk based on',
+  'form.risk.choose-account-balance': 'Choose account balance',
+  'form.risk.choose-balance': 'Choose one balance to calculate risk.',
+  'form.risk.select-account': 'Select an account to calculate risk.',
+  'form.risk.loading-balances': 'Loading account balances…',
+  'form.risk.balance-unavailable':
+    'This account has no positive balance to use for risk.',
+  'form.risk.currency-mismatch':
+    'Use an account balance in the trade’s currency.',
+  'form.risk.invalid-amount':
+    'Enter a percentage that gives a valid risk amount.',
+  'form.risk.one-risk-amount': 'One risk amount for the trade.',
+  'form.risk.account-balance': 'Account balance: {balance}',
   'form.field.risk-amount': 'Risk Amount',
   'form.field.profit-loss': 'Profit/Loss',
   'form.field.total-pnl': 'Trade P&L',
   'form.field.total-pnl-r': 'Trade P&L (R)',
   'form.field.direct-pnl-r-placeholder': 'e.g. 2 or -1',
+  'form.field.trade-status': 'Status',
+  'form.field.trade-status.closed': 'Closed',
+  'form.field.trade-status.open': 'Open',
   'form.field.mae-placeholder-r': 'Max drawdown in R',
   'form.field.mfe-placeholder-r': 'Max profit in R',
   'form.r-entry.one-r': '1R is {amount}',
@@ -889,7 +914,7 @@ const en = {
   'validation.advanced-tab-errors.few': 'Advanced tab has {count} errors',
   'validation.advanced-tab-errors.many': 'Advanced tab has {count} errors',
   'validation.advanced-tab-errors.other': 'Advanced tab has {count} errors',
-  'validation.complete-required': 'Please complete all required fields',
+  'validation.complete-required': 'Complete all required fields.',
 
   'validation.missed-trade-requires-exit':
     'Missed trades must have exit data with non-zero prices. They represent opportunities that have already passed, so you must specify what the exit price would have been.',
@@ -1053,7 +1078,7 @@ const en = {
     'Successfully imported {count} custom fields',
 
   'notice.csv-template-deleted': 'Template "{name}" deleted',
-  'notice.csv-template-delete-failed': 'Failed to delete template: {error}',
+  'notice.csv-template-delete-failed': "Couldn't delete the template.",
   'notice.csv-template-imported': 'Template "{name}" imported successfully',
   'notice.csv-missing-fields':
     'Map all required fields before generating a preview.',
@@ -1078,25 +1103,20 @@ const en = {
   
 
   'notice.error.open-journalit':
-    'Failed to open Journalit. Please try reloading Obsidian.',
-  'notice.error.open-drc': 'Failed to open DRC: {error}',
-  'notice.error.open-trade-log': 'Failed to open Trade Log: {error}',
-  'notice.error.open-csv-import': 'Failed to open Trade Import: {error}',
-  'notice.error.open-account-dashboard': 'Failed to open Accounts: {error}',
-  'notice.error.open-trade-form-edit':
-    'Failed to open trade form in edit mode: {error}',
-  'notice.error.open-weekly-review': 'Failed to open Weekly Review: {error}',
-  'notice.error.open-monthly-review': 'Failed to open Monthly Review: {error}',
-  'notice.error.open-quarterly-review':
-    'Failed to open Quarterly Review: {error}',
-  'notice.error.open-yearly-review': 'Failed to open Yearly Review: {error}',
-  'notice.error.open-onboarding':
-    'Failed to open onboarding flow. Check console for details.',
+    "Couldn't open Journalit. Reload Obsidian and try again.",
+  'notice.error.open-drc': "Couldn't open the DRC.",
+  'notice.error.open-trade-log': "Couldn't open the Trade Log.",
+  'notice.error.open-csv-import': "Couldn't open Trade Import.",
+  'notice.error.open-account-dashboard': "Couldn't open Accounts.",
+  'notice.error.open-trade-form-edit': "Couldn't open the trade for editing.",
+  'notice.error.open-weekly-review': "Couldn't open the Weekly Review.",
+  'notice.error.open-monthly-review': "Couldn't open the Monthly Review.",
+  'notice.error.open-quarterly-review': "Couldn't open the Quarterly Review.",
+  'notice.error.open-yearly-review': "Couldn't open the Yearly Review.",
+  'notice.error.open-onboarding': "Couldn't open onboarding.",
 
-  'notice.error.open-release-notes': 'Failed to open release notes: {error}',
-  'notice.error.open-layout-builder': 'Failed to open Layout Builder: {error}',
-  'notice.error.switch-template': 'Failed to switch layout: {error}',
-  'notice.error.switch-template-generic': 'Failed to switch layout',
+  'notice.error.open-layout-builder': "Couldn't open Layout Builder.",
+  'notice.error.switch-template': "Couldn't switch the layout.",
 
   'notice.error.no-template-support':
     'This note type does not support layouts.',
@@ -1104,33 +1124,30 @@ const en = {
   'notice.error.asset-type-required':
     'Asset type is required when adding an instrument',
   'notice.error.column-required': 'At least one column must remain visible',
-  'notice.error.save-settings': 'Error saving settings: {error}',
-  'notice.error.sign-in-vault': 'Please sign in to register your vault.',
-  'notice.error.sign-in-sync': 'Please sign in to use automated sync.',
+  'notice.error.save-settings': "Couldn't save your settings.",
+  'notice.error.sign-in-vault': 'Sign in to register your vault.',
+  'notice.error.sign-in-sync': 'Sign in to use automated sync.',
   'notice.error.restore-auth':
-    'Failed to restore authentication. Please sign in again from Settings → Auth.',
-  'notice.error.export-settings':
-    'Failed to export settings. Check console for details.',
-  'notice.error.import-settings': 'Failed to import settings: {error}',
-  'notice.error.reset-settings':
-    'Failed to reset settings. Check console for details.',
+    "Couldn't restore your sign-in. Sign in again in Settings → Auth.",
+  'notice.error.export-settings': "Couldn't export your settings.",
+  'notice.error.import-settings': "Couldn't import your settings.",
+  'notice.error.reset-settings': "Couldn't reset your settings.",
 
   'notice.error.cannot-change-folder-during-sync':
-    'Cannot change folder path while sync is in progress. Please wait for sync to complete.',
+    "Can't change the folder path while sync is running. Wait for it to finish.",
   'notice.error.file-not-found': 'File not found: {path}',
 
-  'notice.error.mark-reviewed': 'Error marking trades as reviewed: {error}',
-  'notice.error.add-setups': 'Error adding setups: {error}',
-  'notice.error.add-tags': 'Error adding tags: {error}',
-  'notice.error.add-mistakes': 'Error adding mistakes: {error}',
-  'notice.error.delete-trades': 'Error deleting trades: {error}',
-  'notice.error.duplicate-trades': 'Error duplicating trades: {error}',
+  'notice.error.mark-reviewed': "Couldn't mark the trades as reviewed.",
+  'notice.error.add-setups': "Couldn't add the setups.",
+  'notice.error.add-tags': "Couldn't add the tags.",
+  'notice.error.add-mistakes': "Couldn't add the mistakes.",
+  'notice.error.delete-trades': "Couldn't delete the trades.",
+  'notice.error.duplicate-trades': "Couldn't duplicate the trades.",
   'notice.error.cannot-delete-builtin': 'Cannot delete built-in layouts',
   'notice.error.duplicate-to-customize':
     'Duplicate this layout to customise it',
-  'notice.error.sign-out': 'Failed to sign out. Please try again.',
-  'notice.error.open-upgrade-modal':
-    'A premium feature was requested but the upgrade dialog failed to load.',
+  'notice.error.sign-out': "Couldn't sign out.",
+  'notice.error.open-upgrade-modal': "Couldn't open the upgrade dialog.",
 
   
   
@@ -1147,7 +1164,7 @@ const en = {
     'Updating trade sync mappings for new folder path...',
   'notice.sync-mapping.updated': 'Trade sync mappings updated successfully',
   'notice.error.sync-mapping-update-failed':
-    'Failed to update trade sync mappings. Please restart the plugin.',
+    "Couldn't update the Trade Sync mappings. Restart the plugin to retry.",
 
   
   
@@ -1413,14 +1430,13 @@ const en = {
   
   
   
-  'tradelog.settings.active-columns': 'Active Columns',
-  'tradelog.settings.available-columns': 'Available Columns',
-  'tradelog.settings.active-desc':
-    'Drag to reorder columns. Click X to remove.',
-  'tradelog.settings.available-desc': 'Click a column to add it to your table.',
+  'tradelog.settings.tab-active': 'Active',
+  'tradelog.settings.tab-hidden': 'Hidden',
+  'tradelog.settings.active-desc': 'Drag to reorder. Click the eye to hide.',
+  'tradelog.settings.available-desc': 'Click one to show it in your table.',
   'tradelog.settings.no-active':
-    'No active columns. Add columns from the Available tab.',
-  'tradelog.settings.all-active': 'All columns are active.',
+    'Nothing is active. Show some from the Hidden tab.',
+  'tradelog.settings.all-active': 'Nothing is hidden.',
   'tradelog.settings.expanded-view': 'Expanded View',
   'tradelog.settings.expanded-view-desc':
     'Show tags, setups, and mistakes as pill badges',
@@ -1837,6 +1853,20 @@ const en = {
   'home.widget.profit-target-widget.description':
     'Track profit target progress across accounts',
   'home.widget.eval-roi.name': 'Eval ROI',
+  'home.widget.mistakes-clean.name': 'Clean Trades',
+  'home.widget.mistakes-clean.description':
+    'Share of your last 25 trades with no mistake, and your most frequent mistake',
+  'home.widget.mistakes-clean.title': 'Clean trades',
+  'home.widget.mistakes-clean.window': 'Last {count} trades',
+  'home.widget.mistakes-clean.clean': 'clean',
+  'home.widget.mistakes-clean.change': '{change}%',
+  'home.widget.mistakes-clean.most-frequent': 'Most frequent mistake:',
+  'home.widget.mistakes-clean.strip-label':
+    '{clean} of the last {total} trades had no mistake, oldest first',
+  'home.widget.mistakes-clean.empty-trades': 'No trades yet',
+  'home.widget.mistakes-clean.empty-mistakes':
+    'Tag mistakes on your trades to track clean trades',
+  'home.widget.mistakes-clean.unable-to-load': "Couldn't load mistakes",
   'home.widget.challenge-alerts.name': 'Challenge Alerts',
   'home.widget.challenge-alerts.description':
     'Prop accounts that failed, passed or can pay out',
@@ -1881,7 +1911,7 @@ const en = {
     'Account created date updated to {date}',
   'account.header.notice.update-failed-log':
     'Failed to update account created date:',
-  'account.header.notice.update-failed': 'Failed to update date: {error}',
+  'account.header.notice.update-failed': "Couldn't update the date.",
 
   
   
@@ -1931,7 +1961,12 @@ const en = {
   'view.economic-calendar.retry': 'Retry',
   'view.economic-calendar.select-all': 'Select all',
   'view.economic-calendar.select-aria': 'Select {event}',
-  'view.economic-calendar.impact-aria': 'Impact: {impact}',
+  'view.economic-calendar.impact-change-aria':
+    '{impact} impact. Click to change.',
+  'view.economic-calendar.impact-changed-aria':
+    '{impact} impact, set by you (calendar: {calendarImpact}). Click to change.',
+  'view.economic-calendar.impact-calendar-default': 'Calendar default',
+  'view.economic-calendar.impact-save-failed': "Couldn't save the impact.",
   'view.economic-calendar.all-day': 'All day',
   'view.economic-calendar.holiday-aria': 'Holiday',
   'view.economic-calendar.forecast': 'Forecast',
@@ -1939,7 +1974,7 @@ const en = {
   'view.economic-calendar.actual': 'Actual',
   'view.economic-calendar.import-success':
     '{imported} imported, {updated} updated',
-  'view.economic-calendar.import-failed': 'Could not import the events.',
+  'view.economic-calendar.import-failed': "Couldn't import the events.",
   'view.economic-calendar.restore-missing-events':
     'Restore missing events ({count})',
   'economicCalendar.guide.main.intro.description':
@@ -1948,6 +1983,9 @@ const en = {
     'These filters only change this calendar',
   'economicCalendar.guide.main.filters.description':
     'Currency and impact filters narrow what you see and select here. They do not change your automatic import rules.',
+  'economicCalendar.guide.impact.title': 'Set your own impact',
+  'economicCalendar.guide.impact.description':
+    "Click an event's impact dot to change it. Journalit remembers it for every future release of that event.",
   'economicCalendar.guide.main.settings.title':
     'Configure automatic import in Settings',
   'economicCalendar.guide.main.settings.description':
@@ -1985,6 +2023,13 @@ const en = {
   'settings.economic-calendar.include-holidays': 'Include holidays',
   'settings.economic-calendar.include-holidays-desc':
     'Import bank holidays and central-bank minutes as all-day entries.',
+  'settings.economic-calendar.impact-overrides': 'Your impact levels',
+  'settings.economic-calendar.impact-overrides-desc':
+    "Events whose impact you changed in the calendar. Reset one to use the calendar's impact again.",
+  'settings.economic-calendar.impact-overrides-reset-all': 'Reset all',
+  'settings.economic-calendar.impact-overrides-reset': 'Reset',
+  'settings.economic-calendar.impact-overrides-reset-aria':
+    'Reset the impact of {event}',
   'settings.economic-calendar.open-view': 'Open Economic Calendar',
   'settings.economic-calendar.open-view-desc':
     'Review this week and import events by hand.',
@@ -2019,7 +2064,6 @@ const en = {
   
   
   
-  'template.editor.loading': 'Loading layout...',
   'template.editor.built-in': 'Built-in',
   'template.editor.unsaved-changes': 'Unsaved changes',
 
@@ -2111,7 +2155,7 @@ const en = {
 
   'csv.template-import.button.import': 'Import Template',
 
-  'csv.template-import.error.import-failed': 'Failed to import template',
+  'csv.template-import.error.import-failed': "Couldn't import the template.",
 
   'csv.export-template.label.share-code': 'Share Code',
 
@@ -2119,9 +2163,11 @@ const en = {
   'csv.export-template.button.copy': 'Copy to Clipboard',
 
   'csv.mapper.field.symbol': 'Symbol',
-  'csv.mapper.field.direction': 'Direction (Long/Short)',
+  'csv.mapper.field.direction': 'Direction (Long/Short, Call/Put)',
   'csv.mapper.field.entry-time': 'Entry Time',
   'csv.mapper.field.exit-time': 'Exit Time',
+  'csv.mapper.field.entry-date': 'Entry Date',
+  'csv.mapper.field.exit-date': 'Exit Date',
   'csv.mapper.field.entry-price': 'Entry Price',
   'csv.mapper.field.exit-price': 'Exit Price',
   'csv.mapper.field.quantity': 'Quantity',
@@ -2136,6 +2182,10 @@ const en = {
   'csv.mapper.help.order-id': 'Used to aggregate partial fills',
   'csv.mapper.help.asset-types': 'stock, options, futures, forex, crypto',
   'csv.mapper.help.status': 'Trade status: OPEN or CLOSED',
+  'csv.mapper.help.entry-date':
+    'Date column when the time of day is in a separate column; map that column as Entry Time',
+  'csv.mapper.help.exit-date':
+    'Exit date when it is separate from Exit Time; leave it unmapped to use Entry Date',
 
   'csv.mapper.category.required': 'Required Fields',
   'csv.mapper.category.optional-core': 'Optional Core Fields',
@@ -2180,6 +2230,10 @@ const en = {
   'image.uploader.paste-title': 'Paste media from clipboard (Ctrl+V)',
   'image.uploader.pasting': 'Pasting...',
   'image.uploader.paste': 'Paste',
+  'image.uploader.drop-or': 'Drop an image or',
+  'image.uploader.drop-release': 'Drop image here',
+  'image.uploader.upload': 'Upload',
+  'image.uploader.paste-link': 'Paste an image or chart link',
   'image.uploader.url-placeholder': 'Paste media URL or file path...',
   'image.uploader.url-input-aria': 'Media URL input',
   'image.uploader.file-upload-aria': 'Upload from file',
@@ -2215,7 +2269,7 @@ const en = {
   'image.viewer.copy-image': 'Copy image',
 
   'image.viewer.copied': 'Copied',
-  'image.viewer.copy-failed': 'Failed to copy image to clipboard',
+  'image.viewer.copy-failed': "Couldn't copy the image.",
   'image.viewer.copy-unsupported':
     'Image clipboard copy is not supported in this environment',
 
@@ -2512,6 +2566,11 @@ const en = {
   'settings.reviews.template-builder-desc':
     'Create, edit, and manage your layouts visually. The Builder View allows you to drag-and-drop sections, configure options, and preview your layouts in real-time.',
   'settings.reviews.open-builder': 'Open layout builder',
+  'settings.reviews.open-location': 'Open review notes in',
+  'settings.reviews.open-location-desc':
+    'A pane on the right keeps your current view visible next to the review.',
+  'settings.reviews.open-location.tab': 'New tab',
+  'settings.reviews.open-location.right-pane': 'Pane on the right',
   'settings.general.review-links-new-tab': 'Review links open in a new tab',
   'settings.general.review-links-new-tab-desc':
     'When off, links replace the current tab.',
@@ -2569,14 +2628,14 @@ const en = {
   'library.error.invalid-share-code': 'Invalid share code',
   'library.notice.import-success': 'Layout "{name}" imported successfully!',
   'library.error.import-failed': 'Failed to import layout',
-  'library.notice.select-template': 'Please select a layout to export',
+  'library.notice.select-template': 'Select a layout to export.',
   'library.notice.template-not-found': 'Layout not found',
   'library.notice.code-generated': 'Share code generated!',
   'library.error.export-failed': 'Failed to export layout',
   'library.error.export-too-large':
     'This layout is too large to export as a share code.',
   'library.notice.copied': 'Share code copied to clipboard!',
-  'library.error.copy-failed': 'Failed to copy to clipboard',
+  'library.error.copy-failed': "Couldn't copy to the clipboard.",
   'library.title.import': 'Import layout',
   'library.desc.import':
     'Paste a JRT share code to import a layout from another user.',
@@ -2629,26 +2688,25 @@ const en = {
     '"{name}" is a reserved account type name',
   'account.settings.notice.type-added':
     'Account type "{name}" added successfully',
-  'account.settings.notice.add-error': 'Error adding account type: {error}',
+  'account.settings.notice.add-error': "Couldn't add the account type.",
   'account.settings.notice.cannot-delete-archived':
     'Cannot delete the "Archived" account type - it is reserved for archiving accounts',
-  'account.settings.notice.analyze-error': 'Error analyzing account type usage',
+  'account.settings.notice.analyze-error':
+    "Couldn't check which accounts use this account type.",
   'account.settings.notice.cannot-delete-has-accounts':
     'Cannot delete "{name}" - it has {count} associated accounts. Migration feature coming soon.',
   'account.settings.notice.saved':
     'Account dashboard settings saved successfully',
-  'account.settings.notice.save-error': 'Error saving settings: {error}',
+  'account.settings.notice.save-error': "Couldn't save the settings.",
   'account.settings.notice.migration-target-required':
-    'Please select a target account type for reassignment',
-  'account.settings.notice.migration-failed': 'Migration failed: {error}',
+    'Select a target account type for the reassignment.',
+  'account.settings.notice.migration-failed': "Couldn't move the accounts.",
   'account.settings.notice.type-deleted':
     'Account type "{name}" deleted successfully',
   'account.settings.notice.type-deleted-with-cleanup':
     'Account type "{name}" deleted successfully (cleaned up: {actions})',
-  'account.settings.notice.migration-error': 'Error during migration: {error}',
-  'account.settings.notice.delete-error':
-    'Error deleting account type: {error}',
-  'account.settings.notice.operation-failed': '{operation} failed: {error}',
+  'account.settings.notice.migration-error': "Couldn't move the accounts.",
+  'account.settings.notice.delete-error': "Couldn't delete the account type.",
   'account.settings.notice.migration-no-targets':
     'Cannot migrate accounts - no other account types available. Create a new account type first.',
   'account.settings.notice.type-deleted-migrated':
@@ -2784,8 +2842,6 @@ const en = {
   'trade-sync.trial.title': 'Automate your trading journal',
   'trade-sync.trial.description':
     'Save up to 7 hours a week with Journalit Pro.',
-  'trade-sync.trial.benefit.sync': 'Automatic trade sync',
-  'trade-sync.trial.benefit.import': 'Import trades from anywhere',
   'trade-sync.trial.cta': 'Start your 14-day free trial',
   'trade-sync.trial.existing-subscriber': 'Already subscribed? Sign in',
   'trade-sync.trial.eligibility':
@@ -2845,7 +2901,8 @@ const en = {
   'backend.notice.vault-registered': 'Vault registered with trading server',
   'backend.notice.sync-cancelled': '⏹️ Sync cancelled',
   'backend.notice.sync-in-progress': 'Sync already in progress',
-  'backend.notice.account-info-failed': 'Failed to get account information',
+  'backend.notice.account-info-failed':
+    "Couldn't load your account information.",
   'backend.notice.sync-batch-progress':
     '⏳ Syncing batch: {count} trades ({progress}% complete, {remaining} remaining)',
   'backend.notice.all-trades-synced': 'All {count} trades are already synced',
@@ -2856,7 +2913,7 @@ const en = {
     'Sync complete: {total} trades processed ({newFiles} new, {updated} updated) across {accounts} account(s)',
   'backend.notice.sync-complete-no-trades':
     'Sync complete - no new trades found',
-  'backend.notice.sync-failed': 'Sync failed: {error}',
+  'backend.notice.sync-failed': "Couldn't sync.",
 
   
 
@@ -2883,7 +2940,6 @@ const en = {
   'backend.accounts.relink': 'Relink',
   'backend.accounts.relink-success': 'MetaTrader account relinked',
   'backend.accounts.ignored.title': 'Unlinked accounts',
-  'backend.accounts.ignored.count': '{count} hidden',
   'backend.accounts.ignored.empty': 'No unlinked accounts.',
   'backend.accounts.ignored-at': 'Unlinked',
 
@@ -2907,17 +2963,6 @@ const en = {
   'backend.section.accounts.title': 'Account Management',
 
   
-  'settings.auth.feature.csv-import': 'Trade Import',
-  'settings.auth.feature.ai-mapping': 'AI CSV Mapping',
-  'settings.auth.feature.trade-sync': 'Trade Sync',
-  'settings.auth.feature.economic-calendar': 'Economic Calendar',
-  'settings.auth.feature.basic-tracking': 'Basic trade tracking',
-
-  'settings.auth.feature.manual-entry': 'Manual trade entry',
-  'settings.auth.feature.analytics-reviews': 'Analytics and reviews',
-  'settings.auth.feature.ai-tool-calls-free': '100 AI tool calls/month',
-  'settings.auth.feature.ai-tool-calls-pro': 'More AI tool calls',
-  'settings.auth.feature.priority-support': 'Priority Support',
 
   
   'backend.sync.just-now': 'Just now',
@@ -2955,7 +3000,7 @@ const en = {
 
   'csv.results.broker': 'Broker: {broker}',
 
-  'csv.results.errors-header': 'CLICK TO SEE ERRORS ({count})',
+  'csv.results.errors-title': 'Errors',
   'csv.results.discord-note':
     'Optional: If you need help, click Copy report and paste it in Discord.',
 
@@ -3005,13 +3050,6 @@ const en = {
   'upgrade.feature-message':
     '{featureName} is a Pro feature. Upgrade to unlock advanced automation and features.',
   'upgrade.benefits-title': 'Pro Features Include:',
-  'upgrade.benefit.csv': 'CSV import with AI-assisted column mapping',
-  'upgrade.benefit.economic-calendar':
-    'Economic Calendar with automatic weekly event imports',
-  'upgrade.benefit.trade-sync': 'Trade Sync for supported brokers',
-  'upgrade.benefit.multi-account': 'Multi-account support',
-  'upgrade.benefit.ai-tool-calls':
-    'More AI tool calls a month for connected AI apps',
   'upgrade.prop-profiles.message-firms':
     'Journalit keeps the rules for {count} prop firms ready to prefill into your challenge.',
   'upgrade.prop-profiles.message-firm':
@@ -3057,7 +3095,7 @@ const en = {
   'settings.account-linking.success.relinked':
     'Successfully relinked {count} trades from {source} to {target}',
   'settings.account-linking.error.select-both':
-    'Please select both source and target accounts',
+    'Select both a source and a target account.',
   'settings.account-linking.error.source-not-found': 'Source account not found',
   'settings.account-linking.error.target-not-found': 'Target account not found',
   'settings.account-linking.error.already-linked':
@@ -3067,7 +3105,7 @@ const en = {
   'settings.account-linking.error.backend-service':
     'Backend service not available',
   'settings.account-linking.error.relink-failed':
-    'Failed to relink account: {error}',
+    "Couldn't relink the account.",
 
   
   
@@ -3184,10 +3222,6 @@ const en = {
     'Create your first account here',
   'account-dashboard.guide.empty.create.description':
     'Click this button to create the first account you want Journalit to track.',
-  'account-dashboard.guide.empty.after-create.title':
-    'After you save, Journalit opens the account page',
-  'account-dashboard.guide.empty.after-create.description':
-    'Fill in the basic account details and save. The next guide will pick up on the Account Page for that specific account.',
   'account-dashboard.guide.main.intro.title': 'These are your accounts',
   'account-dashboard.guide.main.intro.description':
     'Use this page to compare every account in one place. Prop challenges stay in the same account groups, with their phase and rule progress shown directly on each card.',
@@ -3392,7 +3426,7 @@ const en = {
   'trade.image.alt-prefix': 'Trade image',
   'command.share-note-as-image': 'Share current note as image',
   'trade.share.copied': 'Trade screenshot copied to clipboard',
-  'trade.share.failed': 'Could not copy the trade screenshot',
+  'trade.share.failed': "Couldn't copy the trade screenshot.",
   'trade.share.not-ready':
     'The trade note is still loading. Try again in a moment.',
   'share.review.action': 'Share review card',
@@ -3414,7 +3448,8 @@ const en = {
   'share.motion.verified': 'Verified',
   'share.motion.self-reported': 'Self-reported',
   'share.motion.imported': 'Imported from file',
-  'share.motion.demo': 'Demo',
+  'share.motion.sim': 'Sim',
+  'share.motion.prop-firm': 'Prop firm',
   'share.motion.live': 'Live',
   'share.motion.length': 'Length',
   'share.motion.length-auto': 'Match background',
@@ -3427,14 +3462,14 @@ const en = {
     "This device can't create videos. You can still copy the card as an image.",
   'share.motion.copy-image': 'Copy image',
   'share.motion.copied': 'Card image copied to clipboard',
-  'share.motion.copy-failed': 'Could not copy the card image',
+  'share.motion.copy-failed': "Couldn't copy the card image.",
   'share.motion.save-video': 'Save video',
   'share.motion.save-gif': 'Save GIF',
   'share.motion.gif-saved': 'GIF saved as {filename}',
-  'share.motion.gif-failed': 'Could not create the GIF',
+  'share.motion.gif-failed': "Couldn't create the GIF.",
   'share.motion.exporting': 'Rendering {percent}%. Click to cancel',
   'share.motion.saved': 'Video saved as {filename}',
-  'share.motion.export-failed': 'Could not create the video',
+  'share.motion.export-failed': "Couldn't create the video.",
   'share.trade.position-return': 'Position return % (before costs)',
   'share.trade.account-return': 'Account return % (current balance)',
   'share.trade.hide-dollar-hint':
@@ -3449,12 +3484,98 @@ const en = {
   'share.review.legend.text': 'Text',
   'share.review.copy': 'Copy image',
   'share.download': 'Download image',
-  'share.download-failed': 'Could not download the image',
+  'share.download-failed': "Couldn't download the image.",
   'share.saved-to-vault': 'Image saved in the vault: {filename}',
   'settings.general.hide-dollar-amounts-in-shares':
     'Hide dollar amounts in shared images',
   'settings.general.hide-dollar-amounts-in-shares-desc':
     'With R multiples on, trade screenshots and review cards leave out risk, fees, commissions and MAE/MFE in dollars.',
+  'settings.general.verified-share-marks': 'Verify shared trades',
+  'settings.general.verified-share-marks-desc':
+    'Put a QR code on images of broker-synced trades. It opens a page on journalit.co where anyone can check the trade against the broker record. Needs Journalit Pro.',
+  'settings.general.public-alias': 'Public alias',
+  'settings.general.public-alias-desc':
+    'The @name on trades and templates you share.',
+  'settings.general.public-alias-hint':
+    '3–30 characters: letters, numbers, _ and .',
+  'settings.general.public-alias-signed-out': 'Sign in to set an alias.',
+  'settings.general.verified-links': 'Verified links',
+  'settings.general.verified-links-desc':
+    'Links from your shared images. Revoke one to withdraw it.',
+  'settings.general.verified-links-empty': 'No verified links yet.',
+  'settings.general.verified-links-error':
+    'Could not load your verified links.',
+  'settings.general.verified-links-signed-out':
+    'Sign in to see your verified links.',
+  'settings.general.verified-links-retry': 'Try again',
+  'settings.general.verified-links-open': 'Open',
+  'settings.general.verified-links-revoke': 'Revoke',
+  'settings.general.verified-links-confirm': 'Confirm',
+  'settings.general.verified-links-revoked': 'Revoked',
+  'settings.general.verified-links-more': 'Show older',
+  'settings.general.verified-links-amount-hidden': 'Amount hidden',
+  'settings.general.verified-links-revoke-failed':
+    'Could not revoke the link. Try again.',
+  'share.verified.qr': 'QR code to verify',
+  'share.verified.qr-hint':
+    'Opens a page on journalit.co that shows this trade from the broker record.',
+  'share.verified.qr-hint-note':
+    "Opens a page on journalit.co that shows this trade from the broker record. Values the broker record can't confirm, such as R, risk, costs and the account, are left out.",
+  'share.verified.qr-unavailable':
+    'Journalit could not confirm these values right now, so the image has no QR code.',
+  'share.verified.show-alias': 'Show my alias',
+  'share.verified.alias-loading': 'Checking your alias',
+  'share.verified.alias-unavailable':
+    'Could not check your alias. Try again when you are online.',
+  'share.verified.alias-missing':
+    'Add an alias to show who shared this. Your email is never shown.',
+  'share.verified.alias-shown': 'Shown as {alias}',
+  'share.verified.alias-set': 'Set alias',
+  'share.verified.alias-change': 'Change alias',
+  'share.verified.alias-save': 'Save alias',
+  'share.verified.alias-error-length': 'Use 3 to 30 characters.',
+  'share.verified.alias-error-characters':
+    "Use letters, numbers, underscores and dots. A dot can't start or end the alias or sit next to another dot.",
+  'share.verified.alias-error-reserved':
+    "That alias is reserved. Choose one that doesn't mention Journalit, verification or staff.",
+  'share.verified.alias-error-taken':
+    'Someone already uses that alias or one too like it.',
+  'share.verified.alias-error-failed': 'Could not save your alias. Try again.',
+  'share.verified.review.partial': '{verified} of {total} verified',
+  'share.verified.review.firms.one': '{count} prop firm',
+  'share.verified.review.firms.few': '{count} prop firms',
+  'share.verified.review.firms.many': '{count} prop firms',
+  'share.verified.review.firms.other': '{count} prop firms',
+  'share.verified.review.accounts.one': '{count} account',
+  'share.verified.review.accounts.few': '{count} accounts',
+  'share.verified.review.accounts.many': '{count} accounts',
+  'share.verified.review.accounts.other': '{count} accounts',
+  'share.verified.review.trades.one': '{count} trade',
+  'share.verified.review.trades.few': '{count} trades',
+  'share.verified.review.trades.many': '{count} trades',
+  'share.verified.review.trades.other': '{count} trades',
+  'share.verified.review.account-unnamed': 'Broker account',
+  'share.verified.review.qr-hint':
+    "Opens a page on journalit.co that counts this period's broker-synced trades from the broker record. The review's notes and widgets are not verified.",
+  'share.verified.review.qr-none':
+    'No broker-synced trades in this period, so the image has no QR code.',
+  'share.verified.review.qr-not-started':
+    'This period has not started yet, so there are no trades to verify and the image has no QR code.',
+  'share.verified.review.qr-invalid-period':
+    "Journalit could not check this review's dates, so the image has no QR code.",
+  'share.verified.review.qr-differs':
+    "This period's broker record doesn't match the trades in this vault, so the image has no QR code.",
+  'share.verified.review.qr-missing-trades':
+    "This review leaves out {trades} from this period's broker record, so the image has no QR code.",
+  'share.verified.review.qr-extra-trades':
+    "This period's broker record doesn't include {trades} counted in this review, so the image has no QR code.",
+  'settings.general.verified-links-review-day': 'Daily review',
+  'settings.general.verified-links-review-week': 'Weekly review',
+  'settings.general.verified-links-review-month': 'Monthly review',
+  'settings.general.verified-links-review-quarter': 'Quarterly review',
+  'settings.general.verified-links-review-year': 'Yearly review',
+  'settings.general.verified-links-review-trades':
+    '{verified} of {total} trades verified',
   'share.review.hide-dollar-amounts': 'Hide dollar amounts',
   'share.review.hide-dollar-amounts-hint':
     'Leaves out risk, fees and other dollar values.',
@@ -3550,7 +3671,7 @@ const en = {
   'settings.general.display-name-placeholder': 'Add new display name...',
   'settings.general.display-name-aria': 'Display name for welcome message',
   'settings.general.display-name-save-failed':
-    'Failed to save display name. Please try again.',
+    "Couldn't save your display name.",
 
   
   'settings.general.privacy-mode': 'Privacy Mode',
@@ -3580,7 +3701,7 @@ const en = {
   'settings.general.home-widget-opacity-desc':
     'Widget backgrounds with an image: 0% is transparent, 100% is solid. Applies to the current theme; light and dark values are saved separately.',
   'settings.general.home-widget-opacity-save-failed':
-    'Could not save widget opacity. Please try again.',
+    "Couldn't save the widget opacity.",
   'settings.general.home-background-desc': 'Shown behind your Home widgets.',
   'settings.general.home-background-dashboard': 'Use background on Dashboard',
   'settings.general.home-background-dashboard-desc':
@@ -3594,7 +3715,7 @@ const en = {
   'settings.general.home-background-saved': 'Home background image saved.',
   'settings.general.home-background-cleared': 'Home background image cleared.',
   'settings.general.home-background-save-failed':
-    'Failed to save the Home background image.',
+    "Couldn't save the Home background image.",
 
   
   'settings.general.folder-section': 'Folder Location & Image Paths',
@@ -3615,15 +3736,15 @@ const en = {
     'All image paths already match current folder location',
   'settings.general.folder-updated':
     'Journal folder path updated. New trades will be created in: {path}',
-  'settings.general.folder-update-failed': 'Failed to update path: {error}',
+  'settings.general.folder-update-failed': "Couldn't update the folder path.",
   'settings.general.update-image-paths-success':
     'Successfully updated image paths in {count} trades',
   'settings.general.update-image-paths-no-update':
     'No image paths needed updating',
   'settings.general.update-image-paths-errors':
-    'Updated {updated} trades with {failed} errors. Check console for details.',
+    "Updated {updated} trades. {failed} couldn't be updated.",
   'settings.general.update-image-paths-failed':
-    'Failed to update image paths. Check console for details.',
+    "Couldn't update the image paths.",
 
   
   'settings.general.auto-open-trades': 'Open trade after creating',
@@ -3724,7 +3845,7 @@ const en = {
 
   'settings.general.break-even-threshold-mode': 'Break-even rule',
   'settings.general.break-even-threshold-mode-desc':
-    "Choose whether break-even is determined by a fixed P&L range or by a percentage of each trade account's current balance.",
+    'Newly closed trades keep this range. Trades already closed without a saved range still use these settings.',
   'settings.general.break-even-mode-fixed': 'Fixed amount range',
   'settings.general.break-even-mode-percent':
     'Percentage of current account balance',
@@ -3739,7 +3860,19 @@ const en = {
 
   'settings.general.default-risk': 'Default risk per trade',
   'settings.general.default-risk-desc':
-    'Default risk amount (in account currency) used for R-multiple calculations. Leave empty to require manual entry per trade.',
+    'Fixed amount in the account’s currency.',
+  'settings.general.default-risk-percent-desc':
+    'Percent of account balance. For multiple accounts, choose a balance on the trade.',
+  'settings.general.default-risk-percent': 'Default risk (percent)',
+  'settings.general.default-risk-rule': 'Default risk rule',
+  'settings.general.default-risk-rule-desc':
+    'Applies to new trades. The risk amount is locked when you save.',
+  'settings.general.default-risk-fixed': 'Fixed amount',
+  'settings.general.default-risk-percent-option': 'Percent of balance',
+  'settings.general.default-risk-account-preview': 'Account preview',
+  'settings.general.default-risk-account-preview-desc':
+    'The account you preview isn’t saved.',
+  'settings.general.default-risk-choose-account': 'Choose account',
 
   'settings.general.display-r-multiples': 'Show results as R-multiples',
   'settings.general.display-r-multiples-desc':
@@ -3863,11 +3996,11 @@ const en = {
   'settings.customization.options.notice.mapping-added':
     'Mapping added: {imported} → {base}',
   'settings.customization.options.notice.mapping-add-failed':
-    'Failed to add mapping',
+    "Couldn't add the mapping.",
   'settings.customization.options.notice.mapping-deleted':
     'Mapping deleted: {symbol}',
   'settings.customization.options.notice.mapping-delete-failed':
-    'Failed to delete mapping',
+    "Couldn't delete the mapping.",
   'settings.customization.options.empty-state':
     'No custom {type} have been added yet.',
   'settings.customization.options.label.save-changes': 'Save changes',
@@ -4077,7 +4210,7 @@ const en = {
   'settings.customization.custom-fields.error.duplicate-key':
     'A field with this frontmatter key already exists',
   'settings.customization.custom-fields.error.save-failed':
-    'Failed to save field. Please try again.',
+    "Couldn't save the field.",
   'settings.customization.custom-fields.notice.import-summary':
     'Imported {validCount} valid fields out of {totalCount} total',
 
@@ -4192,9 +4325,9 @@ const en = {
   'settings.customization.custom-fields.saved-options.description':
     'Manage options that users have created for custom fields',
   'settings.customization.custom-fields.saved-options.delete-error':
-    'Failed to delete option. Please try again.',
+    "Couldn't delete the option.",
   'settings.customization.custom-fields.saved-options.clear-error':
-    'Failed to clear options. Please try again.',
+    "Couldn't clear the options.",
 
   
   'settings.customization.custom-fields.option.delete-confirm':
@@ -4230,7 +4363,7 @@ const en = {
   'settings.customization.review-fields.field-summary':
     'Type: {type} • Reviews: {reviews}',
   'settings.customization.review-fields.error.save-failed':
-    'Failed to save review field. Please try again.',
+    "Couldn't save the review field.",
   'settings.customization.review-fields.delete.confirm-message':
     'Are you sure you want to delete the custom review field "{fieldLabel}"?',
   'settings.customization.review-fields.reset.confirm-message':
@@ -4274,7 +4407,7 @@ const en = {
   'settings.customization.review-fields.groups.error.duplicate':
     'A review field group with this name already exists.',
   'settings.customization.review-fields.groups.error.save-failed':
-    'Failed to save review field group.',
+    "Couldn't save the review field group.",
   'settings.customization.review-fields.editor.compact': 'Compact Display',
   'settings.customization.review-fields.editor.compact-desc':
     'Prefer compact rendering when this field appears in review widgets',
@@ -4364,19 +4497,18 @@ const en = {
     'Sign-in was denied. You can sign in later from settings.',
   'onboarding.activation.error.expired':
     'Authentication code expired. Please restart the sign-in process.',
-  'onboarding.activation.error.generic':
-    'Something went wrong. Please try again.',
+  'onboarding.activation.error.generic': 'Something went wrong. Try again.',
   'onboarding.activation.error.save':
-    'Sign-in succeeded but failed to save. Please restart the plugin and try again.',
+    "Couldn't save your sign-in. Restart the plugin and sign in again.",
   'onboarding.activation.error.connection':
     'Connection lost. Please check your internet and try again.',
   'onboarding.activation.notice.invalid-url':
-    'Invalid activation URL. Please contact support.',
+    "This activation link isn't valid. Contact support.",
 
   'onboarding.activation.notice.popup-blocked-manual':
     'Please open this URL in your browser: {url}',
   'onboarding.activation.notice.copy-code-failed':
-    'Failed to copy code. Please copy manually.',
+    "Couldn't copy the code. Copy it manually.",
   'onboarding.activation.label.code': 'Your authentication code',
   'onboarding.activation.button.copy': 'Copy code',
   'onboarding.activation.button.copy-link': 'Copy link',
@@ -4392,9 +4524,8 @@ const en = {
   'onboarding.activation.success.title': 'Sign In Complete!',
 
   'onboarding.notice.complete-failed':
-    'Failed to save onboarding completion. Please try again later.',
+    "Couldn't save that onboarding is finished.",
   'onboarding.notice.completed': 'Your journal is set up. Onboarding complete.',
-  'onboarding.familiarity.kicker': 'Quick question',
   'onboarding.familiarity.title': 'Have you used Obsidian before?',
   'onboarding.familiarity.subtitle':
     "Journalit runs inside Obsidian. If it's new to you, we'll show only what you need.",
@@ -4402,7 +4533,6 @@ const en = {
   'onboarding.familiarity.option.yes.description': 'Skip the orientation.',
   'onboarding.familiarity.option.no.label': "No, I'm new to Obsidian",
   'onboarding.familiarity.option.no.description': 'One short screen, no tour.',
-  'onboarding.orientation.kicker': 'New to Obsidian',
   'onboarding.orientation.title': 'Four things to know',
   'onboarding.orientation.subtitle': "That's all you need to use Journalit.",
   'onboarding.orientation.inside.title': 'Journalit runs inside Obsidian',
@@ -4424,13 +4554,12 @@ const en = {
   'onboarding.orientation.privacy.body':
     "Notes, screenshots and reviews are your own files. Only trades you import or sync pass through Journalit's servers.",
   'onboarding.orientation.continue': 'Got it',
-  'onboarding.data-source.kicker': 'Your trades',
   'onboarding.data-source.title': 'Where are your trades right now?',
   'onboarding.data-source.subtitle':
-    'Your history is part of your edge. Bring it with you and your stats mean something from day one, instead of waiting months for new trades to build up.',
+    'Bring your history so your stats mean something from day one.',
   'onboarding.data-source.option.broker.label': 'On my broker or platform',
   'onboarding.data-source.option.broker.description':
-    'Connect it, or import what it exports.',
+    'Import what it exports, or connect it for auto-sync.',
   'onboarding.data-source.option.file.label': 'In my own spreadsheet',
   'onboarding.data-source.option.file.description':
     'A journal you keep in Excel, Google Sheets or CSV.',
@@ -4442,7 +4571,6 @@ const en = {
     'Nowhere yet, let me explore a sample',
   'onboarding.data-source.option.sample.description':
     'Look around a ready-made journal before adding your own trades.',
-  'onboarding.broker.kicker': 'Your broker',
   'onboarding.broker.title': 'Which broker or platform?',
   'onboarding.awaiting.sign-in.action': 'Sign in to continue',
   'onboarding.awaiting.sign-in.body':
@@ -4462,7 +4590,6 @@ const en = {
   'onboarding.broker.loading': 'Checking supported brokers...',
   'onboarding.broker.offline':
     "Couldn't load the full list. You can still connect a supported broker or import a file.",
-  'onboarding.personalise.kicker': 'Set up your journal',
   'onboarding.personalise.title': 'A few quick choices',
   'onboarding.personalise.subtitle':
     'We personalise Journalit based on your answers.',
@@ -4483,7 +4610,6 @@ const en = {
   'onboarding.personalise.asset.crypto': 'Crypto',
   'onboarding.personalise.asset.options': 'Options',
   'onboarding.personalise.asset.mixed': 'A mix',
-  'onboarding.first-trade.kicker': 'Almost there',
   'onboarding.first-trade.title': 'Add your first trade',
   'onboarding.first-trade.subtitle':
     'Your journal is ready. Log a trade and Journalit starts working from it.',
@@ -4500,7 +4626,6 @@ const en = {
   'onboarding.preparing-sample.failed.body':
     'You can try again, or pick another way to start.',
   'onboarding.preparing-sample.retry': 'Try again',
-  'onboarding.sample-exploring.kicker': 'Sample journal',
   'onboarding.sample-exploring.title': "You're exploring the sample journal",
   'onboarding.sample-exploring.body':
     "Take your time. When you exit the sample, we'll pick up here: personalise your own journal and add your first trade.",
@@ -4509,7 +4634,6 @@ const en = {
     'The sample journal could not be restored',
   'onboarding.sample-exploring.failed.body':
     'Exit the sample to remove what is left of it, then continue setting up your own journal.',
-  'onboarding.awaiting.kicker': 'Waiting for your first trades',
   'onboarding.awaiting.first-sync.title': 'Finish connecting your broker',
   'onboarding.awaiting.first-sync.body':
     'Complete the connection in Settings > Trade Sync. Once your first trades sync, this setup closes on its own.',
@@ -4518,6 +4642,8 @@ const en = {
   'onboarding.awaiting.first-import.body':
     'Finish the import in the Trade Import tab. Once your first trades are in, this setup closes on its own.',
   'onboarding.awaiting.first-import.action': 'Open Trade Import',
+  'onboarding.awaiting.first-import.signed-out-body':
+    'Preview your trades without an account. Your first import is free, and you only sign in when you save it.',
   'onboarding.awaiting.first-trade.title': 'Save your first trade',
   'onboarding.awaiting.first-trade.body':
     'Once your first trade is saved, this setup closes on its own.',
@@ -4525,10 +4651,8 @@ const en = {
   'onboarding.awaiting.change-route': 'Choose a different way',
   'onboarding.notice.personalise-failed':
     "Couldn't apply your setup choices. You can adjust them later in Settings.",
-  'onboarding.notice.trade-sync-open-failed':
-    'Unable to open Trade Sync. Please try again.',
-  'onboarding.notice.skip-failed':
-    'Failed to save onboarding skip. Please try again later.',
+  'onboarding.notice.trade-sync-open-failed': "Couldn't open Trade Sync.",
+  'onboarding.notice.skip-failed': "Couldn't save that onboarding was skipped.",
 
   
   
@@ -4657,6 +4781,12 @@ const en = {
   'widget.review-context-fields.source-empty':
     'No inherited values are filled in this parent review yet.',
   'widget.review-context-fields.input-placeholder': 'Add {field}',
+  'widget.review-context-fields.expand-all': 'Expand all timeframes',
+  'widget.review-context-fields.collapse-all': 'Collapse timeframes',
+  'widget.review-context-fields.show-all': 'Show all {count}',
+  'widget.review-context-fields.show-less': 'Show less',
+  'widget.review-context-fields.show-source': 'Show {source}',
+  'widget.review-context-fields.hide-source': 'Hide {source}',
 
   'widget.review.title': 'Performance Review',
   'widget.review.mental-game': 'Mental Game',
@@ -4685,8 +4815,25 @@ const en = {
   'widget.market-bias.neutral': 'Neutral',
   'widget.market-bias.short': 'Short',
   'widget.market-bias.row-aria': 'Bias for {row}',
-  'widget.market-bias.save-failed': 'Could not save your bias. Try again.',
+  'widget.market-bias.save-failed': "Couldn't save your bias.",
   'widget.market-bias.invalid-context':
+    'This widget is only available in DRCs and Weekly reviews',
+  'widget.trade-plans.name': 'Trade Plans',
+  'widget.trade-plans.description':
+    'Plan the trades you want to take that day or week, and resolve each one',
+  'widget.trade-plans.title.day': 'Trade plans',
+  'widget.trade-plans.title.week': 'Trade plans for the week',
+  'widget.trade-plans.add': 'Add plan',
+  'widget.trade-plans.link-trade': 'Link trade',
+  'widget.trade-plans.empty.day': 'No plans for this day',
+  'widget.trade-plans.empty.week': 'No plans for this week',
+  'widget.trade-plans.more-setups': '{count} more: {setups}',
+  'widget.trade-plans.planned-on': 'Planned {day}',
+  'widget.trade-plans.level.entry': 'Entry {price}',
+  'widget.trade-plans.level.stop': 'Stop {price}',
+  'widget.trade-plans.level.target': 'Target {price}',
+  'widget.trade-plans.open-plan': 'Open plan {name}',
+  'widget.trade-plans.invalid-context':
     'This widget is only available in DRCs and Weekly reviews',
   'templateEditor.widget.market-bias.bias-for': 'Bias for',
   'templateEditor.widget.market-bias.bias-for.overall': 'One overall bias',
@@ -4746,7 +4893,7 @@ const en = {
   'widget.images.placeholder': 'Paste media URL or file path...',
   'widget.images.placeholder-add-more': 'Add more media...',
   'widget.images.notice-remove-failed':
-    'Could not remove the media from this note. Please try again.',
+    "Couldn't remove the media from this note.",
   'widget.mark-reviewed.name': 'Mark as Reviewed',
   'widget.mark-reviewed.description':
     'Banner to mark review as complete with timestamp',
@@ -4996,6 +5143,18 @@ const en = {
   'widget.trade-review.image-alt-prefix': 'Trade review image',
   'widget.trade-review.no-image': 'No trade image',
   'widget.trade-review.placeholder.default': 'Write your thoughts...',
+  'widget.trade-review.step-count': 'Question {current} of {total}',
+  'widget.trade-review.step-follow-up': 'follow-up',
+  'widget.trade-review.previous-question': 'Previous question',
+  'widget.trade-review.next-question': 'Next question',
+  'widget.trade-review.done-answering': 'Finish questions',
+  'widget.trade-review.edit-answer': 'Edit answer: {question}',
+  'widget.trade-review.no-answer': 'No answer',
+  'widget.trade-review.summary': 'Summary',
+  'widget.trade-review.finish': 'Finish',
+  'widget.trade-review.back-to-summary': 'Back to summary',
+  'widget.trade-review.not-answered-count': '{count} not answered',
+  'widget.trade-review.all-answered': 'All answered',
 
   'widget.trade-review.open-trade-note': 'Open trade note',
 
@@ -5288,7 +5447,7 @@ const en = {
   'account.add-event.error.invalid-date': 'Invalid date format',
   'account.add-event.error.future-date':
     'Transaction date cannot be in the future',
-  'account.add-event.error.failed': 'Error adding transaction: {error}',
+  'account.add-event.error.failed': "Couldn't add the transaction.",
   'account.add-event.confirm.title': 'Confirm Transaction',
   'account.add-event.confirm.message':
     'Add {type} of {amount} to account "{account}" on {date}?',
@@ -5331,8 +5490,8 @@ const en = {
   'account.edit-event.button.deleting': 'Deleting...',
   'account.edit-event.success.update': '{type} updated successfully',
   'account.edit-event.success.delete': '{type} deleted successfully',
-  'account.edit-event.error.update': 'Error updating transaction: {error}',
-  'account.edit-event.error.delete': 'Error deleting transaction: {error}',
+  'account.edit-event.error.update': "Couldn't update the transaction.",
+  'account.edit-event.error.delete': "Couldn't delete the transaction.",
   'account.edit-event.delete-confirm.title': 'Delete {type}',
   'account.edit-event.delete-confirm.message':
     'Are you sure you want to delete this {type} of {amount} from {date}?',
@@ -5811,7 +5970,7 @@ const en = {
     '1 trade since {date} is not assigned to a phase.',
   'account.prop-challenge.notice.same-phase': 'Same phase',
   'account.prop-challenge.notice.not-now': 'Not now',
-  'account.prop-challenge.notice.error': 'Could not update the notice.',
+  'account.prop-challenge.notice.error': "Couldn't update the notice.",
   'account.prop-challenge.notice.type-changed':
     'Account type set to {accountType}',
   'account.prop-challenge.payout.plan.title': 'Payout plan',
@@ -5833,8 +5992,7 @@ const en = {
   'account.prop-challenge.payout.plan.summary-percent': 'suggest {percent}%',
   'account.prop-challenge.payout.plan.summary-amount': 'suggest {amount}',
   'account.prop-challenge.payout.plan.summary-full': 'full amount',
-  'account.prop-challenge.actions.error':
-    'Could not update the prop challenge.',
+  'account.prop-challenge.actions.error': "Couldn't update the prop challenge.",
   'account.prop-challenge.confirm.advance':
     'Confirm this phase result and continue the challenge?',
   'account.prop-challenge.confirm.advance-with-promotion':
@@ -5975,9 +6133,9 @@ const en = {
   'account.edit.error.drawdown-required':
     'Drawdown amount must be greater than 0',
   'account.edit.error.future-date': 'Creation date cannot be in the future',
-  'account.edit.error.update-failed': 'Error updating account: {error}',
+  'account.edit.error.update-failed': "Couldn't update the account.",
   'account.edit.error.service-unavailable': 'Account service is not available',
-  'account.edit.error.delete-failed': 'Error deleting account: {error}',
+  'account.edit.error.delete-failed': "Couldn't delete the account.",
   'account.edit.success.updated': 'Account "{name}" updated successfully',
   'account.edit.success.updated-with-references':
     'Account updated from "{oldName}" to "{newName}" and all note references updated',
@@ -6007,6 +6165,7 @@ const en = {
   'templateEditor.built-in-notice':
     'Built-in layouts cannot be edited. Duplicate this layout or create a new one to customise.',
   'templateEditor.unsaved-changes': 'Unsaved changes',
+  'templateEditor.split.resize': 'Resize editor and preview',
   'templateEditor.field.template-name': 'Layout Name',
   'templateEditor.field.widgets': 'Widgets ({count})',
   'templateEditor.button.add-widget': '+ Add Widget',
@@ -6022,8 +6181,8 @@ const en = {
   'templateEditor.widget.show-rating-column': 'Show rating column',
   'image.uploader.too-many-files':
     'You can add at most {count} more files at once.',
-  'template.transformation.changed-in-editor':
-    'To protect unsaved edits, switch this note to Reading view in every pane, then try again.',
+  'template.transformation.editor-busy':
+    'This note was still being edited, so the layout was not changed. Try again.',
   'templateEditor.widget.option.max-images': 'Max images',
   'templateEditor.widget.option.no-limit': 'No limit',
   'templateEditor.widget.option.layout': 'Layout',
@@ -6067,7 +6226,7 @@ const en = {
   
   
   
-  'notice.error.template-save-failed': 'Failed to save layout',
+  'notice.error.template-save-failed': "Couldn't save the layout.",
 
   
   
@@ -6096,9 +6255,9 @@ const en = {
   'notice.default-trade-template-updated': 'Default trade layout updated',
   'notice.trade-template-duplicated': 'Trade layout duplicated',
   'notice.trade-template-deleted': 'Trade layout deleted',
-  'notice.error.create-template': 'Failed to create layout',
-  'notice.error.duplicate-template': 'Failed to duplicate layout',
-  'notice.error.delete-template': 'Failed to delete layout',
+  'notice.error.create-template': "Couldn't create the layout.",
+  'notice.error.duplicate-template': "Couldn't duplicate the layout.",
+  'notice.error.delete-template': "Couldn't delete the layout.",
 
   
   
@@ -6572,7 +6731,6 @@ const en = {
   
   
   
-  'shared.collapsible.active-filters': '{count} active filters',
 
   
   
@@ -6648,7 +6806,7 @@ const en = {
     'Could not update {count} trades',
   'widget.day-trade-fields.notice-failed.other':
     'Could not update {count} trades',
-  'widget.day-trade-fields.notice-save-failed': 'Could not save the day field',
+  'widget.day-trade-fields.notice-save-failed': "Couldn't save the day field.",
   'widget.day-trade-fields.notice-conflict':
     'Day Trade Fields changed in another view. Review them and apply again.',
   'widget.day-trade-fields.retry': 'Retry',
@@ -6686,7 +6844,8 @@ const en = {
     'Missed Trades widget is only available in DRC and Weekly review notes.',
   'widget.missed-trades.error-no-date':
     'Cannot determine date for new missed trade',
-  'widget.missed-trades.error-open-form': 'Failed to open missed trade form',
+  'widget.missed-trades.error-open-form':
+    "Couldn't open the missed trade form.",
   'widget.backtest-trades.empty': 'No backtest trades for this period',
 
   
@@ -6782,6 +6941,22 @@ const en = {
   'widget.key-levels.importance.medium': 'Medium',
   'widget.key-levels.importance.low': 'Low',
   'widget.key-levels.no-group': 'No group',
+  'widget.key-levels.groups.add': 'Group',
+  'widget.key-levels.groups.new': 'New group',
+  'widget.key-levels.groups.name': 'Group name',
+  'widget.key-levels.groups.options': 'Options for {name}',
+  'widget.key-levels.groups.rename': 'Rename',
+  'widget.key-levels.groups.move-left': 'Move left',
+  'widget.key-levels.groups.move-right': 'Move right',
+  'widget.key-levels.groups.delete': 'Delete group',
+  'widget.key-levels.groups.delete-title': 'Delete “{name}”?',
+  'widget.key-levels.groups.delete-message':
+    'Its levels in this note ({count}) will be deleted.',
+  'widget.key-levels.groups.all': 'All {count}',
+  'widget.key-levels.groups.name-taken':
+    'A group named “{name}” already exists.',
+  'widget.key-levels.groups.changed':
+    'This Key Levels widget changed in the note. Try again.',
 
   
   
@@ -6891,6 +7066,36 @@ const en = {
   'widget.maeScatter.description':
     'Worst open loss vs final P&L for each trade',
   'widget.maeScatter.empty': 'No closed trades with usable MAE in this unit.',
+  'widget.mfeBars.name': 'MFE left on the table',
+  'widget.mfeBars.description':
+    "How much of each trade's best open profit was kept",
+  'widget.mfeBars.empty': 'Not enough trades with an MFE yet',
+  'widget.idealExitBars.name': 'Ideal exit left on the table',
+  'widget.idealExitBars.description':
+    "How much of each trade's ideal exit was kept",
+  'widget.idealExitBars.empty': 'Not enough trades with an ideal exit yet',
+  'widget.leftOnTable.realized': 'Realized',
+  'widget.leftOnTable.left': 'Left on the table',
+  'widget.leftOnTable.reference.mfe': 'MFE {amount}',
+  'widget.leftOnTable.reference.ideal': 'Ideal exit {amount}',
+  'widget.leftOnTable.loss.mfe': 'Was up, closed at a loss',
+  'widget.leftOnTable.loss.ideal': 'Ideal was a win, closed at a loss',
+  'widget.leftOnTable.beat': 'Beat it by {amount}',
+  'widget.leftOnTable.kept': 'Kept {percent}, left {amount}',
+  'widget.setupExitBars.name': 'Left on the table by setup',
+  'widget.setupExitBars.description':
+    'What each setup left on the table, and how often you exited early.',
+  'widget.setupExitBars.empty': 'Needs {count} trades with a setup and an MFE',
+  'widget.setupExits.left': 'Left on the table {amount}',
+  'widget.setupExits.mfe': 'MFE',
+  'widget.setupExits.ideal': 'Ideal exit',
+  'widget.setupExits.shown': '{shown} of {total} setups',
+  'widget.setupExits.trades': 'Trades: {count}',
+  'widget.setupExits.ideal-coverage': 'Ideal exit on {count} of {total} trades',
+  'widget.setupExits.early': 'Early exit {percent} ({early} of {total})',
+  'widget.setupExits.no-ideal': 'No ideal exit data',
+  'widget.setupExits.no-mfe': 'No MFE data',
+  'widget.setupExits.kept': 'Kept {percent} of MFE',
 
   'widget.weekdayPerformance.name': 'Weekday Performance',
   'widget.weekdayPerformance.description': 'P&L for each day of the week',
@@ -6974,6 +7179,11 @@ const en = {
   'combobox.placeholder.creatable': 'Select or type to add new...',
   'combobox.aria.remove-item': 'Remove {item}',
   'combobox.add-option': 'Add "{value}"',
+  'trade-form.instrument.your-symbols': 'Your symbols',
+  'trade-form.instrument.library': 'Journalit library',
+  'trade-form.instrument.tick-value': '{value} per tick',
+  'trade-form.instrument.pip-size': 'Pip {value}',
+  'trade-form.instrument.cfd-broker-size': 'Contract size from your broker',
 
   
   
@@ -6984,7 +7194,7 @@ const en = {
 
   
   'error.session-expired':
-    'Your session has expired. Please sign in again in plugin settings.',
+    'Your session has expired. Sign in again in plugin settings.',
   'error.ftp-not-found':
     'FTP account not found. The system will automatically create one for you.',
   'error.no-trading-data':
@@ -7018,8 +7228,7 @@ const en = {
     'This field name conflicts with an existing field. Please choose a different name.',
   'error.settings.invalid-field-name':
     'Invalid field name. Field names can only contain letters, numbers, and underscores.',
-  'error.settings.save-failed':
-    'Unable to save your changes. Please check your settings and try again.',
+  'error.settings.save-failed': "Couldn't save your changes.",
   'error.settings.load-failed':
     'Unable to load custom field settings. Your custom fields may not display correctly.',
   'error.settings.import-failed':
@@ -7046,8 +7255,7 @@ const en = {
   'error.options.no-options-reset':
     'No options to reset. The category is already empty.',
   'error.options.reset-failed': 'Unable to reset options. Please try again.',
-  'error.options.save-failed':
-    'Unable to save option changes. Please check your settings and try again.',
+  'error.options.save-failed': "Couldn't save your option changes.",
   'error.options.generic':
     'An error occurred while managing options. Please try again.',
 
@@ -7099,19 +7307,6 @@ const en = {
   
   
   
-  'release-notes.title': 'Release Notes',
-  'release-notes.loading-plugin': 'Loading plugin...',
-
-  'release-notes.no-content': 'No release notes found',
-  'release-notes.current-version': 'Current: v{version}',
-  'release-notes.version': 'Version {version}',
-  'release-notes.link.docs': 'Docs',
-  'release-notes.link.discord': 'Discord',
-  'release-notes.link.github': 'GitHub',
-
-  
-  
-  
   'skeleton.tradelog.loading': 'Loading trade data',
   'skeleton.dashboard-widget.loading': 'Loading widget data',
   'skeleton.account-page.loading': 'Loading account page',
@@ -7150,6 +7345,7 @@ const en = {
   'navigation.items.nav-dashboard': 'Dashboard',
   'navigation.items.nav-trade-log': 'Trade Log',
   'navigation.items.nav-account-dashboard': 'Accounts',
+  'navigation.items.nav-mistakes': 'Mistakes',
   'navigation.items.nav-drc': "Today's DRC",
   'navigation.items.nav-weekly': "This Week's Review",
   'navigation.items.nav-monthly': "This Month's Review",
@@ -7164,15 +7360,14 @@ const en = {
   'navigation.items.nav-economic-calendar': 'Economic Calendar',
   'navigation.items.nav-position-size': 'Position Size Calculator',
   'notice.error.open-navigation-sidebar':
-    'Failed to open the navigation sidebar. Please try again.',
+    "Couldn't open the navigation sidebar.",
   'navigation.setting.open': 'Navigation sidebar',
   'navigation.setting.open.desc':
     "Reveal it now and expand Obsidian's sidebar if it is collapsed.",
   'navigation.setting.open.button': 'Open Sidebar',
   'calendar.setting.open': 'Calendar sidebar',
   'calendar.setting.open.button': 'Open Calendar',
-  'notice.error.open-calendar-sidebar':
-    'Failed to open the calendar. Please try again.',
+  'notice.error.open-calendar-sidebar': "Couldn't open the calendar.",
   'navigation.setting.tab-behavior': 'Navigation opens in',
   'navigation.setting.tab-behavior.desc':
     'How to open views and reviews from Journalit sidebars',
@@ -7251,18 +7446,9 @@ const en = {
   'templateEditor.widget.review-context-fields.hide-empty': 'Hide empty values',
   'templateEditor.widget.session-log.hide-empty-outside':
     'Hide outside-session log when empty',
-  'templateEditor.widget.key-levels.groups': 'Groups',
-  'templateEditor.widget.key-levels.add-group': 'Add group',
-  'templateEditor.widget.key-levels.group-placeholder': 'Group name, e.g. NQ',
-  'templateEditor.widget.key-levels.group-name': 'Group name',
-  'templateEditor.widget.key-levels.remove-group': 'Remove group',
   'templateEditor.widget.key-levels.inherited': 'Weekly and monthly levels',
   'templateEditor.widget.key-levels.inherited-show': 'Show',
   'templateEditor.widget.key-levels.inherited-hide': 'Hide',
-  'templateEditor.widget.key-levels.inherits-from': 'Inherits from',
-  'templateEditor.widget.key-levels.inherits-weekly': 'Weekly: {groups}',
-  'templateEditor.widget.key-levels.inherits-monthly': 'Monthly: {groups}',
-  'templateEditor.widget.key-levels.no-widget': 'no Key Levels widget',
   'templateEditor.widget.trade-review.more-context': 'More context',
   'templateEditor.widget.trade-review.notes-sections': 'Notes sections',
   'templateEditor.widget.trade-review.notes-all': 'All notes',
@@ -7378,13 +7564,12 @@ const en = {
   'quick-import.action.import-count.other': 'Import {count} trades',
   'quick-import.preview.more': '+ {count} more processed trades',
 
-  'trade-import.notice.capabilities-failed':
-    'Unable to load Trade Import capabilities',
-  'trade-import.notice.open-failed': 'Unable to open Trade Import',
+  'trade-import.notice.capabilities-failed': "Couldn't load Trade Import.",
+  'trade-import.notice.open-failed': "Couldn't open Trade Import.",
   'trade-import.notice.template-exists':
     'A Trade Import template with this name already exists',
   'trade-import.notice.template-saved': 'Trade Import template saved',
-  'trade-import.notice.analyse-failed': 'Trade Import analyse failed',
+  'trade-import.notice.analyse-failed': "Couldn't analyse the file.",
   'trade-import.notice.preview-failed': 'Trade Import preview failed',
   'trade-import.notice.free-preview-rate-limited':
     'Free preview limit reached. Start PRO or try again in about {minutes} minutes.',
@@ -7394,12 +7579,8 @@ const en = {
     'Check that every required field is mapped, the selected date format matches your file, and numeric columns contain valid trade values.',
   'trade-import.notice.complete':
     'Trade Import complete: {written} written or updated, {duplicateCount} duplicates, {failedCount} failed',
-  'trade-import.gate.brand-left': 'Trade',
-  'trade-import.gate.brand-right': 'Import',
-  'trade-import.gate.sign-in.title': 'Preview your trading history free',
-  'trade-import.gate.sign-in':
-    'Sign in or create a free Journalit account to analyse your file. Pro is only required when you import the trades.',
-  'trade-import.gate.sign-in.cta': 'Sign in to preview free',
+  'trade-import.free-offer.first-import': 'Your first import is free',
+  'trade-import.free-offer.no-card': 'No card needed',
 
   'trade-import.step.select': 'Upload',
   'trade-import.step.privacy': 'Privacy note',
@@ -7548,10 +7729,15 @@ const en = {
     'This looks like a Tradovate Performance export. Journalit imports the Orders report so it can reconstruct your executions accurately. In Tradovate, go to Reports > Orders and download the CSV.',
   'trade-import.preview.tradovate-performance.guide':
     'View Tradovate export guide',
+  'trade-import.preview.ninjatrader-fills.title': 'Wrong NinjaTrader export',
+  'trade-import.preview.ninjatrader-fills.message':
+    'This looks like a NinjaTrader Fills export. Export the Orders tab instead, or connect Tradovate sync if your account is linked to Tradovate.',
+  'trade-import.preview.ninjatrader-fills.guide':
+    'View NinjaTrader export guide',
   'trade-import.preview.metatrader-statement.title':
     'Unsupported MetaTrader statement',
   'trade-import.preview.metatrader-statement.message':
-    'Journalit imports the original MetaTrader account-history report. Set MetaTrader to English, open Account History / History, choose Save as Report, then upload the original .html or .htm file without editing or converting it.',
+    'On desktop, right-click the list in Account History (MT4) or Toolbox > History (MT5). Choose Save as Report (MT4) or Report (MT5). Upload the original .html or .htm file (or .xlsx for MT5) without editing or converting it. If the file is rejected, switch MetaTrader to English and export the report again.',
   'trade-import.preview.metatrader-statement.guide':
     'View MetaTrader export guide',
   'trade-import.preview.tradingview-export.title': 'Wrong TradingView export',
@@ -7587,7 +7773,16 @@ const en = {
   'trade-import.pro-gate.subtitle':
     'Activate PRO to write them to your vault as trade notes.',
   'trade-import.pro-gate.cta': 'Activate PRO',
-  'trade-import.preview.diagnostics': 'Review details ({count})',
+  'trade-import.trial-gate.title.one':
+    'Import this trade with a 14-day free trial',
+  'trade-import.trial-gate.title.few':
+    'Import these {count} trades with a 14-day free trial',
+  'trade-import.trial-gate.title.many':
+    'Import these {count} trades with a 14-day free trial',
+  'trade-import.trial-gate.title.other':
+    'Import these {count} trades with a 14-day free trial',
+  'trade-import.trial-gate.cta': 'Start 14-day free trial',
+  'trade-import.preview.diagnostics': 'Review details',
   'trade-import.preview.affected-rows': 'Affected rows: {count}',
 
   'trade-import.table.status': 'Status',
@@ -7625,7 +7820,7 @@ const en = {
   'trade-import.server-deletion.blocked-broker-history':
     'This account holds broker sync history and cannot be deleted here. Delete individual imports instead.',
   'trade-import.server-deletion.failed':
-    'Could not delete from the Journalit server. Please try again.',
+    "Couldn't delete it from the Journalit server.",
   'trade-import.server-deletion.notice':
     'Trade notes moved to the trash after a server deletion: {count}',
   'trade-import.server-deletion.account.title': 'Delete server account?',
@@ -7668,6 +7863,22 @@ const en = {
     'Activate PRO to import {count} trades',
   'trade-import.action.activate-pro.other':
     'Activate PRO to import {count} trades',
+  'trade-import.action.importing-count.one': 'Importing {count} trade…',
+  'trade-import.action.importing-count.few': 'Importing {count} trades…',
+  'trade-import.action.importing-count.many': 'Importing {count} trades…',
+  'trade-import.action.importing-count.other': 'Importing {count} trades…',
+  'trade-import.action.sign-in-to-import.one':
+    'Sign in to import {count} trade',
+  'trade-import.action.sign-in-to-import.few':
+    'Sign in to import {count} trades',
+  'trade-import.action.sign-in-to-import.many':
+    'Sign in to import {count} trades',
+  'trade-import.action.sign-in-to-import.other':
+    'Sign in to import {count} trades',
+  'trade-import.notice.signed-out-rate-limited':
+    'Preview limit reached for this hour. Sign in to keep importing.',
+  'trade-import.notice.signed-out-file-too-large':
+    'Files over {size} MB need an account. Sign in to preview this file.',
   'trade-import.action.cancel-preview': 'Cancel preview',
   'trade-import.broker.manual': 'Manual Mapping',
   'trade-import.source.title': 'Where are these trades from?',
@@ -7683,6 +7894,15 @@ const en = {
     'File format is read automatically, no mapping needed.',
   'trade-import.source.guide': 'How to export',
   'trade-import.source.change': 'Change',
+  'trade-import.recovery.wrong-source.title':
+    "This doesn't look like a {source} file",
+  'trade-import.recovery.wrong-source.suggested-message':
+    'It looks like a {source} export.',
+  'trade-import.recovery.wrong-source.suggested-action': 'Import as {source}',
+  'trade-import.recovery.wrong-source.manual-message':
+    'Try importing it as your own spreadsheet and map the columns.',
+  'trade-import.recovery.wrong-source.manual-action':
+    'Import as own spreadsheet',
   'trade-import.recovery.rithmic-order-history.title':
     'Unsupported Rithmic format',
   'trade-import.recovery.rithmic-order-history.message':
@@ -7712,7 +7932,9 @@ const en = {
 
   
   'home.quick-links.setups': 'Setups',
+  'home.quick-links.mistakes': 'Mistakes',
   'command.open-setups': 'Open Setups',
+  'command.open-mistakes': 'Open Mistakes',
   'setups.view.loading': 'Loading setups…',
   'setups.view.error.title': 'Could not load setups',
   'setups.view.error.load-failed': 'Failed to load setup data.',
@@ -7759,7 +7981,7 @@ const en = {
   'setups.create.error.name-required': 'Setup name is required',
   'setups.create.error.tag-save-failed':
     'The tag could not be saved to your global tag list.',
-  'setups.create.error.failed': 'Failed to create setup',
+  'setups.create.error.failed': "Couldn't create the setup.",
   'setups.edit.title': 'Edit Setup',
   'setups.edit.button.saving': 'Saving...',
   'setups.edit.button.save': 'Save Setup',
@@ -7773,9 +7995,9 @@ const en = {
   'setups.edit.delete.warning':
     'Deleting "{name}" permanently removes the setup and clears it from linked trades. This cannot be undone.',
   'setups.edit.delete.success': 'Deleted setup "{name}"',
-  'setups.edit.delete.error': 'Failed to delete setup',
+  'setups.edit.delete.error': "Couldn't delete the setup.",
   'setups.edit.success': 'Setup "{name}" updated successfully',
-  'setups.edit.error.failed': 'Failed to update setup',
+  'setups.edit.error.failed': "Couldn't update the setup.",
   'setups.view.tabs.aria': 'Setup view tabs',
   'setups.view.tab.overview': 'Overview',
   'setups.view.tab.compare': 'Compare',
@@ -7840,6 +8062,15 @@ const en = {
   'setups.guide.empty.create-setup.description':
     'Create one setup first. After it exists, this guide will continue with the normal setup walkthrough.',
 
+  'setups.guide.switcher.title': 'Setups and Mistakes',
+  'setups.guide.switcher.description':
+    'Switch between Setups and Mistakes here. Mistakes shows which habits cost you money.',
+  'setups.guide.whats-new.mistakes.switcher.title': 'New: Mistakes',
+  'setups.guide.whats-new.mistakes.switcher.description':
+    'Use this switch to move between Setups and Mistakes. Mistakes now has its own page.',
+  'setups.guide.whats-new.mistakes.page.title': 'What Mistakes shows',
+  'setups.guide.whats-new.mistakes.page.description':
+    'Mistakes ranks the mistakes you tag on trades by what they cost, and each one gets a page with a recovery plan. You can also open it from the sidebar.',
   'setups.guide.intro.title': 'Welcome to Setups',
   'setups.guide.intro.description':
     'This view brings your setup playbooks, linked trades, notes, screenshots, and rules into one place.',
@@ -7882,6 +8113,218 @@ const en = {
   'setups.view.title': 'Setups',
   'setups.view.open-as-markdown': 'Open as Markdown',
   'setups.view.open-as-setup': 'Open as Journalit Setup',
+
+  'mistakes.view.title': 'Mistakes',
+  'mistakes.guide.intro.title': 'Welcome to Mistakes',
+  'mistakes.guide.intro.description':
+    'A mistake is something you tag on a trade, like moving your stop. This page shows what each one costs you and whether it is getting better.',
+  'mistakes.guide.switcher.title': 'Setups and Mistakes',
+  'mistakes.guide.switcher.description':
+    'Switch between Setups and Mistakes here. Both open in this tab.',
+  'mistakes.guide.create.title': 'Name your first mistake',
+  'mistakes.guide.create.description':
+    'Add a mistake, then tag it on the trades where it happened. This page fills in from those trades.',
+  'mistakes.guide.filter.title': 'Choose the trades',
+  'mistakes.guide.filter.description':
+    'Look at all your trades or just the last 25, 50 or 100, or pick a date range, and narrow by mistake tag, direction or setup.',
+  'mistakes.guide.tiles.title': 'The summary',
+  'mistakes.guide.tiles.description':
+    'What trades with a mistake made, how often you make one, and which mistakes keep repeating.',
+  'mistakes.guide.chart.title': 'What mistakes cost you',
+  'mistakes.guide.chart.description':
+    'Your P&L against the same trades without the ones that had a mistake. The gap between the lines is the cost.',
+  'mistakes.guide.cost-list.title': 'Your mistakes, by cost',
+  'mistakes.guide.cost-list.description':
+    'Each mistake is ranked by what its trades cost. Open one to see its own page, with a recovery plan and when it happens.',
+  'mistakes.view.open-as-markdown': 'Open as Markdown',
+  'mistakes.view.open-as-mistake': 'Open as Journalit Mistake',
+  'mistakes.view.loading': 'Loading mistakes…',
+  'mistakes.view.error.title': 'Could not load mistakes',
+  'mistakes.view.error.load-failed': 'Failed to load mistake data.',
+  'mistakes.view.error.not-found': 'This mistake no longer exists.',
+  'mistakes.view.action.retry': 'Retry',
+
+  'entity.switcher.aria': 'Switch between Setups and Mistakes',
+  'mistakes.view.window.aria': 'Analysis window',
+  'mistakes.view.filter.aria': 'Filter mistakes',
+  'mistakes.view.overview.window.one': 'Last {count} trade',
+  'mistakes.view.overview.window.few': 'Last {count} trades',
+  'mistakes.view.overview.window.many': 'Last {count} trades',
+  'mistakes.view.overview.window.other': 'Last {count} trades',
+  'mistakes.view.overview.window.all': 'All time',
+  'mistakes.view.detail.chart.in-range.one': 'in {count} trade in range',
+  'mistakes.view.detail.chart.in-range.few': 'in {count} trades in range',
+  'mistakes.view.detail.chart.in-range.many': 'in {count} trades in range',
+  'mistakes.view.detail.chart.in-range.other': 'in {count} trades in range',
+  'mistakes.view.overview.tile.pnl': 'P&L on mistake trades',
+  'mistakes.view.overview.tile.leaks': 'Repeating leaks',
+  'mistakes.view.overview.tile.average': 'Avg mistake trade',
+  'mistakes.view.overview.tile.share': 'Trades with a mistake',
+  'mistakes.view.overview.chart.title': 'What mistakes cost you',
+  'mistakes.view.overview.chart.subtitle':
+    'Your P&L against the same trades without the ones that had a mistake',
+  'mistakes.view.overview.chart.actual': 'Your P&L',
+  'mistakes.view.overview.chart.clean': 'Without mistake trades',
+  'mistakes.view.overview.chart.gap.lost': 'Lost on mistakes',
+  'mistakes.view.overview.chart.gap.made': 'Made on mistakes',
+  'mistakes.view.overview.chart.tooltip.trade': 'Trade {index} · {date}',
+  'mistakes.view.overview.chart.tooltip.this-trade':
+    'This trade: {mistakes} ({pnl})',
+  'mistakes.view.overview.list.empty': 'No active mistakes.',
+  'mistakes.view.overview.list.show-all': 'Show all {count}',
+  'mistakes.view.overview.list.show-fewer': 'Show fewer',
+  'mistakes.view.overview.list.unseen': '{count} not seen lately',
+  'mistakes.view.overview.list.archived': '{count} archived',
+  'mistakes.view.overview.column.mistake': 'Mistake',
+  'mistakes.view.overview.column.repeats': 'Repeats',
+  'mistakes.view.overview.column.repeats-span':
+    'last {count} trades · per {size}',
+  'mistakes.view.overview.column.repeats-span-all':
+    'all {count} trades · per {size}',
+  'mistakes.view.overview.column.times': 'Times',
+  'mistakes.view.overview.column.pnl': 'P&L',
+  'mistakes.view.overview.column.seen': 'Last seen',
+  'mistakes.view.overview.repeats.sr':
+    'Times per {size} trades, oldest first: {values}',
+  'mistakes.view.overview.repeats.tip.one': '1 time in {size} trades',
+  'mistakes.view.overview.repeats.tip.other': '{count} times in {size} trades',
+  'mistakes.view.overview.repeats.tip.latest': 'Latest trades',
+  'mistakes.view.overview.repeats.tip.ago': '{from}–{to} trades ago',
+  'mistakes.view.overview.repeats.tip.average': 'Average {count}',
+  'mistakes.view.overview.times.more': 'More than usual',
+  'mistakes.view.overview.times.less': 'Less than usual',
+  'mistakes.view.overview.usual.about': 'Usually about {count}',
+  'mistakes.view.overview.usual.under-one': 'Usually less than once',
+  'mistakes.view.overview.usual.zero': 'Usually none',
+  'mistakes.view.overview.usual.unknown': 'No usual yet',
+  'mistakes.view.overview.seen.never': 'Never',
+  'mistakes.view.overview.seen.latest': 'Last trade',
+  'mistakes.view.action.new': 'New mistake',
+  'mistakes.view.empty.title': 'No mistakes yet',
+  'mistakes.view.empty.detail':
+    'Add a mistake when you log or review a trade, or create one here to start a recovery plan.',
+  'mistakes.view.empty.open-trade-log': 'Open trade log',
+  'mistakes.view.overview.filtered-empty.title':
+    'No trades match these filters',
+  'mistakes.view.overview.filtered-empty.detail':
+    'Change or reset the filters to see what your mistakes cost.',
+  'mistakes.view.status.active': 'Active',
+  'mistakes.view.status.archived': 'Archived',
+  'mistakes.view.plan.title': 'Recovery plan',
+  'mistakes.view.plan.progress': '{done} of {total} done',
+  'mistakes.view.plan.edit': 'Edit plan',
+  'mistakes.view.plan.empty.title': 'No recovery plan yet',
+  'mistakes.view.plan.example.pause': 'Pause after it happens',
+  'mistakes.view.plan.example.check': 'Check the next entry against your rules',
+  'mistakes.view.plan.example.note': 'Write down what triggered it',
+  'mistakes.view.plan.empty.action': 'Write plan',
+  'mistakes.view.plan.hint':
+    'One commitment per line. Empty lines are dropped.',
+  'mistakes.view.plan.placeholder': 'e.g. Max 3 trades per session',
+  'mistakes.view.plan.add': 'Add item',
+  'mistakes.view.plan.remove': 'Remove item',
+  'mistakes.view.plan.error.save': 'Could not save the recovery plan.',
+  'mistakes.view.detail.back': 'Back',
+  'mistakes.view.detail.action.view-trades': 'View trades with this mistake',
+  'mistakes.view.detail.action.edit': 'Edit mistake',
+  'mistakes.view.detail.calendar.legend.clean': 'Clean',
+  'mistakes.view.detail.calendar.legend.none': 'No trades',
+  'mistakes.view.detail.calendar.range.half': 'Last 6 months',
+  'mistakes.view.detail.calendar.range.quarter': 'Last 3 months',
+  'mistakes.view.detail.calendar.range.weeks': 'Last {count} weeks',
+  'mistakes.view.detail.calendar.range.year': 'Last 12 months',
+  'mistakes.view.detail.calendar.summary': 'On {hit} of {traded} trading days',
+  'mistakes.view.detail.calendar.tip.clean.one': '1 trade, none with it',
+  'mistakes.view.detail.calendar.tip.clean.other':
+    '{trades} trades, none with it',
+  'mistakes.view.detail.calendar.tip.hit': '{times} of {trades} trades had it',
+  'mistakes.view.detail.calendar.tip.none': 'No trades',
+  'mistakes.view.detail.calendar.title': 'On your calendar',
+  'mistakes.view.detail.calendar.weekday':
+    'Most often on {weekday}: {times} of {trades} trades',
+  'mistakes.view.detail.calendar.weekday.mon': 'Mondays',
+  'mistakes.view.detail.calendar.weekday.tue': 'Tuesdays',
+  'mistakes.view.detail.calendar.weekday.wed': 'Wednesdays',
+  'mistakes.view.detail.calendar.weekday.thu': 'Thursdays',
+  'mistakes.view.detail.calendar.weekday.fri': 'Fridays',
+  'mistakes.view.detail.calendar.weekday.sat': 'Saturdays',
+  'mistakes.view.detail.calendar.weekday.sun': 'Sundays',
+  'mistakes.view.detail.calendar.weekday.none': 'No weekday stands out',
+  'mistakes.view.detail.chart.repeats': 'Times per 10 trades',
+  'mistakes.view.detail.chart.empty.title': 'Not enough trades yet',
+  'mistakes.view.detail.chart.empty.detail':
+    'The chart starts at {needed} trades. You have {count}.',
+  'mistakes.view.detail.chart.in-window.one': 'in your last {count} trade',
+  'mistakes.view.detail.chart.in-window.few': 'in your last {count} trades',
+  'mistakes.view.detail.chart.in-window.many': 'in your last {count} trades',
+  'mistakes.view.detail.chart.in-window.other': 'in your last {count} trades',
+  'mistakes.view.detail.chart.in-all.one': 'in your {count} trade',
+  'mistakes.view.detail.chart.in-all.few': 'in all {count} of your trades',
+  'mistakes.view.detail.chart.in-all.many': 'in all {count} of your trades',
+  'mistakes.view.detail.chart.in-all.other': 'in all {count} of your trades',
+  'mistakes.view.detail.chart.latest': 'Latest',
+  'mistakes.view.detail.chart.average': 'Average',
+  'mistakes.view.detail.chart.average-per-block': 'Average {count}',
+  'mistakes.view.detail.never.title': 'Not tagged on any trade yet',
+  'mistakes.view.detail.never.detail':
+    'Tag a trade with {name} and its record shows here.',
+  'mistakes.view.detail.never.detail-trades':
+    'None of your {count} trades has it. Tag a trade with {name} and its record shows here.',
+  'mistakes.view.detail.stat.clean': 'Clean',
+  'mistakes.view.detail.stat.cost': 'Cost',
+  'mistakes.view.detail.stat.each-time': 'Each time costs',
+  'mistakes.view.detail.stat.since': 'Since last time',
+  'mistakes.view.detail.stat.since.value': '{count} clean',
+  'mistakes.view.detail.stat.with': 'With {name}',
+  'mistakes.view.detail.times.one': '1 time',
+  'mistakes.view.detail.times.other': '{count} times',
+  'mistakes.view.detail.together.title': 'Shows up with',
+  'mistakes.view.detail.together.alone': 'Always on its own.',
+  'mistakes.view.detail.trend.up': 'Happening more',
+  'mistakes.view.detail.trend.down': 'Happening less',
+  'mistakes.view.detail.trend.flat': 'About usual',
+  'mistakes.view.detail.usual.about': 'usually about {count}',
+  'mistakes.view.detail.usual.after': 'usual after {count} trades',
+  'mistakes.view.detail.usual.none': 'usually none',
+  'mistakes.view.detail.usual.range': 'usually {low}–{high}',
+  'mistakes.view.detail.usual.under-one': 'usually less than once',
+  'mistakes.view.detail.action.gallery': 'View screenshots with this mistake',
+  'mistakes.view.ago.trades.zero': 'On the latest trade',
+  'mistakes.view.ago.trades.one': '1 trade ago',
+  'mistakes.view.ago.trades.other': '{count} trades ago',
+  'mistakes.view.ago.days.zero': 'On the latest trading day',
+  'mistakes.view.ago.days.one': '1 trading day ago',
+  'mistakes.view.ago.days.other': '{count} trading days ago',
+  'mistakes.create.title': 'Create Mistake',
+  'mistakes.edit.title': 'Edit Mistake',
+  'mistakes.create.field.name': 'Name',
+  'mistakes.create.placeholder.name': 'Overtrading',
+  'mistakes.create.field.status': 'Status',
+  'mistakes.create.field.color': 'Color',
+  'mistakes.create.field.tags': 'Tags',
+  'mistakes.create.placeholder.tags': 'Discipline, Emotions',
+  'mistakes.create.field.linked-notes': 'Linked notes',
+  'mistakes.create.field.linked-notes-desc':
+    'Attach notes that describe this mistake or how you handle it.',
+  'mistakes.create.linked-notes.add': '+ Link note',
+  'mistakes.create.linked-notes.remove': 'Remove linked note',
+  'mistakes.create.linked-notes.picker-title': 'Choose a note',
+  'mistakes.create.linked-notes.no-notes': 'No markdown notes found.',
+  'mistakes.create.button.create': 'Create Mistake',
+  'mistakes.create.success': 'Mistake "{name}" created',
+  'mistakes.create.error.name-required': 'Mistake name is required',
+  'mistakes.create.error.save': 'Could not save the mistake.',
+  'mistakes.create.error.tag-save-failed':
+    'The tag could not be saved to your global tag list.',
+  'mistakes.edit.button.save': 'Save changes',
+  'mistakes.edit.success': 'Mistake "{name}" updated',
+  'mistakes.edit.delete.button': 'Delete mistake',
+  'mistakes.edit.delete.title': 'Delete mistake',
+  'mistakes.edit.delete.message':
+    'Delete "{name}"? The label is removed from your trades and daily reviews. This cannot be undone.',
+  'mistakes.edit.delete.confirm': 'Delete',
+  'mistakes.edit.delete.success': 'Mistake "{name}" deleted',
+  'mistakes.edit.delete.error': 'Could not delete the mistake.',
 
   'setups.view.summary.aria': 'Setup overview summary',
 
@@ -7943,25 +8386,16 @@ const en = {
   'setups.view.metric.trade-count': 'Trade count',
   'setups.view.metric.share-of-trades': 'Share of trades',
   'setups.view.metric.share-of-trades-value': '{share} of trades',
-  'setups.view.overview.outcome.aria': 'Trades to count',
-  'setups.view.overview.outcome.all': 'All',
-  'setups.view.overview.outcome.wins': 'Wins',
-  'setups.view.overview.outcome.losses': 'Losses',
-  'setups.view.overview.outcome.count.wins': 'Winning trades: {count}',
-  'setups.view.overview.outcome.count.losses': 'Losing trades: {count}',
   'setups.view.overview.outcome.largest': 'Largest',
-  'setups.view.overview.outcome.metric.wins': '{metric} · winning trades',
-  'setups.view.overview.outcome.metric.losses': '{metric} · losing trades',
-  'setups.view.overview.outcome.share.wins': '{share} of winning trades',
-  'setups.view.overview.outcome.share.losses': '{share} of losing trades',
-  'setups.view.overview.outcome.empty.wins':
-    'No winning trades with these setups',
-  'setups.view.overview.outcome.empty.losses':
-    'No losing trades with these setups',
+  'setups.view.overview.outcome.count': '{statuses}: {count}',
+  'setups.view.overview.outcome.metric': '{metric} · {statuses}',
+  'setups.view.overview.outcome.share': '{share} of trades counted',
+  'setups.view.overview.outcome.empty':
+    'No trades with these setups match the Status filter',
   'setups.view.overview.outcome.empty-submessage':
-    'Switch to All to see every trade.',
+    'Clear the Status filter to see every trade.',
   'setups.view.overview.outcome.privacy-submessage':
-    'Turn off Privacy Mode to count winning or losing trades.',
+    'Turn off Privacy Mode to filter the chart by Status.',
   'setups.view.metric.times-seen': 'Times seen',
   'setups.view.times-seen.taken': 'Taken',
   'setups.view.times-seen.missed': 'Missed',
@@ -7983,6 +8417,7 @@ const en = {
   'setups.view.metric.win-rate': 'Win rate',
   'setups.view.metric.profit-factor': 'Profit factor',
   'setups.view.metric.last-traded': 'Last traded',
+  'setups.view.metric.not-in-range': 'No trades in this range',
   'setups.view.metric.expected-value': 'Expected value',
 
   'setups.view.status.active': 'Active',
@@ -8020,7 +8455,7 @@ const en = {
   'setups.view.detail.rules.applying-template': 'Applying template...',
   'setups.view.detail.rules.add-custom': 'Custom rule',
   'setups.view.detail.rules.template-error':
-    'Failed to apply playbook template.',
+    "Couldn't apply the playbook template.",
   'setups.view.detail.rules.template.best-conditions': 'Best Conditions',
   'setups.view.detail.rules.template.entry-criteria': 'Entry Criteria',
   'setups.view.detail.rules.template.invalidation': 'Invalidation',
@@ -8045,7 +8480,7 @@ const en = {
   'setups.view.detail.rules.move-up': 'Move rule up',
   'setups.view.detail.rules.move-down': 'Move rule down',
   'setups.view.detail.rules.delete': 'Delete rule',
-  'setups.view.detail.rules.save-error': 'Failed to save setup rules.',
+  'setups.view.detail.rules.save-error': "Couldn't save the setup rules.",
   'setups.view.detail.rules.validation-label':
     'Add a rule name or delete the blank rule before saving.',
   'setups.view.detail.rules.groups': 'Groups',
@@ -8098,9 +8533,6 @@ const en = {
   'setups.view.detail.brief.health': 'Setup health',
   'setups.view.detail.brief.profile': 'Profile',
   'setups.view.detail.brief.linked-notes': 'Linked notes ({count})',
-  'setups.view.detail.brief.linked-notes-modal.title': 'Linked notes',
-  'setups.view.detail.brief.linked-notes-modal.subtitle':
-    'Notes linked to {name}.',
   'setups.view.detail.brief.screenshots': 'Screenshots ({count})',
   'setups.view.detail.brief.view-all': 'View all',
   'setups.view.detail.brief.no-screenshots': 'No screenshots linked yet.',
@@ -8113,9 +8545,18 @@ const en = {
   'setups.view.detail.brief.health.notes': 'Notes',
   'setups.view.detail.brief.health.screenshots': 'Screenshots',
   'setups.view.detail.brief.health.trades': 'Trades',
-  'setups.view.detail.brief.count.rules': '{count} rules',
-  'setups.view.detail.brief.count.notes': '{count} notes',
-  'setups.view.detail.brief.count.images': '{count} images',
+  'setups.view.detail.brief.count.rules.one': '{count} rule',
+  'setups.view.detail.brief.count.rules.few': '{count} rules',
+  'setups.view.detail.brief.count.rules.many': '{count} rules',
+  'setups.view.detail.brief.count.rules.other': '{count} rules',
+  'setups.view.detail.brief.count.notes.one': '{count} note',
+  'setups.view.detail.brief.count.notes.few': '{count} notes',
+  'setups.view.detail.brief.count.notes.many': '{count} notes',
+  'setups.view.detail.brief.count.notes.other': '{count} notes',
+  'setups.view.detail.brief.count.images.one': '{count} image',
+  'setups.view.detail.brief.count.images.few': '{count} images',
+  'setups.view.detail.brief.count.images.many': '{count} images',
+  'setups.view.detail.brief.count.images.other': '{count} images',
   'setups.view.detail.brief.more': '+{count} more',
 
   'setups.view.detail.brief.profile.direction': 'Direction',
@@ -8126,7 +8567,10 @@ const en = {
   'setups.view.detail.brief.direction.short': 'Short',
   'setups.view.detail.brief.direction.both': 'Both',
   'setups.view.detail.attention.title': 'Needs attention',
-  'setups.view.detail.attention.count': '{count} items',
+  'setups.view.detail.attention.count.one': '{count} item',
+  'setups.view.detail.attention.count.few': '{count} items',
+  'setups.view.detail.attention.count.many': '{count} items',
+  'setups.view.detail.attention.count.other': '{count} items',
   'setups.view.detail.attention.empty': 'No setup issues found.',
   'setups.view.detail.attention.show-more': '+{count} more',
   'setups.view.detail.attention.show-less': 'Show less',
@@ -8184,17 +8628,35 @@ const en = {
     'Restore broker-file imports across vaults and recover missing local trade notes.',
   'trade-sync.source.tradovate.description':
     'Synchronize Tradovate trades in the cloud and project them into this vault.',
-  'trade-sync.tradovate.status-failed': 'Unable to load Tradovate status.',
+  'trade-sync.tradovate.status-failed': "Couldn't load the Tradovate status.",
   'trade-sync.tradovate.last-sync': 'Last sync',
   'trade-sync.tradovate.last-projection': 'Last projection',
   'trade-sync.tradovate.pending-projections': '{count} pending projection(s)',
   'trade-sync.tradovate.pending-acks': '{count} pending local ACK(s)',
   'trade-sync.source.rithmic': 'Rithmic',
+  'trade-sync.sync-stopped.title': 'Sync stopped',
+  'trade-sync.sync-stopped.reconnect': 'Reconnect',
+  'trade-sync.sync-stopped.until-reconnect':
+    "New trades from {connection} won't sync until you reconnect.",
+  'trade-sync.sync-stopped.not-listed':
+    'This account no longer shows at {broker}. If you still use it, reconnect.',
+  'trade-sync.sync-stopped.tradovate.renewal-exhausted':
+    'Tradovate stopped letting Journalit renew its sign-in.',
+  'trade-sync.sync-stopped.tradovate.signed-out':
+    'Tradovate signed Journalit out of your account.',
+  'trade-sync.sync-stopped.ctrader.approve-again':
+    "cTrader needs you to approve Journalit's access again.",
+  'trade-sync.sync-stopped.rithmic.agreements':
+    'Rithmic needs you to accept its agreements. Log in to R|Trader once and accept them.',
+  'trade-sync.sync-stopped.rithmic.invalid-credentials':
+    'Rithmic rejected your saved username or password.',
+  'trade-sync.sync-stopped.rithmic.log-in-again':
+    'Rithmic needs you to log in again.',
   'trade-sync.source.rithmic.description':
     'Synchronize Rithmic trades in the cloud and project them into this vault.',
   'trade-sync.rithmic.plugin-sync-description':
     'Connect Rithmic on Journalit.co, then sync here to write your latest Rithmic activity into this vault.',
-  'trade-sync.rithmic.status-failed': 'Unable to load Rithmic status.',
+  'trade-sync.rithmic.status-failed': "Couldn't load the Rithmic status.",
   'trade-sync.rithmic.status.connecting': 'Connecting',
   'trade-sync.rithmic.status.paused': 'Paused',
   'trade-sync.rithmic.status.waiting-for-accounts': 'Waiting for accounts',
@@ -8248,6 +8710,8 @@ const en = {
     'Rithmic synchronization is disabled for this connection. Manage it on Journalit.co.',
   'trade-sync.rithmic.error.sync-failed':
     'Rithmic synchronization failed. Review the connection on Journalit.co and try again.',
+  'trade-sync.rithmic.error.history-no-data':
+    'Rithmic returned no past trades for this connection, so nothing older was imported. Journalit asks again on the next sync.',
   'trade-sync.rithmic.error.stream-attention':
     'The persistent Rithmic connection needs attention. Refresh its status, then reconcile again.',
   'trade-sync.broker.mapping-unsaved-hint':
@@ -8292,16 +8756,15 @@ const en = {
   'trade-sync.import.account.local-account': 'Journalit account',
   'trade-sync.import.notice.restored': 'Restored {count} imported trade(s).',
 
-  'trade-sync.import.notice.sync-cloud-failed':
-    'Unable to start cloud synchronization.',
+  'trade-sync.import.notice.sync-cloud-failed': "Couldn't start cloud sync.",
   'trade-sync.import.notice.load-failed':
-    'Could not load Trade Import sync status.',
+    "Couldn't load the Trade Import sync status.",
   'trade-sync.import.notice.mapping-failed':
-    'Could not save Trade Import account mapping.',
+    "Couldn't save the Trade Import account mapping.",
   'trade-sync.import.notice.create-account-failed':
-    'Could not create local account.',
+    "Couldn't create the local account.",
   'trade-sync.import.notice.restore-failed':
-    'Could not restore Trade Import account.',
+    "Couldn't restore the Trade Import account.",
   'trade-sync.rate-limit.action.mapping': 'Account mapping',
   'trade-sync.import.notice.rate-limited':
     '{action}: Too many requests. Try again in {seconds}s.',
@@ -8345,7 +8808,7 @@ const en = {
   'session-mode.unplanned.notice.none-running':
     'No unplanned session is running.',
   'session-mode.unplanned.notice.failed':
-    'Could not update the unplanned session. Check the console for details.',
+    "Couldn't update the unplanned session.",
   'session-mode.ended.stat.trades': 'Trades',
   'session-mode.ended.stat.notes': 'Notes',
   'session-mode.ended.stat.gate-checks': 'Gate checks',
@@ -8740,8 +9203,7 @@ const en = {
     'What should future you learn from this chart?',
   'imageGallery.annotation.error.save-failed':
     'Could not save media annotation.',
-  'imageGallery.annotation.error.load-failed':
-    'Could not load media annotation.',
+  'imageGallery.annotation.error.load-failed': "Couldn't load the annotation.",
   'imageGallery.annotation.saving': 'Saving...',
   'settings.gallery-folders.section': 'Media Gallery',
   'settings.gallery-folders.description':
@@ -8751,8 +9213,7 @@ const en = {
   'settings.gallery-folders.remove-aria': 'Remove gallery folder {path}',
   'settings.gallery-folders.not-a-folder':
     'Select a folder rather than a media file.',
-  'settings.gallery-folders.save-failed':
-    'Failed to save gallery folders. Please try again.',
+  'settings.gallery-folders.save-failed': "Couldn't save the gallery folders.",
   'tradelog.guide.gallery-grouping.title': 'Group media by journal entry',
   'tradelog.guide.gallery-grouping.description':
     'Grouped keeps every trade, review, or configured folder together. Individual displays each media item as its own card.',
@@ -9134,7 +9595,7 @@ const en = {
   'account.merge.summary.no-rules':
     "No rules set for {phase} yet. Add your firm's rules in Edit account.",
   'account.merge.notice.title': 'Merged from {accounts}',
-  'account.merge.notice.error': 'Action failed.',
+  'account.merge.notice.error': "Couldn't finish this action.",
   'account.merge.undo.title': 'Undo merge',
   'account.merge.undo.message':
     'Restores the legacy accounts and their trades.',
@@ -9310,8 +9771,8 @@ const en = {
   'trade-handoff.action.open-period': 'Open {period} review',
   'trade-handoff.review.creation-disabled':
     'That review does not exist and automatic review creation is disabled.',
-  'trade-handoff.review.open-failed': 'Could not open that review.',
-  'trade-handoff.trades.open-failed': 'Could not open the Trade Log.',
+  'trade-handoff.review.open-failed': "Couldn't open that review.",
+  'trade-handoff.trades.open-failed': "Couldn't open the Trade Log.",
   'trade-handoff.scope.label':
     'Showing {trades} from the latest operation for {accounts}',
   'trade-handoff.scope.exit': 'Exit operation view',
@@ -9376,7 +9837,7 @@ const en = {
   'sample.notice.removed': 'Sample journal removed.',
   'sample.notice.removed-preserved':
     'Sample journal removed. {count} files without provable ownership were preserved.',
-  'sample.notice.error': 'Sample journal operation failed: {error}',
+  'sample.notice.error': "Couldn't update the sample journal.",
   'command.open-sample-journal': 'Open sample journal',
   'command.exit-sample-journal': 'Exit sample journal',
   'command.reset-sample-journal': 'Reset sample journal',
@@ -9385,6 +9846,9 @@ const en = {
   'actions.value.cleared': 'cleared',
   'actions.trade.set.account_id': 'Account: {value}',
   'actions.trade.set.setup_id': 'Setup: {value}',
+  'actions.trade.set.setup_ids': 'Setups: {value}',
+  'actions.trade.review-answer.set': 'Trade Review answer: {question}',
+  'actions.trade.review-answer.clear': 'Clear Trade Review answer: {question}',
   'actions.trade.set.stop_loss': 'Stop loss: {value}',
   'actions.trade.thesis.set': 'Update thesis',
   'actions.trade.thesis.clear': 'Remove thesis',
@@ -9471,6 +9935,14 @@ const en = {
   'actions.setup.field.playbook': 'playbook',
   'actions.setup.field.rules': 'rules',
   'actions.setup.field.linked_notes': 'linked notes',
+  'actions.mistake.target': 'Mistake {name}',
+  'actions.mistake.update': 'Update: {fields}',
+  'actions.mistake.field.status': 'status',
+  'actions.mistake.field.color': 'color',
+  'actions.mistake.field.tags': 'tags',
+  'actions.mistake.field.plan_items': 'recovery plan',
+  'actions.mistake.field.notes': 'notes',
+  'actions.mistake.field.linked_notes': 'linked notes',
   'actions.trade.set.direction': 'Direction: {value}',
   'actions.trade.set.direct_pnl': 'Direct P&L: {value}',
   'actions.trade.set.commission': 'Commission: {value}',
@@ -9516,6 +9988,7 @@ const en = {
   'actions.trade.create.new-instrument': 'Add {instrument} to the instruments',
   'actions.trade.set-type': 'Change type: {source} to {target}',
   'actions.trade.delete': 'Move the trade note to the trash',
+  'actions.trade.repair-property': 'Repair property: {name}',
   'actions.trade.custom-fields': 'Custom fields: {labels}',
   'actions.custom-field.create': 'Create field {label} ({type})',
   'actions.custom-field.field.label': 'label',
@@ -9530,6 +10003,8 @@ const en = {
   'actions.dashboard-comparison.field.name': 'name',
   'actions.dashboard-comparison.field.a': 'filter A',
   'actions.dashboard-comparison.field.b': 'filter B',
+  'actions.verified-share.revoke':
+    'Withdraw the public verify page for everyone',
   'actions.dashboard-comparison.delete':
     'Remove from the Dashboard filter menu',
   'actions.session-log-tag.create': 'Create tag {short} {label}',
@@ -9661,6 +10136,7 @@ const en = {
   'agent-action.title.trade.update': 'Update trade',
   'agent-action.title.trade.set_type': 'Change trade type',
   'agent-action.title.trade.delete': 'Delete trade',
+  'agent-action.title.trade.repair_properties': 'Repair trade note properties',
   'agent-action.title.review.create': 'Create review',
   'agent-action.title.review.update': 'Update review',
   'agent-action.title.review.add_session_log_entries':
@@ -9693,6 +10169,7 @@ const en = {
   'agent-action.title.mistake.rename': 'Rename mistake',
   'agent-action.title.mistake.merge': 'Merge mistakes',
   'agent-action.title.mistake.delete': 'Delete mistake',
+  'agent-action.title.mistake.update': 'Update mistake page',
   'agent-action.title.account_type.create': 'Create account types',
   'agent-action.title.account_type.rename': 'Rename account type',
   'agent-action.title.account_type.move': 'Move account type',
@@ -9752,6 +10229,7 @@ const en = {
   'agent-action.title.dashboard_comparison.create': 'Save Dashboard comparison',
   'agent-action.title.dashboard_comparison.update':
     'Update Dashboard comparison',
+  'agent-action.title.verified_share.revoke': 'Revoke verified share link',
   'agent-action.title.dashboard_comparison.delete':
     'Delete Dashboard comparison',
   'agent-action.title.session_log_tag.create': 'Create session log tag',
@@ -9786,7 +10264,12 @@ const en = {
   'agent-approval.hide': 'Hide for now',
   'agent-approval.details': 'Details',
   'agent-approval.hide-details': 'Hide details',
-  'agent-approval.approved': 'Approved. Ask the agent to continue.',
+  'agent-approval.applying': 'Approved. Applying…',
+  'agent-approval.applied': 'Approved and applied.',
+  'agent-approval.partially-applied':
+    "Approved, but some changes couldn't be made. The agent can see which.",
+  'agent-approval.failed':
+    "Approved, but the changes couldn't be made. The agent can see why.",
   'agent-approval.denied': "Denied. The agent won't make these changes.",
   'agent-approval.expired': 'That request expired. Ask the agent to try again.',
   'agent-activity.title': 'AI agent activity',
@@ -9930,6 +10413,19 @@ const en = {
   'dashboard.rolling_bias.with_bias': 'With bias',
   'dashboard.rolling_bias.against_bias': 'Against bias',
   'dashboard.rolling_bias.before_period_legend': 'Dashed: earlier trades',
+  'widget.biasPnl.name': 'P&L With vs Against Bias',
+  'widget.biasPnl.description':
+    'Total P&L of trades taken with your bias and of trades taken against it',
+  'dashboard.bias_pnl.tooltip.trades': 'Trades: {count} · Avg {average}',
+  'dashboard.bias_pnl.empty':
+    'No trades with a long or short bias yet. Set your bias in the Daily Bias widget of your daily review.',
+  'widget.bias-check.question': 'How did your bias play out?',
+  'widget.bias-check.outcome.played-out': 'Played out',
+  'widget.bias-check.outcome.mixed': 'Mixed',
+  'widget.bias-check.outcome.not-played-out': "Didn't",
+  'widget.bias-check.row-aria': 'How the bias for {row} played out',
+  'widget.bias-check.save-failed': 'Could not save your answer. Try again.',
+  'templateEditor.widget.option.bias-check': 'Ask if the bias played out',
   'widget.rolling-bias-win-rate.name': 'Rolling Win Rate by Bias',
   'widget.rolling-bias-win-rate.description':
     'Rolling win rate with and against your market bias',
@@ -9959,6 +10455,184 @@ const en = {
   'tradelog.bias.filter.neutral': 'Neutral bias',
   'tradelog.bias.filter.none': 'No bias',
   'filter.menu.market-bias': 'Bias',
+  'form.trade-type.planned': 'Planned Trade',
+  'form.trade-type.planned-desc':
+    'A trade you plan to take. No exits or P&L, and kept out of your stats',
+  'planned-trade.badge': 'Plan',
+  'planned-trade.form.section': 'Plan details',
+  'planned-trade.form.planned-on': 'Planned on',
+  'planned-trade.form.entry': 'Planned entry',
+  'planned-trade.form.entry-placeholder': 'Entry price',
+  'planned-trade.form.size': 'Planned size',
+  'planned-trade.form.size-placeholder': 'Optional',
+  'planned-trade.form.trigger-placeholder':
+    'What has to happen to take this trade?',
+  'planned-trade.trigger': 'Trigger',
+  'planned-trade.metric.entry': 'Entry',
+  'planned-trade.metric.size': 'Size {size}',
+  'planned-trade.metric.stop': 'Stop',
+  'planned-trade.metric.targets': 'Targets',
+  'planned-trade.metric.r': 'Planned R',
+  'planned-trade.metric.r-subtitle': 'to the targets',
+  'planned-trade.metric.reward': 'Reward',
+  'planned-trade.metric.risking': 'risking {amount}',
+  'planned-trade.no-outcome': 'No outcome yet',
+  'planned-trade.reopen': 'Reopen',
+  'planned-trade.pick-in-trade-log': 'Pick trade in Trade Log',
+  'planned-trade.unlink-trade': 'Unlink {trade}',
+  'planned-trade.pick.banner':
+    'Pick the trade for {plan}. Select its row to link it.',
+  'planned-trade.pick.back': 'Back to plan',
+  'planned-trade.pick.back-to-review': 'Back to review',
+  'planned-trade.pick.empty': 'No matching trade yet',
+  'planned-trade.pick.empty-hint':
+    "Only unlinked trades with this plan's ticker and side since its date are shown. Add the trade below and it is linked to this plan.",
+  'planned-trade.pick.add-trade': 'Add trade',
+  'planned-trade.pick.show-all-unlinked': 'Show all unlinked trades',
+  'planned-trade.pick.link-failed': "Couldn't link the trade.",
+  'planned-trade.pick.plan-missing':
+    'The plan was deleted, so the trade was not linked.',
+  'planned-trade.pick.empty-all-hint':
+    'You have no unlinked trades. Add the trade below and it is linked to this plan.',
+  'planned-trade.pick.already-linked':
+    '{trade} is already linked to another plan. Open that plan and remove the link on its plan bar first.',
+  'planned-trade.notice.linked': 'Linked {trade} to the plan',
+  'planned-trade.linked.missed': 'Missed trade',
+  'planned-trade.status.open': 'Open',
+  'planned-trade.status.taken': 'Taken',
+  'planned-trade.status.missed': 'Missed',
+  'planned-trade.status.not-triggered': "Didn't trigger",
+  'planned-trade.status.cancelled': 'Cancelled',
+  'planned-trade.status.not-triggered-short': 'No trigger',
+  'tradelog.planned-pnl': 'Planned reward',
+  'planned-trade.notice.created': 'Plan created',
+  'planned-trade.notice.updated': 'Plan updated',
+  'planned-trade.notice.updated-unlinked':
+    'Plan updated, but {count} linked trade(s) still link to its old note. Relink them from the trade.',
+  'planned-trade.notice.outcome-failed': "Couldn't set the outcome.",
+  'planned-trade.validation.date-required':
+    'Choose the day this plan was written',
+  'planned-trade.validation.size-needed':
+    'Enter a planned size to close stops or targets by size',
+  'planned-trade.validation.stop-below-entry':
+    'Put the stop below the planned entry for a long',
+  'planned-trade.validation.stop-above-entry':
+    'Put the stop above the planned entry for a short',
+  'planned-trade.validation.target-above-entry':
+    'Put the target above the planned entry for a long',
+  'planned-trade.validation.target-below-entry':
+    'Put the target below the planned entry for a short',
+  'planned-trade.button.add': 'Add Plan',
+  'planned-trade.button.update': 'Update Plan',
+  'tradelog.type.planned': 'Planned',
+  'filter.plan.linked': 'Linked to a plan',
+  'filter.menu.plan-outcome': 'Plan outcome',
+  'planned-trade.plan': 'Plan',
+  'planned-trade.plan-field-desc':
+    'Link a trade to the planned trade it carries out.',
+  'planned-trade.no-plan': 'No plan',
+  'planned-trade.deleted-plan-option': '{name} (deleted)',
+  'planned-trade.notice.link-failed': "Saved, but couldn't link the plan.",
+  'planned-trade.vs.title': 'Plan vs execution',
+  'planned-trade.vs.desc': 'A linked plan beside what the trade did.',
+  'planned-trade.vs.actual': 'Actual',
+  'planned-trade.vs.difference': 'Difference',
+  'planned-trade.vs.plan-charts': 'Plan charts · {count}',
+  'planned-trade.vs.plan-chart-alt': 'Plan chart {n}',
+  'planned-trade.vs.charts': 'Charts',
+  'planned-trade.vs.more-charts': 'Show {count} more plan charts',
+  'planned-trade.vs.plan-deleted':
+    'The linked plan was deleted, so its charts and the plan comparison no longer show here.',
+  'planned-trade.vs.remove-link': 'Remove link',
+  'planned-trade.notice.unlink-failed': "Couldn't remove the plan link.",
+  'planned-trade.vs.as-planned': 'As planned',
+  'planned-trade.vs.different': 'Different',
+  'planned-trade.vs.target': 'Target',
+  'planned-trade.vs.target-n': 'Target {n}',
+  'planned-trade.vs.size': 'Size',
+  'planned-trade.vs.result': 'Result',
+  'planned-trade.vs.above-plan': '{amount} above plan',
+  'planned-trade.vs.below-plan': '{amount} below plan',
+  'agent-action.title.trade.create_plan': 'Create planned trade',
+  'agent-action.title.trade.set_plan_outcome': 'Set planned trade outcome',
+  'agent-action.title.trade.update-plan': 'Update planned trade',
+  'agent-action.title.trade.delete-plan': 'Delete planned trade',
+  'actions.trade.create-plan': 'Plan {direction} {instrument} for {date}',
+  'actions.trade.plan-outcome': 'Outcome: {outcome}',
+  'actions.trade.delete-plan': 'Move the plan note to the trash',
+  'actions.trade.set.plan_date': 'Plan date: {value}',
+  'actions.trade.set.trigger': 'Trigger: {value}',
+  'actions.trade.set.planned_entry': 'Planned entry: {value}',
+  'actions.trade.set.planned_size': 'Planned size: {value}',
+  'actions.trade.set.plan_trade_id': 'Plan: {value}',
+  'agent.notice.unreadable-trade-note-at':
+    'Journalit AI tools skip the trade note "{note}": its properties are not valid YAML at line {line} ({field}). Fix that line to include the trade again. Or ask your AI agent to repair it.',
+  'agent.notice.unreadable-trade-note':
+    'Journalit AI tools skip the trade note "{note}": its properties are not valid YAML. Fix them to include the trade again. Or ask your AI agent to repair it.',
+  'agent.notice.duplicate-trade-property':
+    'Journalit AI tools skip the trade note "{note}": its property "{field}" appears more than once (line {line}). Keep the last value to repair it, or remove the extra line yourself.',
+  'agent.notice.trade-note-problems.title.one':
+    "{count} trade note can't be read",
+  'agent.notice.trade-note-problems.title.few':
+    "{count} trade notes can't be read",
+  'agent.notice.trade-note-problems.title.many':
+    "{count} trade notes can't be read",
+  'agent.notice.trade-note-problems.title.other':
+    "{count} trade notes can't be read",
+  'agent.notice.trade-note-problems.duplicate': '{field} listed more than once',
+  'agent.notice.trade-note-problems.unreadable': "Properties can't be read",
+  'agent.notice.trade-note-problems.unreadable-at':
+    'Invalid property on line {line}',
+  'agent.notice.trade-note-problems.fix': 'Fix',
+  'agent.notice.trade-note-problems.fix-all': 'Fix all',
+  'agent.notice.trade-note-problems.open': 'Open',
+  'agent.notice.trade-note-problems.fix-aria':
+    'Fix "{note}" by keeping the last value',
+  'agent.notice.trade-note-problems.open-aria': 'Open "{note}"',
+  'agent.notice.trade-note-problems.fix-failed': "Couldn't fix, open the note",
+  'filter.modal.review-status.skipped': 'Review skipped',
+  'tradelog.batch.skip-review.label': 'Skip review',
+  'tradelog.batch.skip-review.aria': 'Skip review for the selected trades',
+  'tradelog.batch.skipping-review': 'Skipping...',
+  'tradelog.batch.mark-unreviewed.label': 'Mark unreviewed',
+  'tradelog.batch.mark-unreviewed.aria':
+    'Mark the selected skipped trades unreviewed',
+  'tradelog.batch.skip-review-confirm.title.one':
+    'Skip review for {count} trade?',
+  'tradelog.batch.skip-review-confirm.title.few':
+    'Skip review for {count} trades?',
+  'tradelog.batch.skip-review-confirm.title.many':
+    'Skip review for {count} trades?',
+  'tradelog.batch.skip-review-confirm.title.other':
+    'Skip review for {count} trades?',
+  'tradelog.batch.skip-review-confirm.message':
+    'They leave the unreviewed list and review counts. They stay in the Trade Log, stats and dashboards.',
+  'notice.undo': 'Undo',
+  'notice.skip-review.one': 'Skipped review for {count} trade.',
+  'notice.skip-review.few': 'Skipped review for {count} trades.',
+  'notice.skip-review.many': 'Skipped review for {count} trades.',
+  'notice.skip-review.other': 'Skipped review for {count} trades.',
+  'notice.mark-unreviewed.one': '{count} trade marked unreviewed.',
+  'notice.mark-unreviewed.few': '{count} trades marked unreviewed.',
+  'notice.mark-unreviewed.many': '{count} trades marked unreviewed.',
+  'notice.mark-unreviewed.other': '{count} trades marked unreviewed.',
+  'notice.error.skip-review': "Couldn't skip the review.",
+  'notice.error.mark-unreviewed': "Couldn't mark the trades as unreviewed.",
+  'actions.trade.review-skipped.skip': 'Skip review',
+  'actions.trade.review-skipped.unskip': 'Mark unreviewed (no longer skipped)',
+  'plan-feature.unlimited-trades-accounts': 'Unlimited trades & accounts',
+  'plan-feature.analytics': 'Analytics dashboard',
+  'plan-feature.manual-entry': 'Manual trade entry',
+  'plan-feature.mcp-free': '100 MCP tool calls / month',
+  'plan-feature.trade-sync': 'Automatic Trade Sync for supported brokers',
+  'plan-feature.trade-import': 'Trade Import for broker exports and statements',
+  'plan-feature.economic-calendar':
+    'Economic Calendar with weekly event imports',
+  'plan-feature.multi-account-sync': 'Multi-account sync support',
+  'plan-feature.priority-support': 'Priority support',
+  'plan-feature.mcp-pro': '1,000 MCP tool calls / month',
+  'plan-feature.ai-csv-mapping': 'AI CSV Mapping',
+  'plan-feature.verified-pnl': 'Verified P&L badge and share links',
 };
 
 export type TranslationKey = keyof typeof en;

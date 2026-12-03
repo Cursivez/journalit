@@ -11,6 +11,7 @@ import {
 } from '../../reviews/keyLevelGroups';
 import type { ActionInput } from '../ActionTypes';
 import { canonicalMarketBias } from '../../agent/reviews/AgentReviewContent';
+import { withSavedMarketBiasOutcomes } from '../../reviews/marketBias';
 
 type ReviewUpdateInput = ActionInput<'review.update'>;
 type ReviewContent = ReviewUpdateInput['content'];
@@ -56,7 +57,10 @@ function applied(
     marketBias:
       content.market_bias === undefined
         ? review.marketBias
-        : (canonicalMarketBias(content.market_bias) ?? review.marketBias),
+        : withSavedMarketBiasOutcomes(
+            review.marketBias,
+            canonicalMarketBias(content.market_bias) ?? review.marketBias
+          ),
     grades: {
       mental:
         content.grades?.mental === undefined

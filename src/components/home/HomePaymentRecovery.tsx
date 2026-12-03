@@ -11,7 +11,6 @@ interface HomeGreetingSubtitleProps {
   subtitle: string;
 }
 
-
 export const HomeGreetingSubtitle: React.FC<HomeGreetingSubtitleProps> = ({
   plugin,
   subtitle,

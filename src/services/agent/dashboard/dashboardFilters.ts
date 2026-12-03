@@ -368,7 +368,12 @@ export async function wireSideFromDashboard(
   
   set(
     'trade_types',
-    nonEmpty(side.tradeTypes.filter((type) => type !== 'all'))
+    nonEmpty(
+      side.tradeTypes.filter(
+        (type): type is 'regular' | 'missed' | 'backtest' =>
+          type !== 'all' && type !== 'planned'
+      )
+    )
   );
   set('review_status', nonEmpty(side.reviewStatus));
   set('ratings', nonEmpty(side.ratings));

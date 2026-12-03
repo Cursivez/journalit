@@ -1,5 +1,3 @@
-
-
 import {
   App,
   TFile,
@@ -38,7 +36,7 @@ import {
   SetupNoteFormatError,
 } from './setupReadErrors';
 import { SetupMetricsCalculator } from './metrics';
-import { SetupNoteChangeFeed } from './SetupNoteChangeFeed';
+import { NoteEntityChangeFeed } from '../noteEntity/NoteEntityChangeFeed';
 import { TradeService } from '../trade/TradeService';
 import { eventBus } from '../events/EventBus';
 import { type PreviousTagAssignments } from '../options/CustomOptionsService';
@@ -54,7 +52,35 @@ import {
 } from '../../utils/fileMutation';
 import { getSetupHistoryDateRange } from './setupHistoryRange';
 import { normalizeLabelColor, type LabelColor } from '../../types/labelColor';
-import { normalizeSetupKey } from './setupIdentity';
+import { normalizeEntityKey } from '../noteEntity/entityKey';
+import {
+  ensureWarningAfterTitle,
+  extractTitle,
+  getNoteTimestamps,
+  getSectionContent,
+  hasFrontmatterMarker,
+  matchFrontmatterBlock,
+  mergeFrontmatter,
+  mergeKeyValueList,
+  parseKeyValueList,
+  parseStringList,
+  parseWikiLinks,
+  replaceSection,
+  replaceTitle,
+  serializeStringList,
+  serializeWikiLinkLines,
+  stripFrontmatter,
+} from '../noteEntity/markdownNote';
+import {
+  ensureFolder,
+  getRenamedNotePath,
+  getUniqueNotePath,
+  isMarkedNoteFile,
+  isPathInFolder,
+  pathsIntersect,
+} from '../noteEntity/noteEntityFiles';
+import { collectLabelsFromRecord } from '../noteEntity/labels';
+import { MutationQueue, whenQueuesSettled } from '../noteEntity/mutationQueue';
 import { SETUP_FRONTMATTER_KEY } from './constants';
 import {
   getSampleEntityId,
@@ -81,15 +107,9 @@ import type { SetupTradeOutcomeClassifier } from './setupTradeOutcome';
 import type { SetupTradeType } from './setupTradeTypes';
 
 const SETUPS_FOLDER_NAME = 'Setups';
-const FRONTMATTER_BLOCK_PATTERN = /^---\r?\n([\s\S]*?)\r?\n---/;
-const SETUP_MARKER_LINE_PATTERN = new RegExp(
-  `^${SETUP_FRONTMATTER_KEY}:\\s*true\\s*$`,
-  'm'
-);
-const SETUP_MARKER_KEY_PATTERN = new RegExp(`^${SETUP_FRONTMATTER_KEY}\\s*:`);
-const FRONTMATTER_TAGS_KEY_PATTERN = /^(?:tags|'tags'|"tags")\s*:/;
 const SETUP_WARNING =
   '==⚠ This is a Journalit Setup file. Journalit opens it in the Setup view by default. If you are reading this as markdown, use the note menu / pane details menu and choose “Open as Journalit Setup” to return to the setup editor. This markdown exists for portability, search, and manual reference; create and edit setups through Journalit’s Setups view. ⚠==';
+
 interface SetupFileRecord {
   file: TFile;
   setup: Setup;
@@ -105,105 +125,13 @@ interface SetupDiscoveryOptions {
   readFromDisk?: boolean;
 }
 
-interface MarkdownSection {
-  heading: string;
-  level: number;
-  startLine: number;
-  contentStartLine: number;
-  endLine: number;
-}
-
-function matchFrontmatterBlock(content: string): RegExpMatchArray | null {
-  return content.match(FRONTMATTER_BLOCK_PATTERN);
-}
-
-interface FlowCollectionScan {
-  endIndex?: number;
-  nodeProperties: string[];
-}
-
-function scanFlowCollection(
-  lines: string[],
-  keyLineIndex: number
-): FlowCollectionScan {
-  let squareDepth = 0;
-  let curlyDepth = 0;
-  let quote: 'single' | 'double' | undefined;
-  let collectionStarted = false;
-  const nodeProperties: string[] = [];
-  const keyValueStartIndex = lines[keyLineIndex].indexOf(':') + 1;
-
-  for (let lineIndex = keyLineIndex; lineIndex < lines.length; lineIndex += 1) {
-    const line = lines[lineIndex];
-    const startIndex = lineIndex === keyLineIndex ? keyValueStartIndex : 0;
-
-    for (let index = startIndex; index < line.length; index += 1) {
-      const character = line[index];
-      if (!collectionStarted) {
-        if (/\s/.test(character)) continue;
-        if (character === '#') break;
-        if (character === '&' || character === '!') {
-          const propertyStart = index;
-          while (index + 1 < line.length && !/\s/.test(line[index + 1])) {
-            index += 1;
-          }
-          nodeProperties.push(line.slice(propertyStart, index + 1));
-          continue;
-        }
-        if (character !== '[' && character !== '{') {
-          return { nodeProperties };
-        }
-      }
-      if (quote === 'single') {
-        if (character === "'") {
-          if (line[index + 1] === "'") index += 1;
-          else quote = undefined;
-        }
-        continue;
-      }
-      if (quote === 'double') {
-        if (character === '\\') index += 1;
-        else if (character === '"') quote = undefined;
-        continue;
-      }
-      if (character === '#') break;
-      if (character === "'") {
-        quote = 'single';
-        continue;
-      }
-      if (character === '"') {
-        quote = 'double';
-        continue;
-      }
-      if (character === '[') {
-        squareDepth += 1;
-        collectionStarted = true;
-      } else if (character === ']') {
-        squareDepth -= 1;
-      } else if (character === '{') {
-        curlyDepth += 1;
-        collectionStarted = true;
-      } else if (character === '}') {
-        curlyDepth -= 1;
-      }
-
-      if (collectionStarted && squareDepth === 0 && curlyDepth === 0) {
-        return { endIndex: lineIndex, nodeProperties };
-      }
-    }
-  }
-
-  return { nodeProperties };
-}
-
-
 export class SetupService extends CustomDataService {
   private metricsCalculator: SetupMetricsCalculator;
   private materializePromise: Promise<void> | null = null;
   private legacyMigrationPromise: Promise<void> | null = null;
-  private mutationQueue: Promise<void> = Promise.resolve();
+  private mutationQueue = new MutationQueue();
   private setupRecordsGeneration = 0;
-  private noteChangeFeed: SetupNoteChangeFeed | null = null;
+  private noteChangeFeed: NoteEntityChangeFeed | null = null;
 
   constructor(
     app: App,
@@ -227,8 +155,8 @@ export class SetupService extends CustomDataService {
         if (!(file instanceof TFolder)) return;
         const setupsFolderPath = this.getSetupsFolderPath();
         if (
-          !this.pathsIntersect(file.path, setupsFolderPath) &&
-          !this.pathsIntersect(oldPath, setupsFolderPath)
+          !pathsIntersect(file.path, setupsFolderPath) &&
+          !pathsIntersect(oldPath, setupsFolderPath)
         ) {
           return;
         }
@@ -237,9 +165,11 @@ export class SetupService extends CustomDataService {
       })
     );
     this.noteChangeFeed?.stop();
-    const feed = new SetupNoteChangeFeed(this.app, {
-      isSetupNotePath: (path) =>
-        path.endsWith('.md') && this.isPathInSetupsFolder(path),
+    const feed = new NoteEntityChangeFeed(this.app, {
+      event: 'setup:changed',
+      isEntityNotePath: (path) =>
+        path.endsWith('.md') &&
+        isPathInFolder(path, this.getSetupsFolderPath()),
       whenWritesSettled: () => this.whenSetupNoteWritesSettled(),
     });
     this.noteChangeFeed = feed;
@@ -253,19 +183,18 @@ export class SetupService extends CustomDataService {
     await super.cleanup();
   }
 
-  
   protected override cachedQueriesDependingOn(
     path: string,
     _frontmatter: FrontMatterCache | undefined
   ): CachedQueryDependency {
-    return this.isPathInSetupsFolder(path) ? 'all' : null;
+    return isPathInFolder(path, this.getSetupsFolderPath()) ? 'all' : null;
   }
 
   public getAllSetupMetricsFromTradeData(
     setups: Setup[],
     tradeData: Array<Record<string, unknown>>,
     classifyOutcome: SetupTradeOutcomeClassifier,
-    outcome: SetupOutcomeScope = 'all',
+    outcome: SetupOutcomeScope = [],
     tradeTypes?: ReadonlySet<SetupTradeType>
   ): SetupMetricsResult {
     return this.metricsCalculator.calculateMetricsForSetupsFromTradeData(
@@ -277,7 +206,6 @@ export class SetupService extends CustomDataService {
     );
   }
 
-  
   public async listSetups(filter?: SetupFilter): Promise<Setup[]> {
     await this.materializeTradeSetups();
     const { records, errors } = await this.discoverSetupFileRecords();
@@ -294,7 +222,6 @@ export class SetupService extends CustomDataService {
     );
   }
 
-  
   public async listExistingSetups(filter?: SetupFilter): Promise<Setup[]> {
     const records = await this.listSetupFileRecords();
     return this.filterSetups(
@@ -329,7 +256,6 @@ export class SetupService extends CustomDataService {
     }
   }
 
-  
   public async readExistingSetupDefinitionsStrict(): Promise<Setup[]> {
     try {
       const discovery = await this.discoverSetupFileRecords({
@@ -353,7 +279,7 @@ export class SetupService extends CustomDataService {
   public async ensureAgentEntityIds(
     setupNames: readonly string[]
   ): Promise<ReadonlyMap<string, string | null>> {
-    return this.runMutationExclusive(async () => {
+    return this.mutationQueue.run(async () => {
       try {
         return await this.ensureAgentEntityIdsNow(setupNames);
       } catch (error) {
@@ -362,19 +288,17 @@ export class SetupService extends CustomDataService {
     });
   }
 
-  
   public async getSetupLabelColors(): Promise<Record<string, LabelColor>> {
     const records = await this.listSetupFileRecords();
     const colors: Record<string, LabelColor> = {};
     for (const { setup } of records) {
       if (setup.color) {
-        colors[normalizeSetupKey(setup.name)] = setup.color;
+        colors[normalizeEntityKey(setup.name)] = setup.color;
       }
     }
     return colors;
   }
 
-  
   public async getSetupById(id: string): Promise<Setup | null> {
     validateSetupId(id);
     await this.materializeTradeSetups();
@@ -383,24 +307,21 @@ export class SetupService extends CustomDataService {
       records.find(
         ({ setup }) =>
           setup.id === id ||
-          normalizeSetupKey(setup.id) === normalizeSetupKey(id)
+          normalizeEntityKey(setup.id) === normalizeEntityKey(id)
       )?.setup ?? null
     );
   }
 
-  
   public async resolveSetupRef(raw: string): Promise<SetupRefResolution> {
     await this.materializeTradeSetups();
     return this.resolveSetupRefFromSetups(raw, await this.listSetups());
   }
 
-  
   public async listUnmanagedSetupLabels(): Promise<string[]> {
     await this.materializeTradeSetups();
     return [];
   }
 
-  
   public async convertUnmanagedSetupLabel(
     label: string,
     data: ConvertUnmanagedSetupLabelData = {}
@@ -424,7 +345,7 @@ export class SetupService extends CustomDataService {
 
   public async createSetup(inputData: SetupData): Promise<Setup> {
     const snapshot = structuredClone(inputData);
-    return this.runMutationExclusive(() => this.createSetupNow(snapshot));
+    return this.mutationQueue.run(() => this.createSetupNow(snapshot));
   }
 
   private async createSetupNow(inputData: SetupData): Promise<Setup> {
@@ -448,7 +369,7 @@ export class SetupService extends CustomDataService {
     }
 
     const folder = await this.ensureSetupFolder();
-    const filePath = this.getUniqueSetupFilePath(folder.path, name);
+    const filePath = getUniqueNotePath(this.app, folder.path, name, 'Setup');
     return this.runWithTagAssignments(data.tags ?? [], async () => {
       await this.app.vault.create(filePath, this.serializeNewSetup(data));
       try {
@@ -463,8 +384,6 @@ export class SetupService extends CustomDataService {
         this.publishChanged('created', setup);
         return setup;
       } catch (error) {
-        
-        
         const failures = [error];
         try {
           await this.clearCache();
@@ -484,7 +403,7 @@ export class SetupService extends CustomDataService {
     data: Partial<SetupData>
   ): Promise<Setup> {
     const snapshot = structuredClone(data);
-    return this.runMutationExclusive(() => this.updateSetupNow(id, snapshot));
+    return this.mutationQueue.run(() => this.updateSetupNow(id, snapshot));
   }
 
   private async updateSetupNow(
@@ -505,7 +424,9 @@ export class SetupService extends CustomDataService {
       record.file
     );
     const existing = this.parseSetupMutationTarget(record.file, currentContent);
-    if (normalizeSetupKey(existing.id) !== normalizeSetupKey(record.setup.id)) {
+    if (
+      normalizeEntityKey(existing.id) !== normalizeEntityKey(record.setup.id)
+    ) {
       throw new Error(
         'Setup changed before the update. Refresh it before retrying.'
       );
@@ -531,7 +452,7 @@ export class SetupService extends CustomDataService {
       const duplicate = (await this.listSetupFileRecords()).find(
         ({ file, setup }) =>
           file.path !== record.file.path &&
-          normalizeSetupKey(setup.name) === normalizeSetupKey(nextName)
+          normalizeEntityKey(setup.name) === normalizeEntityKey(nextName)
       );
       if (duplicate) {
         throw new Error(`Setup already exists: ${nextName}`);
@@ -574,7 +495,8 @@ export class SetupService extends CustomDataService {
           }
 
           if (nextName !== existing.name) {
-            const newPath = this.getRenamedSetupPath(
+            const newPath = getRenamedNotePath(
+              this.app,
               record.file.path,
               nextName
             );
@@ -723,7 +645,6 @@ export class SetupService extends CustomDataService {
     return setup;
   }
 
-  
   public async getSetupNoteRevision(
     id: string
   ): Promise<{ path: string; revision: string }> {
@@ -732,12 +653,11 @@ export class SetupService extends CustomDataService {
     return { path: record.file.path, revision: await contentRevision(content) };
   }
 
-  
   public async deleteSetup(
     id: string,
     guard?: { revision: string; unreferenced: boolean }
   ): Promise<void> {
-    return this.runMutationExclusive(() => this.deleteSetupNow(id, guard));
+    return this.mutationQueue.run(() => this.deleteSetupNow(id, guard));
   }
 
   private async deleteSetupNow(
@@ -752,11 +672,10 @@ export class SetupService extends CustomDataService {
     const record = await this.requireSetupFileRecord(id);
     const path = record.file.path;
     const content = await readFileContentForMutation(this.app, record.file);
-    
     if (guard && (await contentRevision(content)) !== guard.revision)
       throw new SetupChangedError();
     const setup = this.parseSetupMutationTarget(record.file, content);
-    if (normalizeSetupKey(setup.id) !== normalizeSetupKey(record.setup.id))
+    if (normalizeEntityKey(setup.id) !== normalizeEntityKey(record.setup.id))
       throw new Error(
         'Setup changed before deletion. Refresh it before retrying.'
       );
@@ -791,8 +710,6 @@ export class SetupService extends CustomDataService {
       let trashAttempted = false;
       try {
         const current = await requireCurrentTarget();
-        
-        
         trashAttempted = true;
         await this.app.fileManager.trashFile(current);
       } catch (error) {
@@ -806,21 +723,15 @@ export class SetupService extends CustomDataService {
               current
             );
             if (trashAttempted) {
-              
-              
-              
-              
               canRestore = currentContent === content;
             } else {
-              
-              
               const remaining = this.parseSetupMutationTarget(
                 current,
                 currentContent
               );
               canRestore =
-                normalizeSetupKey(remaining.id) ===
-                  normalizeSetupKey(setup.id) &&
+                normalizeEntityKey(remaining.id) ===
+                  normalizeEntityKey(setup.id) &&
                 remaining.agentEntityId === setup.agentEntityId;
             }
           }
@@ -885,15 +796,8 @@ export class SetupService extends CustomDataService {
     return this.listSetups(filter);
   }
 
-  public async isSetupFile(file: TFile): Promise<boolean> {
-    const normalized = normalizePath(file.path);
-    if (!normalized.endsWith('.md')) return false;
-
-    const cache = this.app.metadataCache.getFileCache(file);
-    if (cache?.frontmatter?.[SETUP_FRONTMATTER_KEY]) return true;
-
-    const content = await this.app.vault.cachedRead(file);
-    return this.hasSetupFrontmatterMarker(content);
+  public isSetupFile(file: TFile): Promise<boolean> {
+    return isMarkedNoteFile(this.app, file, SETUP_FRONTMATTER_KEY);
   }
 
   public async getSetupByFilePath(path: string): Promise<Setup | null> {
@@ -911,38 +815,20 @@ export class SetupService extends CustomDataService {
     discoveryOptions: SetupDiscoveryOptions = {}
   ): Promise<void> {
     if (this.materializePromise) return this.materializePromise;
-    this.materializePromise = this.runMutationExclusive(() =>
-      this.materializeTradeSetupsNow(discoveryOptions)
-    ).finally(() => {
-      this.materializePromise = null;
-    });
+    this.materializePromise = this.mutationQueue
+      .run(() => this.materializeTradeSetupsNow(discoveryOptions))
+      .finally(() => {
+        this.materializePromise = null;
+      });
     return this.materializePromise;
   }
 
-  private runMutationExclusive<T>(operation: () => Promise<T>): Promise<T> {
-    const result = this.mutationQueue.then(operation, operation);
-    this.mutationQueue = result.then(
-      () => undefined,
-      () => undefined
-    );
-    return result;
-  }
-
-  
-  private async whenSetupNoteWritesSettled(): Promise<void> {
+  private whenSetupNoteWritesSettled(): Promise<void> {
     const options = this.plugin?.optionsService;
-    for (;;) {
-      const setupWrites = this.mutationQueue;
-      const optionWrites = options?.queuedMutations();
-      await Promise.all([setupWrites, optionWrites]);
-      if (
-        setupWrites === this.mutationQueue &&
-        optionWrites === options?.queuedMutations()
-      ) {
-        break;
-      }
-    }
-    await new Promise<void>((resolve) => window.setTimeout(resolve, 0));
+    return whenQueuesSettled(() => [
+      this.mutationQueue.queued(),
+      options?.queuedMutations(),
+    ]);
   }
 
   private runWithTagAssignments<T>(
@@ -1009,7 +895,6 @@ export class SetupService extends CustomDataService {
     );
   }
 
-  
   public migrateLegacySetupOptions(): Promise<void> {
     this.legacyMigrationPromise ??=
       this.runLegacySetupOptionsMigration().finally(() => {
@@ -1023,7 +908,7 @@ export class SetupService extends CustomDataService {
     if (!optionsService) return;
 
     await optionsService.migrateLegacySetupOptions((names) =>
-      this.runMutationExclusive(async () => {
+      this.mutationQueue.run(async () => {
         if (this.getJournalMutationContext() !== 'real') return false;
         return this.createMissingSetupNotes(
           [...names, ...(await this.collectSetupLabels())],
@@ -1033,12 +918,11 @@ export class SetupService extends CustomDataService {
     );
   }
 
-  
   public async ensureSetup(label: string): Promise<Setup> {
     const name = label.trim();
     if (!name) throw new Error('Setup label is required');
 
-    return this.runMutationExclusive(async () => {
+    return this.mutationQueue.run(async () => {
       const resolution = this.resolveSetupRefFromSetups(
         name,
         (await this.listSetupFileRecordsWithoutMaterialization()).map(
@@ -1055,7 +939,6 @@ export class SetupService extends CustomDataService {
     });
   }
 
-  
   private async createMissingSetupNotes(
     labels: readonly string[],
     mutationContext: Exclude<DemoJournalMutationContext, 'deferred'>,
@@ -1066,13 +949,13 @@ export class SetupService extends CustomDataService {
       [
         ...discovery.records.map((record) => record.setup.name),
         ...discovery.rejectedNames,
-      ].map(normalizeSetupKey)
+      ].map(normalizeEntityKey)
     );
 
     const namesToCreate: string[] = [];
     for (const label of labels) {
       const name = label.trim();
-      const normalizedName = normalizeSetupKey(name);
+      const normalizedName = normalizeEntityKey(name);
       if (!name || existingNames.has(normalizedName)) continue;
       existingNames.add(normalizedName);
       namesToCreate.push(name);
@@ -1080,8 +963,6 @@ export class SetupService extends CustomDataService {
     if (namesToCreate.length === 0) return true;
 
     const folder = await this.ensureSetupFolder();
-    
-    
     const createdFilePaths = await namesToCreate.reduce<Promise<string[]>>(
       async (previousPaths, name) => {
         const paths = await previousPaths;
@@ -1092,7 +973,12 @@ export class SetupService extends CustomDataService {
           name,
           playbookMarkdown: '',
         });
-        const filePath = this.getUniqueSetupFilePath(folder.path, name);
+        const filePath = getUniqueNotePath(
+          this.app,
+          folder.path,
+          name,
+          'Setup'
+        );
         await this.app.vault.create(filePath, this.serializeNewSetup(data));
         await this.recordSetupOwnership(filePath, ownership);
         return [...paths, filePath];
@@ -1116,16 +1002,6 @@ export class SetupService extends CustomDataService {
       });
     }
     return createdFilePaths.length === namesToCreate.length;
-  }
-
-  private pathsIntersect(path: string, folderPath: string): boolean {
-    const candidate = normalizePath(path).replace(/\/$/, '');
-    const folder = normalizePath(folderPath).replace(/\/$/, '');
-    return (
-      candidate === folder ||
-      candidate.startsWith(`${folder}/`) ||
-      folder.startsWith(`${candidate}/`)
-    );
   }
 
   private async listSetupFileRecords(): Promise<SetupFileRecord[]> {
@@ -1153,7 +1029,7 @@ export class SetupService extends CustomDataService {
     const setupFolderPath = this.getSetupsFolderPath();
     const files = this.app.vault
       .getMarkdownFiles()
-      .filter((file) => this.isPathInSetupsFolder(file.path, setupFolderPath));
+      .filter((file) => isPathInFolder(file.path, setupFolderPath));
 
     const results = await Promise.all(
       files.map(async (file) => {
@@ -1164,7 +1040,7 @@ export class SetupService extends CustomDataService {
           const isSetup =
             content === undefined
               ? await this.isSetupFile(file)
-              : this.hasSetupFrontmatterMarker(content);
+              : hasFrontmatterMarker(content, SETUP_FRONTMATTER_KEY);
           if (!isSetup) {
             return { record: null, error: undefined };
           }
@@ -1186,8 +1062,7 @@ export class SetupService extends CustomDataService {
           try {
             const content = await this.app.vault.cachedRead(file);
             rejectedName =
-              this.extractTitle(this.stripFrontmatter(content)) ||
-              file.basename;
+              extractTitle(stripFrontmatter(content)) || file.basename;
           } catch {
             // intentional
           }
@@ -1225,10 +1100,10 @@ export class SetupService extends CustomDataService {
 
   private async requireSetupFileRecord(id: string): Promise<SetupFileRecord> {
     const records = await this.listSetupFileRecords();
-    const normalized = normalizeSetupKey(id);
+    const normalized = normalizeEntityKey(id);
     const record = records.find(
       ({ setup }) =>
-        setup.id === id || normalizeSetupKey(setup.name) === normalized
+        setup.id === id || normalizeEntityKey(setup.name) === normalized
     );
     if (!record) throw new Error(`Setup not found: ${id}`);
     return record;
@@ -1311,7 +1186,6 @@ export class SetupService extends CustomDataService {
 
     const completedWrites: typeof writes = [];
     try {
-      
       for (const write of writes) {
         const latestContent = await readFileContentForMutation(
           this.app,
@@ -1337,7 +1211,6 @@ export class SetupService extends CustomDataService {
       }
     } catch {
       let rollbackIncomplete = false;
-      
       for (const write of completedWrites.reverse()) {
         try {
           const latestContent = await readFileContentForMutation(
@@ -1415,12 +1288,12 @@ export class SetupService extends CustomDataService {
     content: string,
     frontmatter: Record<string, unknown> = this.parseSetupFrontmatter(content)
   ): Setup {
-    const body = this.stripFrontmatter(content);
-    const title = this.extractTitle(body) || file.basename;
-    const details = this.parseDetailsSection(body);
-    const linkedNotes = this.parseLinkedNotesSection(body);
+    const body = stripFrontmatter(content);
+    const title = extractTitle(body) || file.basename;
+    const details = parseKeyValueList(getSectionContent(body, 'Details'));
+    const linkedNotes = parseWikiLinks(getSectionContent(body, 'Linked Notes'));
     const ruleData = this.parseRulesSection(body);
-    const timestamps = this.getSetupTimestamps(file);
+    const timestamps = getNoteTimestamps(file);
 
     return {
       id: title,
@@ -1434,13 +1307,11 @@ export class SetupService extends CustomDataService {
       color: normalizeLabelColor(details.color?.toLowerCase()),
       icon: 'trading_setup',
       tags: this.normalizeSetupTags(frontmatter.tags),
-      preferredSessions: this.parseStringList(details['preferred sessions']),
-      preferredTimeframes: this.parseStringList(
-        details['preferred timeframes']
-      ),
-      preferredTickers: this.parseStringList(details['preferred tickers']),
+      preferredSessions: parseStringList(details['preferred sessions']),
+      preferredTimeframes: parseStringList(details['preferred timeframes']),
+      preferredTickers: parseStringList(details['preferred tickers']),
       direction: this.parseDirection(details.direction),
-      playbookMarkdown: this.getSectionContent(body, 'Playbook'),
+      playbookMarkdown: getSectionContent(body, 'Playbook'),
       ruleGroups: ruleData.ruleGroups,
       rules: ruleData.rules,
       ruleSetVersion: 1,
@@ -1500,9 +1371,7 @@ export class SetupService extends CustomDataService {
       '',
       '## Linked Notes',
       '',
-      ...(data.linkedNotes ?? []).map(
-        (path) => `- [[${path.replace(/\.md$/i, '')}]]`
-      ),
+      ...serializeWikiLinkLines(data.linkedNotes ?? []),
       '',
       '## Rules',
       '',
@@ -1522,9 +1391,13 @@ export class SetupService extends CustomDataService {
     existing: Setup,
     data: Partial<SetupData> & { name: string }
   ): string {
-    let body = this.stripFrontmatter(content);
-    body = this.ensureWarning(body);
-    body = this.replaceTitle(body, data.name);
+    let body = stripFrontmatter(content);
+    body = ensureWarningAfterTitle(
+      body,
+      SETUP_WARNING,
+      'This is a Journalit Setup file'
+    );
+    body = replaceTitle(body, data.name);
 
     const hasDirectionPatch = Object.keys(data).includes('direction');
     const hasColorPatch = Object.keys(data).includes('color');
@@ -1552,46 +1425,41 @@ export class SetupService extends CustomDataService {
     if (data.preferredSessions !== undefined) {
       detailUpdates.push({
         key: 'Preferred Sessions',
-        value: this.serializeStringList(data.preferredSessions),
+        value: serializeStringList(data.preferredSessions),
       });
     }
     if (data.preferredTimeframes !== undefined) {
       detailUpdates.push({
         key: 'Preferred Timeframes',
-        value: this.serializeStringList(data.preferredTimeframes),
+        value: serializeStringList(data.preferredTimeframes),
       });
     }
     if (data.preferredTickers !== undefined) {
       detailUpdates.push({
         key: 'Preferred Tickers',
-        value: this.serializeStringList(data.preferredTickers),
+        value: serializeStringList(data.preferredTickers),
       });
     }
     if (detailUpdates.length > 0) {
-      body = this.replaceSection(
+      body = replaceSection(
         body,
         'Details',
-        this.mergeDetailsContent(
-          this.getSectionContent(body, 'Details'),
-          detailUpdates
-        )
+        mergeKeyValueList(getSectionContent(body, 'Details'), detailUpdates)
       );
     }
 
     if (data.linkedNotes !== undefined) {
-      body = this.replaceSection(
+      body = replaceSection(
         body,
         'Linked Notes',
-        data.linkedNotes
-          .map((path) => `- [[${path.replace(/\.md$/i, '')}]]`)
-          .join('\n')
+        serializeWikiLinkLines(data.linkedNotes).join('\n')
       );
     }
 
     if (typeof data.rules === 'string') {
-      body = this.replaceSection(body, 'Rules', data.rules.trim());
+      body = replaceSection(body, 'Rules', data.rules.trim());
     } else if (Array.isArray(data.rules) || Array.isArray(data.ruleGroups)) {
-      body = this.replaceSection(
+      body = replaceSection(
         body,
         'Rules',
         this.serializeRulesSection(
@@ -1602,18 +1470,16 @@ export class SetupService extends CustomDataService {
     }
 
     if (data.playbookMarkdown !== undefined) {
-      body = this.replaceSection(
-        body,
-        'Playbook',
-        data.playbookMarkdown.trim()
-      );
+      body = replaceSection(body, 'Playbook', data.playbookMarkdown.trim());
     }
 
-    return this.mergeSetupFrontmatter(
-      content,
-      body,
-      data.tags === undefined ? undefined : this.normalizeSetupTags(data.tags)
-    );
+    return mergeFrontmatter(content, body, {
+      markerKey: SETUP_FRONTMATTER_KEY,
+      tags:
+        data.tags === undefined
+          ? undefined
+          : this.normalizeSetupTags(data.tags),
+    });
   }
 
   private serializeDetailsContent(details: {
@@ -1631,46 +1497,15 @@ export class SetupService extends CustomDataService {
         details.direction ? this.formatDirection(details.direction) : '',
       ],
       ['Color', details.color ?? ''],
-      [
-        'Preferred Sessions',
-        this.serializeStringList(details.preferredSessions),
-      ],
+      ['Preferred Sessions', serializeStringList(details.preferredSessions)],
       [
         'Preferred Timeframes',
-        this.serializeStringList(details.preferredTimeframes),
+        serializeStringList(details.preferredTimeframes),
       ],
-      ['Preferred Tickers', this.serializeStringList(details.preferredTickers)],
+      ['Preferred Tickers', serializeStringList(details.preferredTickers)],
     ]
       .flatMap(([key, value]) => (value ? [`- ${key}: ${value}`] : []))
       .join('\n');
-  }
-
-  private mergeDetailsContent(
-    content: string,
-    updates: Array<{ key: string; value?: string }>
-  ): string {
-    const updatesByKey = new Map(
-      updates.map((update) => [update.key.toLowerCase(), update])
-    );
-    const applied = new Set<string>();
-    const lines = content.split(/\r?\n/).flatMap((line) => {
-      const match = line.match(/^\s*-\s*([^:]+):\s*(.*)$/);
-      if (!match) return [line];
-      const key = match[1].trim().toLowerCase();
-      const update = updatesByKey.get(key);
-      if (!update) return [line];
-      applied.add(key);
-      return update.value ? [`- ${update.key}: ${update.value}`] : [];
-    });
-
-    for (const update of updates) {
-      const key = update.key.toLowerCase();
-      if (!applied.has(key) && update.value) {
-        lines.push(`- ${update.key}: ${update.value}`);
-      }
-    }
-
-    return lines.join('\n').trim();
   }
 
   private serializeRulesSection(
@@ -1721,33 +1556,8 @@ export class SetupService extends CustomDataService {
     }));
   }
 
-  private async ensureSetupFolder(): Promise<TFolder> {
-    const journalFolderPath = this.getJournalFolderPath();
-    await this.ensureFolderPath(journalFolderPath);
-    const setupFolderPath = this.getSetupsFolderPath();
-    await this.ensureFolderPath(setupFolderPath);
-    const folder = this.app.vault.getAbstractFileByPath(setupFolderPath);
-    if (!(folder instanceof TFolder)) {
-      throw new Error(`Unable to create setup folder: ${setupFolderPath}`);
-    }
-    return folder;
-  }
-
-  private async ensureFolderPath(path: string): Promise<void> {
-    const segments = normalizePath(path).split('/').filter(Boolean);
-    await this.ensureFolderSegments(segments, '');
-  }
-
-  private async ensureFolderSegments(
-    segments: string[],
-    currentPath: string
-  ): Promise<void> {
-    const [segment, ...remaining] = segments;
-    if (!segment) return;
-    const current = currentPath ? `${currentPath}/${segment}` : segment;
-    const existing = this.app.vault.getAbstractFileByPath(current);
-    if (!existing) await this.app.vault.createFolder(current);
-    await this.ensureFolderSegments(remaining, current);
+  private ensureSetupFolder(): Promise<TFolder> {
+    return ensureFolder(this.app, this.getSetupsFolderPath(), 'setup');
   }
 
   private getJournalFolderPath(...segments: string[]): string {
@@ -1757,60 +1567,7 @@ export class SetupService extends CustomDataService {
     throw new Error('FolderPathService is unavailable');
   }
 
-  private getUniqueSetupFilePath(folderPath: string, name: string): string {
-    const baseName = this.sanitizeFileName(name) || 'Setup';
-    let candidate = normalizePath(`${folderPath}/${baseName}.md`);
-    let counter = 2;
-    while (this.app.vault.getAbstractFileByPath(candidate)) {
-      candidate = normalizePath(`${folderPath}/${baseName} ${counter}.md`);
-      counter += 1;
-    }
-    return candidate;
-  }
-
-  private getRenamedSetupPath(currentPath: string, name: string): string {
-    const folderPath = currentPath.split('/').slice(0, -1).join('/');
-    const desired = normalizePath(
-      `${folderPath}/${this.sanitizeFileName(name)}.md`
-    );
-    const existing = this.app.vault.getAbstractFileByPath(desired);
-    if (!existing || existing.path === currentPath) return desired;
-    return currentPath;
-  }
-
-  private sanitizeFileName(value: string): string {
-    return value
-      .trim()
-      .replace(/[\\/:*?"<>|]/g, '-')
-      .replace(/\s+/g, ' ');
-  }
-
-  private isPathInSetupsFolder(
-    path: string,
-    setupFolderPath = this.getSetupsFolderPath()
-  ): boolean {
-    const normalized = normalizePath(path);
-    const folder = normalizePath(setupFolderPath);
-    return normalized === folder || normalized.startsWith(`${folder}/`);
-  }
-
-  private hasSetupFrontmatterMarker(content: string): boolean {
-    const match = matchFrontmatterBlock(content);
-    return Boolean(match?.[1].match(SETUP_MARKER_LINE_PATTERN));
-  }
-
-  private stripFrontmatter(content: string): string {
-    const match = matchFrontmatterBlock(content);
-    return match
-      ? content
-          .slice(match[0].length)
-          .replace(/^\r?\n?/, '')
-          .trim()
-      : content.trim();
-  }
-
   private parseSetupFrontmatter(content: string): Record<string, unknown> {
-    
     const match = matchFrontmatterBlock(content);
     if (!match) return {};
 
@@ -1855,110 +1612,11 @@ export class SetupService extends CustomDataService {
     return deduplicateOptions(values);
   }
 
-  private mergeSetupFrontmatter(
-    content: string,
-    body: string,
-    tags?: string[]
-  ): string {
-    const match = matchFrontmatterBlock(content);
-    let frontmatterLines = match ? match[1].split(/\r?\n/) : [];
-    const markerIndexes = frontmatterLines.flatMap((line, index) =>
-      SETUP_MARKER_KEY_PATTERN.test(line) ? [index] : []
-    );
-
-    if (markerIndexes.length === 0) {
-      frontmatterLines.push(`${SETUP_FRONTMATTER_KEY}: true`);
-    } else {
-      frontmatterLines[markerIndexes[0]] = `${SETUP_FRONTMATTER_KEY}: true`;
-      for (const index of markerIndexes.slice(1).reverse()) {
-        frontmatterLines.splice(index, 1);
-      }
-    }
-
-    if (tags !== undefined) {
-      const linesWithoutTags: string[] = [];
-      let firstTagPosition: number | undefined;
-      let firstTagNodeProperties: string[] | undefined;
-      for (let index = 0; index < frontmatterLines.length; index += 1) {
-        if (!FRONTMATTER_TAGS_KEY_PATTERN.test(frontmatterLines[index])) {
-          linesWithoutTags.push(frontmatterLines[index]);
-          continue;
-        }
-
-        firstTagPosition ??= linesWithoutTags.length;
-        const flowCollection = scanFlowCollection(frontmatterLines, index);
-        firstTagNodeProperties ??= flowCollection.nodeProperties;
-        if (flowCollection.endIndex !== undefined) {
-          index = flowCollection.endIndex;
-        } else {
-          while (
-            index + 1 < frontmatterLines.length &&
-            /^(?:\s+|-\s)/.test(frontmatterLines[index + 1])
-          ) {
-            index += 1;
-          }
-        }
-      }
-
-      const nodeProperties = firstTagNodeProperties?.join(' ');
-      const serializedTags = `tags: ${nodeProperties ? `${nodeProperties} ` : ''}${JSON.stringify(tags)}`;
-      const markerIndex = linesWithoutTags.findIndex((line) =>
-        SETUP_MARKER_KEY_PATTERN.test(line)
-      );
-      linesWithoutTags.splice(
-        firstTagPosition ?? markerIndex + 1,
-        0,
-        serializedTags
-      );
-      frontmatterLines = linesWithoutTags;
-    }
-
-    return ['---', ...frontmatterLines, '---', '', body.trim(), ''].join('\n');
-  }
-
-  private extractTitle(body: string): string | null {
-    const line = body.split(/\r?\n/).find((current) => /^#\s+/.test(current));
-    return line ? line.replace(/^#\s+/, '').trim() : null;
-  }
-
-  private replaceTitle(body: string, name: string): string {
-    const lines = body.split(/\r?\n/);
-    const index = lines.findIndex((line) => /^#\s+/.test(line));
-    if (index >= 0) {
-      lines[index] = `# ${name}`;
-      return lines.join('\n');
-    }
-    return [`# ${name}`, '', body].join('\n');
-  }
-
-  private ensureWarning(body: string): string {
-    return body.includes('This is a Journalit Setup file')
-      ? body
-      : body.replace(/^(#\s+.*)$/m, `$1\n\n${SETUP_WARNING}`);
-  }
-
-  private parseDetailsSection(body: string): Record<string, string> {
-    const section = this.getSectionContent(body, 'Details');
-    const details: Record<string, string> = {};
-    for (const line of section.split(/\r?\n/)) {
-      const match = line.match(/^\s*-\s*([^:]+):\s*(.*)$/);
-      if (match) details[match[1].trim().toLowerCase()] = match[2].trim();
-    }
-    return details;
-  }
-
-  private parseLinkedNotesSection(body: string): string[] {
-    const section = this.getSectionContent(body, 'Linked Notes');
-    return [...section.matchAll(/\[\[([^\]|]+)(?:\|[^\]]+)?]]/g)].map(
-      (match) => match[1]
-    );
-  }
-
   private parseRulesSection(body: string): {
     ruleGroups: SetupRuleGroup[];
     rules: SetupRule[];
   } {
-    const section = this.getSectionContent(body, 'Rules');
+    const section = getSectionContent(body, 'Rules');
     const lines = section.split(/\r?\n/);
     const ruleGroups: SetupRuleGroup[] = [];
     const rules: SetupRule[] = [];
@@ -2023,66 +1681,6 @@ export class SetupService extends CustomDataService {
     return { ruleGroups, rules };
   }
 
-  private getSectionContent(body: string, heading: string): string {
-    const section = this.findSections(body).find(
-      (candidate) =>
-        candidate.level === 2 &&
-        candidate.heading.toLowerCase() === heading.toLowerCase()
-    );
-    if (!section) return '';
-    return body
-      .split(/\r?\n/)
-      .slice(section.contentStartLine, section.endLine)
-      .join('\n')
-      .trim();
-  }
-
-  private replaceSection(
-    body: string,
-    heading: string,
-    content: string
-  ): string {
-    const lines = body.split(/\r?\n/);
-    const section = this.findSections(body).find(
-      (candidate) =>
-        candidate.level === 2 &&
-        candidate.heading.toLowerCase() === heading.toLowerCase()
-    );
-    const replacement = [`## ${heading}`, '', content.trim()].filter(
-      (line, index) => index < 2 || line.length > 0
-    );
-    if (!section) return [...lines, '', ...replacement].join('\n');
-    lines.splice(
-      section.startLine,
-      section.endLine - section.startLine,
-      ...replacement
-    );
-    return lines.join('\n');
-  }
-
-  private findSections(body: string): MarkdownSection[] {
-    const lines = body.split(/\r?\n/);
-    const sections: MarkdownSection[] = [];
-    lines.forEach((line, index) => {
-      const match = line.match(/^(#{1,6})\s+(.+)$/);
-      if (!match) return;
-      sections.push({
-        heading: match[2].trim(),
-        level: match[1].length,
-        startLine: index,
-        contentStartLine: index + 1,
-        endLine: lines.length,
-      });
-    });
-    sections.forEach((section, index) => {
-      const next = sections
-        .slice(index + 1)
-        .find((candidate) => candidate.level <= section.level);
-      section.endLine = next?.startLine ?? lines.length;
-    });
-    return sections;
-  }
-
   private async collectSetupLabels(): Promise<string[]> {
     const labels = new Set<string>();
     const [tradeData, missedTradeData, backtestTradeData] = await Promise.all([
@@ -2090,12 +1688,14 @@ export class SetupService extends CustomDataService {
       this.getMissedTradeSetupData(),
       this.getBacktestTradeSetupData(),
     ]);
-    tradeData.forEach((trade) => this.collectLabelsFromTrade(trade, labels));
+    tradeData.forEach((trade) =>
+      collectLabelsFromRecord(trade, 'setup', labels)
+    );
     missedTradeData.forEach((trade) =>
-      this.collectLabelsFromTrade(trade, labels)
+      collectLabelsFromRecord(trade, 'setup', labels)
     );
     backtestTradeData.forEach((trade) =>
-      this.collectLabelsFromTrade(trade, labels)
+      collectLabelsFromRecord(trade, 'setup', labels)
     );
     return Array.from(labels).sort((a, b) => a.localeCompare(b));
   }
@@ -2121,22 +1721,6 @@ export class SetupService extends CustomDataService {
     return backtestTradeService.getBacktestTrades(startDate, endDate);
   }
 
-  private collectLabelsFromTrade(trade: unknown, labels: Set<string>): void {
-    if (!this.isRecord(trade)) return;
-    this.addStringOrArrayLabels(trade.setup, labels);
-  }
-
-  private addStringOrArrayLabels(value: unknown, labels: Set<string>): void {
-    if (typeof value === 'string' && value.trim()) {
-      labels.add(value.trim());
-      return;
-    }
-    if (!Array.isArray(value)) return;
-    value.forEach((item) => {
-      if (typeof item === 'string' && item.trim()) labels.add(item.trim());
-    });
-  }
-
   private resolveSetupRefFromSetups(
     raw: string,
     setups: Setup[]
@@ -2145,7 +1729,7 @@ export class SetupService extends CustomDataService {
     const candidates = setups.filter(
       (setup) =>
         setup.name === trimmed ||
-        normalizeSetupKey(setup.name) === normalizeSetupKey(trimmed)
+        normalizeEntityKey(setup.name) === normalizeEntityKey(trimmed)
     );
     if (candidates.length === 1) {
       return {
@@ -2210,21 +1794,6 @@ export class SetupService extends CustomDataService {
     ].some((value) => value.toLowerCase().includes(searchLower));
   }
 
-  private getSetupTimestamps(file: TFile): {
-    createdAt: string;
-    updatedAt: string;
-  } {
-    const stat = file.stat as { ctime?: number; mtime?: number } | undefined;
-    return {
-      createdAt: this.formatDateTimeForDisplay(
-        new Date(stat?.ctime ?? Date.now())
-      ),
-      updatedAt: this.formatDateTimeForDisplay(
-        new Date(stat?.mtime ?? Date.now())
-      ),
-    };
-  }
-
   private parseStatus(value: unknown): Setup['status'] {
     const normalized =
       typeof value === 'string' ? value.trim().toLowerCase() : '';
@@ -2243,34 +1812,6 @@ export class SetupService extends CustomDataService {
     )
       return normalized;
     return undefined;
-  }
-
-  private serializeStringList(values: string[] | undefined): string {
-    return values && values.length > 0 ? JSON.stringify(values) : '';
-  }
-
-  private parseStringList(value: unknown): string[] {
-    if (typeof value !== 'string') return [];
-
-    if (value.trimStart().startsWith('[')) {
-      try {
-        const parsed: unknown = JSON.parse(value);
-        if (!Array.isArray(parsed)) return [];
-        return parsed.flatMap((item) => {
-          if (typeof item !== 'string') return [];
-          const trimmed = item.trim();
-          return trimmed ? [trimmed] : [];
-        });
-      } catch {
-        return [];
-      }
-    }
-
-    
-    return value.split(',').flatMap((item) => {
-      const trimmed = item.trim();
-      return trimmed ? [trimmed] : [];
-    });
   }
 
   private inferRuleCategory(groupName: string): SetupRuleCategory {
@@ -2301,16 +1842,6 @@ export class SetupService extends CustomDataService {
     return direction.charAt(0).toUpperCase() + direction.slice(1);
   }
 
-  private formatDateTimeForDisplay(date: Date): string {
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const day = String(date.getDate()).padStart(2, '0');
-    const hours = String(date.getHours()).padStart(2, '0');
-    const minutes = String(date.getMinutes()).padStart(2, '0');
-    const seconds = String(date.getSeconds()).padStart(2, '0');
-    return `${year}-${month}-${day}T${hours}:${minutes}:${seconds}`;
-  }
-
   private publishChanged(
     action: 'created' | 'updated' | 'deleted',
     setup: Setup
@@ -2326,7 +1857,6 @@ export class SetupService extends CustomDataService {
     return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
   }
 }
-
 
 async function contentRevision(content: string): Promise<string> {
   const digest = await crypto.subtle.digest(

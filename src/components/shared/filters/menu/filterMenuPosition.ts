@@ -1,5 +1,3 @@
-
-
 export type FilterMenuLayout = 'cascade' | 'drilldown';
 type PanelSide = 'left' | 'right';
 
@@ -8,7 +6,6 @@ export interface PanelPosition {
   left: number;
   maxHeight: number;
   side: PanelSide;
-  
   bridgesGap: boolean;
 }
 
@@ -23,9 +20,7 @@ export interface PanelMeasurement {
   depth: number;
   width: number;
   height: number;
-  
   anchorRect: RectLike | null;
-  
   parentRect: RectLike | null;
 }
 
@@ -34,19 +29,15 @@ interface ComputePanelPositionsInput {
   viewportWidth: number;
   viewportHeight: number;
   triggerRect: RectLike;
-  
   panels: PanelMeasurement[];
 }
 
 const VIEWPORT_MARGIN = 8;
 const PANEL_GAP = 4;
-
 export const SUBMENU_GAP = 4;
 const MIN_ROOT_HEIGHT = 160;
-
 const PANEL_MAX_HEIGHT = 420;
 const FLIP_UP_THRESHOLD = 240;
-
 const SUBMENU_TOP_OFFSET = 5;
 
 function clamp(value: number, min: number, max: number): number {
@@ -73,15 +64,12 @@ function placeUnderTrigger(
     top: openUp
       ? triggerRect.top - PANEL_GAP - visibleHeight
       : triggerRect.bottom + PANEL_GAP,
-    
     left: clamp(
       triggerRect.right - panel.width,
       VIEWPORT_MARGIN,
       viewportWidth - VIEWPORT_MARGIN - panel.width
     ),
     maxHeight,
-    
-    
     side:
       triggerRect.left > viewportWidth - triggerRect.right ? 'left' : 'right',
     bridgesGap: false,

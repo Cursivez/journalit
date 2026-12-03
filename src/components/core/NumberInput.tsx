@@ -1,5 +1,3 @@
-
-
 import React, { useState, useEffect, useRef } from 'react';
 import { NumberInputProps } from './types';
 import { Input } from './Input';
@@ -100,7 +98,6 @@ const formatNumberInputValue = (
   return roundedValue;
 };
 
-
 export const NumberInput: React.FC<NumberInputProps> = ({
   value,
   onChange,
@@ -111,21 +108,14 @@ export const NumberInput: React.FC<NumberInputProps> = ({
   allowDecimal = true,
   ...rest
 }) => {
-  
   const [inputValue, setInputValue] = useState<string>(
     value !== undefined && value !== null ? value.toString() : ''
   );
 
-  
   const isEditingRef = useRef(false);
 
-  
   useEffect(() => {
-    
-    
     if (!isEditingRef.current && value !== undefined && value !== null) {
-      
-      
       const formattedValue = formatNumberInputValue(
         value,
         precision,
@@ -141,64 +131,47 @@ export const NumberInput: React.FC<NumberInputProps> = ({
     }
   }, [value, allowDecimal, precision]);
 
-  
   const beginNumberEditing = (e: React.FocusEvent<HTMLInputElement>) => {
-    
     isEditingRef.current = true;
 
-    
     const numValue = parseFloat(inputValue);
     if (numValue === 0 || inputValue === '0' || /^0\.0+$/.test(inputValue)) {
       e.target.select();
     }
 
-    
     rest.onFocus?.(e);
   };
 
-  
   const handleInputChange = (newValue: string) => {
-    
     isEditingRef.current = true;
 
-    
     if (!newValue) {
       setInputValue('');
       void onChange?.(undefined);
       return;
     }
 
-    
-    
     const normalizedValue = normalizeGroupedNumberInput(newValue, allowDecimal);
 
     if (normalizedValue === undefined) {
-      return; 
+      return;
     }
 
-    
     setInputValue(normalizedValue);
 
-    
-    
     if (
       normalizedValue === '-' ||
       normalizedValue === '.' ||
       normalizedValue === '-.'
     ) {
-      
-      
       return;
     }
 
-    
     const numericValue = allowDecimal
       ? parseFloat(normalizedValue)
       : parseInt(normalizedValue, 10);
 
-    
     if (!isNaN(numericValue)) {
-      
       let constrainedValue = numericValue;
 
       if (min !== undefined && numericValue < min) {
@@ -216,9 +189,7 @@ export const NumberInput: React.FC<NumberInputProps> = ({
     }
   };
 
-  
   const commitNumberEditing = (e: React.FocusEvent<HTMLInputElement>) => {
-    
     isEditingRef.current = false;
 
     if (inputValue && !isNaN(parseFloat(inputValue))) {
@@ -241,16 +212,13 @@ export const NumberInput: React.FC<NumberInputProps> = ({
         void onChange?.(constrainedValue);
       }
     } else if (inputValue === '-' || inputValue === '.') {
-      
       setInputValue('');
       void onChange?.(undefined);
     }
 
-    
     rest.onBlur?.(e);
   };
 
-  
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
       e.preventDefault();
@@ -261,7 +229,6 @@ export const NumberInput: React.FC<NumberInputProps> = ({
         const increment = e.key === 'ArrowUp' ? step : -step;
         const newValue = currentValue + increment;
 
-        
         let constrainedValue = newValue;
         if (min !== undefined && newValue < min) {
           constrainedValue = min;
@@ -270,7 +237,6 @@ export const NumberInput: React.FC<NumberInputProps> = ({
           constrainedValue = max;
         }
 
-        
         const formattedValue = formatNumberInputValue(
           constrainedValue,
           precision,
@@ -282,7 +248,6 @@ export const NumberInput: React.FC<NumberInputProps> = ({
       }
     }
 
-    
     rest.onKeyDown?.(e);
   };
 
@@ -303,6 +268,5 @@ export const NumberInput: React.FC<NumberInputProps> = ({
     />
   );
 };
-
 
 NumberInput.displayName = 'NumberInput';

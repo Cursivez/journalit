@@ -1,5 +1,3 @@
-
-
 import { useLayoutEffect, useMemo, useRef } from 'react';
 import type JournalitPlugin from '../../../main';
 import {
@@ -69,6 +67,7 @@ const CTRADER_SYNC_PANEL_COPY: OAuthBrokerSyncCopy = {
   docsUrl: 'https://journalit.co/docs/trade-sync-ctrader',
   integrationsUrl:
     'https://journalit.co/dashboard/integrations?provider=ctrader',
+  syncStoppedProvider: 'ctrader',
   localAccountFieldPrefix: 'ctrader-local-account',
 };
 

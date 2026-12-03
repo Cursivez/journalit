@@ -10,7 +10,6 @@ import { Scope, type App } from 'obsidian';
 type EscapeRegistrar = (onEscape: () => void) => () => void;
 const EscapeInterceptorContext = createContext<EscapeRegistrar | null>(null);
 
-
 export function ModalEscapeProvider({
   app,
   scope,
@@ -41,7 +40,6 @@ export function ModalEscapeProvider({
   );
 }
 
-
 export function useEscapeRegistrar(): EscapeRegistrar | null {
   return useContext(EscapeInterceptorContext);
 }
@@ -57,8 +55,6 @@ export function useDisclosureEscape({
   const dismiss = useEffectEvent(onEscape);
   useEffect(() => {
     if (!active || !register) return;
-    
-    
     return register(() => dismiss());
   }, [active, register]);
 }

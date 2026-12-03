@@ -1,5 +1,3 @@
-
-
 import React, {
   useCallback,
   useEffect,
@@ -8,9 +6,9 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import { Notice } from 'obsidian';
 import type JournalitPlugin from '../../../main';
 import { t } from '../../../lang/helpers';
+import { planFeatureLabel } from '../../../lang/planFeatureLabel';
 import { resolveUpgradeUrl } from '../../../services/upgrade/upgradeOrigin';
 import { openExternalUrl } from '../../../utils/externalLinks';
 import {
@@ -31,9 +29,11 @@ import { HyperliquidSyncPanel } from './HyperliquidSyncPanel';
 import { CTraderBrokerSyncClient } from '../../../services/tradeSync/CTraderBrokerSyncClient';
 import { getTradeProjectionOwnerId } from '../../../services/tradeSync/TradeProjectionOwnership';
 import { useBackendProEntitlement } from '../../../hooks/useBackendProEntitlement';
+import { useHasUsedTrial } from '../../../hooks/useHasUsedTrial';
 import { LoadingSpinner } from '../../../components/shared/LoadingSpinner';
 import { Check } from '../../../components/shared/icons/ObsidianIcon';
 import { useAuthRefreshRecovery } from './brokerSyncKit/useAuthRefreshRecovery';
+import { notify } from '../../../utils/notify';
 
 interface TradeSyncTabProps {
   plugin: JournalitPlugin;
@@ -51,6 +51,7 @@ type TradeSyncSource =
   | 'tradeImport';
 
 interface TrialOfferProps {
+  plugin: JournalitPlugin;
   onRedeem: () => void;
   onRefresh?: () => Promise<void>;
   onSignIn?: () => void;
@@ -60,65 +61,70 @@ interface FeatureUnavailableProps {
   onRefresh: () => Promise<void>;
 }
 
+const TRIAL_BENEFITS = [
+  'trade-sync',
+  'trade-import',
+  'verified-pnl',
+  'mcp-pro',
+] as const;
+
 const TrialOffer: React.FC<TrialOfferProps> = ({
+  plugin,
   onRedeem,
   onRefresh,
   onSignIn,
-}) => (
-  <section
-    className="journalit-trade-sync-trial"
-    aria-labelledby="journalit-trade-sync-trial-title"
-  >
-    <div className="journalit-trade-sync-trial-copy">
-      <h3 id="journalit-trade-sync-trial-title">
-        {t('trade-sync.trial.title')}
-      </h3>
-      <p>{t('trade-sync.trial.description')}</p>
-    </div>
-    <ul className="journalit-trade-sync-trial-benefits">
-      <li>
-        <span aria-hidden="true">
-          <Check size={16} />
-        </span>
-        {t('trade-sync.trial.benefit.sync')}
-      </li>
-      <li>
-        <span aria-hidden="true">
-          <Check size={16} />
-        </span>
-        {t('trade-sync.trial.benefit.import')}
-      </li>
-      <li>
-        <span aria-hidden="true">
-          <Check size={16} />
-        </span>
-        {t('upgrade.benefit.ai-tool-calls')}
-      </li>
-    </ul>
-    <div className="journalit-trade-sync-trial-actions">
-      <Button variant="primary" size="large" onClick={onRedeem}>
-        {t('trade-sync.trial.cta')}
-      </Button>
-      {onRefresh && (
-        <Button variant="secondary" size="large" onClick={onRefresh}>
-          {t('premium.gate.cta.refresh')}
+}) => {
+  const hasUsedTrial = useHasUsedTrial(plugin);
+  return (
+    <section
+      className="journalit-trade-sync-trial"
+      aria-labelledby="journalit-trade-sync-trial-title"
+    >
+      <div className="journalit-trade-sync-trial-copy">
+        <h3 id="journalit-trade-sync-trial-title">
+          {t('trade-sync.trial.title')}
+        </h3>
+        <p>{t('trade-sync.trial.description')}</p>
+      </div>
+      <ul className="journalit-trade-sync-trial-benefits">
+        {TRIAL_BENEFITS.map((id) => (
+          <li key={id}>
+            <span aria-hidden="true">
+              <Check size={16} />
+            </span>
+            {planFeatureLabel(id)}
+          </li>
+        ))}
+      </ul>
+      <div className="journalit-trade-sync-trial-actions">
+        <Button variant="primary" size="large" onClick={onRedeem}>
+          {hasUsedTrial
+            ? t('premium.gate.cta.continue-pro')
+            : t('trade-sync.trial.cta')}
         </Button>
+        {onRefresh && (
+          <Button variant="secondary" size="large" onClick={onRefresh}>
+            {t('premium.gate.cta.refresh')}
+          </Button>
+        )}
+      </div>
+      {onSignIn && (
+        <button
+          type="button"
+          className="journalit-trade-sync-trial-signin"
+          onClick={onSignIn}
+        >
+          {t('trade-sync.trial.existing-subscriber')}
+        </button>
       )}
-    </div>
-    {onSignIn && (
-      <button
-        type="button"
-        className="journalit-trade-sync-trial-signin"
-        onClick={onSignIn}
-      >
-        {t('trade-sync.trial.existing-subscriber')}
-      </button>
-    )}
-    <p className="journalit-trade-sync-trial-eligibility">
-      {t('trade-sync.trial.eligibility')}
-    </p>
-  </section>
-);
+      {!hasUsedTrial && (
+        <p className="journalit-trade-sync-trial-eligibility">
+          {t('trade-sync.trial.eligibility')}
+        </p>
+      )}
+    </section>
+  );
+};
 
 TrialOffer.displayName = 'TrialOffer';
 
@@ -151,7 +157,6 @@ interface TradeSyncEntitlements {
   ctrader: boolean;
   hyperliquid: boolean;
 }
-
 
 function confirmedCTraderPresenceForOwner(
   remembered: { ownerUserId: string; hasConnections: boolean } | null,
@@ -385,12 +390,14 @@ function useHasCTraderConnections(
 }
 
 interface EntitlementGateProps {
+  plugin: JournalitPlugin;
   enabled: boolean;
   isPro: boolean;
   onRefresh: () => Promise<void>;
 }
 
 const EntitlementGate: React.FC<EntitlementGateProps> = ({
+  plugin,
   enabled,
   isPro,
   onRefresh,
@@ -400,6 +407,7 @@ const EntitlementGate: React.FC<EntitlementGateProps> = ({
     <FeatureUnavailable onRefresh={onRefresh} />
   ) : (
     <TrialOffer
+      plugin={plugin}
       onRedeem={() => openExternalUrl(resolveUpgradeUrl('metatraderSync'))}
       onRefresh={onRefresh}
     />
@@ -424,7 +432,6 @@ interface TradeSyncSourcePanelProps {
   canCreateCTraderConnections: boolean;
   onCTraderCatalogLoaded: (hasConnections: boolean) => void;
 }
-
 
 const TradeSyncSourcePanel: React.FC<TradeSyncSourcePanelProps> = ({
   plugin,
@@ -551,6 +558,7 @@ const ProviderSection: React.FC<ProviderSectionProps> = ({
         />
       </div>
       <EntitlementGate
+        plugin={plugin}
         enabled={enabled}
         isPro={isPro}
         onRefresh={() => onRefresh(provider)}
@@ -595,7 +603,12 @@ const FocusedTradeSyncContent: React.FC<FocusedTradeSyncContentProps> = ({
     <p className="journalit-trade-sync-source-description">
       {t(SOURCE_DESCRIPTION_KEYS[source])}
     </p>
-    <EntitlementGate enabled={enabled} isPro={isPro} onRefresh={onRefresh} />
+    <EntitlementGate
+      plugin={plugin}
+      enabled={enabled}
+      isPro={isPro}
+      onRefresh={onRefresh}
+    />
     {enabled && (
       <TradeSyncSourcePanel
         plugin={plugin}
@@ -656,14 +669,9 @@ export const TradeSyncTab: React.FC<TradeSyncTabProps> = ({
     waitForCurrentRefresh,
     applyCatalogPresence,
   } = useHasCTraderConnections(plugin, isAuthenticated);
-  
-  
-  
   const canUseCTraderPanel =
     canUseCTraderSync || (isPro && hasCTraderConnections);
 
-  
-  
   const sourceEnabled: Record<TradeSyncSource, boolean> = {
     metatrader: canUseMetatraderSync,
     tradovate: isPro,
@@ -673,7 +681,6 @@ export const TradeSyncTab: React.FC<TradeSyncTabProps> = ({
     tradeImport: canUseTradeImportSync,
   };
   const selectedSourceEnabled = source ? sourceEnabled[source] : true;
-  
   const sourceEntitlementChecking: Record<TradeSyncSource, boolean> = {
     metatrader: isCheckingMetatraderEntitlement,
     tradovate: isCheckingMetatraderEntitlement,
@@ -695,11 +702,9 @@ export const TradeSyncTab: React.FC<TradeSyncTabProps> = ({
       plugin.app,
       plugin,
       () => {
-        new Notice(t('notice.login-success'));
+        notify(t('notice.login-success'));
       },
-      () => {
-        // intentional
-      }
+      () => {}
     );
 
     modal.open();
@@ -708,12 +713,12 @@ export const TradeSyncTab: React.FC<TradeSyncTabProps> = ({
   const handleRefresh = useCallback(
     async (refreshSource?: TradeSyncSource) => {
       if (typeof navigator !== 'undefined' && navigator.onLine === false) {
-        new Notice(t('premium.gate.offline'));
+        notify(t('premium.gate.offline'));
         return;
       }
 
       if (!isAuthenticated) {
-        new Notice(t('premium.gate.not-pro-yet'));
+        notify(t('premium.gate.not-pro-yet'));
         return;
       }
 
@@ -741,7 +746,7 @@ export const TradeSyncTab: React.FC<TradeSyncTabProps> = ({
                 : result.entitlements?.features.tradeImport.enabled === true;
 
       if (!selectedFeatureEnabled) {
-        new Notice(
+        notify(
           result.status === 'premium'
             ? t('trade-sync.gate.feature-unavailable.description')
             : t('premium.gate.not-pro-yet')
@@ -761,7 +766,11 @@ export const TradeSyncTab: React.FC<TradeSyncTabProps> = ({
   if (!isAuthenticated) {
     return (
       <div className="journalit-settings-tab backend-integration-settings">
-        <TrialOffer onRedeem={openTradeSyncUpgrade} onSignIn={handleSignIn} />
+        <TrialOffer
+          plugin={plugin}
+          onRedeem={openTradeSyncUpgrade}
+          onSignIn={handleSignIn}
+        />
       </div>
     );
   }
@@ -770,6 +779,7 @@ export const TradeSyncTab: React.FC<TradeSyncTabProps> = ({
     return (
       <div className="journalit-settings-tab backend-integration-settings">
         <TrialOffer
+          plugin={plugin}
           onRedeem={openTradeSyncUpgrade}
           onRefresh={() => handleRefresh(source)}
         />

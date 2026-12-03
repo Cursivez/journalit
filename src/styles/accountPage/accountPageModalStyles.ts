@@ -1,4 +1,3 @@
-
 export const ACCOUNT_PAGE_MODAL_STYLES = `
   
   .journalit-manual-drawdown-validation-error {
@@ -16,15 +15,6 @@ export const ACCOUNT_PAGE_MODAL_STYLES = `
     display: flex;
     align-items: center;
     position: relative;
-  }
-
-  .journalit-manual-drawdown-limit-input {
-    width: 100%;
-    padding: 6px 8px;
-    border-radius: 4px;
-    border: 1px solid var(--background-secondary-alt);
-    background-color: var(--background-secondary);
-    color: var(--text-normal);
   }
 
   .journalit-setting-item--full-width {

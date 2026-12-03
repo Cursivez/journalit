@@ -32,6 +32,8 @@ export function queryTradeLog(
     resultMode,
     filters.ratings,
     filters.marketBias,
-    filters.recentPeriod
+    filters.recentPeriod,
+    filters.planLinks,
+    filters.planStatuses
   );
 }

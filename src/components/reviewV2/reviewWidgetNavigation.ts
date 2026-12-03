@@ -42,7 +42,6 @@ export function getReviewWidgetPeriodAriaLabel(
   }
 }
 
-
 export async function openReviewWidgetPeriod(
   plugin: JournalitPlugin,
   period: ReviewWidgetPeriod,

@@ -16,7 +16,6 @@ async function sha256Hex(value: string): Promise<string> {
   ).join('');
 }
 
-
 function editableContent(content: string): string {
   const match = content.match(/^---\r?\n([\s\S]*?)\r?\n---/);
   if (!match) return content;
@@ -82,7 +81,6 @@ export class ObsidianTradeNoteStore {
     };
   }
 
-  
   public async readEditRevision(
     filePath: string
   ): Promise<{ contentRevision: string; editRevision: string } | null> {
@@ -94,7 +92,6 @@ export class ObsidianTradeNoteStore {
     };
   }
 
-  
   private async readNote(filePath: string): Promise<string | null> {
     const file = this.app.vault.getAbstractFileByPath(filePath);
     if (!(file instanceof TFile)) return null;

@@ -8,6 +8,7 @@ import {
 } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { stripCssComments } from './lib/scrollbar-gutter-comments.mjs';
 
 const ROOT = process.cwd();
 const SRC = join(ROOT, 'src');
@@ -49,8 +50,13 @@ const CONTROL_PRECEDENCE_MODULE = fileURLToPath(
   new URL('./lib/obsidianControlPrecedence.mjs', import.meta.url)
 );
 const scriptHash = sha256(
-  readFileSync(fileURLToPath(import.meta.url), 'utf8') +
-    readFileSync(CONTROL_PRECEDENCE_MODULE, 'utf8')
+  [
+    fileURLToPath(import.meta.url),
+    CONTROL_PRECEDENCE_MODULE,
+    new URL('./lib/scrollbar-gutter-comments.mjs', import.meta.url),
+  ]
+    .map((file) => readFileSync(file, 'utf8'))
+    .join('')
 );
 const inputsDigest = computeInputsDigest(sourceFiles);
 
@@ -106,9 +112,6 @@ for (const file of sourceFiles) {
   }
 }
 
-function stripCssComments(css) {
-  return css.replace(/\/\*[\s\S]*?\*\//g, '').trim();
-}
 function resolveInterpolations(css, seen = new Set()) {
   return css.replace(/\$\{([A-Z0-9_]+)\}/g, (match, name) => {
     if (seen.has(name)) return '';
@@ -186,9 +189,10 @@ function sanitizeForObsidianReview(css) {
     const order = [];
     const byProperty = new Map();
     for (const declaration of declarations) {
-      const separator = declaration.indexOf(':');
+      const statement = declaration.replace(/^(?:\/\*[\s\S]*?\*\/\s*)+/, '');
+      const separator = statement.indexOf(':');
       if (separator <= 0) continue;
-      const property = declaration.slice(0, separator).trim().toLowerCase();
+      const property = statement.slice(0, separator).trim().toLowerCase();
       if (!byProperty.has(property)) order.push(property);
       byProperty.set(property, declaration);
     }
@@ -198,7 +202,7 @@ function sanitizeForObsidianReview(css) {
 }
 
 const chunks = styleEntries.map(({ file, name, css }) =>
-  stripCssComments(resolveInterpolations(css))
+  stripCssComments(resolveInterpolations(css)).trim()
 );
 const sanitizedCss = sanitizeForObsidianReview(
   chunks.filter(Boolean).join('\n\n')

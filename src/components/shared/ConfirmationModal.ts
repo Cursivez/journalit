@@ -67,7 +67,6 @@ class ConfirmationModal<TResult> extends JournalitModal {
   open(): void {
     super.open();
     
-    
     this.initialFocusButton?.focus({ preventScroll: true });
   }
 

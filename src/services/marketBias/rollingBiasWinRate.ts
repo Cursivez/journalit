@@ -1,5 +1,3 @@
-
-
 import type { TradeBiasAlignment } from './tradeMarketBias';
 
 export const ROLLING_BIAS_PERIODS = [10, 20, 30, 50] as const;
@@ -10,17 +8,14 @@ type BiasSide = 'with' | 'against';
 export interface RollingBiasTrade {
   readonly alignment: TradeBiasAlignment;
   readonly outcome: 'win' | 'loss' | 'breakeven' | 'unknown';
-  
   readonly time: number;
 }
 
 export interface RollingBiasPoint {
-  
   readonly tradeNumber: number;
   readonly time: number;
   readonly side: BiasSide;
   readonly beforePeriod: boolean;
-  
   readonly with: number | null;
   readonly against: number | null;
 }
@@ -42,7 +37,6 @@ function winRate(window: readonly RollingBiasTrade[]): number | null {
   }
   return wins + losses > 0 ? (wins / (wins + losses)) * 100 : null;
 }
-
 
 function lookbackStart(
   trades: readonly (RollingBiasTrade & { alignment: BiasSide })[],
@@ -71,7 +65,6 @@ function sidedByTime(
     )
     .sort((a, b) => a.time - b.time);
 }
-
 
 export function calculateRollingBiasWinRate(
   trades: readonly RollingBiasTrade[],
@@ -111,7 +104,6 @@ export function calculateRollingBiasWinRate(
     });
   }
 
-  
   if (earlierTrades) return points;
   const firstValue = points.findIndex(
     (point) => point.with !== null || point.against !== null

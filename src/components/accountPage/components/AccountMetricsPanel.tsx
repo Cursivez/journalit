@@ -1,5 +1,3 @@
-
-
 import React, { useId } from 'react';
 import { useAccountMetricsTiles } from './AccountMetrics';
 import { useSummaryBandTiles } from './AccountSummaryBand';
@@ -10,13 +8,10 @@ import { t } from '../../../lang/helpers';
 import { cssVars } from '../../../styles/inlineStylePolicy';
 import { metricGridLayout } from '../../../utils/metricGridLayout';
 
-
 const MAX_COLUMNS = { lg: 7, md: 4, sm: 2 } as const;
 
 export const AccountMetricsPanel: React.FC<{
-  
   showSummaryBand: boolean;
-  
   cockpitState: PropChallengeCockpitState | null;
 }> = ({ showSummaryBand, cockpitState }) => {
   const registerMetricsSectionTarget = useGuideTarget(
@@ -24,8 +19,6 @@ export const AccountMetricsPanel: React.FC<{
   );
   const headingId = useId();
   const summaryTiles = useSummaryBandTiles(showSummaryBand, cockpitState);
-  
-  
   const metricTiles = useAccountMetricsTiles(!showSummaryBand);
   const tiles = [...summaryTiles, ...metricTiles];
 
@@ -46,7 +39,6 @@ export const AccountMetricsPanel: React.FC<{
         '--journalit-metric-tracks-sm': String(sm.tracks),
       })}
     >
-      
       <h3 id={headingId} className="journalit-account-page-sr-only">
         {t('account.performance.title')}
       </h3>

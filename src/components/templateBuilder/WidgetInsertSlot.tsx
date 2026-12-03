@@ -1,11 +1,8 @@
-
-
 import React, { useSyncExternalStore } from 'react';
 import { Plus } from '../shared/icons/ObsidianIcon';
 import type { WidgetPlacement } from '../../types/reviewV2';
 import { t } from '../../lang/helpers';
 import { mergeClassNames } from '../../utils/classNames';
-
 
 export const getFirstInsertableIndex = (widgets: WidgetPlacement[]): number => {
   const firstUnlockedIndex = widgets.findIndex((widget) => !widget.locked);
@@ -23,7 +20,6 @@ const subscribeToHoverCapability = (onChange: () => void): (() => void) => {
 const getHoverCapability = (): boolean =>
   window.matchMedia(HOVER_MEDIA_QUERY).matches;
 
-
 export const useCanHover = (): boolean =>
   useSyncExternalStore(
     subscribeToHoverCapability,
@@ -33,9 +29,7 @@ export const useCanHover = (): boolean =>
 
 interface WidgetInsertSlotProps {
   index: number;
-  
   trailing?: boolean;
-  
   revealed?: boolean;
   ref?: React.Ref<HTMLButtonElement>;
   onInsert: (index: number) => void;

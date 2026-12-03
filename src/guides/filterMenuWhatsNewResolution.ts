@@ -1,4 +1,3 @@
-
 import type { PersistedGuideState } from './types';
 import {
   FILTER_MENU_OPEN_STEP_ID,
@@ -8,13 +7,11 @@ import {
 const isFinished = (state: PersistedGuideState | null): boolean =>
   state?.status === 'completed' || state?.status === 'skipped';
 
-
 const isEngaged = (state: PersistedGuideState | null): boolean =>
   isFinished(state) ||
   (state?.status === 'in_progress' &&
     state.currentStepId !== undefined &&
     state.currentStepId !== FILTER_MENU_OPEN_STEP_ID);
-
 
 export function isFilterMenuWhatsNewDue(
   whatsNewGuideId: string,

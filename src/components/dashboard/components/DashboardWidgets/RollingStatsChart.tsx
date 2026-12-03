@@ -1,6 +1,4 @@
-
-
-import React, { useState } from 'react';
+import React, { useCallback } from 'react';
 import { BaseWidget, BaseWidgetProps } from './BaseWidget';
 import {
   LineChart,
@@ -31,7 +29,7 @@ import { useDisplayFormatter } from '../../../../hooks/useDisplayPolicy';
 import { usePlugin } from '../../../../hooks/usePlugin';
 import { t } from '../../../../lang/helpers';
 import { cssVars } from '../../../../styles/inlineStylePolicy';
-import { classifyPnLWithBreakEvenSettings } from '../../../../utils/breakEvenRange';
+import { classifyTradePnL } from '../../../../utils/breakEvenRange';
 import { formatDatesForChartAxis } from '../../../../utils/dateUtils';
 import type { DisplayValueKind } from '../../../../services/display/DisplayPolicy';
 import {
@@ -55,41 +53,33 @@ import {
   CompareRollingChart,
   type CompareRollingSeries,
 } from '../../compare/CompareCharts';
-
+import {
+  DEFAULT_ROLLING_STATS_WINDOW,
+  ROLLING_STATS_WINDOW_SIZES,
+  type RollingStatsMetric,
+  type RollingStatsWindow,
+} from '../../../../settings/dashboardRollingWindows';
+import type { DashboardSettings } from '../../../../settings/types';
+import { useSavedDashboardChoice } from './useSavedDashboardChoice';
 
 interface RollingStatsDataPoint {
-  avgWin: number | null; 
-  avgLoss: number | null; 
-  avgWinR: number | null; 
-  avgLossR: number | null; 
-  
+  avgWin: number | null;
+  avgLoss: number | null;
+  avgWinR: number | null;
+  avgLossR: number | null;
   winRate: number | null;
-  
   profitFactor: number | null;
   expectancy: number | null;
   expectancyR: number | null;
-  
   avgSessionPnL: number | null;
   avgSessionPnLR: number | null;
-  label: string; 
+  label: string;
 }
 
-
-interface RollingWindow {
-  unit: 'trades' | 'sessions';
-  size: number;
-}
-
-
-type RollingMetric =
-  | 'avgWinLoss'
-  | 'winRate'
-  | 'profitFactor'
-  | 'expectancy'
-  | 'avgSessionPnL';
+type RollingWindow = RollingStatsWindow;
+type RollingMetric = RollingStatsMetric;
 
 type SingleRollingMetric = Exclude<RollingMetric, 'avgWinLoss'>;
-
 
 type TooltipContentLike<TData> = TooltipProps<number, string> & {
   payload?: ReadonlyArray<{
@@ -165,13 +155,12 @@ const buildRollingStatsYAxis = (values: number[]) => {
   return generateNiceAxis(dataMin - padding, dataMax + padding, 5, false);
 };
 
-type BreakEvenSettings = Parameters<typeof classifyPnLWithBreakEvenSettings>[1];
+type BreakEvenSettings = Parameters<typeof classifyTradePnL>[1];
 
 const average = (values: number[]): number | null =>
   values.length > 0
     ? values.reduce((sum, value) => sum + value, 0) / values.length
     : null;
-
 
 export const calculateRollingWindowStats = (
   data: Pick<DashboardData, 'trades' | 'realizedEventTrades'>,
@@ -187,8 +176,6 @@ export const calculateRollingWindowStats = (
     rollingWindow.unit === 'sessions' && analyticsDateBasis === 'exit'
       ? (data.realizedEventTrades ?? data.trades)
       : data.trades;
-  
-  
   const sortedTrades = sourceTrades
     .flatMap((trade) =>
       isPnlContributingTrade(trade) &&
@@ -237,9 +224,6 @@ export const calculateRollingWindowStats = (
       });
     }
   } else {
-    
-    
-    
     const sessionsByDay = new Map<number, { day: Date; trades: Trade[] }>();
     for (const { trade } of sortedTrades) {
       const day = dayOf(trade);
@@ -294,10 +278,11 @@ export const calculateRollingWindowStats = (
       const r = rMultipleOf(trade);
       netPnLValues.push(pnl);
       if (r !== undefined) rValues.push(r);
-      const outcome = classifyPnLWithBreakEvenSettings(
+      const outcome = classifyTradePnL(
         pnl,
         breakEvenSettings,
-        trade.breakEvenAccountCurrentBalance
+        trade.breakEvenAccountCurrentBalance,
+        trade
       );
       if (outcome === 'win') {
         winningNetPnL.push(pnl);
@@ -332,20 +317,19 @@ export const calculateRollingWindowStats = (
   });
 };
 
-const TRADE_WINDOW_SIZES = [10, 20, 30, 50];
-const SESSION_WINDOW_SIZES = [5, 10, 20, 50];
-
 const windowKey = (rollingWindow: RollingWindow): string =>
   `${rollingWindow.unit}-${rollingWindow.size}`;
 
 const WINDOW_OPTIONS: RollingWindow[] = [
-  ...TRADE_WINDOW_SIZES.map((size) => ({ unit: 'trades' as const, size })),
-  ...SESSION_WINDOW_SIZES.map((size) => ({ unit: 'sessions' as const, size })),
+  ...ROLLING_STATS_WINDOW_SIZES.trades.map((size) => ({
+    unit: 'trades' as const,
+    size,
+  })),
+  ...ROLLING_STATS_WINDOW_SIZES.sessions.map((size) => ({
+    unit: 'sessions' as const,
+    size,
+  })),
 ];
-
-
-const INITIAL_WINDOW: RollingWindow = { unit: 'trades', size: 20 };
-
 
 const SESSION_POINTS_SHOWN = 40;
 
@@ -364,7 +348,6 @@ const SINGLE_METRIC_LABELS: Record<SingleRollingMetric, () => string> = {
   avgSessionPnL: () => t('dashboard.widgets.rollingStats.avgSessionPnL'),
 };
 
-
 const SIGNED_SINGLE_METRICS: ReadonlySet<SingleRollingMetric> = new Set([
   'expectancy',
   'avgSessionPnL',
@@ -380,7 +363,6 @@ const SINGLE_METRIC_KINDS: Record<SingleRollingMetric, DisplayValueKind> = {
   expectancy: 'pnl',
   avgSessionPnL: 'pnl',
 };
-
 
 const singleMetricValue = (
   point: RollingStatsDataPoint,
@@ -404,7 +386,6 @@ interface SingleMetricFormatContext {
   displayRMultiples: boolean;
   currencyCode: string;
 }
-
 
 const formatSingleMetric = (
   metric: SingleRollingMetric,
@@ -441,7 +422,6 @@ const formatSingleMetric = (
   }
 };
 
-
 const renderRollingStatsLegend = (
   { payload }: CustomLegendProps,
   singleColor?: string
@@ -471,7 +451,6 @@ interface AvgWinLossTooltipRowsProps {
   currencyCode: string;
   formatValue: DisplayValueFormatter;
 }
-
 
 const AvgWinLossTooltipRows: React.FC<AvgWinLossTooltipRowsProps> = ({
   point,
@@ -535,7 +514,6 @@ const RollingStatsTooltip: React.FC<RollingStatsTooltipProps> = ({
   formatValue,
 }) => {
   
-  
   const data =
     payload?.[0]?.payload ?? chartData.find((point) => point.label === label);
   if (!active || !data) return null;
@@ -588,10 +566,8 @@ interface RollingStatsHeaderProps {
   metric: RollingMetric;
   rollingWindow: RollingWindow;
   onWindowChange: (rollingWindow: RollingWindow) => void;
-  
   children?: React.ReactNode;
 }
-
 
 const RollingStatsHeader: React.FC<RollingStatsHeaderProps> = ({
   metric,
@@ -630,7 +606,6 @@ const RollingStatsHeader: React.FC<RollingStatsHeaderProps> = ({
 interface RollingStatsCompareProps {
   a: RollingStatsDataPoint[];
   b: RollingStatsDataPoint[];
-  
   metric: SingleRollingMetric | null;
   unit: RollingWindow['unit'];
   displayRMultiples: boolean;
@@ -642,7 +617,6 @@ interface RollingStatsCompareProps {
 
 const finiteOrNull = (value: number | null): number | null =>
   value !== null && Number.isFinite(value) ? value : null;
-
 
 const RollingStatsCompare: React.FC<RollingStatsCompareProps> = ({
   a,
@@ -729,7 +703,6 @@ const RollingStatsCompare: React.FC<RollingStatsCompareProps> = ({
   );
 };
 
-
 const buildRollingStatsDisplay = (
   chartData: RollingStatsDataPoint[],
   singleMetric: SingleRollingMetric | null,
@@ -771,7 +744,6 @@ const buildRollingStatsDisplay = (
           : []
       )
     : collectVisibleYAxisValues(displayChartData, displayRMultiples);
-  
   const yAxisConfig =
     singleMetric === 'winRate' && !isSingleMasked
       ? generateNiceAxis(0, 1, 5, false)
@@ -782,15 +754,11 @@ const buildRollingStatsDisplay = (
 
 interface SingleLineStroke {
   stroke: string;
-  
   legendColor: string;
-  
   dotFill: string;
   name: string;
-  
   transitionOffset?: number;
 }
-
 
 const singleLineStroke = (
   points: ReadonlyArray<{ displayValue: number | null }>,
@@ -839,7 +807,6 @@ interface RollingStatsLineChartProps {
   formatSingle: (value: number, point?: RollingStatsDataPoint) => string;
   formatYAxisTick: (value: number) => string;
 }
-
 
 const RollingStatsLineChart: React.FC<RollingStatsLineChartProps> = ({
   chartData,
@@ -1020,16 +987,31 @@ const RollingStatsLineChart: React.FC<RollingStatsLineChartProps> = ({
 };
 
 interface RollingStatsChartProps extends BaseWidgetProps {
-  
   metric: RollingMetric;
 }
-
 
 export const RollingStatsChart = React.memo<RollingStatsChartProps>(
   ({ dateFormat, metric }) => {
     const plugin = usePlugin();
-    const [rollingWindow, setRollingWindow] =
-      useState<RollingWindow>(INITIAL_WINDOW);
+    const readWindow = useCallback(
+      (dashboard: DashboardSettings) => dashboard.rollingStatsWindows?.[metric],
+      [metric]
+    );
+    const writeWindow = useCallback(
+      (dashboard: DashboardSettings, nextWindow: RollingWindow) => {
+        dashboard.rollingStatsWindows = {
+          ...dashboard.rollingStatsWindows,
+          [metric]: nextWindow,
+        };
+      },
+      [metric]
+    );
+    const [rollingWindow, setRollingWindow] = useSavedDashboardChoice(
+      readWindow,
+      writeWindow,
+      DEFAULT_ROLLING_STATS_WINDOW,
+      'rolling stats window'
+    );
     const singleMetric = metric === 'avgWinLoss' ? null : metric;
     const defaultRiskAmount = plugin?.settings?.trade?.defaultRiskAmount;
     const displayRMultiples =
@@ -1043,7 +1025,6 @@ export const RollingStatsChart = React.memo<RollingStatsChartProps>(
     return (
       <BaseWidget dateFormat={dateFormat} skeletonType="line-chart">
         {(data, userDateFormat, filters, compare) => {
-          
           const currencyOverride = data.metrics.isMultiCurrency
             ? data.metrics.conversionBaseCurrency
             : undefined;

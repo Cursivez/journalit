@@ -49,7 +49,6 @@ function fileMatchesReviewPeriod(
       return (
         frontmatter.type === 'weekly-review' &&
         frontmatter.week === getWeekStringForDate(weekAnchor) &&
-        
         Number(frontmatter.month) === weekAnchorThursday.getMonth() + 1 &&
         Number(frontmatter.year) === weekAnchorThursday.getFullYear()
       );

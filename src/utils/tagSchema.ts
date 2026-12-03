@@ -1,5 +1,3 @@
-
-
 export const TAG_BUCKETS = {
   TRADE: 'trade',
   PERIODIC: 'periodic',
@@ -11,15 +9,13 @@ export const TAG_BUCKETS = {
   STATUS: 'status',
 } as const;
 
-
 export function formatTagForYAML(tagString: string): string {
   return tagString
     .trim()
-    .replace(/\s+/g, '-') 
-    .toLowerCase() 
-    .replace(/[^a-z0-9-]/g, ''); 
+    .replace(/\s+/g, '-')
+    .toLowerCase()
+    .replace(/[^a-z0-9-]/g, '');
 }
-
 
 export function parseDisplayText(value: string | undefined): string {
   if (!value) return '';

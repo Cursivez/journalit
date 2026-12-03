@@ -4,6 +4,7 @@ export const imageGalleryStyles = `
   min-height: 0;
   height: 100%;
   overflow-y: auto;
+  scrollbar-gutter: stable;
   overflow-x: hidden;
   padding: 12px 16px 16px;
   -webkit-overflow-scrolling: touch;

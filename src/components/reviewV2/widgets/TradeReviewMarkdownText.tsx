@@ -7,7 +7,6 @@ import { shouldOpenReviewWidgetNotesInNewTab } from '../reviewWidgetNavigation';
 import { NOTE_EXCERPT_ATTRIBUTE } from '../../../utils/noteExcerpt';
 import { readOnlyTaskCheckboxProps } from '../readOnlyTaskCheckboxes';
 
-
 export function TradeReviewMarkdownText({
   plugin,
   markdown,
@@ -19,7 +18,6 @@ export function TradeReviewMarkdownText({
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const renderKey = `${sourcePath}\n${markdown}`;
-  
   const [renderedKey, setRenderedKey] = useState<string | null>(null);
 
   useEffect(() => {
@@ -45,8 +43,6 @@ export function TradeReviewMarkdownText({
       component
     ).finally(() => {
       if (cancelled) return;
-      
-      
       frame = container.win.requestAnimationFrame(() =>
         setRenderedKey(renderKey)
       );
@@ -62,8 +58,6 @@ export function TradeReviewMarkdownText({
     <div
       ref={ref}
       className="journalit-trade-review-context-markdown markdown-rendered"
-      
-      
       {...{ [NOTE_EXCERPT_ATTRIBUTE]: '' }}
       {...(renderedKey === renderKey ? {} : shareLoadingProps)}
       {...readOnlyTaskCheckboxProps}

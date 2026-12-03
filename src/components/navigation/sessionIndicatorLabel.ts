@@ -1,5 +1,3 @@
-
-
 import { t } from '../../lang/helpers';
 import type { SessionIndicatorPhase } from '../../services/sessionMode/SessionPhaseWatcher';
 

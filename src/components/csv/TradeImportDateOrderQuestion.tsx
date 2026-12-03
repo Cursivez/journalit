@@ -1,5 +1,3 @@
-
-
 import React, { useId } from 'react';
 import { t } from '../../lang/helpers';
 import { getDateFormatOptions } from '../../services/csv/types';
@@ -14,15 +12,12 @@ export const TradeImportDateOrderQuestion: React.FC<{
 }> = ({ diagnostic, busy, onChoose }) => {
   const titleId = useId();
   const example = diagnostic.example ?? '';
-  
   const candidates = new Set(diagnostic.candidateFormats);
   const options = getDateFormatOptions().filter((option) =>
     candidates.has(option.value)
   );
   if (options.length === 0) return null;
   const ambiguous = diagnostic.code === 'ambiguous_date_format';
-  
-  
   const readings = options.map((option) =>
     ambiguous ? describeDateReading(example, option.value) : null
   );

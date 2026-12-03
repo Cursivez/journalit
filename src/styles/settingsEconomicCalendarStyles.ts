@@ -1,5 +1,3 @@
-
-
 export const SETTINGS_ECONOMIC_CALENDAR_STYLES = `
 .journalit-settings-econ .journalit-settings-econ__intro {
   margin: 0 0 12px;
@@ -80,5 +78,43 @@ export const SETTINGS_ECONOMIC_CALENDAR_STYLES = `
 .journalit-settings-econ .journalit-settings-econ__chip:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+}
+.journalit-settings-econ .journalit-settings-econ__overrides {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.journalit-settings-econ .journalit-settings-econ__override {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 10px;
+  min-height: 30px;
+  padding: 2px 6px;
+  border-radius: var(--radius-s);
+}
+
+.journalit-settings-econ .journalit-settings-econ__override:hover {
+  background-color: var(--background-modifier-hover);
+}
+
+.journalit-settings-econ .journalit-settings-econ__override-name {
+  overflow: hidden;
+  color: var(--text-normal);
+  font-size: var(--font-ui-small);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.journalit-settings-econ .journalit-settings-econ__override-impact {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
 }
 `;

@@ -3,11 +3,10 @@ import process from 'process';
 import { builtinModules } from 'node:module';
 import { readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
-
+import { readInternalBackendDefine } from './scripts/lib/internalBackendDefine.mjs';
 
 const banner = `
 `;
-
 
 export function createBuildOptions({
   outdir = '.',
@@ -23,17 +22,10 @@ export function createBuildOptions({
   return {
     absWorkingDir,
     banner: {
-      
-      
-      
-      
       js: prod ? `${banner}\n` : banner,
     },
-    
     entryPoints: [entryPoint],
-    
     bundle: true,
-    
     external: [
       'obsidian',
       'electron',
@@ -46,37 +38,25 @@ export function createBuildOptions({
       '@codemirror/state',
       '@codemirror/view',
       
-      
-      
-      
       '@lezer/common',
       '@lezer/highlight',
       ...builtinModules,
     ],
-    
     format: 'cjs',
     
-    
-    
-    
-    
     target: 'es2020',
-    
     charset: 'utf8',
-    
     logLevel: 'info',
-    
     sourcemap: false,
-    
     define: {
       'process.env.NODE_ENV': JSON.stringify('production'),
+      __JOURNALIT_INTERNAL_BACKEND__: prod
+        ? 'null'
+        : readInternalBackendDefine(absWorkingDir),
     },
-    
     treeShaking: true,
-    
     outdir,
     metafile,
-    
     tsconfigRaw: {
       compilerOptions: {
         jsx: 'react-jsx',
@@ -88,7 +68,6 @@ export function createBuildOptions({
       },
     },
     entryNames: 'main',
-    
     jsx: 'automatic',
     jsxDev: false,
     jsxImportSource: 'react',
@@ -97,7 +76,6 @@ export function createBuildOptions({
       '.ts': 'tsx',
       '.css': 'css',
     },
-    
     minify: true,
   };
 }
@@ -133,23 +111,17 @@ export function applyObsidianReviewBundleNormalizations(
 }
 
 async function main() {
-  
   const prod = true;
   const preview = false;
 
-  
   const context = await esbuild.context(createBuildOptions());
 
-  
   if (prod || preview) {
-    
     
     try {
       await context.rebuild();
       if (prod) applyObsidianReviewBundleNormalizations();
     } catch (error) {
-      
-      
       console.error(error);
       process.exitCode = 1;
     } finally {
@@ -158,7 +130,6 @@ async function main() {
     return;
   }
 
-  
   await context.watch();
 }
 

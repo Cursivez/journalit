@@ -1,5 +1,3 @@
-
-
 import React, {
   useState,
   useEffect,
@@ -26,8 +24,8 @@ import { AccountDashboardSkeleton } from './AccountDashboardSkeleton';
 import { IconButton } from '../../ui/IconButton';
 import { openCreateAccountModal } from '../../accountPage/components/CreateAccountModal';
 import {
-  AccountDashboardSettingsModal,
-  openAccountDashboardSettingsModal,
+  isAccountDashboardSettingsDrawerOpen,
+  openAccountDashboardSettingsDrawer,
 } from './AccountDashboardSettingsModal';
 import { ACCOUNT_DASHBOARD_VIEW_TYPE } from '../../../views/AccountDashboardView';
 import {
@@ -83,13 +81,6 @@ import {
 import { resolveContextualGuideId } from '../../../guides/contextualGuideResolution';
 import { resolveAccountDashboardBaseGuideId } from '../../../guides/accountDashboardGuideResolution';
 
-
-
-
-
-
-
-
 const DASHBOARD_EVENTS: (keyof EventMap)[] = [
   'account:changed',
   'options:changed',
@@ -102,7 +93,6 @@ type AccountDashboardMode = 'accountOverview' | 'challenges';
 function normalizeAccountDashboardMode(value: unknown): AccountDashboardMode {
   return value === 'challenges' ? 'challenges' : 'accountOverview';
 }
-
 
 const AccountDashboardGuideCoordinator: React.FC<{
   plugin: AccountDashboardProps['plugin'];
@@ -222,8 +212,6 @@ const AccountDashboardHeader: React.FC<AccountDashboardHeaderProps> = ({
           className="journalit-account-dashboard-mode-control"
           fullWidth
           groupRole="radiogroup"
-          
-          
           getOptionRef={(value) =>
             value === 'challenges' ? markGuidePrimaryAction : undefined
           }
@@ -333,7 +321,6 @@ interface AccountDashboardMainContentProps {
   registerMetricsTarget: React.Ref<HTMLDivElement>;
   registerMonthlyReturnsTarget: React.Ref<HTMLElement>;
   registerSectionsTarget: React.Ref<HTMLDivElement>;
-  
   returnsAccountNames: readonly string[];
   selectedTradeTypes: readonly TradeType[];
 }
@@ -468,7 +455,6 @@ const AccountDashboardNonDataState: React.FC<{
   isSettingsModalOpen: boolean;
   header: React.ReactNode;
   onCreateAccount: () => void | Promise<void>;
-  
   registerEmptyStateTarget: (element: HTMLElement | null) => void;
   registerCreateAccountButtonTarget: (element: HTMLElement | null) => void;
 }> = ({
@@ -561,11 +547,6 @@ const useAccountDashboardAccounts = (
         await plugin.accountPageService.getAllEnhancedAccounts(
           selectedTradeTypes
         );
-      
-      
-      
-      
-      
       const propChallengeRequests: Promise<AccountPageData | null>[] = [];
       for (const account of enhancedAccounts) {
         if (!account.propChallenge) continue;
@@ -701,7 +682,6 @@ const useAccountDashboardDerivedData = (
     () => plugin.settings?.account?.excludedAccountTypes || ['archived'],
     [plugin.settings]
   );
-  
   const aumAccounts = useMemo(() => {
     const excludedTypesSet = new Set(excludedTypes);
     return displayableAccounts.filter(
@@ -757,8 +737,6 @@ const useAccountDashboardDerivedData = (
   };
 };
 
-
-
 const AccountDashboardComponent: React.FC<AccountDashboardProps> = ({
   plugin,
   leaf,
@@ -769,7 +747,6 @@ const AccountDashboardComponent: React.FC<AccountDashboardProps> = ({
     LEGACY_CHALLENGE_ONBOARDING_GUIDE_CONTEXT_KEY,
     plugin.settings.account?.legacyChallengeOnboarding?.status === 'pending'
   );
-  
   const [searchTerm] = useState('');
   const [selectedTradeTypes, setSelectedTradeTypes] = useState<TradeType[]>(
     () =>
@@ -801,14 +778,9 @@ const AccountDashboardComponent: React.FC<AccountDashboardProps> = ({
     registerSettingsOrderTarget,
   } = useAccountDashboardGuideTargets();
 
-  
   const [refreshTrigger, setRefreshTrigger] = useState(0);
   const [isSettingsModalOpen, setIsSettingsModalOpen] = useState(false);
-  const activeSettingsModalRef = useRef<AccountDashboardSettingsModal | null>(
-    null
-  );
 
-  
   const [, startTransition] = useTransition();
   const deferredSearchTerm = useDeferredValue(searchTerm);
   const {
@@ -824,20 +796,16 @@ const AccountDashboardComponent: React.FC<AccountDashboardProps> = ({
   );
   const effectiveMode = mode;
 
-  
   const handleAccountChanged = useCallback(async () => {
-    
     if (plugin.accountPageService) {
       await plugin.accountPageService.refreshAllAccountData();
     }
 
-    
     startTransition(() => {
       void loadAccountsWithRetry();
     });
   }, [loadAccountsWithRetry, plugin.accountPageService]);
 
-  
   useEventBusMultiple(DASHBOARD_EVENTS, handleAccountChanged, isActive);
 
   useEffect(() => {
@@ -892,9 +860,6 @@ const AccountDashboardComponent: React.FC<AccountDashboardProps> = ({
     [emitGuideAction, plugin]
   );
 
-  
-  
-  
   const currentGuideStepId = useGuideCurrentStepId();
   useEffect(() => {
     if (
@@ -947,7 +912,6 @@ const AccountDashboardComponent: React.FC<AccountDashboardProps> = ({
     );
   }, [challengeAccountsByType, excludedTypes]);
 
-  
   const openAccount = useCallback(
     async (accountName: string, _accountData?: AccountData) => {
       emitGuideAction(ACCOUNT_DASHBOARD_ACCOUNT_OPENED_ACTION_ID);
@@ -958,7 +922,6 @@ const AccountDashboardComponent: React.FC<AccountDashboardProps> = ({
 
   const handleCreateChallenge = useCallback(() => {
     openCreateAccountModal(
-      plugin.app,
       plugin,
       () => {
         void handleAccountChanged();
@@ -981,38 +944,27 @@ const AccountDashboardComponent: React.FC<AccountDashboardProps> = ({
     [accounts]
   );
 
-  
   const handleCreateAccount = useCallback(async () => {
-    openCreateAccountModal(plugin.app, plugin, () => {
-      
+    openCreateAccountModal(plugin, () => {
       void loadAccountsWithRetry();
     });
     emitGuideAction(ACCOUNT_DASHBOARD_CREATE_ACCOUNT_OPENED_ACTION_ID);
   }, [emitGuideAction, plugin, loadAccountsWithRetry]);
 
-  const isSettingsModalActive = useCallback((): boolean => {
-    return activeSettingsModalRef.current?.modalEl.isConnected === true;
-  }, []);
-
-  
   const handleOpenSettings = useCallback(async () => {
-    if (isSettingsModalActive()) {
+    if (isAccountDashboardSettingsDrawerOpen()) {
       return;
     }
 
-    const modal = openAccountDashboardSettingsModal(
-      plugin.app,
+    openAccountDashboardSettingsDrawer(
       plugin,
       () => {
-        
         setRefreshTrigger((prev) => prev + 1);
 
-        
         void loadAccountsWithRetry();
       },
       {
         onClose: () => {
-          activeSettingsModalRef.current = null;
           setIsSettingsModalOpen(false);
         },
         registerTypesTarget: registerSettingsTypesTarget,
@@ -1021,12 +973,10 @@ const AccountDashboardComponent: React.FC<AccountDashboardProps> = ({
         registerOrderTarget: registerSettingsOrderTarget,
       }
     );
-    activeSettingsModalRef.current = modal;
     setIsSettingsModalOpen(true);
     emitGuideAction(ACCOUNT_DASHBOARD_SETTINGS_OPENED_ACTION_ID);
   }, [
     emitGuideAction,
-    isSettingsModalActive,
     loadAccountsWithRetry,
     plugin,
     registerSettingsInclusionTarget,
@@ -1051,10 +1001,6 @@ const AccountDashboardComponent: React.FC<AccountDashboardProps> = ({
     />
   );
 
-  
-  
-  
-  
   if (!isLoading && !error && accounts.length === 0 && mode === 'challenges') {
     return (
       <>
@@ -1088,7 +1034,6 @@ const AccountDashboardComponent: React.FC<AccountDashboardProps> = ({
     );
   }
 
-  
   return (
     <AccountDashboardLoadedContent
       isSettingsModalOpen={isSettingsModalOpen}
@@ -1124,6 +1069,5 @@ const AccountDashboardComponent: React.FC<AccountDashboardProps> = ({
     />
   );
 };
-
 
 export const AccountDashboard = React.memo(AccountDashboardComponent);

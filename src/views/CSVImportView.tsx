@@ -1,5 +1,3 @@
-
-
 import React from 'react';
 import { Menu, WorkspaceLeaf } from 'obsidian';
 import { ReactView } from './ReactView';
@@ -42,8 +40,6 @@ export class CSVImportView extends ReactView {
     try {
       await super.onOpen();
       this.containerEl.addClass('journalit-csv-import-container');
-      
-      
       this.syncManageImportsAction();
       const syncAction = () => this.syncManageImportsAction();
       for (const event of [
@@ -95,9 +91,6 @@ export class CSVImportView extends ReactView {
   }
 
   async onClose(): Promise<void> {
-    
-    
-    
     clearUpgradeOrigin('csvImport');
     await super.onClose();
   }

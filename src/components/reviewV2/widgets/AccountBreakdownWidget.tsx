@@ -1,6 +1,6 @@
 
 
-import React, { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import React, { useMemo } from 'react';
 import JournalitPlugin from '../../../main';
 import {
   useDisplayFormatter,
@@ -13,16 +13,20 @@ import {
   getEffectivePnL,
   isPnlContributingTrade,
 } from '../../../utils/tradeStatusUtils';
-import { classifyPnLWithBreakEvenSettings } from '../../../utils/breakEvenRange';
+import {
+  classifyTradePnL,
+  readBreakEvenRangeAtClose,
+  type BreakEvenRangeAtClose,
+} from '../../../utils/breakEvenRange';
 import { getSingleExplicitCurrency } from '../../../utils/currencyAggregation';
 import { SkeletonBox } from '../../shared/SkeletonBox';
-import { Tooltip } from '../../shared/Tooltip';
 import {
   getTradeAccountNames,
   UNKNOWN_ACCOUNT_LABEL,
 } from './shared/accountDisplay';
 import { splitReviewTradeByRealizedPnlEvent } from '../utils/reviewTradeDates';
 import { calculateEffectiveRMultiple } from '../../../utils/formatting';
+import { TruncatedText } from './shared/TruncatedText';
 
 interface AccountBreakdownTrade extends Record<string, unknown> {
   tradeId?: string | number;
@@ -68,11 +72,17 @@ interface AccountBreakdownRow {
   grossLoss: number;
 }
 
+interface OutcomeTradePnl {
+  pnl: number;
+  breakEvenBalance?: number;
+  breakEvenRangeAtClose?: BreakEvenRangeAtClose;
+}
+
 interface AccountBreakdownAccumulator {
   account: string;
   pnl: number;
   pnlR: number | undefined;
-  tradePnls: Map<string, { pnl: number; breakEvenBalance?: number }>;
+  tradePnls: Map<string, OutcomeTradePnl>;
 }
 
 const calculateWinRate = (row: AccountBreakdownRow): number | null => {
@@ -88,49 +98,15 @@ const calculateProfitFactor = (row: AccountBreakdownRow): number | null => {
   return row.grossProfit / row.grossLoss;
 };
 
-const AccountNameCell = React.memo<{ account: string }>(({ account }) => {
-  const textRef = useRef<HTMLSpanElement>(null);
-  const [isTruncated, setIsTruncated] = useState(false);
-
-  useLayoutEffect(() => {
-    const node = textRef.current;
-    if (!node) return undefined;
-
-    const updateTruncation = () => {
-      setIsTruncated(node.scrollWidth > node.clientWidth + 1);
-    };
-
-    updateTruncation();
-
-    const ResizeObserverCtor = node.ownerDocument.defaultView?.ResizeObserver;
-    if (!ResizeObserverCtor) return undefined;
-
-    const observer = new ResizeObserverCtor(updateTruncation);
-    observer.observe(node);
-    const cell = node.closest('td');
-    if (cell) observer.observe(cell);
-    return () => observer.disconnect();
-  }, [account]);
-
-  return (
-    <Tooltip
-      content={account}
-      delay={0}
-      disabled={!isTruncated}
-      instantHide={true}
-      preferredPosition="top"
-      triggerClassName="journalit-reviewv2-account-breakdown-account-trigger"
-      className="journalit-reviewv2-entry-tooltip"
-    >
-      <span
-        ref={textRef}
-        className="journalit-reviewv2-account-breakdown-account-text"
-      >
-        {account}
-      </span>
-    </Tooltip>
-  );
-});
+const AccountNameCell = React.memo<{ account: string }>(({ account }) => (
+  <TruncatedText
+    value={account}
+    className="journalit-reviewv2-account-breakdown-account-text"
+    triggerClassName="journalit-reviewv2-account-breakdown-account-trigger"
+    tooltipClassName="journalit-reviewv2-entry-tooltip"
+    twoLines={true}
+  />
+));
 
 AccountNameCell.displayName = 'AccountNameCell';
 
@@ -194,10 +170,7 @@ export const AccountBreakdownWidget: React.FC<AccountBreakdownWidgetProps> =
               account,
               pnl: 0,
               pnlR: undefined,
-              tradePnls: new Map<
-                string,
-                { pnl: number; breakEvenBalance?: number }
-              >(),
+              tradePnls: new Map<string, OutcomeTradePnl>(),
             };
 
             row.pnl += pnl;
@@ -207,6 +180,7 @@ export const AccountBreakdownWidget: React.FC<AccountBreakdownWidgetProps> =
             const tradePnl = row.tradePnls.get(tradeKey) ?? {
               pnl: 0,
               breakEvenBalance,
+              breakEvenRangeAtClose: readBreakEvenRangeAtClose(trade),
             };
             tradePnl.pnl += pnl;
             tradePnl.breakEvenBalance ??= breakEvenBalance;
@@ -229,10 +203,11 @@ export const AccountBreakdownWidget: React.FC<AccountBreakdownWidgetProps> =
         };
 
         for (const tradePnl of accountData.tradePnls.values()) {
-          const outcome = classifyPnLWithBreakEvenSettings(
+          const outcome = classifyTradePnL(
             tradePnl.pnl,
             breakEvenSettings,
-            tradePnl.breakEvenBalance
+            tradePnl.breakEvenBalance,
+            tradePnl
           );
 
           if (outcome === 'win') {
@@ -263,8 +238,8 @@ export const AccountBreakdownWidget: React.FC<AccountBreakdownWidgetProps> =
 
     if (loading) {
       return (
-        <div className="journalit-reviewv2-table-wrapper">
-          <table className="journalit-reviewv2-table">
+        <div className="journalit-reviewv2-table-wrapper journalit-reviewv2-table-container--fit">
+          <table className="journalit-reviewv2-table journalit-reviewv2-table--fit">
             <tbody>
               {Array.from({ length: 3 }).map((_, index) => (
                 <tr
@@ -297,11 +272,11 @@ export const AccountBreakdownWidget: React.FC<AccountBreakdownWidgetProps> =
     }
 
     return (
-      <div className="journalit-reviewv2-table-wrapper">
-        <table className="journalit-reviewv2-table">
+      <div className="journalit-reviewv2-table-wrapper journalit-reviewv2-table-container--fit">
+        <table className="journalit-reviewv2-table journalit-reviewv2-table--fit">
           <thead>
             <tr>
-              <th className="journalit-reviewv2-table-header-cell journalit-reviewv2-align-left">
+              <th className="journalit-reviewv2-table-header-cell journalit-reviewv2-align-left journalit-reviewv2-table-cell--label">
                 {t('widget.account-breakdown.column.account')}
               </th>
               <th className="journalit-reviewv2-table-header-cell">
@@ -342,7 +317,7 @@ export const AccountBreakdownWidget: React.FC<AccountBreakdownWidgetProps> =
                   key={row.account}
                   className="journalit-reviewv2-table-row journalit-reviewv2-table-row--static"
                 >
-                  <td className="journalit-reviewv2-table-cell journalit-reviewv2-align-left journalit-reviewv2-table-cell--emphasis journalit-reviewv2-account-breakdown-account-cell">
+                  <td className="journalit-reviewv2-table-cell journalit-reviewv2-align-left journalit-reviewv2-table-cell--emphasis journalit-reviewv2-table-cell--label journalit-reviewv2-account-breakdown-account-cell">
                     <AccountNameCell account={row.account} />
                   </td>
                   <td className="journalit-reviewv2-table-cell">

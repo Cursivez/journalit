@@ -27,8 +27,6 @@ interface EmptyOwnedFolderInspection {
   entryCount: number;
 }
 
-
-
 const MAX_COMPACTED_TRASH_ENTRIES = 50;
 
 export function isPathWithinRoot(path: string, root: string): boolean {

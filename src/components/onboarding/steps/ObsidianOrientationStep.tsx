@@ -1,5 +1,3 @@
-
-
 import React from 'react';
 import { Platform } from 'obsidian';
 import { Button } from '../../ui/Button';
@@ -21,9 +19,6 @@ export const ObsidianOrientationStep: React.FC<
     <div className="feature-selection-step choose-path-step choose-path-step-no-graphic orientation-step">
       <div className="feature-content-wrapper">
         <div className="feature-left">
-          <div className="explore-kicker">
-            {t('onboarding.orientation.kicker')}
-          </div>
           <div className="step-header explore-header">
             <h2>{t('onboarding.orientation.title')}</h2>
             <p className="step-subtitle">

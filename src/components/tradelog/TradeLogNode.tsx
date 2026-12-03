@@ -1,5 +1,3 @@
-
-
 import React, { memo, useId } from 'react';
 import { TimeNode } from '../../services/tradelog/types';
 import { calculateEffectiveRMultiple } from '../../utils/formatting';
@@ -65,7 +63,6 @@ function formatNodePnl({
       currencyCode: currency,
     });
   }
-  
   if (
     metrics.isMultiCurrency &&
     metrics.totalPnLByCurrency &&
@@ -80,7 +77,6 @@ function formatNodePnl({
     const formatted = formatGroupedPnL(grouped, true);
     return Array.isArray(formatted) ? formatted.join(' | ') : formatted;
   }
-  
   return formatValue({
     kind: 'pnl',
     value: metrics.totalPnL,
@@ -114,7 +110,6 @@ const TradeLogNodeMetrics: React.FC<{ node: TimeNode }> = ({ node }) => {
 
   return (
     <div className="node-metrics">
-      
       <div className="metric-column metric-column--count">
         <span className="metric metric--count">
           {node.metrics.tradeCount}{' '}
@@ -124,7 +119,6 @@ const TradeLogNodeMetrics: React.FC<{ node: TimeNode }> = ({ node }) => {
         </span>
       </div>
 
-      
       <div className="metric-column metric-column--winrate">
         <span className={`metric metric--winrate ${winRateClass}`}>
           {formatValue({
@@ -135,7 +129,6 @@ const TradeLogNodeMetrics: React.FC<{ node: TimeNode }> = ({ node }) => {
         </span>
       </div>
 
-      
       <div className="metric-column metric-column--pnl">
         <span
           className={`metric metric--pnl ${pnlToneClass(node.metrics.totalPnL, isPnlMasked)}`}
@@ -379,7 +372,6 @@ const TradeLogPeriodNode: React.FC<TradeLogPeriodNodeProps> = ({
     <div
       className={`trade-log-node trade-log-node--${node.type} ${isLastChild ? 'is-last-child' : ''}`}
     >
-      
       <div
         className="tree-structure"
         style={cssVars({
@@ -395,11 +387,9 @@ const TradeLogPeriodNode: React.FC<TradeLogPeriodNodeProps> = ({
       </div>
 
       <div className="node-wrapper">
-        
         {depth > 0 && <span className="tree-connector" />}
 
         <div className="node-content">
-          
           <div className="tree-expand-wrapper">
             <TradeLogNodeExpandToggle
               node={node}
@@ -408,7 +398,6 @@ const TradeLogPeriodNode: React.FC<TradeLogPeriodNodeProps> = ({
             />
           </div>
 
-          
           <button
             type="button"
             className="journalit-native-button journalit-native-button--unstyled node-label"
@@ -424,7 +413,6 @@ const TradeLogPeriodNode: React.FC<TradeLogPeriodNodeProps> = ({
             })}
           >
             {node.label}
-            
             {node.performanceIndicator && (
               <span
                 className={`performance-indicator performance-indicator--${node.performanceIndicator} clickable-icon`}
@@ -462,7 +450,6 @@ export const TradeLogNode = memo<TradeLogNodeProps>(
     isMultiSelectMode,
     isExpandedMode,
   }) => {
-    
     if (node.type === 'trade-group-header') {
       return (
         <TradeLogMiniHeader
@@ -474,7 +461,6 @@ export const TradeLogNode = memo<TradeLogNodeProps>(
       );
     }
 
-    
     if (node.type === 'trade') {
       const rawTrade = node.trade;
       if (!rawTrade) {
@@ -544,13 +530,11 @@ function isTradeSelected(
   return selectedTrades?.has(tradeId) ?? false;
 }
 
-
 function getWinRateClass(winRate: number): string {
   if (winRate >= 60) return 'high';
   if (winRate >= 40) return 'medium';
   return 'low';
 }
-
 
 const monthTranslationKeys = [
   'common.month.january',
@@ -567,7 +551,6 @@ const monthTranslationKeys = [
   'common.month.december',
 ] as const;
 
-
 function getPerformanceTooltip(
   node: TimeNode,
   weekStartDay: WeekStartDaySetting
@@ -579,7 +562,6 @@ function getPerformanceTooltip(
     case 'year':
       return t('tradelog.node.performance.year', { indicator });
     case 'quarter': {
-      
       const quarterYear = node.id.split('-')[0];
       return t('tradelog.node.performance.quarter', {
         indicator,
@@ -587,7 +569,6 @@ function getPerformanceTooltip(
       });
     }
     case 'month': {
-      
       const [monthYear, monthNum] = node.id.split('-');
       const quarter = Math.ceil(parseInt(monthNum) / 3);
       return t('tradelog.node.performance.month', {
@@ -614,7 +595,6 @@ function getPerformanceTooltip(
       });
     }
     case 'day': {
-      
       const dayParts = node.id.split('-');
       const dayDate = new Date(
         parseInt(dayParts[0]),

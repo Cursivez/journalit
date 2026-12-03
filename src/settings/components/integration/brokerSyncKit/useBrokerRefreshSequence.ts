@@ -1,5 +1,3 @@
-
-
 import { useCallback, useRef } from 'react';
 import type JournalitPlugin from '../../../../main';
 import { ApiClient } from '../../../../services/backend/ApiClient';
@@ -9,15 +7,10 @@ import {
 } from '../../../../services/tradeSync/TradeProjectionOwnership';
 
 interface BrokerRefreshAttempt {
-  
   ownerUserId: string;
-  
   authSessionVersion: number;
-  
   generation: number;
-  
   isCurrent: () => boolean;
-  
   shouldStop: () => boolean;
 }
 

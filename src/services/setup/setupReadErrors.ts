@@ -1,11 +1,9 @@
-
 export class SetupNoteFormatError extends Error {
   constructor(message: string) {
     super(message);
     this.name = 'SetupNoteFormatError';
   }
 }
-
 
 export class SetupCatalogInvalidError extends Error {
   constructor() {

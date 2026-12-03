@@ -1,5 +1,3 @@
-
-
 import React, { useMemo } from 'react';
 import JournalitPlugin from '../../../main';
 import {
@@ -77,7 +75,7 @@ interface TradesQuarterlyWidgetProps {
 }
 
 interface QuarterlyDataPoint {
-  date: string; 
+  date: string;
   originalDate?: string;
   pnl: number;
   fill: string;
@@ -85,7 +83,6 @@ interface QuarterlyDataPoint {
   rMultiple?: number;
   accountSummary?: string;
 }
-
 
 function getQuarter(month: number): number {
   return Math.floor(month / 3) + 1;
@@ -111,7 +108,6 @@ export const TradesQuarterlyWidget: React.FC<TradesQuarterlyWidgetProps> = ({
   preview = false,
   previewData,
 }) => {
-  
   const {
     analyticsBasisTrades: cachedTrades,
     loading: cacheLoading,
@@ -119,7 +115,6 @@ export const TradesQuarterlyWidget: React.FC<TradesQuarterlyWidgetProps> = ({
     currencyConversion,
   } = useReviewTrades(filePath, plugin);
 
-  
   const trades = asReviewPeriodTrades(
     preview && previewData ? previewData.trades : cachedTrades
   );
@@ -127,15 +122,12 @@ export const TradesQuarterlyWidget: React.FC<TradesQuarterlyWidgetProps> = ({
 
   const height = config.height ?? 250;
 
-  
   const applyAccountCountMultiplier = false;
   const defaultRiskAmount = plugin?.settings?.trade?.defaultRiskAmount;
 
-  
   const chartData: QuarterlyDataPoint[] = useMemo(() => {
     if (trades.length === 0) return [];
 
-    
     const quarterlyMap = new Map<
       string,
       {
@@ -205,7 +197,6 @@ export const TradesQuarterlyWidget: React.FC<TradesQuarterlyWidgetProps> = ({
       }
     }
 
-    
     const result: QuarterlyDataPoint[] = [];
     const sortedKeys = Array.from(quarterlyMap.keys()).sort();
 
@@ -225,7 +216,6 @@ export const TradesQuarterlyWidget: React.FC<TradesQuarterlyWidgetProps> = ({
     return result;
   }, [trades, applyAccountCountMultiplier, defaultRiskAmount, plugin]);
 
-  
   if (
     noteType === 'drc' ||
     noteType === 'weekly-review' ||

@@ -1,4 +1,3 @@
-
 export const ACCORDION_STYLES = `
   
   .journalit-settings-accordion {
@@ -48,6 +47,24 @@ export const ACCORDION_STYLES = `
 
   .journalit-settings-accordion__title {
     margin-left: 8px;
+  }
+
+  .journalit-settings-accordion__badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    min-width: 18px;
+    height: 18px;
+    margin-left: 8px;
+    padding: 0 6px;
+    border-radius: var(--radius-s);
+    background-color: var(--interactive-accent);
+    color: var(--text-on-accent);
+    font-size: var(--font-ui-smaller);
+    font-weight: var(--font-semibold);
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
   }
 
   .journalit-settings-accordion__container {

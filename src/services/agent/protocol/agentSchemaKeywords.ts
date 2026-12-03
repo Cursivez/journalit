@@ -1,4 +1,3 @@
-
 import ucs2length from 'ajv/dist/runtime/ucs2length';
 import {
   NUMBER_LIMITS,
@@ -27,9 +26,7 @@ import {
   type StringKeyword,
 } from './agentSchemaModel';
 
-
 export interface KeywordContext {
-  
   sub(
     at: Location,
     schema: Schema,
@@ -38,25 +35,21 @@ export interface KeywordContext {
     data?: unknown,
     instancePath?: string
   ): Outcome;
-  
   report(
     at: Location,
     keyword: string,
     message: string,
     append?: boolean
   ): false;
-  
   truncate(at: Location, length: number): void;
   typeError(schema: SchemaObject, at: Location): void;
   plan(schema: SchemaObject): Plan;
-  
   ref(
     schema: SchemaObject,
     at: Location
   ): { errors: AgentSchemaViolation[]; evaluated: Evaluated };
   pattern(source: string): RegExp;
 }
-
 
 export function runGroups(
   ctx: KeywordContext,
@@ -111,7 +104,6 @@ export function runGroups(
     }
   }
 }
-
 
 function applicatorKeyword(
   ctx: KeywordContext,
@@ -222,7 +214,6 @@ function applicatorKeyword(
       const hasElse = schema.else !== undefined && !alwaysValid(schema.else);
       if (!hasThen && !hasElse) return true;
       const condition = ctx.sub(at, planned(schema.if), path, true);
-      
       state.evaluated = mergeEvaluated(state.evaluated, condition.evaluated);
       ctx.truncate(at, start);
       const clause = condition.valid ? 'then' : 'else';
@@ -237,7 +228,6 @@ function applicatorKeyword(
       }
       return ctx.report(at, keyword, `must match "${clause}" schema`, true);
     }
-    
     case 'type':
     case 'then':
     case 'else':
@@ -252,7 +242,6 @@ function numberKeyword(
   data: number,
   at: Location
 ): boolean {
-  
   if (keyword === 'format') return true;
   const limit = planned(schema[keyword]);
   const { ok, fails } = NUMBER_LIMITS[keyword];
@@ -391,7 +380,6 @@ function arrayKeyword(
       return schema.uniqueItems === true
         ? uniqueItems(ctx, schema, items, at)
         : true;
-    
     case 'minContains':
       return true;
   }
@@ -518,7 +506,6 @@ function objectKeyword(
   }
 }
 
-
 function uniqueItems(
   ctx: KeywordContext,
   schema: SchemaObject,
@@ -540,8 +527,6 @@ function uniqueItems(
     for (let index = items.length; index--;) {
       const item = items[index];
       if (!itemTypes.some((type) => isType(type, item))) continue;
-      
-      
       const key =
         itemTypes.length > 1 && typeof item === 'string'
           ? `${item}_`

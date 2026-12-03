@@ -1,7 +1,4 @@
-
-
 import { ErrorContext } from '../utils/errorHandler';
-
 
 export class ApiError extends Error {
   statusCode?: number;

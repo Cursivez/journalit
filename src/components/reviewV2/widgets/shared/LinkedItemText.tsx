@@ -1,5 +1,3 @@
-
-
 import React, { useEffect, useRef } from 'react';
 import { Component, MarkdownRenderer } from 'obsidian';
 import { registerRenderedMarkdownLinks } from '../../../shared/renderedMarkdownLinks';
@@ -9,14 +7,10 @@ import { shouldOpenReviewWidgetNotesInNewTab } from '../../reviewWidgetNavigatio
 interface LinkedItemTextProps {
   plugin: JournalitPlugin;
   text: string;
-  
   sourcePath: string;
   className?: string;
-  
   onToggle?: () => void;
 }
-
-
 
 const EMBED_PREFIX = /!(\[\[)/g;
 
@@ -44,9 +38,6 @@ export const LinkedItemText: React.FC<LinkedItemTextProps> = ({
       openPlainClickInNewTab: () => shouldOpenReviewWidgetNotesInNewTab(plugin),
     });
 
-    
-    
-    
     if (/[\r\n]/.test(text)) {
       container.setText(text);
       return () => {
@@ -74,8 +65,6 @@ export const LinkedItemText: React.FC<LinkedItemTextProps> = ({
       role="presentation"
       className={classes}
       onClick={(event) => {
-        
-        
         const target = event.nativeEvent.targetNode;
         if (target?.instanceOf(Element) && target.closest('a')) return;
         onToggle?.();

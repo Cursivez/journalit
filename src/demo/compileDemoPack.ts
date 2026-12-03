@@ -82,9 +82,7 @@ function createTradeData(options: {
   open?: boolean;
   images?: string[];
   mfeMultiplier?: number;
-  
   netPnl?: number;
-  
   positionSizeOverride?: number;
 }): DemoTradeData {
   const instrument =
@@ -124,9 +122,6 @@ function createTradeData(options: {
         ? 4 + (options.index % 5)
         : 1 + (options.index % 3)
       : 10 * (2 + (options.index % 8)));
-  
-  
-  
   const commissionForSize =
     profile.assetType === 'futures' ? positionSize * 1.24 : 0;
   const feesForSize = profile.assetType === 'stock' ? positionSize * 0.004 : 0;
@@ -430,9 +425,6 @@ export function compileDemoPack(options: {
         instrument: 'MNQ',
         setup: 'Failed Breakout',
         account: 'Example Evaluation',
-        
-        
-        
         positionSizeOverride: 3,
         direction: 'short',
         outcome: 'loss',
@@ -528,10 +520,6 @@ export function compileDemoPack(options: {
       }),
     };
   });
-  
-  
-  
-  
   const challengeWindows = new Map<
     DemoAccountName,
     { days: Date[]; exits: Date[]; firstPhaseEnd?: Date }
@@ -561,12 +549,6 @@ export function compileDemoPack(options: {
         }),
       };
     });
-    
-    
-    
-    
-    
-    
     const exits = entries.flatMap((entry) =>
       entry.data.exitTime ? [entry.data.exitTime] : []
     );
@@ -654,8 +636,6 @@ export function compileDemoPack(options: {
     trades,
     weekStartDay: options.weekStartDay,
   });
-  
-  
   const windowFor = (account: DemoAccountName) => challengeWindows.get(account);
   const evalWindow = windowFor('Example Evaluation');
   const fundedWindow = windowFor('Example Funded');
@@ -680,11 +660,6 @@ export function compileDemoPack(options: {
     ),
   };
 
-  
-  
-  
-  
-  
   const challengePayouts = SAMPLE_CHALLENGE_SCRIPTS.flatMap((script) => {
     const window = challengeWindows.get(script.account);
     if (!window) return [];
@@ -697,8 +672,6 @@ export function compileDemoPack(options: {
           id: payout.id,
           amount: payout.amount,
           description: payout.description,
-          
-          
           date: new Date(exit.getTime() + 4 * 60 * 60 * 1000),
         },
       ];

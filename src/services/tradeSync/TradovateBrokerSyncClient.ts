@@ -1,5 +1,3 @@
-
-
 import { ApiClient } from '../backend/ApiClient';
 import { ApiError } from '../../types/errors';
 import {
@@ -137,7 +135,6 @@ export class TradovateBrokerSyncClient {
     return decodeTradovateJobResponse(response.json, connectionId, jobId);
   }
 
-  
   async getTradovateConnections(
     options: TradeProjectionRequestOptions = {}
   ): Promise<TradovateConnections> {

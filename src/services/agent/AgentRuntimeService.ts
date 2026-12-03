@@ -36,7 +36,7 @@ interface AgentRuntimeOptions {
 
 type OperationCompletion =
   | { kind: 'handler_result'; value: HandlerResult }
-  | { kind: 'handler_error' }
+  | { kind: 'handler_error'; error: unknown }
   | { kind: 'timeout' }
   | { kind: 'cancelled' };
 
@@ -191,13 +191,7 @@ export class AgentRuntimeService {
       await this.sendError(invocation.operation_id, 'timeout', true);
       return;
     }
-    if (
-      !hasAgentToolPermission(
-        invocation.tool,
-        invocation.arguments,
-        invocation.scopes
-      )
-    ) {
+    if (!hasAgentToolPermission(invocation)) {
       await this.sendError(invocation.operation_id, 'permission_denied', false);
       return;
     }
@@ -246,7 +240,7 @@ export class AgentRuntimeService {
       })
       .then(
         (value) => operation.settle({ kind: 'handler_result', value }),
-        () => operation.settle({ kind: 'handler_error' })
+        (error: unknown) => operation.settle({ kind: 'handler_error', error })
       );
 
     try {
@@ -278,6 +272,10 @@ export class AgentRuntimeService {
         await this.sendError(invocation.operation_id, 'cancelled', false);
         return;
       case 'handler_error':
+        console.error(
+          `Journalit agent tool ${invocation.tool} failed:`,
+          completion.error
+        );
         await this.sendError(invocation.operation_id, 'internal_error', false);
         return;
       case 'handler_result':
@@ -297,7 +295,11 @@ export class AgentRuntimeService {
     let result: ReturnType<typeof parseAgentToolResult>;
     try {
       result = parseAgentToolResult(invocation.tool, handlerResult.result);
-    } catch {
+    } catch (error) {
+      console.error(
+        `Journalit agent tool ${invocation.tool} returned a result outside its contract:`,
+        error
+      );
       await this.sendError(invocation.operation_id, 'internal_error', false);
       return;
     }
@@ -306,6 +308,9 @@ export class AgentRuntimeService {
       result.status === 'ok' &&
       result.meta.contract_digest !== agentContractManifest.digest
     ) {
+      console.error(
+        `Journalit agent tool ${invocation.tool} returned contract ${result.meta.contract_digest}, expected ${agentContractManifest.digest}.`
+      );
       await this.sendError(invocation.operation_id, 'internal_error', false);
       return;
     }
@@ -353,7 +358,11 @@ export class AgentRuntimeService {
     let message: AgentRelayMessage;
     try {
       message = parseAgentRelayMessage(frame);
-    } catch {
+    } catch (error) {
+      console.error(
+        `Journalit agent tool ${invocation.tool} result frame is outside the relay contract:`,
+        error
+      );
       await this.sendError(invocation.operation_id, 'internal_error', false);
       return;
     }
@@ -396,8 +405,6 @@ export class AgentRuntimeService {
   private safeViolationDetails(
     violations: readonly AgentContractViolation[]
   ): AgentErrorDetails {
-    
-    
     const fields = new Set(
       violations.map((violation) => violation.instancePath)
     );

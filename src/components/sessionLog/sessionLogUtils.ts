@@ -134,7 +134,6 @@ export function getSessionLogAlertRule(
   );
 }
 
-
 function sessionLogStore(plugin: JournalitPlugin): SessionLogStore {
   return {
     app: plugin.app,
@@ -276,7 +275,6 @@ export function isTimelineEntryInSessionWindow(
     timestampMs < sessionWindow.end.getTime()
   );
 }
-
 
 export function findOwningSessionWindow(
   entry: SessionLogTimelineEntry,

@@ -1,5 +1,3 @@
-
-
 import React, { useLayoutEffect, useRef, useState } from 'react';
 import { cssVars } from '../../../../styles/inlineStylePolicy';
 import {
@@ -12,32 +10,27 @@ import { Tooltip } from '../../../shared/Tooltip';
 import { t, tPlural } from '../../../../lang/helpers';
 import type { StatDelta } from '../../../../utils/previousPeriodDelta';
 
-
 export interface MetricCardValue {
   value: string;
   isPositive?: boolean;
   mainPart?: string;
   decimalPart?: string;
-  
   lowSampleTrades?: number;
 }
 
 interface MetricCardProps {
-  
   headerAction?: React.ReactNode;
   name: string;
   value: string;
   isPositive?: boolean;
-  mainPart?: string; 
-  decimalPart?: string; 
-  tooltip?: React.ReactNode; 
-  
+  mainPart?: string;
+  decimalPart?: string;
+  tooltip?: React.ReactNode;
   tooltipDisclosureLabel?: string;
-  hasWarning?: boolean; 
+  hasWarning?: boolean;
   previousDelta?: StatDelta;
-  subline?: string; 
+  subline?: string;
   sublineIsPositive?: boolean;
-  
   compare?: { a: MetricCardValue; b: MetricCardValue };
 }
 
@@ -57,7 +50,6 @@ const DeltaArrow: React.FC<{ direction: 'up' | 'down' }> = ({ direction }) => {
     />
   );
 };
-
 
 const toneClassOf = (isPositive: boolean | undefined): string => {
   if (isPositive === undefined) return '';
@@ -151,7 +143,6 @@ const MetricPreviousDelta: React.FC<{ delta: StatDelta }> = ({ delta }) => (
   </div>
 );
 
-
 const LowSampleMarker: React.FC<{ trades: number }> = ({ trades }) => {
   const label = tPlural('dashboard.compare.low-sample', trades);
   return (
@@ -194,9 +185,7 @@ const CompareValue: React.FC<{
   </div>
 );
 
-
 const MIN_COMPARE_VALUE_SCALE = 0.5;
-
 
 const CompareValues: React.FC<{ a: MetricCardValue; b: MetricCardValue }> = ({
   a,
@@ -204,8 +193,6 @@ const CompareValues: React.FC<{ a: MetricCardValue; b: MetricCardValue }> = ({
 }) => {
   const ref = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(1);
-  
-  
   useLayoutEffect(() => {
     const element = ref.current;
     if (!element) return;
@@ -214,8 +201,6 @@ const CompareValues: React.FC<{ a: MetricCardValue; b: MetricCardValue }> = ({
       for (const value of element.querySelectorAll<HTMLElement>(
         '.journalit-dashboard-metric-value'
       )) {
-        
-        
         const parts = Array.from(value.children);
         const gap = parseFloat(getComputedStyle(value).columnGap) || 0;
         const content =
@@ -250,7 +235,6 @@ const CompareValues: React.FC<{ a: MetricCardValue; b: MetricCardValue }> = ({
     </div>
   );
 };
-
 
 export const MetricCard: React.FC<MetricCardProps> = ({
   headerAction,

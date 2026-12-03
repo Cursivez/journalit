@@ -20,7 +20,6 @@ import type {
   AgentChangeHistory,
 } from './AgentChangeHistory';
 
-
 type BasePlan = Pick<
   ActionPlan<ActionId>,
   'baseContent' | 'baseEntry' | 'baseRevision' | 'baseItem'
@@ -29,25 +28,21 @@ type BasePlan = Pick<
 
 interface UndoDependencies {
   history: Pick<AgentChangeHistory, 'get' | 'markUndone'>;
-  
   runLocal(
     call: ActionCall,
     installationId: string,
     signal: AbortSignal,
     precondition?: (plan: BasePlan) => boolean
   ): Promise<unknown>;
-  
   checkLocal(
     call: ActionCall,
     installationId: string,
     signal: AbortSignal,
     precondition?: (plan: BasePlan) => boolean
   ): Promise<void>;
-  
   itemSnapshot(item: EditableItem): Promise<string | undefined>;
   now?: () => number;
 }
-
 
 function preconditionFor(
   inverse: ActionInverse,
@@ -56,9 +51,6 @@ function preconditionFor(
   const guard = inverse.tradeContent;
   const entryGuard = inverse.entryContent;
   const call = inverse.calls[index];
-  
-  
-  
   const itemGuard = isRemovalInverse(call.action)
     ? inverse.itemGuard
     : undefined;
@@ -83,7 +75,6 @@ function preconditionFor(
   };
 }
 
-
 function alreadyRemoved(call: ActionCall, error: unknown): boolean {
   return (
     isRemovalInverse(call.action) &&
@@ -92,7 +83,6 @@ function alreadyRemoved(call: ActionCall, error: unknown): boolean {
   );
 }
 
-
 export function isUndoable(batch: AgentChangeBatch): boolean {
   const applied = batch.actions.filter(
     (action) => action.outcome === 'applied'
@@ -100,11 +90,9 @@ export function isUndoable(batch: AgentChangeBatch): boolean {
   return (
     batch.undo?.outcome !== 'undone' &&
     applied.every((action) => action.inverse !== null) &&
-    
     applied.some((action) => (action.inverse?.calls.length ?? 0) > 0)
   );
 }
-
 
 export async function undoAgentChange(
   deps: UndoDependencies,
@@ -116,15 +104,12 @@ export async function undoAgentChange(
   const now = deps.now ?? Date.now;
   const undone = new Set(batch.undo?.undoneActions ?? []);
   let outcome: 'undone' | 'failed' = 'undone';
-  
   let reason: 'in_use' | undefined;
   const order = batch.actions
     .flatMap((action, index) =>
       action.outcome === 'applied' ? [{ action, index }] : []
     )
     .reverse();
-  
-  
   for (const { action, index } of order) {
     if (undone.has(index) || !action.inverse) continue;
     try {
@@ -133,20 +118,14 @@ export async function undoAgentChange(
       if (itemGuard) {
         const current = await deps.itemSnapshot(itemGuard);
         if (current === undefined) {
-          
           undone.add(index);
           continue;
         }
         if (current !== itemGuard.snapshot) {
-          
           outcome = 'failed';
           break;
         }
       }
-      
-      
-      
-      
       if (inverse.calls.length > 1) {
         for (const [callIndex, call] of inverse.calls.entries()) {
           try {
@@ -170,8 +149,6 @@ export async function undoAgentChange(
             preconditionFor(inverse, callIndex)
           );
         } catch (error) {
-          
-          
           if (!alreadyRemoved(call, error)) throw error;
         }
       }

@@ -1,5 +1,3 @@
-
-
 import React from 'react';
 import { BaseWidget, BaseWidgetProps } from './BaseWidget';
 import { SharedDrawdownChart } from '../../../charts/SharedDrawdownChart';
@@ -19,7 +17,6 @@ import {
   CompareCurveWidget,
   drawdownCurves,
 } from '../../compare/CompareCurveWidget';
-
 
 const directionalDrawdownState = (
   data: DashboardData,
@@ -91,8 +88,6 @@ const DirectionalDrawdownChartComponent: React.FC<
           );
         }
 
-        
-        
         const compareDirection =
           showLong && !showShort
             ? 'long'
@@ -188,7 +183,6 @@ const DirectionalDrawdownChartComponent: React.FC<
             ? [shortChart.data]
             : []),
         ];
-        
         const scale = getDrawdownChartScale(
           visibleSeries,
           plugin?.settings?.trade?.displayRMultiples ?? false

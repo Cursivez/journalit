@@ -1,5 +1,3 @@
-
-
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type JournalitPlugin from '../../main';
 import type { TradeSyncSuggestion } from '../../services/onboarding/brokerCatalog';
@@ -19,15 +17,10 @@ interface TradeImportSyncCard {
 
 interface Options {
   plugin: JournalitPlugin;
-  
   sources: TradeImportSourceOption[];
-  
   importSource: TradeImportSourceOption | undefined;
-  
   syncOnlySource: TradeImportSourceOption | undefined;
-  
   isFavoriteSource: boolean;
-  
   formVisible: boolean;
 }
 
@@ -42,11 +35,6 @@ export function useTradeImportSyncSuggestion({
   card: TradeImportSyncCard | null;
   openTradeSync: () => void;
 } {
-  
-  
-  
-  
-  
   const providers = useMemo(
     () => [
       ...new Set(
@@ -75,7 +63,6 @@ export function useTradeImportSyncSuggestion({
     };
   }, [providers]);
 
-  
   const source =
     syncOnlySource ??
     (importSource?.tradeSync && !isFavoriteSource ? importSource : undefined);
@@ -90,11 +77,8 @@ export function useTradeImportSyncSuggestion({
 
   if (!source || !suggestion) return { card: null, openTradeSync };
   const card = { suggestion, sourceLabel: source.label };
-  
   if (syncOnlySource)
     return { card: { ...card, syncOnly: true }, openTradeSync };
-  
-  
   const status = presence.get(suggestion.providerId);
   const visible = formVisible && status !== undefined && status !== 'connected';
   return {

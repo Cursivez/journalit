@@ -5,7 +5,6 @@ interface CoalescedWriterOptions {
   onScheduledWriteError: (error: unknown) => void;
 }
 
-
 export class CoalescedWriter {
   private generation = 0;
   private persistedGeneration = 0;

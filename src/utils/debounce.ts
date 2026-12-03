@@ -1,6 +1,3 @@
-
-
-
 type DebouncedFunction<Args extends unknown[], Result> = {
   (...args: Args): Result | undefined;
   cancel: () => void;
@@ -8,21 +5,19 @@ type DebouncedFunction<Args extends unknown[], Result> = {
   pending: () => boolean;
 };
 
-
 type DebouncedAsyncFunction<Args extends unknown[], Result> = {
   (...args: Args): Promise<Result | undefined>;
   cancel: () => void;
   flush: () => Promise<Result | undefined>;
 };
 
-
 export function debounce<Args extends unknown[], Result>(
   func: (this: unknown, ...args: Args) => Result,
   delay: number,
   options?: {
-    leading?: boolean; 
-    trailing?: boolean; 
-    maxWait?: number; 
+    leading?: boolean;
+    trailing?: boolean;
+    maxWait?: number;
   }
 ): DebouncedFunction<Args, Result> {
   let timeoutId: number | null = null;
@@ -50,9 +45,6 @@ export function debounce<Args extends unknown[], Result>(
     const timeSinceLastCall = time - (lastCallTime || 0);
     const timeSinceLastInvoke = time - lastInvokeTime;
 
-    
-    
-    
     return (
       lastCallTime === null ||
       timeSinceLastCall >= delay ||
@@ -72,19 +64,14 @@ export function debounce<Args extends unknown[], Result>(
   }
 
   function leadingEdge(_thisArg: unknown, time: number) {
-    
     lastInvokeTime = time;
-    
     timeoutId = window.setTimeout(timerExpired, delay);
-    
     return leading ? invokeFunc(undefined, time) : result;
   }
 
   function trailingEdge(_thisArg: unknown, time: number) {
     timeoutId = null;
 
-    
-    
     if (trailing && lastArgs) {
       return invokeFunc(undefined, time);
     }
@@ -97,7 +84,6 @@ export function debounce<Args extends unknown[], Result>(
     if (shouldInvoke(time)) {
       return trailingEdge(undefined, time);
     }
-    
     timeoutId = window.setTimeout(timerExpired, remainingWait(time));
   }
 
@@ -130,7 +116,6 @@ export function debounce<Args extends unknown[], Result>(
           return leadingEdge(undefined, lastCallTime);
         }
         if (maxWait !== undefined) {
-          
           timeoutId = window.setTimeout(timerExpired, delay);
           return invokeFunc(undefined, lastCallTime);
         }
@@ -145,7 +130,6 @@ export function debounce<Args extends unknown[], Result>(
 
   return debounced;
 }
-
 
 export function debounceAsync<Args extends unknown[], Result>(
   func: (this: unknown, ...args: Args) => Promise<Result>,
@@ -162,8 +146,6 @@ export function debounceAsync<Args extends unknown[], Result>(
       window.clearTimeout(timeoutId);
       timeoutId = null;
     }
-    
-    
     if (resolvePromise) {
       resolvePromise(undefined);
       resolvePromise = rejectPromise = null;

@@ -1,5 +1,3 @@
-
-
 const DEFAULT_SLICE_MS = 12;
 
 
@@ -15,7 +13,6 @@ function yieldToMain(): Promise<void> {
 }
 
 interface TimeSlicer {
-  
   maybeYield(): Promise<void> | void;
 }
 
@@ -32,7 +29,6 @@ export function createTimeSlicer(
     },
   };
 }
-
 
 export async function startEachInSlices<T, R>(
   items: readonly T[],

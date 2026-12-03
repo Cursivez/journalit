@@ -26,9 +26,7 @@ export interface AccountMergeSourceInput {
   status?: 'passed' | 'failed' | 'active';
   startedAt?: string;
   completedAt?: string;
-  
   startingBalance?: number;
-  
   rules?: PropChallengeRule[];
 }
 
@@ -37,13 +35,10 @@ export interface AccountMergePlanInput {
   sources: readonly AccountMergeSourceInput[];
   existingAccountNames: readonly string[];
   now: Date;
-  
   resolveAccountTypeForStage?: (
     stage: PropChallengeStage | undefined
   ) => string | undefined;
-  
   profile?: PropFirmProfileSelection;
-  
   challengeName?: string;
   firmName?: string;
 }
@@ -53,7 +48,6 @@ export type AccountMergeWarning =
       kind: 'trade_outside_phase_window';
       path: string;
       sourceAccountName: string;
-      
       attributedPhaseId?: string;
     }
   | {
@@ -90,7 +84,6 @@ export interface AccountMergePlan {
   phases: PropChallengePhase[];
   noteRewrites: AccountMergeNoteRewrite[];
   warnings: AccountMergeWarning[];
-  
   sourceMetadataFingerprints: Record<string, string>;
 }
 
@@ -151,7 +144,6 @@ export interface AccountMergeBuildSourceInput {
   startedAt?: string;
   completedAt?: string;
   startingBalance?: number;
-  
   rules?: PropChallengeRule[];
 }
 
@@ -173,10 +165,8 @@ export interface AccountMergeRecord {
     phaseId: string;
   }>;
   notes: Array<{ path: string; previousAccount: string[] }>;
-  
   reviewedAt?: string;
   referenceChanges: AccountReferenceChange[];
-  
   addedAccountOption?: boolean;
   backendMappings: Array<{
     backendAccountId: string;

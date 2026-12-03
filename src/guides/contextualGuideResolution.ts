@@ -1,17 +1,13 @@
-
-
 import type { PersistedGuideState } from './types';
 
 export interface ContextualGuideCandidate {
   guideId: string;
-  
   active: boolean;
 }
 
 interface ResolveContextualGuideInput {
   baseGuideId: string;
   contextualGuides: readonly ContextualGuideCandidate[];
-  
   activeSessionGuideId: string | null;
   getPersistedState: (guideId: string) => PersistedGuideState | null;
 }

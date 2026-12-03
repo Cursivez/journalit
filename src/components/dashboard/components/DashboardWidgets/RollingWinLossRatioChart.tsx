@@ -1,6 +1,4 @@
-
-
-import React, { useState } from 'react';
+import React from 'react';
 import { BaseWidget, BaseWidgetProps } from './BaseWidget';
 import {
   CompareLegend,
@@ -36,10 +34,15 @@ import {
 } from '../../../../utils/tradeAnalyticsDate';
 import { skipVerticalGridCoordinates } from '../../../charts/chartGrid';
 import { DropdownSelect } from '../../../shared/DropdownSelect';
+import {
+  DEFAULT_ROLLING_TRADE_PERIOD,
+  ROLLING_WIN_LOSS_PERIODS,
+  parseRollingWinLossPeriod,
+  type RollingWinLossPeriod,
+} from '../../../../settings/dashboardRollingWindows';
+import type { DashboardSettings } from '../../../../settings/types';
+import { useSavedDashboardChoice } from './useSavedDashboardChoice';
 
-
-const ROLLING_PERIODS = [10, 20, 30, 50] as const;
-type RollingPeriod = (typeof ROLLING_PERIODS)[number];
 const BREAKEVEN_RATIO = 1;
 const RATIO_AXIS_MIN_SPAN = 0.5;
 const RATIO_AXIS_TARGET_TICKS = 5;
@@ -53,7 +56,6 @@ const MASKED_RATIO_AXIS: RatioYAxisConfig = {
   domain: [0.5, 1.5],
   ticks: [0.5, 1, 1.5],
 };
-
 
 const buildRatioYAxis = (
   ratios: readonly (number | null)[],
@@ -70,11 +72,9 @@ const buildRatioYAxis = (
     return MASKED_RATIO_AXIS;
   }
 
-  
   let dataMin = Math.min(...finiteRatios, BREAKEVEN_RATIO);
   let dataMax = Math.max(...finiteRatios, BREAKEVEN_RATIO);
 
-  
   const span = dataMax - dataMin;
   if (span < RATIO_AXIS_MIN_SPAN) {
     const midpoint = (dataMin + dataMax) / 2;
@@ -90,9 +90,6 @@ const buildRatioYAxis = (
 
   const axisTicks = [...ticks];
 
-  
-  
-  
   if (domain[0] >= BREAKEVEN_RATIO && step > 0) {
     domain[0] -= step;
     axisTicks.unshift(domain[0]);
@@ -102,7 +99,6 @@ const buildRatioYAxis = (
     axisTicks.push(domain[1]);
   }
 
-  
   const lower = Math.max(0, domain[0]);
   return {
     domain: [lower, domain[1]],
@@ -110,18 +106,15 @@ const buildRatioYAxis = (
   };
 };
 
-
 interface RollingWinLossRatioDataPoint {
   tradeIndex: number;
-  
   ratio: number | null;
   avgWin: number;
   avgLoss: number;
-  avgWinR?: number; 
-  avgLossR?: number; 
-  label: string; 
+  avgWinR?: number;
+  avgLossR?: number;
+  label: string;
 }
-
 
 type UndefinedRatioBand =
   | { scope: 'categories'; x1: string; x2: string; y1: number; y2: number }
@@ -140,8 +133,6 @@ const getUndefinedRatioBands = (
     const right = points[runEnd + 1];
     const leftRatio = left?.ratio ?? null;
     const rightRatio = right?.ratio ?? null;
-    
-    
     const y1 = leftRatio ?? rightRatio;
     const y2 = rightRatio ?? leftRatio;
 
@@ -173,26 +164,20 @@ const getUndefinedRatioBands = (
 
 const ZIGZAG_AMPLITUDE = 7;
 const ZIGZAG_HALF_WAVELENGTH = 11;
-
 const ZIGZAG_RAMP_PX = 18;
-
 const ZIGZAG_MAX_RAMP = 0.35;
 
 const getZigzagRamp = (width: number): number =>
   Math.min(ZIGZAG_RAMP_PX / Math.max(width, 1), ZIGZAG_MAX_RAMP);
 
-
 const zigzagEnvelope = (position: number, ramp: number): number => {
   const distanceFromEnd = Math.min(position, 1 - position);
   if (distanceFromEnd >= ramp) return 1;
   const progress = distanceFromEnd / ramp;
-  
   return progress * progress * (3 - 2 * progress);
 };
 
-
 const LINE_HALF_WIDTH = 1.25;
-
 const BREAK_HALF_WIDTH = 0.6;
 
 interface Point {
@@ -226,7 +211,6 @@ const zigzagCenterline = (
   return points;
 };
 
-
 const buildSquigglePath = (
   x: number,
   width: number,
@@ -240,7 +224,6 @@ const buildSquigglePath = (
   const bottom: Point[] = [];
 
   centerline.forEach((point, index) => {
-    
     const previous = centerline[Math.max(0, index - 1)];
     const next = centerline[Math.min(last, index + 1)];
     const dx = next.x - previous.x;
@@ -261,7 +244,6 @@ const buildSquigglePath = (
 
   return `M ${trace(top).join(' L ')} L ${trace([...bottom].reverse()).join(' L ')} Z`;
 };
-
 
 const getIsolatedPointLabels = (
   points: readonly { ratio: number | null; label: string }[]
@@ -284,7 +266,6 @@ interface RatioDotProps extends Omit<DotItemDotProps, 'payload'> {
   payload?: { label: string };
 }
 
-
 interface RatioBandShapeProps {
   x?: number;
   y?: number;
@@ -296,18 +277,6 @@ const asRatioDotProps = (props: DotItemDotProps): RatioDotProps => props;
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   Boolean(value) && typeof value === 'object' && !Array.isArray(value);
-
-const parseRollingPeriod = (value: number): RollingPeriod | null => {
-  switch (value) {
-    case 10:
-    case 20:
-    case 30:
-    case 50:
-      return value;
-    default:
-      return null;
-  }
-};
 
 const isRollingWinLossRatioDataPoint = (
   value: unknown
@@ -340,7 +309,6 @@ const getRollingTooltipDataPoint = (
     : undefined;
 };
 
-
 const calculateRollingWinLossRatio = (
   trades: Trade[],
   period: number,
@@ -349,10 +317,8 @@ const calculateRollingWinLossRatio = (
 ): RollingWinLossRatioDataPoint[] => {
   if (trades.length === 0) return [];
 
-  
   const closedTrades = trades.filter((trade) => isPnlContributingTrade(trade));
 
-  
   const sortedTrades = [...closedTrades].sort((a, b) => {
     const timeA = getTradeAnalyticsDate(a, analyticsDateBasis)?.getTime() ?? 0;
     const timeB = getTradeAnalyticsDate(b, analyticsDateBasis)?.getTime() ?? 0;
@@ -364,11 +330,9 @@ const calculateRollingWinLossRatio = (
   for (let i = period - 1; i < sortedTrades.length; i++) {
     const windowTrades = sortedTrades.slice(i - period + 1, i + 1);
 
-    
     const wins = windowTrades.filter((t) => getEffectivePnL(t) > 0);
     const losses = windowTrades.filter((t) => getEffectivePnL(t) < 0);
 
-    
     const avgWin =
       wins.length > 0
         ? wins.reduce((sum, t) => sum + getEffectivePnL(t), 0) / wins.length
@@ -382,17 +346,12 @@ const calculateRollingWinLossRatio = (
           )
         : 0;
 
-    
-    
-    
     const ratio = avgLoss > 0 ? avgWin / avgLoss : null;
 
-    
     let avgWinR: number | undefined = undefined;
     let avgLossR: number | undefined = undefined;
 
     if (defaultRiskAmount && defaultRiskAmount > 0) {
-      
       const winningRMultiples = wins.flatMap((t) => {
         const rMultiple = calculateEffectiveRMultiple(
           getEffectivePnL(t),
@@ -409,7 +368,6 @@ const calculateRollingWinLossRatio = (
             winningRMultiples.length
           : undefined;
 
-      
       const losingRMultiples = losses.flatMap((t) => {
         const rMultiple = calculateEffectiveRMultiple(
           getEffectivePnL(t),
@@ -431,7 +389,7 @@ const calculateRollingWinLossRatio = (
 
     dataPoints.push({
       tradeIndex: i + 1,
-      ratio: ratio === null ? null : Math.round(ratio * 100) / 100, 
+      ratio: ratio === null ? null : Math.round(ratio * 100) / 100,
       avgWin,
       avgLoss,
       avgWinR,
@@ -443,7 +401,6 @@ const calculateRollingWinLossRatio = (
   return dataPoints;
 };
 
-
 type CustomTooltipProps = Omit<TooltipProps<number, string>, 'payload'> & {
   payload?: readonly unknown[];
   label?: string | number;
@@ -452,7 +409,6 @@ type CustomTooltipProps = Omit<TooltipProps<number, string>, 'payload'> & {
   formatValue: ReturnType<typeof useDisplayFormatter>['formatValue'];
   shouldMask: ReturnType<typeof useDisplayFormatter>['shouldMask'];
 };
-
 
 const RollingWinLossRatioTooltip = (props: CustomTooltipProps) => {
   const {
@@ -469,8 +425,6 @@ const RollingWinLossRatioTooltip = (props: CustomTooltipProps) => {
   if (!active || !data) return null;
 
   const isPnlMasked = shouldMask('pnl');
-  
-  
   const isRatioUndefined = data.ratio === null && !shouldMask('metric');
   const formatAvgWin = () =>
     formatValue({
@@ -528,26 +482,36 @@ const RollingWinLossRatioTooltip = (props: CustomTooltipProps) => {
   );
 };
 
+const readPeriod = (
+  dashboard: DashboardSettings
+): RollingWinLossPeriod | undefined => dashboard.rollingWinLossRatioPeriod;
+const writePeriod = (
+  dashboard: DashboardSettings,
+  period: RollingWinLossPeriod
+): void => {
+  dashboard.rollingWinLossRatioPeriod = period;
+};
 
 export const RollingWinLossRatioChart = React.memo<BaseWidgetProps>(
   ({ dateFormat }) => {
     const chartRef = React.useRef<HTMLDivElement>(null);
-    const [selectedPeriod, setSelectedPeriod] = useState<RollingPeriod>(20);
+    const [selectedPeriod, setSelectedPeriod] = useSavedDashboardChoice(
+      readPeriod,
+      writePeriod,
+      DEFAULT_ROLLING_TRADE_PERIOD,
+      'rolling win/loss ratio period'
+    );
     const plugin = usePlugin();
     const defaultRiskAmount = plugin?.settings?.trade?.defaultRiskAmount;
     const { formatValue, shouldMask } = useDisplayFormatter();
     const isMetricMasked = shouldMask('metric');
 
-    
     const chartId = `rolling-win-loss-ratio-${React.useId()}`;
-    
     const LINE_COLOR = 'var(--text-muted)';
 
     return (
       <BaseWidget dateFormat={dateFormat} skeletonType="line-chart">
         {(data, _dateFormat, filters, compare) => {
-          
-          
           const recentWindows = (source: typeof data) =>
             calculateRollingWinLossRatio(
               source.trades,
@@ -558,8 +522,6 @@ export const RollingWinLossRatioChart = React.memo<BaseWidgetProps>(
           const chartData = recentWindows(data);
           const compareWindows = compare ? recentWindows(compare.data) : null;
 
-          
-          
           const undefinedBands = isMetricMasked
             ? []
             : getUndefinedRatioBands(chartData);
@@ -569,7 +531,6 @@ export const RollingWinLossRatioChart = React.memo<BaseWidgetProps>(
                 ...point,
                 displayRatio: point.ratio,
               }));
-          
           const isolatedPointLabels = getIsolatedPointLabels(
             displayChartData.map((point) => ({
               ratio: point.displayRatio,
@@ -584,7 +545,6 @@ export const RollingWinLossRatioChart = React.memo<BaseWidgetProps>(
 
           return (
             <div className="journalit-chart-widget">
-              
               <div className="journalit-chart-widget__header">
                 <div className="journalit-chart-widget__title">
                   {t('dashboard.rolling_win_loss.title')}
@@ -597,14 +557,14 @@ export const RollingWinLossRatioChart = React.memo<BaseWidgetProps>(
                     id="rolling-period-select"
                     ariaLabel={t('dashboard.rolling_win_loss.period_aria')}
                     value={String(selectedPeriod)}
-                    options={ROLLING_PERIODS.map((period) => ({
+                    options={ROLLING_WIN_LOSS_PERIODS.map((period) => ({
                       value: String(period),
                       label: t('dashboard.rolling_win_loss.trades_count', {
                         count: String(period),
                       }),
                     }))}
                     onChange={(nextValue) => {
-                      const period = parseRollingPeriod(Number(nextValue));
+                      const period = parseRollingWinLossPeriod(nextValue);
                       if (period) {
                         setSelectedPeriod(period);
                       }
@@ -613,7 +573,6 @@ export const RollingWinLossRatioChart = React.memo<BaseWidgetProps>(
                 </div>
               </div>
 
-              
               {compare && compareWindows ? (
                 chartData.length === 0 && compareWindows.length === 0 ? (
                   <div className="journalit-dashboard-directional-chart-empty">
@@ -668,7 +627,6 @@ export const RollingWinLossRatioChart = React.memo<BaseWidgetProps>(
                       margin={{ top: 6, right: 30, left: 0, bottom: 10 }}
                     >
                       <defs>
-                        
                         <filter id={`${chartId}-glow`} height="130%">
                           <feGaussianBlur
                             in="SourceGraphic"
@@ -699,11 +657,9 @@ export const RollingWinLossRatioChart = React.memo<BaseWidgetProps>(
                         strokeOpacity={0.5}
                       />
 
-                      
                       {undefinedBands.map((band) => {
                         const midRatio =
                           (yAxisConfig.domain[0] + yAxisConfig.domain[1]) / 2;
-                        
                         
                         const descending =
                           band.scope === 'categories' && band.y1 > band.y2;
@@ -739,8 +695,6 @@ export const RollingWinLossRatioChart = React.memo<BaseWidgetProps>(
                               ) {
                                 return <g />;
                               }
-                              
-                              
                               const yStart = descending ? y : y + height;
                               const yEnd = descending ? y + height : y;
                               const fadeId = `${chartId}-break-fade-${Math.round(x)}`;
@@ -748,7 +702,6 @@ export const RollingWinLossRatioChart = React.memo<BaseWidgetProps>(
                               return (
                                 <g>
                                   <defs>
-                                    
                                     <linearGradient
                                       id={fadeId}
                                       gradientUnits="userSpaceOnUse"
@@ -805,7 +758,6 @@ export const RollingWinLossRatioChart = React.memo<BaseWidgetProps>(
                         );
                       })}
 
-                      
                       <ReferenceLine
                         y={BREAKEVEN_RATIO}
                         stroke="var(--text-normal, #888888)"
@@ -830,7 +782,6 @@ export const RollingWinLossRatioChart = React.memo<BaseWidgetProps>(
 
                       <YAxis
                         tickFormatter={(value: number) => {
-                          
                           if (!Number.isFinite(value)) {
                             return '';
                           }
@@ -879,8 +830,6 @@ export const RollingWinLossRatioChart = React.memo<BaseWidgetProps>(
                           const isIsolated =
                             payload !== undefined &&
                             isolatedPointLabels.has(payload.label);
-                          
-                          
                           return isIsolated && cx != null && cy != null ? (
                             <circle
                               cx={cx}

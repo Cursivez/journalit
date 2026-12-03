@@ -1,5 +1,3 @@
-
-
 import dagre, {
   type EdgeLabel,
   type Graph,
@@ -22,7 +20,6 @@ import type {
 import { generateUUID } from '../../../../utils/uuid';
 import { removeNodeFromTradeGateWorkflow } from '../../../../components/sessionMode/tradeGateUtils';
 
-
 export function createEmptyTradeGateWorkflow(): TradeGateWorkflow {
   return {
     id: generateUUID(),
@@ -34,11 +31,9 @@ export function createEmptyTradeGateWorkflow(): TradeGateWorkflow {
 }
 
 interface TradeGateStarterSeed {
-  
   newQuestions: TradeGateQuestion[];
   workflow: TradeGateWorkflow;
 }
-
 
 export function createStarterTradeGateWorkflow(
   existingQuestions: TradeGateQuestion[]
@@ -73,7 +68,6 @@ export function createStarterTradeGateWorkflow(
 
   const routes: TradeGateRoute[] = [];
   for (const templateRoute of template.routes) {
-    
     const sourceNodeId = nodeIdByQuestionId.get(templateRoute.nodeId);
     const sourceQuestion = questionsById.get(templateRoute.nodeId);
     if (
@@ -144,7 +138,6 @@ export function getTradeGateRouteTarget(
   );
 }
 
-
 export function getTradeGateQuestionUsage(
   workflows: TradeGateWorkflow[],
   questionId: string
@@ -154,13 +147,11 @@ export function getTradeGateQuestionUsage(
   );
 }
 
-
 export function createTradeGateWorkflowNode(
   questionId: string
 ): TradeGateWorkflowNode {
   return { id: generateUUID(), questionId };
 }
-
 
 export function addNodeToTradeGateWorkflow(
   workflow: TradeGateWorkflow,
@@ -175,7 +166,6 @@ export function addNodeToTradeGateWorkflow(
     nodes: [...workflow.nodes, node],
   };
 }
-
 
 function replaceTradeGateNodeRoutes(
   workflow: TradeGateWorkflow,
@@ -198,7 +188,6 @@ function replaceTradeGateNodeRoutes(
   return { ...workflow, routes: [...retained, ...added] };
 }
 
-
 function pruneTradeGateRoutesForQuestion(
   workflow: TradeGateWorkflow,
   question: TradeGateQuestion
@@ -218,7 +207,6 @@ function pruneTradeGateRoutesForQuestion(
     ? workflow
     : { ...workflow, routes };
 }
-
 
 export function duplicateTradeGateQuestion(
   source: TradeGateQuestion
@@ -242,11 +230,8 @@ export function createTradeGateQuestionStub(): TradeGateQuestion {
 
 export interface TradeGateQuestionEdit {
   question: TradeGateQuestion;
-  
   createdQuestions: TradeGateQuestion[];
-  
   createdNodes: TradeGateWorkflowNode[];
-  
   optionTargets?: Array<{
     optionId: string;
     target: TradeGateRouteTarget | null;
@@ -256,10 +241,8 @@ export interface TradeGateQuestionEdit {
 
 export interface TradeGateEditContext {
   workflowId: string;
-  
   nodeId: string;
 }
-
 
 export function applyTradeGateQuestionEdit(
   questions: TradeGateQuestion[],
@@ -301,23 +284,16 @@ export function applyTradeGateQuestionEdit(
   return { questions: nextQuestions, workflows: nextWorkflows };
 }
 
-
-
 const TRADE_GATE_FLOW_NODE_WIDTH = 132;
 const TRADE_GATE_FLOW_QUESTION_HEIGHT = 84;
-
 const TRADE_GATE_FLOW_OUTCOME_HEIGHT = 24;
 const TRADE_GATE_FLOW_UNWIRED_HEIGHT = 40;
 const TRADE_GATE_FLOW_HORIZONTAL_GAP = 48;
 const TRADE_GATE_FLOW_PADDING = 60;
 
-
-
 export const TRADE_GATE_FLOW_EDGE_LABEL_MAX_CHARS = 18;
 const TRADE_GATE_FLOW_EDGE_LABEL_MAX_WIDTH = 112;
-
 const TRADE_GATE_FLOW_EDGE_LABEL_HEIGHT = 22;
-
 
 function estimateTradeGateFlowLabelWidth(label: string): number {
   let width = 16;
@@ -360,12 +336,9 @@ export type TradeGateFlowLayoutNode =
 
 export interface TradeGateFlowLayoutEdge {
   id: string;
-  
   points: Array<{ x: number; y: number }>;
-  
   labelX: number;
   labelY: number;
-  
   labelMaxWidth: number;
   label: string;
   sourceNodeId: string;
@@ -388,7 +361,6 @@ interface TradeGateFlowGraphEdge {
   x?: number;
   y?: number;
 }
-
 
 export function buildTradeGateFlowLayout(
   workflow: TradeGateWorkflow,
@@ -413,9 +385,6 @@ export function buildTradeGateFlowLayout(
     rankdir: 'TB',
     nodesep: TRADE_GATE_FLOW_HORIZONTAL_GAP,
     edgesep: 24,
-    
-    
-    
     ranksep: 36,
     marginx: TRADE_GATE_FLOW_PADDING,
     marginy: TRADE_GATE_FLOW_PADDING,
@@ -431,11 +400,7 @@ export function buildTradeGateFlowLayout(
     edge: Omit<TradeGateFlowLayoutEdge, 'points' | 'labelX' | 'labelY'>;
   }> = [];
 
-  
-  
   const visited = new Set<string>();
-  
-  
   const walkOrder = new Map<string, number>();
   const visit = (nodeId: string, question: TradeGateQuestion): void => {
     visited.add(nodeId);
@@ -497,7 +462,6 @@ export function buildTradeGateFlowLayout(
                 y: 0,
               }
         );
-        
         pendingEdges.push({
           from: questionKey(nodeId),
           to: key,
@@ -559,8 +523,6 @@ export function buildTradeGateFlowLayout(
 
   const edges = pendingEdges.map(({ from, to, edge }) => {
     const { points = [], x = 0, y = 0 } = graph.edge(from, to, edge.id);
-    
-    
     const source = graph.node(from);
     const target = graph.node(to);
     return {
@@ -578,7 +540,6 @@ export function buildTradeGateFlowLayout(
   const { width = 0, height = 0 } = graph.graph();
   return { nodes: positionedNodes, edges, width, height };
 }
-
 
 function orderTradeGateFlowRows(
   layered: Graph<GraphLabel, NodeLabel, EdgeLabel>,
@@ -603,8 +564,6 @@ function orderTradeGateFlowRows(
   const predecessors = (key: string) => layered.predecessors(key) ?? [];
   const successors = (key: string) => layered.successors(key) ?? [];
 
-  
-  
   const pairCrossings = (
     left: string,
     right: string,
@@ -660,9 +619,6 @@ function orderTradeGateFlowRows(
     }
   };
 
-  
-  
-  
   const sortByNeighbours = (
     row: string[],
     neighbours: (key: string) => string[],
@@ -691,8 +647,6 @@ function orderTradeGateFlowRows(
   const initial = rows.map((row) => [...row]);
   let best = initial;
   let bestCrossings = totalCrossings();
-  
-  
   for (const tieDirection of [1, -1] as const) {
     initial.forEach((row, at) => {
       rows[at].splice(0, rows[at].length, ...row);
@@ -717,8 +671,6 @@ function orderTradeGateFlowRows(
     }
   }
 
-  
-  
   let inOrderPairs = 0;
   let outOfOrderPairs = 0;
   for (const row of best) {
@@ -740,7 +692,6 @@ function orderTradeGateFlowRows(
     });
   }
 }
-
 
 export function getTradeGateFlowEdgePath(
   edge: TradeGateFlowLayoutEdge

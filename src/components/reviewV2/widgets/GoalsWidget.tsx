@@ -10,10 +10,14 @@ import { SkeletonCircle } from '../../shared/SkeletonCircle';
 import { LinkedItemText } from './shared/LinkedItemText';
 import { Tooltip } from '../../shared/Tooltip';
 import { Check, Edit, Trash2, X } from '../../shared/icons/ObsidianIcon';
-import { NoTooltipButton } from '../../ui/NoTooltipButton';
+import { IconButton } from '../../ui/IconButton';
+import Checkbox from '../../ui/Checkbox';
+import { Input } from '../../core/Input';
 import { t } from '../../../lang/helpers';
 import { shareCaptureExcludeProps } from '../../../services/share/brandedCapture';
 import { useReviewReadOnly } from '../ReviewReadOnlyContext';
+import { processFrontmatter } from '../../../utils/frontmatterWrite';
+import { Button } from '../../ui/Button';
 
 
 const MAX_FRONTMATTER_RETRIES = 5;
@@ -279,7 +283,7 @@ export const GoalsWidget: React.FC<GoalsWidgetProps> = React.memo(
           );
         } else {
           
-          await plugin.app.fileManager.processFrontMatter(file, (fm) => {
+          await processFrontmatter(plugin.app, file, (fm) => {
             if (!isRecord(fm)) return;
             const frontmatter = fm;
             frontmatter[fieldMap.goals] = goalsArray;
@@ -528,43 +532,44 @@ export const GoalsWidget: React.FC<GoalsWidgetProps> = React.memo(
                 className="journalit-reviewv2-list-item"
               >
                 
-                <input
-                  aria-label={goal.text}
-                  type="checkbox"
+                <Checkbox
+                  ariaLabel={goal.text}
                   checked={goal.checked}
-                  disabled={readOnly}
                   onChange={() => void handleToggleGoal(index)}
+                  disabled={readOnly}
                   className="journalit-reviewv2-checkbox"
                 />
 
                 
                 {editingIndex === index ? (
                   <>
-                    <input
+                    <Input
                       aria-label={t('widget.goals.aria.edit')}
                       ref={editInputRef}
                       type="text"
+                      size="sm"
+                      containerClassName="journalit-reviewv2-edit-field"
                       value={editText}
-                      onChange={(e) => setEditText(e.target.value)}
+                      onChange={setEditText}
                       onKeyDown={handleEditKeyDown}
-                      className="journalit-reviewv2-edit-input"
                     />
-                    <button
+                    <Button
+                      variant="primary"
+                      iconOnly
                       onClick={() => void handleSaveEdit()}
                       aria-label={t('button.save')}
-                      className="journalit-reviewv2-action-button journalit-reviewv2-action-button--primary journalit-reviewv2-action-button--icon"
                       {...shareCaptureExcludeProps}
                     >
                       <Check size={16} aria-hidden="true" />
-                    </button>
-                    <button
+                    </Button>
+                    <Button
+                      iconOnly
                       onClick={() => setEditingIndex(null)}
                       aria-label={t('button.cancel')}
-                      className="journalit-reviewv2-action-button journalit-reviewv2-action-button--secondary journalit-reviewv2-action-button--icon"
                       {...shareCaptureExcludeProps}
                     >
                       <X size={16} aria-hidden="true" />
-                    </button>
+                    </Button>
                   </>
                 ) : readOnly ? (
                   <LinkedItemText
@@ -593,20 +598,22 @@ export const GoalsWidget: React.FC<GoalsWidgetProps> = React.memo(
                     className="journalit-reviewv2-item-actions"
                     {...shareCaptureExcludeProps}
                   >
-                    <NoTooltipButton
+                    <IconButton
+                      tooltip={false}
                       onClick={() => void handleStartEdit(index)}
-                      label={t('widget.goals.aria.edit')}
+                      ariaLabel={t('widget.goals.aria.edit')}
                       className="journalit-reviewv2-settings-icon-button"
                     >
                       <Edit size={24} aria-hidden="true" />
-                    </NoTooltipButton>
-                    <NoTooltipButton
+                    </IconButton>
+                    <IconButton
+                      tooltip={false}
                       onClick={() => void handleDeleteGoal(index)}
-                      label={t('widget.goals.aria.delete')}
+                      ariaLabel={t('widget.goals.aria.delete')}
                       className="journalit-reviewv2-settings-icon-button"
                     >
                       <Trash2 size={24} aria-hidden="true" />
-                    </NoTooltipButton>
+                    </IconButton>
                   </div>
                 )}
               </div>
@@ -628,24 +635,27 @@ export const GoalsWidget: React.FC<GoalsWidgetProps> = React.memo(
             {!readOnly && (
               <div
                 className="journalit-reviewv2-add-row"
+                data-empty={newGoalText === '' ? 'true' : undefined}
                 {...shareCaptureExcludeProps}
               >
-                <input
+                <Input
                   ref={newGoalInputRef}
                   type="text"
+                  size="sm"
+                  containerClassName="journalit-reviewv2-add-field"
                   value={newGoalText}
-                  onChange={(e) => setNewGoalText(e.target.value)}
+                  onChange={setNewGoalText}
                   onKeyDown={handleNewGoalKeyDown}
                   placeholder={t('widget.goals.placeholder')}
-                  className="journalit-reviewv2-add-input"
                 />
-                <button
+                <Button
+                  variant="plain"
                   onClick={() => void handleAddGoal()}
                   disabled={!newGoalText.trim()}
                   className="journalit-reviewv2-add-button"
                 >
                   {t('button.add')}
-                </button>
+                </Button>
               </div>
             )}
           </div>

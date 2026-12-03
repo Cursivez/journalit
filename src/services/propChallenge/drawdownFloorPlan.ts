@@ -1,5 +1,3 @@
-
-
 import type { AccountTransaction } from '../account/types';
 import type { AccountTradeData } from '../accountPage/types';
 import {
@@ -21,7 +19,6 @@ type DrawdownEvaluation = Extract<
   { kind: 'drawdown' }
 >;
 
-
 export interface DrawdownFloorContext {
   config: PropChallengeConfig;
   phase: PropChallengePhase;
@@ -32,21 +29,17 @@ export interface DrawdownFloorContext {
   now: Date;
 }
 
-
 export type DrawdownFloorProblem =
   | { kind: 'at-balance'; balance: number }
   | { kind: 'above-lock'; lock: number }
   | { kind: 'too-low'; amount: number }
   | { kind: 'below-start'; floor: number };
 
-
 export interface DrawdownFloorState {
   balance: number;
-  
   failedAt?: Date;
   rule?: DrawdownEvaluation;
 }
-
 
 const CENT = 0.005;
 
@@ -60,7 +53,6 @@ function engineInput(context: DrawdownFloorContext, phase: PropChallengePhase) {
     now: context.now,
   };
 }
-
 
 export function withPropChallengePhase(
   config: PropChallengeConfig,
@@ -81,8 +73,6 @@ export function drawdownFloorState(
   const evaluation = evaluatePropChallengePhase(engineInput(context, phase));
   return {
     balance: evaluation.currentBalance,
-    
-    
     failedAt: evaluation.failure?.date,
     rule: evaluation.rules.find(
       (rule): rule is DrawdownEvaluation =>
@@ -90,7 +80,6 @@ export function drawdownFloorState(
     ),
   };
 }
-
 
 function floorProblem(
   floor: number,
@@ -102,7 +91,6 @@ function floorProblem(
   const { balance } = current;
   const currentFloor = current.rule?.currentFloor;
   if (floor >= balance - CENT) return { kind: 'at-balance', balance };
-  
   const highestFloor =
     rule.lockAtBalance === undefined
       ? undefined
@@ -130,12 +118,9 @@ function floorProblem(
 
 export interface DrawdownFloorSetPlan {
   current: DrawdownFloorState;
-  
   phase: PropChallengePhase;
-  
   after: DrawdownEvaluation | undefined;
   problem?: DrawdownFloorProblem;
-  
   replaces?: PropChallengeDrawdownFloorAdjustment;
 }
 
@@ -170,10 +155,8 @@ export interface DrawdownFloorRemovalPlan {
   removed: PropChallengeDrawdownFloorAdjustment;
   phase: PropChallengePhase;
   after: DrawdownEvaluation | undefined;
-  
   failsAt?: Date;
 }
-
 
 export function planDrawdownFloorRemoval(
   context: DrawdownFloorContext,

@@ -59,5 +59,79 @@ export const TRADE_REVIEW_JOURNAL_STYLES = `
   .journalit-trade-inline-media { display: flex; flex-direction: column; gap: 8px; border-radius: var(--radius-s); }
   .journalit-trade-inline-media.is-dragging { outline: 1px solid var(--interactive-accent); background: var(--background-modifier-hover); }
   .journalit-trade-inline-media-controls .journalit-image-upload-wrapper { margin-bottom: 0; }
+  .journalit-trade-media-slot {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
+    min-height: 152px;
+    position: relative;
+    transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+    border: 1px dashed var(--background-modifier-border-hover);
+    border-radius: var(--radius-m);
+    background-color: var(--background-primary);
+    font-size: var(--font-ui-small);
+  }
+  .journalit-trade-note-wrapper .journalit-trade-media-slot {
+    --journalit-media-drag-scale-x: 1;
+  }
+  @media (hover: hover) {
+    .journalit-trade-media-slot:hover {
+      border-color: var(--text-muted);
+      background: var(--background-modifier-hover);
+    }
+  }
+  .journalit-trade-media-slot .journalit-image-upload-slot-content {
+    display: grid;
+    justify-items: center;
+    gap: var(--journalit-space-2);
+    padding: var(--journalit-space-3);
+    margin: 0;
+    text-align: center;
+  }
+  .journalit-image-upload-slot-icon {
+    display: grid;
+    place-items: center;
+    color: var(--text-muted);
+  }
+  .journalit-image-upload-slot-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: var(--journalit-space-1);
+  }
+  .journalit-image-upload-slot-content button.journalit-image-upload-slot-paste {
+    padding-inline: var(--journalit-space-1);
+    color: var(--text-accent);
+  }
+  .journalit-image-upload-slot-content button.journalit-image-upload-slot-file {
+    color: var(--text-muted);
+  }
+  .journalit-trade-media-slot.dragging-over > * { visibility: hidden; }
+  .journalit-trade-media-link {
+    display: grid;
+    justify-self: center;
+    width: min(100%, 374px);
+    gap: var(--journalit-space-2);
+    padding: var(--journalit-space-3);
+  }
+  .journalit-trade-media-link-header, .journalit-trade-media-link-row {
+    display: flex;
+    align-items: center;
+    gap: var(--journalit-space-2);
+  }
+  .journalit-trade-media-link-header {
+    justify-content: space-between;
+    font-weight: var(--journalit-font-weight-medium);
+  }
+  .journalit-trade-media-link .journalit-trade-media-link-field {
+    flex: 1 1 0;
+    min-width: 0;
+    margin: 0;
+  }
+  .journalit-trade-media-link .journalit-trade-media-link-field input {
+    width: 100%;
+    min-width: 0;
+  }
   @media (hover: none) { .journalit-trade-inline-hint { opacity: 0.65; } }
 `;

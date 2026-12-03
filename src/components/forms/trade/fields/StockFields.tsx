@@ -1,19 +1,13 @@
-
-
 import React from 'react';
 import { Input } from '../../../core/Input';
 import { t } from '../../../../lang/helpers';
 import { TradeFormData, TradeFormErrors, TradeFormValue } from '../types';
 
 interface StockFieldsProps {
-  
   data: Partial<TradeFormData>;
-  
   errors: TradeFormErrors;
-  
   onChange: (field: keyof TradeFormData, value: TradeFormValue) => void;
 }
-
 
 const StockFieldsComponent: React.FC<StockFieldsProps> = ({
   data,

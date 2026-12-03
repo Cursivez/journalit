@@ -1,10 +1,6 @@
-
-
 import type { Layout } from './reactGridLayoutCompat';
 
-
 export const LAYOUT_BOTTOM_POSITION = 9999;
-
 
 const LEGACY_BOTTOM_POSITIONS: ReadonlySet<number> = new Set([10000000, 10000]);
 
@@ -33,7 +29,6 @@ export function isBreakpointKey(value: string): value is BreakpointKey {
   }
 }
 
-
 export const GRID_COLS = {
   lg: 24,
   md: 12,
@@ -42,9 +37,7 @@ export const GRID_COLS = {
   xxs: 2,
 } as const satisfies Record<BreakpointKey, number>;
 
-
 export const GRID_ROW_HEIGHT = 50 as const;
-
 
 export function fitLayoutItemToBreakpoint(
   item: Layout,
@@ -59,7 +52,6 @@ export function fitLayoutItemToBreakpoint(
   };
 }
 
-
 interface GridWidgetSizing {
   defaultSize: { w: number; h: number };
   minSize: { w: number; h: number };
@@ -69,7 +61,6 @@ interface GridWidgetSizing {
 function isPositiveFinite(value: unknown): value is number {
   return typeof value === 'number' && Number.isFinite(value) && value > 0;
 }
-
 
 export function normalizeLayoutItem(item: Layout): Layout {
   return {
@@ -87,11 +78,9 @@ export function normalizeLayoutItem(item: Layout): Layout {
   };
 }
 
-
 export function normalizeLayoutForSave(layoutItems: Layout[]): Layout[] {
   return layoutItems.map(normalizeLayoutItem);
 }
-
 
 export function applyWidgetSizeConstraints(
   item: Layout,
@@ -135,7 +124,6 @@ function clampToSizing(
   return max === undefined ? value : Math.max(min, Math.min(value, max));
 }
 
-
 export function findBestWidgetPosition({
   layout,
   widgetId,
@@ -178,7 +166,6 @@ export function findBestWidgetPosition({
 
   return { i: widgetId, x: 0, y: lowestBottom, w, h, ...constraints };
 }
-
 
 export function fillMissingBreakpointItems({
   layouts,
@@ -252,7 +239,6 @@ export function fillMissingBreakpointItems({
   return filled;
 }
 
-
 export function syncBreakpointsToCurrentLayout({
   layouts,
   currentLayout,
@@ -302,8 +288,6 @@ function asRecord(value: unknown): Record<string, unknown> | null {
 function finiteNumber(value: unknown, fallback: number): number {
   return typeof value === 'number' && Number.isFinite(value) ? value : fallback;
 }
-
-
 
 export function sanitizeLayoutItem(item: unknown): Layout | null {
   const record = asRecord(item);

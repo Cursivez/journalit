@@ -1,10 +1,7 @@
-
-
 const HOST_CLASS = 'journalit-bottom-left-notifications';
+const ABOVE_MODAL_CLASS = 'is-above-modal';
 
 type BottomLeftNotificationLayer = 'notice' | 'chrome';
-
-
 
 const hostClassFor = (layer: BottomLeftNotificationLayer): string =>
   `${HOST_CLASS}--${layer}`;
@@ -21,13 +18,34 @@ export function ensureBottomLeftNotificationHost(
     return existing;
   }
 
-  return document.body.createDiv({
+  const host = document.body.createDiv({
     cls: [HOST_CLASS, layerClass],
     attr: {
       'aria-live': 'polite',
       'aria-atomic': 'false',
     },
   });
+  if (layer === 'notice') trackOpenModals(host);
+  return host;
+}
+
+function trackOpenModals(host: HTMLElement): void {
+  const body = host.ownerDocument.body;
+  const sync = (): void => {
+    host.classList.toggle(
+      ABOVE_MODAL_CLASS,
+      body.querySelector(':scope > .modal-container') !== null
+    );
+  };
+  const observer = new MutationObserver(() => {
+    if (!host.isConnected) {
+      observer.disconnect();
+      return;
+    }
+    sync();
+  });
+  observer.observe(body, { childList: true });
+  sync();
 }
 
 export function mountBottomLeftNotification(

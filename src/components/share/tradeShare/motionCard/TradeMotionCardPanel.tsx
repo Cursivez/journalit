@@ -1,6 +1,6 @@
 
-import React, { useEffect, useRef, useState } from 'react';
-import { Notice, Platform, type App } from 'obsidian';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Platform, type App } from 'obsidian';
 import type JournalitPlugin from '../../../../main';
 import type { PartialTradeFrontmatter } from '../../../../types/TradeFrontmatter';
 import { t } from '../../../../lang/helpers';
@@ -31,6 +31,9 @@ import {
   usePreviewLoop,
   useTradeVerification,
 } from './useMotionCard';
+import { useVerifiedShareQr } from '../../useVerifiedShareLink';
+import { shownPublicName } from '../../usePublicName';
+import { notify, notifyError } from '../../../../utils/notify';
 
 const PREVIEW_SCALE = 0.5;
 
@@ -45,7 +48,7 @@ async function saveExport(
 ) {
   if (Platform.isMobileApp) {
     await app.vault.createBinary(filename, await blob.arrayBuffer());
-    new Notice(
+    notify(
       t(format === 'gif' ? 'share.motion.gif-saved' : 'share.motion.saved', {
         filename,
       })
@@ -92,6 +95,8 @@ export const TradeMotionCardPanel: React.FC<{
     selectedSeconds: null,
     dimPercent: 35,
     includeSound: true,
+    verifyQr: plugin.settings.display?.verifiedShareMarks ?? true,
+    showUsername: false,
   }));
   const [exporting, setExporting] = useState<{
     format: MotionExportFormat;
@@ -102,7 +107,7 @@ export const TradeMotionCardPanel: React.FC<{
   
   useEffect(() => () => exportAbort.current?.abort(), []);
 
-  const scene = useMotionCardScene({
+  const baseScene = useMotionCardScene({
     plugin,
     data,
     sourcePath,
@@ -122,8 +127,32 @@ export const TradeMotionCardPanel: React.FC<{
     ),
     formatter,
   });
-
-  const busy = exporting !== null || copying || backgroundState.loading;
+  const verifiedQr = useVerifiedShareQr({
+    plugin,
+    verification,
+    sealed: baseScene.source?.kind === 'verified',
+    eligible:
+      options.pnlMode === 'currency' &&
+      data.tradeStatus === 'CLOSED' &&
+      !formatter.shouldMask('pnl'),
+    verifyQr: options.verifyQr,
+    showUsername: options.showUsername,
+    netProfitLoss: metrics.pnl,
+  });
+  const { canVerify, link: verifiedLink } = verifiedQr;
+  const qr = verifiedLink.status === 'ready' ? verifiedLink.modules : null;
+  const alias = qr
+    ? shownPublicName(verifiedQr.publicName, options.showUsername)
+    : null;
+  const scene = useMemo(
+    () => ({ ...baseScene, qr, alias }),
+    [baseScene, qr, alias]
+  );
+  const busy =
+    exporting !== null ||
+    copying ||
+    backgroundState.loading ||
+    verifiedQr.pending;
   
   usePreviewLoop(canvas, scene, background, exporting !== null || copying);
 
@@ -132,11 +161,11 @@ export const TradeMotionCardPanel: React.FC<{
     setCopying(true);
     writeClipboardPendingPng(renderMotionCardPng(scene, background))
       .then(() => {
-        new Notice(t('share.motion.copied'));
+        notify(t('share.motion.copied'));
       })
       .catch((error: unknown) => {
         console.error('[Journalit] Failed to copy video card image:', error);
-        new Notice(t('share.motion.copy-failed'));
+        notifyError(t('share.motion.copy-failed'));
       })
       .finally(() => setCopying(false));
   };
@@ -180,7 +209,7 @@ export const TradeMotionCardPanel: React.FC<{
           `[Journalit] Failed to export video card ${format}:`,
           error
         );
-        new Notice(
+        notifyError(
           t(
             format === 'gif'
               ? 'share.motion.gif-failed'
@@ -223,7 +252,7 @@ export const TradeMotionCardPanel: React.FC<{
 
   const { width, height } = MOTION_CARD_SIZES[options.aspect];
   return (
-    <div className="journalit-review-share-layout">
+    <div className="journalit-review-share-layout journalit-motion-card-layout">
       <div className="journalit-review-share-preview">
         <canvas
           ref={setCanvas}
@@ -247,6 +276,12 @@ export const TradeMotionCardPanel: React.FC<{
             hasSound={background?.audio != null}
             support={support}
             supportChecked={supportChecked}
+            canVerify={canVerify}
+            publicName={verifiedQr.publicName}
+            verifyRefused={
+              verifiedLink.status === 'refused' ||
+              verifiedLink.status === 'failed'
+            }
           />
         </div>
         <div className="journalit-motion-card-actions">

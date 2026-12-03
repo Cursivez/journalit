@@ -24,7 +24,9 @@ import type {
   TradeImportCustomFieldDefinition,
   TradeImportFileType,
   TradeImportManualMode,
+  TradeImportAnalyseRequest,
   TradeImportPreviewItem,
+  TradeImportPreviewRequest,
   TradeImportPreviewResponse,
 } from './types';
 import { TradeProjectionClient } from '../tradeSync/TradeProjectionClient';
@@ -83,9 +85,9 @@ interface TradeImportAnalyseInput {
   brokerCapabilities?: TradeImportBrokerCapabilities;
   broker: string;
   sheetName: string | null;
-  
   header: { sheetRow: number } | { index: number | null };
   aiMappingEnabled: boolean;
+  signedOut?: boolean;
 }
 
 interface TradeImportPreviewInput {
@@ -103,15 +105,13 @@ interface TradeImportPreviewInput {
   timeZone?: string;
   columnMappings: Record<string, string[]>;
   manualMappingRequired: boolean;
-  
   destination?: TradeImportDestination;
-  
   symbol?: string;
+  signedOut?: boolean;
 }
 
 interface TradeImportFailedItem {
   itemId: string;
-  
   errorCode?: string;
 }
 
@@ -124,13 +124,9 @@ export interface TradeImportCompletionResult {
   accountName: string;
   brokerLabel: string;
   importedTrades: TradeProjectionPersistedTradeSummary[];
-  
   failedItems: TradeImportFailedItem[];
-  
   attachedImageCount: number;
-  
   failedImageCount: number;
-  
   createdOnServer: boolean;
 }
 
@@ -138,9 +134,7 @@ interface TradeImportWriteInput {
   preview: TradeImportPreviewResponse;
   previewOwnerUserId: string;
   classified: ClassifiedPreviewTrade[];
-  
   importAnywayItemIds?: ReadonlySet<string>;
-  
   workbookFile?: Blob;
   accountName: string;
   brokerLabel: string;
@@ -264,7 +258,6 @@ function asMappings(value: unknown): Record<string, string[]> {
   return mappings;
 }
 
-
 function normalizeMappingToken(value: string): string {
   return value
     .normalize('NFKC')
@@ -290,7 +283,6 @@ function applyCustomFieldMappingSuggestions(
       customField.id,
     ]) {
       const normalized = token ? normalizeMappingToken(token) : '';
-      
       if (!normalized) continue;
       customFieldByHeaderToken.set(normalized, mappingKey);
     }
@@ -334,7 +326,6 @@ export function customFieldDefinitions(
   }));
 }
 
-
 function submittedWrites(
   items: ReadonlyArray<{ itemId: string; action: string }>
 ): string[] {
@@ -346,7 +337,7 @@ export class TradeImportWorkflowService {
     private plugin: JournalitPlugin,
     private importBackend: Pick<
       BackendTradeImportService,
-      'analyse' | 'preview' | 'commit'
+      'analyse' | 'preview' | 'commit' | 'analyseSignedOut' | 'previewSignedOut'
     >,
     projectionBackend?: TradeProjectionBackend
   ) {
@@ -371,6 +362,7 @@ export class TradeImportWorkflowService {
     sheetName,
     header,
     aiMappingEnabled,
+    signedOut = false,
   }: TradeImportAnalyseInput): Promise<{
     response: TradeImportAnalyseResponse;
     suggestedColumnMappings: Record<string, string[]>;
@@ -383,9 +375,11 @@ export class TradeImportWorkflowService {
     if (validationError) throw new TradeImportValidationError(validationError);
 
     const customFields = customFieldDefinitions(this.plugin);
-    const shouldStop = createTradeProjectionOwnershipGuard(this.plugin);
+    const shouldStop = signedOut
+      ? () => false
+      : createTradeProjectionOwnershipGuard(this.plugin);
     if (shouldStop()) throw new Error('Trade Import ownership changed');
-    const response = await this.importBackend.analyse(file, {
+    const request: TradeImportAnalyseRequest = {
       schemaVersion: 'trade-import-analyse-request-v1',
       pluginVersion: pluginVersion(this.plugin),
       requestedBroker: broker,
@@ -401,7 +395,10 @@ export class TradeImportWorkflowService {
         mode: aiMappingEnabled ? 'auto' : 'manual_requested',
       },
       customFields,
-    });
+    };
+    const response = signedOut
+      ? await this.importBackend.analyseSignedOut(file, request)
+      : await this.importBackend.analyse(file, request);
     if (shouldStop()) throw new Error('Trade Import ownership changed');
 
     return {
@@ -431,10 +428,11 @@ export class TradeImportWorkflowService {
     manualMappingRequired,
     destination,
     symbol,
+    signedOut = false,
   }: TradeImportPreviewInput): Promise<{
     response: TradeImportPreviewResponse;
     classifiedTrades: ClassifiedPreviewTrade[];
-    ownerUserId: string;
+    ownerUserId: string | null;
   }> {
     const validationError = validateSelectedFile(
       file,
@@ -459,13 +457,15 @@ export class TradeImportWorkflowService {
       }
     }
 
-    const ownerUserId = getTradeProjectionOwnerId(this.plugin);
-    const shouldStop = createTradeProjectionOwnershipGuard(
-      this.plugin,
-      ownerUserId
-    );
+    const ownerUserId = signedOut
+      ? null
+      : getTradeProjectionOwnerId(this.plugin);
+    const shouldStop =
+      ownerUserId === null
+        ? () => false
+        : createTradeProjectionOwnershipGuard(this.plugin, ownerUserId);
     if (shouldStop()) throw new Error('Trade Import ownership changed');
-    const response = await this.importBackend.preview(file, {
+    const request: TradeImportPreviewRequest = {
       schemaVersion: 'trade-import-preview-request-v1',
       pluginVersion: pluginVersion(this.plugin),
       broker,
@@ -482,7 +482,10 @@ export class TradeImportWorkflowService {
       customFields: customFieldDefinitions(this.plugin),
       ...(destination && { destination }),
       ...(analyse.requiresSymbol && { symbol: symbol?.trim() ?? '' }),
-    });
+    };
+    const response = signedOut
+      ? await this.importBackend.previewSignedOut(file, request)
+      : await this.importBackend.preview(file, request);
     if (shouldStop()) throw new Error('Trade Import ownership changed');
     const mappedTrades = response.items.map((item) =>
       mapProjectionTradeToTradeData(item.previewTrade, accountName)
@@ -516,7 +519,6 @@ export class TradeImportWorkflowService {
     return { response, classifiedTrades, ownerUserId };
   }
 
-  
   private async closeOnlyCostRuleAdjuster(
     items: TradeImportPreviewItem[],
     mappedTrades: TradeData[]
@@ -577,9 +579,7 @@ export class TradeImportWorkflowService {
       accountName: result.accountName,
       brokerLabel: result.brokerLabel,
       importedTrades: result.importedTrades,
-      
       failedItems: [],
-      
       attachedImageCount: 0,
       failedImageCount: 0,
       createdOnServer: false,
@@ -588,7 +588,6 @@ export class TradeImportWorkflowService {
     return completionResult;
   }
 
-  
   private async attachWorkbookImages(
     workbookFile: Blob,
     itemResults: ReadonlyArray<{

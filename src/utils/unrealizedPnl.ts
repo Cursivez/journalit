@@ -1,5 +1,3 @@
-
-
 import { isTradeOpenWithContext } from './tradeStatusUtils';
 import {
   calculateAssetAdjustedPriceMoveValue,
@@ -43,7 +41,6 @@ const UNREALIZED_SNAPSHOT_FRONTMATTER_KEYS = [
   'unrealizedPriceSnapshot',
   'unrealizedPriceSnapshotTime',
 ] as const;
-
 
 export function areSnapshotKeysClaimedByCustomFields(
   definitions: ReadonlyArray<{ fieldKey?: string }> | undefined
@@ -157,8 +154,6 @@ function walkPosition(
     if (remainingSize <= SIZE_COMPARISON_TOLERANCE) {
       remainingSize = 0;
       remainingCost = 0;
-      
-      
       lastFlatTime = event.time;
     }
   }
@@ -186,7 +181,6 @@ function isSnapshotExecutionValidAt(
   );
 }
 
-
 export function isUnrealizedSnapshotExecutionValid(
   trade: UnrealizedPnLTradeInput
 ): boolean {
@@ -202,7 +196,6 @@ export function isUnrealizedSnapshotExecutionValid(
     capturedAt
   );
 }
-
 
 export function calculateSnapshotRealizedPnL(
   trade: Partial<TradeFormData>,
@@ -226,7 +219,6 @@ export function calculateSnapshotRealizedPnL(
 
   return currentRealizedPnL - (currentCalculatedPnL - snapshotCalculatedPnL);
 }
-
 
 export function shouldInvalidateUnrealizedSnapshot(
   previousTrade: UnrealizedPnLTradeInput,
@@ -268,7 +260,6 @@ export function shouldInvalidateUnrealizedSnapshot(
   return basesDiffer(previousCaptureWalk.basis, nextCaptureWalk.basis);
 }
 
-
 export function calculateUnrealizedPnL(
   trade: UnrealizedPnLTradeInput
 ): number | null {
@@ -276,10 +267,6 @@ export function calculateUnrealizedPnL(
     return null;
   }
 
-  
-  
-  
-  
   if (trade.useDirectPnLInput === true) {
     return null;
   }

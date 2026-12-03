@@ -1,5 +1,3 @@
-
-
 import { App, TFile, TAbstractFile, TFolder } from 'obsidian';
 import type JournalitPlugin from '../../main';
 import { eventBus } from '../events/EventBus';
@@ -14,101 +12,61 @@ function asRecord(value: unknown): Record<string, unknown> | undefined {
     : undefined;
 }
 
-
 export interface IndexConfig {
-  
   name: string;
-  
   fields: string[];
-  
   includeNested?: boolean;
-  
   valueExtractor?: (data: unknown, field: string) => unknown;
-  
   fileFilter?: (file: TFile) => boolean;
-  
   dataFilter?: (data: unknown, file: TFile) => boolean;
-  
   folderFilter?: (path: string) => boolean;
 }
 
-
 export interface IndexEntry {
-  
   data: unknown;
-  
   file: TFile;
-  
   values: Record<string, unknown>;
 }
 
-
 export class IndexManager {
   private static readonly METADATA_RESOLVE_TIMEOUT_MS = 30_000;
-  
   private indexes: Map<string, IndexEntry[]> = new Map();
-  
   private indexConfigs: Map<string, IndexConfig> = new Map();
-  
   private filePathMap: Map<string, Map<string, number>> = new Map();
-  
   private buildingIndexes: Set<string> = new Set();
-  
   private readyIndexes: Set<string> = new Set();
-  
   private boundHandleFileChange: (
     file: TAbstractFile,
     oldPath?: string
   ) => void;
-  
   private app: App;
-  
   private isInitialized: boolean = false;
-  
   private initialization: Promise<void> | null = null;
-  
   private readonly unloadController = new AbortController();
-  
   private dataExtractor: (file: TFile) => Promise<unknown>;
 
-  
   private plugin: JournalitPlugin | null = null;
-  
   private dirtyIndexes: Set<string> = new Set();
-  
   private pendingRebuildIndexes: Set<string> = new Set();
-  
   private noteUpdates: Promise<void> = Promise.resolve();
-  
   private pendingNoteUpdates = 0;
-  
   private listenersRegistered: boolean = false;
 
-  
   constructor(app: App, dataExtractor: (file: TFile) => Promise<unknown>) {
     this.app = app;
     this.dataExtractor = dataExtractor;
     this.boundHandleFileChange = (file: TAbstractFile, oldPath?: string) => {
       this.handleFileChange(file, oldPath);
     };
-
-    
   }
 
-  
   public setPlugin(plugin: JournalitPlugin): void {
     this.plugin = plugin;
 
     if (!this.listenersRegistered) {
-      
-      
-      
       this.plugin.registerEvent(
         this.app.vault.on('create', this.boundHandleFileChange)
       );
-      
-      
-      
       
       
       this.plugin.registerEvent(
@@ -126,7 +84,6 @@ export class IndexManager {
     }
   }
 
-  
   public initialize(): Promise<void> {
     this.initialization ??= this.initializeOnceMetadataResolved();
     return this.initialization;
@@ -146,9 +103,6 @@ export class IndexManager {
         );
       }
 
-      
-      
-      
       this.isInitialized = true;
 
       for (const indexName of this.indexConfigs.keys()) {
@@ -161,7 +115,6 @@ export class IndexManager {
     }
   }
 
-  
   public registerIndex(config: IndexConfig): void {
     this.indexConfigs.set(config.name, config);
     if (!this.indexes.has(config.name)) {
@@ -170,13 +123,11 @@ export class IndexManager {
 
     this.readyIndexes.delete(config.name);
 
-    
     if (this.isInitialized && !this.buildingIndexes.has(config.name)) {
       void this.buildIndex(config.name);
     }
   }
 
-  
   public getIndex(indexName: string): IndexEntry[] {
     if (
       !this.isInitialized ||
@@ -186,7 +137,6 @@ export class IndexManager {
       return [];
     }
 
-    
     if (this.dirtyIndexes.has(indexName)) {
       if (!this.buildingIndexes.has(indexName)) {
         void this.rebuildDirtyIndex(indexName);
@@ -196,12 +146,10 @@ export class IndexManager {
     return this.indexes.get(indexName) || [];
   }
 
-  
   public isIndexBuilding(indexName: string): boolean {
     return this.buildingIndexes.has(indexName);
   }
 
-  
   public isIndexReady(indexName: string): boolean {
     if (!this.isInitialized) return false;
     if (!this.indexConfigs.has(indexName)) return false;
@@ -213,7 +161,6 @@ export class IndexManager {
     );
   }
 
-  
   public queryIndex(
     indexName: string,
     filters: Record<string, unknown> = {},
@@ -231,11 +178,7 @@ export class IndexManager {
       return [];
     }
 
-    
-    
-    
     if (this.dirtyIndexes.has(indexName)) {
-      
       if (!this.buildingIndexes.has(indexName)) {
         void this.rebuildDirtyIndex(indexName);
       }
@@ -245,7 +188,6 @@ export class IndexManager {
     const index = this.indexes.get(indexName);
     if (!index) return [];
 
-    
     let results = index.filter((entry) => {
       return Object.entries(filters).every(([field, value]) => {
         const fieldValue = entry.values[field];
@@ -258,14 +200,12 @@ export class IndexManager {
       });
     });
 
-    
     if (options.sort) {
       const { field, direction } = options.sort;
 
       const compareIndexValues = (left: unknown, right: unknown): number => {
         if (left === right) return 0;
 
-        
         if (left === undefined) return -1;
         if (right === undefined) return 1;
         if (left === null) return -1;
@@ -289,7 +229,6 @@ export class IndexManager {
           return lt === rt ? 0 : lt < rt ? -1 : 1;
         }
 
-        
         const ls = safeString(left);
         const rs = safeString(right);
         return ls === rs ? 0 : ls < rs ? -1 : 1;
@@ -304,7 +243,6 @@ export class IndexManager {
       });
     }
 
-    
     if (options.offset !== undefined && options.offset > 0) {
       results = results.slice(options.offset);
     }
@@ -316,7 +254,6 @@ export class IndexManager {
     return results;
   }
 
-  
   public getUniqueValues(indexName: string, field: string): unknown[] {
     if (
       !this.isInitialized ||
@@ -342,10 +279,8 @@ export class IndexManager {
       const value = entry.values[field];
 
       if (Array.isArray(value)) {
-        
         value.forEach((v) => uniqueValuesSet.add(v));
       } else if (value !== undefined && value !== null) {
-        
         uniqueValuesSet.add(value);
       }
     }
@@ -353,7 +288,6 @@ export class IndexManager {
     return Array.from(uniqueValuesSet);
   }
 
-  
   public markDirty(indexName: string): void {
     if (!this.indexConfigs.has(indexName)) {
       return;
@@ -366,17 +300,14 @@ export class IndexManager {
     }
   }
 
-  
   public isDirtyIndex(indexName: string): boolean {
     return this.dirtyIndexes.has(indexName);
   }
 
-  
   private clearDirty(indexName: string): void {
     this.dirtyIndexes.delete(indexName);
   }
 
-  
   private async rebuildDirtyIndex(indexName: string): Promise<void> {
     const config = this.indexConfigs.get(indexName);
     if (!config) return;
@@ -384,15 +315,12 @@ export class IndexManager {
     let shouldRebuild = true;
 
     while (shouldRebuild) {
-      
       this.buildingIndexes.add(indexName);
       this.readyIndexes.delete(indexName);
 
       try {
-        
         this.indexes.set(indexName, []);
 
-        
         for (const [filePath, indexMap] of this.filePathMap.entries()) {
           indexMap.delete(indexName);
           if (indexMap.size === 0) {
@@ -400,13 +328,11 @@ export class IndexManager {
           }
         }
 
-        
         const allFiles = this.app.vault.getFiles();
         const filesToIndex = config.fileFilter
           ? allFiles.filter(config.fileFilter)
           : allFiles.filter((file) => file.extension === 'md');
 
-        
         const slicer = createTimeSlicer();
         for (const file of filesToIndex) {
           try {
@@ -417,7 +343,6 @@ export class IndexManager {
           await slicer.maybeYield();
         }
       } finally {
-        
         this.buildingIndexes.delete(indexName);
       }
 
@@ -430,7 +355,6 @@ export class IndexManager {
 
       shouldRebuild = false;
 
-      
       this.clearDirty(indexName);
 
       this.readyIndexes.add(indexName);
@@ -438,9 +362,7 @@ export class IndexManager {
     }
   }
 
-  
   private async buildIndex(indexName: string): Promise<void> {
-    
     if (this.buildingIndexes.has(indexName)) return;
 
     this.buildingIndexes.add(indexName);
@@ -454,10 +376,8 @@ export class IndexManager {
         return;
       }
 
-      
       const allFiles = this.app.vault.getFiles();
 
-      
       const filesToIndex = config.fileFilter
         ? allFiles.filter(config.fileFilter)
         : allFiles.filter((file) => file.extension === 'md');
@@ -465,7 +385,6 @@ export class IndexManager {
       const existingIndex = this.indexes.get(indexName);
       const hasExistingEntries = !!existingIndex && existingIndex.length > 0;
 
-      
       if (!hasExistingEntries) {
         this.indexes.set(indexName, []);
       }
@@ -484,7 +403,6 @@ export class IndexManager {
         }
       }
 
-      
       const slicer = createTimeSlicer();
       for (const file of filesToIndex) {
         try {
@@ -501,7 +419,6 @@ export class IndexManager {
         return;
       }
 
-      
       this.clearDirty(indexName);
 
       this.readyIndexes.add(indexName);
@@ -517,57 +434,45 @@ export class IndexManager {
     }
   }
 
-  
   private async indexFile(file: TFile, indexName: string): Promise<void> {
     const config = this.indexConfigs.get(indexName);
     if (!config) return;
 
-    
     if (config.fileFilter && !config.fileFilter(file)) {
       this.removeFileFromIndex(file.path, indexName);
       return;
     }
 
     try {
-      
       const data = await this.dataExtractor(file);
       if (!data) return;
-      
-      
       if (this.app.vault.getAbstractFileByPath(file.path) !== file) return;
       if (config.dataFilter && !config.dataFilter(data, file)) {
         this.removeFileFromIndex(file.path, indexName);
         return;
       }
 
-      
       const values: Record<string, unknown> = {};
       const dataRecord = asRecord(data);
 
       for (const field of config.fields) {
         if (config.valueExtractor) {
-          
           values[field] = config.valueExtractor(data, field);
         } else if (config.includeNested) {
-          
           values[field] = this.getNestedValue(dataRecord ?? {}, field);
         } else {
-          
           values[field] = dataRecord?.[field];
         }
       }
 
-      
       const entry: IndexEntry = {
         data,
         file,
         values,
       };
 
-      
       const index = this.indexes.get(indexName) || [];
 
-      
       let existingIndex = -1;
       if (!this.filePathMap.has(file.path)) {
         this.filePathMap.set(file.path, new Map());
@@ -579,10 +484,8 @@ export class IndexManager {
       }
 
       if (existingIndex >= 0 && existingIndex < index.length) {
-        
         index[existingIndex] = entry;
       } else {
-        
         const newIndex = index.length;
         index.push(entry);
         fileIndices.set(indexName, newIndex);
@@ -597,7 +500,6 @@ export class IndexManager {
     }
   }
 
-  
   private removeFileFromIndex(filePath: string, indexName: string): void {
     const fileIndices = this.filePathMap.get(filePath);
     if (!fileIndices) return;
@@ -631,29 +533,22 @@ export class IndexManager {
     }
   }
 
-  
   private removeFileFromIndexes(filePath: string): void {
-    
     if (!this.filePathMap.has(filePath)) return;
 
     const fileIndices = this.filePathMap.get(filePath)!;
 
-    
     for (const [indexName, fileIndex] of fileIndices.entries()) {
       const index = this.indexes.get(indexName);
       if (!index) continue;
 
-      
       if (fileIndex >= 0 && fileIndex < index.length) {
-        
         const lastIndex = index.length - 1;
 
         if (fileIndex !== lastIndex) {
-          
           const lastItem = index[lastIndex];
           index[fileIndex] = lastItem;
 
-          
           const lastItemPath = lastItem.file.path;
           if (this.filePathMap.has(lastItemPath)) {
             const lastItemIndices = this.filePathMap.get(lastItemPath)!;
@@ -663,12 +558,10 @@ export class IndexManager {
           }
         }
 
-        
         index.pop();
       }
     }
 
-    
     this.filePathMap.delete(filePath);
   }
 
@@ -747,17 +640,11 @@ export class IndexManager {
     }
   }
 
-  
   private handleFileChange(file: TAbstractFile, oldPath?: string): void {
-    
-    
-    
     
     if (!this.isInitialized) return;
 
     if (file instanceof TFolder) {
-      
-      
       for (const indexName of this.getIndexesAffectedByFolderChange(
         file,
         oldPath
@@ -780,19 +667,14 @@ export class IndexManager {
       });
   }
 
-  
   public whenNotesApplied(): Promise<void> | null {
     return this.pendingNoteUpdates > 0 ? this.noteUpdates : null;
   }
 
   private async updateNote(file: TFile): Promise<void> {
-    
-    
     if (this.app.vault.getAbstractFileByPath(file.path) !== file) return;
     try {
       for (const indexName of this.indexConfigs.keys()) {
-        
-        
         if (this.buildingIndexes.has(indexName)) {
           this.markDirty(indexName);
           continue;
@@ -804,7 +686,6 @@ export class IndexManager {
     }
   }
 
-  
   private handleFileDeleted(file: TAbstractFile): void {
     if (!this.isInitialized) return;
 
@@ -820,20 +701,15 @@ export class IndexManager {
     this.removeFileFromIndexes(file.path);
   }
 
-  
   private getNestedValue(obj: Record<string, unknown>, path: string): unknown {
     return path.split('.').reduce((value, key) => {
       return value && value[key] !== undefined ? value[key] : undefined;
     }, obj);
   }
 
-  
   public async unload(): Promise<void> {
     this.unloadController.abort();
 
-    
-
-    
     this.indexes.clear();
     this.dirtyIndexes.clear();
     this.indexConfigs.clear();

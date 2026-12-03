@@ -1,5 +1,3 @@
-
-
 import React, {
   createContext,
   ReactNode,
@@ -35,9 +33,7 @@ const DisplayPolicyContext = createContext<DisplayPolicyContextValue | null>(
 interface DisplayPolicyProviderProps {
   children?: ReactNode;
   privacyModeOverride?: boolean;
-  
   hideDollarAmounts?: boolean;
-  
   hideDollarAmountsInRMode?: boolean;
 }
 
@@ -81,11 +77,6 @@ export const DisplayPolicyProvider: React.FC<DisplayPolicyProviderProps> = ({
     refreshPolicyRef.current = refreshPolicy;
   }, [refreshPolicy]);
 
-  
-  
-  
-  
-  
   const pluginAvailable = Boolean(plugin);
   useEffect(() => {
     refreshPolicyRef.current();

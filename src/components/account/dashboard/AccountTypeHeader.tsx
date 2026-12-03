@@ -1,5 +1,3 @@
-
-
 import React, { useMemo } from 'react';
 import { Info } from '../../shared/icons/ObsidianIcon';
 import {
@@ -16,14 +14,12 @@ import { useCurrency } from '../../../contexts/CurrencyContext';
 import { useDisplayFormatter } from '../../../hooks/useDisplayPolicy';
 import { t } from '../../../lang/helpers';
 
-
 interface AccountTypeHeaderProps {
-  type: string; 
-  accounts: AccountData[]; 
-  totalAUM: number; 
-  isExcludedFromStats?: boolean; 
+  type: string;
+  accounts: AccountData[];
+  totalAUM: number;
+  isExcludedFromStats?: boolean;
 }
-
 
 const AccountTypeHeaderComponent: React.FC<AccountTypeHeaderProps> = ({
   type,
@@ -34,7 +30,6 @@ const AccountTypeHeaderComponent: React.FC<AccountTypeHeaderProps> = ({
   const { currency } = useCurrency();
   const { formatValue, shouldMask } = useDisplayFormatter();
 
-  
   const metrics: AccountTypeMetrics = useMemo(
     () => calculateAccountTypeMetrics(accounts, totalAUM),
     [accounts, totalAUM]
@@ -45,10 +40,7 @@ const AccountTypeHeaderComponent: React.FC<AccountTypeHeaderProps> = ({
     [accounts]
   );
 
-  
   const isGrowthMasked = shouldMask('pnl') || shouldMask('returnPercent');
-  
-  
   const showWithdrawalBreakdown =
     withdrawalsByMonth.length > 0 && !shouldMask('money');
   const growthClass = isGrowthMasked
@@ -59,14 +51,11 @@ const AccountTypeHeaderComponent: React.FC<AccountTypeHeaderProps> = ({
 
   return (
     <div className="account-type-header">
-      
       <div className="account-type-name">
         <h3>{formatAccountType(type)}</h3>
       </div>
 
-      
       <div className="account-type-metrics">
-        
         <div className="metric-item">
           <div
             className={`metric-value ${isExcludedFromStats ? 'excluded-status' : 'weight-percent'}`}
@@ -87,7 +76,6 @@ const AccountTypeHeaderComponent: React.FC<AccountTypeHeaderProps> = ({
           </div>
         </div>
 
-        
         <div className="metric-item">
           <div className="metric-value">
             {formatValue({
@@ -102,7 +90,6 @@ const AccountTypeHeaderComponent: React.FC<AccountTypeHeaderProps> = ({
           </div>
         </div>
 
-        
         {showWithdrawalBreakdown ? (
           <Tooltip
             content={
@@ -145,7 +132,6 @@ const AccountTypeHeaderComponent: React.FC<AccountTypeHeaderProps> = ({
           </div>
         )}
 
-        
         <div className="metric-item">
           <div className="metric-value">{metrics.accountCount}</div>
           <div className="metric-label">
@@ -155,7 +141,6 @@ const AccountTypeHeaderComponent: React.FC<AccountTypeHeaderProps> = ({
           </div>
         </div>
 
-        
         <div className="metric-item metric-item--trades">
           <div className="metric-value">{metrics.totalTrades}</div>
           <div className="metric-label">
@@ -165,7 +150,6 @@ const AccountTypeHeaderComponent: React.FC<AccountTypeHeaderProps> = ({
           </div>
         </div>
 
-        
         <div className="metric-item">
           <div className={`metric-value ${growthClass}`}>
             {formatValue({
@@ -191,8 +175,6 @@ const AccountTypeHeaderComponent: React.FC<AccountTypeHeaderProps> = ({
   );
 };
 
-
-
 const areEqual = (
   prevProps: AccountTypeHeaderProps,
   nextProps: AccountTypeHeaderProps
@@ -204,7 +186,6 @@ const areEqual = (
   }
   if (prevProps.accounts.length !== nextProps.accounts.length) return false;
 
-  
   for (let index = 0; index < prevProps.accounts.length; index++) {
     const account = prevProps.accounts[index];
     const nextAccount = nextProps.accounts[index];

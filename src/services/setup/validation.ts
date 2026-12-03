@@ -1,5 +1,3 @@
-
-
 import {
   SetupData,
   SetupRule,
@@ -14,11 +12,9 @@ interface ValidationError {
   message: string;
 }
 
-
 export function validateSetupData(data: SetupData): ValidationError[] {
   const errors: ValidationError[] = [];
 
-  
   if (!data.name?.trim()) {
     errors.push({
       field: 'name',
@@ -26,7 +22,6 @@ export function validateSetupData(data: SetupData): ValidationError[] {
     });
   }
 
-  
   if (data.name && data.name.trim().length > 100) {
     errors.push({
       field: 'name',
@@ -48,7 +43,6 @@ export function validateSetupData(data: SetupData): ValidationError[] {
     });
   }
 
-  
   if (
     data.order !== undefined &&
     (!Number.isInteger(data.order) || data.order < 0)
@@ -182,7 +176,6 @@ function validateSetupRuleGroup(
 
   return errors;
 }
-
 
 export function validateSetupId(id: string): void {
   if (!id.trim()) {

@@ -1,5 +1,3 @@
-
-
 export { HeaderWidget } from './HeaderWidget';
 export { GoalsWidget } from './GoalsWidget';
 export { ChecklistWidget } from './ChecklistWidget';

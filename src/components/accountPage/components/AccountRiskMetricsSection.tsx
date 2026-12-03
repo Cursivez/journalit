@@ -1,5 +1,3 @@
-
-
 import React from 'react';
 import { useAccountPageData } from '../context/AccountPageDataContext';
 import {
@@ -312,7 +310,6 @@ function ProfitTargetMetricBox({
   );
 }
 
-
 function ProfitTargetNeedsBalanceBox() {
   return (
     <div className="journalit-account-risk-metric">
@@ -332,7 +329,6 @@ function ProfitTargetNeedsBalanceBox() {
 
 type ProfitTargetCard = 'none' | 'needs-balance' | 'metric';
 
-
 function profitTargetCard(
   hasProfitTargetSet: boolean,
   profitTargetAmount: number | undefined,
@@ -351,7 +347,6 @@ const hasDrawdownRule = (account: AccountData): boolean =>
       account.currentDrawdownSnapshot)
   );
 
-
 const riskSectionCurrency = (
   accountPageData: AccountPageData,
   globalCurrency: CurrencyCode
@@ -369,7 +364,6 @@ function ruleProgressStatus<Done extends string>(
   if (!visible) return null;
   return progress >= 100 ? doneLabel : 'IN PROGRESS';
 }
-
 
 export const AccountRiskMetricsSection: React.FC = () => {
   const { accountPageData } = useAccountPageData();
@@ -395,8 +389,6 @@ export const AccountRiskMetricsSection: React.FC = () => {
     return null;
   }
 
-  
-  
   const currency = riskSectionCurrency(accountPageData, globalCurrency);
 
   const defaultRiskAmount = plugin?.settings?.trade?.defaultRiskAmount ?? 0;

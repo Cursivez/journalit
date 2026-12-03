@@ -1,13 +1,17 @@
-
-
-import { App, Notice } from 'obsidian';
-import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { createRoot, Root } from 'react-dom/client';
-import { Plus } from '../../shared/icons/ObsidianIcon';
+import { App } from 'obsidian';
+import React, {
+  useState,
+  useEffect,
+  useCallback,
+  useRef,
+  type Ref,
+} from 'react';
+import { Plus, X } from '../../shared/icons/ObsidianIcon';
 import { t } from '../../../lang/helpers';
 import JournalitPlugin from '../../../main';
 import { OptionType } from '../../../services/options/CustomOptionsService';
 import { Button } from '../../ui/Button';
+import { IconButton } from '../../ui/IconButton';
 import { AccountType, DrawdownType } from '../../../services/account/types';
 import { eventBus } from '../../../services/events/EventBus';
 import type { AccountCatalogEntry } from '../../../services/accountPage/types';
@@ -17,6 +21,9 @@ import {
   type ConfirmationPanelAction,
 } from '../../shared/ConfirmationPanel';
 import { DropdownSelect } from '../../shared/DropdownSelect';
+import { Input } from '../../core/Input';
+import Checkbox from '../../ui/Checkbox';
+import { RadioGroup } from '../../ui/RadioGroup';
 import { openLegacyChallengeOnboardingModal } from '../../onboarding/legacyChallenge/LegacyChallengeOnboardingModal';
 import { hasLegacyChallengeCandidates } from '../../../services/accountMerge/LegacyChallengeOnboarding';
 import {
@@ -27,7 +34,16 @@ import {
 } from '../../../services/propChallenge/stageAccountTypes';
 import type { PropChallengeStage } from '../../../services/propChallenge/types';
 import { formatAccountTypeLabel } from '../../../utils/accountTypeLabel';
-import { JournalitModal } from '../../modals/JournalitModal';
+import {
+  FormDrawer,
+  useFormDrawerCloseState,
+  type FormDrawerCloseHandle,
+} from '../../shared/drawer/FormDrawer';
+import { DrawerBody, DrawerFooter } from '../../shared/drawer/Drawer';
+import { SUSPEND_VIEW_GUIDES_PROPS } from '../../../guides/suspendViewGuides';
+import { ACCOUNT_DASHBOARD_SETTINGS_GUIDE_ID } from '../../../guides/accountDashboardGuideIds';
+import { ACCOUNT_DASHBOARD_VIEW_TYPE } from '../../../views/AccountDashboardView';
+import { notify, notifyError } from '../../../utils/notify';
 
 const CHALLENGE_STAGE_ROWS: ReadonlyArray<{
   stage: PropChallengeStage;
@@ -40,6 +56,8 @@ const CHALLENGE_STAGE_ROWS: ReadonlyArray<{
     labelKey: 'account.prop-challenge.stage.live-funded',
   },
 ];
+
+const ACCOUNT_DASHBOARD_SETTINGS_DRAWER_KEY = 'account-dashboard-settings';
 
 const getErrorMessage = (error: unknown): string =>
   error instanceof Error ? error.message : String(error);
@@ -56,59 +74,10 @@ interface AccountDashboardGuideBindings {
   registerOrderTarget?: (element: HTMLElement | null) => void;
 }
 
-interface AccountDashboardSettingsModalProps {
-  app: App;
+interface AccountDashboardSettingsDrawerProps {
   plugin: JournalitPlugin;
-  onClose: () => void;
   onSave: () => void;
   guideBindings?: AccountDashboardGuideBindings;
-}
-
-
-export class AccountDashboardSettingsModal extends JournalitModal {
-  private props: AccountDashboardSettingsModalProps;
-  private container: HTMLDivElement;
-  private root: Root | null = null;
-
-  constructor(props: AccountDashboardSettingsModalProps) {
-    super(props.app);
-    this.titleEl.setText(t('account.settings.modal.title'));
-    this.props = props;
-  }
-
-  onOpen() {
-    const { contentEl } = this;
-    contentEl.empty();
-    this.modalEl.addClass('journalit-modal');
-
-    
-
-    
-    this.container = contentEl.createDiv({
-      cls: 'account-dashboard-settings-modal-container',
-    });
-
-    
-    this.renderComponent();
-  }
-
-  onClose() {
-    
-    if (this.root) {
-      this.root.unmount();
-    }
-    this.props.onClose();
-  }
-
-  private renderComponent() {
-    this.root = createRoot(this.container);
-    this.root.render(
-      <AccountDashboardSettingsModalContent
-        {...this.props}
-        onModalClose={() => this.close()}
-      />
-    );
-  }
 }
 
 const isArchivedAccountType = (type: string): boolean =>
@@ -132,7 +101,6 @@ const dispatchAccountTypeChangedEvent = (
   details?: AccountTypeChangedDetails
 ) => {
   try {
-    
     eventBus.publish('account:changed', {
       action: 'type-changed',
       timestamp: Date.now(),
@@ -147,6 +115,7 @@ const dispatchAccountTypeChangedEvent = (
 const handleOperationWithRetry = async (
   operation: () => Promise<void>,
   operationName: string,
+  failureMessage: string,
   maxRetries: number = 2
 ): Promise<boolean> => {
   let lastError: Error | null = null;
@@ -163,7 +132,6 @@ const handleOperationWithRetry = async (
       );
 
       if (attempt < maxRetries) {
-        
         await new Promise((resolve) =>
           window.setTimeout(resolve, attempt * 1000)
         );
@@ -171,13 +139,7 @@ const handleOperationWithRetry = async (
     }
   }
 
-  
-  new Notice(
-    t('account.settings.notice.operation-failed', {
-      operation: operationName,
-      error: lastError?.message || t('common.unknown-error'),
-    })
-  );
+  notifyError(failureMessage, lastError);
   return false;
 };
 
@@ -193,6 +155,12 @@ type AccountTypeDeletionImpact = {
 
 type MigrationOption = 'reassign' | 'archive' | 'delete';
 
+const MIGRATION_OPTIONS: readonly MigrationOption[] = [
+  'reassign',
+  'archive',
+  'delete',
+];
+
 const MIGRATION_OPTION_COPY = {
   reassign: {
     title: 'account.settings.migration.option.reassign.title',
@@ -207,10 +175,6 @@ const MIGRATION_OPTION_COPY = {
     desc: 'account.settings.migration.option.delete.desc',
   },
 } as const;
-
-const isMigrationOption = (value: string): value is MigrationOption =>
-  value === 'reassign' || value === 'archive' || value === 'delete';
-
 
 function AffectedAccountNames({
   names,
@@ -234,44 +198,6 @@ function AffectedAccountNames({
         </li>
       )}
     </ul>
-  );
-}
-
-function MigrationOptionRadio({
-  option,
-  selected,
-  onChange,
-}: {
-  option: MigrationOption;
-  selected: MigrationOption;
-  onChange: (option: MigrationOption) => void;
-}) {
-  const copy = MIGRATION_OPTION_COPY[option];
-  const title = t(copy.title);
-  return (
-    <label
-      className="migration-option"
-      htmlFor={`migration-option-${option}`}
-      aria-label={title}
-    >
-      <input
-        id={`migration-option-${option}`}
-        type="radio"
-        name="migrationOption"
-        value={option}
-        checked={selected === option}
-        onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
-          const value = e.target.value;
-          if (isMigrationOption(value)) {
-            onChange(value);
-          }
-        }}
-      />
-      <span className="migration-option-content">
-        <span className="migration-option-title">{title}</span>
-        <span className="migration-option-desc">{t(copy.desc)}</span>
-      </span>
-    </label>
   );
 }
 
@@ -351,50 +277,45 @@ function AccountMigrationPanel({
           </div>
 
           <div className="migration-options">
-            <h4>{t('account.settings.migration.choose-option')}</h4>
+            <h4 id="account-migration-choose-option">
+              {t('account.settings.migration.choose-option')}
+            </h4>
 
-            <div className="migration-option-group">
-              <MigrationOptionRadio
-                option="reassign"
-                selected={migrationOption}
-                onChange={onMigrationOptionChange}
-              />
-
-              {migrationOption === 'reassign' && (
-                <div className="target-type-select">
-                  <label htmlFor="account-migration-target-type">
-                    {t('account.settings.migration.target-type.label')}
-                  </label>
-                  <DropdownSelect
-                    id="account-migration-target-type"
-                    ariaLabel={t(
-                      'account.settings.migration.target-type.label'
-                    )}
-                    value={migrationTargetType}
-                    options={availableMigrationTypes.map((type) => ({
-                      value: type,
-                      label: formatAccountTypeLabel(type),
-                    }))}
-                    disabled={isSaving}
-                    onChange={(nextValue) =>
-                      onMigrationTargetTypeChange(nextValue)
-                    }
-                  />
-                </div>
-              )}
-
-              <MigrationOptionRadio
-                option="archive"
-                selected={migrationOption}
-                onChange={onMigrationOptionChange}
-              />
-
-              <MigrationOptionRadio
-                option="delete"
-                selected={migrationOption}
-                onChange={onMigrationOptionChange}
-              />
-            </div>
+            <RadioGroup<MigrationOption>
+              className="migration-option-group"
+              name="migrationOption"
+              ariaLabelledBy="account-migration-choose-option"
+              value={migrationOption}
+              onChange={onMigrationOptionChange}
+              options={MIGRATION_OPTIONS.map((option) => ({
+                value: option,
+                label: t(MIGRATION_OPTION_COPY[option].title),
+                description: t(MIGRATION_OPTION_COPY[option].desc),
+                content:
+                  option === 'reassign' && migrationOption === 'reassign' ? (
+                    <div className="target-type-select">
+                      <label htmlFor="account-migration-target-type">
+                        {t('account.settings.migration.target-type.label')}
+                      </label>
+                      <DropdownSelect
+                        id="account-migration-target-type"
+                        ariaLabel={t(
+                          'account.settings.migration.target-type.label'
+                        )}
+                        value={migrationTargetType}
+                        options={availableMigrationTypes.map((type) => ({
+                          value: type,
+                          label: formatAccountTypeLabel(type),
+                        }))}
+                        disabled={isSaving}
+                        onChange={(nextValue) =>
+                          onMigrationTargetTypeChange(nextValue)
+                        }
+                      />
+                    </div>
+                  ) : undefined,
+              }))}
+            />
           </div>
         </div>
       </ConfirmationPanel>
@@ -503,7 +424,6 @@ function AccountTypeDeletePanel({
             </p>
           </div>
 
-          
           <div className="impact-analysis">
             <h4>{t('account.settings.delete.impact-analysis')}</h4>
 
@@ -533,7 +453,6 @@ function AccountTypeDeletePanel({
               </div>
             )}
 
-            
             <SettingsCleanupPreview
               settingsImpact={deletionImpact.settingsImpact}
             />
@@ -543,6 +462,22 @@ function AccountTypeDeletePanel({
     </div>
   );
 }
+
+interface DashboardSettingsDraft {
+  excludedAccountTypes: string[];
+  includeWithdrawalsFromExcluded: Record<string, boolean>;
+  accountTypeOrder: string[];
+  challengeStageAccountTypes: Partial<Record<PropChallengeStage, string>>;
+}
+
+const EMPTY_DASHBOARD_SETTINGS: DashboardSettingsDraft = {
+  excludedAccountTypes: [],
+  includeWithdrawalsFromExcluded: {},
+  accountTypeOrder: [],
+  challengeStageAccountTypes: {},
+};
+
+const EMPTY_DASHBOARD_SETTINGS_JSON = JSON.stringify(EMPTY_DASHBOARD_SETTINGS);
 
 function useAccountDashboardSettingsModel({
   plugin,
@@ -556,48 +491,34 @@ function useAccountDashboardSettingsModel({
   const [isSaving, setIsSaving] = useState(false);
   const [customAccountTypes, setCustomAccountTypes] = useState<string[]>([]);
 
-  
   const [isAddingNewType, setIsAddingNewType] = useState(false);
   const [newTypeName, setNewTypeName] = useState('');
   const newTypeInputRef = useRef<HTMLInputElement>(null);
   const [hoveredTypeIndex, setHoveredTypeIndex] = useState<number | null>(null);
 
-  
   const [showDeleteConfirmation, setShowDeleteConfirmation] = useState(false);
   const [accountTypeToDelete, setAccountTypeToDelete] = useState<string>('');
   const [deletionImpact, setDeletionImpact] =
     useState<AccountTypeDeletionImpact | null>(null);
 
-  
   const [showMigrationModal, setShowMigrationModal] = useState(false);
   const [migrationTargetType, setMigrationTargetType] = useState<string>('');
   const [migrationOption, setMigrationOption] =
     useState<MigrationOption>('reassign');
 
-  
-  const [dashboardSettings, setDashboardSettings] = useState<{
-    excludedAccountTypes: string[];
-    includeWithdrawalsFromExcluded: Record<string, boolean>;
-    accountTypeOrder: string[];
-    challengeStageAccountTypes: Partial<Record<PropChallengeStage, string>>;
-  }>({
-    excludedAccountTypes: [],
-    includeWithdrawalsFromExcluded: {},
-    accountTypeOrder: [],
-    challengeStageAccountTypes: {},
-  });
+  const [dashboardSettings, setDashboardSettings] =
+    useState<DashboardSettingsDraft>(EMPTY_DASHBOARD_SETTINGS);
+  const savedSettingsRef = useRef(EMPTY_DASHBOARD_SETTINGS_JSON);
   const [guideVersion, setGuideVersion] = useState(0);
 
-  
   const loadData = useCallback(() => {
     if (plugin.optionsService) {
       const types = plugin.optionsService.getOptions(OptionType.ACCOUNT_TYPE);
       setCustomAccountTypes(types);
     }
 
-    
     if (plugin.settings?.account) {
-      setDashboardSettings({
+      const loaded: DashboardSettingsDraft = {
         excludedAccountTypes: [
           ...(plugin.settings.account.excludedAccountTypes || []),
         ],
@@ -615,14 +536,14 @@ function useAccountDashboardSettingsModel({
         challengeStageAccountTypes: normalizeChallengeStageAccountTypes(
           plugin.settings.account.challengeStageAccountTypes
         ),
-      });
+      };
+      savedSettingsRef.current = JSON.stringify(loaded);
+      setDashboardSettings(loaded);
     }
   }, [plugin.optionsService, plugin.settings]);
 
-  
   useEventBus('options:changed', loadData);
 
-  
   useEffect(() => {
     loadData();
   }, [loadData]);
@@ -638,48 +559,31 @@ function useAccountDashboardSettingsModel({
     });
   }, [plugin]);
 
-  useEffect(() => {
-    void guideVersion;
+  void guideVersion;
+  const guideService = plugin.viewGuideService;
+  const guideLeaf = guideService?.getActiveLeaf() ?? null;
+  const activeGuideSession =
+    guideService && guideLeaf
+      ? guideService.getSessionForLeaf(guideLeaf, ACCOUNT_DASHBOARD_VIEW_TYPE)
+      : null;
+  const suspendDashboardGuides =
+    !!activeGuideSession &&
+    activeGuideSession.guideId !== ACCOUNT_DASHBOARD_SETTINGS_GUIDE_ID;
 
-    const guideService = plugin.viewGuideService;
-    if (!guideService) {
-      return;
-    }
-
-    const activeLeaf = guideService.getActiveLeaf();
-    if (!activeLeaf) {
-      return;
-    }
-
-    const session = guideService.getSessionForLeaf(
-      activeLeaf,
-      'account-dashboard'
-    );
-    if (!session || session.guideId !== 'account-dashboard.main') {
-      return;
-    }
-
-    if (session.currentStepId === 'open-account') {
-      onModalClose();
-    }
-  }, [guideVersion, onModalClose, plugin]);
-
-  
   const handleAddAccountType = async () => {
     if (!newTypeName.trim()) {
-      new Notice(t('account.settings.notice.name-empty'));
+      notifyError(t('account.settings.notice.name-empty'));
       return;
     }
 
     const trimmedName = newTypeName.trim().toLowerCase().replace(/\s+/g, '_');
 
-    
     if (
       customAccountTypes.some(
         (type) => type.toLowerCase().replace(/\s+/g, '_') === trimmedName
       )
     ) {
-      new Notice(
+      notify(
         t('account.settings.notice.type-exists', {
           name: formatAccountTypeLabel(trimmedName),
         })
@@ -687,9 +591,8 @@ function useAccountDashboardSettingsModel({
       return;
     }
 
-    
     if (isArchivedAccountType(trimmedName)) {
-      new Notice(
+      notify(
         t('account.settings.notice.reserved-name', {
           name: formatAccountTypeLabel(trimmedName),
         })
@@ -700,20 +603,17 @@ function useAccountDashboardSettingsModel({
     try {
       setIsSaving(true);
 
-      
       await plugin.optionsService.addOption(
         OptionType.ACCOUNT_TYPE,
         trimmedName
       );
 
-      
       setCustomAccountTypes((currentTypes) =>
         currentTypes.includes(trimmedName)
           ? currentTypes
           : [...currentTypes, trimmedName]
       );
 
-      
       const newOrder = moveArchivedToEnd([
         ...dashboardSettings.accountTypeOrder,
         trimmedName,
@@ -722,66 +622,53 @@ function useAccountDashboardSettingsModel({
       setDashboardSettings((currentSettings) => ({
         ...currentSettings,
         accountTypeOrder: newOrder,
-        
         includeWithdrawalsFromExcluded: {
           ...currentSettings.includeWithdrawalsFromExcluded,
           [trimmedName]: false,
         },
       }));
 
-      
       setNewTypeName('');
       setIsAddingNewType(false);
 
-      
       dispatchAccountTypeChangedEvent('added', trimmedName);
 
-      new Notice(
+      notify(
         t('account.settings.notice.type-added', {
           name: formatAccountTypeLabel(trimmedName),
         })
       );
     } catch (error) {
       console.error('Error adding account type:', error);
-      new Notice(
-        t('account.settings.notice.add-error', {
-          error: getErrorMessage(error),
-        })
-      );
+      notifyError(t('account.settings.notice.add-error'), error);
     } finally {
       setIsSaving(false);
     }
   };
 
-  
   const handleCancelAddAccountType = () => {
     setNewTypeName('');
     setIsAddingNewType(false);
   };
 
-  
   const handleStartAddAccountType = () => {
     setIsAddingNewType(true);
     setNewTypeName('');
     window.requestAnimationFrame(() => newTypeInputRef.current?.focus());
   };
 
-  
   const analyzeAccountTypeDeletionImpact = async (
     accountType: string
   ): Promise<AccountTypeDeletionImpact> => {
     try {
-      
       const allAccounts: AccountCatalogEntry[] =
         (await plugin.accountPageService?.getAccountCatalog()) ?? [];
 
-      
       const affectedAccounts = allAccounts.filter(
         (account) =>
           account.accountType?.toLowerCase() === accountType.toLowerCase()
       );
 
-      
       const settingsImpact = {
         inExcludedTypes: accountType
           ? dashboardSettings.excludedAccountTypes.includes(
@@ -820,35 +707,29 @@ function useAccountDashboardSettingsModel({
     }
   };
 
-  
   const cleanupSettingsAfterDeletion = (deletedAccountType: string) => {
     const lowerType = deletedAccountType.toLowerCase();
 
-    
     const newExcludedTypes = dashboardSettings.excludedAccountTypes.filter(
       (type) => type.toLowerCase() !== lowerType
     );
 
-    
     const newDisplayOrder = moveArchivedToEnd(
       dashboardSettings.accountTypeOrder.filter(
         (type) => type.toLowerCase() !== lowerType
       )
     );
 
-    
     const newWithdrawalSettings = {
       ...dashboardSettings.includeWithdrawalsFromExcluded,
     };
     delete newWithdrawalSettings[lowerType];
 
-    
     const newStageAccountTypes = removeAccountTypeFromStageMapping(
       dashboardSettings.challengeStageAccountTypes,
       deletedAccountType
     );
 
-    
     const newDashboardSettings = {
       ...dashboardSettings,
       excludedAccountTypes: newExcludedTypes,
@@ -857,10 +738,8 @@ function useAccountDashboardSettingsModel({
       challengeStageAccountTypes: newStageAccountTypes,
     };
 
-    
     setDashboardSettings(newDashboardSettings);
 
-    
     if (!plugin.settings.account) {
       plugin.settings.account = {
         defaultAccountType: AccountType.DEMO,
@@ -877,7 +756,6 @@ function useAccountDashboardSettingsModel({
       };
     }
 
-    
     plugin.settings.account.excludedAccountTypes = newExcludedTypes;
     plugin.settings.account.accountTypeOrder = newDisplayOrder;
     plugin.settings.account.includeWithdrawalsFromExcluded =
@@ -897,45 +775,38 @@ function useAccountDashboardSettingsModel({
     };
   };
 
-  
   const handleDeleteAccountType = async (accountType: string) => {
     const normalizedType = accountType.toLowerCase();
 
-    
     if (isArchivedAccountType(normalizedType)) {
-      new Notice(t('account.settings.notice.cannot-delete-archived'));
+      notifyError(t('account.settings.notice.cannot-delete-archived'));
       return;
     }
 
     try {
       setIsSaving(true);
 
-      
       const impact = await analyzeAccountTypeDeletionImpact(accountType);
 
-      
       setAccountTypeToDelete(accountType);
       setDeletionImpact(impact);
       setShowDeleteConfirmation(true);
     } catch (error) {
       console.error('Error analyzing deletion impact:', error);
-      new Notice(t('account.settings.notice.analyze-error'));
+      notifyError(t('account.settings.notice.analyze-error'));
     } finally {
       setIsSaving(false);
     }
   };
 
-  
   const handleConfirmDeleteAccountType = async () => {
     if (!accountTypeToDelete) return;
 
     try {
       setIsSaving(true);
 
-      
-
       if (deletionImpact && deletionImpact.affectedAccounts > 0) {
-        new Notice(
+        notifyError(
           t('account.settings.notice.cannot-delete-has-accounts', {
             name: formatAccountTypeLabel(accountTypeToDelete),
             count: deletionImpact.affectedAccounts.toString(),
@@ -945,22 +816,23 @@ function useAccountDashboardSettingsModel({
         return;
       }
 
-      
-      const deletionSuccess = await handleOperationWithRetry(async () => {
-        await plugin.optionsService.removeOption(
-          OptionType.ACCOUNT_TYPE,
-          accountTypeToDelete
-        );
-      }, t('account.settings.operation.type-deletion'));
+      const deletionSuccess = await handleOperationWithRetry(
+        async () => {
+          await plugin.optionsService.removeOption(
+            OptionType.ACCOUNT_TYPE,
+            accountTypeToDelete
+          );
+        },
+        t('account.settings.operation.type-deletion'),
+        t('account.settings.notice.delete-error')
+      );
 
       if (!deletionSuccess) {
-        return; 
+        return;
       }
 
-      
       const cleanupResult = cleanupSettingsAfterDeletion(accountTypeToDelete);
 
-      
       if (!plugin.settings.account) {
         plugin.settings.account = {
           defaultAccountType: AccountType.DEMO,
@@ -989,14 +861,12 @@ function useAccountDashboardSettingsModel({
 
       await plugin.saveSettings();
 
-      
       setCustomAccountTypes(
         customAccountTypes.filter(
           (type) => type.toLowerCase() !== accountTypeToDelete.toLowerCase()
         )
       );
 
-      
       dispatchAccountTypeChangedEvent('deleted', accountTypeToDelete, {
         cleanupActions: {
           removedFromExcluded: cleanupResult.removedFromExcluded,
@@ -1006,12 +876,10 @@ function useAccountDashboardSettingsModel({
         },
       });
 
-      
       setShowDeleteConfirmation(false);
       setAccountTypeToDelete('');
       setDeletionImpact(null);
 
-      
       const cleanupActions = [];
       if (cleanupResult.removedFromExcluded)
         cleanupActions.push(
@@ -1027,70 +895,58 @@ function useAccountDashboardSettingsModel({
         );
 
       if (cleanupActions.length > 0) {
-        new Notice(
+        notify(
           t('account.settings.notice.type-deleted-with-cleanup', {
             name: formatAccountTypeLabel(accountTypeToDelete),
             actions: cleanupActions.join(', '),
           })
         );
       } else {
-        new Notice(
+        notify(
           t('account.settings.notice.type-deleted', {
             name: formatAccountTypeLabel(accountTypeToDelete),
           })
         );
       }
 
-      
       if (plugin.accountPageService) {
         await plugin.accountPageService.clearCacheWithPrefix(
           'allEnhancedAccounts'
         );
       }
 
-      
       onSave();
     } catch (error) {
       console.error('Error deleting account type:', error);
-      new Notice(
-        t('account.settings.notice.delete-error', {
-          error: getErrorMessage(error),
-        })
-      );
+      notifyError(t('account.settings.notice.delete-error'), error);
     } finally {
       setIsSaving(false);
     }
   };
 
-  
   const handleCancelDeleteAccountType = () => {
     setShowDeleteConfirmation(false);
     setAccountTypeToDelete('');
     setDeletionImpact(null);
   };
 
-  
   const handleStartMigration = () => {
-    
     const availableTypes = customAccountTypes.filter(
       (type) => type.toLowerCase() !== accountTypeToDelete.toLowerCase()
     );
 
     if (availableTypes.length === 0) {
-      new Notice(t('account.settings.notice.migration-no-targets'));
+      notifyError(t('account.settings.notice.migration-no-targets'));
       return;
     }
 
-    
     setMigrationTargetType(availableTypes[0]);
     setMigrationOption('reassign');
 
-    
     setShowDeleteConfirmation(false);
     setShowMigrationModal(true);
   };
 
-  
   const handleConfirmMigration = async () => {
     if (!deletionImpact || !accountTypeToDelete) return;
 
@@ -1098,11 +954,10 @@ function useAccountDashboardSettingsModel({
       setIsSaving(true);
 
       if (migrationOption === 'reassign' && !migrationTargetType) {
-        new Notice(t('account.settings.notice.migration-target-required'));
+        notifyError(t('account.settings.notice.migration-target-required'));
         return;
       }
 
-      
       const migrationResult = await migrateAccountsToNewType(
         accountTypeToDelete,
         migrationOption,
@@ -1110,37 +965,36 @@ function useAccountDashboardSettingsModel({
       );
 
       if (!migrationResult.success) {
-        new Notice(
-          t('account.settings.notice.migration-failed', {
-            error: migrationResult.error || t('common.unknown-error'),
-          })
+        notifyError(
+          t('account.settings.notice.migration-failed'),
+          migrationResult.error || t('common.unknown-error')
         );
         return;
       }
 
-      
-      const deletionSuccess = await handleOperationWithRetry(async () => {
-        await plugin.optionsService.removeOption(
-          OptionType.ACCOUNT_TYPE,
-          accountTypeToDelete
-        );
-      }, t('account.settings.operation.type-deletion'));
+      const deletionSuccess = await handleOperationWithRetry(
+        async () => {
+          await plugin.optionsService.removeOption(
+            OptionType.ACCOUNT_TYPE,
+            accountTypeToDelete
+          );
+        },
+        t('account.settings.operation.type-deletion'),
+        t('account.settings.notice.delete-error')
+      );
 
       if (!deletionSuccess) {
-        return; 
+        return;
       }
 
-      
       const cleanupResult = cleanupSettingsAfterDeletion(accountTypeToDelete);
 
-      
       setCustomAccountTypes(
         customAccountTypes.filter(
           (type) => type.toLowerCase() !== accountTypeToDelete.toLowerCase()
         )
       );
 
-      
       dispatchAccountTypeChangedEvent('migrated', accountTypeToDelete, {
         migrationOption,
         targetType: migrationTargetType,
@@ -1153,14 +1007,12 @@ function useAccountDashboardSettingsModel({
         },
       });
 
-      
       setShowMigrationModal(false);
       setShowDeleteConfirmation(false);
       setAccountTypeToDelete('');
       setDeletionImpact(null);
       setMigrationTargetType('');
 
-      
       let actionText = '';
       switch (migrationOption) {
         case 'reassign':
@@ -1176,53 +1028,40 @@ function useAccountDashboardSettingsModel({
           break;
       }
 
-      new Notice(
+      notify(
         t('account.settings.notice.type-deleted-migrated', {
           name: formatAccountTypeLabel(accountTypeToDelete),
           count: migrationResult.migratedCount.toString(),
           action: actionText,
-        }),
-        5000
+        })
       );
 
-      
       await plugin.saveSettings();
 
-      
       if (plugin.accountPageService) {
-        
         await plugin.accountPageService.clearCacheWithPrefix(
           'allEnhancedAccounts'
         );
       }
 
-      
       await new Promise((resolve) => window.setTimeout(resolve, 100));
 
-      
       onSave();
     } catch (error) {
       console.error('Error during migration and deletion:', error);
-      new Notice(
-        t('account.settings.notice.migration-error', {
-          error: getErrorMessage(error),
-        })
-      );
+      notifyError(t('account.settings.notice.migration-error'), error);
     } finally {
       setIsSaving(false);
     }
   };
 
-  
   const handleCancelMigration = () => {
     setShowMigrationModal(false);
     setMigrationTargetType('');
     setMigrationOption('reassign');
-    
     setShowDeleteConfirmation(true);
   };
 
-  
   const migrateAccountsToNewType = async (
     fromType: string,
     migrationOption: 'reassign' | 'archive' | 'delete',
@@ -1233,7 +1072,6 @@ function useAccountDashboardSettingsModel({
     error?: string;
   }> => {
     try {
-      
       const allAccounts: AccountCatalogEntry[] =
         (await plugin.accountPageService?.getAccountCatalog()) ?? [];
       const accountsToMigrate = allAccounts.filter(
@@ -1245,7 +1083,6 @@ function useAccountDashboardSettingsModel({
         return { success: true, migratedCount: 0 };
       }
 
-      
       let finalTargetType: string;
       switch (migrationOption) {
         case 'reassign':
@@ -1262,7 +1099,6 @@ function useAccountDashboardSettingsModel({
           finalTargetType = 'archived';
           break;
         case 'delete':
-          
           finalTargetType = 'deleted';
           break;
         default:
@@ -1273,7 +1109,6 @@ function useAccountDashboardSettingsModel({
           };
       }
 
-      
       let migratedCount = 0;
       const accountSettings = plugin.settings?.account;
       if (accountSettings?.accountMetadata) {
@@ -1290,7 +1125,6 @@ function useAccountDashboardSettingsModel({
           const metadataKey = metadataKeyByAccountName.get(account.name);
 
           if (metadataKey) {
-            
             accountSettings.accountMetadata[metadataKey].accountType =
               finalTargetType;
             accountSettings.accountMetadata[metadataKey].lastUpdated =
@@ -1299,11 +1133,8 @@ function useAccountDashboardSettingsModel({
           }
         }
 
-        
         await plugin.saveSettings();
       }
-
-      
 
       return { success: true, migratedCount };
     } catch (error) {
@@ -1316,12 +1147,10 @@ function useAccountDashboardSettingsModel({
     }
   };
 
-  
   const handleSave = async () => {
     try {
       setIsSaving(true);
 
-      
       if (!plugin.settings.account) {
         plugin.settings.account = {
           defaultAccountType: AccountType.DEMO,
@@ -1366,28 +1195,18 @@ function useAccountDashboardSettingsModel({
         },
       });
 
-      new Notice(t('account.settings.notice.saved'));
+      notify(t('account.settings.notice.saved'));
 
-      
       onSave();
 
-      
       onModalClose();
     } catch (error) {
       console.error('Error saving account dashboard settings:', error);
-      new Notice(
-        t('account.settings.notice.save-error', {
-          error: getErrorMessage(error),
-        })
-      );
+      notifyError(t('account.settings.notice.save-error'), error);
     } finally {
       setIsSaving(false);
     }
   };
-
-  
-
-  
 
   const availableMigrationTypes = accountTypeToDelete
     ? customAccountTypes.filter(
@@ -1423,8 +1242,17 @@ function useAccountDashboardSettingsModel({
       />
     ) : null;
 
+  const hasUnsavedInput = useCallback(
+    () =>
+      newTypeName.trim() !== '' ||
+      JSON.stringify(dashboardSettings) !== savedSettingsRef.current,
+    [dashboardSettings, newTypeName]
+  );
+
   return {
     isSaving,
+    hasUnsavedInput,
+    suspendDashboardGuides,
     customAccountTypes,
     isAddingNewType,
     newTypeName,
@@ -1477,7 +1305,6 @@ function AvailableAccountTypesSection({
 
   return (
     <>
-      
       <div className="setting-item" ref={registerTarget}>
         <div className="setting-item-info">
           <div className="setting-item-name">
@@ -1500,13 +1327,13 @@ function AvailableAccountTypesSection({
                   >
                     <div className="account-type-badge">
                       {formatAccountTypeLabel(type)}
-                      
                       {hoveredTypeIndex === index &&
                         !isArchivedAccountType(type) && (
-                          <button
-                            className="journalit-account-type-delete-btn clickable-icon"
+                          <IconButton
+                            className="journalit-account-type-delete-btn"
+                            tooltip={false}
                             onClick={() => void handleDeleteAccountType(type)}
-                            aria-label={t(
+                            ariaLabel={t(
                               'account.settings.section.available-types.delete-aria',
                               {
                                 name: formatAccountTypeLabel(type),
@@ -1514,24 +1341,22 @@ function AvailableAccountTypesSection({
                             )}
                             disabled={isSaving}
                           >
-                            ×
-                          </button>
+                            <X size={12} />
+                          </IconButton>
                         )}
                     </div>
                   </div>
                 ))}
 
-                
                 <div className="add-account-type-section">
                   {isAddingNewType ? (
                     <div className="add-account-type-input">
-                      <input
+                      <Input
+                        variant="modal"
                         ref={newTypeInputRef}
                         type="text"
                         value={newTypeName}
-                        onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-                          setNewTypeName(e.target.value)
-                        }
+                        onChange={setNewTypeName}
                         placeholder={t(
                           'account.settings.section.available-types.placeholder'
                         )}
@@ -1545,7 +1370,8 @@ function AvailableAccountTypesSection({
                           }
                         }}
                         disabled={isSaving}
-                        className="account-type-name-input"
+                        size="sm"
+                        containerClassName="account-type-name-input"
                       />
                       <div className="add-account-type-buttons">
                         <Button
@@ -1571,16 +1397,16 @@ function AvailableAccountTypesSection({
                       </div>
                     </div>
                   ) : (
-                    <button
+                    <IconButton
                       onClick={() => void handleStartAddAccountType()}
                       disabled={isSaving}
-                      className="add-account-type-btn clickable-icon"
-                      aria-label={t(
+                      tooltip={false}
+                      ariaLabel={t(
                         'account.settings.section.available-types.add-aria'
                       )}
                     >
                       <Plus size={16} />
-                    </button>
+                    </IconButton>
                   )}
                 </div>
               </div>
@@ -1589,16 +1415,16 @@ function AvailableAccountTypesSection({
                 <div className="no-account-types">
                   {t('account.settings.section.available-types.empty')}
                 </div>
-                <button
+                <IconButton
                   onClick={() => void handleStartAddAccountType()}
                   disabled={isSaving}
-                  className="add-account-type-btn clickable-icon"
-                  aria-label={t(
+                  tooltip={false}
+                  ariaLabel={t(
                     'account.settings.section.available-types.add-aria'
                   )}
                 >
                   <Plus size={16} />
-                </button>
+                </IconButton>
               </div>
             )}
           </div>
@@ -1772,7 +1598,6 @@ function DashboardInclusionSection({
   );
   return (
     <>
-      
       <div className="setting-item" ref={registerTarget}>
         <div className="setting-item-info">
           <div className="setting-item-name">
@@ -1806,68 +1631,52 @@ function DashboardInclusionSection({
                         )}
                       </div>
                       <div className="account-type-controls">
-                        <label className="toggle-label">
-                          <input
-                            type="checkbox"
-                            checked={!isExcluded}
-                            onChange={(
-                              e: React.ChangeEvent<HTMLInputElement>
-                            ) => {
-                              const isChecked = e.target.checked;
-                              setDashboardSettings((currentSettings) => {
-                                const newExcluded = [
-                                  ...currentSettings.excludedAccountTypes,
-                                ];
-                                if (!isChecked) {
-                                  
-                                  if (!newExcluded.includes(lowerType)) {
-                                    newExcluded.push(lowerType);
-                                  }
-                                } else {
-                                  
-                                  const excludedIndex =
-                                    newExcluded.indexOf(lowerType);
-                                  if (excludedIndex !== -1) {
-                                    newExcluded.splice(excludedIndex, 1);
-                                  }
+                        <Checkbox
+                          className="toggle-label"
+                          checked={!isExcluded}
+                          label={t(
+                            'account.settings.section.inclusion.include-dashboard'
+                          )}
+                          onChange={(isChecked) => {
+                            setDashboardSettings((currentSettings) => {
+                              const newExcluded = [
+                                ...currentSettings.excludedAccountTypes,
+                              ];
+                              if (!isChecked) {
+                                if (!newExcluded.includes(lowerType)) {
+                                  newExcluded.push(lowerType);
                                 }
+                              } else {
+                                const excludedIndex =
+                                  newExcluded.indexOf(lowerType);
+                                if (excludedIndex !== -1) {
+                                  newExcluded.splice(excludedIndex, 1);
+                                }
+                              }
 
-                                return {
-                                  ...currentSettings,
-                                  excludedAccountTypes: newExcluded,
-                                };
-                              });
-                            }}
-                          />
-                          <span>
-                            {t(
-                              'account.settings.section.inclusion.include-dashboard'
-                            )}
-                          </span>
-                        </label>
-                        <label className="toggle-label">
-                          <input
-                            type="checkbox"
-                            checked={includeWithdrawals}
-                            onChange={(
-                              e: React.ChangeEvent<HTMLInputElement>
-                            ) => {
-                              const isChecked = e.target.checked;
-                              setDashboardSettings((currentSettings) => ({
+                              return {
                                 ...currentSettings,
-                                includeWithdrawalsFromExcluded: {
-                                  ...currentSettings.includeWithdrawalsFromExcluded,
-                                  [lowerType]: isChecked,
-                                },
-                              }));
-                            }}
-                          />
-                          <span>
-                            {t(
-                              'account.settings.section.inclusion.include-withdrawals'
-                            )}
-                          </span>
-                        </label>
+                                excludedAccountTypes: newExcluded,
+                              };
+                            });
+                          }}
+                        />
+                        <Checkbox
+                          className="toggle-label"
+                          checked={includeWithdrawals}
+                          label={t(
+                            'account.settings.section.inclusion.include-withdrawals'
+                          )}
+                          onChange={(isChecked) => {
+                            setDashboardSettings((currentSettings) => ({
+                              ...currentSettings,
+                              includeWithdrawalsFromExcluded: {
+                                ...currentSettings.includeWithdrawalsFromExcluded,
+                                [lowerType]: isChecked,
+                              },
+                            }));
+                          }}
+                        />
                         <div
                           className="order-controls account-type-setting-order-controls"
                           ref={index === 0 ? registerOrderTarget : undefined}
@@ -1916,7 +1725,6 @@ function DashboardInclusionSection({
   );
 }
 
-
 function LegacyChallengeOnboardingSection({
   app,
   plugin,
@@ -1953,103 +1761,123 @@ function LegacyChallengeOnboardingSection({
   );
 }
 
-function SettingsModalActions({
+function SettingsDrawerActions({
   model,
-  onModalClose,
+  onRequestClose,
 }: {
   model: AccountDashboardSettingsModel;
-  onModalClose: () => void;
+  onRequestClose: () => void;
 }) {
   const { isSaving, handleSave } = model;
 
   return (
-    <>
-      
-      <div className="settings-modal-buttons">
-        <Button
-          variant="plain"
-          onClick={onModalClose}
-          disabled={isSaving}
-          className="cancel-button"
-        >
-          {t('button.cancel')}
-        </Button>
-        <Button
-          variant="primary"
-          onClick={() => void handleSave()}
-          disabled={isSaving}
-          className="save-settings-button"
-        >
-          {isSaving
-            ? t('account.settings.button.saving')
-            : t('account.settings.button.save')}
-        </Button>
-      </div>
-    </>
+    <div className="journalit-modal-actions">
+      <Button
+        variant="plain"
+        onClick={onRequestClose}
+        disabled={isSaving}
+        className="journalit-modal-actions__cancel"
+      >
+        {t('button.cancel')}
+      </Button>
+      <Button
+        variant="primary"
+        onClick={() => void handleSave()}
+        disabled={isSaving}
+        className="journalit-modal-actions__primary"
+      >
+        {isSaving
+          ? t('account.settings.button.saving')
+          : t('account.settings.button.save')}
+      </Button>
+    </div>
   );
 }
 
-
-const AccountDashboardSettingsModalContent: React.FC<
-  AccountDashboardSettingsModalProps & { onModalClose: () => void }
-> = ({ app: _app, plugin, onSave, onModalClose, guideBindings }) => {
+function AccountDashboardSettingsDrawerContent({
+  plugin,
+  onSave,
+  guideBindings,
+  onModalClose,
+  onRequestClose,
+  closeHandle,
+}: AccountDashboardSettingsDrawerProps & {
+  onModalClose: () => void;
+  onRequestClose: () => void;
+  closeHandle: Ref<FormDrawerCloseHandle>;
+}) {
   const model = useAccountDashboardSettingsModel({
     plugin,
     onSave,
     onModalClose,
   });
+  useFormDrawerCloseState(closeHandle, model.isSaving, model.hasUnsavedInput);
 
   return (
-    <div className="account-dashboard-settings-form">
-      
-      {model.accountMigrationModal}
+    <DrawerBody>
+      {model.suspendDashboardGuides && (
+        <span hidden {...SUSPEND_VIEW_GUIDES_PROPS} />
+      )}
+      <div className="account-dashboard-settings-form">
+        {model.accountMigrationModal}
 
-      
-      {model.deleteConfirmationModal}
+        {model.deleteConfirmationModal}
 
-      <AvailableAccountTypesSection
-        model={model}
-        registerTarget={guideBindings?.registerTypesTarget}
-      />
+        <AvailableAccountTypesSection
+          model={model}
+          registerTarget={guideBindings?.registerTypesTarget}
+        />
 
-      <ChallengeStagesSection
-        model={model}
-        registerTarget={guideBindings?.registerStagesTarget}
-      />
+        <ChallengeStagesSection
+          model={model}
+          registerTarget={guideBindings?.registerStagesTarget}
+        />
 
-      <DashboardInclusionSection
-        model={model}
-        registerTarget={guideBindings?.registerInclusionTarget}
-        registerOrderTarget={guideBindings?.registerOrderTarget}
-      />
+        <DashboardInclusionSection
+          model={model}
+          registerTarget={guideBindings?.registerInclusionTarget}
+          registerOrderTarget={guideBindings?.registerOrderTarget}
+        />
 
-      <LegacyChallengeOnboardingSection
-        app={_app}
-        plugin={plugin}
-        onModalClose={onModalClose}
-      />
-
-      <SettingsModalActions model={model} onModalClose={onModalClose} />
-    </div>
+        <LegacyChallengeOnboardingSection
+          app={plugin.app}
+          plugin={plugin}
+          onModalClose={onModalClose}
+        />
+      </div>
+      <DrawerFooter>
+        <SettingsDrawerActions model={model} onRequestClose={onRequestClose} />
+      </DrawerFooter>
+    </DrawerBody>
   );
-};
+}
 
+export function isAccountDashboardSettingsDrawerOpen(): boolean {
+  return FormDrawer.find(ACCOUNT_DASHBOARD_SETTINGS_DRAWER_KEY) !== null;
+}
 
-export function openAccountDashboardSettingsModal(
-  app: App,
+export function openAccountDashboardSettingsDrawer(
   plugin: JournalitPlugin,
   onSave: () => void,
   guideBindings?: AccountDashboardGuideBindings
-): AccountDashboardSettingsModal {
-  const modal = new AccountDashboardSettingsModal({
-    app,
+): void {
+  new FormDrawer({
     plugin,
-    onClose: () => {
-      guideBindings?.onClose?.();
-    },
-    onSave,
-    guideBindings,
-  });
-  modal.open();
-  return modal;
+    key: ACCOUNT_DASHBOARD_SETTINGS_DRAWER_KEY,
+    title: t('account.settings.modal.title'),
+    panelClassName: 'account-dashboard-settings-drawer',
+    suspendViewGuides: false,
+    unsavedChangesMessage: [{ text: t('form.modal.unsaved-changes.body2') }],
+    onClosed: () => guideBindings?.onClose?.(),
+    render: (controls) => (
+      <AccountDashboardSettingsDrawerContent
+        plugin={plugin}
+        onSave={onSave}
+        guideBindings={guideBindings}
+        onModalClose={controls.closeWithoutConfirm}
+        onRequestClose={controls.requestClose}
+        closeHandle={controls.closeHandle}
+      />
+    ),
+  }).open();
 }

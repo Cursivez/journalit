@@ -217,6 +217,8 @@ export function useMotionCardScene(
       palette,
       mark,
       backgroundSize: background,
+      qr: null,
+      alias: null,
       source,
       content: buildMotionCardContent({
         data,

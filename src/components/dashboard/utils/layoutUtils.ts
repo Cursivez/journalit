@@ -1,5 +1,3 @@
-
-
 import type { Layout } from '../../shared/gridLayout/reactGridLayoutCompat';
 import {
   GRID_COLS,
@@ -17,13 +15,11 @@ import { AVAILABLE_METRICS } from '../components/TopSection/types';
 import { eventBus } from '../../../services/events/EventBus';
 import { defineOwnEntry } from '../../../utils/defineOwnEntry';
 
-
 let saveLayoutTimer: number | null = null;
 let pendingSaveWaiters: Array<{
   resolve: () => void;
   reject: (reason: Error) => void;
 }> = [];
-
 
 export interface DashboardLayout {
   topSection: string[];
@@ -35,8 +31,6 @@ export interface DashboardLayout {
     xxs: Layout[];
   };
 }
-
-
 
 const cloneDashboardLayout = (layout: DashboardLayout): DashboardLayout => ({
   topSection: [...layout.topSection],
@@ -54,7 +48,6 @@ interface DashboardLayoutSettings {
   activeLayout: string;
 }
 
-
 const DEFAULT_LAYOUT: DashboardLayout = {
   topSection: [...DEFAULT_DASHBOARD_LAYOUT.topSection],
   bottomSection: {
@@ -70,7 +63,6 @@ const DEFAULT_LAYOUT: DashboardLayout = {
   },
 };
 
-
 const DEFAULT_LAYOUT_SETTINGS: DashboardLayoutSettings = {
   layouts: {
     Default: DEFAULT_LAYOUT,
@@ -78,16 +70,13 @@ const DEFAULT_LAYOUT_SETTINGS: DashboardLayoutSettings = {
   activeLayout: 'Default',
 };
 
-
 const getLayoutSettings = (
   plugin: JournalitPlugin
 ): DashboardLayoutSettings => {
-  
   if (!plugin.settings.dashboard) {
     return DEFAULT_LAYOUT_SETTINGS;
   }
 
-  
   const migrateLegacyLayouts = () => {
     const dashboardSettings = plugin.settings.dashboard;
     if (!dashboardSettings) return DEFAULT_LAYOUT_SETTINGS.layouts;
@@ -96,9 +85,7 @@ const getLayoutSettings = (
       dashboardSettings.layouts ?? {};
     const migratedLayouts: Record<string, DashboardLayout> = {};
 
-    
     Object.entries(layouts).forEach(([name, layout]) => {
-      
       if (!layout?.bottomSection) {
         defineOwnEntry(
           migratedLayouts,
@@ -110,7 +97,6 @@ const getLayoutSettings = (
 
       const sm = layout.bottomSection.sm ?? [];
 
-      
       const xs =
         layout.bottomSection.xs ??
         sm.map((item) => fitLayoutItemToBreakpoint(item, 'xs'));
@@ -142,13 +128,11 @@ const getLayoutSettings = (
   };
 };
 
-
 function safeLayoutSettingsCopy(
   layoutSettings: DashboardLayoutSettings
 ): DashboardLayoutSettings {
   const layoutsCopy: Record<string, DashboardLayout> = {};
 
-  
   Object.entries(layoutSettings.layouts).forEach(([layoutName, layout]) => {
     defineOwnEntry(layoutsCopy, layoutName, {
       topSection: [...layout.topSection],
@@ -168,7 +152,6 @@ function safeLayoutSettingsCopy(
   };
 }
 
-
 const applyLayoutSettings = (
   plugin: JournalitPlugin,
   layoutSettings: DashboardLayoutSettings
@@ -177,14 +160,11 @@ const applyLayoutSettings = (
     plugin.settings.dashboard = structuredClone(DEFAULT_SETTINGS.dashboard!);
   }
 
-  
   const safeCopy = safeLayoutSettingsCopy(layoutSettings);
 
-  
   plugin.settings.dashboard.layouts = safeCopy.layouts;
   plugin.settings.dashboard.activeLayout = safeCopy.activeLayout;
 };
-
 
 function normalizeBreakpointLayout(layoutItems: Layout[]): Layout[] {
   if (!Array.isArray(layoutItems)) {
@@ -211,14 +191,12 @@ function normalizeBreakpointLayout(layoutItems: Layout[]): Layout[] {
   return normalized;
 }
 
-
 export const getSavedDashboardLgLayouts = (
   plugin: JournalitPlugin
 ): Layout[][] =>
   Object.values(plugin.settings.dashboard?.layouts ?? {}).map(
     (layout) => layout?.bottomSection?.lg ?? []
   );
-
 
 function validateMetricIds(metricIds: string[]): string[] {
   const validIds = new Set(AVAILABLE_METRICS.map((m) => m.id));
@@ -233,7 +211,6 @@ function validateMetricIds(metricIds: string[]): string[] {
 
   return validatedIds;
 }
-
 
 export const getActiveLayout = (plugin: JournalitPlugin): DashboardLayout => {
   try {
@@ -253,7 +230,6 @@ export const getActiveLayout = (plugin: JournalitPlugin): DashboardLayout => {
       return DEFAULT_LAYOUT;
     }
 
-    
     if (!activeLayout.topSection || !activeLayout.bottomSection) {
       console.warn(
         `Active layout '${activeLayoutName}' is malformed, using default layout`
@@ -261,7 +237,6 @@ export const getActiveLayout = (plugin: JournalitPlugin): DashboardLayout => {
       return DEFAULT_LAYOUT;
     }
 
-    
     if (
       !activeLayout.bottomSection.lg ||
       !activeLayout.bottomSection.md ||
@@ -273,7 +248,6 @@ export const getActiveLayout = (plugin: JournalitPlugin): DashboardLayout => {
         `Active layout '${activeLayoutName}' is missing breakpoint layouts, fixing...`
       );
 
-      
       const fixedLayout: DashboardLayout = {
         topSection: validateMetricIds(activeLayout.topSection || []),
         bottomSection: {
@@ -285,7 +259,6 @@ export const getActiveLayout = (plugin: JournalitPlugin): DashboardLayout => {
         },
       };
 
-      
       void (async () => {
         try {
           await saveLayout(plugin, fixedLayout);
@@ -297,7 +270,6 @@ export const getActiveLayout = (plugin: JournalitPlugin): DashboardLayout => {
       return fixedLayout;
     }
 
-    
     const normalizedLayout = {
       topSection: validateMetricIds(activeLayout.topSection || []),
       bottomSection: {
@@ -315,7 +287,6 @@ export const getActiveLayout = (plugin: JournalitPlugin): DashboardLayout => {
     return DEFAULT_LAYOUT;
   }
 };
-
 
 export const saveLayout = (
   plugin: JournalitPlugin,
@@ -360,14 +331,12 @@ export const saveLayout = (
   });
 };
 
-
 const applyLayout = (
   plugin: JournalitPlugin,
   layout: DashboardLayout
 ): void => {
   const settings = getLayoutSettings(plugin);
 
-  
   const layoutCopy: DashboardLayout = {
     topSection: [...layout.topSection],
     bottomSection: {
@@ -379,10 +348,8 @@ const applyLayout = (
     },
   };
 
-  
   const allWidgetIds = new Set<string>();
 
-  
   Object.values(layoutCopy.bottomSection).forEach((bpLayout) => {
     bpLayout.forEach((item: Layout) => allWidgetIds.add(item.i));
   });
@@ -398,30 +365,26 @@ const applyLayout = (
     }
   }
 
-  
   Object.entries(layoutCopy.bottomSection).forEach(([bp, bpLayout]) => {
     const bpWidgetIds = new Set(bpLayout.map((item: Layout) => item.i));
 
-    
     allWidgetIds.forEach((widgetId) => {
       if (!bpWidgetIds.has(widgetId)) {
         const sourceItem = sourceItemsByWidgetId.get(widgetId);
 
         if (sourceItem) {
-          
           bpLayout.push({
             i: widgetId,
             x: 0,
-            y: LAYOUT_BOTTOM_POSITION, 
-            w: Math.min(sourceItem.w, cols[bp]), 
-            h: sourceItem.h, 
+            y: LAYOUT_BOTTOM_POSITION,
+            w: Math.min(sourceItem.w, cols[bp]),
+            h: sourceItem.h,
           });
         }
       }
     });
   });
 
-  
   defineOwnEntry(settings.layouts, settings.activeLayout, layoutCopy);
 
   applyLayoutSettings(plugin, settings);

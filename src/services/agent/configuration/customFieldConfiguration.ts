@@ -33,7 +33,6 @@ function boundedNumber(value: unknown): value is number {
   );
 }
 
-
 export function wireCustomFieldValidation(
   field: CustomFieldDefinition
 ): WireCustomFieldValidation | null {
@@ -82,7 +81,6 @@ function wireOptions(field: CustomFieldDefinition): WireOption[] | null {
   return result;
 }
 
-
 function revisionContent(field: CustomFieldDefinition) {
   return {
     label: field.label,
@@ -105,13 +103,11 @@ export function customFieldRevision(
   return configurationRevision(revisionContent(field));
 }
 
-
 export function customFieldOrderRevision(
   fields: readonly CustomFieldDefinition[]
 ): Promise<string> {
   return configurationRevision({ order: fields.map((field) => field.id) });
 }
-
 
 async function wireCustomField(
   field: CustomFieldDefinition,
@@ -161,13 +157,11 @@ async function wireCustomField(
   };
 }
 
-
 export async function projectCustomFieldConfiguration(
   fields: readonly CustomFieldDefinition[],
   createdOptions: (fieldId: string) => readonly string[]
 ): Promise<CustomFieldsProjection> {
   const projected: WireCustomField[] = [];
-  
   const seen = new Set<string>();
   let omitted = 0;
   const wires = await Promise.all(

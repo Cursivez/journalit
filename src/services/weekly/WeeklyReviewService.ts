@@ -1,5 +1,3 @@
-
-
 import { App, TFile, normalizePath, FileView, WorkspaceLeaf } from 'obsidian';
 import {
   EMPTY_MARKET_BIAS,
@@ -14,7 +12,6 @@ import {
   WeeklyReviewData,
 } from './types';
 import { parseNewsEvents } from './parseNewsEvents';
-
 import JournalitPlugin from '../../main';
 import type { NavigationSource } from '../../navigation/types';
 import {
@@ -55,8 +52,7 @@ import {
   type ReviewFrontmatterGuard,
   type ReviewInitialContent,
 } from '../reviews';
-
-
+import { processFrontmatter } from '../../utils/frontmatterWrite';
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
@@ -150,32 +146,23 @@ function createDRCData(frontmatter: Record<string, unknown>): DRCData | null {
 }
 
 export class WeeklyReviewService {
-  
   private app: App;
 
-  
   private plugin: JournalitPlugin;
 
-  
   private folderPathService: FolderPathService | null = null;
 
-  
   private templateService: ReviewTemplateService | null = null;
   private transformService: TemplateTransformationService | null = null;
 
-  
   private unsubscribeSettings?: Unsubscribe;
 
-  
   private unsubscribeFns: Unsubscribe[] = [];
 
-  
   private disposeIndexInvalidator: (() => void) | null = null;
 
-  
   private reviewedWeeklyReviewPaths: ReadonlySet<string> | null = null;
 
-  
   private readonly marketBiasByPath = new MarketBiasIndexCache({
     notePaths: () =>
       this.app.vault
@@ -186,7 +173,6 @@ export class WeeklyReviewService {
     readNote: (path) => this.readWeeklyMarketBias(path),
   });
 
-  
   constructor(
     app: App,
     plugin: JournalitPlugin,
@@ -196,15 +182,12 @@ export class WeeklyReviewService {
     this.app = app;
     this.plugin = plugin;
 
-    
     this.folderPathService = folderPathService || null;
 
-    
     if (!this.folderPathService) {
       void this.initializeFolderPathService();
     }
 
-    
     this.unsubscribeSettings = eventBus.subscribe(
       'settings:changed',
       (payload) => {
@@ -233,7 +216,6 @@ export class WeeklyReviewService {
     });
   }
 
-  
   private invalidateReviewedWeekIndex(changedPaths?: readonly string[]): void {
     this.reviewedWeeklyReviewPaths = null;
     if (changedPaths === undefined) this.marketBiasByPath.invalidate();
@@ -251,11 +233,9 @@ export class WeeklyReviewService {
     if (!normalizedPath.startsWith(`${journalFolder}/`)) return false;
 
     const filename = normalizedPath.slice(normalizedPath.lastIndexOf('/') + 1);
-    
     return /^W\d{1,2}-Review\.md$/.test(filename);
   }
 
-  
   private getWeeklyReviewPeriodDate(path: string): Date | null {
     const normalizedPath = normalizePath(path);
     const journalFolderPrefix = `${normalizePath(this.getJournalFolderPath())}/`;
@@ -295,7 +275,6 @@ export class WeeklyReviewService {
     return thursday;
   }
 
-  
   private getReviewedWeeklyReviewPaths(): ReadonlySet<string> {
     if (this.reviewedWeeklyReviewPaths) {
       return this.reviewedWeeklyReviewPaths;
@@ -337,7 +316,6 @@ export class WeeklyReviewService {
       : null;
   }
 
-  
   public getMarketBiasForWeek(date: Date): readonly MarketBiasEntry[] {
     return (
       this.marketBiasByPath.get().get(this.getWeeklyReviewPath(date)) ??
@@ -345,14 +323,12 @@ export class WeeklyReviewService {
     );
   }
 
-  
   public isWeekReviewed(date: Date): boolean {
     return this.getReviewedWeeklyReviewPaths().has(
       this.getWeeklyReviewPath(date)
     );
   }
 
-  
   private async initializeFolderPathService(): Promise<void> {
     try {
       if (this.plugin.serviceManager) {
@@ -367,7 +343,6 @@ export class WeeklyReviewService {
     }
   }
 
-  
   private getTemplateServices(): {
     templateService: ReviewTemplateService;
     transformService: TemplateTransformationService;
@@ -384,16 +359,13 @@ export class WeeklyReviewService {
     };
   }
 
-  
   private getJournalFolderPath(): string {
     if (this.folderPathService) {
       return this.folderPathService.journalFolderPath;
     }
-    
     return '!Journalit';
   }
 
-  
   private async onSettingsUpdated(payload?: {
     component?: string;
     source?: string;
@@ -409,17 +381,13 @@ export class WeeklyReviewService {
       )
         return;
 
-      
-      
       if (
         payload?.component === 'weekly' &&
         this.plugin.settings.weekly?.reviewQuestions
       ) {
-        
         const currentData = await this.extractWeeklyReviewData(activeFile);
         if (!currentData) return;
 
-        
         const currentQuestions = Object.keys(currentData.reviewQuestions || {});
         const newQuestions = this.plugin.settings.weekly.reviewQuestions;
 
@@ -428,7 +396,6 @@ export class WeeklyReviewService {
           currentQuestions.length !== newQuestions.length ||
           !currentQuestions.every((q) => newQuestionsSet.has(q))
         ) {
-          
           const updatedQuestions: Record<string, string> = {};
           newQuestions.forEach((question) => {
             updatedQuestions[question] =
@@ -438,14 +405,12 @@ export class WeeklyReviewService {
                 : '';
           });
 
-          
           await this.updateWeeklyReviewFrontmatter(activeFile.path, {
             reviewQuestions: updatedQuestions,
           });
         }
       }
 
-      
       eventBus.publish('review:changed', {
         type: 'weekly',
         action: 'updated',
@@ -459,28 +424,19 @@ export class WeeklyReviewService {
     }
   }
 
-  
   public getWeeklyReviewPath(date: Date): string {
     const weekStartDay = getWeekStartDaySetting(this.plugin);
     const weekAnchor = getWeekAnchorDate(date, weekStartDay);
 
-    
-    
-    
     const thursday = getISOWeekThursday(weekAnchor);
     const year = thursday.getFullYear();
     const monthNum = thursday.getMonth() + 1;
     const month = String(monthNum).padStart(2, '0');
 
-    
     const weekOfMonth = getWeekStringForDate(weekAnchor);
 
-    
     const filename = `${weekOfMonth}-Review.md`;
 
-    
-    
-    
     if (this.folderPathService) {
       const quarter = getQuarterForMonth(monthNum);
       return normalizePath(
@@ -494,18 +450,15 @@ export class WeeklyReviewService {
       );
     }
 
-    
     return normalizePath(
       `${this.getJournalFolderPath()}/${year}/${month}/${weekOfMonth}/${filename}`
     );
   }
 
-  
   public getKeyEventsForWeek(date: Date): NewsEvent[] {
     return this.getKeyEventsWriteStateForWeek(date).keyEvents;
   }
 
-  
   public async readKeyEventsForWeek(date: Date): Promise<NewsEvent[]> {
     const weeklyReviewPath = this.getWeeklyReviewPath(date);
     const file = this.app.vault.getAbstractFileByPath(weeklyReviewPath);
@@ -521,7 +474,6 @@ export class WeeklyReviewService {
     }
   }
 
-  
   public getKeyEventsWriteStateForWeek(date: Date): WeeklyKeyEventsWriteState {
     const weeklyReviewPath = this.getWeeklyReviewPath(date);
     const file = this.app.vault.getAbstractFileByPath(weeklyReviewPath);
@@ -544,19 +496,14 @@ export class WeeklyReviewService {
     };
   }
 
-  
   private async ensureDirectoryExists(filePath: string): Promise<void> {
-    
     const dirPath = filePath.substring(0, filePath.lastIndexOf('/'));
 
-    
     if (!(await this.app.vault.adapter.exists(dirPath))) {
-      
       await this.app.vault.adapter.mkdir(dirPath);
     }
   }
 
-  
   public async createWeeklyReview(
     date: Date,
     options: { sampleMaterialization?: SampleReviewMaterialization } = {}
@@ -564,19 +511,16 @@ export class WeeklyReviewService {
     try {
       const path = this.getWeeklyReviewPath(date);
 
-      
       const exists = await this.app.vault.adapter.exists(path);
       if (exists) {
         return path;
       }
 
-      
       await this.ensureDirectoryExists(path);
       const claimedOwnership = options.sampleMaterialization
         ? null
         : this.plugin?.demoSessionService?.claimNewOwnership('review');
 
-      
       const generatedContent = await this.generateInitialWeeklyReviewContent(
         date,
         undefined,
@@ -586,7 +530,6 @@ export class WeeklyReviewService {
         ? addSampleOwnershipToMarkdown(generatedContent, claimedOwnership)
         : generatedContent;
 
-      
       const newFile = await this.app.vault.create(path, content);
       if (claimedOwnership) {
         await this.plugin?.demoSessionService?.adoptCreatedMarkdownFile(
@@ -648,8 +591,6 @@ export class WeeklyReviewService {
     return { file: newFile, created: true };
   }
 
-  
-  
   private formatDateForDisplay(date: Date): string {
     const year = date.getFullYear();
     const month = String(date.getMonth() + 1).padStart(2, '0');
@@ -657,7 +598,6 @@ export class WeeklyReviewService {
     return `${year}-${month}-${day}`;
   }
 
-  
   private async generateInitialWeeklyReviewContent(
     date: Date,
     initialContent?: ReviewInitialContent,
@@ -668,13 +608,10 @@ export class WeeklyReviewService {
     const weekAnchor = getWeekAnchorDate(date, weekStartDay);
     const weekOfMonth = getWeekStringForDate(weekAnchor);
 
-    
-    
     const thursday = getISOWeekThursday(weekAnchor);
     const isoYear = thursday.getFullYear();
     const isoMonth = thursday.getMonth() + 1;
 
-    
     const weeklyReviewData: Record<string, unknown> = {
       type: 'weekly-review',
       date: this.formatDateForDisplay(weekStart),
@@ -684,7 +621,6 @@ export class WeeklyReviewService {
       year: String(isoYear),
     };
 
-    
     const recurringGoals = this.plugin.settings.weekly?.recurringGoals || [];
     if (recurringGoals.length > 0) {
       weeklyReviewData.weeklyGoals = [...recurringGoals];
@@ -695,7 +631,6 @@ export class WeeklyReviewService {
       weeklyReviewData.weeklyGoalStatus = weeklyGoalStatus;
     }
 
-    
     const checklistItems = this.plugin.settings.weekly?.checklistItems || [];
     if (checklistItems.length > 0) {
       weeklyReviewData.checklistItems = [...checklistItems];
@@ -706,11 +641,9 @@ export class WeeklyReviewService {
       weeklyReviewData.checklistStatus = checklistStatus;
     }
 
-    
     const { templateService, transformService } = this.getTemplateServices();
     const template = templateService.getDefaultTemplate('weekly');
 
-    
     weeklyReviewData.templateId = template.id;
     weeklyReviewData.templateVersion = template.version;
 
@@ -721,7 +654,6 @@ export class WeeklyReviewService {
       'weeklyGoalStatus'
     );
 
-    
     const authoredData = sampleMaterialization
       ? materializeSampleReviewFrontmatter(
           weeklyReviewData,
@@ -737,16 +669,13 @@ export class WeeklyReviewService {
       : content;
   }
 
-  
   public async extractWeeklyReviewData(
     file: TFile
   ): Promise<WeeklyReviewData | null> {
     try {
-      
       const frontmatter =
         this.app.metadataCache.getFileCache(file)?.frontmatter;
 
-      
       if (!frontmatter || frontmatter.type !== 'weekly-review') {
         return null;
       }
@@ -758,7 +687,6 @@ export class WeeklyReviewService {
     }
   }
 
-  
   public getReviewStreakItems(): ReviewStreakItem[] {
     return this.app.vault.getMarkdownFiles().flatMap((file) => {
       if (!this.isWeeklyReviewMarkdownPath(file.path)) {
@@ -781,7 +709,6 @@ export class WeeklyReviewService {
     });
   }
 
-  
   public async updateWeeklyReviewFrontmatter(
     filePath: string,
     updates: Partial<Record<string, unknown>>
@@ -819,7 +746,6 @@ export class WeeklyReviewService {
     );
   }
 
-  
   public async updateWeeklyReviewFrontmatterWith(
     filePath: string,
     compute: (
@@ -847,7 +773,8 @@ export class WeeklyReviewService {
       throw new Error(`Weekly Review file not found: ${filePath}`);
 
     let updates: Partial<Record<string, unknown>> = {};
-    await this.app.fileManager.processFrontMatter(
+    await processFrontmatter(
+      this.app,
       file,
       (frontmatter: Record<string, unknown>) => {
         updates = compute(frontmatter);
@@ -871,7 +798,6 @@ export class WeeklyReviewService {
     }
   }
 
-  
   public async updateKeyEventsForWeek(
     date: Date,
     update: (current: WeeklyKeyEventsWriteState) => WeeklyKeyEventsWriteState
@@ -888,24 +814,21 @@ export class WeeklyReviewService {
       throw new Error(`Weekly Review file not found: ${weeklyReviewPath}`);
     }
 
-    await this.app.fileManager.processFrontMatter(
-      weeklyReviewFile,
-      (frontmatter) => {
-        const frontmatterRecord = asRecord(frontmatter) ?? {};
-        const next = update({
-          keyEvents: parseNewsEvents(frontmatterRecord.keyEvents),
-          keyEventsAutoImported: parseKeyEventsAutoImported(
-            frontmatterRecord.keyEventsAutoImported
-          ),
-        });
-        frontmatterRecord.keyEvents = next.keyEvents;
-        if (next.keyEventsAutoImported.length > 0) {
-          frontmatterRecord.keyEventsAutoImported = next.keyEventsAutoImported;
-        } else {
-          delete frontmatterRecord.keyEventsAutoImported;
-        }
+    await processFrontmatter(this.app, weeklyReviewFile, (frontmatter) => {
+      const frontmatterRecord = asRecord(frontmatter) ?? {};
+      const next = update({
+        keyEvents: parseNewsEvents(frontmatterRecord.keyEvents),
+        keyEventsAutoImported: parseKeyEventsAutoImported(
+          frontmatterRecord.keyEventsAutoImported
+        ),
+      });
+      frontmatterRecord.keyEvents = next.keyEvents;
+      if (next.keyEventsAutoImported.length > 0) {
+        frontmatterRecord.keyEventsAutoImported = next.keyEventsAutoImported;
+      } else {
+        delete frontmatterRecord.keyEventsAutoImported;
       }
-    );
+    });
 
     await forceMetadataCacheRefresh(this.app, weeklyReviewFile);
 
@@ -934,14 +857,11 @@ export class WeeklyReviewService {
       throw new Error(`Weekly Review file not found: ${weeklyReviewPath}`);
     }
 
-    await this.app.fileManager.processFrontMatter(
-      weeklyReviewFile,
-      (frontmatter) => {
-        const frontmatterRecord = asRecord(frontmatter) ?? {};
-        const currentEvents = parseNewsEvents(frontmatterRecord.keyEvents);
-        frontmatterRecord.keyEvents = [...currentEvents, event];
-      }
-    );
+    await processFrontmatter(this.app, weeklyReviewFile, (frontmatter) => {
+      const frontmatterRecord = asRecord(frontmatter) ?? {};
+      const currentEvents = parseNewsEvents(frontmatterRecord.keyEvents);
+      frontmatterRecord.keyEvents = [...currentEvents, event];
+    });
 
     await forceMetadataCacheRefresh(this.app, weeklyReviewFile);
 
@@ -984,30 +904,27 @@ export class WeeklyReviewService {
     const dayOfWeek = date.toLocaleDateString('en-US', { weekday: 'long' });
     let didMutate = false;
 
-    await this.app.fileManager.processFrontMatter(
-      weeklyReviewFile,
-      (frontmatter) => {
-        const frontmatterRecord = asRecord(frontmatter) ?? {};
-        const currentEvents: NewsEvent[] = parseNewsEvents(
-          frontmatterRecord.keyEvents
-        );
-        let visibleIndex = -1;
+    await processFrontmatter(this.app, weeklyReviewFile, (frontmatter) => {
+      const frontmatterRecord = asRecord(frontmatter) ?? {};
+      const currentEvents: NewsEvent[] = parseNewsEvents(
+        frontmatterRecord.keyEvents
+      );
+      let visibleIndex = -1;
 
-        frontmatterRecord.keyEvents = currentEvents.flatMap((currentEvent) => {
-          const appliesToDate =
-            !currentEvent.day ||
-            currentEvent.day.toLowerCase() === dayOfWeek.toLowerCase();
+      frontmatterRecord.keyEvents = currentEvents.flatMap((currentEvent) => {
+        const appliesToDate =
+          !currentEvent.day ||
+          currentEvent.day.toLowerCase() === dayOfWeek.toLowerCase();
 
-          if (!appliesToDate) return [currentEvent];
+        if (!appliesToDate) return [currentEvent];
 
-          visibleIndex++;
-          if (visibleIndex !== filteredEventIndex) return [currentEvent];
+        visibleIndex++;
+        if (visibleIndex !== filteredEventIndex) return [currentEvent];
 
-          didMutate = true;
-          return replacement ? [replacement] : [];
-        });
-      }
-    );
+        didMutate = true;
+        return replacement ? [replacement] : [];
+      });
+    });
 
     if (!didMutate) {
       throw new Error(
@@ -1026,26 +943,22 @@ export class WeeklyReviewService {
     return weeklyReviewPath;
   }
 
-  
   private async syncGoalsToNextWeek(
     currentFilePath: string,
     nextWeekGoals: string[] | undefined,
     logErrors: boolean = true
   ): Promise<void> {
     try {
-      
       const currentFile = this.app.vault.getAbstractFileByPath(currentFilePath);
       if (!currentFile || !(currentFile instanceof TFile)) {
-        return; 
+        return;
       }
 
-      
       const currentData = await this.extractWeeklyReviewData(currentFile);
       if (!currentData?.date) {
-        return; 
+        return;
       }
 
-      
       const dateParts = currentData.date
         .split('-')
         .map((part) => parseInt(part, 10));
@@ -1057,26 +970,18 @@ export class WeeklyReviewService {
       const nextWeekDate = new Date(currentWeekDate);
       nextWeekDate.setDate(nextWeekDate.getDate() + 7);
 
-      
       const nextWeekPath = this.getWeeklyReviewPath(nextWeekDate);
       const nextWeekFile = this.app.vault.getAbstractFileByPath(nextWeekPath);
 
-      
       if (nextWeekFile instanceof TFile) {
-        
-        await this.app.fileManager.processFrontMatter(
-          nextWeekFile,
-          (frontmatter) => {
-            if (isRecord(frontmatter)) {
-              frontmatter.previousGoals = nextWeekGoals || [];
-            }
+        await processFrontmatter(this.app, nextWeekFile, (frontmatter) => {
+          if (isRecord(frontmatter)) {
+            frontmatter.previousGoals = nextWeekGoals || [];
           }
-        );
+        });
 
-        
         await forceMetadataCacheRefresh(this.app, nextWeekFile);
 
-        
         eventBus.publish('review:changed', {
           type: 'weekly',
           action: 'updated',
@@ -1084,14 +989,12 @@ export class WeeklyReviewService {
         });
       }
     } catch (error) {
-      
       if (logErrors) {
         console.warn(`Warning: Failed to sync goals to next week:`, error);
       }
     }
   }
 
-  
   public async getDRCsForWeek(
     date: Date
   ): Promise<{ file: TFile; data: DRCData }[]> {
@@ -1099,18 +1002,14 @@ export class WeeklyReviewService {
       const weekStartDay = getWeekStartDaySetting(this.plugin);
       const weekStart = getWeekStartDate(date, weekStartDay);
 
-      
       const weekEnd = new Date(weekStart);
       weekEnd.setDate(weekEnd.getDate() + 6);
 
-      
       const startDate = this.formatDateForDisplay(weekStart);
       const endDate = this.formatDateForDisplay(weekEnd);
 
-      
       const files = this.app.vault.getMarkdownFiles();
 
-      
       const drcFiles: { file: TFile; data: DRCData }[] = [];
 
       for (const file of files) {
@@ -1118,20 +1017,14 @@ export class WeeklyReviewService {
           this.app.metadataCache.getFileCache(file)?.frontmatter
         );
 
-        
         if (!frontmatter || frontmatter.type !== 'drc') {
           continue;
         }
 
-        
         const drcDate =
           typeof frontmatter.date === 'string' ? frontmatter.date : undefined;
         if (!drcDate) continue;
 
-        
-        
-        
-        
         if (drcDate >= startDate && drcDate <= endDate) {
           const drcData = createDRCData(frontmatter);
           if (drcData) {
@@ -1143,7 +1036,6 @@ export class WeeklyReviewService {
         }
       }
 
-      
       drcFiles.sort((a, b) => a.data.date.localeCompare(b.data.date));
 
       return drcFiles;
@@ -1153,25 +1045,20 @@ export class WeeklyReviewService {
     }
   }
 
-  
   public async getTradesForWeek(date: Date): Promise<TFile[]> {
     try {
       const weekStartDay = getWeekStartDaySetting(this.plugin);
       const weekStart = getWeekStartDate(date, weekStartDay);
 
-      
       const weekEnd = new Date(weekStart);
       weekEnd.setDate(weekEnd.getDate() + 6);
       weekEnd.setHours(23, 59, 59, 999);
 
-      
       const startDateStr = this.formatDateForDisplay(weekStart);
       const endDateStr = this.formatDateForDisplay(weekEnd);
 
-      
       const files = this.app.vault.getMarkdownFiles();
 
-      
       const tradeFiles: TFile[] = [];
 
       for (const file of files) {
@@ -1179,7 +1066,6 @@ export class WeeklyReviewService {
           this.app.metadataCache.getFileCache(file)?.frontmatter
         );
 
-        
         if (
           !frontmatter ||
           (frontmatter.type !== 'trade' &&
@@ -1191,26 +1077,20 @@ export class WeeklyReviewService {
         const normalizedTrade =
           normalizeTradeExecutionForPeriodAnalytics(frontmatter);
 
-        
         if (normalizedTrade?.entryTime) {
           const entryDate = normalizedTrade.entryTime;
 
-          
           const tradingDay = getTradingDay(entryDate, this.plugin);
           const tradingDayStr = this.formatDateForDisplay(tradingDay);
 
-          
           if (tradingDayStr >= startDateStr && tradingDayStr <= endDateStr) {
             tradeFiles.push(file);
           }
         } else if (typeof frontmatter.date === 'string') {
-          
-          
           const noteDate = parseLocalDateSafe(frontmatter.date);
           if (!noteDate) continue;
           const tradeDateStr = this.formatDateForDisplay(noteDate);
 
-          
           if (tradeDateStr >= startDateStr && tradeDateStr <= endDateStr) {
             tradeFiles.push(file);
           }
@@ -1224,7 +1104,6 @@ export class WeeklyReviewService {
     }
   }
 
-  
   public async openWeeklyReview(
     date: Date,
     createNewLeaf: boolean = true,
@@ -1242,8 +1121,6 @@ export class WeeklyReviewService {
       );
       const targetYear = weekAnchorThursday.getFullYear().toString();
 
-      
-
       let existingWeeklyLeaf: WorkspaceLeaf | null = null;
       this.app.workspace.iterateAllLeaves((leaf) => {
         if (leaf.view instanceof FileView && leaf.view.file) {
@@ -1257,12 +1134,11 @@ export class WeeklyReviewService {
             frontmatter.year === targetYear
           ) {
             existingWeeklyLeaf = leaf;
-            return true; 
+            return true;
           }
         }
       });
 
-      
       if (existingWeeklyLeaf) {
         void this.app.workspace.revealLeaf(existingWeeklyLeaf);
         this.app.workspace.setActiveLeaf(existingWeeklyLeaf, {
@@ -1271,24 +1147,20 @@ export class WeeklyReviewService {
         return;
       }
 
-      
       const weeklyReviewPath = this.getWeeklyReviewPath(date);
 
-      
       const exists = await this.app.vault.adapter.exists(weeklyReviewPath);
 
       if (exists) {
-        
-        await this.plugin.openFile(
+        await this.plugin.openReviewNote(
           weeklyReviewPath,
           createNewLeaf,
           focusLeaf,
           source
         );
       } else {
-        
         await this.createWeeklyReview(date);
-        await this.plugin.openFile(
+        await this.plugin.openReviewNote(
           weeklyReviewPath,
           createNewLeaf,
           focusLeaf,
@@ -1304,7 +1176,6 @@ export class WeeklyReviewService {
     }
   }
 
-  
   public getNextWeekReviewPath(currentDate: Date): string {
     const weekStartDay = getWeekStartDaySetting(this.plugin);
     const weekStart = getWeekStartDate(currentDate, weekStartDay);
@@ -1315,7 +1186,6 @@ export class WeeklyReviewService {
     return this.getWeeklyReviewPath(nextWeekStart);
   }
 
-  
   public getPreviousWeekReviewPath(currentDate: Date): string {
     const weekStartDay = getWeekStartDaySetting(this.plugin);
     const weekStart = getWeekStartDate(currentDate, weekStartDay);
@@ -1326,28 +1196,23 @@ export class WeeklyReviewService {
     return this.getWeeklyReviewPath(prevWeekStart);
   }
 
-  
   public async getAdjacentWeeklyReview(
     currentDate: Date,
     offset: number,
     autoCreate?: boolean
   ): Promise<string | null> {
     try {
-      
       const path =
         offset < 0
           ? this.getPreviousWeekReviewPath(currentDate)
           : this.getNextWeekReviewPath(currentDate);
 
-      
       const exists = await this.app.vault.adapter.exists(path);
 
-      
       if (exists) {
         return path;
       }
 
-      
       const shouldAutoCreate =
         autoCreate ??
         this.plugin.settings?.weekly?.autoCreateWeeklyReviewOnNavigation ??
@@ -1359,21 +1224,17 @@ export class WeeklyReviewService {
         let targetWeekStart: Date;
 
         if (offset < 0) {
-          
           targetWeekStart = new Date(weekStart);
           targetWeekStart.setDate(targetWeekStart.getDate() - 7);
         } else {
-          
           targetWeekStart = new Date(weekStart);
           targetWeekStart.setDate(targetWeekStart.getDate() + 7);
         }
 
-        
         await this.createWeeklyReview(targetWeekStart);
         return path;
       }
 
-      
       return null;
     } catch (error) {
       console.error('Error getting adjacent weekly review:', error);
@@ -1381,7 +1242,6 @@ export class WeeklyReviewService {
     }
   }
 
-  
   public async saveWeeklyReviewImage(
     file: File,
     weekDate: Date,
@@ -1392,23 +1252,19 @@ export class WeeklyReviewService {
       const weekAnchor = getWeekAnchorDate(weekDate, weekStartDay);
       const weekAnchorThursday = getISOWeekThursday(weekAnchor);
 
-      
       const year = weekAnchorThursday.getFullYear();
       const month = String(weekAnchorThursday.getMonth() + 1).padStart(2, '0');
       const weekOfMonth = getWeekStringForDate(weekAnchor);
 
-      
       const safeSection = section.replace(/[^a-zA-Z0-9]/g, '');
 
-      
       const folderPath = `${this.getJournalFolderPath()}/${year}/${month}/${weekOfMonth}/media`;
 
-      
       return await imageService.saveImage(
         file,
-        folderPath, 
-        `${weekOfMonth}-${safeSection}`, 
-        undefined 
+        folderPath,
+        `${weekOfMonth}-${safeSection}`,
+        undefined
       );
     } catch (error) {
       console.error('Error saving weekly review image:', error);
@@ -1416,7 +1272,6 @@ export class WeeklyReviewService {
     }
   }
 
-  
   public async saveWeeklyReviewImages(
     files: File[],
     weekDate: Date,
@@ -1441,10 +1296,8 @@ export class WeeklyReviewService {
     }
   }
 
-  
   public async deleteImage(imagePath: string): Promise<void> {
     try {
-      
       await imageService.deleteImage(imagePath, true);
     } catch (error) {
       console.error(`Error deleting image ${imagePath}:`, error);
@@ -1452,10 +1305,8 @@ export class WeeklyReviewService {
     }
   }
 
-  
   public async deleteEmptyFolder(folderPath: string): Promise<void> {
     try {
-      
       await imageService.deleteEmptyFolder(
         folderPath,
         this.getJournalFolderPath()
@@ -1465,14 +1316,10 @@ export class WeeklyReviewService {
     }
   }
 
-  
   public getMonthlyReviewPath(date: Date): string {
     const year = date.getFullYear();
     const monthNum = date.getMonth() + 1;
 
-    
-    
-    
     if (this.folderPathService) {
       return normalizePath(
         this.folderPathService.getMonthlyReviewPathForQuarterSync(
@@ -1482,14 +1329,12 @@ export class WeeklyReviewService {
       );
     }
 
-    
     const month = monthNum.toString().padStart(2, '0');
     return normalizePath(
       `${this.getJournalFolderPath()}/${year}/${month}/${month}-Review.md`
     );
   }
 
-  
   public cleanup(): void {
     this.unsubscribeSettings?.();
     for (const unsubscribe of this.unsubscribeFns) {

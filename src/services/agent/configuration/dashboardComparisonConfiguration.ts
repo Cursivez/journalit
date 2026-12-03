@@ -18,7 +18,6 @@ type WireComparison = DashboardComparisonsProjection['comparisons'][number];
 const ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/;
 const MAX_COMPARISONS = 100;
 
-
 export function dashboardComparisonRevision(
   comparison: SavedDashboardComparison
 ): Promise<string> {
@@ -47,7 +46,6 @@ async function wireComparison(
   };
 }
 
-
 async function withSetupIdsResolved(
   comparisons: readonly SavedDashboardComparison[],
   ids: DashboardFilterIdentities
@@ -70,7 +68,6 @@ async function withSetupIdsResolved(
       new Map(requested.map((name) => [name, resolved.get(name) ?? null])),
   };
 }
-
 
 export async function projectDashboardComparisonConfiguration(
   saved: readonly SavedDashboardComparison[],

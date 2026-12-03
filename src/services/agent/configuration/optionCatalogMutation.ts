@@ -51,7 +51,6 @@ export interface MaterializedOptionChange {
   readonly summary: OptionChangeSummary;
   readonly affectedEntry: OptionAffectedEntry;
   readonly plan?: NoteRewritePlan;
-  
   readonly discardsUserSettings?: true;
 }
 

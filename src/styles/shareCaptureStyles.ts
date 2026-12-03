@@ -1,4 +1,3 @@
-
 export const SHARE_CAPTURE_STYLES = `
   .journalit-share-capture-stage {
     position: absolute;

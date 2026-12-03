@@ -8,13 +8,9 @@ import {
   settingsFieldPaths,
 } from '../../agent/configuration/settingsConfiguration';
 
-
-
-
 const SETTINGS_RESTORE_ACTIONS: ReadonlyMap<ActionId, SettingsKind> = new Map(
   SETTINGS_KINDS.map((kind) => [`settings.${kind}`, kind])
 );
-
 
 function isSettingsRestoreValues(kind: SettingsKind, value: unknown): boolean {
   if (!isRecord(value)) return false;
@@ -29,7 +25,6 @@ function isSettingsRestoreValues(kind: SettingsKind, value: unknown): boolean {
   );
 }
 
-
 function settingsRestoreInput(
   result: Readonly<Record<string, unknown>>,
   restoreInput: unknown
@@ -43,7 +38,6 @@ function settingsRestoreInput(
     ? restoreInput
     : null;
 }
-
 
 interface SettingsRestoreShape {
   readonly required: Readonly<Record<string, (value: unknown) => boolean>>;
@@ -62,13 +56,11 @@ const SETTINGS_RESTORE_SHAPES = new Map<unknown, SettingsRestoreShape>(
   ])
 );
 
-
 export function settingsRestoreShape(
   action: unknown
 ): SettingsRestoreShape | undefined {
   return SETTINGS_RESTORE_SHAPES.get(action);
 }
-
 
 export function settingsInverse(
   action: ActionId,

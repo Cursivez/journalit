@@ -1,9 +1,9 @@
 import { logger } from '../../utils/logger';
 
-
-import { TFile, TFolder, Notice } from 'obsidian';
+import { TFile, TFolder } from 'obsidian';
 import JournalitPlugin from '../../main';
 import { ApiClient } from './ApiClient';
+import { isPlanNoteFileName } from '../plannedTrade/planNotePath';
 import {
   Trade,
   TradesResponse,
@@ -29,6 +29,7 @@ import { t } from '../../lang/helpers';
 import { getTradeIdentityNoteType } from '../../utils/tradeIdentity';
 import { normalizeTradeExecution } from '../trade/core/TradeExecutionNormalization';
 import { createTimeSlicer } from '../../utils/mainThreadYield';
+import { notify, notifyError } from '../../utils/notify';
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
@@ -122,7 +123,6 @@ export class TradeSyncService {
   private plugin: JournalitPlugin;
   private folderPathService: FolderPathService;
 
-  
   private get settings(): BackendIntegrationSettings {
     if (!this.plugin.settings.backendIntegration) {
       console.error(
@@ -156,11 +156,8 @@ export class TradeSyncService {
     folderPathService: FolderPathService
   ) {
     this.plugin = plugin;
-    
-    
     this.folderPathService = folderPathService;
 
-    
     this.unsubscribeFolderPath = eventBus.subscribe(
       'folder-path:changed',
       (payload: FolderPathChangedPayload) => {
@@ -169,7 +166,6 @@ export class TradeSyncService {
     );
   }
 
-  
   async loadSyncMapping(): Promise<void> {
     if (DemoSyncGate.isActive()) return;
     const stored = this.settings.tradeSyncMapping;
@@ -177,18 +173,15 @@ export class TradeSyncService {
       this.tradeSyncMapping = stored;
     }
 
-    
     await this.rebuildSyncMapping();
   }
 
-  
   private createCacheKey(
     symbol: string,
     entryTime: Date,
     entryPrice: number,
     volume: number
   ): string {
-    
     const timeInSeconds = Math.floor(entryTime.getTime() / 1000);
     return `${encodeURIComponent(symbol)}|${timeInSeconds}|${entryPrice}|${volume}`;
   }
@@ -294,16 +287,13 @@ export class TradeSyncService {
     return null;
   }
 
-  
   async buildTradeFileCache(): Promise<void> {
     this.tradeFileCache.clear();
 
     try {
-      
       const allFiles = this.plugin.app.vault.getMarkdownFiles();
       const tradeFiles = allFiles.filter((file) => this.isTradeFile(file));
 
-      
       const BATCH_SIZE = 20;
       const batches = [];
       for (let i = 0; i < tradeFiles.length; i += BATCH_SIZE) {
@@ -311,7 +301,6 @@ export class TradeSyncService {
       }
 
       for (const [batchIndex, batch] of batches.entries()) {
-        
         const batchPromises = batch.map(async (file) => {
           try {
             const metadata = await this.readTradeMetadata(file);
@@ -343,7 +332,6 @@ export class TradeSyncService {
 
         await Promise.all(batchPromises);
 
-        
         if (batchIndex < batches.length - 1) {
           await new Promise((resolve) => window.setTimeout(resolve, 10));
         }
@@ -356,22 +344,18 @@ export class TradeSyncService {
     }
   }
 
-  
   clearTradeFileCache(): void {
     this.tradeFileCache.clear();
     this.cacheBuilt = false;
   }
 
-  
   private async rebuildSyncMapping(oldPath?: string): Promise<void> {
     if (DemoSyncGate.isActive()) return;
     const tradeFiles = this.plugin.app.vault
       .getMarkdownFiles()
       .filter((file) => {
-        
         const matchesCurrentPath = this.isTradeFile(file);
 
-        
         if (oldPath && !matchesCurrentPath) {
           return this.isTradeFileAtPath(file, oldPath);
         }
@@ -379,8 +363,6 @@ export class TradeSyncService {
         return matchesCurrentPath;
       });
 
-    
-    
     const newMapping: { [key: number]: string } = {};
     const slicer = createTimeSlicer();
 
@@ -397,13 +379,8 @@ export class TradeSyncService {
       await slicer.maybeYield();
     }
 
-    
-    
-    
     const persisted = this.settings.tradeSyncMapping;
     if (persisted && isSameSyncMapping(persisted, newMapping)) {
-      
-      
       this.tradeSyncMapping = persisted;
       return;
     }
@@ -411,20 +388,16 @@ export class TradeSyncService {
     await this.saveSyncMapping();
   }
 
-  
   async saveSyncMapping(): Promise<boolean> {
     const MAX_RETRIES = 3;
     let lastError: Error | null = null;
 
     for (let attempt = 0; attempt < MAX_RETRIES; attempt++) {
       try {
-        
         this.settings.tradeSyncMapping = this.tradeSyncMapping;
 
-        
         await this.plugin.saveSettings();
 
-        
         if (this.settings.tradeSyncMapping === this.tradeSyncMapping) {
           return true;
         }
@@ -439,7 +412,6 @@ export class TradeSyncService {
           error
         );
 
-        
         if (attempt < MAX_RETRIES - 1) {
           await new Promise((resolve) =>
             window.setTimeout(resolve, 100 * (attempt + 1))
@@ -448,7 +420,6 @@ export class TradeSyncService {
       }
     }
 
-    
     console.error(
       `Failed to save sync mapping after ${MAX_RETRIES} attempts:`,
       lastError
@@ -456,7 +427,6 @@ export class TradeSyncService {
     return false;
   }
 
-  
   async addMappingBatch(
     mappings: Array<{ tradeId: number; filePath: string }>
   ): Promise<boolean> {
@@ -467,7 +437,6 @@ export class TradeSyncService {
     return await this.saveSyncMapping();
   }
 
-  
   async validateMappingIntegrity(): Promise<number> {
     let removedCount = 0;
     const invalidIds: number[] = [];
@@ -494,16 +463,13 @@ export class TradeSyncService {
     return removedCount;
   }
 
-  
   private async onFolderPathChanged(
     payload: FolderPathChangedPayload
   ): Promise<void> {
     if (DemoSyncGate.isActive()) return;
     const newPath = payload.value;
-    
     const oldPath = this.folderPathService.journalFolderPath;
 
-    
     if (this.isRebuilding) {
       logger.debug('Sync mapping rebuild already in progress, skipping...');
       return;
@@ -516,25 +482,22 @@ export class TradeSyncService {
         `Folder path changed from "${oldPath}" to "${newPath}", rebuilding sync mapping...`
       );
 
-      
-      const notice = new Notice(t('notice.sync-mapping.updating'), 0);
+      const notice = notify(t('notice.sync-mapping.updating'), 'until-hidden');
 
-      
       await this.rebuildSyncMapping(oldPath);
 
       notice.hide();
-      new Notice(t('notice.sync-mapping.updated'), 3000);
+      notify(t('notice.sync-mapping.updated'));
 
       logger.debug('Sync mapping rebuilt successfully');
     } catch (error) {
       console.error('Error rebuilding sync mapping:', error);
-      new Notice(t('notice.error.sync-mapping-update-failed'), 5000);
+      notifyError(t('notice.error.sync-mapping-update-failed'));
     } finally {
       this.isRebuilding = false;
     }
   }
 
-  
   public cleanup(): void {
     if (this.unsubscribeFolderPath) {
       this.unsubscribeFolderPath();
@@ -542,17 +505,14 @@ export class TradeSyncService {
     }
   }
 
-  
   addMapping(tradeId: number, filePath: string): void {
     this.tradeSyncMapping[tradeId] = filePath;
   }
 
-  
   removeMapping(tradeId: number): void {
     delete this.tradeSyncMapping[tradeId];
   }
 
-  
   getFilePathForTrade(tradeId: number): string | undefined {
     return this.tradeSyncMapping[tradeId];
   }
@@ -616,7 +576,6 @@ export class TradeSyncService {
     );
   }
 
-  
   async fetchAllTrades(_accountId: number): Promise<Trade[]> {
     const allTrades: Trade[] = [];
     let offset = 0;
@@ -624,7 +583,6 @@ export class TradeSyncService {
     let hasMore = true;
 
     while (hasMore) {
-      
       const url = ApiClient.buildUrl('/api/v1/trades', {
         limit,
         offset,
@@ -651,16 +609,15 @@ export class TradeSyncService {
     return allTrades;
   }
 
-  
   isTradeFile(file: TFile): boolean {
     return (
       this.folderPathService.isJournalPath(file.path) &&
       file.path.includes('/trades/') &&
-      file.extension === 'md'
+      file.extension === 'md' &&
+      !isPlanNoteFileName(file.path)
     );
   }
 
-  
   private isTradeFileAtPath(file: TFile, basePath: string): boolean {
     const normalizedPath = file.path.toLowerCase().replace(/\\/g, '/');
     const normalizedBasePath = basePath.toLowerCase().replace(/\\/g, '/');
@@ -673,13 +630,11 @@ export class TradeSyncService {
     );
   }
 
-  
   parseTradeFromMarkdown(
     content: string,
     filePath?: string
   ): TradeMetadata | null {
     try {
-      
       const frontmatterMatch = content.match(/^---\n([\s\S]*?)\n---/);
       if (!frontmatterMatch) return null;
 
@@ -687,7 +642,6 @@ export class TradeSyncService {
 
       const trade: Record<string, unknown> = {};
 
-      
       const lines = frontmatter.split('\n');
       let currentArrayKey: string | null = null;
       let currentArrayItem: Record<string, unknown> | null = null;
@@ -740,12 +694,9 @@ export class TradeSyncService {
 
         if (!value) continue;
 
-        
         if (value.startsWith('[') && value.endsWith(']')) {
-          
           const arrayContent = value.substring(1, value.length - 1).trim();
           if (arrayContent) {
-            
             trade[key] = arrayContent.split(',').map((item) => item.trim());
           } else {
             trade[key] = [];
@@ -799,9 +750,6 @@ export class TradeSyncService {
   private async readTradeMetadata(file: TFile): Promise<TradeMetadata | null> {
     const cachedFrontmatter =
       this.plugin.app.metadataCache.getFileCache(file)?.frontmatter;
-    
-    
-    
     if (cachedFrontmatter) {
       return this.normalizeTradeMetadata(cachedFrontmatter, file.path);
     }
@@ -834,8 +782,6 @@ export class TradeSyncService {
       const backendTradeId = this.parseNumericValue(trade.backendTradeId);
       trade.backendTradeId = backendTradeId ?? undefined;
     }
-    
-    
     if (trade.riskAmount !== undefined) {
       const riskAmount =
         typeof trade.riskAmount === 'string' && trade.riskAmount.trim() !== ''
@@ -865,37 +811,30 @@ export class TradeSyncService {
     );
   }
 
-  
   async findExistingTradeFile(
     trade: Trade,
     dateStr: string,
     entryTime: Date
   ): Promise<string | null> {
-    
     if (this.cacheBuilt) {
       return this.findExistingTradeFileFromCache(trade);
     }
 
-    
     return this.findExistingTradeFileFromDisk(trade, dateStr, entryTime);
   }
 
-  
   public getCacheSize(): number {
     return this.tradeFileCache.size;
   }
 
-  
   public async findExistingTradeFileFromCache(
     trade: Trade
   ): Promise<string | null> {
-    
     const existingPath = this.getValidatedFilePathForTrade(trade.id);
     if (existingPath) {
       return existingPath;
     }
 
-    
     if (trade.id) {
       const frontmatterPath = await this.findTradeFileByBackendId(trade.id);
       if (frontmatterPath) {
@@ -903,7 +842,6 @@ export class TradeSyncService {
       }
     }
 
-    
     const tradeEntryTime = safeParseDateValue(trade.entry_time);
     if (!tradeEntryTime) {
       console.warn(
@@ -912,7 +850,6 @@ export class TradeSyncService {
       return null;
     }
 
-    
     const primaryKey = this.createCacheKey(
       trade.symbol,
       tradeEntryTime,
@@ -924,7 +861,6 @@ export class TradeSyncService {
       return exactMatch.path;
     }
 
-    
     const TIME_TOLERANCE = 60000;
     const PRICE_TOLERANCE = 0.00001;
 
@@ -937,7 +873,7 @@ export class TradeSyncService {
         const tradeTime = safeGetTime(tradeEntryTime);
 
         if (cachedTime === null || tradeTime === null) {
-          continue; 
+          continue;
         }
 
         const timeDiff = Math.abs(cachedTime - tradeTime);
@@ -952,18 +888,15 @@ export class TradeSyncService {
     return null;
   }
 
-  
   private async findTradeFileByBackendId(
     tradeId: number
   ): Promise<string | null> {
     if (!tradeId) return null;
 
     try {
-      
       const allFiles = this.plugin.app.vault.getMarkdownFiles();
       const tradeFiles = allFiles.filter((file) => this.isTradeFile(file));
 
-      
       for (const file of tradeFiles) {
         const frontmatter =
           this.plugin.app.metadataCache.getFileCache(file)?.frontmatter;
@@ -976,7 +909,6 @@ export class TradeSyncService {
             `Found trade via frontmatter scan: ${tradeId} -> ${file.path}`
           );
 
-          
           this.addMapping(tradeId, file.path);
           const saved = await this.saveSyncMapping();
           if (!saved) {
@@ -994,7 +926,6 @@ export class TradeSyncService {
     }
   }
 
-  
   private async findExistingTradeFileFromDisk(
     trade: Trade,
     dateStr: string,
@@ -1018,13 +949,11 @@ export class TradeSyncService {
     if (folder && folder instanceof TFolder) {
       const prefix = `${trade.symbol}-${dateStr}-T`;
 
-      
       const existingPath = this.getValidatedFilePathForTrade(trade.id);
       if (existingPath) {
         return existingPath;
       }
 
-      
       const candidateFiles = folder.children.filter(
         (child): child is TFile =>
           child instanceof TFile && child.name.startsWith(prefix)
@@ -1034,7 +963,6 @@ export class TradeSyncService {
         return null;
       }
 
-      
       const checkPromises = candidateFiles.map(async (file) => {
         try {
           const tradeMeta = await this.readTradeMetadata(file);
@@ -1051,7 +979,7 @@ export class TradeSyncService {
             const tradeEntryTime = safeParseDateValue(trade.entry_time);
 
             if (!matchIdentity || !tradeEntryTime) {
-              return null; 
+              return null;
             }
 
             const timeDiff = Math.abs(

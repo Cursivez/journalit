@@ -8,6 +8,10 @@ const TRADE_REVIEW_QUESTION_MARKER_PREFIX =
 const TRADE_REVIEW_CHOICE_MARKER_PREFIX =
   '<!-- journalit-trade-review:choice-option ';
 const TRADE_REVIEW_END_LABEL = '_End Trade Review_';
+const ESCAPED_ANSWER_MARKER =
+  '<!-- journalit-trade-review:answer encoding="escaped" -->';
+const ESCAPED_ANSWER_MARKER_PATTERN =
+  /^<!--\s*journalit-trade-review:answer\s+encoding="escaped"\s*-->\s*/;
 const TRADE_REVIEW_END_BLOCK = `${TRADE_REVIEW_END_MARKER}\n---\n${TRADE_REVIEW_END_LABEL}`;
 const LEGACY_CHECKLIST_QUESTION_ID_PREFIX = 'legacy-checklist:';
 const LEGACY_CHECKLIST_QUESTION_ID_SUFFIX = '-checkboxes';
@@ -157,7 +161,6 @@ export function isLegacySupplementalTradeReviewQuestionId(
   );
 }
 
-
 export function isLegacyOnlyTradeReviewQuestionId(questionId: string): boolean {
   if (getCanonicalTradeReviewQuestionId(questionId) !== questionId) return true;
   if (
@@ -232,6 +235,92 @@ export function getTradeReviewQuestionIdCandidates(
   }
 
   return Array.from(candidates);
+}
+
+interface AnswerStructureRule {
+  prefix: string;
+  slotCharacters: string;
+  lookahead: string;
+}
+
+const ANSWER_STRUCTURE_RULES: AnswerStructureRule[] = [
+  {
+    prefix: '',
+    slotCharacters: '<',
+    lookahead: String.raw`!--\s*journalit-trade-review`,
+  },
+  { prefix: '^', slotCharacters: '_', lookahead: 'End Trade Review_' },
+  {
+    prefix: String.raw`^##\s+`,
+    slotCharacters: 'Ee',
+    lookahead: String.raw`nd[^\S\n]+trade[^\S\n]+review[^\S\n]*$`,
+  },
+];
+
+const ANSWER_STRUCTURE_PATTERNS = ANSWER_STRUCTURE_RULES.map(
+  ({ prefix, slotCharacters, lookahead }) => {
+    const codes = [...slotCharacters]
+      .map((character) => character.charCodeAt(0))
+      .join('|');
+    return new RegExp(
+      `(${prefix})(?:([${slotCharacters}])|&((?:amp;)*)#(${codes});)(?=${lookahead})`,
+      'gim'
+    );
+  }
+);
+
+function escapeTradeReviewAnswer(answer: string): string {
+  return ANSWER_STRUCTURE_PATTERNS.reduce(
+    (text, pattern) =>
+      text.replace(
+        pattern,
+        (
+          _,
+          prefix: string,
+          character: string | undefined,
+          amps: string,
+          code: string
+        ) =>
+          character
+            ? `${prefix}&#${character.charCodeAt(0)};`
+            : `${prefix}&amp;${amps}#${code};`
+      ),
+    answer
+  );
+}
+
+function unescapeTradeReviewAnswer(answer: string): string {
+  return ANSWER_STRUCTURE_PATTERNS.reduce(
+    (text, pattern) =>
+      text.replace(
+        pattern,
+        (
+          match: string,
+          prefix: string,
+          character: string | undefined,
+          amps: string,
+          code: string
+        ) => {
+          if (character) return match;
+          return amps
+            ? `${prefix}&${amps.slice('amp;'.length)}#${code};`
+            : `${prefix}${String.fromCharCode(Number(code))}`;
+        }
+      ),
+    answer
+  );
+}
+
+function formatStoredTradeReviewAnswer(answer: string): string {
+  const escaped = escapeTradeReviewAnswer(answer);
+  return escaped === answer ? answer : `${ESCAPED_ANSWER_MARKER}\n${escaped}`;
+}
+
+function readStoredTradeReviewAnswer(storedAnswer: string): string {
+  const escapedAnswer = storedAnswer.replace(ESCAPED_ANSWER_MARKER_PATTERN, '');
+  return escapedAnswer === storedAnswer
+    ? storedAnswer
+    : unescapeTradeReviewAnswer(escapedAnswer);
 }
 
 function createQuestionMarker(questionId: string): string {
@@ -341,7 +430,9 @@ export function parseTradeReviewMarkdown(
         : null;
       const answerEnd = nextQuestionHeading?.index ?? reviewBodyEnd;
       const rawAnswer = content.slice(marker.endIndex, answerEnd).trim();
-      const answer = removeChoiceOptionMarker(rawAnswer).trim();
+      const answer = readStoredTradeReviewAnswer(
+        removeChoiceOptionMarker(rawAnswer).trim()
+      );
       sections[marker.questionId] = {
         textAreas: { [marker.questionId]: answer },
         label: questionHeading?.text,
@@ -502,7 +593,7 @@ export function upsertTradeReviewMarkdownQuestion({
     depth?: number;
   }>;
 }): string {
-  const normalizedValue = value.trim();
+  const normalizedValue = formatStoredTradeReviewAnswer(value.trim());
   const marker = createQuestionMarker(questionId);
   const choiceMarker = selectedOptionId
     ? `\n${createChoiceOptionMarker(selectedOptionId)}`
@@ -575,12 +666,12 @@ export function upsertTradeReviewMarkdownQuestion({
   }
 
   const nextQuestionBoundary = markedQuestionHeading
-    ? (findNextMarkedQuestionHeading(
+    ? findNextMarkedQuestionHeading(
         content,
         questionId,
         questionHeading.endIndex,
         reviewBodyEnd
-      ) ?? findNextHeadingAtOrAboveLevel(content, questionHeading.endIndex, 2))
+      )
     : findNextHeadingAtOrAboveLevel(content, questionHeading.endIndex, 3);
   const answerEnd = Math.min(
     nextQuestionBoundary?.index ?? reviewBodyEnd,

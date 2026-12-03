@@ -9,6 +9,7 @@ interface IconButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> 
   variant?: 'default' | 'toolbar';
   
   tooltip?: boolean;
+  ref?: React.Ref<HTMLButtonElement>;
 }
 
 export const IconButton: React.FC<IconButtonProps> = ({

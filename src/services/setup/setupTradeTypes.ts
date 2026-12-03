@@ -1,4 +1,3 @@
-
 import { inferStoredTradeType } from '../../utils/tradeTypeRouting';
 
 export type SetupTradeType = 'regular' | 'missed' | 'backtest';
@@ -12,7 +11,6 @@ const SETUP_TRADE_TYPES: readonly SetupTradeType[] = [
 export const LIVE_SETUP_TRADE_TYPES: ReadonlySet<SetupTradeType> = new Set([
   'regular',
 ]);
-
 
 export function normalizeSetupTradeTypes(value: unknown): SetupTradeType[] {
   const selected = new Set(Array.isArray(value) ? value : []);

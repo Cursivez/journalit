@@ -6,7 +6,6 @@ import {
 
 export const JOURNALIT_PLUGIN_VERSION_HEADER = 'X-Journalit-Plugin-Version';
 
-
 export class BackendHttpClient {
   private static pluginVersion: string | null = null;
 

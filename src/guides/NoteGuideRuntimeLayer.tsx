@@ -4,7 +4,6 @@ import type JournalitPlugin from '../main';
 import { isMarkdownView } from '../types/obsidian-extensions';
 import { GuideRuntimeLayer } from './GuideRuntimeLayer';
 
-
 export const NoteGuideRuntimeLayer: React.FC<{
   plugin: JournalitPlugin;
   containerEl: HTMLElement;
@@ -47,7 +46,6 @@ export const NoteGuideRuntimeLayer: React.FC<{
       }
       const owner = findOwner();
       
-      
       const modeSelector = owner
         ? owner.view.getMode() === 'preview'
           ? '.markdown-preview-view'
@@ -59,9 +57,6 @@ export const NoteGuideRuntimeLayer: React.FC<{
           : null
       );
 
-      
-      
-      
       const host = owner?.view.containerEl ?? containerEl.ownerDocument.body;
       const modes = Array.from(
         host.querySelectorAll<HTMLElement>(
@@ -89,8 +84,6 @@ export const NoteGuideRuntimeLayer: React.FC<{
     plugin.app.workspace.on('active-leaf-change', syncOwner);
     syncOwner();
     return () => {
-      
-      
       observer.disconnect();
       plugin.app.workspace.off('layout-change', syncOwner);
       plugin.app.workspace.off('active-leaf-change', syncOwner);

@@ -7,7 +7,6 @@ function sameDate(a: Date | null, b: Date | null): boolean {
   return a === b || (a !== null && b !== null && a.getTime() === b.getTime());
 }
 
-
 export function mergeUserTradeLogFilterChange(
   currentFilters: TradeLogFilters,
   changes: Partial<TradeLogFilters>

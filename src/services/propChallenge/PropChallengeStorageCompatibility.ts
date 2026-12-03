@@ -57,7 +57,6 @@ export function normalizeStoredPropChallenge(
     : normalizePropChallengeConfig(stored.payload);
 }
 
-
 export function recoverProtectedPropChallenge(
   value: unknown
 ): PropChallengeConfig | undefined {
@@ -84,7 +83,6 @@ export function normalizeStoredPersonalProfiles(
   }
   return normalizePersonalProfiles(stored.payload);
 }
-
 
 export function recoverProtectedPersonalProfiles(
   value: unknown

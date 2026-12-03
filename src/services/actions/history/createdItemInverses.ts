@@ -2,9 +2,6 @@ import type { ActionId, ActionPlan } from '../ActionTypes';
 import type { ActionCall } from '../ActionBatchService';
 import { isRecord } from '../../agent/configuration/configurationPrimitives';
 
-
-
-
 const CREATED_ITEM_REMOVALS: ReadonlySet<ActionId> = new Set<ActionId>([
   'tag.delete',
   'mistake.delete',
@@ -14,14 +11,12 @@ const CREATED_ITEM_REMOVALS: ReadonlySet<ActionId> = new Set<ActionId>([
   'dashboard_comparison.delete',
 ]);
 
-
 export const CATALOG_DELETES = {
   'tag.create': 'tag.delete',
   'mistake.create': 'mistake.delete',
   'account_type.create': 'account_type.delete',
   'event.create': 'event.delete',
 } as const;
-
 
 export function catalogKey(action: ActionId): 'name' | 'value' {
   return action === 'event.delete' ? 'name' : 'value';
@@ -35,7 +30,6 @@ function record(value: unknown): Readonly<Record<string, unknown>> {
   return isRecord(value) ? value : {};
 }
 
-
 export function catalogEntryState(entry: unknown): string | null {
   if (!isRecord(entry)) return null;
   return JSON.stringify(
@@ -45,11 +39,9 @@ export function catalogEntryState(entry: unknown): string | null {
   );
 }
 
-
 export function isCreatedItemRemoval(action: ActionId): boolean {
   return CREATED_ITEM_REMOVALS.has(action);
 }
-
 
 export type CreatedItemPlan = Pick<
   ActionPlan<ActionId>,
@@ -59,7 +51,6 @@ export type CreatedItemPlan = Pick<
   | 'baseRevision'
   | 'discardsUserSettings'
 >;
-
 
 export function checkCreatedItem(
   action: ActionId,
@@ -82,7 +73,6 @@ export function checkCreatedItem(
     ? 'ok'
     : 'edited';
 }
-
 
 export function createdItemsGuarded(
   calls: readonly ActionCall[],
@@ -109,7 +99,6 @@ export function createdItemsGuarded(
   );
 }
 
-
 function parseState(state: string): Record<string, unknown> | null {
   try {
     const pairs: unknown = JSON.parse(state);
@@ -126,7 +115,6 @@ function parseState(state: string): Record<string, unknown> | null {
     return null;
   }
 }
-
 
 export function readCreatedItems(
   value: unknown

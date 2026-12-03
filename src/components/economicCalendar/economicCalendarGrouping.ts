@@ -1,16 +1,11 @@
-
-
 import type { EconomicCalendarEvent } from '../../services/economicCalendar/types';
 import { formatLocalDateString } from '../../utils/dateUtils';
 
 interface EconomicCalendarDayGroup {
-  
   key: string;
-  
   date: Date;
   events: EconomicCalendarEvent[];
 }
-
 
 export function economicCalendarDayKey(event: EconomicCalendarEvent): string {
   const date = new Date(event.scheduledAt);
@@ -24,13 +19,11 @@ function localMidnightFromDayKey(key: string): Date {
   return new Date(year, month - 1, day);
 }
 
-
 function sortValue(event: EconomicCalendarEvent): number {
   return event.eventType === 'holiday'
     ? localMidnightFromDayKey(economicCalendarDayKey(event)).getTime()
     : new Date(event.scheduledAt).getTime();
 }
-
 
 export function groupEventsByDay(
   events: readonly EconomicCalendarEvent[]
@@ -56,8 +49,6 @@ export function groupEventsByDay(
     }
   }
 
-  
-  
   return [...groups.values()].sort((first, second) =>
     first.key.localeCompare(second.key)
   );

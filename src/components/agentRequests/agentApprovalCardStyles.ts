@@ -1,4 +1,3 @@
-
 export const AGENT_APPROVAL_CARD_STYLES = `
   .journalit-agent-approval-toast {
     width: 320px;
@@ -83,7 +82,7 @@ export const AGENT_APPROVAL_CARD_STYLES = `
     font-size: var(--font-ui-small);
   }
 
-  .journalit-agent-approval-outcome.is-approved {
+  .journalit-agent-approval-outcome.is-applied {
     color: var(--text-success);
   }
 

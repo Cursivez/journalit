@@ -1,5 +1,3 @@
-
-
 import React from 'react';
 import { useDisplayFormatter } from '../../../hooks/useDisplayPolicy';
 import type { DisplayValueKind } from '../../../services/display/DisplayPolicy';
@@ -11,12 +9,10 @@ import {
   CompareLegend,
 } from './CompareCharts';
 
-
 export const tradeCountNote = (
   count: number | undefined
 ): string | undefined =>
   count ? tPlural('dashboard.compare.trade-count', count) : undefined;
-
 
 type CompareBarKind = 'pnl' | 'rMultiple' | 'winRate' | 'ratio' | 'count';
 

@@ -1,5 +1,3 @@
-
-
 export const REACT_VIEW_STYLES = `
   
   .react-view-container {

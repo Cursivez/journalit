@@ -1,7 +1,5 @@
 import type { TFile } from 'obsidian';
 
-
-
 export interface ReviewCreationReceipt {
   readonly file: TFile;
   readonly created: boolean;
@@ -11,7 +9,6 @@ export interface ReviewInitialContent {
   readonly summary?: string;
   readonly reviewQuestions?: Readonly<Record<string, string>>;
   readonly goals?: readonly string[];
-  
   readonly frontmatter?: Readonly<Record<string, unknown>>;
 }
 

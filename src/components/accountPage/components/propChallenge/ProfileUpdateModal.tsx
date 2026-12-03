@@ -302,9 +302,6 @@ function StandardProfileUpdateContent({
         const phasesById = new Map(
           config.phases.map((item) => [item.id, item])
         );
-        
-        
-        
         for (const phase of next.phases) {
           const before = phasesById.get(phase.id);
           if (!before || sameProfileContent(before, phase)) continue;

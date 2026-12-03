@@ -1,8 +1,10 @@
-
-
 import React, { useMemo, useCallback, useEffect, useRef } from 'react';
 import { FormSection } from '../FormSection';
-import { TradeFormData, TradeFormValue } from '../types';
+import {
+  TradeFormData,
+  TradeFormValue,
+  type TradeImageUrlResult,
+} from '../types';
 import { ImageUploader } from '../../../image/ImageUploader';
 import { ImageCarousel } from '../../../image/ImageCarousel';
 import { PasteContext } from '../../../../utils/PasteManager';
@@ -14,22 +16,16 @@ import { TradeAttachmentUrlInput } from './TradeAttachmentUrlInput';
 import { useTradeAttachmentAnnotations } from '../hooks/useTradeAttachmentAnnotations';
 
 interface MetadataFieldsProps {
-  
   data: Partial<TradeFormData>;
-  
   onChange: (field: keyof TradeFormData, value: TradeFormValue) => void;
-  
   availableTags: string[];
-  
   onAddImage?: (file: File) => Promise<string>;
-  
   onDeleteImage?: (imagePath: string) => Promise<void>;
-  
+  onAddImageUrl: (url: string) => Promise<TradeImageUrlResult>;
+  onAppendImages: (paths: string[]) => void;
   sourcePath?: string;
-  
   active?: boolean;
 }
-
 
 const MetadataFieldsComponent: React.FC<MetadataFieldsProps> = ({
   data,
@@ -37,6 +33,8 @@ const MetadataFieldsComponent: React.FC<MetadataFieldsProps> = ({
   availableTags: _availableTags,
   onAddImage,
   onDeleteImage,
+  onAddImageUrl,
+  onAppendImages,
   sourcePath = '',
   active = true,
 }) => {
@@ -81,67 +79,17 @@ const MetadataFieldsComponent: React.FC<MetadataFieldsProps> = ({
     onChange: handleAnnotationsChange,
   });
 
-  
   const tradeContext = useMemo((): PasteContext => {
     return {
       contextType: 'trade',
       contextData: {
         ticker: data.instrument || 'unknown',
-        
-        
       },
       multiple: true,
     };
   }, [data.instrument]);
 
-  
-  const handleImageUploaded = useCallback(
-    async (imagePath: string) => {
-      try {
-        const currentImages = [...imagesRef.current];
-
-        
-        if (!currentImages.includes(imagePath)) {
-          
-          const updatedImages = [...currentImages, imagePath];
-
-          
-          updateImages(updatedImages);
-        }
-      } catch (_error) {
-        console.error('Failed to process uploaded image:', _error);
-      }
-    },
-    [updateImages]
-  );
-
-  
-  const handleMultipleImagesUploaded = async (imagePaths: string[]) => {
-    try {
-      
-      const currentImages = [...imagesRef.current];
-
-      
-      const currentImagesSet = new Set(currentImages);
-      const newImagePaths = imagePaths.filter(
-        (path) => !currentImagesSet.has(path)
-      );
-
-      if (newImagePaths.length > 0) {
-        
-        const updatedImages = [...currentImages, ...newImagePaths];
-
-        
-        updateImages(updatedImages);
-      }
-    } catch (_error) {
-      console.error('Failed to process multiple uploaded images:', _error);
-    }
-  };
-
-  
   const handleDeleteImage = async (index: number, imagePath: string) => {
-    
     const currentImages = [...imagesRef.current];
     const updatedImages = currentImages.filter((image) => image !== imagePath);
     updateImages(updatedImages);
@@ -150,7 +98,6 @@ const MetadataFieldsComponent: React.FC<MetadataFieldsProps> = ({
       updatedImages[Math.min(index, updatedImages.length - 1)];
     removeAnnotation(imagePath, replacementImagePath);
 
-    
     if (onDeleteImage) {
       try {
         await onDeleteImage(imagePath);
@@ -160,7 +107,6 @@ const MetadataFieldsComponent: React.FC<MetadataFieldsProps> = ({
     }
   };
 
-  
   const saveImage = async (file: File): Promise<string> => {
     if (!onAddImage) {
       throw new Error(t('form.error.image-upload-unavailable'));
@@ -170,15 +116,13 @@ const MetadataFieldsComponent: React.FC<MetadataFieldsProps> = ({
 
   return (
     <FormSection title={t('form.section.attachments')}>
-      
       {onAddImage && (
         <div className="field">
           <div className="label">{t('form.section.attachments')}</div>
 
-          
           <ImageUploader
-            onImageUploaded={handleImageUploaded}
-            onMultipleImagesUploaded={handleMultipleImagesUploaded}
+            onImageUploaded={(path) => onAppendImages([path])}
+            onMultipleImagesUploaded={onAppendImages}
             label={t('button.upload-image')}
             enableDragDrop={active}
             saveImageFunction={saveImage}
@@ -186,13 +130,8 @@ const MetadataFieldsComponent: React.FC<MetadataFieldsProps> = ({
             pasteContext={tradeContext}
           />
 
-          <TradeAttachmentUrlInput
-            sourcePath={sourcePath}
-            hasImage={(imagePath) => imagesRef.current.includes(imagePath)}
-            onAddImagePath={handleImageUploaded}
-          />
+          <TradeAttachmentUrlInput onAddImageUrl={onAddImageUrl} />
 
-          
           {data.images && data.images.length > 0 && (
             <div className="trade-form-attachments">
               <ImageCarousel

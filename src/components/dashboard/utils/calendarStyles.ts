@@ -1,7 +1,4 @@
-
-
 import { getPluginInstance } from '../../../utils/pluginContext';
-
 
 const CSS_CLASSES = {
   calendarGrid: 'journalit-calendar-grid-fix',
@@ -342,7 +339,6 @@ export const CALENDAR_RESPONSIVE_STYLES = `
 }
 `;
 
-
 function getCalendarResponsiveSizeClass(
   cellWidth: number
 ): CalendarResponsiveSizeClass {
@@ -363,24 +359,18 @@ function applyResponsiveSizeClass(
   calendar.classList.add(getCalendarResponsiveSizeClass(firstCell.clientWidth));
 }
 
-
 function applyCalendarGridFix(): void {
-  
-  
   const plugin = getPluginInstance();
   const skipWeekends = plugin?.settings?.trade?.skipWeekends ?? true;
 
-  
   const calendarGrids = window.activeDocument.querySelectorAll(
     '.journalit-dashboard-calendar-grid'
   );
 
   calendarGrids.forEach((grid) => {
-    
     if (grid && grid.instanceOf(HTMLElement)) {
       grid.classList.add(CSS_CLASSES.calendarGrid);
 
-      
       const weekRows = grid.querySelectorAll(
         '.journalit-dashboard-calendar-week'
       );
@@ -397,21 +387,17 @@ function applyCalendarGridFix(): void {
         }
       });
 
-      
       const dayCells = grid.querySelectorAll(
         '.journalit-dashboard-calendar-day'
       );
       dayCells.forEach((dayCell, _index) => {
-        
         if (dayCell && dayCell.instanceOf(HTMLElement)) {
           dayCell.classList.add(CSS_CLASSES.calendarDayCell);
 
-          
           if (dayCell.classList.contains('today')) {
             dayCell.classList.add(CSS_CLASSES.todayDayCell);
           }
 
-          
           const dayNumber = dayCell.querySelector(
             '.journalit-dashboard-calendar-day-number'
           );
@@ -419,7 +405,6 @@ function applyCalendarGridFix(): void {
             dayNumber.classList.add(CSS_CLASSES.dayNumber);
           }
 
-          
           const pnlValue = dayCell.querySelector(
             '.journalit-dashboard-calendar-day-pnl'
           );
@@ -432,10 +417,7 @@ function applyCalendarGridFix(): void {
   });
 }
 
-
 function applyCalendarHeaderFix(): void {
-  
-  
   const plugin = getPluginInstance();
   const skipWeekends = plugin?.settings?.trade?.skipWeekends ?? true;
 
@@ -445,7 +427,6 @@ function applyCalendarHeaderFix(): void {
 
   calendarHeaders.forEach((header) => {
     if (header && header.instanceOf(HTMLElement)) {
-      
       header.classList.add(CSS_CLASSES.calendarHeader);
       if (skipWeekends) {
         header.classList.add(CSS_CLASSES.calendarHeaderWeekdays);
@@ -455,37 +436,26 @@ function applyCalendarHeaderFix(): void {
         header.classList.remove('hide-weekends');
       }
 
-      
-      
-      
-
-      
       const weekdayLabels = header.querySelectorAll(
         '.journalit-dashboard-calendar-weekday'
       );
       weekdayLabels.forEach((label) => {
         if (label && label.instanceOf(HTMLElement)) {
-          
           label.classList.add(CSS_CLASSES.weekdayLabel);
         }
       });
 
-      
       if (skipWeekends) {
-        
-        
         const weekdayLabels = header.querySelectorAll(
           '.journalit-dashboard-calendar-weekday'
         );
 
         weekdayLabels.forEach((label) => {
           if (label && label.instanceOf(HTMLElement)) {
-            
             const day = label.getAttribute('data-day');
             if (day === 'Sun' || day === 'Sat') {
               label.classList.add(CSS_CLASSES.hiddenWeekend);
             } else {
-              
               label.classList.remove(CSS_CLASSES.hiddenWeekend);
             }
           }
@@ -495,25 +465,21 @@ function applyCalendarHeaderFix(): void {
   });
 }
 
-
 export function applyConsistentGridStructure(): void {
   try {
     const plugin = getPluginInstance();
     const skipWeekends = plugin?.settings?.trade?.skipWeekends ?? true;
 
-    
     const calendars = window.activeDocument.querySelectorAll(
       '.journalit-dashboard-calendar'
     );
 
     calendars.forEach((calendar) => {
       if (calendar && calendar.instanceOf(HTMLElement)) {
-        
         if (skipWeekends) {
           calendar.classList.add('hide-weekends');
-          calendar.classList.add('weekends-hidden'); 
+          calendar.classList.add('weekends-hidden');
 
-          
           const allHeaders = calendar.querySelectorAll(
             '.journalit-dashboard-calendar-weekday'
           );
@@ -523,7 +489,6 @@ export function applyConsistentGridStructure(): void {
               if (day === 'Sun' || day === 'Sat') {
                 header.classList.add(CSS_CLASSES.hiddenWeekend);
               } else {
-                
                 header.classList.remove(CSS_CLASSES.hiddenWeekend);
               }
             }
@@ -532,7 +497,6 @@ export function applyConsistentGridStructure(): void {
           calendar.classList.remove('hide-weekends');
           calendar.classList.remove('weekends-hidden');
 
-          
           const allHeaders = calendar.querySelectorAll(
             '.journalit-dashboard-calendar-weekday'
           );
@@ -543,10 +507,8 @@ export function applyConsistentGridStructure(): void {
           });
         }
 
-        
         calendar.classList.add(CSS_CLASSES.calendarContainer);
 
-        
         const header = calendar.querySelector(
           '.journalit-dashboard-calendar-header'
         );
@@ -559,7 +521,6 @@ export function applyConsistentGridStructure(): void {
           }
         }
 
-        
         const weekRows = calendar.querySelectorAll(
           '.journalit-dashboard-calendar-week'
         );
@@ -572,7 +533,6 @@ export function applyConsistentGridStructure(): void {
               row.classList.remove(CSS_CLASSES.calendarWeekRowGridWeekdays);
             }
 
-            
             const weeklyPnLCells = row.querySelectorAll(
               '.journalit-dashboard-calendar-weekly-pnl'
             );
@@ -580,7 +540,6 @@ export function applyConsistentGridStructure(): void {
               if (cell && cell.instanceOf(HTMLElement)) {
                 cell.classList.add(CSS_CLASSES.weeklyPnlCell);
 
-                
                 const weekNumber = cell.querySelector(
                   '.journalit-dashboard-calendar-week-number'
                 );
@@ -588,7 +547,6 @@ export function applyConsistentGridStructure(): void {
                   weekNumber.classList.add(CSS_CLASSES.weekNumberPosition);
                 }
 
-                
                 const pnlValue = cell.querySelector(
                   '.journalit-dashboard-calendar-weekly-pnl-value'
                 );
@@ -606,10 +564,8 @@ export function applyConsistentGridStructure(): void {
   }
 }
 
-
 export function applyCalendarCellStyling(): void {
   try {
-    
     const calendarContainers = window.activeDocument.querySelectorAll(
       '.journalit-dashboard-calendar'
     );
@@ -626,16 +582,13 @@ export function applyCalendarCellStyling(): void {
       }
     });
 
-    
     const dayCells = window.activeDocument.querySelectorAll(
       '.journalit-dashboard-calendar-day'
     );
     dayCells.forEach((cell) => {
       if (cell && cell.instanceOf(HTMLElement)) {
-        
         cell.classList.add(CSS_CLASSES.responsiveCell);
 
-        
         const dayNumber = cell.querySelector(
           '.journalit-dashboard-calendar-day-number'
         );
@@ -659,16 +612,13 @@ export function applyCalendarCellStyling(): void {
       }
     });
 
-    
     const weekPnlCells = window.activeDocument.querySelectorAll(
       '.journalit-dashboard-calendar-weekly-pnl'
     );
     weekPnlCells.forEach((cell) => {
       if (cell && cell.instanceOf(HTMLElement)) {
-        
         cell.classList.add(CSS_CLASSES.weeklyPnlRelative);
 
-        
         const weekNumber = cell.querySelector(
           '.journalit-dashboard-calendar-week-number'
         );
@@ -676,7 +626,6 @@ export function applyCalendarCellStyling(): void {
           weekNumber.classList.add(CSS_CLASSES.responsiveWeekNumber);
         }
 
-        
         const weekLabel = cell.querySelector(
           '.journalit-dashboard-calendar-week-total-label'
         );
@@ -684,7 +633,6 @@ export function applyCalendarCellStyling(): void {
           weekLabel.classList.add(CSS_CLASSES.responsiveWeekLabel);
         }
 
-        
         const pnlValue = cell.querySelector(
           '.journalit-dashboard-calendar-week-total-value'
         );
@@ -705,10 +653,8 @@ export function applyCalendarCellStyling(): void {
   }
 }
 
-
 export function setupCalendarResizeObserver(): void {
   try {
-    
     if (typeof ResizeObserver === 'undefined') {
       console.warn(
         'ResizeObserver not supported in this browser. Calendar responsive text might not work.'
@@ -716,7 +662,6 @@ export function setupCalendarResizeObserver(): void {
       return;
     }
 
-    
     if (window.__journalitCalendarResizeObserver) {
       window.__journalitCalendarResizeObserver.disconnect();
     }
@@ -728,19 +673,14 @@ export function setupCalendarResizeObserver(): void {
       { width: number; height: number }
     >();
 
-    
     const resizeObserver = new ResizeObserver((entries) => {
-      
-      
       if (resizeTimeoutId) {
         window.clearTimeout(resizeTimeoutId);
       }
 
       resizeTimeoutId = window.setTimeout(() => {
-        
         entries.forEach((entry) => {
           if (entry.target.instanceOf(HTMLElement)) {
-            
             const rect = entry.contentRect;
             const lastSize = lastCalendarSize.get(entry.target);
 
@@ -749,10 +689,9 @@ export function setupCalendarResizeObserver(): void {
               Math.abs(rect.width - lastSize.width) < 5 &&
               Math.abs(rect.height - lastSize.height) < 5
             ) {
-              return; 
+              return;
             }
 
-            
             lastCalendarSize.set(entry.target, {
               width: rect.width,
               height: rect.height,
@@ -760,15 +699,12 @@ export function setupCalendarResizeObserver(): void {
           }
         });
 
-        
         applyCalendarCellStyling();
-      }, 150); 
+      }, 150);
     });
 
-    
     window.__journalitCalendarResizeObserver = resizeObserver;
 
-    
     const calendars = window.activeDocument.querySelectorAll(
       '.journalit-dashboard-calendar'
     );
@@ -776,18 +712,15 @@ export function setupCalendarResizeObserver(): void {
       resizeObserver.observe(calendar);
     });
 
-    
     const widgets = window.activeDocument.querySelectorAll(
       '.journalit-dashboard-widget'
     );
     widgets.forEach((widget) => {
-      
       if (widget.querySelector('.journalit-dashboard-calendar')) {
         resizeObserver.observe(widget);
       }
     });
 
-    
     const gridItems =
       window.activeDocument.querySelectorAll('.react-grid-item');
     gridItems.forEach((item) => {
@@ -796,7 +729,6 @@ export function setupCalendarResizeObserver(): void {
       }
     });
 
-    
     applyCalendarCellStyling();
     window.setTimeout(applyCalendarCellStyling, 50);
     window.setTimeout(applyCalendarCellStyling, 200);
@@ -805,19 +737,15 @@ export function setupCalendarResizeObserver(): void {
   }
 }
 
-
 export function applyAllCalendarFixes(): void {
   try {
-    
     applyConsistentGridStructure();
     applyCalendarGridFix();
     applyCalendarHeaderFix();
     applyCalendarCellStyling();
 
-    
     window.requestAnimationFrame(() => {
       applyCalendarCellStyling();
-      
       if (!window.__journalitCalendarResizeObserver) {
         setupCalendarResizeObserver();
       }
@@ -826,7 +754,6 @@ export function applyAllCalendarFixes(): void {
     console.error('Error applying calendar style fixes:', error);
   }
 }
-
 
 export function teardownCalendarStyleFixes(): void {
   window.__journalitCalendarResizeObserver?.disconnect();

@@ -16,6 +16,8 @@ import { DropdownSelect } from '../../../shared/DropdownSelect';
 import { Plus, Trash2 } from '../../../shared/icons/ObsidianIcon';
 import { Button } from '../../../ui/Button';
 import { numberValue } from './editorOptions';
+import { Input } from '../../../core/Input';
+import { IconButton } from '../../../ui/IconButton';
 
 interface Props {
   monthlyCostField: React.ReactNode;
@@ -59,7 +61,6 @@ export function formatCostDate(
     String(date.getDate()).padStart(2, '0'),
   ].join('-');
 }
-
 
 export function DatedListHeading({
   title,
@@ -190,28 +191,28 @@ export function PropChallengeCostsEditor({
           </label>
           <label className="journalit-prop-challenge-field">
             <span>{t('account.prop-challenge.costs.note')}</span>
-            <input
+            <Input
+              variant="modal"
               value={cost.note ?? ''}
               disabled={disabled}
-              onChange={(event) =>
+              onChange={(nextValue: string) =>
                 onChange(
                   updatePropChallengeCost(value, {
                     ...cost,
-                    note: event.target.value || undefined,
+                    note: nextValue || undefined,
                   })
                 )
               }
             />
           </label>
-          <button
-            type="button"
-            className="journalit-prop-challenge-cost-remove journalit-icon-button"
-            aria-label={`${t('button.remove')}: ${t(`account.prop-challenge.costs.kind.${cost.kind}`)}`}
+          <IconButton
+            className="journalit-prop-challenge-cost-remove"
+            ariaLabel={`${t('button.remove')}: ${t(`account.prop-challenge.costs.kind.${cost.kind}`)}`}
             disabled={disabled}
             onClick={() => onChange(removePropChallengeCost(value, cost.id))}
           >
             <Trash2 size={16} aria-hidden="true" />
-          </button>
+          </IconButton>
         </div>
       ))}
     </div>

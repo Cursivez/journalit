@@ -9,9 +9,9 @@ import React, {
   useState,
 } from 'react';
 import ToggleSwitch from '../ui/ToggleSwitch';
-import { Notice } from 'obsidian';
 import type JournalitPlugin from '../../main';
 import {
+  normalizeTradeNoteSectionOrder,
   TradeMetricType,
   TradeImageLayout,
   TradeNoteSectionId,
@@ -26,6 +26,16 @@ import { SegmentedControl } from '../shared/SegmentedControl';
 import { FloatingUnsavedChangesBanner } from './FloatingUnsavedChangesBanner';
 import { TradeNoteSectionsPanel } from './TradeNoteSectionsPanel';
 import { Button } from '../ui/Button';
+import { Input } from '../core/Input';
+import { useEditorPreviewSplit } from './useEditorPreviewSplit';
+import {
+  LayoutEditorPanes,
+  LayoutEditorSkeleton,
+  LayoutViewModeToggle,
+} from './LayoutEditorFrame';
+import { useLayoutViewMode } from './useLayoutViewMode';
+import { TradeLayoutPreview } from './TradeLayoutPreview';
+import { notify, notifyError } from '../../utils/notify';
 
 interface TradeTemplateEditorProps {
   plugin: JournalitPlugin;
@@ -33,16 +43,9 @@ interface TradeTemplateEditorProps {
   templateId: string;
   onTemplateChange?: () => void;
   onDirtyStateChange?: (isDirty: boolean) => void;
+  
+  openInEditor?: boolean;
 }
-
-const SECTION_ORDER: TradeNoteSectionId[] = [
-  'images',
-  'metrics',
-  'thesis',
-  'missedReason',
-  'metadata',
-  'reviewButton',
-];
 
 const METRIC_OPTIONS: TradeMetricType[] = [
   'entry',
@@ -114,6 +117,7 @@ const DEFAULT_SECTIONS: TradeTemplate['sections'] = {
     showMistakes: true,
     showTags: true,
     showCustomFields: true,
+    showPlan: true,
   },
   details: {
     show: true,
@@ -129,22 +133,9 @@ const DEFAULT_SECTIONS: TradeTemplate['sections'] = {
   },
   reviewButton: { show: true },
   missedReason: { show: true },
+  planVsExecution: { show: true },
   rating: { show: true },
 };
-
-function normalizeSectionOrder(
-  order: TradeNoteSectionId[] | undefined
-): TradeNoteSectionId[] {
-  const configured = Array.isArray(order) ? order : [];
-  const valid = configured.filter(
-    (sectionId): sectionId is TradeNoteSectionId =>
-      SECTION_ORDER.includes(sectionId)
-  );
-  const missing = SECTION_ORDER.filter(
-    (sectionId) => !valid.includes(sectionId)
-  );
-  return [...valid, ...missing];
-}
 
 function getSectionLabel(sectionId: TradeNoteSectionId): string {
   switch (sectionId) {
@@ -156,6 +147,8 @@ function getSectionLabel(sectionId: TradeNoteSectionId): string {
       return t('template.editor.metrics');
     case 'thesis':
       return t('template.editor.thesis');
+    case 'planVsExecution':
+      return t('planned-trade.vs.title');
     case 'missedReason':
       return t('template.editor.missed-reason');
     case 'metadata':
@@ -213,6 +206,15 @@ function isTradeTemplateAssetType(
   return ASSET_TYPES.some((assetType) => assetType === value);
 }
 
+
+function previewAssetTypeForScope(
+  scope: TradeTemplateLayoutScope,
+  availableAssetTypes: TradeTemplateAssetType[]
+): TradeTemplateAssetType {
+  if (isTradeTemplateAssetType(scope)) return scope;
+  return availableAssetTypes[0] ?? 'stock';
+}
+
 function getLayoutScopeLabel(scope: TradeTemplateLayoutScope): string {
   return scope === 'default'
     ? t('template.editor.other-asset-types')
@@ -243,6 +245,10 @@ function mergeSections(
     missedReason: {
       show: base.missedReason?.show ?? true,
       ...overrides?.missedReason,
+    },
+    planVsExecution: {
+      show: base.planVsExecution?.show ?? true,
+      ...overrides?.planVsExecution,
     },
     rating: {
       show: base.rating?.show ?? true,
@@ -353,14 +359,13 @@ const LayoutScopePanel: React.FC<{
               {isAddingAssetScope && (
                 <div className="template-layout-scope-menu">
                   {availableAssetTypes.map((assetType) => (
-                    <button
+                    <Button
                       key={assetType}
-                      type="button"
-                      className="journalit-button template-layout-scope-menu-item"
+                      className="template-layout-scope-menu-item"
                       onClick={() => addAssetScope(assetType)}
                     >
                       {getAssetTypeLabel(assetType)}
-                    </button>
+                    </Button>
                   ))}
                 </div>
               )}
@@ -372,26 +377,24 @@ const LayoutScopePanel: React.FC<{
     {configuredAssetTypes.length > 0 && (
       <div className="template-layout-scope-bar" role="tablist">
         <div className="template-layout-scope-tabs">
-          <button
-            type="button"
+          <Button
             role="tab"
             aria-selected={selectedScope === 'default'}
-            className={`journalit-button template-layout-scope-tab is-first${selectedScope === 'default' ? ' is-active' : ''}`}
+            className={`template-layout-scope-tab is-first${selectedScope === 'default' ? ' is-active' : ''}`}
             onClick={() => setSelectedScope('default')}
           >
             {t('template.editor.other-asset-types')}
-          </button>
+          </Button>
           {configuredAssetTypes.map((assetType, index) => (
-            <button
+            <Button
               key={assetType}
-              type="button"
               role="tab"
               aria-selected={selectedScope === assetType}
-              className={`journalit-button template-layout-scope-tab${index === configuredAssetTypes.length - 1 ? ' is-last' : ''}${selectedScope === assetType ? ' is-active' : ''}`}
+              className={`template-layout-scope-tab${index === configuredAssetTypes.length - 1 ? ' is-last' : ''}${selectedScope === assetType ? ' is-active' : ''}`}
               onClick={() => setSelectedScope(assetType)}
             >
               {getAssetTypeLabel(assetType)}
-            </button>
+            </Button>
           ))}
         </div>
       </div>
@@ -472,6 +475,18 @@ const SectionVisibilityPanel: React.FC<{
         checked={sections.details.showThesis !== false}
         onChange={(checked) =>
           updateSection('details', { showThesis: checked })
+        }
+        disabled={!canEdit}
+      />
+    </SectionRow>
+    <SectionRow
+      label={t('planned-trade.vs.title')}
+      description={t('planned-trade.vs.desc')}
+    >
+      <ToggleSwitch
+        checked={sections.planVsExecution?.show !== false}
+        onChange={(checked) =>
+          updateSection('planVsExecution', { show: checked })
         }
         disabled={!canEdit}
       />
@@ -582,6 +597,13 @@ const MetadataRowsPanel: React.FC<{
         disabled={!canEdit}
       />
     </SectionRow>
+    <SectionRow label={t('planned-trade.plan')}>
+      <ToggleSwitch
+        checked={metadata.showPlan !== false}
+        onChange={(checked) => updateMetadata({ showPlan: checked })}
+        disabled={!canEdit}
+      />
+    </SectionRow>
     <SectionRow
       label={t('template.editor.custom-fields')}
       description={t('template.editor.custom-fields-desc', {
@@ -630,7 +652,7 @@ function resolveActiveTradeLayout(
   activeSectionOrder: TradeNoteSectionId[];
 } {
   const sections = getSections(template);
-  const sectionOrder = normalizeSectionOrder(template.sectionOrder);
+  const sectionOrder = normalizeTradeNoteSectionOrder(template.sectionOrder);
   if (!isTradeTemplateAssetType(scope)) {
     return { activeSections: sections, activeSectionOrder: sectionOrder };
   }
@@ -644,7 +666,7 @@ function resolveActiveTradeLayout(
       defaultAssetSections,
       assetOverride?.sections
     ),
-    activeSectionOrder: normalizeSectionOrder(
+    activeSectionOrder: normalizeTradeNoteSectionOrder(
       assetOverride?.sectionOrder ?? assetDefault?.sectionOrder ?? sectionOrder
     ),
   };
@@ -674,12 +696,12 @@ const TradeTemplateTitle: React.FC<{
   return (
     <>
       {isEditingName && canEdit ? (
-        <input
+        <Input
           aria-label={t('templateEditor.field.template-name')}
           ref={nameInputRef}
           type="text"
           value={name}
-          onChange={(event) => onNameChange(event.target.value)}
+          onChange={onNameChange}
           onBlur={() => onEditingNameChange(false)}
           className="template-editor-title-input"
         />
@@ -718,7 +740,10 @@ export const TradeTemplateEditor: React.FC<TradeTemplateEditorProps> = ({
   templateId,
   onTemplateChange,
   onDirtyStateChange,
+  openInEditor = false,
 }) => {
+  const split = useEditorPreviewSplit();
+  const [viewMode, setViewMode] = useLayoutViewMode(templateId, openInEditor);
   const [savedTemplate, setSavedTemplate] = useState<TradeTemplate | null>(
     null
   );
@@ -743,7 +768,7 @@ export const TradeTemplateEditor: React.FC<TradeTemplateEditorProps> = ({
     if (!loaded) return;
     const normalized = {
       ...loaded,
-      sectionOrder: normalizeSectionOrder(loaded.sectionOrder),
+      sectionOrder: normalizeTradeNoteSectionOrder(loaded.sectionOrder),
       sections: getSections(loaded),
     };
     setSavedTemplate(normalized);
@@ -802,7 +827,7 @@ export const TradeTemplateEditor: React.FC<TradeTemplateEditorProps> = ({
   const moveBaseSection = useCallback(
     (sectionId: TradeNoteSectionId, direction: -1 | 1) => {
       updateTemplate((template) => {
-        const order = normalizeSectionOrder(template.sectionOrder);
+        const order = normalizeTradeNoteSectionOrder(template.sectionOrder);
         const index = order.indexOf(sectionId);
         const nextIndex = index + direction;
         if (index < 0 || nextIndex < 0 || nextIndex >= order.length)
@@ -830,7 +855,7 @@ export const TradeTemplateEditor: React.FC<TradeTemplateEditorProps> = ({
         );
         const assetOverrides = { ...(template.assetOverrides ?? {}) };
         const currentOverride = assetOverrides[assetType] ?? {
-          sectionOrder: normalizeSectionOrder(
+          sectionOrder: normalizeTradeNoteSectionOrder(
             template.assetDefaults?.[assetType]?.sectionOrder ??
               template.sectionOrder
           ),
@@ -868,7 +893,7 @@ export const TradeTemplateEditor: React.FC<TradeTemplateEditorProps> = ({
           baseSections,
           template.assetDefaults?.[assetType]?.sections
         );
-        const order = normalizeSectionOrder(
+        const order = normalizeTradeNoteSectionOrder(
           template.assetOverrides?.[assetType]?.sectionOrder ??
             template.assetDefaults?.[assetType]?.sectionOrder ??
             template.sectionOrder
@@ -911,7 +936,7 @@ export const TradeTemplateEditor: React.FC<TradeTemplateEditorProps> = ({
           assetOverrides: {
             ...(template.assetOverrides ?? {}),
             [assetType]: {
-              sectionOrder: normalizeSectionOrder(
+              sectionOrder: normalizeTradeNoteSectionOrder(
                 template.assetDefaults?.[assetType]?.sectionOrder ??
                   template.sectionOrder
               ),
@@ -940,7 +965,9 @@ export const TradeTemplateEditor: React.FC<TradeTemplateEditorProps> = ({
     try {
       await tradeTemplateService.updateTemplate(editingTemplate.id, {
         name: editingTemplate.name,
-        sectionOrder: normalizeSectionOrder(editingTemplate.sectionOrder),
+        sectionOrder: normalizeTradeNoteSectionOrder(
+          editingTemplate.sectionOrder
+        ),
         assetDefaults: editingTemplate.assetDefaults,
         sections: getSections(editingTemplate),
         assetOverrides: editingTemplate.assetOverrides,
@@ -948,14 +975,10 @@ export const TradeTemplateEditor: React.FC<TradeTemplateEditorProps> = ({
       });
       loadTemplate();
       onTemplateChange?.();
-      new Notice(t('notice.template-saved'));
+      notify(t('notice.template-saved'));
     } catch (error) {
       console.error('Failed to save trade template:', error);
-      new Notice(
-        error instanceof Error
-          ? error.message
-          : t('notice.error.switch-template-generic')
-      );
+      notifyError(t('notice.error.template-save-failed'), error);
     }
   }, [editingTemplate, tradeTemplateService, loadTemplate, onTemplateChange]);
 
@@ -965,9 +988,11 @@ export const TradeTemplateEditor: React.FC<TradeTemplateEditorProps> = ({
 
   if (!editingTemplate) {
     return (
-      <div className="template-editor-loading">
-        {t('template.editor.loading')}
-      </div>
+      <LayoutEditorSkeleton
+        split={split}
+        viewMode={viewMode}
+        onViewModeChange={setViewMode}
+      />
     );
   }
 
@@ -1009,10 +1034,14 @@ export const TradeTemplateEditor: React.FC<TradeTemplateEditorProps> = ({
   return (
     <div
       className={`template-editor-root${showUnsavedBanner ? ' template-editor-root--has-floating-unsaved' : ''}`}
+      ref={split.rootRef}
     >
       
       <div className="template-editor-topbar">
-        <div className="template-editor-topbar-group template-editor-topbar-group--tight">
+        <div className="template-editor-topbar-group">
+          {!split.isSplit && (
+            <LayoutViewModeToggle value={viewMode} onChange={setViewMode} />
+          )}
           <TradeTemplateTitle
             name={editingTemplate.name}
             isBuiltIn={editingTemplate.isBuiltIn}
@@ -1029,82 +1058,95 @@ export const TradeTemplateEditor: React.FC<TradeTemplateEditorProps> = ({
         </div>
       </div>
 
-      <div className="template-editor-canvas template-editor-canvas-container">
-        <div className="template-editor-content">
-          {editingTemplate.isBuiltIn && (
-            <div className="template-editor-notice template-editor-notice--warning">
-              <span>{t('template.editor.built-in-notice')}</span>
-            </div>
-          )}
+      <LayoutEditorPanes
+        split={split}
+        viewMode={viewMode}
+        preview={
+          <TradeLayoutPreview
+            template={editingTemplate}
+            assetType={previewAssetTypeForScope(
+              selectedScope,
+              availableAssetTypes
+            )}
+          />
+        }
+        editor={
+          <div className="template-editor-content">
+            {editingTemplate.isBuiltIn && (
+              <div className="template-editor-notice template-editor-notice--warning">
+                <span>{t('template.editor.built-in-notice')}</span>
+              </div>
+            )}
 
-          <div className="template-trade-note-customization-surface">
-            <LayoutScopePanel
-              selectedScope={selectedScope}
-              setSelectedScope={(scope) =>
-                dispatchUiState({ type: 'setSelectedScope', value: scope })
-              }
-              configuredAssetTypes={configuredAssetTypes}
-              availableAssetTypes={availableAssetTypes}
-              canEdit={canEdit}
-              isAddingAssetScope={isAddingAssetScope}
-              setIsAddingAssetScope={(isAdding) =>
-                dispatchUiState({
-                  type: 'setAddingAssetScope',
-                  value: isAdding,
-                })
-              }
-              addAssetScope={addAssetScope}
-              canRemoveSelectedAssetScope={
-                canEdit && isTradeTemplateAssetType(selectedScope)
-              }
-              removeSelectedAssetScope={removeSelectedAssetScope}
-            />
-
-            <div className="template-editor-panel">
-              <SectionOrderControls
-                order={activeSectionOrder}
+            <div className="template-trade-note-customization-surface">
+              <LayoutScopePanel
+                selectedScope={selectedScope}
+                setSelectedScope={(scope) =>
+                  dispatchUiState({ type: 'setSelectedScope', value: scope })
+                }
+                configuredAssetTypes={configuredAssetTypes}
+                availableAssetTypes={availableAssetTypes}
                 canEdit={canEdit}
-                onMove={moveActiveSection}
+                isAddingAssetScope={isAddingAssetScope}
+                setIsAddingAssetScope={(isAdding) =>
+                  dispatchUiState({
+                    type: 'setAddingAssetScope',
+                    value: isAdding,
+                  })
+                }
+                addAssetScope={addAssetScope}
+                canRemoveSelectedAssetScope={
+                  canEdit && isTradeTemplateAssetType(selectedScope)
+                }
+                removeSelectedAssetScope={removeSelectedAssetScope}
+              />
+
+              <div className="template-editor-panel">
+                <SectionOrderControls
+                  order={activeSectionOrder}
+                  canEdit={canEdit}
+                  onMove={moveActiveSection}
+                />
+              </div>
+
+              <SectionVisibilityPanel
+                canEdit={canEdit}
+                sections={activeSections}
+                updateSection={updateActiveSection}
+              />
+
+              <MetricCardsPanel
+                canEdit={canEdit}
+                metrics={activeSections.details.metrics}
+                updateMetrics={(metrics) =>
+                  updateActiveSection('details', { metrics })
+                }
+              />
+
+              <MetadataRowsPanel
+                canEdit={canEdit}
+                metadata={activeSections.metadata}
+                customFieldCount={customFields.length}
+                updateMetadata={(updates) =>
+                  updateActiveSection('metadata', updates)
+                }
+              />
+
+              <TradeNoteSectionsPanel
+                canEdit={canEdit}
+                sections={editingTemplate.noteSections ?? []}
+                onChange={(noteSections) =>
+                  updateTemplate((template) => ({
+                    ...template,
+                    noteSections:
+                      noteSections.length > 0 ? noteSections : undefined,
+                  }))
+                }
               />
             </div>
-
-            <SectionVisibilityPanel
-              canEdit={canEdit}
-              sections={activeSections}
-              updateSection={updateActiveSection}
-            />
-
-            <MetricCardsPanel
-              canEdit={canEdit}
-              metrics={activeSections.details.metrics}
-              updateMetrics={(metrics) =>
-                updateActiveSection('details', { metrics })
-              }
-            />
-
-            <MetadataRowsPanel
-              canEdit={canEdit}
-              metadata={activeSections.metadata}
-              customFieldCount={customFields.length}
-              updateMetadata={(updates) =>
-                updateActiveSection('metadata', updates)
-              }
-            />
-
-            <TradeNoteSectionsPanel
-              canEdit={canEdit}
-              sections={editingTemplate.noteSections ?? []}
-              onChange={(noteSections) =>
-                updateTemplate((template) => ({
-                  ...template,
-                  noteSections:
-                    noteSections.length > 0 ? noteSections : undefined,
-                }))
-              }
-            />
           </div>
-        </div>
-      </div>
+        }
+      />
 
       
       {showUnsavedBanner && (

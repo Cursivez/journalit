@@ -1,5 +1,3 @@
-
-
 import React from 'react';
 import { WorkspaceLeaf } from 'obsidian';
 import { ReactView } from './ReactView';
@@ -12,12 +10,10 @@ import { t } from '../lang/helpers';
 
 export const TEMPLATE_BUILDER_VIEW_TYPE = 'journalit-template-builder-view';
 
-
 export type TemplateBuilderSelectionRequest = Selection & {
   type: 'template';
   templateType: ReviewTemplateType;
 };
-
 
 export interface TemplateBuilderExternalSelection {
   requestId: number;
@@ -60,7 +56,6 @@ export class TemplateBuilderView extends ReactView {
     }
   }
 
-  
   public requestSelection(selection: TemplateBuilderSelectionRequest): void {
     this.externalSelectionRequests += 1;
     this.externalSelection = {

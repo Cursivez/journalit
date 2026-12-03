@@ -1,11 +1,12 @@
 import { logger } from '../utils/logger';
 
 
-import { Notice, App } from 'obsidian';
+import { App } from 'obsidian';
 import JournalitPlugin from '../main';
 import {
   JournalitSettings,
   DEFAULT_SETTINGS,
+  getBuiltInReviewLayoutEdition,
   resolveTradeFormLayoutSettings,
 } from './types';
 import { t } from '../lang/helpers';
@@ -20,6 +21,7 @@ import { normalizeHomeBackgroundImagePath } from '../components/home/homeBackgro
 import { normalizeHomeWidgetOpacity } from './homeWidgetOpacity';
 import { normalizeExpectancyBenchmark } from './expectancyBenchmark';
 import { migrateSettingsSchema } from './settingsSchema';
+import { notify, notifyError } from '../utils/notify';
 
 type KeyOmissionPredicate = (key: string, isRoot: boolean) => boolean;
 
@@ -124,10 +126,10 @@ export class SettingsExporter {
         URL.revokeObjectURL(url);
       }
 
-      new Notice(t('notice.settings-exported', { filename }), 5000);
+      notify(t('notice.settings-exported', { filename }));
     } catch (error) {
       console.error('Failed to export settings:', error);
-      new Notice(t('notice.error.export-settings'), 5000);
+      notifyError(t('notice.error.export-settings'));
     }
   }
 
@@ -230,20 +232,12 @@ export class SettingsExporter {
       });
 
       const exportVersion = importData._version ?? 'unknown';
-      new Notice(
-        t('notice.settings-imported', { version: exportVersion }),
-        10000
-      );
+      notify(t('notice.settings-imported', { version: exportVersion }), 'long');
 
       return true;
     } catch (error) {
       console.error('Failed to import settings:', error);
-      new Notice(
-        t('notice.error.import-settings', {
-          error: error instanceof Error ? error.message : String(error),
-        }),
-        5000
-      );
+      notifyError(t('notice.error.import-settings'), error);
       return false;
     }
   }
@@ -347,7 +341,14 @@ export class SettingsExporter {
       
       BackendSecretStorage.clearAuthToken(this.plugin);
       BackendSecretStorage.clearFTPPassword(this.plugin);
-      this.plugin.settings = cloneDefaultSettings();
+      const builtInLayoutEdition = getBuiltInReviewLayoutEdition(
+        this.plugin.settings
+      );
+      const defaults = cloneDefaultSettings();
+      if (defaults.reviewV2) {
+        defaults.reviewV2.builtInLayoutEdition = builtInLayoutEdition;
+      }
+      this.plugin.settings = defaults;
       await this.plugin.saveSettings();
 
       
@@ -364,11 +365,11 @@ export class SettingsExporter {
       const noticeMsg = backupCreated
         ? t('notice.settings-reset-with-backup')
         : t('notice.settings-reset-no-backup');
-      new Notice(noticeMsg, 10000);
+      notify(noticeMsg, 'long');
       return true;
     } catch (error) {
       console.error('Failed to reset settings:', error);
-      new Notice(t('notice.error.reset-settings'), 5000);
+      notifyError(t('notice.error.reset-settings'));
       return false;
     }
   }

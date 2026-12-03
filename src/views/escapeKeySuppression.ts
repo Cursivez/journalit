@@ -2,7 +2,6 @@
 
 import { OPEN_FULLSCREEN_PORTAL_SELECTORS } from '../components/image/fullscreenPortalPresence';
 
-
 export const ESCAPE_DELEGATE_ATTRIBUTE = 'data-journalit-escape-delegate';
 
 const ESCAPE_DELEGATED_SURFACE_SELECTOR = [
@@ -32,8 +31,6 @@ export function hasDelegatedEscapeSurface(
   excludedSurface: Element | null = null,
   eventPath: EventTarget[] = []
 ): boolean {
-  
-  
   const ElementCtor = viewDocument.defaultView?.Element ?? Element;
   for (const target of eventPath) {
     if (

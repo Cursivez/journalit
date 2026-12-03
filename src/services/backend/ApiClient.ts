@@ -1,9 +1,8 @@
-
-
 import { safeString } from '../../utils/safeString';
 import { ErrorHandler, ErrorContext } from '../../utils/errorHandler';
 import { ApiError } from '../../types/errors';
 import { getPluginInstance } from '../../utils/pluginContext';
+import { internalBackend } from '../../config/internalBackend';
 import { BackendHttpClient } from './BackendHttpClient';
 import {
   DemoSyncGate,
@@ -11,10 +10,14 @@ import {
 } from '../../demo/DemoSyncGate';
 
 const DEFAULT_BACKEND_SERVER_URL = 'https://api.journalit.co';
-const APPROVED_BACKEND_HOSTS = new Set([
-  'api.journalit.co',
-  'stg-api.journalit.co',
-]);
+const PRODUCTION_BACKEND_HOST = 'api.journalit.co';
+
+function isApprovedJournalitHost(hostname: string): boolean {
+  return (
+    hostname === PRODUCTION_BACKEND_HOST ||
+    hostname === internalBackend()?.apiHostname
+  );
+}
 
 function isLoopbackBackendHost(hostname: string): boolean {
   return (
@@ -31,7 +34,7 @@ function normalizeBackendServerUrl(value: unknown): string {
     const parsedUrl = new URL(value.trim());
     const approvedJournalitHost =
       parsedUrl.protocol === 'https:' &&
-      APPROVED_BACKEND_HOSTS.has(parsedUrl.hostname);
+      isApprovedJournalitHost(parsedUrl.hostname);
     const approvedLocalDevelopmentHost =
       (parsedUrl.protocol === 'https:' || parsedUrl.protocol === 'http:') &&
       isLoopbackBackendHost(parsedUrl.hostname);
@@ -116,7 +119,6 @@ function parseErrorContext(error: unknown, context: string): ErrorContext {
   };
 }
 
-
 function getBackendServerUrl(): string {
   try {
     const plugin = getPluginInstance();
@@ -130,13 +132,9 @@ function getBackendServerUrl(): string {
   return DEFAULT_BACKEND_SERVER_URL;
 }
 
-
-
 export type SyncResponseStatus =
   | 'success'
-  
   | 'partial'
-  
   | 'cancelled'
   | 'not-entitled'
   | 'entitlement-unverified';
@@ -171,7 +169,7 @@ export interface Trade {
   mt_account_display_name?: string;
   mt_account_number?: string;
   symbol: string;
-  direction: string; 
+  direction: string;
   entry_time: string;
   exit_time?: string;
   entry_price: number;
@@ -197,33 +195,29 @@ export interface Trade {
   stop_loss?: number | null;
   take_profit?: number | null;
   swap?: number;
-  fees?: number; 
+  fees?: number;
   rebate?: number;
   mt_comment?: string;
-  currency?: string; 
+  currency?: string;
   brokerBaseCurrencyPnl?: number;
   brokerBaseCurrency?: string;
   brokerBaseCurrencyPnlSource?: string;
-  status: string; 
+  status: string;
   entries?: Array<{ time: string; price: number; size: number }>;
   exits?: Array<{ time: string; price: number; size: number }>;
   dividends?: Array<{ time: string; amount: number }>;
 
-  
   assetType?: 'forex' | 'stock' | 'options' | 'futures' | 'crypto';
 
-  
   strikePrice?: number;
   expirationDate?: string;
   optionType?: 'call' | 'put';
   contractSize?: number;
 
-  
   dollarPerPoint?: number;
   tickSize?: number;
   tickValue?: number;
 
-  
   lotSize?: number;
   pipValue?: number;
   pipSize?: number;
@@ -239,7 +233,6 @@ export interface TradesResponse {
   };
 }
 
-
 interface QueuedRequest<T> {
   url: string;
   options: RequestInit;
@@ -248,14 +241,10 @@ interface QueuedRequest<T> {
   resolve: (value: T | null) => void;
   reject: (error: unknown) => void;
   retryCount: number;
-  
   authRefreshAttempted: boolean;
-  priority: number; 
-  
+  priority: number;
   suppressPremiumRequiredEvent?: boolean;
-  
   throwOnPremiumRequired?: boolean;
-  
   propagateErrors?: boolean;
   acceptedStatuses?: readonly number[];
   maxRetryAttempts?: number;
@@ -296,30 +285,25 @@ export class AuthenticationRefreshUnavailableError extends Error {
   }
 }
 
-
 export class ApiClient {
   private static readonly AUTH_FAILURE_EVENT = 'journalit:auth-failed';
-  
 
   private static requestQueue: QueuedRequest<unknown>[] = [];
   private static activeRequests = 0;
   private static readonly MAX_CONCURRENT_REQUESTS = 3;
-  private static readonly RATE_LIMIT_DELAY_MS = 200; 
+  private static readonly RATE_LIMIT_DELAY_MS = 200;
   private static lastRequestTime = 0;
   private static isProcessingQueue = false;
 
-  
   private static readonly MAX_RETRY_ATTEMPTS = 3;
-  private static readonly RETRY_DELAY_BASE_MS = 1000; 
+  private static readonly RETRY_DELAY_BASE_MS = 1000;
 
-  
   private static responseCache = new Map<
     string,
     { data: unknown; timestamp: number }
   >();
-  private static readonly CACHE_TTL_MS = 5 * 60 * 1000; 
+  private static readonly CACHE_TTL_MS = 5 * 60 * 1000;
 
-  
   private static authToken: string | null = null;
   private static authSessionVersion = 0;
   private static readonly authSessionListeners = new Set<() => void>();
@@ -330,7 +314,6 @@ export class ApiClient {
     accessToken: string;
   } | null = null;
 
-  
   static setAuthToken(token: string | null): void {
     const sessionChanged = this.authToken !== token;
     if (sessionChanged) {
@@ -404,7 +387,6 @@ export class ApiClient {
       : 'unavailable';
   }
 
-  
   static getAuthToken(): string | null {
     return this.authToken;
   }
@@ -420,9 +402,7 @@ export class ApiClient {
     };
   }
 
-  
   private static requiresAuth(url: string): boolean {
-    
     const authEndpoints = [
       '/api/v1/trades',
       '/api/v1/mt-accounts',
@@ -441,7 +421,6 @@ export class ApiClient {
     return authEndpoints.some((endpoint) => url.includes(endpoint));
   }
 
-  
   private static getHeaders(
     providedHeaders: Record<string, string> = {}
   ): Record<string, string> {
@@ -453,9 +432,6 @@ export class ApiClient {
       ...providedHeaders,
     };
 
-    
-    
-    
     if (endpointRequiresAuth) {
       for (const headerName of Object.keys(headers)) {
         if (headerName.toLowerCase() === 'authorization') {
@@ -464,18 +440,15 @@ export class ApiClient {
       }
     }
 
-    
     if (this.authToken && endpointRequiresAuth) {
       headers['Authorization'] = `Bearer ${this.authToken}`;
     }
 
-    
     delete headers['x-endpoint'];
 
     return headers;
   }
 
-  
   static async makeRequest<T>(
     url: string,
     options: RequestInit = {},
@@ -485,7 +458,6 @@ export class ApiClient {
   ): Promise<T | null> {
     DemoSyncGate.assertNetworkAllowed();
 
-    
     if (options.method === 'GET' || !options.method) {
       const cached = this.getCachedResponse<T>(url);
       if (cached !== null) {
@@ -498,7 +470,6 @@ export class ApiClient {
       headers: normalizeRequestHeaders(options.headers),
     };
 
-    
     return new Promise((resolve, reject) => {
       const queueItem: QueuedRequest<T> = {
         url,
@@ -519,16 +490,14 @@ export class ApiClient {
       };
 
       this.requestQueue.push(queueItem);
-      this.requestQueue.sort((a, b) => b.priority - a.priority); 
+      this.requestQueue.sort((a, b) => b.priority - a.priority);
 
-      
       if (!this.isProcessingQueue) {
         void this.processQueue();
       }
     });
   }
 
-  
   private static async processQueue(): Promise<void> {
     if (this.isProcessingQueue) return;
     this.isProcessingQueue = true;
@@ -537,7 +506,6 @@ export class ApiClient {
       this.requestQueue.length > 0 &&
       this.activeRequests < this.MAX_CONCURRENT_REQUESTS
     ) {
-      
       const now = Date.now();
       const timeSinceLastRequest = now - this.lastRequestTime;
       if (timeSinceLastRequest < this.RATE_LIMIT_DELAY_MS) {
@@ -555,10 +523,8 @@ export class ApiClient {
       this.activeRequests++;
       this.lastRequestTime = Date.now();
 
-      
       void this.executeRequest(request).finally(() => {
         this.activeRequests--;
-        
         if (this.requestQueue.length > 0) {
           void this.processQueue();
         }
@@ -568,7 +534,6 @@ export class ApiClient {
     this.isProcessingQueue = false;
   }
 
-  
   private static async executeRequest<T>(
     request: QueuedRequest<T>
   ): Promise<void> {
@@ -604,23 +569,18 @@ export class ApiClient {
       });
 
       
-      
-      
-      
       const getHeader = (
         headers: Record<string, string> | undefined,
         name: string
       ): string | undefined => {
         if (!headers) return undefined;
 
-        
         const direct =
           headers[name] ??
           headers[name.toLowerCase()] ??
           headers[name.toUpperCase()];
         if (direct !== undefined) return direct;
 
-        
         const key = Object.keys(headers).find(
           (k) => k.toLowerCase() === name.toLowerCase()
         );
@@ -639,7 +599,6 @@ export class ApiClient {
         (response.status < 200 || response.status >= 300) &&
         !acceptedStatus
       ) {
-        
         if (
           (response.status === 429 || response.status >= 500) &&
           request.retryCount <
@@ -649,9 +608,7 @@ export class ApiClient {
           return;
         }
 
-        
         if (response.status === 402) {
-          
           if (request.throwOnPremiumRequired) {
             const errorContext: ErrorContext = {
               operation: request.context,
@@ -668,7 +625,6 @@ export class ApiClient {
             );
           }
 
-          
           if (!request.suppressPremiumRequiredEvent) {
             window.dispatchEvent(
               new CustomEvent('journalit:premium-required', {
@@ -680,12 +636,10 @@ export class ApiClient {
             );
           }
 
-          
           request.resolve(null);
           return;
         }
 
-        
         const contentTypeHeader = getHeader(response.headers, 'content-type');
         const responseBody: unknown = contentTypeHeader?.includes(
           'application/json'
@@ -739,19 +693,14 @@ export class ApiClient {
         );
       }
 
-      
       let data: T | null = null;
       const contentLengthHeader = getHeader(response.headers, 'content-length');
       if (response.status !== 204 && contentLengthHeader !== '0') {
         const contentType = getHeader(response.headers, 'content-type');
         if (contentType && contentType.includes('application/json')) {
           try {
-            
-            
-            
             data = response.json as T;
           } catch (jsonError) {
-            
             console.warn(
               'Failed to parse JSON response, treating as empty:',
               jsonError
@@ -761,7 +710,6 @@ export class ApiClient {
         }
       }
 
-      
       if (
         response.status !== 304 &&
         (request.options.method === 'GET' || !request.options.method)
@@ -775,7 +723,6 @@ export class ApiClient {
         request.reject(error);
         return;
       }
-      
       if (
         (error instanceof Error &&
           error.message?.includes('API Error: 400') &&
@@ -791,7 +738,6 @@ export class ApiClient {
         return;
       }
 
-      
       if (
         request.context.toLowerCase().includes('device flow') ||
         request.context.toLowerCase().includes('poll device')
@@ -800,13 +746,11 @@ export class ApiClient {
         return;
       }
 
-      
       if (request.propagateErrors) {
         request.reject(error);
         return;
       }
 
-      
       if (
         request.retryCount <
           (request.maxRetryAttempts ?? this.MAX_RETRY_ATTEMPTS) &&
@@ -821,7 +765,6 @@ export class ApiClient {
     }
   }
 
-  
   private static async retryRequest<T>(
     request: QueuedRequest<T>,
     requestAuthToken: string | null
@@ -845,8 +788,7 @@ export class ApiClient {
       }
     }
 
-    
-    request.priority += 10; 
+    request.priority += 10;
     this.requestQueue.unshift(request);
 
     if (!this.isProcessingQueue) {
@@ -854,7 +796,6 @@ export class ApiClient {
     }
   }
 
-  
   private static getCachedResponse<T>(url: string): T | null {
     const cached = this.responseCache.get(url);
     if (!cached) return null;
@@ -865,12 +806,8 @@ export class ApiClient {
       return null;
     }
 
-    
-    
     return cached.data as T;
   }
-
-  
 
   private static setCachedResponse(url: string, data: unknown): void {
     this.responseCache.set(url, {
@@ -878,9 +815,7 @@ export class ApiClient {
       timestamp: Date.now(),
     });
 
-    
     if (this.responseCache.size > 100) {
-      
       const entries = Array.from(this.responseCache.entries()).sort(
         (a, b) => a[1].timestamp - b[1].timestamp
       );
@@ -891,11 +826,9 @@ export class ApiClient {
     }
   }
 
-  
   private static handleError(error: unknown, context: string): null {
     const errorContext = parseErrorContext(error, context);
 
-    
     ErrorHandler.handleError(error, errorContext);
     return null;
   }
@@ -963,7 +896,6 @@ export class ApiClient {
     this.requestQueue = retainedRequests;
   }
 
-  
   static async checkHealth(): Promise<boolean> {
     if (DemoSyncGate.isActive()) return false;
     try {
@@ -978,8 +910,6 @@ export class ApiClient {
       return false;
     }
   }
-
-  
 
   static buildUrl(path: string, params?: Record<string, unknown>): string {
     const url = new URL(path, `${getBackendServerUrl()}/`);
@@ -999,9 +929,7 @@ export class ApiClient {
     return new URL(normalizeBackendServerUrl(value)).origin;
   }
 
-  
   static clearQueue(): void {
-    
     this.requestQueue.forEach((request) => {
       request.reject(new Error('Request queue cleared'));
     });
@@ -1009,7 +937,6 @@ export class ApiClient {
     this.isProcessingQueue = false;
   }
 
-  
   static getQueueStatus(): {
     queueLength: number;
     activeRequests: number;
@@ -1022,12 +949,10 @@ export class ApiClient {
     };
   }
 
-  
   static clearCache(): void {
     this.responseCache.clear();
   }
 
-  
   static invalidateCache(urlPattern: string | RegExp): void {
     const pattern =
       typeof urlPattern === 'string'

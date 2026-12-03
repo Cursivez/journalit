@@ -2,7 +2,6 @@ import React from 'react';
 import { useDisplayFormatter } from '../../hooks/useDisplayPolicy';
 import { tPlural } from '../../lang/helpers';
 
-
 export function formatSetupTradeCount(
   count: number,
   formatCount: (count: number) => string = String

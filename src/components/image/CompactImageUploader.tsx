@@ -1,14 +1,14 @@
-
-
 import React, { useState, useRef, useCallback, useId } from 'react';
-import { Notice } from 'obsidian';
 import { FolderOpen, ClipboardPaste } from '../shared/icons/ObsidianIcon';
 import { t } from '../../lang/helpers';
+import { Input } from '../core/Input';
+import { IconButton } from '../ui/IconButton';
 import { PasteManager } from '../../utils/PasteManager';
 import { getApp } from '../../utils/obsidian';
 import { resolveImageInput } from '../../utils/imageMediaUtils';
 import { readClipboardText } from '../../utils/clipboard';
 import { shareCaptureExcludeProps } from '../../services/share/brandedCapture';
+import { notify } from '../../utils/notify';
 
 const SUPPORTED_MEDIA_FILE_EXTENSION_PATTERN =
   /\.(?:jpe?g|png|gif|bmp|webp|svg|mp4|webm|mov|m4v|ogv|ogg|3gp|mkv)$/i;
@@ -21,23 +21,14 @@ function isSupportedCompactMediaFile(file: File): boolean {
 }
 
 interface CompactImageUploaderProps {
-  
   onImageAdded: (imagePath: string) => void | Promise<void>;
-  
   onMultipleImagesAdded?: (imagePaths: string[]) => void | Promise<void>;
-  
   saveImageFunction?: (file: File) => Promise<string>;
-  
   multiple?: boolean;
-  
   maxFiles?: number;
-  
   className?: string;
-  
   placeholder?: string;
-  
   disabled?: boolean;
-  
   sourcePath?: string;
 }
 
@@ -58,8 +49,6 @@ function useCompactImageUploaderModel({
   | 'sourcePath'
 >) {
   const [urlInput, setUrlInput] = useState('');
-  
-  
   const [error, setError] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
@@ -67,7 +56,6 @@ function useCompactImageUploaderModel({
   const containerRef = useRef<HTMLDivElement>(null);
   const dragCounter = useRef(0);
 
-  
   const addMediaPaths = useCallback(
     async (paths: string[]): Promise<boolean> => {
       if (paths.length === 0) return false;
@@ -86,36 +74,34 @@ function useCompactImageUploaderModel({
     [onImageAdded, onMultipleImagesAdded]
   );
 
-  
   const handleUrlSubmit = useCallback(async () => {
     const url = urlInput.trim();
-    if (!url) return;
+    if (!url || isProcessing) return;
 
-    let finalUrl: string;
-    try {
-      finalUrl = resolveImageInput(getApp(), url, sourcePath);
-    } catch {
-      
-      
-      setError(t('image.uploader.error-invalid-url'));
-      return;
-    }
-
-    
-    
+    setIsProcessing(true);
     setError(null);
-    setUrlInput('');
-    if (!(await addMediaPaths([finalUrl]))) {
-      setUrlInput((current) => current || url);
+    try {
+      let path: string;
+      try {
+        path = await resolveImageInput(getApp(), url, sourcePath);
+      } catch {
+        setError(t('image.uploader.error-invalid-url'));
+        return;
+      }
+
+      if (await addMediaPaths([path])) {
+        setUrlInput('');
+      }
+    } finally {
+      setIsProcessing(false);
     }
-  }, [urlInput, addMediaPaths, sourcePath]);
+  }, [urlInput, isProcessing, addMediaPaths, sourcePath]);
 
   const changeUrlInput = useCallback((value: string) => {
     setUrlInput(value);
     setError(null);
   }, []);
 
-  
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent<HTMLInputElement>) => {
       if (e.key === 'Enter' && urlInput.trim()) {
@@ -126,7 +112,6 @@ function useCompactImageUploaderModel({
     [urlInput, handleUrlSubmit]
   );
 
-  
   const handleFilePickerClick = useCallback(() => {
     fileInputRef.current?.click();
   }, []);
@@ -150,13 +135,9 @@ function useCompactImageUploaderModel({
   const saveImageFiles = useCallback(
     async (filesToProcess: File[], failureContext: string) => {
       if (maxFiles !== undefined && filesToProcess.length > maxFiles) {
-        new Notice(
-          t('image.uploader.too-many-files', { count: String(maxFiles) })
-        );
+        notify(t('image.uploader.too-many-files', { count: String(maxFiles) }));
         return [];
       }
-      
-      
       const savedPaths = await filesToProcess.reduce<
         Promise<(string | null)[]>
       >(async (previousSavedPaths, file) => {
@@ -185,7 +166,6 @@ function useCompactImageUploaderModel({
     [maxFiles, saveImageFunction]
   );
 
-  
   const handleFileSelect = useCallback(
     async (e: React.ChangeEvent<HTMLInputElement>) => {
       const files = e.target.files;
@@ -200,14 +180,12 @@ function useCompactImageUploaderModel({
         );
       } finally {
         setIsProcessing(false);
-        
         if (e.target) e.target.value = '';
       }
     },
     [addMediaPaths, saveImageFiles, takeSupportedFiles]
   );
 
-  
   const handleClipboardPaste = useCallback(async () => {
     if (isProcessing) return;
 
@@ -217,7 +195,6 @@ function useCompactImageUploaderModel({
       const result = await PasteManager.extractClipboardImages();
 
       if (!result.success || result.files.length === 0) {
-        
         try {
           const text = await readClipboardText();
           if (text?.trim()) {
@@ -232,7 +209,6 @@ function useCompactImageUploaderModel({
         return;
       }
 
-      
       const filesToProcess = multiple ? result.files : [result.files[0]];
       await addMediaPaths(await saveImageFiles(filesToProcess, 'pasted image'));
     } catch (error) {
@@ -243,7 +219,6 @@ function useCompactImageUploaderModel({
     }
   }, [isProcessing, multiple, addMediaPaths, saveImageFiles, changeUrlInput]);
 
-  
   const handleDragEnter = useCallback((e: React.DragEvent) => {
     e.preventDefault();
     e.stopPropagation();
@@ -352,7 +327,6 @@ function CompactImageUploaderControls({
   return (
     <div
       ref={containerRef}
-      
       {...shareCaptureExcludeProps}
       className={`journalit-compact-uploader journalit-compact-uploader-container ${isDragging ? 'dragging' : ''} ${isProcessing ? 'processing' : ''} ${className}`}
       onDragEnter={handleDragEnter}
@@ -360,11 +334,12 @@ function CompactImageUploaderControls({
       onDragOver={handleDragOver}
       onDrop={(event) => void handleDrop(event)}
     >
-      <input
+      <Input
         type="text"
+        containerClassName="journalit-compact-uploader-url-field"
         className="journalit-compact-uploader-url-input"
         value={urlInput}
-        onChange={(e) => changeUrlInput(e.target.value)}
+        onChange={changeUrlInput}
         onKeyDown={(event) => void handleKeyDown(event)}
         placeholder={placeholder}
         disabled={disabled || isProcessing}
@@ -373,25 +348,23 @@ function CompactImageUploaderControls({
         aria-describedby={error ? errorId : undefined}
       />
 
-      <button
-        type="button"
-        className="journalit-compact-uploader-btn clickable-icon"
+      <IconButton
+        className="journalit-compact-uploader-btn"
         onClick={() => void handleFilePickerClick()}
         disabled={disabled || isProcessing}
-        aria-label={t('image.uploader.file-upload-aria')}
+        ariaLabel={t('image.uploader.file-upload-aria')}
       >
         <FolderOpen size={16} />
-      </button>
+      </IconButton>
 
-      <button
-        type="button"
-        className="journalit-compact-uploader-btn clickable-icon"
+      <IconButton
+        className="journalit-compact-uploader-btn"
         onClick={() => void handleClipboardPaste()}
         disabled={disabled || isProcessing}
-        aria-label={t('image.uploader.paste-clipboard-aria')}
+        ariaLabel={t('image.uploader.paste-clipboard-aria')}
       >
         <ClipboardPaste size={16} />
-      </button>
+      </IconButton>
 
       <input
         ref={fileInputRef}
@@ -441,7 +414,6 @@ const CompactImageUploaderComponent: React.FC<CompactImageUploaderProps> = ({
       {model.error ? (
         <div
           id={errorId}
-          
           {...shareCaptureExcludeProps}
           className="journalit-compact-uploader-error"
           role="alert"

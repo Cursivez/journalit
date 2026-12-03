@@ -1,5 +1,3 @@
-
-
 import React, { useState, useMemo, useCallback } from 'react';
 import { Input } from '../../../core/Input';
 import { ComboBox } from '../../../core/ComboBox';
@@ -28,29 +26,20 @@ function getOptionsService(): CustomOptionsService {
 }
 
 interface CommonFieldsProps {
-  
   data: Partial<TradeFormData>;
-  
   errors: TradeFormErrors;
-  
   onChange: (field: keyof TradeFormData, value: TradeFormValue) => void;
-  
   accounts?: Array<{ id: string; name: string }>;
-  
   setups?: Array<{ id: string; name: string }>;
-  
   mistakes?: Array<{ id: string; name: string }>;
-  
   fieldOrder: TradeFormLayoutItemId[];
 }
-
 
 const handleSaveTag = async (option: string) => {
   try {
     const optionsService = getOptionsService();
     const added = await optionsService.addOption(OptionType.TAG, option);
     if (added) {
-      
       optionsService.notifyOptionsChanged();
     }
   } catch (error) {
@@ -63,7 +52,6 @@ const handleSaveMistake = async (option: string) => {
     const optionsService = getOptionsService();
     const added = await optionsService.addOption(OptionType.MISTAKE, option);
     if (added) {
-      
       optionsService.notifyOptionsChanged();
     }
   } catch (error) {
@@ -80,16 +68,13 @@ const CommonFieldsComponent: React.FC<CommonFieldsProps> = ({
   mistakes: _mistakes = EMPTY_MISTAKE_OPTIONS,
   fieldOrder,
 }) => {
-  
   const [optionsVersion, setOptionsVersion] = useState(0);
   const includesSetupField = fieldOrder.includes('setup');
 
-  
   const optionsService = useMemo(() => getOptionsService(), []);
   const plugin = useMemo(() => getPluginInstance(), []);
   const setupPicker = useSetupPicker(plugin, includesSetupField);
 
-  
   const tagOptions = useMemo(() => {
     void optionsVersion;
     try {
@@ -110,19 +95,11 @@ const CommonFieldsComponent: React.FC<CommonFieldsProps> = ({
     }
   }, [optionsService, optionsVersion]);
 
-  
   const handleOptionsChanged = useCallback(() => {
     setOptionsVersion((prev) => prev + 1);
   }, []);
 
-  
   useEventBus('options:changed', handleOptionsChanged);
-
-  
-
-  
-
-  
 
   const renderField = (fieldId: TradeFormLayoutItemId) => {
     switch (fieldId) {

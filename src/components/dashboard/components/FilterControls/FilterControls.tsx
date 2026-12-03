@@ -1,5 +1,3 @@
-
-
 import React, {
   useCallback,
   useEffect,
@@ -38,10 +36,6 @@ import {
 } from '../../../../services/trade/core/TradeAccountIdentity';
 import { sanitizeFilterCustomFields } from '../../../shared/filters/sanitizeCustomFieldFilters';
 
-
-
-
-
 const EditLayoutButton: React.FC<{
   isEditing: boolean;
   onClick: () => void;
@@ -59,7 +53,6 @@ const EditLayoutButton: React.FC<{
     {isEditing ? <Check size={16} /> : <Grid2x2Plus size={16} />}
   </Button>
 );
-
 
 export const FilterControls = React.memo<FilterControlsProps>(
   ({
@@ -86,7 +79,6 @@ export const FilterControls = React.memo<FilterControlsProps>(
     );
     const filterMenuWhatsNew = useFilterMenuWhatsNewTour();
 
-    
     const isCompactView = useViewportThreshold(1300);
 
     const tradeLogServiceRef = useRef<TradeLogService | null>(null);
@@ -135,8 +127,6 @@ export const FilterControls = React.memo<FilterControlsProps>(
       [customFields]
     );
 
-    
-    
     const sanitizedFilters = useMemo(
       () => sanitizeFilterCustomFields(filters, discreteCustomFields),
       [filters, discreteCustomFields]
@@ -150,7 +140,6 @@ export const FilterControls = React.memo<FilterControlsProps>(
       onFilterChange(sanitizedFilters);
     }, [filters, onFilterChange, sanitizedFilters]);
 
-    
     const sanitizedCompareFilters = useMemo(
       () =>
         compareFilters
@@ -170,7 +159,6 @@ export const FilterControls = React.memo<FilterControlsProps>(
       onCompareFilterChange(sanitizedCompareFilters);
     }, [compareFilters, onCompareFilterChange, sanitizedCompareFilters]);
 
-    
     const availableAccounts = useMemo(() => {
       if (!dashboardData?.trades) return [];
       const accountByLookupKey = new Map<string, string>();
@@ -196,9 +184,6 @@ export const FilterControls = React.memo<FilterControlsProps>(
       return Array.from(accountByLookupKey.values()).sort();
     }, [dashboardData?.trades, dashboardData?.unrealizedTrades]);
 
-    
-
-    
     const handleDateRangeChange = useCallback(
       ({ dateRange, datePreset, recentPeriod }: DateRangeFilterValue) => {
         onFilterChange({
@@ -217,7 +202,6 @@ export const FilterControls = React.memo<FilterControlsProps>(
         if (!plugin || !tradeLogService) {
           return { accounts: availableAccounts };
         }
-        
         return loadTradeFilterMenuOptions({
           plugin,
           tradeLogService,
@@ -228,8 +212,6 @@ export const FilterControls = React.memo<FilterControlsProps>(
 
     const handleFilterMenuChange = useCallback(
       (menuFilters: UnifiedFilters) => {
-        
-        
         const mergedFilters = sanitizeFilterCustomFields(
           { ...filters, ...menuFilters },
           discreteCustomFields

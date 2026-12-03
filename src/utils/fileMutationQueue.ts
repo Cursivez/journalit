@@ -1,6 +1,5 @@
 const mutationQueues = new Map<string, Promise<void>>();
 
-
 export async function enqueueFileMutation(
   namespace: string,
   filePath: string,

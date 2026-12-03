@@ -25,15 +25,11 @@ export function useDashboardLayoutReload(
         const interacting =
           activeDragItemId.current !== null || isResizeActive.current;
         if (payload.source === 'ui') {
-          
-          
           if (interacting || latestLayoutChange.current !== null) return;
         } else if (interacting) {
           pendingReload.current = true;
           return;
         }
-        
-        
         latestLayoutChange.current = null;
         pendingReload.current = false;
         reload();

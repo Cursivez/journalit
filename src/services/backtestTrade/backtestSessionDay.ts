@@ -1,5 +1,3 @@
-
-
 let rememberedDay: Date | undefined;
 
 export function rememberBacktestSessionDay(date: Date): void {

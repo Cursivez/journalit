@@ -1,5 +1,3 @@
-
-
 import { logger } from '../../utils/logger';
 import { CTraderBrokerSyncClient } from './CTraderBrokerSyncClient';
 import { HyperliquidBrokerSyncClient } from './HyperliquidBrokerSyncClient';
@@ -12,7 +10,6 @@ export type TradeSyncConnectionPresence = 'connected' | 'none' | 'unknown';
 const loadConnectionCount = async (
   providerId: BrokerSyncProviderId
 ): Promise<number> => {
-  
   const options = { interactiveEntitlement: false };
   switch (providerId) {
     case 'hyperliquid':
@@ -43,7 +40,6 @@ export async function getTradeSyncConnectionPresence(
   try {
     return (await loadConnectionCount(providerId)) > 0 ? 'connected' : 'none';
   } catch (error: unknown) {
-    
     logger.debug('[TradeSync] Connection presence unavailable', {
       providerId,
       error: error instanceof Error ? error.message : String(error),

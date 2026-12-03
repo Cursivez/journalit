@@ -1,7 +1,7 @@
 import type JournalitPlugin from '../../main';
 import { safeParseDateValue } from '../../utils/dateUtils';
 import { getTradingDay } from '../../utils/tradingDayUtils';
-import { normalizeSetupKey } from '../setup/setupIdentity';
+import { normalizeEntityKey } from '../noteEntity/entityKey';
 import { normalizeTradeExecution } from '../trade/core/TradeExecutionNormalization';
 import {
   readMonthlyPeriod,
@@ -82,7 +82,7 @@ export class GraphProjectionService {
     const setupPaths = new Set<string>();
     const setupLabels = normalizeStringList(frontmatter.setup);
     for (const label of setupLabels) {
-      const targets = index.setupsByKey.get(normalizeSetupKey(label)) ?? [];
+      const targets = index.setupsByKey.get(normalizeEntityKey(label)) ?? [];
       const resolved = this.resolveTarget(targets);
       if (resolved.ambiguous) {
         warnings.push(`Ambiguous setup target: ${label}`);
@@ -298,7 +298,6 @@ export class GraphProjectionService {
     return formatGraphWikilink(target, linkPath);
   }
 
-  
   private currentLinkPaths(currentValue: unknown): string[] {
     const currentValues = Array.isArray(currentValue)
       ? currentValue

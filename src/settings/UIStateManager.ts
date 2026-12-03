@@ -3,8 +3,10 @@
 import { Plugin } from 'obsidian';
 import {
   normalizeHomeCustomRange,
+  normalizeHomePeriodSelection,
   resolveHomePeriodSelection,
   type HomeCustomRange,
+  type HomePeriodSelection,
 } from './homePeriod';
 import { debounceAsync } from '../utils/debounce';
 import {
@@ -15,7 +17,17 @@ import {
   PersistedViewFilters,
   type EconomicCalendarViewFilters,
 } from './types';
+import {
+  isMistakeOverviewWindow,
+  MISTAKE_TRADE_SIDES,
+  type MistakeOverviewWindow,
+  type MistakeTradeSide,
+} from '../services/mistake/mistakeOverview';
 import { normalizeEconomicCalendarViewFilters } from '../services/economicCalendar/economicCalendarScope';
+import {
+  normalizeRecentPeriod,
+  type RecentPeriod,
+} from '../components/shared/filters/recentPeriod';
 import type { TradeType } from '../services/tradelog/types';
 import {
   normalizeSetupTradeTypes,
@@ -23,12 +35,19 @@ import {
 } from '../services/setup/setupTradeTypes';
 import type {
   SetupDirection,
-  SetupOutcomeScope,
   SetupOverviewChartMode,
   SetupOverviewMetricKey,
   SetupPairMetricKey,
 } from '../services/setup/types';
-import { migrateLegacyAllStatusSelection } from './viewFiltersDefaults';
+import {
+  normalizeSetupTradeOutcomes,
+  setupTradeOutcomesFromLegacyScope,
+  type SetupTradeOutcome,
+} from '../services/setup/setupTradeOutcome';
+import {
+  migrateLegacyAllStatusSelection,
+  migrateLegacyDefaultTradeLogTradeTypes,
+} from './viewFiltersDefaults';
 import type { JournalSettingsContext } from '../demo/DemoSettingsScope';
 import type { DashboardComparisonFilters } from '../components/dashboard/compare/dashboardComparison';
 import {
@@ -54,6 +73,8 @@ export interface UIState {
   
   statusFilterCancelledMigrationVersion?: number;
 
+  tradeLogPlannedDefaultMigrationVersion?: number;
+
   
   tradeLog?: TradeLogSettings;
 
@@ -63,9 +84,15 @@ export interface UIState {
   
   selectedPeriod?: HomePeriod;
   selectedHomeCustomRange?: HomeCustomRange;
+  selectedHomeRecentPeriod?: RecentPeriod;
 
   
   homeViewMode?: HomeViewMode;
+  mistakesWindowTrades?: MistakeOverviewWindow;
+  mistakesCustomRange?: HomeCustomRange;
+  mistakesOverviewSelectedTags?: string[];
+  mistakesOverviewSides?: MistakeTradeSide[];
+  mistakesOverviewSetups?: string[];
 
   
   selectedHomeAccounts?: string[];
@@ -116,8 +143,7 @@ export interface UIState {
   
   setupOverviewMetricKey?: SetupOverviewMetricKey;
 
-  
-  setupOverviewOutcomeScope?: SetupOutcomeScope;
+  setupOverviewStatuses?: SetupTradeOutcome[];
 
   
   setupOverviewSelectedSetupIds?: string[];
@@ -130,6 +156,8 @@ export interface UIState {
 
   
   setupOverviewTradeTypes?: SetupTradeType[];
+
+  setupOverviewPeriod?: HomePeriodSelection;
 
   
   setupOverviewChartMode?: SetupOverviewChartMode;
@@ -149,9 +177,7 @@ export interface UIState {
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   value !== null && typeof value === 'object' && !Array.isArray(value);
 
-function normalizeSetupOverviewSelectedTags(
-  value: unknown
-): string[] | undefined {
+function normalizeOverviewSelectedTags(value: unknown): string[] | undefined {
   if (value === undefined) return undefined;
   if (!Array.isArray(value)) return [];
 
@@ -166,6 +192,14 @@ function normalizeSetupOverviewSelectedTags(
     normalized.push(tag);
   }
   return normalized;
+}
+
+function normalizeMistakeOverviewSides(
+  value: unknown
+): MistakeTradeSide[] | undefined {
+  if (value === undefined) return undefined;
+  if (!Array.isArray(value)) return [];
+  return MISTAKE_TRADE_SIDES.filter((side) => value.includes(side));
 }
 
 function normalizeSetupOverviewSelectedDirections(
@@ -224,6 +258,22 @@ function createDefaultUIState(): UIState {
 }
 
 const STATUS_FILTER_CANCELLED_MIGRATION_VERSION = 1;
+const TRADE_LOG_PLANNED_DEFAULT_MIGRATION_VERSION = 1;
+
+function migrateTradeLogPlannedDefault(
+  filters: PersistedViewFilters
+): PersistedViewFilters {
+  if (!filters.tradelog) return filters;
+  return {
+    ...filters,
+    tradelog: {
+      ...filters.tradelog,
+      tradeTypes: migrateLegacyDefaultTradeLogTradeTypes(
+        filters.tradelog.tradeTypes
+      ),
+    },
+  };
+}
 
 function migratePersistedViewFilters(
   filters: PersistedViewFilters
@@ -327,6 +377,8 @@ export class UIStateManager {
           ...createDefaultUIState(),
           statusFilterCancelledMigrationVersion:
             STATUS_FILTER_CANCELLED_MIGRATION_VERSION,
+          tradeLogPlannedDefaultMigrationVersion:
+            TRADE_LOG_PLANNED_DEFAULT_MIGRATION_VERSION,
         };
         this.loadedFromDisk = false;
         return this.state;
@@ -334,10 +386,14 @@ export class UIStateManager {
 
       const content = await this.plugin.app.vault.adapter.read(statePath);
       const data: unknown = JSON.parse(content);
-      const persistedState = isRecord(data) ? data : {};
+      const {
+        setupOverviewOutcomeScope: legacySetupOverviewOutcomeScope,
+        ...persistedState
+      } = isRecord(data) ? data : {};
       const homePeriod = resolveHomePeriodSelection(
         persistedState.selectedPeriod,
-        persistedState.selectedHomeCustomRange
+        persistedState.selectedHomeCustomRange,
+        persistedState.selectedHomeRecentPeriod
       );
 
       
@@ -351,21 +407,51 @@ export class UIStateManager {
         selectedHomeCustomRange: normalizeHomeCustomRange(
           persistedState.selectedHomeCustomRange
         ),
-        setupOverviewSelectedTags: normalizeSetupOverviewSelectedTags(
+        selectedHomeRecentPeriod: normalizeRecentPeriod(
+          persistedState.selectedHomeRecentPeriod
+        ),
+        setupOverviewSelectedTags: normalizeOverviewSelectedTags(
           persistedState.setupOverviewSelectedTags
         ),
         setupOverviewSelectedDirections:
           normalizeSetupOverviewSelectedDirections(
             persistedState.setupOverviewSelectedDirections
           ),
+        setupOverviewStatuses:
+          legacySetupOverviewOutcomeScope === undefined
+            ? normalizeSetupTradeOutcomes(persistedState.setupOverviewStatuses)
+            : setupTradeOutcomesFromLegacyScope(
+                legacySetupOverviewOutcomeScope
+              ),
         setupOverviewTradeTypes: normalizeSetupTradeTypes(
           persistedState.setupOverviewTradeTypes
+        ),
+        setupOverviewPeriod: normalizeHomePeriodSelection(
+          persistedState.setupOverviewPeriod
         ),
         economicCalendar: normalizeEconomicCalendarUiState(
           persistedState.economicCalendar
         ),
+        mistakesWindowTrades: isMistakeOverviewWindow(
+          persistedState.mistakesWindowTrades
+        )
+          ? persistedState.mistakesWindowTrades
+          : undefined,
+        mistakesCustomRange: normalizeHomeCustomRange(
+          persistedState.mistakesCustomRange
+        ),
+        mistakesOverviewSelectedTags: normalizeOverviewSelectedTags(
+          persistedState.mistakesOverviewSelectedTags
+        ),
+        mistakesOverviewSides: normalizeMistakeOverviewSides(
+          persistedState.mistakesOverviewSides
+        ),
+        mistakesOverviewSetups: normalizeOverviewSelectedTags(
+          persistedState.mistakesOverviewSetups
+        ),
       };
-      let shouldPersistNormalizedState = false;
+      let shouldPersistNormalizedState =
+        legacySetupOverviewOutcomeScope !== undefined;
       const persistedViewFilters = this.state.viewFilters;
       if (persistedViewFilters?.tradelog?.analyticsDateBasis !== undefined) {
         this.state.viewFilters = {
@@ -388,6 +474,19 @@ export class UIStateManager {
         }
         this.state.statusFilterCancelledMigrationVersion =
           STATUS_FILTER_CANCELLED_MIGRATION_VERSION;
+        shouldPersistNormalizedState = true;
+      }
+      if (
+        this.state.tradeLogPlannedDefaultMigrationVersion !==
+        TRADE_LOG_PLANNED_DEFAULT_MIGRATION_VERSION
+      ) {
+        if (this.state.viewFilters) {
+          this.state.viewFilters = migrateTradeLogPlannedDefault(
+            this.state.viewFilters
+          );
+        }
+        this.state.tradeLogPlannedDefaultMigrationVersion =
+          TRADE_LOG_PLANNED_DEFAULT_MIGRATION_VERSION;
         shouldPersistNormalizedState = true;
       }
       if (shouldPersistNormalizedState) {

@@ -3,15 +3,12 @@ import React, { useMemo } from 'react';
 const MAX_NAME_LINES = 2;
 const ELLIPSIS = '…';
 
-
 const DEFAULT_TICK_SIZE = 6;
 
 export const SETUP_NAME_AXIS_TICK_MARGIN = 8;
-
 const COMPACT_CHART_WIDTH = 560;
 const NAME_AXIS_WIDTH = 160;
 const COMPACT_NAME_AXIS_WIDTH = 110;
-
 
 export function setupNameAxisWidth(chartWidth: number): number {
   return chartWidth < COMPACT_CHART_WIDTH
@@ -65,7 +62,6 @@ export const SetupNameAxisTick: React.FC<SetupNameAxisTickProps> = ({
       >
         {lines.map((line, index) => (
           <tspan
-            
             key={index}
             x={x}
             dy={index === 0 ? `${firstLineDy}em` : '1em'}
@@ -79,7 +75,6 @@ export const SetupNameAxisTick: React.FC<SetupNameAxisTickProps> = ({
 };
 
 SetupNameAxisTick.displayName = 'SetupNameAxisTick';
-
 
 function wrapAxisLabel(
   text: string,
@@ -117,7 +112,6 @@ function wrapAxisLabel(
   return [...kept, `${rest.slice(0, fit).trimEnd()}${ELLIPSIS}`];
 }
 
-
 function longestFittingPrefix(
   text: string,
   maxWidth: number,
@@ -137,19 +131,15 @@ function longestFittingPrefix(
   return low;
 }
 
-
-
 const TICK_FONT_SIZE = 11;
 const TICK_FONT_WEIGHT = 500;
 
 let measuringContext: CanvasRenderingContext2D | null | undefined;
 let tickFont: string | undefined;
 
-
-function measureTickText(value: string): number {
+export function measureTickText(value: string): number {
   measuringContext ??= createEl('canvas').getContext('2d');
   if (!measuringContext) {
-    
     return value.length * TICK_FONT_SIZE * 0.55;
   }
   tickFont ??= `${TICK_FONT_WEIGHT} ${TICK_FONT_SIZE}px ${getComputedStyle(activeDocument.body).fontFamily}`;

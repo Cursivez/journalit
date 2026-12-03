@@ -1,6 +1,4 @@
-
-
-import { Notice, type App } from 'obsidian';
+import { type App } from 'obsidian';
 import React, { useMemo, useState } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { t } from '../../../../lang/helpers';
@@ -34,6 +32,7 @@ import {
 import { Button } from '../../../ui/Button';
 import { NumberInput } from '../../../core/NumberInput';
 import { JournalitModal } from '../../../modals/JournalitModal';
+import { notifyError } from '../../../../utils/notify';
 
 export interface DrawdownFloorModalOptions {
   app: App;
@@ -41,7 +40,6 @@ export interface DrawdownFloorModalOptions {
   accountName: string;
   accountId?: string;
   challenge: PropChallengeConfig;
-  
   phase: PropChallengePhase;
   rule: TrailingDrawdownRule;
   trades: readonly AccountTradeData[];
@@ -112,8 +110,6 @@ const DrawdownFloorForm: React.FC<{
   const current = useMemo(() => drawdownFloorState(context), [context]);
   const existing = latestPropChallengeDrawdownFloor(phase, rule.id);
   const dateFormat = getUserDateFormat();
-  
-  
   const removalBreach = useMemo(
     () => planDrawdownFloorRemoval(context, current)?.failsAt,
     [context, current]
@@ -142,7 +138,7 @@ const DrawdownFloorForm: React.FC<{
       onDone();
     } catch (saveError) {
       console.error('Failed to save the drawdown floor:', saveError);
-      new Notice(t('account.prop-challenge.actions.error'));
+      notifyError(t('account.prop-challenge.actions.error'));
     } finally {
       setIsSaving(false);
     }
@@ -151,7 +147,6 @@ const DrawdownFloorForm: React.FC<{
   const canSave = preview !== undefined && !error && !isSaving;
   const saveFloor = () => {
     if (entered === undefined || !canSave) return;
-    
     void save(
       planDrawdownFloor(floorContext(options, new Date()), entered).phase
     );
@@ -259,7 +254,6 @@ class DrawdownFloorModal extends JournalitModal {
       cls: 'journalit-drawdown-floor-modal__body',
     });
     this.root = createRoot(container);
-    
     this.root.render(
       <DisplayPolicyProvider privacyModeOverride={false}>
         <DrawdownFloorForm options={this.options} onDone={() => this.close()} />

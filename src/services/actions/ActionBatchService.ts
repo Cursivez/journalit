@@ -5,9 +5,11 @@ import {
   type AgentActionId,
 } from '../agent/protocol/generated/manifest.generated';
 import type { AgentToolContracts } from '../agent/protocol';
+import { actionInputDependencies } from './inputDependencies';
 import {
   ActionExecutionError,
   ActionPlanError,
+  type ActionErrorDetailReason,
   type ActionPlanErrorCode,
 } from './ActionErrors';
 import {
@@ -57,7 +59,6 @@ interface ActionCommitOutcome {
   readonly cached: boolean;
 }
 
-
 export type ActionBatchErrorCode =
   | ActionPlanErrorCode
   | 'permission_denied'
@@ -65,19 +66,30 @@ export type ActionBatchErrorCode =
 
 export class ActionBatchError extends Error {
   readonly code: ActionBatchErrorCode;
-  
   readonly field: string | undefined;
+  readonly reason: ActionErrorDetailReason | undefined;
 
-  constructor(code: ActionBatchErrorCode, field?: string) {
+  constructor(
+    code: ActionBatchErrorCode,
+    field?: string,
+    reason?: ActionErrorDetailReason
+  ) {
     super(`Action batch failed: ${code}`);
     this.name = 'ActionBatchError';
     this.code = code;
     this.field = field;
+    this.reason = reason;
   }
 }
 
 type ApprovalState = 'pending' | 'approved' | 'denied';
 
+export type ApprovalDecisionOutcome =
+  | 'applied'
+  | 'partially_applied'
+  | 'failed'
+  | 'denied'
+  | 'expired';
 
 export interface PendingApproval {
   readonly previewId: string;
@@ -91,7 +103,6 @@ export interface PendingApproval {
   }[];
 }
 
-
 interface CommittedActionBatch {
   readonly previewId: string;
   readonly installationId: string;
@@ -104,7 +115,6 @@ interface CommittedActionBatch {
     readonly display: ActionDisplay;
     readonly outcome: 'applied' | 'failed' | 'not_attempted';
     readonly result?: unknown;
-    
     readonly undo?: UndoCapture;
   }[];
 }
@@ -113,10 +123,7 @@ type UndoCapture = ActionExecution<UndoCapturingActionId>['undo'];
 
 interface ActionBatchServiceOptions {
   definitions: ActionDefinitions;
-  
   onCommitted?: (batch: CommittedActionBatch) => void;
-  
-  
   approvalsDisabled: () => boolean;
   now?: () => number;
   idFactory?: () => string;
@@ -126,12 +133,19 @@ interface ActionBatchServiceOptions {
   bulkNoteThreshold?: number;
 }
 
-
-function plansOverlap(left: AnyActionPlan, right: AnyActionPlan): boolean {
+function keysMatch(leftKey: string, rightKey: string): boolean {
   const matches = (overlap: string, key: string): boolean =>
     overlap.endsWith(':') ? key.startsWith(overlap) : key === overlap;
-  const keysMatch = (leftKey: string, rightKey: string): boolean =>
-    matches(leftKey, rightKey) || matches(rightKey, leftKey);
+  return matches(leftKey, rightKey) || matches(rightKey, leftKey);
+}
+
+function planWritesAny(plan: AnyActionPlan, keys: readonly string[]): boolean {
+  return [plan.target, ...(plan.writes ?? [])].some((write) =>
+    keys.some((key) => keysMatch(write, key))
+  );
+}
+
+function plansOverlap(left: AnyActionPlan, right: AnyActionPlan): boolean {
   const leftWrites = [left.target, ...(left.writes ?? [])];
   const rightWrites = [right.target, ...(right.writes ?? [])];
   const leftReadsOrWrites = [...leftWrites, ...(left.dependsOn ?? [])];
@@ -161,9 +175,9 @@ interface PreviewEntry {
   reasons: readonly ApprovalReason[];
   readonly createdAt: number;
   readonly expiresAt: number;
-  
   approval: ApprovalState | 'required' | 'not_required';
   reservationKey: string | null;
+  readonly waitingKeys: Set<string>;
 }
 
 type LedgerEntry =
@@ -182,7 +196,6 @@ type LedgerEntry =
 const DEFAULT_TTL_MS = 15 * 60 * 1000;
 const DEFAULT_MAX_PREVIEWS = 32;
 const DEFAULT_MAX_LEDGER_ENTRIES = 64;
-
 const DEFAULT_BULK_NOTE_THRESHOLD = 25;
 
 interface CatalogEntry {
@@ -198,7 +211,6 @@ const catalogById = new Map<AgentActionId, CatalogEntry>(
 function throwIfAborted(signal: AbortSignal): void {
   if (signal.aborted) throw signal.reason;
 }
-
 
 function awaitWithSignal<T>(
   promise: Promise<T>,
@@ -222,7 +234,6 @@ type ActionCallFor = {
   [Id in ActionId]: { readonly action: Id; readonly input: ActionInput<Id> };
 };
 
-
 function planCall<Id extends ActionId>(
   definitions: ActionDefinitions,
   call: ActionCallFor[Id],
@@ -232,12 +243,17 @@ function planCall<Id extends ActionId>(
   return definition.plan(call.input, context);
 }
 
+function callInputDependencies<Id extends ActionId>(
+  call: ActionCallFor[Id]
+): readonly string[] {
+  return actionInputDependencies(call.action, call.input);
+}
+
 function catalogEntry(action: ActionId): CatalogEntry {
   const entry = catalogById.get(action);
   if (!entry) throw new Error(`Action ${action} is not in the catalog.`);
   return entry;
 }
-
 
 export class ActionBatchService {
   private readonly definitions: ActionDefinitions;
@@ -254,6 +270,8 @@ export class ActionBatchService {
   private readonly previews = new Map<string, PreviewEntry>();
   private readonly ledger = new Map<string, LedgerEntry>();
   private readonly listeners = new Set<() => void>();
+  private readonly lifetime = new AbortController();
+  private readonly undelivered = new Set<string>();
   private closed = false;
 
   constructor(options: ActionBatchServiceOptions) {
@@ -284,13 +302,17 @@ export class ActionBatchService {
     }
 
     const planned: PlannedAction[] = [];
-    
-    
     const created = new Set<string>();
-    
-    
     for (const [index, call] of input.actions.entries()) {
       throwIfAborted(input.signal);
+      const inputKeys = callInputDependencies(call);
+      if (planned.some((earlier) => planWritesAny(earlier.plan, inputKeys))) {
+        throw new ActionBatchError(
+          'invalid_request',
+          `actions[${index}]`,
+          'action_overlaps_batch'
+        );
+      }
       const plan = await this.planOne(
         call,
         index,
@@ -300,7 +322,11 @@ export class ActionBatchService {
       );
       throwIfAborted(input.signal);
       if (planned.some((earlier) => plansOverlap(earlier.plan, plan))) {
-        throw new ActionBatchError('invalid_request', `actions[${index}]`);
+        throw new ActionBatchError(
+          'invalid_request',
+          `actions[${index}]`,
+          'action_overlaps_batch'
+        );
       }
       planned.push({
         action: call.action,
@@ -326,10 +352,9 @@ export class ActionBatchService {
       reasons,
       createdAt,
       expiresAt: createdAt + this.ttlMs,
-      
-      
       approval: reasons.length > 0 ? 'required' : 'not_required',
       reservationKey: null,
+      waitingKeys: new Set(),
     };
     this.previews.set(previewId, entry);
 
@@ -339,9 +364,6 @@ export class ActionBatchService {
       preview_id: previewId,
       expires_at: new Date(entry.expiresAt).toISOString(),
       approval: { required: reasons.length > 0, reasons: [...reasons] },
-      
-      
-      
       actions: planned.map(
         ({ action, plan }, index) =>
           ({
@@ -371,10 +393,19 @@ export class ActionBatchService {
         throw new ActionBatchError('invalid_request', 'idempotency_key');
       }
       if (recorded.state === 'completed') {
-        return { result: structuredClone(recorded.result), cached: true };
+        return {
+          result: structuredClone(recorded.result),
+          cached: !this.undelivered.delete(ledgerKey),
+        };
       }
       const result = await awaitWithSignal(recorded.promise, input.signal);
-      return { result: structuredClone(result), cached: true };
+      return {
+        result: structuredClone(result),
+        cached: !this.undelivered.delete(ledgerKey),
+      };
+    }
+    if (this.isWaitingOnAnotherPreview(ledgerKey, input.previewId)) {
+      throw new ActionBatchError('invalid_request', 'idempotency_key');
     }
 
     const entry = this.previews.get(input.previewId);
@@ -390,9 +421,6 @@ export class ActionBatchService {
       throw new ActionBatchError('permission_denied');
     }
     if (entry.approval === 'required' || entry.approval === 'not_required') {
-      
-      
-      
       const reasons = this.approvalReasons(entry.planned);
       entry.reasons = reasons;
       if (reasons.length > 0) {
@@ -403,6 +431,7 @@ export class ActionBatchService {
       }
     }
     if (entry.approval === 'pending') {
+      entry.waitingKeys.add(ledgerKey);
       return {
         result: {
           status: 'ok',
@@ -425,37 +454,52 @@ export class ActionBatchService {
     }
 
     this.reserveLedgerCapacity();
-    entry.reservationKey = ledgerKey;
-    const execution = this.execute(entry, input.signal);
-    this.ledger.set(ledgerKey, {
-      state: 'pending',
-      previewId: entry.previewId,
-      promise: execution.then((outcome) => outcome.result),
-    });
-    let outcome: Awaited<typeof execution>;
-    try {
-      outcome = await execution;
-    } catch (error) {
-      
-      this.ledger.delete(ledgerKey);
-      entry.reservationKey = null;
-      throw error;
-    }
-    this.previews.delete(entry.previewId);
-    this.record(ledgerKey, entry.previewId, outcome.result, this.now());
-    this.reportCommitted(entry, outcome.result, outcome.undo);
-    
-    
+    const outcome = await this.run(entry, [ledgerKey], input.signal);
     if (outcome.aborted) throw input.signal.reason;
     return { result: structuredClone(outcome.result), cached: false };
   }
 
-  
+  private async run(
+    entry: PreviewEntry,
+    ledgerKeys: readonly string[],
+    signal: AbortSignal
+  ): Promise<{ result: CommittedResult; aborted: boolean }> {
+    this.reserveLedgerCapacity(ledgerKeys.length);
+    entry.reservationKey =
+      ledgerKeys[0] ?? `${entry.installationId}\0approved:${entry.previewId}`;
+    const execution = this.execute(entry, signal);
+    const promise = execution.then((outcome) => outcome.result);
+    for (const key of ledgerKeys) {
+      this.ledger.set(key, {
+        state: 'pending',
+        previewId: entry.previewId,
+        promise,
+      });
+    }
+    let outcome: Awaited<typeof execution>;
+    try {
+      outcome = await execution;
+    } catch (error) {
+      for (const key of ledgerKeys) {
+        this.ledger.delete(key);
+        this.undelivered.delete(key);
+      }
+      entry.reservationKey = null;
+      throw error;
+    }
+    this.previews.delete(entry.previewId);
+    const now = this.now();
+    for (const key of ledgerKeys) {
+      this.record(key, entry.previewId, outcome.result, now);
+    }
+    this.reportCommitted(entry, outcome.result, outcome.undo);
+    return outcome;
+  }
+
   async runLocal(
     call: ActionCall,
     installationId: string,
     signal: AbortSignal,
-    
     precondition: (plan: AnyActionPlan) => boolean = () => true
   ): Promise<unknown> {
     const plan = await this.planLocal(
@@ -468,7 +512,6 @@ export class ActionBatchService {
     return executed instanceof ActionExecution ? executed.result : executed;
   }
 
-  
   async checkLocal(
     call: ActionCall,
     installationId: string,
@@ -534,7 +577,6 @@ export class ActionBatchService {
     }
   }
 
-  
   listPendingApprovals(): PendingApproval[] {
     this.removeExpired(this.now());
     return [...this.previews.values()]
@@ -553,14 +595,28 @@ export class ActionBatchService {
       }));
   }
 
-  
-  decide(previewId: string, decision: 'approved' | 'denied'): boolean {
+  decide(
+    previewId: string,
+    decision: 'approved' | 'denied'
+  ): Promise<ApprovalDecisionOutcome> {
     this.removeExpired(this.now());
     const entry = this.previews.get(previewId);
-    if (!entry || entry.approval !== 'pending') return false;
+    if (!entry || entry.approval !== 'pending') {
+      return Promise.resolve('expired');
+    }
     entry.approval = decision;
     this.notify();
-    return true;
+    if (decision === 'denied') return Promise.resolve('denied');
+    const keys = [...entry.waitingKeys];
+    entry.waitingKeys.clear();
+    for (const key of keys) this.undelivered.add(key);
+    return this.run(entry, keys, this.lifetime.signal).then(
+      ({ result }) => result.outcome,
+      (error: unknown) => {
+        console.warn('[Journalit] Could not apply an approved change:', error);
+        return 'failed';
+      }
+    );
   }
 
   subscribe(listener: () => void): () => void {
@@ -570,11 +626,12 @@ export class ActionBatchService {
     };
   }
 
-  
   close(): void {
     this.closed = true;
+    this.lifetime.abort(new ActionBatchError('preview_expired'));
     this.previews.clear();
     this.ledger.clear();
+    this.undelivered.clear();
     this.notify();
     this.listeners.clear();
   }
@@ -600,7 +657,8 @@ export class ActionBatchService {
           error.code,
           error.field === undefined
             ? `actions[${index}].input`
-            : `actions[${index}].input.${error.field}`
+            : `actions[${index}].input.${error.field}`,
+          error.reason
         );
       }
       throw error;
@@ -616,7 +674,6 @@ export class ActionBatchService {
     return planCall(this.definitions, call, {
       origin: 'agent',
       installationId,
-      
       createdEarlier: new Set(createdEarlier),
       signal,
     });
@@ -627,8 +684,6 @@ export class ActionBatchService {
   }
 
   private approvalReasons(planned: readonly PlannedAction[]): ApprovalReason[] {
-    
-    
     if (this.approvalsDisabled()) return [];
     const reasons: ApprovalReason[] = [];
     if (
@@ -650,7 +705,6 @@ export class ActionBatchService {
   ): Promise<{
     result: CommittedResult;
     aborted: boolean;
-    
     undo: Map<number, UndoCapture>;
   }> {
     throwIfAborted(signal);
@@ -665,7 +719,6 @@ export class ActionBatchService {
         continue;
       }
       if (signal.aborted) {
-        
         if (applied === 0) throw signal.reason;
         aborted = true;
         stopped = true;
@@ -691,8 +744,7 @@ export class ActionBatchService {
         const failure =
           error instanceof ActionExecutionError
             ? { code: error.code, retryable: error.retryable }
-            : 
-              { code: 'outcome_unknown' as const, retryable: false };
+            : { code: 'outcome_unknown' as const, retryable: false };
         outcomes.push({ index, action, outcome: 'failed', failure });
         if (signal.aborted) aborted = true;
       }
@@ -720,8 +772,6 @@ export class ActionBatchService {
     result: ActionCommitResult,
     now: number
   ): void {
-    
-    
     if (!this.ledger.has(ledgerKey)) this.reserveLedgerCapacity();
     this.ledger.set(ledgerKey, {
       state: 'completed',
@@ -731,17 +781,29 @@ export class ActionBatchService {
     });
   }
 
-  private reserveLedgerCapacity(): void {
-    while (this.ledger.size >= this.maxLedgerEntries) {
+  private isWaitingOnAnotherPreview(
+    ledgerKey: string,
+    previewId: string
+  ): boolean {
+    for (const entry of this.previews.values()) {
+      if (entry.previewId !== previewId && entry.waitingKeys.has(ledgerKey)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  private reserveLedgerCapacity(count = 1): void {
+    while (this.ledger.size + count > this.maxLedgerEntries) {
       const oldest = [...this.ledger.entries()].find(
         ([, entry]) => entry.state === 'completed'
       );
       if (!oldest) throw new ActionBatchError('limit_exceeded');
       this.ledger.delete(oldest[0]);
+      this.undelivered.delete(oldest[0]);
     }
   }
 
-  
   private evictOldestPreview(): void {
     for (const [previewId, entry] of this.previews) {
       if (
@@ -766,6 +828,7 @@ export class ActionBatchService {
     for (const [key, entry] of this.ledger) {
       if (entry.state === 'completed' && now >= entry.expiresAt) {
         this.ledger.delete(key);
+        this.undelivered.delete(key);
       }
     }
     if (changed) this.notify();
@@ -775,7 +838,6 @@ export class ActionBatchService {
     if (this.closed) throw new ActionBatchError('preview_expired');
   }
 
-  
   private notify(): void {
     for (const listener of this.listeners) {
       try {

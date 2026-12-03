@@ -1,6 +1,3 @@
-
-
-
 export const CONTROL_SYSTEM_STYLES = `
   
   :is(.modal[class*="journalit-"], .modal-container[class*="journalit-"], .journalit-modal, .journalit-drawer-inner, .journalit-settings, .journalit-settings-tab, .journalit-settings-group, .journalit-settings-inline-item, .journalit-csv-import, .journalit-template-builder-container, .journalit-home-page) :is(input:not([type]), input[type='text'], input[type='number'], input[type='search'], input[type='email'], input[type='password'], input[type='url'], textarea):not(.combobox-input, .segment-input, .journalit-fast-datetime__segment, .journalit-input-field *, .journalit-dropdown-select__search, .journalit-broker-picker__search input, .journalit-nav-search-input, .journalit-wpd-search-input, .widget-picker-search-input) {
@@ -82,6 +79,11 @@ export const CONTROL_SYSTEM_STYLES = `
     position: relative;
     width: 100%;
     min-width: 0;
+  }
+
+  .journalit-dropdown-select--custom {
+    display: inline-flex;
+    width: auto;
   }
 
   .journalit-dropdown-select__summary {

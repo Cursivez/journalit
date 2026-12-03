@@ -10,13 +10,11 @@ function isExcludedRule(rule: Rule): boolean {
   );
 }
 
-
 export function isExecutableRule<T extends Rule>(
   rule: T
 ): rule is Exclude<T, { kind: 'max_position_size' }> {
   return rule.kind !== 'max_position_size';
 }
-
 
 export function isEditableRule<T extends Rule>(
   rule: T
@@ -24,13 +22,11 @@ export function isEditableRule<T extends Rule>(
   return isExecutableRule(rule) && !isExcludedRule(rule);
 }
 
-
 export function isAuthoritativeDrawdown<T extends Rule>(
   rule: T
 ): rule is Extract<T, { kind: 'drawdown' }> {
   return rule.kind === 'drawdown' && !isDisputedRule(rule);
 }
-
 
 export function isDisputedRule(
   rule: Rule

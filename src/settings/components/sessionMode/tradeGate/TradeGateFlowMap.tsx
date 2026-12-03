@@ -1,5 +1,3 @@
-
-
 import React, {
   useCallback,
   useLayoutEffect,
@@ -123,9 +121,6 @@ export function TradeGateFlowMap({
 
   const hasMeasuredViewport = viewportSize.width > 0;
 
-  
-  
-  
   const canvasHeight = useMemo(() => {
     if (!layoutWidth || !layoutHeight || !viewportSize.width) return null;
     const availableWidth = Math.max(
@@ -152,8 +147,6 @@ export function TradeGateFlowMap({
   const fitFlowToView = useCallback(() => {
     if (!layoutWidth || !layoutHeight || !viewportSize.width) return;
 
-    
-    
     const viewportHeight = canvasHeight ?? viewportSize.height;
     const availableWidth = Math.max(
       viewportSize.width - TRADE_GATE_FLOW_VIEWPORT_PADDING * 2,
@@ -190,12 +183,7 @@ export function TradeGateFlowMap({
     });
   }, [canvasHeight, layoutHeight, layoutWidth, viewportSize]);
 
-  
-  
-  
   const observeCanvas = useCallback((canvas: HTMLDivElement | null) => {
-    
-    
     if (!canvas) return;
 
     const updateViewportSize = () => {
@@ -211,10 +199,6 @@ export function TradeGateFlowMap({
     return () => resizeObserver.disconnect();
   }, []);
 
-  
-  
-  
-  
   const layoutKey = layout ? `${layoutWidth}:${layoutHeight}` : '';
   const autoFittedLayoutKeyRef = useRef('');
   useLayoutEffect(() => {
@@ -301,16 +285,16 @@ export function TradeGateFlowMap({
     <div className="journalit-session-mode-trade-gate-flow-map">
       <div className="journalit-session-mode-trade-gate-flow-map__toolbar">
         <div className="journalit-session-mode-trade-gate-flow-canvas__controls">
-          <Button size="sm" onClick={fitFlowToView}>
+          <Button size="small" onClick={fitFlowToView}>
             {t('settings.session-mode.trade-gate.flow-fit')}
           </Button>
-          <Button size="sm" onClick={() => zoomFlow('out')}>
+          <Button size="small" onClick={() => zoomFlow('out')}>
             <Minus size={15} aria-hidden="true" />
           </Button>
           <span className="journalit-session-mode-trade-gate-flow-canvas__zoom">
             {Math.round(scale * 100)}%
           </span>
-          <Button size="sm" onClick={() => zoomFlow('in')}>
+          <Button size="small" onClick={() => zoomFlow('in')}>
             <Plus size={15} aria-hidden="true" />
           </Button>
         </div>

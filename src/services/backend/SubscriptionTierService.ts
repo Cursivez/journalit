@@ -1,6 +1,3 @@
-
-
-import { Notice } from 'obsidian';
 import type JournalitPlugin from '../../main';
 import { ApiClient } from './ApiClient';
 import { BackendSecretStorage } from './BackendSecretStorage';
@@ -9,6 +6,7 @@ import { ApiError } from '../../types/errors';
 import { t } from '../../lang/helpers';
 import { DemoSyncGate } from '../../demo/DemoSyncGate';
 import { paymentRecoveryStore } from './paymentRecoveryBanner';
+import { notifyError } from '../../utils/notify';
 
 export type SubscriptionTierRefreshStatus =
   | 'premium'
@@ -22,7 +20,6 @@ type BackendFeatureKey =
   | 'metatraderSync'
   | 'rithmicSync'
   | 'aiMapping';
-
 
 type OptionalBackendFeatureKey = 'ctraderSync';
 
@@ -48,12 +45,11 @@ interface BackendEntitlementsResponse {
     trial: {
       active: boolean;
       endsAt: string | null;
+      eligible?: boolean;
     };
     paidThrough: string | null;
     lifetime: boolean;
-    
     pastDue?: boolean;
-    
     graceEndsAt?: string | null;
   };
   accountEntitlements: {
@@ -71,6 +67,7 @@ interface BackendEntitlementsResponse {
       maxFileBytes: number;
       monthlyImportsUsed: number;
       monthlyImportsLimit: number | null;
+      freeImportAvailable?: boolean;
     };
   };
 }
@@ -90,7 +87,6 @@ const activeRefreshes = new WeakMap<JournalitPlugin, ActiveRefresh>();
 export class SubscriptionTierService {
   constructor(private plugin: JournalitPlugin) {}
 
-  
   async refreshTier(reason: string): Promise<SubscriptionTierRefreshResult> {
     if (DemoSyncGate.isActive()) {
       return { status: 'unverified' };
@@ -116,7 +112,6 @@ export class SubscriptionTierService {
     return refresh;
   }
 
-  
   private clearPaymentRecoveryForSession(authSessionVersion: number): void {
     if (ApiClient.getAuthSessionVersion() === authSessionVersion) {
       paymentRecoveryStore.clear(this.plugin);
@@ -134,7 +129,6 @@ export class SubscriptionTierService {
       return { status: 'signed_out' };
     }
 
-    
     ApiClient.invalidateCache('/api/v1/me/entitlements');
 
     const url = ApiClient.buildUrl('/api/v1/me/entitlements');
@@ -209,10 +203,6 @@ export class SubscriptionTierService {
 
       if (error instanceof ApiError) {
         if (error.statusCode === 401) {
-          
-          
-          
-          
           const cleared = await clearPersistedBackendAuthSession(
             this.plugin,
             authToken
@@ -238,6 +228,6 @@ export class SubscriptionTierService {
   }
 
   private showAuthExpiredNoticeWithoutBackendService(): void {
-    new Notice(t('error.session-expired'));
+    notifyError(t('error.session-expired'));
   }
 }

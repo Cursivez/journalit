@@ -5,6 +5,8 @@ import { t } from '../../../../lang/helpers';
 import { Select } from '../../../core/Select';
 import { SegmentedControl } from '../../../shared/SegmentedControl';
 import { Button } from '../../../ui/Button';
+import Checkbox from '../../../ui/Checkbox';
+import { Slider } from '../../../ui/Slider';
 import type { TradeSharePnlMode } from '../tradeShareModel';
 import { TRADE_SHARE_PNL_OPTIONS } from '../tradeShareModel';
 import {
@@ -15,6 +17,8 @@ import {
 } from './motionCardModel';
 import type { MotionExportSupport } from './exportMotionCard';
 import type { MotionCardBackgroundState } from './useMotionCard';
+import type { PublicNameState } from '../../usePublicName';
+import { VerifiedShareOptions } from '../../VerifiedShareOptions';
 
 const LENGTH_CHOICES = [5, 10, 15, 30, MOTION_CARD_MAX_SECONDS];
 
@@ -74,7 +78,7 @@ export const MotionCardBackgroundField: React.FC<{
             {state.background.name}
           </span>
           <Button
-            variant="text"
+            variant="plain"
             size="small"
             disabled={busy}
             onClick={state.remove}
@@ -94,6 +98,8 @@ export interface MotionCardOptions {
   selectedSeconds: number | null;
   dimPercent: number;
   includeSound: boolean;
+  verifyQr: boolean;
+  showUsername: boolean;
 }
 
 export const MotionCardOptionFields: React.FC<{
@@ -104,6 +110,9 @@ export const MotionCardOptionFields: React.FC<{
   hasSound: boolean;
   support: MotionExportSupport | null;
   supportChecked: boolean;
+  canVerify: boolean;
+  verifyRefused: boolean;
+  publicName: PublicNameState;
 }> = ({
   options,
   onChange,
@@ -112,6 +121,9 @@ export const MotionCardOptionFields: React.FC<{
   hasSound,
   support,
   supportChecked,
+  canVerify,
+  verifyRefused,
+  publicName,
 }) => (
   <>
     <SegmentedControl<MotionCardAspect>
@@ -144,22 +156,24 @@ export const MotionCardOptionFields: React.FC<{
     <div className="journalit-review-share-sections">
       <div className="journalit-review-share-section is-flat">
         {MOTION_CARD_ROWS.map((row) => (
-          <label key={row} className="journalit-review-share-item-row">
-            <input
-              type="checkbox"
-              checked={options.rows.has(row)}
-              disabled={disabled}
-              onChange={() => {
-                const rows = new Set(options.rows);
-                if (rows.has(row)) rows.delete(row);
-                else rows.add(row);
-                onChange({ rows });
-              }}
-            />
-            <span className="journalit-review-share-row-label">
-              {t(ROW_LABELS[row])}
-            </span>
-          </label>
+          <Checkbox
+            key={row}
+            className="journalit-review-share-item-row"
+            checked={options.rows.has(row)}
+            disabled={disabled}
+            onChange={() => {
+              const rows = new Set(options.rows);
+              if (rows.has(row)) rows.delete(row);
+              else rows.add(row);
+              onChange({ rows });
+            }}
+            label={
+              <span className="journalit-review-share-row-label">
+                {t(ROW_LABELS[row])}
+              </span>
+            }
+            ariaLabel={t(ROW_LABELS[row])}
+          />
         ))}
       </div>
     </div>
@@ -186,36 +200,38 @@ export const MotionCardOptionFields: React.FC<{
       <span className="journalit-motion-card-label">
         {t('share.motion.dim')}
       </span>
-      <input
-        type="range"
-        className="slider"
+      <Slider
         min={0}
         max={80}
         step={5}
         value={options.dimPercent}
         disabled={disabled || !hasBackground}
-        onChange={(event) =>
-          onChange({ dimPercent: Number(event.target.value) })
-        }
+        onChange={(dimPercent) => onChange({ dimPercent })}
       />
     </label>
     {hasSound && support?.audioCodec && (
-      <label className="journalit-review-share-option">
-        <input
-          type="checkbox"
-          checked={options.includeSound}
-          disabled={disabled}
-          onChange={() => onChange({ includeSound: !options.includeSound })}
-        />
-        <span className="journalit-review-share-option-text">
-          <span>{t('share.motion.sound')}</span>
-          {support.audioCodec === 'opus' && (
-            <span className="journalit-review-share-option-hint">
-              {t('share.motion.sound-opus-hint')}
-            </span>
-          )}
-        </span>
-      </label>
+      <Checkbox
+        className="journalit-review-share-option"
+        checked={options.includeSound}
+        disabled={disabled}
+        onChange={(includeSound) => onChange({ includeSound })}
+        label={t('share.motion.sound')}
+        description={
+          support.audioCodec === 'opus'
+            ? t('share.motion.sound-opus-hint')
+            : undefined
+        }
+      />
+    )}
+    {canVerify && (
+      <VerifiedShareOptions
+        verifyQr={options.verifyQr}
+        showUsername={options.showUsername}
+        publicName={publicName}
+        refused={verifyRefused}
+        disabled={disabled}
+        onChange={onChange}
+      />
     )}
     {supportChecked && !support && (
       <span className="journalit-review-share-option-hint">

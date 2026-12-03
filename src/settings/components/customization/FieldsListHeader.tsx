@@ -1,5 +1,3 @@
-
-
 import React from 'react';
 import { Button } from '../../../components/ui/Button';
 
@@ -25,7 +23,7 @@ export const FieldsListHeader: React.FC<FieldsListHeaderProps> = ({
     </div>
     <div className="custom-fields-list-header-actions">
       {showAdd && (
-        <Button variant="primary" size="sm" onClick={onAdd}>
+        <Button variant="primary" size="small" onClick={onAdd}>
           {addLabel}
         </Button>
       )}

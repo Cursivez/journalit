@@ -1,6 +1,5 @@
 import { logger } from '../../utils/logger';
 
-
 import { App, TFile, parseYaml } from 'obsidian';
 import {
   forceMetadataCacheRefresh,
@@ -87,12 +86,10 @@ import {
   type DayTradeSelectionField,
 } from '../drc/dayTradeFields';
 import { DAY_TRADE_FIELD_SOURCES_KEY } from '../trade/core/TradeJournalFields';
+import { processFrontmatter } from '../../utils/frontmatterWrite';
 
 interface PluginWithSettings {
   app: App;
-  
-  
-  
   settings?: unknown;
   loadData(): Promise<unknown>;
   saveData(data: unknown): Promise<void>;
@@ -142,7 +139,6 @@ type SetupOptionMutation =
 
 interface OptionNoteSnapshot {
   file: TFile;
-  
   reviewNote?: boolean;
   guardedKeys: readonly string[];
   frontmatterBefore?: Record<string, unknown>;
@@ -371,7 +367,6 @@ function normalizeInstrumentOptions(value: unknown): InstrumentData[] {
   });
 }
 
-
 export enum OptionType {
   INSTRUMENT = 'instrument',
   ACCOUNT = 'account',
@@ -381,7 +376,6 @@ export enum OptionType {
   TAG = 'tag',
   EVENT = 'event',
 }
-
 
 export type StoredOptionType = Exclude<OptionType, OptionType.SETUP>;
 
@@ -394,12 +388,9 @@ const STORED_OPTION_TYPES: readonly StoredOptionType[] = [
   OptionType.EVENT,
 ];
 
-
 const LEGACY_SETUP_OPTIONS_KEY = 'setup';
 
-
 const LEGACY_SEEDED_SETUP_NAMES = ['Breakout Setup', 'Reversal Pattern'];
-
 
 function getSelectionOptionField(type: OptionType): TradeSelectionField | null {
   if (type === OptionType.SETUP) return 'setup';
@@ -420,7 +411,6 @@ function optionValuesEqual(type: OptionType, a: string, b: string): boolean {
   return selectionOptionKey(a, field) === selectionOptionKey(b, field);
 }
 
-
 export interface FuturesInstrumentData {
   dollarPerPoint?: number;
   tickSize?: number;
@@ -437,18 +427,15 @@ export interface InstrumentCommissionRule {
   roundTripCommission?: number;
 }
 
-
 export interface ForexInstrumentData {
   lotSize?: number;
   pipValue?: number;
   pipSize?: number;
 }
 
-
 export interface CfdInstrumentData {
   contractSize?: number;
 }
-
 
 export interface InstrumentData {
   name: string;
@@ -459,7 +446,6 @@ export interface InstrumentData {
   forexData?: ForexInstrumentData;
   cfdData?: CfdInstrumentData;
 }
-
 
 export interface EventOptionData {
   name: string;
@@ -491,61 +477,66 @@ function cloneEventOption(option: EventOptionData): EventOptionData {
   return { ...option };
 }
 
-
 export const DEFAULT_OPTIONS_DATA: CustomOptionsData = {
   [OptionType.INSTRUMENT]: [],
   [OptionType.ACCOUNT]: [],
   [OptionType.ACCOUNT_TYPE]: [],
   [OptionType.MISTAKE]: [],
   [OptionType.TAG]: [],
-  [OptionType.EVENT]: [], 
+  [OptionType.EVENT]: [],
   tagColors: {},
 };
 
+const PRESET_FUTURES = [
+  'MNQ',
+  'MES',
+  'NQ',
+  'ES',
+  'MYM',
+  'YM',
+  'M2K',
+  'RTY',
+  'MCL',
+  'CL',
+  'NG',
+  'MGC',
+  'GC',
+  'SIL',
+  'SI',
+  'HG',
+  'ZN',
+  'M6E',
+  '6E',
+  'MBT',
+];
+
+const PRESET_INSTRUMENTS: ReadonlyArray<[string, readonly string[]]> = [
+  ['stock', ['AAPL', 'MSFT', 'NVDA', 'AMZN', 'META', 'TSLA', 'SPY', 'QQQ']],
+  ['futures', PRESET_FUTURES],
+  [
+    'forex',
+    [
+      'EURUSD',
+      'GBPUSD',
+      'USDJPY',
+      'AUDUSD',
+      'USDCAD',
+      'USDCHF',
+      'NZDUSD',
+      'XAUUSD',
+    ],
+  ],
+  [
+    'cfd',
+    ['US30', 'NAS100', 'SPX500', 'GER40', 'UK100', 'XAUUSD', 'XAGUSD', 'USOIL'],
+  ],
+  ['crypto', ['BTCUSD', 'ETHUSD', 'SOLUSD']],
+];
 
 const INITIAL_DEFAULT_OPTIONS: CustomOptionsData = {
-  [OptionType.INSTRUMENT]: [
-    { name: 'AAPL', assetType: 'stock' },
-    { name: 'MSFT', assetType: 'stock' },
-    { name: 'TSLA', assetType: 'stock' },
-    {
-      name: 'ES1',
-      assetType: 'futures',
-      futuresData: {
-        dollarPerPoint: 50,
-        tickSize: 0.25,
-        tickValue: 12.5,
-      },
-    },
-    {
-      name: 'NQ1',
-      assetType: 'futures',
-      futuresData: {
-        dollarPerPoint: 20,
-        tickSize: 0.25,
-        tickValue: 5,
-      },
-    },
-    {
-      name: 'MNQ',
-      assetType: 'futures',
-      futuresData: {
-        dollarPerPoint: 2,
-        tickSize: 0.25,
-        tickValue: 0.5,
-      },
-    },
-    {
-      name: 'MES',
-      assetType: 'futures',
-      futuresData: {
-        dollarPerPoint: 5,
-        tickSize: 0.25,
-        tickValue: 1.25,
-      },
-    },
-    { name: 'EURUSD', assetType: 'forex' },
-  ],
+  [OptionType.INSTRUMENT]: PRESET_INSTRUMENTS.flatMap(([assetType, names]) =>
+    names.map((name) => ({ name, assetType }))
+  ),
   [OptionType.ACCOUNT]: [],
   [OptionType.ACCOUNT_TYPE]: ['Demo', 'Evaluation', 'Funded', 'Archived'],
   [OptionType.MISTAKE]: ['Early Entry', 'Poor Position Sizing'],
@@ -566,9 +557,7 @@ const INITIAL_DEFAULT_OPTIONS: CustomOptionsData = {
   tagColors: {},
 };
 
-
 interface CustomOptionsServiceConfig {
-  
   namespace?: string;
 }
 
@@ -576,14 +565,12 @@ export type PreviousTagAssignments =
   | readonly string[]
   | (() => Promise<readonly string[]>);
 
-
 export class CustomOptionsService {
   private optionMutationTail: Promise<void> = Promise.resolve();
   private readonly tagRetirementVersions = new Map<string, number>();
   private readonly mistakeRetirementVersions = new Map<string, number>();
   private readonly eventRetirementVersions = new Map<string, number>();
 
-  
   public queuedMutations(): Promise<void> {
     return this.optionMutationTail;
   }
@@ -955,27 +942,21 @@ export class CustomOptionsService {
     tagColors: {},
   };
   private namespace: string = '';
-  
   private legacySetupNames: string[] | null = null;
   private readonly initialLoad: Promise<void>;
 
-  
   constructor(plugin: PluginWithSettings, config?: CustomOptionsServiceConfig) {
     this.plugin = plugin;
 
-    
     if (config?.namespace) {
       this.namespace = config.namespace;
     }
 
-    
-    
     this.initialLoad = this.enqueueOptionMutation(async () => {
       await this.loadOptions();
       await this.initializeDefaultOptionsIfNeeded();
     });
 
-    
     this.cleanupCorruptedOptions().catch((error) => {
       console.error(
         'CustomOptionsService: Failed to cleanup corrupted options:',
@@ -984,7 +965,6 @@ export class CustomOptionsService {
     });
   }
 
-  
   private getOptionsKey(): string {
     return this.namespace ? `customOptions_${this.namespace}` : 'customOptions';
   }
@@ -995,14 +975,12 @@ export class CustomOptionsService {
     return {
       ...this.options,
       tagColors: { ...this.options.tagColors },
-      
       ...(this.legacySetupNames
         ? { [LEGACY_SETUP_OPTIONS_KEY]: [...this.legacySetupNames] }
         : {}),
     };
   }
 
-  
   public async migrateLegacySetupOptions(
     createSetupNotes: (names: string[]) => Promise<boolean>
   ): Promise<void> {
@@ -1069,28 +1047,23 @@ export class CustomOptionsService {
     );
   }
 
-  
   private async loadOptions(): Promise<void> {
     this.legacySetupNames = null;
     try {
-      
       const optionsKey = this.getOptionsKey();
 
-      
       const pluginInstance = this.plugin;
       const settingsRecord = asRecord(pluginInstance.settings);
 
       const storedOptions = settingsRecord?.[optionsKey];
 
       if (storedOptions && typeof storedOptions === 'object') {
-        
         const loadedOptions = {
-          ...DEFAULT_OPTIONS_DATA, 
+          ...DEFAULT_OPTIONS_DATA,
           ...(storedOptions as Partial<CustomOptionsData>),
         };
         this.applyLoadedOptions(loadedOptions);
       } else {
-        
         const defaultStoredOptions = settingsRecord?.customOptions;
 
         if (
@@ -1098,59 +1071,46 @@ export class CustomOptionsService {
           defaultStoredOptions &&
           typeof defaultStoredOptions === 'object'
         ) {
-          
           const loadedOptions = {
             ...DEFAULT_OPTIONS_DATA,
             ...(defaultStoredOptions as Partial<CustomOptionsData>),
           };
 
-          
-          
           this.applyLoadedOptions(loadedOptions);
         } else {
-          
           const savedData = asRecord(await this.plugin.loadData());
           const legacyKey = this.namespace
             ? `customOptions_${this.namespace}`
             : 'customOptions';
 
           if (savedData && savedData[legacyKey]) {
-            
             const loadedOptions = {
               ...DEFAULT_OPTIONS_DATA,
               ...(asRecord(savedData[legacyKey]) ?? {}),
             };
 
-            
-            
             this.applyLoadedOptions(loadedOptions);
 
-            
             if (settingsRecord && pluginInstance.saveSettings) {
               settingsRecord[optionsKey] = this.getPersistedOptions();
               await pluginInstance.saveSettings();
             }
           } else if (!this.namespace && savedData && savedData.customOptions) {
-            
             const loadedOptions = {
               ...DEFAULT_OPTIONS_DATA,
               ...(asRecord(savedData.customOptions) ?? {}),
             };
 
-            
             this.applyLoadedOptions(loadedOptions);
 
-            
             if (settingsRecord && pluginInstance.saveSettings) {
               settingsRecord[optionsKey] = this.getPersistedOptions();
               await pluginInstance.saveSettings();
             }
           } else {
             this.options = { ...DEFAULT_OPTIONS_DATA, tagColors: {} };
-            
             await this.initializeDefaultOptionsIfNeeded();
 
-            
             if (settingsRecord && pluginInstance.saveSettings) {
               settingsRecord[optionsKey] = this.getPersistedOptions();
               await pluginInstance.saveSettings();
@@ -1160,13 +1120,10 @@ export class CustomOptionsService {
       }
     } catch (error) {
       console.error('Failed to load custom options:', error);
-      
       this.options = { ...DEFAULT_OPTIONS_DATA, tagColors: {} };
-      
     }
   }
 
-  
   public async cleanupCorruptedOptions(): Promise<number> {
     return this.enqueueOptionMutation(() =>
       this.cleanupCorruptedOptionsInternal()
@@ -1187,7 +1144,6 @@ export class CustomOptionsService {
       const options = this.options[type];
       const originalCount = options.length;
 
-      
       const cleaned = normalizeOptionList(type, options);
 
       this.options[type] = cleaned;
@@ -1204,38 +1160,29 @@ export class CustomOptionsService {
     return removedCount;
   }
 
-  
   private async saveOptions(throwOnError: boolean = false): Promise<void> {
     try {
-      
       const optionsKey = this.getOptionsKey();
 
-      
       const pluginInstance = this.plugin;
       const settingsRecord = asRecord(pluginInstance.settings);
 
       if (settingsRecord && pluginInstance.saveSettings) {
-        
         settingsRecord[optionsKey] = this.getPersistedOptions();
 
-        
         await pluginInstance.saveSettings();
       } else {
-        
         console.warn(
           `Plugin settings not accessible, using legacy save method with key: ${optionsKey}`
         );
 
-        
         const existingData = asRecord(await this.plugin.loadData()) ?? {};
 
-        
         const updatedData = {
           ...existingData,
           [optionsKey]: this.getPersistedOptions(),
         };
 
-        
         await this.plugin.saveData(updatedData);
       }
     } catch (error) {
@@ -1247,17 +1194,13 @@ export class CustomOptionsService {
     }
   }
 
-  
   public getOptions(type: StoredOptionType): string[] {
     if (type === OptionType.EVENT) {
-      
       return this.options[OptionType.EVENT].map((option) => option.name);
     } else if (type === OptionType.INSTRUMENT) {
-      
       return this.options[OptionType.INSTRUMENT].map((option) => option.name);
     }
 
-    
     if (!this.options[type]) {
       console.warn(
         `Options for type ${type} not initialized, returning empty array`
@@ -1265,18 +1208,15 @@ export class CustomOptionsService {
       return [];
     }
 
-    
     return [...this.options[type]];
   }
 
-  
   public getInstrumentsForAssetType(assetType: string): string[] {
     return this.options[OptionType.INSTRUMENT].flatMap((instrument) =>
       instrument.assetType === assetType ? [instrument.name] : []
     );
   }
 
-  
   public isInstrumentValidForAssetType(
     instrumentName: string,
     assetType: string
@@ -1290,7 +1230,6 @@ export class CustomOptionsService {
     );
   }
 
-  
   public getInstrument(
     instrumentName: string,
     assetType?: string
@@ -1304,12 +1243,10 @@ export class CustomOptionsService {
     );
   }
 
-  
   public getAssetTypeForInstrument(instrumentName: string): string | undefined {
     return this.getInstrument(instrumentName)?.assetType;
   }
 
-  
   public getFuturesDataForInstrument(
     instrumentName: string
   ): FuturesInstrumentData | undefined {
@@ -1324,7 +1261,6 @@ export class CustomOptionsService {
     return instrument?.futuresData;
   }
 
-  
   public getCfdDataForInstrument(
     instrumentName: string
   ): CfdInstrumentData | undefined {
@@ -1339,7 +1275,6 @@ export class CustomOptionsService {
     return instrument?.cfdData;
   }
 
-  
   public async setCfdDataForInstrument(
     instrumentName: string,
     cfdData: CfdInstrumentData,
@@ -1398,7 +1333,6 @@ export class CustomOptionsService {
     return true;
   }
 
-  
   public async setFuturesDataForInstrument(
     instrumentName: string,
     futuresData: FuturesInstrumentData,
@@ -1428,19 +1362,16 @@ export class CustomOptionsService {
 
     if (instrumentIndex === -1) return false;
 
-    
     const sanitizedData = { ...futuresData };
     if (sanitizedData.dollarPerPoint === 0) {
       sanitizedData.dollarPerPoint = undefined;
     }
 
-    
     this.options[OptionType.INSTRUMENT][instrumentIndex].futuresData = {
       ...this.options[OptionType.INSTRUMENT][instrumentIndex].futuresData,
       ...sanitizedData,
     };
 
-    
     await this.saveOptions();
 
     const updatedFuturesData =
@@ -1449,7 +1380,6 @@ export class CustomOptionsService {
     const shouldApplyToTrades =
       applyToTrades && this.hasValidFuturesSpecs(updatedFuturesData);
 
-    
     this.notifyOptionsChanged({
       optionType: OptionType.INSTRUMENT,
       action: 'updated',
@@ -1461,7 +1391,6 @@ export class CustomOptionsService {
     return true;
   }
 
-  
   public async setForexDataForInstrument(
     instrumentName: string,
     forexData: ForexInstrumentData,
@@ -1637,7 +1566,6 @@ export class CustomOptionsService {
     return /^[A-Z]{3}$/.test(normalized) ? normalized : undefined;
   }
 
-  
   public getAllOptions(): CustomOptionsData {
     return {
       ...this.options,
@@ -1955,13 +1883,6 @@ export class CustomOptionsService {
     return nextOptions;
   }
 
-  public getTagColor(tag: string): LabelColor | undefined {
-    const storedTag = this.options[OptionType.TAG].find((option) =>
-      normalizedEquals(option, tag)
-    );
-    return storedTag ? this.options.tagColors[storedTag] : undefined;
-  }
-
   public getTagColors(): Record<string, LabelColor> {
     return { ...this.options.tagColors };
   }
@@ -1999,7 +1920,6 @@ export class CustomOptionsService {
     return true;
   }
 
-  
   public async addOption(
     type: StoredOptionType,
     value: string,
@@ -2049,14 +1969,11 @@ export class CustomOptionsService {
     instrumentCurrency?: string,
     commissionRules?: InstrumentCommissionRule[]
   ): Promise<boolean> {
-    
     if (type === OptionType.EVENT) {
       console.warn(`Use addOrUpdateEventOption to add events with colors.`);
       return false;
     }
 
-    
-    
     const selectionField = getSelectionOptionField(type);
     const cleanValue =
       type === OptionType.TAG
@@ -2065,7 +1982,6 @@ export class CustomOptionsService {
           ? (readTradeSelectionEntry(value, selectionField) ?? '')
           : value.trim();
 
-    
     if (!cleanValue) {
       return false;
     }
@@ -2077,13 +1993,11 @@ export class CustomOptionsService {
       type === OptionType.TAG ? [...this.options[OptionType.TAG]] : null;
 
     if (type === OptionType.INSTRUMENT) {
-      
       if (!assetType) {
         console.warn('Asset type is required when adding an instrument');
         return false;
       }
 
-      
       const exists = this.options[OptionType.INSTRUMENT].some(
         (instrument) =>
           instrument.name.toLowerCase() === cleanValue.toLowerCase() &&
@@ -2094,7 +2008,6 @@ export class CustomOptionsService {
         return false;
       }
 
-      
       const newInstrument: InstrumentData = {
         name: cleanValue,
         assetType,
@@ -2102,27 +2015,20 @@ export class CustomOptionsService {
         commissionRules: this.normalizeCommissionRules(commissionRules),
       };
 
-      
       if (assetType === 'futures' && futuresData) {
         newInstrument.futuresData = futuresData;
       }
 
-      
       if (assetType === 'forex' && forexData) {
         newInstrument.forexData = forexData;
       }
 
-      
       if (assetType === 'cfd' && cfdData) {
         newInstrument.cfdData = cfdData;
       }
 
-      
       this.options[OptionType.INSTRUMENT].push(newInstrument);
     } else {
-      
-
-      
       const exists = this.options[type].some((option) =>
         optionValuesEqual(type, option, cleanValue)
       );
@@ -2131,7 +2037,6 @@ export class CustomOptionsService {
         return false;
       }
 
-      
       this.options[type] = [...this.options[type], cleanValue];
 
       if (type === OptionType.ACCOUNT_TYPE) {
@@ -2139,7 +2044,6 @@ export class CustomOptionsService {
       }
     }
 
-    
     try {
       await this.saveOptions(type === OptionType.TAG);
     } catch (error) {
@@ -2188,7 +2092,6 @@ export class CustomOptionsService {
     return true;
   }
 
-  
   public async addOrUpdateEventOption(
     name: string,
     color: string,
@@ -2218,7 +2121,7 @@ export class CustomOptionsService {
   ): Promise<boolean> {
     const cleanName = name.trim();
     const validColors = ['red', 'orange', 'yellow', 'gray'];
-    const cleanColor = validColors.includes(color) ? color : 'gray'; 
+    const cleanColor = validColors.includes(color) ? color : 'gray';
 
     if (!cleanName) {
       return false;
@@ -2229,13 +2132,11 @@ export class CustomOptionsService {
     );
 
     if (existingIndex !== -1) {
-      
       this.options[OptionType.EVENT][existingIndex].color = cleanColor;
       if (notes !== undefined) {
         this.options[OptionType.EVENT][existingIndex].notes = notes;
       }
     } else {
-      
       this.options[OptionType.EVENT].push({
         name: cleanName,
         color: cleanColor,
@@ -2244,11 +2145,10 @@ export class CustomOptionsService {
     }
 
     await this.saveOptions();
-    this.notifyOptionsChanged(); 
+    this.notifyOptionsChanged();
     return true;
   }
 
-  
   public async addOptions(
     type: StoredOptionType,
     values: string[],
@@ -2296,7 +2196,6 @@ export class CustomOptionsService {
     values: string[],
     assetType?: string
   ): Promise<number> {
-    
     if (type === OptionType.EVENT) {
       console.warn(
         `Use addOrUpdateEventOption to add events with colors. Skipping addOptions for EVENT.`
@@ -2308,7 +2207,6 @@ export class CustomOptionsService {
       return 0;
     }
 
-    
     const cleanedValues = values.flatMap((value) => {
       const cleanedValue = value.trim();
       return cleanedValue ? [cleanedValue] : [];
@@ -2319,13 +2217,11 @@ export class CustomOptionsService {
     }
 
     if (type === OptionType.INSTRUMENT) {
-      
       if (!assetType) {
         console.warn('Asset type is required when adding instruments');
         return 0;
       }
 
-      
       let addedCount = 0;
 
       for (const value of cleanedValues) {
@@ -2336,10 +2232,8 @@ export class CustomOptionsService {
         );
 
         if (!exists) {
-          
           const newInstrument: InstrumentData = { name: value, assetType };
 
-          
           if (assetType === 'futures') {
             newInstrument.futuresData = {
               dollarPerPoint: 0,
@@ -2354,41 +2248,34 @@ export class CustomOptionsService {
       }
 
       if (addedCount > 0) {
-        
         await this.saveOptions();
       }
 
       return addedCount;
     } else {
-      
       const filteredValues = cleanedValues.filter((value) => {
         const trimmed = value?.trim();
         if (!trimmed) return false;
 
-        
         return !this.options[type].some((existing) =>
           optionValuesEqual(type, existing, trimmed)
         );
       });
 
-      
       const uniqueValues = normalizeOptionList(type, filteredValues);
 
       if (!uniqueValues.length) {
         return 0;
       }
 
-      
       this.options[type] = [...this.options[type], ...uniqueValues];
 
-      
       await this.saveOptions();
 
       return uniqueValues.length;
     }
   }
 
-  
   public async removeOption(
     type: StoredOptionType,
     value: string
@@ -2404,7 +2291,6 @@ export class CustomOptionsService {
     type: StoredOptionType,
     value: string
   ): Promise<boolean> {
-    
     if (
       type === OptionType.ACCOUNT_TYPE &&
       value.toLowerCase() === 'archived'
@@ -2418,7 +2304,7 @@ export class CustomOptionsService {
     if (type === OptionType.EVENT) {
       const initialLength = this.options[OptionType.EVENT].length;
       this.options[OptionType.EVENT] = this.options[OptionType.EVENT].filter(
-        (option) => option.name.toLowerCase() !== value.toLowerCase() 
+        (option) => option.name.toLowerCase() !== value.toLowerCase()
       );
       removed = initialLength !== this.options[OptionType.EVENT].length;
     } else if (type === OptionType.INSTRUMENT) {
@@ -2426,11 +2312,10 @@ export class CustomOptionsService {
       this.options[OptionType.INSTRUMENT] = this.options[
         OptionType.INSTRUMENT
       ].filter(
-        (instrument) => instrument.name.toLowerCase() !== value.toLowerCase() 
+        (instrument) => instrument.name.toLowerCase() !== value.toLowerCase()
       );
       removed = initialLength !== this.options[OptionType.INSTRUMENT].length;
     } else {
-      
       const initialLength = this.options[type].length;
       this.options[type] = this.options[type].filter(
         (option) => option.toLowerCase() !== value.toLowerCase()
@@ -2444,13 +2329,11 @@ export class CustomOptionsService {
         this.removeAccountTypeFromChallengeStageMapping(value);
       }
 
-      
       await this.saveOptions();
       if (type === OptionType.MISTAKE) {
         this.recordMistakeRetirement(value);
       }
 
-      
       this.notifyOptionsChanged();
     } else {
       console.warn(
@@ -2520,7 +2403,6 @@ export class CustomOptionsService {
     }
   }
 
-  
   public async updateInstrument(
     oldName: string,
     newName: string,
@@ -2588,17 +2470,14 @@ export class CustomOptionsService {
   > {
     const cleanNewName = newName.trim();
 
-    
     if (!cleanNewName) {
       return { success: false };
     }
 
-    
     if (!assetType) {
       return { success: false };
     }
 
-    
     const previousAssetType = oldAssetType || assetType;
     const index = this.options[OptionType.INSTRUMENT].findIndex(
       (instrument) =>
@@ -2613,7 +2492,6 @@ export class CustomOptionsService {
       return { success: false };
     }
 
-    
     const newNameExists = this.options[OptionType.INSTRUMENT].some(
       (instrument, i) =>
         i !== index &&
@@ -2630,7 +2508,6 @@ export class CustomOptionsService {
 
     const previousInstrument = this.options[OptionType.INSTRUMENT][index];
 
-    
     const updatedInstrument: InstrumentData = {
       name: cleanNewName,
       assetType,
@@ -2644,9 +2521,7 @@ export class CustomOptionsService {
           : previousInstrument.commissionRules,
     };
 
-    
     if (assetType === 'futures') {
-      
       updatedInstrument.futuresData = futuresData ||
         previousInstrument.futuresData || {
           dollarPerPoint: 0,
@@ -2655,10 +2530,7 @@ export class CustomOptionsService {
         };
     }
 
-    
     if (assetType === 'forex') {
-      
-      
       if (forexData) {
         const mergedForexData = { ...(previousInstrument.forexData || {}) };
         Object.entries(forexData).forEach(([key, value]) => {
@@ -2672,7 +2544,6 @@ export class CustomOptionsService {
       }
     }
 
-    
     if (assetType === 'cfd') {
       updatedInstrument.cfdData = cfdData || previousInstrument.cfdData;
     }
@@ -2690,10 +2561,8 @@ export class CustomOptionsService {
 
     const identityChanged = oldName !== cleanNewName;
 
-    
     this.options[OptionType.INSTRUMENT][index] = updatedInstrument;
 
-    
     await this.saveOptions();
 
     const hasValidSpecs =
@@ -2714,7 +2583,6 @@ export class CustomOptionsService {
     };
   }
 
-  
   public async updateOption(
     type: StoredOptionType,
     oldValue: string,
@@ -2761,7 +2629,6 @@ export class CustomOptionsService {
     }
   }
 
-  
   public listSetupReferenceNotePaths(name: string): string[] {
     if (!name.trim()) return [];
     const folderPathService =
@@ -2770,7 +2637,6 @@ export class CustomOptionsService {
       throw new Error('FolderPathService is unavailable');
     }
     const paths: string[] = [];
-    
     const dayFieldRewrite = this.dayTradeFieldOptionRewrite(
       OptionType.SETUP,
       name,
@@ -2811,7 +2677,6 @@ export class CustomOptionsService {
     return paths;
   }
 
-  
   private async mutateSetupReferences(
     command: SetupOptionMutation
   ): Promise<SetupOptionMutationResult> {
@@ -2858,7 +2723,6 @@ export class CustomOptionsService {
         ? (deduplicateOptions([newValue])[0] ?? '')
         : newValue.trim();
 
-    
     if (!cleanNewValue) {
       return { success: false };
     }
@@ -2869,7 +2733,6 @@ export class CustomOptionsService {
       return { success: false };
     }
 
-    
     if (type === OptionType.INSTRUMENT) {
       console.warn(`Use updateInstrument method for instruments`);
       return { success: false };
@@ -2879,7 +2742,6 @@ export class CustomOptionsService {
     let index = -1;
 
     if (type === OptionType.EVENT) {
-      
       const newValueExists = this.options[OptionType.EVENT].some(
         (option) =>
           option.name.toLowerCase() === cleanNewValue.toLowerCase() &&
@@ -2892,29 +2754,25 @@ export class CustomOptionsService {
       );
 
       if (index !== -1) {
-        
         this.options[OptionType.EVENT][index].name = cleanNewValue;
         success = true;
       }
     } else {
-      
       const newValueExists = this.options[type].some(
         (option) =>
           option.toLowerCase() === cleanNewValue.toLowerCase() &&
-          option.toLowerCase() !== oldValue.toLowerCase() 
+          option.toLowerCase() !== oldValue.toLowerCase()
       );
 
       if (newValueExists) {
         return { success: false };
       }
 
-      
       index = this.options[type].findIndex(
         (option) => option.toLowerCase() === oldValue.toLowerCase()
       );
 
       if (index !== -1) {
-        
         this.options[type][index] = cleanNewValue;
 
         if (type === OptionType.ACCOUNT_TYPE) {
@@ -2931,7 +2789,6 @@ export class CustomOptionsService {
 
     if (!success) return { success: false };
 
-    
     await this.saveOptions();
     if (type === OptionType.MISTAKE) {
       this.recordMistakeRetirement(oldValue);
@@ -3009,7 +2866,6 @@ export class CustomOptionsService {
     }
   }
 
-  
   public async updateNotesForOptionValue(
     type: OptionType,
     oldValue: string,
@@ -3055,9 +2911,13 @@ export class CustomOptionsService {
     type: OptionType,
     value: string
   ): Promise<number> {
-    if (type !== OptionType.SETUP && type !== OptionType.TAG) {
+    if (
+      type !== OptionType.SETUP &&
+      type !== OptionType.TAG &&
+      type !== OptionType.MISTAKE
+    ) {
       throw new Error(
-        'Removing note option values is only supported for setups and tags'
+        'Removing note option values is only supported for setups, mistakes, and tags'
       );
     }
     if (type === OptionType.SETUP) {
@@ -3100,7 +2960,8 @@ export class CustomOptionsService {
             `Cannot safely roll back ${file.path}: frontmatter changes were not captured`
           );
         }
-        await this.getApp().fileManager.processFrontMatter(
+        await processFrontmatter(
+          this.getApp(),
           file,
           (currentFrontmatter: Record<string, unknown>) => {
             for (const key of snapshot.guardedKeys) {
@@ -3204,8 +3065,6 @@ export class CustomOptionsService {
         rollbackErrors.push(error);
       }
       try {
-        
-        
         await forceMetadataCacheRefresh(this.getApp(), file);
         if (snapshot.reviewNote) refreshedReviewPaths.push(file.path);
         else refreshedPaths.push(file.path);
@@ -3243,7 +3102,6 @@ export class CustomOptionsService {
     }
   }
 
-  
   private dayTradeFieldOptionRewrite(
     type: OptionType,
     oldValue: string,
@@ -3268,7 +3126,6 @@ export class CustomOptionsService {
     };
   }
 
-  
   private retainedDayFieldValues(
     type: OptionType,
     frontmatter: Record<string, unknown>,
@@ -3307,7 +3164,6 @@ export class CustomOptionsService {
     };
   }
 
-  
   private rewriteOptionEntries(
     type: OptionType,
     propertyName: string,
@@ -3366,7 +3222,6 @@ export class CustomOptionsService {
     if (type === OptionType.SETUP && frontmatter.setup !== undefined) {
       return ['setup'];
     }
-    
     if (type === OptionType.MISTAKE && frontmatter.type === 'drc') {
       return ['sessionMistakes'];
     }
@@ -3386,7 +3241,6 @@ export class CustomOptionsService {
     if (type === OptionType.TAG) {
       return storedTagValuesMatch(candidate, oldValue);
     }
-    
     if (getSelectionOptionField(type)) {
       return optionValuesEqual(type, candidate, oldValue);
     }
@@ -3503,18 +3357,15 @@ export class CustomOptionsService {
     return new Set(frontmatter.tags).has(accountTag);
   }
 
-  
   private async updateNotesWithOption(
     type: OptionType,
     oldValue: string,
     newValue: string | null,
     failOnError: boolean = false,
     transaction?: OptionNoteTransaction,
-    
     expectNone: boolean = false
   ): Promise<number> {
     try {
-      
       const folderPathService =
         this.plugin.serviceManager?.getFolderPathService();
       if (!folderPathService) {
@@ -3522,8 +3373,6 @@ export class CustomOptionsService {
       }
       const isJournalPath = (filePath: string): boolean =>
         folderPathService.isJournalPath(filePath);
-      
-      
       const galleryNotePath =
         type === OptionType.TAG
           ? resolveGalleryAnnotationNotePath(
@@ -3551,8 +3400,6 @@ export class CustomOptionsService {
             })
           : ({ changed: false } as const);
 
-      
-      
       const propertyMap: Record<string, string[]> = {
         [OptionType.INSTRUMENT]: ['instrument'],
         [OptionType.ACCOUNT]: ['account'],
@@ -3562,14 +3409,12 @@ export class CustomOptionsService {
         [OptionType.EVENT]: ['keyEvents'],
       };
 
-      
       const propertyNames = propertyMap[type];
       if (!propertyNames || propertyNames.length === 0) {
         console.warn(`No property names defined for option type: ${type}`);
         return 0;
       }
 
-      
       let updatedCount = 0;
       const updatedFilePaths: string[] = [];
       const updatedReviewPaths: string[] = [];
@@ -3587,7 +3432,6 @@ export class CustomOptionsService {
               ...SETUP_REFERENCE_IDENTITY_FIELDS,
             ]
           : undefined;
-      
       const dayFieldRewrite = this.dayTradeFieldOptionRewrite(
         type,
         oldValue,
@@ -3598,11 +3442,8 @@ export class CustomOptionsService {
         Object.keys(
           planDayTradeFieldOptionRewrite(frontmatter, dayFieldRewrite)
         ).length > 0;
-      
-      
       const pendingReparses: Promise<void>[] = [];
 
-      
       for (const file of files) {
         if (!isRewrittenPath(file.path)) {
           continue;
@@ -3667,7 +3508,6 @@ export class CustomOptionsService {
           if (type === OptionType.SETUP) {
             const current = await this.readCurrentOptionFrontmatter(file);
             if (!current || !frontmatterRequiresUpdate(current, true)) continue;
-            
             if (expectNone) throw new SetupInUseError();
             expectedSetupReference = cloneOptionFrontmatter(
               current,
@@ -3683,8 +3523,6 @@ export class CustomOptionsService {
             ) {
               continue;
             } else {
-              
-              
               const currentFrontmatter =
                 await this.readCurrentOptionFrontmatter(file);
               if (
@@ -3707,7 +3545,8 @@ export class CustomOptionsService {
             });
           }
 
-          const write = this.getApp().fileManager.processFrontMatter(
+          const write = processFrontmatter(
+            this.getApp(),
             file,
             (frontmatter: Record<string, unknown>) => {
               const snapshot = transaction?.get(file.path);
@@ -3766,8 +3605,6 @@ export class CustomOptionsService {
                 }
               };
 
-              
-              
               let modified =
                 dayFieldRewrite !== undefined &&
                 applyDayTradeFieldOptionWrites(
@@ -3880,7 +3717,9 @@ export class CustomOptionsService {
                   ) {
                     frontmatter[propName] =
                       newValue === null &&
-                      (type === OptionType.SETUP || type === OptionType.TAG)
+                      (type === OptionType.SETUP ||
+                        type === OptionType.TAG ||
+                        type === OptionType.MISTAKE)
                         ? []
                         : newValue;
                     modified = true;
@@ -3925,7 +3764,6 @@ export class CustomOptionsService {
           if (fileUpdated) {
             pendingReparses.push(reparsed);
 
-            
             const event = new CustomEvent(
               `journalit:${this.namespace}-updated`,
               {
@@ -3938,9 +3776,6 @@ export class CustomOptionsService {
               updatedCount++;
             }
             if (annotationsModified) annotationsChanged = true;
-            
-            
-            
             if (isDrcNote) updatedReviewPaths.push(file.path);
             else if (periodicReviewType)
               updatedPeriodicReviews.push({
@@ -3950,7 +3785,6 @@ export class CustomOptionsService {
             else if (isTradeNote || !annotationsModified)
               updatedFilePaths.push(file.path);
 
-            
             if (
               type === OptionType.INSTRUMENT &&
               noteModified &&
@@ -3962,7 +3796,6 @@ export class CustomOptionsService {
         } catch (error) {
           console.error(`Error processing file ${file.path}:`, error);
           if (failOnError) throw error;
-          
         }
       }
 
@@ -3997,48 +3830,34 @@ export class CustomOptionsService {
     }
   }
 
-  
   private optionValueMatches(value: string, optionValue: string): boolean {
     return value.toLowerCase() === optionValue.toLowerCase();
   }
 
-  
   private async updateFileNameForInstrument(
     file: TFile,
     oldTicker: string,
     newTicker: string
   ): Promise<void> {
     try {
-      
-      
       const oldTickerPart = this.extractTickerPart(oldTicker);
       const newTickerPart = this.extractTickerPart(newTicker);
 
-      
       const sanitizedOldTicker = this.sanitizeTickerForFilename(oldTickerPart);
       const sanitizedNewTicker = this.sanitizeTickerForFilename(newTickerPart);
 
-      
-
-      
       const pathParts = file.path.split('/');
       const filename = pathParts.pop() || '';
       const parentPath = pathParts.join('/');
 
-      
-      
       if (!filename.match(/^[A-Z0-9-]+-[0-9]{6}-T\d+\.md$/)) {
-        
         return;
       }
 
-      
       if (!filename.startsWith(`${sanitizedOldTicker}-`)) {
-        
         return;
       }
 
-      
       const newFilename = filename.replace(
         new RegExp(`^${sanitizedOldTicker}-`),
         `${sanitizedNewTicker}-`
@@ -4046,53 +3865,39 @@ export class CustomOptionsService {
       const newPath = `${parentPath}/${newFilename}`;
 
       if (newPath === file.path) {
-        
         return;
       }
 
-      
-
-      
       await this.getApp().fileManager.renameFile(file, newPath);
-      
     } catch (error) {
       console.error(`Error updating filename for '${file.path}':`, error);
     }
   }
 
-  
   private extractTickerPart(instrument: string): string {
-    
     if (!instrument) return '';
 
-    
     const tickerMatch = instrument.match(/^([A-Z0-9.^-]+)(?:\s+-\s+|$)/);
     if (tickerMatch && tickerMatch[1]) {
       return tickerMatch[1].trim();
     }
 
-    
     return instrument;
   }
 
-  
   private sanitizeTickerForFilename(ticker: string): string {
     if (!ticker) return 'UNKNOWN';
 
-    
     let sanitized = ticker.trim().toUpperCase();
 
-    
     sanitized = sanitized
-      .replace(/[\\/:*?"<>|+]/g, '') 
-      .replace(/[\s.[\](){}#%&=;]/g, '-') 
-      .replace(/--+/g, '-') 
-      .replace(/^-|-$/g, ''); 
+      .replace(/[\\/:*?"<>|+]/g, '')
+      .replace(/[\s.[\](){}#%&=;]/g, '-')
+      .replace(/--+/g, '-')
+      .replace(/^-|-$/g, '');
 
-    
     if (!sanitized) return 'UNKNOWN';
 
-    
     const MAX_TICKER_LENGTH = 20;
     if (sanitized.length > MAX_TICKER_LENGTH) {
       sanitized = sanitized.substring(0, MAX_TICKER_LENGTH);
@@ -4101,7 +3906,6 @@ export class CustomOptionsService {
     return sanitized;
   }
 
-  
   private getApp() {
     return this.plugin.app;
   }
@@ -4126,33 +3930,6 @@ export class CustomOptionsService {
     return [...INITIAL_DEFAULT_OPTIONS[type]];
   }
 
-  
-  public async clearOptions(type: StoredOptionType): Promise<number> {
-    return this.enqueueOptionMutation(() => this.clearOptionsInternal(type));
-  }
-
-  private async clearOptionsInternal(type: StoredOptionType): Promise<number> {
-    const count = this.options[type].length;
-
-    if (count === 0) {
-      return 0;
-    }
-
-    this.options[type] = [];
-    if (type === OptionType.TAG) {
-      this.options.tagColors = {};
-    }
-
-    
-    await this.saveOptions();
-
-    
-    this.notifyOptionsChanged();
-
-    return count;
-  }
-
-  
   public async resetOptionsToDefaults(
     type: StoredOptionType
   ): Promise<boolean> {
@@ -4201,48 +3978,18 @@ export class CustomOptionsService {
 
     await this.saveOptions();
 
-    
     this.notifyOptionsChanged();
 
     return true;
   }
 
-  
-  public async resetAllOptions(): Promise<void> {
-    return this.enqueueOptionMutation(() => this.resetAllOptionsInternal());
-  }
-
-  private async resetAllOptionsInternal(): Promise<void> {
-    this.options = {
-      [OptionType.INSTRUMENT]: this.getInitialInstrumentOptions(),
-      [OptionType.ACCOUNT]: this.getInitialStringOptionsForType(
-        OptionType.ACCOUNT
-      ),
-      [OptionType.ACCOUNT_TYPE]: this.getInitialStringOptionsForType(
-        OptionType.ACCOUNT_TYPE
-      ),
-      [OptionType.MISTAKE]: this.getInitialStringOptionsForType(
-        OptionType.MISTAKE
-      ),
-      [OptionType.TAG]: this.getInitialStringOptionsForType(OptionType.TAG),
-      [OptionType.EVENT]: this.getInitialEventOptions(),
-      tagColors: {},
-    };
-    await this.saveOptions();
-
-    
-    this.notifyOptionsChanged();
-  }
-
-  
   public async reloadOptions(): Promise<void> {
     return this.enqueueOptionMutation(() => this.loadOptions());
   }
 
-  
   private async initializeDefaultOptionsIfNeeded(): Promise<void> {
     try {
-      let optionsAdded = false; 
+      let optionsAdded = false;
       const pluginInstance = this.plugin;
       const settingsRecord = asRecord(pluginInstance.settings);
       const initializedOptionTypes = settingsRecord?.initializedOptionTypes;
@@ -4260,11 +4007,9 @@ export class CustomOptionsService {
           INITIAL_DEFAULT_OPTIONS[type].length > 0 &&
           !initializedTypeSet.has(type)
         ) {
-          optionsAdded = true; 
-          
+          optionsAdded = true;
 
           if (type === OptionType.EVENT) {
-            
             const defaultEvents = INITIAL_DEFAULT_OPTIONS[OptionType.EVENT];
             const existingEventNames = new Set(
               this.options[OptionType.EVENT].map((opt) =>
@@ -4272,11 +4017,8 @@ export class CustomOptionsService {
               )
             );
             for (const eventOption of defaultEvents) {
-              
-              
               const normalizedEventName = eventOption.name.toLowerCase();
               if (!existingEventNames.has(normalizedEventName)) {
-                
                 this.options[OptionType.EVENT].push({
                   name: eventOption.name,
                   color: eventOption.color || 'gray',
@@ -4286,42 +4028,35 @@ export class CustomOptionsService {
             }
             newlyInitializedTypes.push(type);
           } else if (type === OptionType.INSTRUMENT) {
-            
             const defaultInstruments =
               INITIAL_DEFAULT_OPTIONS[OptionType.INSTRUMENT];
-            const existingInstrumentNames = new Set(
-              this.options[OptionType.INSTRUMENT].map((opt) =>
-                opt.name.toLowerCase()
-              )
+            const instrumentKey = (instrument: InstrumentData) =>
+              `${instrument.assetType}:${instrument.name.toLowerCase()}`;
+            const existingInstruments = new Set(
+              this.options[OptionType.INSTRUMENT].map(instrumentKey)
             );
             for (const instrument of defaultInstruments) {
-              
-              const normalizedInstrumentName = instrument.name.toLowerCase();
-              if (!existingInstrumentNames.has(normalizedInstrumentName)) {
-                
+              const key = instrumentKey(instrument);
+              if (!existingInstruments.has(key)) {
                 this.options[OptionType.INSTRUMENT].push({
                   name: instrument.name,
                   assetType: instrument.assetType,
-                  futuresData: instrument.futuresData, 
+                  futuresData: instrument.futuresData,
                 });
-                existingInstrumentNames.add(normalizedInstrumentName);
+                existingInstruments.add(key);
               }
             }
             newlyInitializedTypes.push(type);
           } else {
-            
             const defaultOptions = INITIAL_DEFAULT_OPTIONS[type];
-            
             this.options[type] = [...this.options[type], ...defaultOptions];
             newlyInitializedTypes.push(type);
           }
         }
       }
-      
       if (optionsAdded) {
         await this.saveOptions();
 
-        
         if (
           newlyInitializedTypes.length > 0 &&
           settingsRecord &&
@@ -4346,13 +4081,10 @@ export class CustomOptionsService {
     }
   }
 
-  
   public notifyOptionsChanged(
     payload?: Partial<Omit<OptionsChangedPayload, 'timestamp' | 'namespace'>>
   ): void {
     try {
-      
-      
       const eventPayload: OptionsChangedPayload = {
         ...(payload ?? {}),
         timestamp: Date.now(),
@@ -4363,14 +4095,11 @@ export class CustomOptionsService {
       }
 
       eventBus.publish('options:changed', eventPayload);
-
-      
     } catch (error) {
       console.error('Failed to publish options changed event:', error);
     }
   }
 
-  
   public getEventOptionByName(name: string): EventOptionData | undefined {
     const cleanName = name.trim().toLowerCase();
     return this.options[OptionType.EVENT].find(
@@ -4378,12 +4107,10 @@ export class CustomOptionsService {
     );
   }
 
-  
   public getNamespace(): string {
     return this.namespace;
   }
 
-  
   public async setNamespace(namespace: string): Promise<void> {
     return this.enqueueOptionMutation(() =>
       this.setNamespaceInternal(namespace)
@@ -4391,23 +4118,16 @@ export class CustomOptionsService {
   }
 
   private async setNamespaceInternal(namespace: string): Promise<void> {
-    
     if (this.namespace === namespace) {
       return;
     }
 
-    
-
-    
     this.namespace = namespace;
 
-    
     this.options = { ...DEFAULT_OPTIONS_DATA };
 
-    
     await this.loadOptions();
 
-    
     this.notifyOptionsChanged();
   }
 }

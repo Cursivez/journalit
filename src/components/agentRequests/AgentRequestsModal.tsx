@@ -1,6 +1,4 @@
-
-
-import { Notice, type App } from 'obsidian';
+import { type App } from 'obsidian';
 import React, { useEffect, useId, useReducer, useState } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { t } from '../../lang/helpers';
@@ -25,6 +23,7 @@ import {
 } from './AgentActionList';
 import { DisplayPolicyProvider } from '../../contexts/DisplayPolicyContext';
 import { JournalitModal } from '../modals/JournalitModal';
+import { notify, notifyError } from '../../utils/notify';
 
 type PendingApprovalSource = Pick<
   ActionBatchService,
@@ -32,12 +31,9 @@ type PendingApprovalSource = Pick<
 >;
 type ChangeHistorySource = Pick<AgentChangeHistory, 'list' | 'subscribe'>;
 
-
 const MAX_VISIBLE_HISTORY = 20;
 
-
 const EXPIRY_REFRESH_MS = 30_000;
-
 
 const ActivityRow: React.FC<{
   id: string;
@@ -92,7 +88,6 @@ const ActivityRow: React.FC<{
   );
 };
 
-
 function undoFailedMessage(batch: AgentChangeBatch | undefined): string {
   return batch?.undo?.reason === 'in_use'
     ? t('agent-history.undo-in-use')
@@ -105,7 +100,6 @@ function historyMeta(batch: AgentChangeBatch): string {
   else if (batch.undo?.outcome === 'failed') {
     parts.push(undoFailedMessage(batch));
   } else if (batch.actions.every((action) => action.outcome !== 'applied')) {
-    
     parts.push(t('agent-history.not-applied'));
   } else if (batch.actions.some((action) => action.outcome !== 'applied')) {
     parts.push(t('agent-history.partly-applied'));
@@ -121,8 +115,6 @@ const AgentRequestsPanel: React.FC<{
   const [undoing, setUndoing] = useState<string | null>(null);
   const [, refresh] = useReducer((value: number) => value + 1, 0);
 
-  
-  
   useEffect(() => {
     if (!source) return undefined;
     const unsubscribe = source.subscribe(refresh);
@@ -141,8 +133,6 @@ const AgentRequestsPanel: React.FC<{
   return (
     <div className="journalit-agent-requests">
       {requests.length > 0 && (
-        
-        
         <DisplayPolicyProvider privacyModeOverride={false}>
           <section className="journalit-agent-activity-section">
             <h3 className="journalit-agent-activity-heading">
@@ -160,7 +150,7 @@ const AgentRequestsPanel: React.FC<{
                     variant="secondary"
                     size="small"
                     onClick={() => {
-                      source?.decide(request.previewId, 'denied');
+                      void source?.decide(request.previewId, 'denied');
                     }}
                   >
                     {t('agent-requests.deny')}
@@ -169,7 +159,7 @@ const AgentRequestsPanel: React.FC<{
                     variant="primary"
                     size="small"
                     onClick={() => {
-                      source?.decide(request.previewId, 'approved');
+                      void source?.decide(request.previewId, 'approved');
                     }}
                   >
                     {t('agent-requests.approve')}
@@ -196,7 +186,11 @@ const AgentRequestsPanel: React.FC<{
                 id={batch.id}
                 actions={batch.actions.map((action) => ({
                   action: action.action,
-                  display: { target: action.target, changes: action.changes },
+                  display: {
+                    target: action.target,
+                    changes: action.changes,
+                    titleKey: action.titleKey,
+                  },
                 }))}
                 meta={historyMeta(batch)}
                 className="journalit-agent-history-entry"
@@ -251,7 +245,6 @@ export class AgentRequestsModal extends JournalitModal {
     );
   }
 
-  
   private async confirmUndo(batch: AgentChangeBatch): Promise<void> {
     const confirmed = await showConfirmationModal(this.app, {
       title: t('agent-history.undo-confirm.title'),
@@ -263,7 +256,7 @@ export class AgentRequestsModal extends JournalitModal {
     if (!confirmed) return;
     try {
       const outcome = await this.undo(batch.id);
-      new Notice(
+      notify(
         outcome === 'undone'
           ? t('agent-history.undone-notice')
           : undoFailedMessage(
@@ -272,7 +265,7 @@ export class AgentRequestsModal extends JournalitModal {
       );
     } catch (error) {
       console.error('[Journalit] Could not undo an agent change:', error);
-      new Notice(t('agent-history.undo-failed'));
+      notifyError(t('agent-history.undo-failed'));
     }
   }
 

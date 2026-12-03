@@ -1,5 +1,3 @@
-
-
 import React, { useState } from 'react';
 import { t } from '../../../../lang/helpers';
 import type { TradeFormStopLossUnit } from '../../../../settings/types';
@@ -32,7 +30,6 @@ const isFiniteNumber = (value: unknown): value is number =>
 
 const isPositiveNumber = (value: unknown): value is number =>
   isFiniteNumber(value) && value > 0;
-
 
 const getEntrySizes = (data: Partial<TradeFormData>): number[] =>
   (data.entries ?? []).flatMap((entry) =>
@@ -96,8 +93,6 @@ export function StopLossesSection({
           clientId: getStopLossKey(target),
           [field]: value,
         };
-        
-        
         if (field === 'closePercent') delete nextTarget.size;
         if (field === 'size') delete nextTarget.closePercent;
         return nextTarget;
@@ -108,7 +103,6 @@ export function StopLossesSection({
   const addStopLossBySize = (base: StopLossTarget[]): StopLossTarget[] => {
     const [singleStop] = base;
     if (base.length === 1 && !hasStopLossAmount(singleStop)) {
-      
       if (entrySizes.length >= 2) {
         return [
           { ...singleStop, size: entrySizes[0] },
@@ -177,7 +171,6 @@ export function StopLossesSection({
 
   const addStopLoss = () => {
     if (stopLosses.length === 0) {
-      
       onChange('stopLosses', [{ clientId: createStopLossClientId() }]);
       return;
     }
@@ -201,9 +194,6 @@ export function StopLossesSection({
   const formatSize = (value: number): string =>
     String(roundToSizePrecision(value));
 
-  
-  
-  
   const getAmountPlaceholder = (target: StopLossTarget): string => {
     if (useSizeUnit && isFiniteNumber(target.closePercent)) {
       return formatPercent(target.closePercent);
@@ -216,9 +206,6 @@ export function StopLossesSection({
     return t('form.placeholder.stop-loss-rest');
   };
 
-  
-  
-  
   const coverage = resolveTradeStopLossCoverage(data);
   const footer =
     coverage.status === 'partial' ? (

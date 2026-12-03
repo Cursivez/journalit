@@ -1,5 +1,3 @@
-
-
 import React, { useCallback, useState } from 'react';
 import type JournalitPlugin from '../../../main';
 import { resolveUpgradeUrl } from '../../../services/upgrade/upgradeOrigin';
@@ -19,6 +17,7 @@ import {
   type EconomicCalendarImpact,
   type EconomicCalendarSettings,
 } from '../../types';
+import { EconomicCalendarImpactOverridesSetting } from './EconomicCalendarImpactOverridesSetting';
 import { useBackendProEntitlement } from '../../../hooks/useBackendProEntitlement';
 import { ECONOMIC_CALENDAR_CURRENCIES } from '../../../services/economicCalendar/economicCalendarScope';
 
@@ -79,8 +78,6 @@ export const EconomicCalendarSettingsSection: React.FC<
 
       if (!value) return;
 
-      
-      
       try {
         const service =
           await plugin.serviceManager.getEconomicCalendarService();
@@ -117,7 +114,6 @@ export const EconomicCalendarSettingsSection: React.FC<
       } else {
         selected.add(impact);
       }
-      
       const next = ECONOMIC_CALENDAR_IMPACTS.filter((candidate) =>
         selected.has(candidate)
       );
@@ -254,6 +250,11 @@ export const EconomicCalendarSettingsSection: React.FC<
           </div>
         </div>
       </div>
+
+      <EconomicCalendarImpactOverridesSetting
+        getSettings={() => ensureEconomicCalendarSettings(plugin)}
+        persist={persist}
+      />
 
       <div className="setting-item">
         <div className="setting-item-info">

@@ -1,5 +1,3 @@
-
-
 import {
   useState,
   useCallback,
@@ -25,7 +23,6 @@ const DEFAULT_CONFIG: AccordionConfig = {
   stagger: { opacity: 50 },
 };
 
-
 export const useOptimizedAccordion = (
   initialExpanded = false,
   animationConfig: AccordionConfig = DEFAULT_CONFIG
@@ -45,7 +42,6 @@ export const useOptimizedAccordion = (
   const containerRef = useRef<HTMLDivElement>(null);
   const collapseTimeoutRef = useRef<number | null>(null);
 
-  
   useEffect(() => {
     return () => {
       if (collapseTimeoutRef.current) {
@@ -54,13 +50,11 @@ export const useOptimizedAccordion = (
     };
   }, []);
 
-  
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
 
     const handleTransitionEnd = (e: TransitionEvent) => {
-      
       if (
         e.target === container &&
         e.propertyName === 'height' &&
@@ -81,7 +75,6 @@ export const useOptimizedAccordion = (
     };
   }, [isCollapsing]);
 
-  
   useEffect(() => {
     if (isExpanded && contentRef.current && !isCollapsing) {
       window.requestAnimationFrame(() => {
@@ -92,7 +85,6 @@ export const useOptimizedAccordion = (
     }
   }, [isExpanded, isCollapsing]);
 
-  
   useEffect(() => {
     if (!contentRef.current || !isExpanded || isCollapsing) return;
     if (typeof ResizeObserver === 'undefined') return;
@@ -131,20 +123,17 @@ export const useOptimizedAccordion = (
 
   const toggleExpanded = useCallback(() => {
     if (isExpanded) {
-      
       setIsCollapsing(true);
 
       if (collapseTimeoutRef.current) {
         window.clearTimeout(collapseTimeoutRef.current);
       }
 
-      
       collapseTimeoutRef.current = window.setTimeout(() => {
         setIsCollapsing(false);
         collapseTimeoutRef.current = null;
       }, animationConfig.duration.close + 10);
     } else {
-      
       setIsCollapsing(false);
       if (collapseTimeoutRef.current) {
         window.clearTimeout(collapseTimeoutRef.current);

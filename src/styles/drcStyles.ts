@@ -1,5 +1,3 @@
-
-
 export const DRC_STYLES = `
   
   .drc-container {
@@ -145,37 +143,6 @@ export const DRC_STYLES = `
   }
 
   
-  .drc-stats {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-    gap: 16px;
-    margin-bottom: 24px;
-  }
-
-  .drc-stat-card {
-    background-color: var(--background-secondary);
-    border-radius: 6px;
-    padding: 16px;
-    text-align: center;
-    transition: transform 0.2s;
-    min-width: 0; 
-  }
-
-  .drc-stat-card:hover {
-    transform: translateY(-2px);
-  }
-  
-  
-  .drc-stats .drc-stat-card:nth-child(4) {
-    min-width: 140px; 
-  }
-
-  .drc-stat-label {
-    font-size: 12px;
-    color: var(--text-muted);
-  }
-
-  
   .drc-grades {
     display: grid;
     grid-template-columns: minmax(200px, 1fr) minmax(200px, 1fr) !important;
@@ -280,6 +247,7 @@ export const DRC_STYLES = `
   .weekly-review-trades-table {
     width: 100% !important;
     overflow-x: auto !important;
+    overflow-y: hidden;
     margin-bottom: 16px !important;
   }
 
@@ -349,13 +317,10 @@ export const DRC_STYLES = `
       grid-template-columns: 1fr;
     }
 
-    .drc-stats {
-      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-    }
-
     .drc-trade-table {
       display: block;
       overflow-x: auto;
+      overflow-y: hidden;
     }
 
     
@@ -485,6 +450,7 @@ export const DRC_STYLES = `
 
   .drc-fullscreen-image-container {
     overflow: auto;
+    scrollbar-gutter: stable;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -615,13 +581,5 @@ export const DRC_STYLES = `
     color: var(--text-muted);
     margin: 2px 0;
     line-height: 1.4;
-  }
-
-  .journalit-tooltip.mistakes-tooltip .tooltip-title {
-    color: var(--color-red);
-  }
-
-  .journalit-tooltip.setups-tooltip .tooltip-title {
-    color: var(--text-accent);
   }
 `;

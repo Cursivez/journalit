@@ -1,5 +1,3 @@
-
-
 export const ACCOUNT_PAGE_SKELETON_STYLES = `
 .journalit-account-page-view .account-page-skeleton {
   width: 100%;
@@ -8,6 +6,7 @@ export const ACCOUNT_PAGE_SKELETON_STYLES = `
   max-height: 100%;
   height: 0;
   overflow-y: auto;
+  scrollbar-gutter: stable;
   overflow-x: hidden;
   padding: 8px 20px 20px 20px;
   display: flex;
@@ -71,5 +70,3 @@ export const ACCOUNT_PAGE_SKELETON_STYLES = `
   }
 }
 `;
-
-

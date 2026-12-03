@@ -2,6 +2,7 @@
 
 import type { TradeService } from '../services/trade/TradeService';
 import type { SetupService } from '../services/setup/SetupService';
+import type { MistakeService } from '../services/mistake/MistakeService';
 import type { DRCService } from '../services/drc/DRCService';
 import type { WeeklyReviewService } from '../services/weekly/WeeklyReviewService';
 import type { MonthlyReviewService } from '../services/monthly/MonthlyReviewService';
@@ -12,6 +13,7 @@ import type { CustomFieldsService } from '../services/CustomFieldsService';
 import type { CustomReviewFieldsService } from '../services/CustomReviewFieldsService';
 import type { ReviewContextInheritanceService } from '../services/ReviewContextInheritanceService';
 import type { MissedTradeService } from '../services/missedTrade/MissedTradeService';
+import type { PlannedTradeService } from '../services/plannedTrade/PlannedTradeService';
 import type { BacktestTradeService } from '../services/backtestTrade/BacktestTradeService';
 import type { AccountPageService } from '../services/accountPage';
 import type { BackendIntegrationService } from '../services/backend';
@@ -39,6 +41,7 @@ import type { AgentRelaySessionService } from '../services/agent/relay';
 export interface ServiceRegistry {
   tradeService: TradeService;
   setupService: SetupService;
+  mistakeService: MistakeService;
   drcService: DRCService;
   weeklyReviewService: WeeklyReviewService;
   monthlyReviewService: MonthlyReviewService;
@@ -49,6 +52,7 @@ export interface ServiceRegistry {
   customReviewFieldsService: CustomReviewFieldsService;
   reviewContextInheritanceService: ReviewContextInheritanceService;
   missedTradeService: MissedTradeService;
+  plannedTradeService: PlannedTradeService;
   backtestTradeService: BacktestTradeService;
   accountPageService: AccountPageService;
   backendIntegrationService: BackendIntegrationService;

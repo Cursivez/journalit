@@ -1,7 +1,6 @@
 import React from 'react';
 import type { DotItemDotProps } from 'recharts';
 
-
 export function isolatedPointDot<Key extends string>(
   data: ReadonlyArray<Partial<Record<Key, unknown>>>,
   key: Key,

@@ -1,5 +1,3 @@
-
-
 import React from 'react';
 
 const POSITIVE_BALANCE_COLOR = 'var(--chart-positive, #43a047)';

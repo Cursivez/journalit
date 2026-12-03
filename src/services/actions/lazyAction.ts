@@ -1,6 +1,5 @@
 import type { ActionDefinition, ActionId } from './ActionTypes';
 
-
 export function lazyAction<Id extends ActionId>(
   load: () => Promise<ActionDefinition<Id>>
 ): ActionDefinition<Id> {

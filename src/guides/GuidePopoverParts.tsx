@@ -1,23 +1,17 @@
-
-
 import React, { useLayoutEffect, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { t } from '../lang/helpers';
 import { cssVars } from '../styles/inlineStylePolicy';
 
 interface GuideStepProgressProps {
-  
   stepNumber: number;
   stepCount: number;
 }
-
 
 export const GuideStepProgressBar: React.FC<GuideStepProgressProps> = ({
   stepNumber,
   stepCount,
 }) => {
-  
-  
   const position = t('guide.step-position', {
     current: String(stepNumber),
     total: String(stepCount),
@@ -50,9 +44,7 @@ export const GuideStepProgressBar: React.FC<GuideStepProgressProps> = ({
   );
 };
 
-
 const POPOVER_HEIGHT_ESTIMATE = 170;
-
 
 export const useMeasuredPopoverHeight = (): [
   (element: HTMLElement | null) => void,
@@ -65,10 +57,6 @@ export const useMeasuredPopoverHeight = (): [
     if (!element) return undefined;
 
     setHeight(element.offsetHeight);
-    
-    
-    
-    
     const ElementResizeObserver = (element.ownerDocument.defaultView ?? window)
       .ResizeObserver;
     const observer = new ElementResizeObserver(() => {

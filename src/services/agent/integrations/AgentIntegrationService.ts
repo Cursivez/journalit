@@ -35,7 +35,6 @@ const RETRYABLE_CODES: ReadonlySet<AgentIntegrationErrorCode> = new Set([
 export class AgentIntegrationError extends Error {
   readonly code: AgentIntegrationErrorCode;
   readonly retryable: boolean;
-  
   readonly field?: '/connection_id';
 
   constructor(code: AgentIntegrationErrorCode, field?: '/connection_id') {
@@ -53,7 +52,6 @@ interface AgentIntegrationDependencies {
   getTradovateConnections(): Promise<TradovateConnections>;
   syncConnection(connectionId: string): Promise<TradeProjectionSyncResult>;
   openImportWorkflow(): Promise<void>;
-  
   importEconomicCalendarWeek(
     weekDate: Date
   ): Promise<EconomicCalendarWeekImport>;
@@ -63,11 +61,9 @@ interface AgentIntegrationDependencies {
   terminalTtlMs?: number;
 }
 
-
 type EconomicCalendarWeekImport =
   | {
       status: 'ok';
-      
       weekStart: string;
       importedCount: number;
       updatedCount: number;
@@ -163,7 +159,6 @@ function startSyncRejection(
     tradovateConnectionRequiresWebsite(connection) &&
     connection.status !== 'pending'
   ) {
-    
     return new AgentIntegrationError('permission_denied', '/connection_id');
   }
   return new AgentIntegrationError('integration_unavailable', '/connection_id');
@@ -426,7 +421,6 @@ export class AgentIntegrationService {
     throwIfAborted(signal);
   }
 
-  
   async importEconomicCalendar(input: {
     week: string;
     signal: AbortSignal;
@@ -449,8 +443,6 @@ export class AgentIntegrationService {
     this.requirePreflight();
     let result: EconomicCalendarWeekImport;
     try {
-      
-      
       result = await this.dependencies.importEconomicCalendarWeek(weekDate);
     } catch (error) {
       throwIfAborted(input.signal);

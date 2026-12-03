@@ -1,13 +1,11 @@
-
-
 import JournalitPlugin from '../main';
 import { GlobalPasteManager } from '../utils/GlobalPasteManager';
 import { resetPluginHookState } from '../hooks/usePlugin';
 import { EventBus } from '../services/events/EventBus';
 import { clearTokenManager } from '../services/backend/TokenManager';
 import { cleanupBottomLeftNotificationHost } from '../components/notifications/BottomLeftNotificationHost';
+import { cleanupTradeNoteProblemNotices } from '../services/agent/identity/tradeNoteProblemNotice';
 import { teardownCalendarStyleFixes } from '../components/dashboard/utils/calendarStyles';
-
 
 interface ElementWithEmpty {
   empty?: () => void;
@@ -20,7 +18,6 @@ export class PluginCleanupManager {
     this.plugin = plugin;
   }
 
-  
   async cleanup(): Promise<void> {
     if (this.plugin.serviceManager) {
       try {
@@ -39,7 +36,6 @@ export class PluginCleanupManager {
     this.plugin.tradeOperationSyncToast = null;
     this.plugin.demoSessionService?.cleanup();
 
-    
     if (this.plugin.uiStateManager) {
       try {
         await this.plugin.uiStateManager.flush();
@@ -48,12 +44,10 @@ export class PluginCleanupManager {
       }
     }
 
-    
     if (this.plugin.settingsManager) {
       try {
         await this.plugin.settingsManager.getDebouncedSave().flush();
       } catch (error) {
-        
         const message = error instanceof Error ? error.message : String(error);
         if (!message.includes('cancelled')) {
           console.error(
@@ -78,11 +72,8 @@ export class PluginCleanupManager {
       }
     }
 
-    
-    
     window.__obsidianStartTime = undefined;
 
-    
     
     try {
       this.plugin.viewManager?.cleanupViews();
@@ -90,12 +81,10 @@ export class PluginCleanupManager {
       console.error('Error cleaning up view manager state:', e);
     }
 
-    
     try {
       if (this.plugin.processorManager) {
         this.plugin.processorManager.cleanupProcessors();
       } else {
-        
         if (this.plugin.tradeNoteProcessor) {
           this.plugin.tradeNoteProcessor.cleanup();
         }
@@ -104,17 +93,14 @@ export class PluginCleanupManager {
       console.error('Error cleaning up processors:', e);
     }
 
-    
     this.plugin.tradeNoteProcessor = null;
 
-    
     try {
       GlobalPasteManager.getInstance().cleanup();
     } catch (e) {
       console.error('Error cleaning up GlobalPasteManager:', e);
     }
 
-    
     const cleanupSelectors = [
       '.journalit-trade-view',
       '.journalit-trade-note-wrapper',
@@ -123,10 +109,8 @@ export class PluginCleanupManager {
       '.weekly-review-wrapper',
       '.journalit-weekly-review-view',
       '.weekly-review',
-      
     ];
 
-    
     cleanupSelectors.forEach((selector) => {
       try {
         const elements = window.activeDocument.querySelectorAll(selector);
@@ -137,7 +121,6 @@ export class PluginCleanupManager {
               selector === '.weekly-review' &&
               typeof (el as ElementWithEmpty).empty === 'function'
             ) {
-              
               (el as ElementWithEmpty).empty?.();
             }
             el.remove();
@@ -150,19 +133,14 @@ export class PluginCleanupManager {
       }
     });
 
-    
     resetPluginHookState();
     JournalitPlugin.instance = null;
 
-    
     if (this.plugin.serviceManager) {
       await this.plugin.serviceManager.cleanupServices();
     } else {
       this.plugin.backendIntegrationService?.cleanup();
 
-      
-      
-      
       for (const serviceKey of [
         'tradeService',
         'setupService',
@@ -176,48 +154,41 @@ export class PluginCleanupManager {
       ]) {
         Reflect.set(this.plugin, serviceKey, null);
       }
-      
       this.plugin.backendIntegrationService = null;
     }
 
-    
     this.plugin.backendIntegrationService = null;
 
-    
-    
     this.plugin.tradeOperationResultService?.destroy();
     this.plugin.tradeOperationResultService = null;
 
-    
-    
-    
+    this.plugin.planLinkPickService?.destroy();
+    this.plugin.planLinkPickService = null;
+
     clearTokenManager(this.plugin);
 
-    
     if (this.plugin.reviewDataCache) {
       this.plugin.reviewDataCache.destroy();
       this.plugin.reviewDataCache = null;
     }
 
-    
     this.plugin.onboardingManager?.destroy();
 
-    
     try {
       EventBus.resetInstance();
     } catch (e) {
       console.error('Error cleaning up EventBus:', e);
     }
 
-    
+    this.plugin.announcementService?.cleanup();
+    this.plugin.announcementService = null;
     if (this.plugin.updateNotificationService) {
       this.plugin.updateNotificationService.cleanup();
       this.plugin.updateNotificationService = null;
     }
+    cleanupTradeNoteProblemNotices();
     cleanupBottomLeftNotificationHost();
 
-    
-    
     teardownCalendarStyleFixes();
   }
 }

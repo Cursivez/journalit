@@ -41,12 +41,10 @@ type ImageChange =
 type ReviewIdentity = ActionInput<'review.set_image_annotations'>['review'];
 
 interface ImageAnnotationActionDependencies {
-  
   tradeMedia(
     tradeId: string,
     signal: AbortSignal
   ): Promise<AgentMediaOwner | null>;
-  
   reviewMedia(
     review: ReviewIdentity,
     signal: AbortSignal
@@ -55,21 +53,16 @@ interface ImageAnnotationActionDependencies {
   tradeRevision(
     path: string
   ): Promise<{ tradeRevision: number; contentRevision: string }>;
-  
   runSerializedTradeWrite<T>(path: string, write: () => Promise<T>): Promise<T>;
   getAvailableTags(): readonly string[];
-  
   readOwnAnnotations(file: TFile): Promise<unknown>;
-  
   centralAnnotation(sourcePath: string, source: string): ImageAnnotation;
-  
   writeAnnotations(
     sourcePath: string,
     changes: readonly ImageAnnotationChange[],
     guard: (annotations: Readonly<Record<string, unknown>>) => void
   ): Promise<Readonly<Record<string, unknown>>>;
 }
-
 
 type RestoringImageRequest = ImageRequest & {
   readonly restore_entry: Readonly<Record<string, unknown>> | null;
@@ -84,33 +77,24 @@ function restoreEntryOf(
   throw new ActionPlanError('invalid_request', 'images');
 }
 
-
 interface PlannedImage {
   readonly mediaId: string;
   readonly source: string;
-  
   readonly key: string;
   readonly before: ImageAnnotation;
   readonly after: ImageAnnotation;
-  
   readonly inherited: ImageAnnotation | null;
-  
   readonly storedEntry: Readonly<Record<string, unknown>> | null | undefined;
-  
   readonly write: ImageAnnotationChange;
-  
   readonly changes: boolean;
   readonly change: ImageChange;
 }
 
-
 interface CheckedRequest {
   readonly removeTags: readonly string[];
   readonly addTags: readonly string[];
-  
   readonly notes: string | null | undefined;
 }
-
 
 class AnnotationsChangedError extends Error {}
 
@@ -132,7 +116,6 @@ function ownEntries(value: unknown): Readonly<Record<string, unknown>> {
   return isRecord(value) ? value : {};
 }
 
-
 function entriesSnapshot(
   annotations: Readonly<Record<string, unknown>>,
   keys: readonly string[]
@@ -144,7 +127,6 @@ function entriesSnapshot(
     ])
   );
 }
-
 
 function applyChange(
   before: ImageAnnotation,
@@ -161,7 +143,6 @@ function applyChange(
     request.notes === undefined ? before.notes : (request.notes ?? undefined);
   return normalizeImageAnnotation({ tags, ...(notes ? { notes } : {}) });
 }
-
 
 function checkRequest(
   request: ImageRequest,
@@ -186,7 +167,6 @@ function checkRequest(
   return { removeTags, addTags, notes };
 }
 
-
 function describeChange(
   mediaId: string,
   before: ImageAnnotation,
@@ -201,11 +181,9 @@ function describeChange(
     effective: true,
     ...(added.length > 0 ? { add_tags: added } : {}),
     ...(removed.length > 0 ? { remove_tags: removed } : {}),
-    
     ...(before.notes !== after.notes ? { notes: after.notes ?? null } : {}),
   };
 }
-
 
 function restoringImages(
   images: readonly PlannedImage[]
@@ -221,11 +199,9 @@ function restoringImages(
   return restoring;
 }
 
-
 export function createImageAnnotationActions(
   deps: ImageAnnotationActionDependencies
 ): Pick<ActionDefinitions, ImageAnnotationActionId> {
-  
   const planImages = async (
     owner: AgentMediaOwner,
     images: readonly ImageRequest[],
@@ -254,7 +230,6 @@ export function createImageAnnotationActions(
     throwIfAborted(signal);
     const stored = ownEntries(await deps.readOwnAnnotations(owner.file));
     throwIfAborted(signal);
-    
     const catalog =
       context.origin === 'agent' ? tagCatalog(deps.getAvailableTags()) : null;
     const planned = images.map((request): PlannedImage => {
@@ -300,8 +275,6 @@ export function createImageAnnotationActions(
         after,
         inherited: hasOwn ? null : central,
         storedEntry,
-        
-        
         write: {
           imagePath: item.source,
           annotation: !hasOwn && sameAnnotation(after, central) ? null : after,
@@ -314,7 +287,6 @@ export function createImageAnnotationActions(
     return { changed, stored };
   };
 
-  
   const writeImages = async (
     file: TFile,
     changed: readonly PlannedImage[],
@@ -367,9 +339,6 @@ export function createImageAnnotationActions(
       const owner = await deps.tradeMedia(input.trade_id, signal);
       throwIfAborted(signal);
       if (!owner) throw new ActionPlanError('not_found', 'trade_id');
-      
-      
-      
       const revision = await deps.tradeRevision(owner.file.path);
       const { changed, stored } = await planImages(
         owner,
@@ -397,8 +366,6 @@ export function createImageAnnotationActions(
         execute: async (executionSignal) => {
           throwIfAborted(executionSignal);
           const path = owner.file.path;
-          
-          
           const entrySnapshot = await deps.runSerializedTradeWrite(
             path,
             async () => {

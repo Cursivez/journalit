@@ -8,7 +8,6 @@ const PER_ROW_PRICE_FIELDS: TradeField[] = [
   'quantity',
 ];
 
-
 export function manualModeForBackend(
   mode: ManualImportMode,
   supportedModes: readonly TradeImportManualMode[]
@@ -18,12 +17,10 @@ export function manualModeForBackend(
     : mode;
 }
 
-
 const CONTRACT_SIZE_ASSET_TYPES: ReadonlySet<string> = new Set([
   'forex',
   'futures',
 ]);
-
 
 export function requiredFieldsForManualMode(
   manualMode: TradeImportManualMode,
@@ -50,7 +47,6 @@ export function requiredFieldsForManualMode(
     }
   }
 }
-
 
 export function resolveManualImportMode(
   choice: ManualImportMode | null,

@@ -1,19 +1,14 @@
-
-
 import { useState, useEffect } from 'react';
 import { usePlugin } from './usePlugin';
 import { ServiceName, GetServiceType } from '../types/ServiceRegistry';
 
-
 type ServiceStatus = 'loading' | 'error' | 'ready';
-
 
 interface ServiceHookResult<T> {
   service: T | null;
   status: ServiceStatus;
   error: Error | null;
 }
-
 
 export function useService<K extends ServiceName>(
   serviceName: K
@@ -33,13 +28,11 @@ export function useService<K extends ServiceName>(
 
     const loadService = async () => {
       if (!plugin) {
-        
         timeoutId = window.setTimeout(() => void loadService(), 100);
         return;
       }
 
       try {
-        
         if (plugin.serviceManager) {
           const serviceInstance =
             await plugin.serviceManager.getServiceByName(serviceName);
@@ -82,7 +75,6 @@ export function useService<K extends ServiceName>(
 
   return state;
 }
-
 
 export function useAccountPageService() {
   return useService('accountPageService');

@@ -1,12 +1,9 @@
-
-
 import type { UnifiedFilters } from '../types';
 import type { ExclusionListKey } from '../filterExclusions';
 import type { FilterMatchMode, MatchModeListKey } from '../filterMatchModes';
 import type { CustomFieldFilterSelections } from '../../../../types/customFields';
 
 import type { FilterSelectionMode } from './menuModel';
-
 
 export type ExcludableFilterField =
   | { kind: 'list'; key: ExclusionListKey }
@@ -112,7 +109,6 @@ export function toggleFieldValue(
       );
 }
 
-
 export function clearFieldValues(
   filters: UnifiedFilters,
   field: ExcludableFilterField
@@ -126,11 +122,9 @@ export function clearFieldValues(
   return setFieldMatchMode(cleared, field, 'any');
 }
 
-
 export type MatchModeField =
   | { kind: 'list'; key: MatchModeListKey }
   | { kind: 'customField'; fieldId: string };
-
 
 export function setFieldMatchMode(
   filters: UnifiedFilters,

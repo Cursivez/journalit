@@ -14,7 +14,7 @@ const hi: Lang = {
     'गोपनीयता मोड में भी मान छिपे नहीं होते। P&L रकम है, R नहीं; चित्रों के केवल पथ शामिल हैं।',
   'tradelog.export.mobile': 'मोबाइल पर फ़ाइल वॉल्ट के मूल फ़ोल्डर में सहेजी जाती है।',
   'tradelog.export.saved': 'निर्यात वॉल्ट में सहेजा गया: {filename}',
-  'tradelog.export.failed': 'ट्रेड निर्यात नहीं हो सके। फिर से कोशिश करें।',
+  'tradelog.export.failed': 'ट्रेड निर्यात नहीं हो सके।',
   'tradelog.export.empty':
     'निर्यात के लिए कोई मेल खाते ट्रेड या दिखाई देने वाले डेटा कॉलम नहीं हैं।',
   'tradelog.export.guide':
@@ -32,6 +32,11 @@ const hi: Lang = {
   'trade-import.recovery.bybit-header.message':
     'चुना हुआ हेडर Bybit के ट्रेड इतिहास से मेल नहीं खाता। हेडर पंक्ति जाँचें या केवल ऑर्डर कीमतों के बजाय निष्पादित कीमतों और मात्राओं वाले ट्रेड निर्यात करें। दूसरे प्रारूप की मैपिंग के लिए स्पष्ट रूप से {manualSource} चुनें।',
   'update.installed.title': 'नया क्या है',
+  'settings.general.announcements': 'घोषणाएँ दिखाएँ',
+  'settings.general.announcements-desc':
+    'Journalit की कभी-कभार की खबरें, जैसे सेल और नई सुविधाएँ, एक छोटे कार्ड में। बंद होने पर Journalit कोई घोषणा डाउनलोड नहीं करता।',
+  'announcements.card.aria-label': 'Journalit घोषणा',
+  'announcements.card.hide': 'यह घोषणा छिपाएँ',
   'settings.general.available-update-notifications': 'अपडेट अनुस्मारक दिखाएँ',
   'settings.general.available-update-notifications-desc':
     'रोज़ नए संस्करण जाँचें और अपडेट अनुस्मारक दिखाएँ। बंद करने पर केवल अपडेट के बाद नई सुविधाएँ दिखाई देंगी।',
@@ -67,18 +72,9 @@ const hi: Lang = {
   'account.prop-challenge.rule.comparison': 'तुलना',
   'templateEditor.widget.session-log.hide-empty-outside':
     'सत्र के बाहर का लॉग खाली होने पर छिपाएँ',
-  'templateEditor.widget.key-levels.groups': 'समूह',
-  'templateEditor.widget.key-levels.add-group': 'समूह जोड़ें',
-  'templateEditor.widget.key-levels.group-placeholder': 'समूह का नाम, जैसे NQ',
-  'templateEditor.widget.key-levels.group-name': 'समूह का नाम',
-  'templateEditor.widget.key-levels.remove-group': 'समूह हटाएं',
   'templateEditor.widget.key-levels.inherited': 'साप्ताहिक और मासिक स्तर',
   'templateEditor.widget.key-levels.inherited-show': 'दिखाएं',
   'templateEditor.widget.key-levels.inherited-hide': 'छिपाएं',
-  'templateEditor.widget.key-levels.inherits-from': 'इनसे प्राप्त',
-  'templateEditor.widget.key-levels.inherits-weekly': 'साप्ताहिक: {groups}',
-  'templateEditor.widget.key-levels.inherits-monthly': 'मासिक: {groups}',
-  'templateEditor.widget.key-levels.no-widget': 'कोई Key Levels विजेट नहीं',
   'widget.mfeScatter.name': 'MFE बनाम प्राप्त लाभ/हानि',
   'widget.mfeScatter.description': 'हर ट्रेड का अधिकतम खुला लाभ बनाम अंतिम P&L',
   'widget.excursionScatter.y': 'प्राप्त लाभ/हानि ({unit})',
@@ -89,6 +85,36 @@ const hi: Lang = {
   'widget.maeScatter.name': 'MAE बनाम प्राप्त लाभ/हानि',
   'widget.maeScatter.description': 'हर ट्रेड का अधिकतम खुला नुकसान बनाम अंतिम P&L',
   'widget.maeScatter.empty': 'इस इकाई में उपयोगी MAE वाले कोई बंद ट्रेड नहीं हैं।',
+  'widget.mfeBars.name': 'MFE जो छूट गया',
+  'widget.mfeBars.description':
+    'हर ट्रेड के सबसे अच्छे खुले लाभ का कितना हिस्सा रखा गया',
+  'widget.mfeBars.empty': 'अभी MFE वाले पर्याप्त ट्रेड नहीं हैं',
+  'widget.idealExitBars.name': 'आइडियल एग्जिट जो छूट गया',
+  'widget.idealExitBars.description':
+    'हर ट्रेड के आइडियल एग्जिट का कितना हिस्सा रखा गया',
+  'widget.idealExitBars.empty': 'अभी आइडियल एग्जिट वाले पर्याप्त ट्रेड नहीं हैं',
+  'widget.leftOnTable.realized': 'प्राप्त',
+  'widget.leftOnTable.left': 'छूट गया',
+  'widget.leftOnTable.reference.mfe': 'MFE {amount}',
+  'widget.leftOnTable.reference.ideal': 'आइडियल एग्जिट {amount}',
+  'widget.leftOnTable.loss.mfe': 'लाभ में था, हानि पर बंद हुआ',
+  'widget.leftOnTable.loss.ideal': 'आइडियल एग्जिट लाभ वाला था, हानि पर बंद हुआ',
+  'widget.leftOnTable.beat': '{amount} से आगे',
+  'widget.leftOnTable.kept': '{percent} रखा, {amount} छूटा',
+  'widget.setupExitBars.name': 'सेटअप के अनुसार छूटा हुआ',
+  'widget.setupExitBars.description':
+    'हर सेटअप में कितना छूटा, और आप कितनी बार जल्दी बाहर निकले।',
+  'widget.setupExitBars.empty': 'सेटअप और MFE वाले {count} ट्रेड चाहिए',
+  'widget.setupExits.left': 'छूट गया {amount}',
+  'widget.setupExits.mfe': 'MFE',
+  'widget.setupExits.ideal': 'आदर्श एग्ज़िट',
+  'widget.setupExits.shown': '{total} में से {shown} सेटअप',
+  'widget.setupExits.trades': 'ट्रेड: {count}',
+  'widget.setupExits.ideal-coverage': '{total} में से {count} ट्रेड में आदर्श एग्ज़िट',
+  'widget.setupExits.early': 'जल्दी एग्ज़िट {percent} ({total} में से {early})',
+  'widget.setupExits.no-ideal': 'आदर्श एग्ज़िट डेटा नहीं',
+  'widget.setupExits.no-mfe': 'MFE डेटा नहीं',
+  'widget.setupExits.kept': 'MFE का {percent} मिला',
 
   'trade-sync.tradovate.status.setup-required': 'अकाउंट सेटअप आवश्यक है',
   'trade-sync.tradovate.status.connecting': 'कनेक्ट हो रहा है',
@@ -316,7 +342,7 @@ const hi: Lang = {
     'इस दृश्य के लिए अभी तक कोई गाइड पंजीकृत नहीं है ({viewType})।',
   'notice.guide.unavailable-in-current-state':
     'इस दृश्य की गाइड इसकी वर्तमान स्थिति में उपलब्ध नहीं है।',
-  'notice.guide.replay-failed': 'गाइड प्रारंभ करने में विफल. कृपया पुन: प्रयास करें।',
+  'notice.guide.replay-failed': 'गाइड प्रारंभ करने में विफल.',
   'notice.guide.replay-started': 'इस दृश्य के लिए मार्गदर्शिका पुनः प्रारंभ की गई.',
   'template.switch-title': 'लेआउट स्विच करें',
   'template.switch-review-title': '{type} लेआउट स्विच करें',
@@ -329,7 +355,10 @@ const hi: Lang = {
   'template.review-type.review': 'रिव्यू',
   'template.builder.select-template': 'संपादित करने के लिए एक लेआउट चुनें',
   'template.builder.loading': 'लेआउट बिल्डर लोड हो रहा है...',
-  'template.builder.create-from-sidebar': 'या साइडबार से एक नया बनाएं',
+  'template.builder.empty-subtitle':
+    'नीचे एक लेआउट चुनें, या उसके बगल वाले मेनू से नया बनाएं।',
+  'builder.picker.placeholder': 'लेआउट चुनें',
+  'builder.picker.actions': 'लेआउट क्रियाएं',
   'template.builder.snippet-coming-soon': 'स्निपेट संपादक जल्द ही आ रहा है',
   'template.preview.empty': 'इस लेआउट में कोई विजेट्स नहीं है',
   'template.preview.summary': '{type} लेआउट - {count} विजेट्स',
@@ -340,6 +369,7 @@ const hi: Lang = {
     'Markdown ज़ोन ({id}) - उपयोगकर्ता यहां लिखते हैं',
   'template.preview.widget.game-performance-desc': 'मानसिक/तकनीकी ग्रेड वितरण',
   'template.preview.widget.unknown-desc': 'अज्ञात विजेट प्रकार',
+  'template.preview.widget.unpicked-desc': 'यहाँ देखने के लिए एक विजेट चुनें',
   'template.section.forecast': 'पूर्वानुमान',
   'template.section.performance': 'प्रदर्शन',
   'template.section.review': 'रिव्यू',
@@ -383,14 +413,14 @@ const hi: Lang = {
   'template-builder.modal.delete.cancel': 'रद्द करें',
   'template-builder.modal.delete.confirm': 'हटाएँ',
   'tradelog.settings.modal.unsaved-changes.body1':
-    'आपके पास सेटिंग्स कॉलम में सहेजे नहीं गए परिवर्तन हैं।',
+    'आपके पास बिना सहेजे गए बदलाव हैं।',
   'tradelog.settings.modal.unsaved-changes.body2':
     'क्या आप वाकई बिना सहेजे बंद करना चाहते हैं?',
   'notice.trade-updated': '{type} अद्यतन: {path}',
   'notice.trade-created': '{type} बनाया गया: {path}',
   'notice.new-trade-created': 'नया ट्रेड बनाया गया: {instrument} {direction}',
-  'notice.error.trade-update-failed': '{type} को अपडेट करने में विफल: {error}',
-  'notice.error.trade-create-failed': '{type} बनाने में विफल: {error}',
+  'notice.error.trade-update-failed': '{type} को अपडेट करने में विफल।',
+  'notice.error.trade-create-failed': '{type} बनाने में विफल।',
   'form.section.trade-details': 'ट्रेड डिटेल्स',
   'form.section.trading-costs': 'ट्रेडिंग कॉस्ट',
   'form.section.risk-management': 'रिस्क मैनेजमेंट',
@@ -406,12 +436,12 @@ const hi: Lang = {
   'form.tab.details': 'डिटेल्स',
   'form.tab.advanced': 'एडवांस्ड',
   'form.import-shortcut.open': 'ट्रेड्स इंपोर्ट करें',
-  'form.manual-import-nudge.title.one': 'सुझाव: आपने {count} ट्रेड हाथ से जोड़ा है',
-  'form.manual-import-nudge.title.few': 'सुझाव: आपने {count} ट्रेड हाथ से जोड़े हैं',
-  'form.manual-import-nudge.title.many': 'सुझाव: आपने {count} ट्रेड हाथ से जोड़े हैं',
-  'form.manual-import-nudge.title.other': 'सुझाव: आपने {count} ट्रेड हाथ से जोड़े हैं',
+  'form.manual-import-nudge.title.one': 'आपने {count} ट्रेड हाथ से दर्ज किया है',
+  'form.manual-import-nudge.title.few': 'आपने {count} ट्रेड हाथ से दर्ज किए हैं',
+  'form.manual-import-nudge.title.many': 'आपने {count} ट्रेड हाथ से दर्ज किए हैं',
+  'form.manual-import-nudge.title.other': 'आपने {count} ट्रेड हाथ से दर्ज किए हैं',
   'form.manual-import-nudge.body':
-    'ट्रेड इंपोर्ट आपके ब्रोकर या स्प्रेडशीट का इतिहास एक-एक ट्रेड के बजाय एक साथ ला सकता है।',
+    'इन्हें अपने ब्रोकर या स्प्रेडशीट से इंपोर्ट करें। फ़ैसला करने से पहले अपने ट्रेड्स का प्रीव्यू मुफ़्त में देखें।',
   'form.manual-import-nudge.cta': 'मेरे ट्रेड्स का प्रीव्यू देखें',
   'form.manual-import-nudge.dismiss': 'अभी नहीं',
   'form.layout.customize': 'फ़ॉर्म कस्टमाइज़ करें',
@@ -457,6 +487,9 @@ const hi: Lang = {
   'form.layout.item.exchange-desc': 'स्टॉक और क्रिप्टो ट्रेड के लिए एक्सचेंज फ़ील्ड।',
   'form.layout.item.direct-pnl-toggle-desc':
     'किसी एक ट्रेड को एग्ज़िट प्राइस के बजाय कुल P&L दर्ज करने पर स्विच करें।',
+  'form.layout.item.trade-status': 'खुला/बंद स्टेटस',
+  'form.layout.item.trade-status-desc':
+    'परिणाम से दर्ज ट्रेड को अभी खुला चिह्नित करें। छिपाने पर ट्रेड बंद के रूप में सेव होते हैं।',
   'form.layout.manual-fx-rate': 'FX रेट ओवरराइड',
   'form.layout.result-r': 'R में रिजल्ट',
   'form.layout.mae-mfe-entry': 'MAE / MFE इस रूप में दर्ज करें',
@@ -500,11 +533,27 @@ const hi: Lang = {
     'टेक प्रॉफिट साइज़ 0 से अधिक होनी चाहिए।',
   'trade.validation.take-profit-total-size-range':
     'टेक प्रॉफिट साइज़ का योग पोजीशन साइज़ से अधिक नहीं हो सकता।',
+  'form.risk.unit': 'जोखिम राशि की इकाई',
+  'form.risk.amount-percent': 'जोखिम राशि (प्रतिशत)',
+  'form.risk.based-on': 'जोखिम का आधार',
+  'form.risk.choose-account-balance': 'खाते की शेष राशि चुनें',
+  'form.risk.choose-balance': 'जोखिम की गणना के लिए एक शेष राशि चुनें।',
+  'form.risk.select-account': 'जोखिम की गणना के लिए खाता चुनें।',
+  'form.risk.loading-balances': 'खातों की शेष राशियाँ लोड हो रही हैं…',
+  'form.risk.balance-unavailable':
+    'इस खाते में जोखिम की गणना के लिए धनात्मक शेष राशि नहीं है।',
+  'form.risk.currency-mismatch': 'ट्रेड की मुद्रा में खाते की शेष राशि इस्तेमाल करें।',
+  'form.risk.invalid-amount': 'ऐसा प्रतिशत दर्ज करें जिससे मान्य जोखिम राशि मिले।',
+  'form.risk.one-risk-amount': 'ट्रेड के लिए एक जोखिम राशि।',
+  'form.risk.account-balance': 'खाते की शेष राशि: {balance}',
   'form.field.risk-amount': 'जोखिम राशि',
   'form.field.profit-loss': 'प्रॉफिट/लॉस',
   'form.field.total-pnl': 'ट्रेड P&L',
   'form.field.total-pnl-r': 'ट्रेड P&L (R)',
   'form.field.direct-pnl-r-placeholder': 'जैसे 2 या -1',
+  'form.field.trade-status': 'स्थिति',
+  'form.field.trade-status.closed': 'बंद',
+  'form.field.trade-status.open': 'खुला',
   'form.field.mae-placeholder-r': 'R में अधिकतम ड्रॉडाउन',
   'form.field.mfe-placeholder-r': 'R में अधिकतम लाभ',
   'form.r-entry.one-r': '1R का मान {amount} है',
@@ -869,7 +918,7 @@ const hi: Lang = {
   'notice.custom-fields-imported': 'सफलतापूर्वक इंपोर्ट किया गया {count} कस्टम फ़ील्ड',
 
   'notice.csv-template-deleted': 'टेम्पलेट "{name}" हटा दिया गया',
-  'notice.csv-template-delete-failed': 'टेम्पलेट को हटाने में विफल: {error}',
+  'notice.csv-template-delete-failed': 'टेम्पलेट को हटाने में विफल।',
   'notice.csv-template-imported': 'टेम्पलेट "{name}" इंपोर्ट सफलतापूर्वक संपन्न हुआ',
   'notice.csv-missing-fields': 'प्रीव्यू बनाने से पहले सभी आवश्यक फ़ील्ड मैप करें।',
   'notice.setups-added': 'सेटअप्स को {count} ट्रेड्स में जोड़ा गया',
@@ -890,55 +939,48 @@ const hi: Lang = {
 
   'notice.error.open-journalit':
     'Journalit खोलने में विफल. कृपया Obsidian को पुनः लोड करने का प्रयास करें।',
-  'notice.error.open-drc': 'DRC खोलने में विफल: {error}',
-  'notice.error.open-trade-log': 'ट्रेड लॉग खोलने में विफल: {error}',
-  'notice.error.open-csv-import': 'Trade Import खोलने में विफल: {error}',
-  'notice.error.open-account-dashboard': 'अकाउंट्स खोलने में विफल: {error}',
-  'notice.error.open-trade-form-edit':
-    'संपादन मोड में ट्रेड फॉर्म खोलने में विफल: {error}',
-  'notice.error.open-weekly-review': 'वीकली रिव्यू खोलने में विफल: {error}',
-  'notice.error.open-monthly-review': 'मंथली रिव्यू खोलने में विफल: {error}',
-  'notice.error.open-quarterly-review': 'क्वार्टरली रिव्यू खोलने में विफल: {error}',
-  'notice.error.open-yearly-review': 'इयरली रिव्यू खोलने में विफल: {error}',
-  'notice.error.open-onboarding':
-    'ऑनबोर्डिंग प्रवाह खोलने में विफल. विवरण के लिए कंसोल जांचें.',
+  'notice.error.open-drc': 'DRC खोलने में विफल।',
+  'notice.error.open-trade-log': 'ट्रेड लॉग खोलने में विफल।',
+  'notice.error.open-csv-import': 'Trade Import खोलने में विफल।',
+  'notice.error.open-account-dashboard': 'अकाउंट्स खोलने में विफल।',
+  'notice.error.open-trade-form-edit': 'संपादन मोड में ट्रेड फॉर्म खोलने में विफल।',
+  'notice.error.open-weekly-review': 'वीकली रिव्यू खोलने में विफल।',
+  'notice.error.open-monthly-review': 'मंथली रिव्यू खोलने में विफल।',
+  'notice.error.open-quarterly-review': 'क्वार्टरली रिव्यू खोलने में विफल।',
+  'notice.error.open-yearly-review': 'इयरली रिव्यू खोलने में विफल।',
+  'notice.error.open-onboarding': 'ऑनबोर्डिंग प्रवाह खोलने में विफल.',
 
-  'notice.error.open-release-notes': 'रिलीज़ नोट खोलने में विफल: {error}',
-  'notice.error.open-layout-builder': 'लेआउट बिल्डर खोलने में विफल: {error}',
-  'notice.error.switch-template': 'लेआउट स्विच करने में विफल: {error}',
-  'notice.error.switch-template-generic': 'लेआउट स्विच करने में विफल',
+  'notice.error.open-layout-builder': 'लेआउट बिल्डर खोलने में विफल।',
+  'notice.error.switch-template': 'लेआउट स्विच करने में विफल।',
 
   'notice.error.no-template-support': 'यह नोट प्रकार लेआउट का समर्थन नहीं करता.',
   'notice.error.no-templates': 'इस नोट प्रकार के लिए कोई लेआउट उपलब्ध नहीं है.',
   'notice.error.asset-type-required': 'इंस्ट्रूमेंट जोड़ते समय एसेट टाइप आवश्यक है',
   'notice.error.column-required': 'कम से कम एक कॉलम दृश्यमान रहना चाहिए',
-  'notice.error.save-settings': 'सेटिंग्स को सहेजने में त्रुटि: {error}',
+  'notice.error.save-settings': 'सेटिंग्स को सहेजने में त्रुटि।',
   'notice.error.sign-in-vault': 'कृपया अपना वॉल्ट पंजीकृत करने के लिए साइन इन करें।',
   'notice.error.sign-in-sync':
     'कृपया स्वचालित सिंक का उपयोग करने के लिए साइन इन करें।',
   'notice.error.restore-auth':
     'प्रमाणीकरण पुनर्स्थापित करने में विफल. कृपया सेटिंग्स → Auth से दोबारा साइन इन करें।',
-  'notice.error.export-settings':
-    'सेटिंग्स एक्सपोर्ट करने में विफल। विवरण के लिए कंसोल जाँचें.',
-  'notice.error.import-settings': 'सेटिंग्स इंपोर्ट करने में विफल: {error}',
-  'notice.error.reset-settings':
-    'सेटिंग्स को रीसेट करने में विफल। विवरण के लिए कंसोल जांचें.',
+  'notice.error.export-settings': 'सेटिंग्स एक्सपोर्ट करने में विफल।',
+  'notice.error.import-settings': 'सेटिंग्स इंपोर्ट करने में विफल।',
+  'notice.error.reset-settings': 'सेटिंग्स को रीसेट करने में विफल।',
 
   'notice.error.cannot-change-folder-during-sync':
     'सिंक प्रगति पर होने पर फ़ोल्डर पथ नहीं बदला जा सकता। कृपया सिंक के पूरा होने तक प्रतीक्षा करें।',
   'notice.error.file-not-found': 'फ़ाइल नहीं मिली: {path}',
 
-  'notice.error.mark-reviewed':
-    'ट्रेड्स को रिव्यूड के रूप में चिह्नित करने में त्रुटि: {error}',
-  'notice.error.add-setups': 'सेटअप्स जोड़ने में त्रुटि: {error}',
-  'notice.error.add-tags': 'टैग जोड़ने में त्रुटि: {error}',
-  'notice.error.add-mistakes': 'ग़लतियाँ जोड़ने में त्रुटि: {error}',
-  'notice.error.delete-trades': 'ट्रेड्स को हटाने में त्रुटि: {error}',
-  'notice.error.duplicate-trades': 'ट्रेड्स की प्रतिलिपि बनाने में त्रुटि: {error}',
+  'notice.error.mark-reviewed': 'ट्रेड्स को रिव्यूड के रूप में चिह्नित करने में त्रुटि।',
+  'notice.error.add-setups': 'सेटअप्स जोड़ने में त्रुटि।',
+  'notice.error.add-tags': 'टैग जोड़ने में त्रुटि।',
+  'notice.error.add-mistakes': 'ग़लतियाँ जोड़ने में त्रुटि।',
+  'notice.error.delete-trades': 'ट्रेड्स को हटाने में त्रुटि।',
+  'notice.error.duplicate-trades': 'ट्रेड्स की प्रतिलिपि बनाने में त्रुटि।',
   'notice.error.cannot-delete-builtin': 'अंतर्निहित लेआउट को हटाया नहीं जा सकता',
   'notice.error.duplicate-to-customize':
     'इस लेआउट को अनुकूलित करने के लिए इसकी प्रतिलिपि बनाएँ',
-  'notice.error.sign-out': 'साइन आउट करने में विफल. कृपया पुन: प्रयास करें।',
+  'notice.error.sign-out': 'साइन आउट करने में विफल.',
   'notice.error.open-upgrade-modal':
     'एक प्रीमियम सुविधा का अनुरोध किया गया था लेकिन अपग्रेड संवाद लोड होने में विफल रहा।',
 
@@ -1198,14 +1240,14 @@ const hi: Lang = {
   'tradelog.batch.clear.aria': 'चयन साफ़ करें',
 
   'tradelog.batch.clear.label': 'साफ़ करें',
-  'tradelog.settings.active-columns': 'सक्रिय कॉलम',
-  'tradelog.settings.available-columns': 'उपलब्ध कॉलम',
+  'tradelog.settings.tab-active': 'सक्रिय',
+  'tradelog.settings.tab-hidden': 'छिपे हुए',
   'tradelog.settings.active-desc':
-    'स्तंभों को पुन: व्यवस्थित करने के लिए खींचें. हटाने के लिए X पर क्लिक करें.',
+    'क्रम बदलने के लिए खींचें। छिपाने के लिए आँख पर क्लिक करें।',
   'tradelog.settings.available-desc':
-    'किसी कॉलम को अपनी तालिका में जोड़ने के लिए उस पर क्लिक करें।',
-  'tradelog.settings.no-active': 'कोई सक्रिय कॉलम नहीं. उपलब्ध टैब से कॉलम जोड़ें.',
-  'tradelog.settings.all-active': 'सभी कॉलम सक्रिय हैं.',
+    'अपनी तालिका में दिखाने के लिए किसी एक पर क्लिक करें।',
+  'tradelog.settings.no-active': 'कुछ भी सक्रिय नहीं है। छिपे हुए टैब से कुछ दिखाएँ।',
+  'tradelog.settings.all-active': 'कुछ भी छिपा नहीं है।',
   'tradelog.settings.expanded-view': 'विस्तारित दृश्य',
   'tradelog.settings.expanded-view-desc':
     'टैग, सेटअप्स और गलतियों को पिल बैज के रूप में दिखाएं',
@@ -1606,7 +1648,7 @@ const hi: Lang = {
     'अकाउंट निर्माण तिथि को {date} में अद्यतन किया गया',
   'account.header.notice.update-failed-log':
     'अकाउंट निर्मित तिथि को अपडेट करने में विफल:',
-  'account.header.notice.update-failed': 'दिनांक अपडेट करने में विफल: {error}',
+  'account.header.notice.update-failed': 'दिनांक अपडेट करने में विफल।',
   'ribbon.open-journalit': 'Journalit खोलें',
 
   'view.dashboard': 'डैशबोर्ड',
@@ -1648,7 +1690,12 @@ const hi: Lang = {
   'view.economic-calendar.retry': 'फिर प्रयास करें',
   'view.economic-calendar.select-all': 'सभी चुनें',
   'view.economic-calendar.select-aria': '{event} चुनें',
-  'view.economic-calendar.impact-aria': 'प्रभाव: {impact}',
+  'view.economic-calendar.impact-change-aria':
+    '{impact} प्रभाव। बदलने के लिए क्लिक करें।',
+  'view.economic-calendar.impact-changed-aria':
+    '{impact} प्रभाव, आपके द्वारा सेट (कैलेंडर: {calendarImpact})। बदलने के लिए क्लिक करें।',
+  'view.economic-calendar.impact-calendar-default': 'कैलेंडर डिफ़ॉल्ट',
+  'view.economic-calendar.impact-save-failed': 'प्रभाव सहेजा नहीं जा सका।',
   'view.economic-calendar.forecast': 'पूर्वानुमान',
   'view.economic-calendar.previous': 'पिछला',
   'view.economic-calendar.actual': 'वास्तविक',
@@ -1662,6 +1709,9 @@ const hi: Lang = {
   'economicCalendar.guide.main.filters.title': 'ये फ़िल्टर केवल इस कैलेंडर को बदलते हैं',
   'economicCalendar.guide.main.filters.description':
     'मुद्रा और प्रभाव फ़िल्टर यहाँ दिखाई देने और चुने जाने वाले इवेंट को सीमित करते हैं। वे आपके स्वचालित आयात नियमों को नहीं बदलते।',
+  'economicCalendar.guide.impact.title': 'अपना प्रभाव स्वयं तय करें',
+  'economicCalendar.guide.impact.description':
+    'किसी इवेंट का प्रभाव बदलने के लिए उसके प्रभाव बिंदु पर क्लिक करें। Journalit उस इवेंट की हर आगामी रिलीज़ के लिए इसे याद रखता है।',
   'economicCalendar.guide.main.settings.title':
     'सेटिंग में स्वचालित आयात कॉन्फ़िगर करें',
   'economicCalendar.guide.main.settings.description':
@@ -1695,6 +1745,13 @@ const hi: Lang = {
   'settings.economic-calendar.include-holidays': 'अवकाश शामिल करें',
   'settings.economic-calendar.include-holidays-desc':
     'चुनी गई मुद्राओं के सार्वजनिक और बैंक अवकाश आयात करें।',
+  'settings.economic-calendar.impact-overrides': 'आपके प्रभाव स्तर',
+  'settings.economic-calendar.impact-overrides-desc':
+    'वे इवेंट जिनका प्रभाव आपने कैलेंडर में बदला है। कैलेंडर का प्रभाव फिर से इस्तेमाल करने के लिए किसी को रीसेट करें।',
+  'settings.economic-calendar.impact-overrides-reset-all': 'सभी रीसेट करें',
+  'settings.economic-calendar.impact-overrides-reset': 'रीसेट करें',
+  'settings.economic-calendar.impact-overrides-reset-aria':
+    '{event} का प्रभाव रीसेट करें',
   'settings.economic-calendar.open-view': 'आर्थिक कैलेंडर खोलें',
   'settings.economic-calendar.open-view-desc':
     'इस सप्ताह के इवेंट देखें और चुनिंदा इवेंट आयात करें।',
@@ -1719,7 +1776,6 @@ const hi: Lang = {
     'निम्नलिखित सामग्री नए लेआउट में फिट नहीं बैठती.',
   'template.transformation.orphaned-content.desc2':
     'इसे रिव्यू करें और ऊपर जोड़ें, या अगर अब ज़रूरत नहीं है तो हटा दें।',
-  'template.editor.loading': 'लेआउट लोड हो रहा है...',
   'template.editor.built-in': 'में निर्मित',
   'template.editor.unsaved-changes': 'सहेजे न गए परिवर्तन',
 
@@ -1812,9 +1868,11 @@ const hi: Lang = {
   'csv.export-template.button.copied': 'नकल की गई!',
   'csv.export-template.button.copy': 'क्लिपबोर्ड पर कॉपी करें',
   'csv.mapper.field.symbol': 'सिंबल',
-  'csv.mapper.field.direction': 'दिशा (लॉन्ग/शॉर्ट)',
+  'csv.mapper.field.direction': 'दिशा (लॉन्ग/शॉर्ट, Call/Put)',
   'csv.mapper.field.entry-time': 'एंट्री समय',
   'csv.mapper.field.exit-time': 'एग्जिट समय',
+  'csv.mapper.field.entry-date': 'प्रवेश तिथि',
+  'csv.mapper.field.exit-date': 'निकास तिथि',
   'csv.mapper.field.entry-price': 'एंट्री कीमत',
   'csv.mapper.field.exit-price': 'एग्जिट कीमत',
   'csv.mapper.field.quantity': 'क्वांटिटी',
@@ -1828,6 +1886,10 @@ const hi: Lang = {
   'csv.mapper.help.order-id': 'आंशिक भरण एकत्र करने के लिए उपयोग किया जाता है',
   'csv.mapper.help.asset-types': 'स्टॉक, विकल्प, वायदा, विदेशी मुद्रा, क्रिप्टो',
   'csv.mapper.help.status': 'ट्रेड स्थिति: खुला या बंद',
+  'csv.mapper.help.entry-date':
+    'तारीख कॉलम जब समय अलग कॉलम में हो; उस कॉलम को प्रवेश समय के रूप में मैप करें',
+  'csv.mapper.help.exit-date':
+    'निकास तिथि जब वह निकास समय से अलग हो; मैप न करने पर प्रवेश तिथि उपयोग होती है',
   'csv.mapper.category.required': 'आवश्यक फील्ड्स',
   'csv.mapper.category.optional-core': 'वैकल्पिक कोर फ़ील्ड',
   'csv.mapper.category.identifiers': 'पहचानकर्ता',
@@ -1850,6 +1912,10 @@ const hi: Lang = {
   'image.uploader.paste-title': 'क्लिपबोर्ड से मीडिया चिपकाएँ (Ctrl+V)',
   'image.uploader.pasting': 'चिपकाया जा रहा है...',
   'image.uploader.paste': 'पेस्ट करें',
+  'image.uploader.drop-or': 'छवि छोड़ें या',
+  'image.uploader.drop-release': 'जोड़ने के लिए छोड़ें',
+  'image.uploader.upload': 'अपलोड करें',
+  'image.uploader.paste-link': 'छवि या चार्ट का लिंक पेस्ट करें',
   'image.uploader.url-placeholder': 'मीडिया URL या फ़ाइल पथ चिपकाएँ...',
   'image.uploader.url-input-aria': 'मीडिया यूआरएल इनपुट',
   'image.uploader.file-upload-aria': 'फ़ाइल से अपलोड करें',
@@ -2110,6 +2176,11 @@ const hi: Lang = {
   'settings.reviews.template-builder-desc':
     'अपने लेआउट विज़ुअली बनाएं, संपादित करें और प्रबंधित करें। बिल्डर व्यू आपको वास्तविक समय में अनुभागों को खींचने और छोड़ने, विकल्पों को कॉन्फ़िगर करने और आपके लेआउट को प्रिव्यू करने की अनुमति देता है।',
   'settings.reviews.open-builder': 'लेआउट बिल्डर खोलें',
+  'settings.reviews.open-location': 'समीक्षा नोट्स यहाँ खोलें',
+  'settings.reviews.open-location-desc':
+    'दाईं ओर का पैनल आपके मौजूदा व्यू को समीक्षा के साथ दिखाता रहता है।',
+  'settings.reviews.open-location.tab': 'नया टैब',
+  'settings.reviews.open-location.right-pane': 'दाईं ओर पैनल',
   'settings.general.review-links-new-tab': 'समीक्षा विजेट लिंक नए टैब में खोलें',
   'settings.general.review-links-new-tab-desc':
     'बंद होने पर, लिंक वर्तमान टैब को बदल देते हैं।',
@@ -2193,7 +2264,7 @@ const hi: Lang = {
     '"{name}" एक आरक्षित अकाउंट प्रकार का नाम है',
   'account.settings.notice.type-added':
     'अकाउंट प्रकार "{name}" सफलतापूर्वक जोड़ा गया',
-  'account.settings.notice.add-error': 'अकाउंट प्रकार जोड़ने में त्रुटि: {error}',
+  'account.settings.notice.add-error': 'अकाउंट प्रकार जोड़ने में त्रुटि।',
   'account.settings.notice.cannot-delete-archived':
     '"संग्रहीत" अकाउंट प्रकार को हटाया नहीं जा सकता - यह अकाउंट्स को संग्रहीत करने के लिए आरक्षित है',
   'account.settings.notice.analyze-error':
@@ -2201,17 +2272,16 @@ const hi: Lang = {
   'account.settings.notice.cannot-delete-has-accounts':
     '"{name}" को हटाया नहीं जा सकता - इसमें {count} संबद्ध अकाउंट्स है। माइग्रेशन सुविधा जल्द ही आ रही है.',
   'account.settings.notice.saved': 'अकाउंट डैशबोर्ड सेटिंग्स सफलतापूर्वक सहेजा गया',
-  'account.settings.notice.save-error': 'सेटिंग्स को सहेजने में त्रुटि: {error}',
+  'account.settings.notice.save-error': 'सेटिंग्स को सहेजने में त्रुटि।',
   'account.settings.notice.migration-target-required':
     'कृपया पुन:असाइनमेंट के लिए लक्ष्य अकाउंट प्रकार का चयन करें',
-  'account.settings.notice.migration-failed': 'माइग्रेशन विफल: {error}',
+  'account.settings.notice.migration-failed': 'माइग्रेशन विफल।',
   'account.settings.notice.type-deleted':
     'अकाउंट प्रकार "{name}" सफलतापूर्वक हटा दिया गया',
   'account.settings.notice.type-deleted-with-cleanup':
     'अकाउंट प्रकार "{name}" सफलतापूर्वक हटाया गया (साफ किया गया: {actions})',
-  'account.settings.notice.migration-error': 'माइग्रेशन के दौरान त्रुटि: {error}',
-  'account.settings.notice.delete-error': 'अकाउंट प्रकार को हटाने में त्रुटि: {error}',
-  'account.settings.notice.operation-failed': '{operation} विफल: {error}',
+  'account.settings.notice.migration-error': 'माइग्रेशन के दौरान त्रुटि।',
+  'account.settings.notice.delete-error': 'अकाउंट प्रकार को हटाने में त्रुटि।',
   'account.settings.notice.migration-no-targets':
     'अकाउंट्स को माइग्रेट नहीं किया जा सकता - कोई अन्य अकाउंट प्रकार उपलब्ध नहीं है। पहले एक नया अकाउंट प्रकार बनाएं।',
   'account.settings.notice.type-deleted-migrated':
@@ -2296,8 +2366,6 @@ const hi: Lang = {
     'यह सिंक सुविधा आपके Pro अकाउंट के लिए सक्षम नहीं है। यदि यह बनी रहती है तो अपनी स्थिति ताज़ा करें या सहायता से संपर्क करें।',
   'trade-sync.trial.title': 'अपने ट्रेडिंग जर्नल को स्वचालित करें',
   'trade-sync.trial.description': 'Journalit प्रो के साथ सप्ताह में 7 घंटे तक बचाएं।',
-  'trade-sync.trial.benefit.sync': 'स्वचालित ट्रेड सिंक',
-  'trade-sync.trial.benefit.import': 'कहीं से भी ट्रेड्स इंपोर्ट करें',
   'trade-sync.trial.cta': 'अपना 14-दिवसीय निःशुल्क परीक्षण प्रारंभ करें',
   'trade-sync.trial.existing-subscriber': 'पहले से सब्सक्राइब है? साइन इन करें',
   'trade-sync.trial.eligibility': 'निःशुल्क परीक्षण केवल नए ग्राहकों के लिए उपलब्ध है।',
@@ -2354,7 +2422,7 @@ const hi: Lang = {
   'backend.notice.sync-complete':
     'सिंक पूर्ण: {total} ट्रेड्स संसाधित ({newFiles} नया, {updated} अद्यतन) {accounts} अकाउंट(s) में',
   'backend.notice.sync-complete-no-trades': 'सिंक पूर्ण - कोई नया ट्रेड्स नहीं मिला',
-  'backend.notice.sync-failed': 'सिंक विफल: {error}',
+  'backend.notice.sync-failed': 'सिंक विफल।',
 
   'backend.accounts.linked': 'लिंक किए गए MT अकाउंट्स',
   'backend.accounts.linked-desc': 'सिंक की गई रिपोर्ट से मिले MetaTrader अकाउंट्स',
@@ -2378,7 +2446,6 @@ const hi: Lang = {
   'backend.accounts.relink': 'रीलिंक',
   'backend.accounts.relink-success': 'MetaTrader अकाउंट पुनः लिंक किया गया',
   'backend.accounts.ignored.title': 'अनलिंक किया गया अकाउंट्स',
-  'backend.accounts.ignored.count': '{count} छिपा हुआ',
   'backend.accounts.ignored.empty': 'कोई अनलिंक किया गया अकाउंट्स नहीं.',
   'backend.accounts.ignored-at': 'अनलिंक',
 
@@ -2395,17 +2462,7 @@ const hi: Lang = {
   'backend.section.setup.title': 'सेटअप और कॉन्फ़िगरेशन',
   'backend.section.sync.title': 'सिंक सेटिंग्स',
   'backend.section.accounts.title': 'अकाउंट प्रबंधन',
-  'settings.auth.feature.csv-import': 'Trade Import',
-  'settings.auth.feature.ai-mapping': 'एआई CSV मैपिंग',
-  'settings.auth.feature.trade-sync': 'ट्रेड सिंक',
-  'settings.auth.feature.economic-calendar': 'आर्थिक कैलेंडर',
-  'settings.auth.feature.basic-tracking': 'बुनियादी ट्रेड ट्रैकिंग',
 
-  'settings.auth.feature.manual-entry': 'मैनुअल ट्रेड एंट्री',
-  'settings.auth.feature.analytics-reviews': 'एनालिटिक्स और रिव्यूज़',
-  'settings.auth.feature.ai-tool-calls-free': '100 AI टूल कॉल/माह',
-  'settings.auth.feature.ai-tool-calls-pro': 'ज़्यादा AI टूल कॉल',
-  'settings.auth.feature.priority-support': 'प्राथमिकता समर्थन',
   'backend.sync.just-now': 'बस अब',
   'backend.sync.minutes-ago': '{count} मिनट पहले',
   'backend.sync.hours-ago': '{count} घंटा पहले',
@@ -2437,7 +2494,7 @@ const hi: Lang = {
 
   'csv.results.broker': 'ब्रोकर: {broker}',
 
-  'csv.results.errors-header': 'त्रुटियाँ देखने के लिए क्लिक करें ({count})',
+  'csv.results.errors-title': 'त्रुटियाँ',
   'csv.results.discord-note':
     'वैकल्पिक: यदि आपको सहायता की आवश्यकता है, तो रिपोर्ट कॉपी करें पर क्लिक करें और इसे Discord में पेस्ट करें।',
 
@@ -2468,12 +2525,6 @@ const hi: Lang = {
   'upgrade.feature-message':
     '{featureName} एक प्रो फीचर है। उन्नत स्वचालन और सुविधाओं को अनलॉक करने के लिए अपग्रेड करें।',
   'upgrade.benefits-title': 'प्रो सुविधाओं में शामिल हैं:',
-  'upgrade.benefit.csv': 'एआई-असिस्टेड कॉलम मैपिंग के साथ CSV इंपोर्ट',
-  'upgrade.benefit.economic-calendar':
-    'स्वचालित साप्ताहिक इवेंट इंपोर्ट वाला आर्थिक कैलेंडर',
-  'upgrade.benefit.trade-sync': 'समर्थित ब्रोकरों के लिए Trade Sync',
-  'upgrade.benefit.multi-account': 'मल्टी-अकाउंट समर्थन',
-  'upgrade.benefit.ai-tool-calls': 'कनेक्टेड AI ऐप्स के लिए हर महीने ज़्यादा AI टूल कॉल',
   'upgrade.prop-profiles.message-firms':
     'Journalit आपकी चैलेंज को प्रीफिल करने के लिए {count} प्रॉप फर्मों के नियम तैयार रखता है।',
   'upgrade.prop-profiles.message-firm':
@@ -2519,7 +2570,7 @@ const hi: Lang = {
   'settings.account-linking.error.service-manager': 'सेवा प्रबंधक उपलब्ध नहीं है',
   'settings.account-linking.error.backend-service': 'बैकएंड सेवा उपलब्ध नहीं है',
   'settings.account-linking.error.relink-failed':
-    'अकाउंट: {error} को पुनः लिंक करने में विफल',
+    'अकाउंट को पुनः लिंक करने में विफल।',
   'account.type.demo': 'डेमो',
   'account.type.evaluation': 'इवैल्यूएशन',
   'account.type.funded': 'फंडेड',
@@ -2615,10 +2666,6 @@ const hi: Lang = {
   'account-dashboard.guide.empty.create.title': 'यहां अपना पहला अकाउंट बनाएं',
   'account-dashboard.guide.empty.create.description':
     'पहला अकाउंट बनाने के लिए इस बटन पर क्लिक करें जिसे आप Journalit ट्रैक करना चाहते हैं।',
-  'account-dashboard.guide.empty.after-create.title':
-    'आपके द्वारा सहेजने के बाद, Journalit अकाउंट पेज खोलता है',
-  'account-dashboard.guide.empty.after-create.description':
-    'मूल अकाउंट विवरण भरें और सहेजें। अगला गाइड उस विशिष्ट अकाउंट के लिए अकाउंट पेज पर आएगा।',
   'account-dashboard.guide.main.intro.title': 'ये आपके अकाउंट हैं',
   'account-dashboard.guide.main.intro.description':
     'इस पेज पर सभी खातों की तुलना एक जगह करें। प्रॉप चैलेंज उन्हीं खाता समूहों में रहते हैं, और उनका चरण व नियम प्रगति हर कार्ड पर सीधे दिखती है।',
@@ -2752,7 +2799,8 @@ const hi: Lang = {
   'share.motion.verified': 'सत्यापित',
   'share.motion.self-reported': 'स्व-घोषित',
   'share.motion.imported': 'फ़ाइल से आयातित',
-  'share.motion.demo': 'डेमो',
+  'share.motion.sim': 'सिम',
+  'share.motion.prop-firm': 'प्रॉप फर्म',
   'share.motion.live': 'लाइव',
   'share.motion.length': 'अवधि',
   'share.motion.length-auto': 'पृष्ठभूमि के अनुसार',
@@ -2790,6 +2838,91 @@ const hi: Lang = {
     'साझा की गई छवियों में डॉलर राशि छिपाएँ',
   'settings.general.hide-dollar-amounts-in-shares-desc':
     'R मल्टीपल चालू होने पर, ट्रेड स्क्रीनशॉट और रिव्यू कार्ड जोखिम, फीस, कमीशन और MAE/MFE को डॉलर में नहीं दिखाते।',
+  'settings.general.verified-share-marks': 'साझा ट्रेड सत्यापित करें',
+  'settings.general.verified-share-marks-desc':
+    'ब्रोकर से सिंक किए गए ट्रेड की इमेज पर QR कोड जोड़ता है। यह journalit.co पर एक पेज खोलता है जहाँ कोई भी ट्रेड को ब्रोकर रिकॉर्ड से मिला सकता है। Journalit Pro आवश्यक है।',
+  'settings.general.public-alias': 'सार्वजनिक उपनाम',
+  'settings.general.public-alias-desc':
+    'आपके द्वारा साझा किए गए ट्रेड और टेम्पलेट पर दिखने वाला @नाम।',
+  'settings.general.public-alias-hint': '3–30 अक्षर: अक्षर, संख्याएँ, _ और .',
+  'settings.general.public-alias-signed-out': 'उपनाम सेट करने के लिए साइन इन करें।',
+  'settings.general.verified-links': 'सत्यापित लिंक',
+  'settings.general.verified-links-desc':
+    'आपकी साझा की गई छवियों के लिंक। हटाने के लिए किसी एक को रद्द करें।',
+  'settings.general.verified-links-empty': 'अभी तक कोई सत्यापित लिंक नहीं।',
+  'settings.general.verified-links-error': 'आपके सत्यापित लिंक लोड नहीं हो सके।',
+  'settings.general.verified-links-signed-out':
+    'अपने सत्यापित लिंक देखने के लिए साइन इन करें।',
+  'settings.general.verified-links-retry': 'फिर से कोशिश करें',
+  'settings.general.verified-links-open': 'खोलें',
+  'settings.general.verified-links-revoke': 'रद्द करें',
+  'settings.general.verified-links-confirm': 'पुष्टि करें',
+  'settings.general.verified-links-revoked': 'रद्द किया गया',
+  'settings.general.verified-links-more': 'पुराने दिखाएँ',
+  'settings.general.verified-links-amount-hidden': 'राशि छिपी है',
+  'settings.general.verified-links-revoke-failed':
+    'लिंक रद्द नहीं हो सका। फिर से कोशिश करें।',
+  'share.verified.qr': 'सत्यापन के लिए QR कोड',
+  'share.verified.qr-hint':
+    'journalit.co पर एक पेज खोलता है जो ब्रोकर रिकॉर्ड से यह ट्रेड दिखाता है।',
+  'share.verified.qr-hint-note':
+    'journalit.co पर एक पेज खोलता है जो ब्रोकर रिकॉर्ड से यह ट्रेड दिखाता है। जिन मानों की ब्रोकर रिकॉर्ड पुष्टि नहीं कर सकता, जैसे R, जोखिम, लागत और खाता, वे हटा दिए जाते हैं।',
+  'share.verified.qr-unavailable':
+    'Journalit अभी इन मानों की पुष्टि नहीं कर सका, इसलिए इमेज में QR कोड नहीं है।',
+  'share.verified.show-alias': 'मेरा उपनाम दिखाएँ',
+  'share.verified.alias-loading': 'आपका उपनाम जाँचा जा रहा है',
+  'share.verified.alias-unavailable':
+    'आपका उपनाम जाँचा नहीं जा सका। ऑनलाइन होने पर फिर से कोशिश करें।',
+  'share.verified.alias-missing':
+    'किसने साझा किया यह दिखाने के लिए एक उपनाम जोड़ें। आपका ईमेल कभी नहीं दिखाया जाता।',
+  'share.verified.alias-shown': '{alias} के रूप में दिखाया जाता है',
+  'share.verified.alias-set': 'उपनाम सेट करें',
+  'share.verified.alias-change': 'उपनाम बदलें',
+  'share.verified.alias-save': 'उपनाम सहेजें',
+  'share.verified.alias-error-length': '3 से 30 अक्षर इस्तेमाल करें।',
+  'share.verified.alias-error-characters':
+    'अंग्रेज़ी अक्षर, अंक, अंडरस्कोर और बिंदु इस्तेमाल करें। बिंदु शुरुआत या अंत में, या किसी दूसरे बिंदु के बगल में नहीं हो सकता।',
+  'share.verified.alias-error-reserved':
+    'यह उपनाम आरक्षित है। ऐसा उपनाम चुनें जिसमें Journalit, सत्यापन या स्टाफ़ का ज़िक्र न हो।',
+  'share.verified.alias-error-taken':
+    'यह उपनाम या इससे बहुत मिलता-जुलता उपनाम कोई और इस्तेमाल करता है।',
+  'share.verified.alias-error-failed':
+    'आपका उपनाम सहेजा नहीं जा सका। फिर से कोशिश करें।',
+  'share.verified.review.partial': '{total} में से {verified} सत्यापित',
+  'share.verified.review.firms.one': '{count} प्रॉप फ़र्म',
+  'share.verified.review.firms.few': '{count} प्रॉप फ़र्म',
+  'share.verified.review.firms.many': '{count} प्रॉप फ़र्म',
+  'share.verified.review.firms.other': '{count} प्रॉप फ़र्म',
+  'share.verified.review.accounts.one': '{count} खाता',
+  'share.verified.review.accounts.few': '{count} खाते',
+  'share.verified.review.accounts.many': '{count} खाते',
+  'share.verified.review.accounts.other': '{count} खाते',
+  'share.verified.review.trades.one': '{count} ट्रेड',
+  'share.verified.review.trades.few': '{count} ट्रेड',
+  'share.verified.review.trades.many': '{count} ट्रेड',
+  'share.verified.review.trades.other': '{count} ट्रेड',
+  'share.verified.review.account-unnamed': 'ब्रोकर खाता',
+  'share.verified.review.qr-hint':
+    'journalit.co पर एक पेज खोलता है जो ब्रोकर रिकॉर्ड से इस अवधि के ब्रोकर-सिंक ट्रेड गिनता है। समीक्षा के नोट्स और विजेट सत्यापित नहीं होते।',
+  'share.verified.review.qr-none':
+    'इस अवधि में कोई ब्रोकर-सिंक ट्रेड नहीं है, इसलिए छवि में QR कोड नहीं है।',
+  'share.verified.review.qr-not-started':
+    'यह अवधि अभी शुरू नहीं हुई है, इसलिए सत्यापित करने के लिए कोई ट्रेड नहीं है और छवि में QR कोड नहीं है।',
+  'share.verified.review.qr-invalid-period':
+    'Journalit इस समीक्षा की तारीखें जाँच नहीं सका, इसलिए छवि में QR कोड नहीं है।',
+  'share.verified.review.qr-differs':
+    'इस अवधि का ब्रोकर रिकॉर्ड इस वॉल्ट के ट्रेड से मेल नहीं खाता, इसलिए छवि में QR कोड नहीं है।',
+  'share.verified.review.qr-missing-trades':
+    'यह समीक्षा इस अवधि के ब्रोकर रिकॉर्ड से {trades} छोड़ देती है, इसलिए छवि में QR कोड नहीं है।',
+  'share.verified.review.qr-extra-trades':
+    'इस अवधि के ब्रोकर रिकॉर्ड में इस समीक्षा में गिने गए {trades} शामिल नहीं हैं, इसलिए छवि में QR कोड नहीं है।',
+  'settings.general.verified-links-review-day': 'दैनिक समीक्षा',
+  'settings.general.verified-links-review-week': 'साप्ताहिक समीक्षा',
+  'settings.general.verified-links-review-month': 'मासिक समीक्षा',
+  'settings.general.verified-links-review-quarter': 'तिमाही समीक्षा',
+  'settings.general.verified-links-review-year': 'वार्षिक समीक्षा',
+  'settings.general.verified-links-review-trades':
+    '{total} में से {verified} ट्रेड सत्यापित',
   'share.review.hide-dollar-amounts': 'डॉलर राशि छिपाएँ',
   'share.review.hide-dollar-amounts-hint':
     'जोखिम, फीस और अन्य डॉलर मान छोड़ देता है।',
@@ -2846,8 +2979,7 @@ const hi: Lang = {
     'Journalit दृश्य स्वागत संदेश में प्रदर्शित करने के लिए वैकल्पिक नाम (उदाहरण के लिए, "गुड मॉर्निंग, एलेक्स")',
   'settings.general.display-name-placeholder': 'नया प्रदर्शन नाम जोड़ें...',
   'settings.general.display-name-aria': 'स्वागत संदेश के लिए प्रदर्शन नाम',
-  'settings.general.display-name-save-failed':
-    'प्रदर्शन नाम सहेजने में विफल. कृपया पुन: प्रयास करें।',
+  'settings.general.display-name-save-failed': 'प्रदर्शन नाम सहेजने में विफल.',
   'settings.general.privacy-mode': 'गोपनीयता मोड',
   'settings.general.privacy-mode-desc':
     'सहेजे गए डेटा को बदले बिना यूआई में संवेदनशील ट्रेडिंग, टीएमटीओके0एक्स, कीमत और प्रदर्शन मूल्यों को छिपाएं।',
@@ -2870,7 +3002,7 @@ const hi: Lang = {
   'settings.general.home-widget-opacity-desc':
     'छवि वाले विजेट की पृष्ठभूमि: 0% पारदर्शी है, 100% अपारदर्शी है। यह वर्तमान थीम पर लागू होता है; हल्की और गहरी थीम के मान अलग-अलग सहेजे जाते हैं।',
   'settings.general.home-widget-opacity-save-failed':
-    'विजेट की अपारदर्शिता सहेजी नहीं जा सकी। कृपया फिर से प्रयास करें।',
+    'विजेट की अपारदर्शिता सहेजी नहीं जा सकी।',
   'settings.general.home-background': 'होम पृष्ठभूमि छवि',
   'settings.general.home-background-desc': 'आपके होम विजेट्स के पीछे दिखाया गया है।',
   'settings.general.home-background-dashboard': 'डैशबोर्ड में पृष्ठभूमि दिखाएँ',
@@ -2900,15 +3032,14 @@ const hi: Lang = {
     'सभी छवि पथ पहले से ही वर्तमान फ़ोल्डर स्थान से मेल खाते हैं',
   'settings.general.folder-updated':
     'जर्नल फ़ोल्डर पथ अद्यतन किया गया. नया ट्रेड्स इसमें बनाया जाएगा: {path}',
-  'settings.general.folder-update-failed': 'पथ अद्यतन करने में विफल: {error}',
+  'settings.general.folder-update-failed': 'पथ अद्यतन करने में विफल।',
   'settings.general.update-image-paths-success':
     '{count} ट्रेड्स में छवि पथ सफलतापूर्वक अद्यतन किया गया',
   'settings.general.update-image-paths-no-update':
     'किसी छवि पथ को अद्यतन करने की आवश्यकता नहीं है',
   'settings.general.update-image-paths-errors':
-    '{failed} त्रुटियों के साथ अद्यतन {updated} ट्रेड्स। विवरण के लिए कंसोल जांचें.',
-  'settings.general.update-image-paths-failed':
-    'छवि पथ अद्यतन करने में विफल. विवरण के लिए कंसोल जांचें.',
+    '{failed} त्रुटियों के साथ अद्यतन {updated} ट्रेड्स।',
+  'settings.general.update-image-paths-failed': 'छवि पथ अद्यतन करने में विफल.',
   'settings.general.auto-open-trades': 'ऑटो-ओपन निर्मित ट्रेड्स',
   'settings.general.auto-open-trades-desc':
     'ट्रेड नोट्स बनने के बाद उन्हें एक नए टैब में स्वचालित रूप से खोलें',
@@ -2996,7 +3127,7 @@ const hi: Lang = {
     'वह समय जो किसी ट्रेडिंग दिन के अंत को परिभाषित करता है। इस समय के बाद ट्रेड्स को अगले दिन के साथ समूहीकृत किया जाएगा। (24 घंटे का प्रारूप, उदाहरण के लिए, 23:30 रात 11:30 बजे तक)',
   'settings.general.break-even-threshold-mode': 'ब्रेक-ईवन थ्रेशोल्ड प्रकार',
   'settings.general.break-even-threshold-mode-desc':
-    'चुनें कि क्या ब्रेक-ईवन एक निश्चित P&L रेंज द्वारा निर्धारित किया जाता है या प्रत्येक ट्रेड अकाउंट के वर्तमान शेष के प्रतिशत से।',
+    'अब से बंद होने वाली ट्रेड में यह सीमा सहेजी जाएगी। जिन ट्रेड की सीमा सहेजी नहीं गई है, वे अब भी इन सेटिंग्स का इस्तेमाल करेंगी।',
   'settings.general.break-even-mode-fixed': 'निश्चित राशि सीमा',
   'settings.general.break-even-mode-percent': 'वर्तमान अकाउंट बैलेंस का प्रतिशत',
   'settings.general.break-even-percent': 'सम-विच्छेद प्रतिशत',
@@ -3008,8 +3139,19 @@ const hi: Lang = {
   'settings.general.break-even-min-aria': 'ब्रेक ईवन रेंज न्यूनतम',
   'settings.general.break-even-max-aria': 'ब्रेक ईवन रेंज अधिकतम',
   'settings.general.default-risk': 'डिफ़ॉल्ट जोखिम राशि',
-  'settings.general.default-risk-desc':
-    'आर-मल्टीपल गणनाओं के लिए उपयोग की जाने वाली डिफ़ॉल्ट जोखिम राशि (अकाउंट मुद्रा में)। मैन्युअल एंट्री प्रति ट्रेड की आवश्यकता के लिए खाली छोड़ दें।',
+  'settings.general.default-risk-desc': 'खाते की मुद्रा में निश्चित राशि।',
+  'settings.general.default-risk-percent-desc':
+    'खाते की शेष राशि का प्रतिशत। एक से अधिक खाते हों तो ट्रेड में एक शेष राशि चुनें।',
+  'settings.general.default-risk-percent': 'डिफ़ॉल्ट जोखिम (प्रतिशत)',
+  'settings.general.default-risk-rule': 'डिफ़ॉल्ट जोखिम नियम',
+  'settings.general.default-risk-rule-desc':
+    'नए ट्रेड पर लागू होता है। सेव करने पर जोखिम राशि तय हो जाती है।',
+  'settings.general.default-risk-fixed': 'निश्चित राशि',
+  'settings.general.default-risk-percent-option': 'शेष राशि का प्रतिशत',
+  'settings.general.default-risk-account-preview': 'खाते का पूर्वावलोकन',
+  'settings.general.default-risk-account-preview-desc':
+    'पूर्वावलोकन के लिए चुना गया खाता सहेजा नहीं जाता।',
+  'settings.general.default-risk-choose-account': 'खाता चुनें',
   'settings.general.display-r-multiples': 'आर-गुणकों को प्रदर्शित करें',
   'settings.general.display-r-multiples-desc':
     'पूरे प्लगइन में मुद्रा राशियों के बजाय आर-एकाधिक मान (जोखिम-से-इनाम अनुपात) दिखाएं',
@@ -3308,8 +3450,7 @@ const hi: Lang = {
     'फ़ील्ड सहेजा नहीं जा सकता: {error}',
   'settings.customization.custom-fields.error.duplicate-key':
     'इस frontmatter कुंजी वाला एक फ़ील्ड पहले से मौजूद है',
-  'settings.customization.custom-fields.error.save-failed':
-    'फ़ील्ड सहेजने में विफल. कृपया पुन: प्रयास करें।',
+  'settings.customization.custom-fields.error.save-failed': 'फ़ील्ड सहेजने में विफल.',
   'settings.customization.custom-fields.notice.import-summary':
     'कुल {totalCount} में से इंपोर्ट किया गया {validCount} वैध फ़ील्ड',
   'settings.customization.custom-fields.delete.confirm-message':
@@ -3415,9 +3556,9 @@ const hi: Lang = {
   'settings.customization.custom-fields.saved-options.description':
     'उपयोगकर्ताओं द्वारा कस्टम फ़ील्ड के लिए बनाए गए विकल्पों को प्रबंधित करें',
   'settings.customization.custom-fields.saved-options.delete-error':
-    'विकल्प हटाने में विफल. कृपया पुन: प्रयास करें।',
+    'विकल्प हटाने में विफल.',
   'settings.customization.custom-fields.saved-options.clear-error':
-    'विकल्प साफ़ करने में विफल. कृपया पुन: प्रयास करें।',
+    'विकल्प साफ़ करने में विफल.',
   'settings.customization.custom-fields.option.delete-confirm':
     'क्या आप वाकई "{optionName}" विकल्प को हटाना चाहते हैं?',
   'settings.customization.custom-fields.option.clear-confirm':
@@ -3447,7 +3588,7 @@ const hi: Lang = {
   'settings.customization.review-fields.field-summary':
     'प्रकार: {type} • रिव्यूज़: {reviews}',
   'settings.customization.review-fields.error.save-failed':
-    'रिव्यू फ़ील्ड सहेजने में विफल. कृपया पुन: प्रयास करें।',
+    'रिव्यू फ़ील्ड सहेजने में विफल.',
   'settings.customization.review-fields.delete.confirm-message':
     'क्या आप वाकई कस्टम रिव्यू फ़ील्ड "{fieldLabel}" को हटाना चाहते हैं?',
   'settings.customization.review-fields.reset.confirm-message':
@@ -3581,10 +3722,8 @@ const hi: Lang = {
     'इसमें आमतौर पर एक मिनट से भी कम समय लगता है',
   'onboarding.activation.success.title': 'साइन इन पूर्ण!',
 
-  'onboarding.notice.complete-failed':
-    'ऑनबोर्डिंग पूर्णता सहेजने में विफल. कृपया बाद में पुन: प्रयास करें।',
+  'onboarding.notice.complete-failed': 'ऑनबोर्डिंग पूर्णता सहेजने में विफल.',
   'onboarding.notice.completed': 'आपका जर्नल तैयार है। ऑनबोर्डिंग पूर्ण हुई।',
-  'onboarding.familiarity.kicker': 'एक छोटा सवाल',
   'onboarding.familiarity.title': 'क्या आपने पहले Obsidian इस्तेमाल किया है?',
   'onboarding.familiarity.subtitle':
     'Journalit Obsidian के अंदर चलता है। अगर यह आपके लिए नया है, तो हम सिर्फ़ ज़रूरी चीज़ें दिखाएँगे।',
@@ -3592,7 +3731,6 @@ const hi: Lang = {
   'onboarding.familiarity.option.yes.description': 'परिचय छोड़ें।',
   'onboarding.familiarity.option.no.label': 'नहीं, Obsidian मेरे लिए नया है',
   'onboarding.familiarity.option.no.description': 'एक छोटी स्क्रीन, कोई टूर नहीं।',
-  'onboarding.orientation.kicker': 'Obsidian में नए',
   'onboarding.orientation.title': 'जानने योग्य चार बातें',
   'onboarding.orientation.subtitle':
     'Journalit इस्तेमाल करने के लिए बस इतना ही चाहिए।',
@@ -3613,10 +3751,9 @@ const hi: Lang = {
   'onboarding.orientation.privacy.body':
     'नोट्स, स्क्रीनशॉट और रिव्यू आपकी अपनी फ़ाइलें हैं। केवल वे ट्रेड जिन्हें आप इंपोर्ट या सिंक करते हैं, Journalit के सर्वर से होकर जाते हैं।',
   'onboarding.orientation.continue': 'समझ गया',
-  'onboarding.data-source.kicker': 'आपके ट्रेड',
   'onboarding.data-source.title': 'आपके ट्रेड अभी कहाँ हैं?',
   'onboarding.data-source.subtitle':
-    'आपका इतिहास आपकी बढ़त का हिस्सा है। इसे साथ लाएँ, ताकि नए ट्रेड जमा होने के लिए महीनों इंतज़ार करने के बजाय आपके आँकड़े पहले दिन से मायने रखें।',
+    'अपना इतिहास साथ लाएँ, ताकि आपके आँकड़े पहले दिन से मायने रखें।',
   'onboarding.data-source.option.broker.label': 'मेरे ब्रोकर या प्लेटफ़ॉर्म पर',
   'onboarding.data-source.option.broker.description':
     'उसे कनेक्ट करें, या उसका एक्सपोर्ट इम्पोर्ट करें।',
@@ -3629,7 +3766,6 @@ const hi: Lang = {
   'onboarding.data-source.option.sample.label': 'अभी कहीं नहीं, मुझे एक नमूना देखने दें',
   'onboarding.data-source.option.sample.description':
     'अपने ट्रेड जोड़ने से पहले एक तैयार जर्नल देखें।',
-  'onboarding.broker.kicker': 'आपका ब्रोकर',
   'onboarding.broker.title': 'कौन सा ब्रोकर या प्लेटफ़ॉर्म?',
   'onboarding.awaiting.sign-in.action': 'जारी रखने के लिए साइन इन करें',
   'onboarding.awaiting.sign-in.body':
@@ -3648,7 +3784,6 @@ const hi: Lang = {
   'onboarding.broker.loading': 'समर्थित ब्रोकर जाँचे जा रहे हैं...',
   'onboarding.broker.offline':
     'पूरी सूची लोड नहीं हो सकी। आप फिर भी समर्थित ब्रोकर कनेक्ट कर सकते हैं या फ़ाइल इम्पोर्ट कर सकते हैं।',
-  'onboarding.personalise.kicker': 'अपना जर्नल सेट करें',
   'onboarding.personalise.title': 'कुछ त्वरित विकल्प',
   'onboarding.personalise.subtitle':
     'हम आपके जवाबों के आधार पर Journalit को पर्सनलाइज़ करते हैं।',
@@ -3668,7 +3803,6 @@ const hi: Lang = {
   'onboarding.personalise.asset.crypto': 'क्रिप्टो',
   'onboarding.personalise.asset.options': 'ऑप्शंस',
   'onboarding.personalise.asset.mixed': 'मिश्रित',
-  'onboarding.first-trade.kicker': 'लगभग हो गया',
   'onboarding.first-trade.title': 'अपना पहला ट्रेड जोड़ें',
   'onboarding.first-trade.subtitle':
     'आपका जर्नल तैयार है। एक ट्रेड दर्ज करें और Journalit उसी से काम शुरू कर देगा।',
@@ -3684,7 +3818,6 @@ const hi: Lang = {
   'onboarding.preparing-sample.failed.body':
     'फिर से कोशिश करें या शुरू करने का दूसरा तरीका चुनें।',
   'onboarding.preparing-sample.retry': 'फिर से कोशिश करें',
-  'onboarding.sample-exploring.kicker': 'नमूना जर्नल',
   'onboarding.sample-exploring.title': 'आप नमूना जर्नल देख रहे हैं',
   'onboarding.sample-exploring.body':
     'आराम से देखें। नमूने से बाहर निकलने पर हम यहीं से आगे बढ़ेंगे: अपना जर्नल व्यक्तिगत बनाएँ और पहला ट्रेड जोड़ें।',
@@ -3693,7 +3826,6 @@ const hi: Lang = {
     'नमूना जर्नल को पुनर्स्थापित नहीं किया जा सका',
   'onboarding.sample-exploring.failed.body':
     'बचे हुए हिस्से को हटाने के लिए नमूने से बाहर निकलें, फिर अपना जर्नल सेट करना जारी रखें।',
-  'onboarding.awaiting.kicker': 'आपके पहले ट्रेड की प्रतीक्षा',
   'onboarding.awaiting.first-sync.title': 'ब्रोकर कनेक्शन पूरा करें',
   'onboarding.awaiting.first-sync.body':
     'सेटिंग्स > Trade Sync में कनेक्शन पूरा करें। आपके पहले ट्रेड सिंक होते ही यह सेटअप अपने आप बंद हो जाएगा।',
@@ -3709,10 +3841,8 @@ const hi: Lang = {
   'onboarding.awaiting.change-route': 'दूसरा तरीका चुनें',
   'onboarding.notice.personalise-failed':
     'आपके सेटअप विकल्प लागू नहीं हो सके। आप उन्हें बाद में सेटिंग्स में बदल सकते हैं।',
-  'onboarding.notice.trade-sync-open-failed':
-    'Trade Sync खोलने में असमर्थ. कृपया पुन: प्रयास करें।',
-  'onboarding.notice.skip-failed':
-    'ऑनबोर्डिंग स्किप सहेजने में विफल. कृपया बाद में पुन: प्रयास करें।',
+  'onboarding.notice.trade-sync-open-failed': 'Trade Sync खोलने में असमर्थ.',
+  'onboarding.notice.skip-failed': 'ऑनबोर्डिंग स्किप सहेजने में विफल.',
 
   'widget.goals.title.daily': 'दैनिक लक्ष्य',
   'widget.goals.title.weekly': 'साप्ताहिक लक्ष्य',
@@ -3822,6 +3952,12 @@ const hi: Lang = {
   'widget.review-context-fields.source-empty':
     'इस मूल रिव्यू में अभी तक कोई विरासत में मिला मान नहीं भरा गया है।',
   'widget.review-context-fields.input-placeholder': '{field} जोड़ें',
+  'widget.review-context-fields.expand-all': 'सभी समय-सीमाएँ विस्तृत करें',
+  'widget.review-context-fields.collapse-all': 'समय-सीमाएँ संक्षिप्त करें',
+  'widget.review-context-fields.show-all': 'सभी {count} दिखाएँ',
+  'widget.review-context-fields.show-less': 'कम दिखाएँ',
+  'widget.review-context-fields.show-source': '{source} दिखाएँ',
+  'widget.review-context-fields.hide-source': '{source} छिपाएँ',
 
   'widget.review.title': 'प्रदर्शन रिव्यू',
   'widget.review.mental-game': 'मेंटल गेम',
@@ -3850,9 +3986,25 @@ const hi: Lang = {
   'widget.market-bias.neutral': 'न्यूट्रल',
   'widget.market-bias.short': 'शॉर्ट',
   'widget.market-bias.row-aria': '{row} के लिए बायस',
-  'widget.market-bias.save-failed':
-    'आपका बायस सहेजा नहीं जा सका। फिर से प्रयास करें।',
+  'widget.market-bias.save-failed': 'आपका बायस सहेजा नहीं जा सका।',
   'widget.market-bias.invalid-context':
+    'यह विजेट केवल DRC और साप्ताहिक रिव्यूज़ में उपलब्ध है',
+  'widget.trade-plans.name': 'ट्रेड योजनाएँ',
+  'widget.trade-plans.description':
+    'उस दिन या सप्ताह के लिए जो ट्रेड लेना चाहते हैं उनकी योजना बनाएँ, और हर योजना का परिणाम तय करें',
+  'widget.trade-plans.title.day': 'ट्रेड योजनाएँ',
+  'widget.trade-plans.title.week': 'सप्ताह की ट्रेड योजनाएँ',
+  'widget.trade-plans.add': 'योजना जोड़ें',
+  'widget.trade-plans.link-trade': 'ट्रेड लिंक करें',
+  'widget.trade-plans.empty.day': 'इस दिन के लिए कोई योजना नहीं',
+  'widget.trade-plans.empty.week': 'इस सप्ताह के लिए कोई योजना नहीं',
+  'widget.trade-plans.more-setups': '{count} और: {setups}',
+  'widget.trade-plans.planned-on': '{day} को योजना बनाई',
+  'widget.trade-plans.level.entry': 'एंट्री {price}',
+  'widget.trade-plans.level.stop': 'स्टॉप {price}',
+  'widget.trade-plans.level.target': 'टारगेट {price}',
+  'widget.trade-plans.open-plan': 'योजना {name} खोलें',
+  'widget.trade-plans.invalid-context':
     'यह विजेट केवल DRC और साप्ताहिक रिव्यूज़ में उपलब्ध है',
   'templateEditor.widget.market-bias.bias-for': 'बायस किसके लिए',
   'templateEditor.widget.market-bias.bias-for.overall': 'एक समग्र बायस',
@@ -3904,8 +4056,7 @@ const hi: Lang = {
   'widget.images.empty': 'कोई मीडिया नहीं',
   'widget.images.placeholder': 'मीडिया URL या फ़ाइल पथ चिपकाएँ...',
   'widget.images.placeholder-add-more': 'अधिक मीडिया जोड़ें...',
-  'widget.images.notice-remove-failed':
-    'इस नोट से मीडिया नहीं हटाया जा सका। कृपया फिर से प्रयास करें।',
+  'widget.images.notice-remove-failed': 'इस नोट से मीडिया नहीं हटाया जा सका।',
   'widget.mark-reviewed.name': 'रिव्यूड के रूप में चिह्नित करें',
   'widget.mark-reviewed.description':
     'रिव्यू को टाइमस्टैम्प के साथ पूर्ण के रूप में चिह्नित करने के लिए बैनर',
@@ -4144,6 +4295,18 @@ const hi: Lang = {
   'widget.trade-review.image-alt-prefix': 'ट्रेड रिव्यू छवि',
   'widget.trade-review.no-image': 'कोई ट्रेड छवि नहीं',
   'widget.trade-review.placeholder.default': 'अपने विचार लिखें...',
+  'widget.trade-review.step-count': 'प्रश्न {current} / {total}',
+  'widget.trade-review.step-follow-up': 'अनुवर्ती',
+  'widget.trade-review.previous-question': 'पिछला प्रश्न',
+  'widget.trade-review.next-question': 'अगला प्रश्न',
+  'widget.trade-review.done-answering': 'प्रश्न पूरे करें',
+  'widget.trade-review.edit-answer': 'उत्तर संपादित करें: {question}',
+  'widget.trade-review.no-answer': 'कोई उत्तर नहीं',
+  'widget.trade-review.summary': 'सारांश',
+  'widget.trade-review.finish': 'समाप्त करें',
+  'widget.trade-review.back-to-summary': 'सारांश पर लौटें',
+  'widget.trade-review.not-answered-count': 'अनुत्तरित: {count}',
+  'widget.trade-review.all-answered': 'सभी के उत्तर दिए गए',
 
   'widget.trade-review.open-trade-note': 'ट्रेड नोट खोलें',
 
@@ -4401,7 +4564,7 @@ const hi: Lang = {
   'account.add-event.error.date-required': 'दिनांक आवश्यक है',
   'account.add-event.error.invalid-date': 'अमान्य दिनांक प्रारूप',
   'account.add-event.error.future-date': 'लेन-देन की तारीख भविष्य में नहीं हो सकती',
-  'account.add-event.error.failed': 'लेन-देन जोड़ने में त्रुटि: {error}',
+  'account.add-event.error.failed': 'लेन-देन जोड़ने में त्रुटि।',
   'account.add-event.confirm.title': 'लेन-देन की पुष्टि करें',
   'account.add-event.confirm.message':
     '{amount} में से {type} को {date} पर अकाउंट "{account}" में जोड़ें?',
@@ -4436,8 +4599,8 @@ const hi: Lang = {
   'account.edit-event.button.deleting': 'हटाया जा रहा है...',
   'account.edit-event.success.update': '{type} सफलतापूर्वक अपडेट किया गया',
   'account.edit-event.success.delete': '{type} सफलतापूर्वक हटा दिया गया',
-  'account.edit-event.error.update': 'लेन-देन अद्यतन करने में त्रुटि: {error}',
-  'account.edit-event.error.delete': 'लेन-देन हटाने में त्रुटि: {error}',
+  'account.edit-event.error.update': 'लेन-देन अद्यतन करने में त्रुटि।',
+  'account.edit-event.error.delete': 'लेन-देन हटाने में त्रुटि।',
   'account.edit-event.delete-confirm.title': '{type} हटाएं',
   'account.edit-event.delete-confirm.message':
     'क्या आप वाकई {amount} के इस {type} को {date} से हटाना चाहते हैं?',
@@ -4538,9 +4701,9 @@ const hi: Lang = {
   'account.edit.error.invalid-live-balance': 'लाइव बैलेंस अमान्य है',
   'account.edit.error.drawdown-required': 'ड्रॉडाउन राशि 0 से अधिक होनी चाहिए',
   'account.edit.error.future-date': 'निर्माण तिथि भविष्य में नहीं हो सकती',
-  'account.edit.error.update-failed': 'अकाउंट को अपडेट करने में त्रुटि: {error}',
+  'account.edit.error.update-failed': 'अकाउंट को अपडेट करने में त्रुटि।',
   'account.edit.error.service-unavailable': 'अकाउंट सेवा उपलब्ध नहीं है',
-  'account.edit.error.delete-failed': 'अकाउंट को हटाने में त्रुटि: {error}',
+  'account.edit.error.delete-failed': 'अकाउंट को हटाने में त्रुटि।',
   'account.edit.success.updated': 'अकाउंट "{name}" सफलतापूर्वक अपडेट किया गया',
   'account.edit.success.updated-with-references':
     'अकाउंट को "{oldName}" से "{newName}" में अपडेट किया गया और सभी नोट संदर्भ अपडेट किए गए',
@@ -4562,6 +4725,7 @@ const hi: Lang = {
   'templateEditor.built-in-notice':
     'अंतर्निहित लेआउट संपादित नहीं किए जा सकते. इस लेआउट को डुप्लिकेट करें या अनुकूलित करने के लिए एक नया बनाएं।',
   'templateEditor.unsaved-changes': 'सहेजे न गए परिवर्तन',
+  'templateEditor.split.resize': 'संपादक और पूर्वावलोकन का आकार बदलें',
   'templateEditor.field.template-name': 'लेआउट का नाम',
   'templateEditor.field.widgets': 'विजेट्स ({count})',
   'templateEditor.button.add-widget': '+ विजेट जोड़ें',
@@ -4577,8 +4741,8 @@ const hi: Lang = {
   'templateEditor.widget.show-rating-column': 'रेटिंग कॉलम दिखाएँ',
   'image.uploader.too-many-files':
     'आप एक बार में अधिकतम {count} और फ़ाइलें जोड़ सकते हैं।',
-  'template.transformation.changed-in-editor':
-    'बिना सहेजे बदलावों को सुरक्षित रखने के लिए, हर पैनल में इस नोट को पठन दृश्य पर स्विच करें, फिर पुनः प्रयास करें।',
+  'template.transformation.editor-busy':
+    'इस नोट में अभी भी बदलाव हो रहे थे, इसलिए लेआउट नहीं बदला गया। कृपया फिर से कोशिश करें।',
   'templateEditor.widget.option.max-images': 'अधिकतम चित्र',
   'templateEditor.widget.option.no-limit': 'कोई सीमा नहीं',
   'templateEditor.widget.option.layout': 'लेआउट',
@@ -4993,7 +5157,6 @@ const hi: Lang = {
   'calendar.month.november': 'नवंबर',
   'calendar.month.december': 'दिसंबर',
 
-  'shared.collapsible.active-filters': '{count} सक्रिय फ़िल्टर्स',
   'filter.modal.no-setup': 'कोई सेटअप नहीं',
   'filter.modal.no-tags': 'कोई टैग नहीं',
   'filter.modal.no-mistakes': 'कोई गलती नहीं',
@@ -5165,6 +5328,21 @@ const hi: Lang = {
   'widget.key-levels.importance.medium': 'मध्यम',
   'widget.key-levels.importance.low': 'कम',
   'widget.key-levels.no-group': 'कोई समूह नहीं',
+  'widget.key-levels.groups.add': 'समूह',
+  'widget.key-levels.groups.new': 'नया समूह',
+  'widget.key-levels.groups.name': 'समूह का नाम',
+  'widget.key-levels.groups.options': '{name} के विकल्प',
+  'widget.key-levels.groups.rename': 'नाम बदलें',
+  'widget.key-levels.groups.move-left': 'बाएँ ले जाएँ',
+  'widget.key-levels.groups.move-right': 'दाएँ ले जाएँ',
+  'widget.key-levels.groups.delete': 'समूह हटाएँ',
+  'widget.key-levels.groups.delete-title': '“{name}” हटाएँ?',
+  'widget.key-levels.groups.delete-message':
+    'इस नोट में इसके स्तर ({count}) हटा दिए जाएँगे।',
+  'widget.key-levels.groups.all': 'सभी {count}',
+  'widget.key-levels.groups.name-taken': '“{name}” नाम का समूह पहले से मौजूद है।',
+  'widget.key-levels.groups.changed':
+    'यह मुख्य स्तर विजेट नोट में बदल गया है। फिर से प्रयास करें।',
   'manual-drawdown.notice.deleted': 'स्नैपशॉट हटा दिया गया',
   'manual-drawdown.notice.updated': 'स्नैपशॉट अपडेट किया गया',
   'manual-drawdown.notice.added': 'स्नैपशॉट जोड़ा गया',
@@ -5301,6 +5479,11 @@ const hi: Lang = {
   'combobox.placeholder.creatable': 'चुनें या नया जोड़ने के लिए टाइप करें...',
   'combobox.aria.remove-item': '{item} हटाएं',
   'combobox.add-option': '"{value}" जोड़ें',
+  'trade-form.instrument.your-symbols': 'आपके सिंबल',
+  'trade-form.instrument.library': 'Journalit लाइब्रेरी',
+  'trade-form.instrument.tick-value': '{value} प्रति टिक',
+  'trade-form.instrument.pip-size': 'पिप {value}',
+  'trade-form.instrument.cfd-broker-size': 'अनुबंध आकार आपके ब्रोकर से',
   'error.render-component': '{component} प्रस्तुत करने में त्रुटि: {error}',
   'error.session-expired':
     'आपका सत्र समाप्त हो गया है। कृपया प्लगइन सेटिंग्स में फिर से साइन इन करें।',
@@ -5334,8 +5517,7 @@ const hi: Lang = {
     'यह फ़ील्ड नाम मौजूदा फ़ील्ड के साथ विरोध करता है. कृपया कोई भिन्न नाम चुनें.',
   'error.settings.invalid-field-name':
     'अमान्य फ़ील्ड नाम. फ़ील्ड नामों में केवल अक्षर, संख्याएँ और अंडरस्कोर हो सकते हैं।',
-  'error.settings.save-failed':
-    'आपके परिवर्तन सहेजने में असमर्थ. कृपया अपना सेटिंग्स जांचें और पुनः प्रयास करें।',
+  'error.settings.save-failed': 'आपके परिवर्तन सहेजने में असमर्थ.',
   'error.settings.load-failed':
     'कस्टम फ़ील्ड सेटिंग्स लोड करने में असमर्थ। हो सकता है कि आपके कस्टम फ़ील्ड ठीक से प्रदर्शित न हों.',
   'error.settings.import-failed':
@@ -5359,8 +5541,7 @@ const hi: Lang = {
   'error.options.no-options-reset':
     'रीसेट करने का कोई विकल्प नहीं. श्रेणी पहले से ही खाली है.',
   'error.options.reset-failed': 'विकल्प रीसेट करने में असमर्थ. कृपया पुन: प्रयास करें।',
-  'error.options.save-failed':
-    'विकल्प परिवर्तन सहेजने में असमर्थ. कृपया अपना सेटिंग्स जांचें और पुनः प्रयास करें।',
+  'error.options.save-failed': 'विकल्प परिवर्तन सहेजने में असमर्थ.',
   'error.options.generic':
     'विकल्प प्रबंधित करते समय एक त्रुटि उत्पन्न हुई. कृपया पुन: प्रयास करें।',
   'error.clipboard.permission-denied':
@@ -5392,15 +5573,6 @@ const hi: Lang = {
     'इसे पूर्ववत नहीं किया जा सकता (लेकिन आप वापस स्विच कर सकते हैं)।',
   'modal.template-switch.button.switch': 'लेआउट स्विच करें',
 
-  'release-notes.title': 'रिलीज नोट्स',
-  'release-notes.loading-plugin': 'प्लगइन लोड हो रहा है...',
-
-  'release-notes.no-content': 'कोई रिलीज़ नोट नहीं मिला',
-  'release-notes.current-version': 'वर्तमान: v{version}',
-  'release-notes.version': 'संस्करण {version}',
-  'release-notes.link.docs': 'डॉक्स',
-  'release-notes.link.discord': 'Discord',
-  'release-notes.link.github': 'GitHub',
   'skeleton.tradelog.loading': 'ट्रेड डेटा लोड हो रहा है',
   'skeleton.dashboard-widget.loading': 'विजेट डेटा लोड हो रहा है',
   'skeleton.account-page.loading': 'अकाउंट पेज लोड हो रहा है',
@@ -5445,15 +5617,14 @@ const hi: Lang = {
   'navigation.items.nav-csv-import': 'Trade Import',
   'navigation.items.nav-session-mode': 'सेशन मोड',
   'navigation.items.nav-position-size': 'पोजीशन साइज़ कैलकुलेटर',
-  'notice.error.open-navigation-sidebar':
-    'नेविगेशन साइडबार खोलने में विफल. कृपया पुन: प्रयास करें।',
+  'notice.error.open-navigation-sidebar': 'नेविगेशन साइडबार खोलने में विफल.',
   'navigation.setting.open': 'नेविगेशन साइडबार खोलें',
   'navigation.setting.open.desc':
     'इसे अभी दिखाएँ और यदि Obsidian का साइडबार संक्षिप्त है तो उसे खोलें।',
   'navigation.setting.open.button': 'साइडबार खोलें',
   'calendar.setting.open': 'कैलेंडर खोलें',
   'calendar.setting.open.button': 'कैलेंडर खोलें',
-  'notice.error.open-calendar-sidebar': 'कैलेंडर खोलने में विफल. कृपया पुन: प्रयास करें।',
+  'notice.error.open-calendar-sidebar': 'कैलेंडर खोलने में विफल.',
   'navigation.setting.tab-behavior': 'नेविगेशन टैब व्यवहार',
   'navigation.setting.tab-behavior.desc':
     'Journalit साइडबार से व्यू और समीक्षाएँ कैसे खोलें',
@@ -5654,12 +5825,8 @@ const hi: Lang = {
     'जांचें कि प्रत्येक आवश्यक फ़ील्ड मैप किया गया है, चयनित दिनांक प्रारूप आपकी फ़ाइल से मेल खाता है, और संख्यात्मक कॉलम में वैध ट्रेड मान शामिल हैं।',
   'trade-import.notice.complete':
     'Trade Import पूर्ण: {written} लिखा या अद्यतन, {duplicateCount} डुप्लिकेट, {failedCount} विफल',
-  'trade-import.gate.brand-left': 'ट्रेड',
-  'trade-import.gate.brand-right': 'इंपोर्ट',
-  'trade-import.gate.sign-in.title': 'प्रिव्यू आपका ट्रेडिंग इतिहास निःशुल्क',
-  'trade-import.gate.sign-in':
-    'साइन इन करें या अपनी फ़ाइल का विश्लेषण करने के लिए एक निःशुल्क Journalit अकाउंट बनाएं। प्रो की ज़रूरत केवल ट्रेड्स इंपोर्ट करते समय होती है।',
-  'trade-import.gate.sign-in.cta': 'प्रिव्यू में निःशुल्क साइन इन करें',
+  'trade-import.free-offer.first-import': 'आपका पहला इंपोर्ट निःशुल्क है',
+  'trade-import.free-offer.no-card': 'कार्ड की ज़रूरत नहीं',
 
   'trade-import.step.select': 'अपलोड करें',
   'trade-import.step.privacy': 'गोपनीयता नोट',
@@ -5805,9 +5972,13 @@ const hi: Lang = {
     'यह Tradovate Performance एक्सपोर्ट जैसा दिखता है। Journalit आपके एक्जीक्यूशन को सटीक रूप से फिर से बनाने के लिए Orders रिपोर्ट इंपोर्ट करता है। Tradovate में Reports > Orders पर जाएँ और CSV डाउनलोड करें।',
   'trade-import.preview.tradovate-performance.guide':
     'Tradovate एक्सपोर्ट गाइड देखें',
+  'trade-import.preview.ninjatrader-fills.title': 'गलत NinjaTrader एक्सपोर्ट',
+  'trade-import.preview.ninjatrader-fills.message':
+    'यह NinjaTrader का Fills एक्सपोर्ट लगता है। इसके बजाय Orders टैब एक्सपोर्ट करें, या यदि आपका खाता Tradovate से जुड़ा है तो Tradovate सिंक कनेक्ट करें।',
+  'trade-import.preview.ninjatrader-fills.guide': 'NinjaTrader एक्सपोर्ट गाइड देखें',
   'trade-import.preview.metatrader-statement.title': 'असमर्थित MetaTrader स्टेटमेंट',
   'trade-import.preview.metatrader-statement.message':
-    'Journalit मूल MetaTrader खाता-इतिहास रिपोर्ट इंपोर्ट करता है। MetaTrader को अंग्रेज़ी में सेट करें, Account History / History खोलें, Save as Report चुनें, फिर मूल .html या .htm फ़ाइल को बिना संपादित या परिवर्तित किए अपलोड करें।',
+    'डेस्कटॉप पर Account History (MT4) या Toolbox > History (MT5) में सूची पर राइट-क्लिक करें। Save as Report (MT4) या Report (MT5) चुनें। मूल .html या .htm फ़ाइल (या MT5 के लिए .xlsx) को बिना संपादित किए या उसका फ़ॉर्मैट बदले अपलोड करें। अगर फ़ाइल स्वीकार नहीं होती है, तो MetaTrader की भाषा अंग्रेज़ी पर सेट करें और रिपोर्ट फिर से एक्सपोर्ट करें।',
   'trade-import.preview.metatrader-statement.guide':
     'MetaTrader एक्सपोर्ट गाइड देखें',
   'trade-import.preview.tradingview-export.title': 'गलत TradingView एक्सपोर्ट',
@@ -5842,7 +6013,16 @@ const hi: Lang = {
   'trade-import.pro-gate.subtitle':
     'उन्हें अपने वॉल्ट में ट्रेड नोट्स के रूप में लिखने के लिए PRO सक्रिय करें।',
   'trade-import.pro-gate.cta': 'PRO सक्रिय करें',
-  'trade-import.preview.diagnostics': 'रिव्यू विवरण ({count})',
+  'trade-import.trial-gate.title.one':
+    'इस ट्रेड को 14 दिन के मुफ़्त ट्रायल के साथ इम्पोर्ट करें',
+  'trade-import.trial-gate.title.few':
+    'इन {count} ट्रेड को 14 दिन के मुफ़्त ट्रायल के साथ इम्पोर्ट करें',
+  'trade-import.trial-gate.title.many':
+    'इन {count} ट्रेड को 14 दिन के मुफ़्त ट्रायल के साथ इम्पोर्ट करें',
+  'trade-import.trial-gate.title.other':
+    'इन {count} ट्रेड को 14 दिन के मुफ़्त ट्रायल के साथ इम्पोर्ट करें',
+  'trade-import.trial-gate.cta': '14 दिन का मुफ़्त ट्रायल शुरू करें',
+  'trade-import.preview.diagnostics': 'रिव्यू विवरण',
   'trade-import.preview.affected-rows': 'प्रभावित पंक्तियाँ: {count}',
   'trade-import.table.status': 'स्टेटस',
   'trade-import.table.symbol': 'सिंबल',
@@ -5879,8 +6059,7 @@ const hi: Lang = {
     'यह अकाउंट ब्रोकर कनेक्शन से सिंक होता है। इसका डेटा डिलीट करने के लिए ब्रोकर डिस्कनेक्ट करें।',
   'trade-import.server-deletion.blocked-broker-history':
     'इस अकाउंट में ब्रोकर सिंक हिस्ट्री है और इसे यहां डिलीट नहीं किया जा सकता। इसके बजाय अलग-अलग इम्पोर्ट डिलीट करें।',
-  'trade-import.server-deletion.failed':
-    'Journalit सर्वर से डिलीट नहीं हो सका। कृपया फिर से कोशिश करें।',
+  'trade-import.server-deletion.failed': 'Journalit सर्वर से डिलीट नहीं हो सका।',
   'trade-import.server-deletion.notice':
     'सर्वर पर डिलीट होने के बाद ट्रैश में भेजे गए ट्रेड नोट्स: {count}',
   'trade-import.server-deletion.account.title': 'सर्वर अकाउंट डिलीट करें?',
@@ -5923,6 +6102,22 @@ const hi: Lang = {
     'PRO को इंपोर्ट {count} ट्रेड्स पर सक्रिय करें',
   'trade-import.action.activate-pro.other':
     'PRO को इंपोर्ट {count} ट्रेड्स पर सक्रिय करें',
+  'trade-import.action.importing-count.one': '{count} ट्रेड इम्पोर्ट हो रहे हैं…',
+  'trade-import.action.importing-count.few': '{count} ट्रेड इम्पोर्ट हो रहे हैं…',
+  'trade-import.action.importing-count.many': '{count} ट्रेड इम्पोर्ट हो रहे हैं…',
+  'trade-import.action.importing-count.other': '{count} ट्रेड इम्पोर्ट हो रहे हैं…',
+  'trade-import.action.sign-in-to-import.one':
+    '{count} ट्रेड इम्पोर्ट करने के लिए साइन इन करें',
+  'trade-import.action.sign-in-to-import.few':
+    '{count} ट्रेड इम्पोर्ट करने के लिए साइन इन करें',
+  'trade-import.action.sign-in-to-import.many':
+    '{count} ट्रेड इम्पोर्ट करने के लिए साइन इन करें',
+  'trade-import.action.sign-in-to-import.other':
+    '{count} ट्रेड इम्पोर्ट करने के लिए साइन इन करें',
+  'trade-import.notice.signed-out-rate-limited':
+    'इस घंटे की प्रीव्यू सीमा पूरी हो गई। इम्पोर्ट जारी रखने के लिए साइन इन करें।',
+  'trade-import.notice.signed-out-file-too-large':
+    '{size} MB से बड़ी फ़ाइलों के लिए खाता चाहिए। इस फ़ाइल का प्रीव्यू देखने के लिए साइन इन करें।',
   'trade-import.action.cancel-preview': 'प्रिव्यू रद्द करें',
   'trade-import.broker.manual': 'मैनुअल मैपिंग',
   'trade-import.source.title': 'ये ट्रेड कहाँ से हैं?',
@@ -5938,6 +6133,15 @@ const hi: Lang = {
     'फ़ाइल फ़ॉर्मेट अपने आप पढ़ा जाता है, मैपिंग की ज़रूरत नहीं।',
   'trade-import.source.guide': 'एक्सपोर्ट कैसे करें',
   'trade-import.source.change': 'बदलें',
+  'trade-import.recovery.wrong-source.title': 'यह {source} फ़ाइल नहीं लगती',
+  'trade-import.recovery.wrong-source.suggested-message':
+    'यह {source} एक्सपोर्ट लगता है।',
+  'trade-import.recovery.wrong-source.suggested-action':
+    '{source} के रूप में इम्पोर्ट करें',
+  'trade-import.recovery.wrong-source.manual-message':
+    'इसे अपनी स्प्रेडशीट के रूप में इम्पोर्ट करके कॉलम मैप करें।',
+  'trade-import.recovery.wrong-source.manual-action':
+    'अपनी स्प्रेडशीट के रूप में इम्पोर्ट करें',
   'trade-import.recovery.rithmic-order-history.title': 'असमर्थित Rithmic प्रारूप',
   'trade-import.recovery.rithmic-order-history.message':
     'Rithmic ऑर्डर इतिहास का निर्यात अपलोड करें या वह प्लेटफ़ॉर्म चुनें जिसने यह फ़ाइल बनाई है।',
@@ -6090,6 +6294,15 @@ const hi: Lang = {
   'setups.guide.empty.create-setup.description':
     'पहले एक सेटअप बनाएं। अस्तित्व में आने के बाद, यह मार्गदर्शिका सामान्य सेटअप वॉकथ्रू के साथ जारी रहेगी।',
 
+  'setups.guide.switcher.title': 'सेटअप्स और गलतियाँ',
+  'setups.guide.switcher.description':
+    'यहाँ सेटअप्स और गलतियों के बीच बदलें। गलतियाँ दिखाती हैं कि कौन सी आदतें आपको पैसे गँवाती हैं।',
+  'setups.guide.whats-new.mistakes.switcher.title': 'नया: गलतियाँ',
+  'setups.guide.whats-new.mistakes.switcher.description':
+    'सेटअप्स और गलतियों के बीच जाने के लिए इस स्विच का उपयोग करें। गलतियों का अब अपना पेज है।',
+  'setups.guide.whats-new.mistakes.page.title': 'गलतियाँ क्या दिखाती हैं',
+  'setups.guide.whats-new.mistakes.page.description':
+    'गलतियाँ ट्रेड्स पर टैग की गई गलतियों को उनकी कीमत के हिसाब से क्रम में रखती हैं, और हर गलती का सुधार योजना वाला पेज होता है। आप इसे साइडबार से भी खोल सकते हैं।',
   'setups.guide.intro.title': 'सेटअप्स में आपका स्वागत है',
   'setups.guide.intro.description':
     'यह दृश्य आपकी सेटअप प्लेबुक, लिंक किए गए ट्रेड्स, नोट्स, स्क्रीनशॉट और नियमों को एक ही स्थान पर लाता है।',
@@ -6192,25 +6405,16 @@ const hi: Lang = {
   'setups.view.metric.trade-count': 'ट्रेड गिनती',
   'setups.view.metric.share-of-trades': 'ट्रेड्स में हिस्सा',
   'setups.view.metric.share-of-trades-value': 'ट्रेड्स का {share}',
-  'setups.view.overview.outcome.aria': 'गिने जाने वाले ट्रेड्स',
-  'setups.view.overview.outcome.all': 'सभी',
-  'setups.view.overview.outcome.wins': 'जीत',
-  'setups.view.overview.outcome.losses': 'हार',
-  'setups.view.overview.outcome.count.wins': 'जीत वाले ट्रेड्स: {count}',
-  'setups.view.overview.outcome.count.losses': 'हार वाले ट्रेड्स: {count}',
   'setups.view.overview.outcome.largest': 'सबसे बड़ा',
-  'setups.view.overview.outcome.metric.wins': '{metric} · जीत वाले ट्रेड्स',
-  'setups.view.overview.outcome.metric.losses': '{metric} · हार वाले ट्रेड्स',
-  'setups.view.overview.outcome.share.wins': 'जीत वाले ट्रेड्स का {share}',
-  'setups.view.overview.outcome.share.losses': 'हार वाले ट्रेड्स का {share}',
-  'setups.view.overview.outcome.empty.wins':
-    'इन सेटअप्स के साथ कोई जीत वाला ट्रेड नहीं',
-  'setups.view.overview.outcome.empty.losses':
-    'इन सेटअप्स के साथ कोई हार वाला ट्रेड नहीं',
+  'setups.view.overview.outcome.count': '{statuses}: {count}',
+  'setups.view.overview.outcome.metric': '{metric} · {statuses}',
+  'setups.view.overview.outcome.share': 'गिने गए ट्रेड्स का {share}',
+  'setups.view.overview.outcome.empty':
+    'इन सेटअप वाला कोई ट्रेड स्थिति फ़िल्टर से मेल नहीं खाता',
   'setups.view.overview.outcome.empty-submessage':
-    'हर ट्रेड देखने के लिए सभी पर जाएँ।',
+    'हर ट्रेड देखने के लिए स्थिति फ़िल्टर हटाएँ।',
   'setups.view.overview.outcome.privacy-submessage':
-    'जीत या हार वाले ट्रेड्स गिनने के लिए गोपनीयता मोड बंद करें।',
+    'चार्ट को स्थिति से फ़िल्टर करने के लिए प्राइवेसी मोड बंद करें।',
   'setups.view.metric.times-seen': 'कितनी बार दिखा',
   'setups.view.times-seen.taken': 'लिए गए',
   'setups.view.times-seen.missed': 'मिस्ड',
@@ -6231,6 +6435,7 @@ const hi: Lang = {
   'setups.view.metric.win-rate': 'विन रेट',
   'setups.view.metric.profit-factor': 'प्रॉफिट फैक्टर',
   'setups.view.metric.last-traded': 'अंतिम बार कारोबार हुआ',
+  'setups.view.metric.not-in-range': 'इस अवधि में कोई ट्रेड नहीं',
   'setups.view.metric.expected-value': 'अपेक्षित मूल्य',
 
   'setups.view.status.active': 'सक्रिय',
@@ -6343,8 +6548,6 @@ const hi: Lang = {
   'setups.view.detail.brief.health': 'सेटअप स्वास्थ्य',
   'setups.view.detail.brief.profile': 'प्रोफ़ाइल',
   'setups.view.detail.brief.linked-notes': 'लिंक किए गए नोट्स ({count})',
-  'setups.view.detail.brief.linked-notes-modal.title': 'जुड़े हुए नोट्स',
-  'setups.view.detail.brief.linked-notes-modal.subtitle': '{name} से जुड़े नोट्स।',
   'setups.view.detail.brief.screenshots': 'स्क्रीनशॉट ({count})',
   'setups.view.detail.brief.view-all': 'सभी को देखें',
   'setups.view.detail.brief.no-screenshots':
@@ -6358,9 +6561,18 @@ const hi: Lang = {
   'setups.view.detail.brief.health.notes': 'नोट्स',
   'setups.view.detail.brief.health.screenshots': 'स्क्रीनशॉट',
   'setups.view.detail.brief.health.trades': 'ट्रेड्स',
-  'setups.view.detail.brief.count.rules': '{count} नियम',
-  'setups.view.detail.brief.count.notes': '{count} नोट्स',
-  'setups.view.detail.brief.count.images': '{count} छवियाँ',
+  'setups.view.detail.brief.count.rules.one': '{count} नियम',
+  'setups.view.detail.brief.count.rules.few': '{count} नियम',
+  'setups.view.detail.brief.count.rules.many': '{count} नियम',
+  'setups.view.detail.brief.count.rules.other': '{count} नियम',
+  'setups.view.detail.brief.count.notes.one': '{count} नोट',
+  'setups.view.detail.brief.count.notes.few': '{count} नोट्स',
+  'setups.view.detail.brief.count.notes.many': '{count} नोट्स',
+  'setups.view.detail.brief.count.notes.other': '{count} नोट्स',
+  'setups.view.detail.brief.count.images.one': '{count} छवि',
+  'setups.view.detail.brief.count.images.few': '{count} छवियाँ',
+  'setups.view.detail.brief.count.images.many': '{count} छवियाँ',
+  'setups.view.detail.brief.count.images.other': '{count} छवियाँ',
   'setups.view.detail.brief.more': '+{count} अधिक',
 
   'setups.view.detail.brief.profile.direction': 'दिशा',
@@ -6371,7 +6583,10 @@ const hi: Lang = {
   'setups.view.detail.brief.direction.short': 'शॉर्ट',
   'setups.view.detail.brief.direction.both': 'दोनों',
   'setups.view.detail.attention.title': 'ध्यान देने की जरूरत है',
-  'setups.view.detail.attention.count': '{count} आइटम',
+  'setups.view.detail.attention.count.one': '{count} आइटम',
+  'setups.view.detail.attention.count.few': '{count} आइटम',
+  'setups.view.detail.attention.count.many': '{count} आइटम',
+  'setups.view.detail.attention.count.other': '{count} आइटम',
   'setups.view.detail.attention.empty': 'कोई सेटअप समस्या नहीं मिली.',
   'setups.view.detail.attention.show-more': '+{count} अधिक',
   'setups.view.detail.attention.show-less': 'कम दिखाओ',
@@ -6436,6 +6651,24 @@ const hi: Lang = {
   'trade-sync.tradovate.never': 'कभी नहीं',
 
   'trade-sync.source.rithmic': 'Rithmic',
+  'trade-sync.sync-stopped.title': 'सिंक रुक गया',
+  'trade-sync.sync-stopped.reconnect': 'फिर से कनेक्ट करें',
+  'trade-sync.sync-stopped.until-reconnect':
+    'जब तक आप फिर से कनेक्ट नहीं करते, {connection} के नए ट्रेड सिंक नहीं होंगे।',
+  'trade-sync.sync-stopped.not-listed':
+    'यह खाता अब {broker} पर नहीं दिखता। अगर आप अब भी इसका उपयोग करते हैं, तो फिर से कनेक्ट करें।',
+  'trade-sync.sync-stopped.tradovate.renewal-exhausted':
+    'Tradovate ने Journalit को साइन-इन नवीनीकृत करने देना बंद कर दिया है।',
+  'trade-sync.sync-stopped.tradovate.signed-out':
+    'Tradovate ने Journalit को आपके खाते से साइन आउट कर दिया है।',
+  'trade-sync.sync-stopped.ctrader.approve-again':
+    'cTrader चाहता है कि आप Journalit की पहुँच को फिर से स्वीकृत करें।',
+  'trade-sync.sync-stopped.rithmic.agreements':
+    'Rithmic चाहता है कि आप उसके समझौते स्वीकार करें। R|Trader में एक बार लॉग इन करें और उन्हें स्वीकार करें।',
+  'trade-sync.sync-stopped.rithmic.invalid-credentials':
+    'Rithmic ने आपका सहेजा गया उपयोगकर्ता नाम या पासवर्ड अस्वीकार कर दिया।',
+  'trade-sync.sync-stopped.rithmic.log-in-again':
+    'Rithmic चाहता है कि आप फिर से लॉग इन करें।',
   'trade-sync.source.rithmic.description':
     'क्लाउड में Rithmic ट्रेड्स सिंक करें और उन्हें इस वॉल्ट में प्रोजेक्ट करें।',
   'trade-sync.rithmic.plugin-sync-description':
@@ -6493,6 +6726,8 @@ const hi: Lang = {
     'इस कनेक्शन के लिए Rithmic सिंक बंद है। इसे Journalit.co पर प्रबंधित करें।',
   'trade-sync.rithmic.error.sync-failed':
     'Rithmic सिंक विफल रहा। Journalit.co पर कनेक्शन जाँचें और फिर कोशिश करें।',
+  'trade-sync.rithmic.error.history-no-data':
+    'Rithmic ने इस कनेक्शन के लिए कोई पिछला ट्रेड नहीं लौटाया, इसलिए पुराना कुछ भी इम्पोर्ट नहीं हुआ। Journalit अगले सिंक पर फिर से माँगेगा।',
   'trade-sync.rithmic.error.stream-attention':
     'स्थायी Rithmic कनेक्शन पर ध्यान देने की आवश्यकता है। स्थिति रीफ़्रेश करें और फिर से मिलान करें।',
   'trade-sync.broker.mapping-unsaved-hint':
@@ -6587,8 +6822,7 @@ const hi: Lang = {
   'session-mode.unplanned.notice.blocked-live': 'एक सत्र पहले से चल रहा है।',
   'session-mode.unplanned.notice.none-running':
     'कोई अनियोजित सत्र नहीं चल रहा है।',
-  'session-mode.unplanned.notice.failed':
-    'अनियोजित सत्र अपडेट नहीं हो सका। विवरण के लिए कंसोल देखें।',
+  'session-mode.unplanned.notice.failed': 'अनियोजित सत्र अपडेट नहीं हो सका।',
   'session-mode.ended.stat.trades': 'ट्रेड्स',
   'session-mode.ended.stat.notes': 'नोट्स',
   'session-mode.ended.stat.gate-checks': 'गेट की जाँच',
@@ -6983,8 +7217,7 @@ const hi: Lang = {
   'settings.gallery-folders.add': 'जोड़ें',
   'settings.gallery-folders.remove-aria': 'गैलरी फ़ोल्डर {path} निकालें',
   'settings.gallery-folders.not-a-folder': 'मीडिया फ़ाइल के बजाय एक फ़ोल्डर चुनें.',
-  'settings.gallery-folders.save-failed':
-    'गैलरी फ़ोल्डर सहेजने में विफल. कृपया पुन: प्रयास करें।',
+  'settings.gallery-folders.save-failed': 'गैलरी फ़ोल्डर सहेजने में विफल.',
   'tradelog.guide.gallery-grouping.title': 'जर्नल एंट्री द्वारा समूह मीडिया',
   'tradelog.guide.gallery-grouping.description':
     'समूहीकृत प्रत्येक ट्रेड, रिव्यू, या कॉन्फ़िगर किए गए फ़ोल्डर को एक साथ रखता है। व्यक्ति प्रत्येक मीडिया आइटम को अपने कार्ड के रूप में प्रदर्शित करता है।',
@@ -7243,7 +7476,7 @@ const hi: Lang = {
   'sample.notice.removed': 'नमूना जर्नल हटा दिया गया।',
   'sample.notice.removed-preserved':
     'नमूना जर्नल हटा दिया गया। बिना प्रमाणित स्वामित्व वाली {count} फ़ाइलें सुरक्षित रखी गईं।',
-  'sample.notice.error': 'नमूना जर्नल कार्रवाई विफल: {error}',
+  'sample.notice.error': 'नमूना जर्नल कार्रवाई विफल।',
   'command.open-sample-journal': 'नमूना जर्नल खोलें',
   'command.exit-sample-journal': 'नमूना जर्नल से बाहर निकलें',
   'command.reset-sample-journal': 'नमूना जर्नल रीसेट करें',
@@ -7338,6 +7571,20 @@ const hi: Lang = {
   'form.field.prop-challenge-phase.none': 'इस समय कोई फेज नहीं',
   'dashboard.filter.accounts.phase-now': 'अभी',
   'home.widget.eval-roi.name': 'इवैल आरओआई',
+  'home.widget.mistakes-clean.name': 'साफ़ ट्रेड',
+  'home.widget.mistakes-clean.description':
+    'आपके पिछले 25 ट्रेड में बिना गलती वाले ट्रेड का हिस्सा और आपकी सबसे आम गलती',
+  'home.widget.mistakes-clean.title': 'साफ़ ट्रेड',
+  'home.widget.mistakes-clean.window': 'पिछले {count} ट्रेड',
+  'home.widget.mistakes-clean.clean': 'साफ़',
+  'home.widget.mistakes-clean.change': '{change}%',
+  'home.widget.mistakes-clean.most-frequent': 'सबसे आम गलती:',
+  'home.widget.mistakes-clean.strip-label':
+    'पिछले {total} ट्रेड में से {clean} बिना गलती, सबसे पुराना पहले',
+  'home.widget.mistakes-clean.empty-trades': 'अभी कोई ट्रेड नहीं',
+  'home.widget.mistakes-clean.empty-mistakes':
+    'साफ़ ट्रेड ट्रैक करने के लिए अपने ट्रेड पर गलतियाँ टैग करें',
+  'home.widget.mistakes-clean.unable-to-load': 'गलतियाँ लोड नहीं हो सकीं',
   'home.widget.challenge-alerts.name': 'चैलेंज अलर्ट',
   'home.widget.challenge-alerts.description':
     'विफल, पास या भुगतान-योग्य प्रॉप खाते',
@@ -8367,6 +8614,9 @@ const hi: Lang = {
   'actions.value.cleared': 'हटाया गया',
   'actions.trade.set.account_id': 'खाता: {value}',
   'actions.trade.set.setup_id': 'सेटअप: {value}',
+  'actions.trade.set.setup_ids': 'सेटअप: {value}',
+  'actions.trade.review-answer.set': 'ट्रेड रिव्यू उत्तर: {question}',
+  'actions.trade.review-answer.clear': 'ट्रेड रिव्यू उत्तर हटाएँ: {question}',
   'actions.trade.set.stop_loss': 'स्टॉप लॉस: {value}',
   'actions.trade.thesis.set': 'थीसिस अपडेट करें',
   'actions.trade.thesis.clear': 'थीसिस हटाएँ',
@@ -8452,6 +8702,14 @@ const hi: Lang = {
   'actions.setup.field.playbook': 'प्लेबुक',
   'actions.setup.field.rules': 'नियम',
   'actions.setup.field.linked_notes': 'लिंक किए गए नोट',
+  'actions.mistake.target': 'गलती {name}',
+  'actions.mistake.update': 'अपडेट करें: {fields}',
+  'actions.mistake.field.status': 'स्थिति',
+  'actions.mistake.field.color': 'रंग',
+  'actions.mistake.field.tags': 'टैग',
+  'actions.mistake.field.plan_items': 'सुधार योजना',
+  'actions.mistake.field.notes': 'नोट्स',
+  'actions.mistake.field.linked_notes': 'लिंक किए गए नोट',
   'actions.trade.set.direction': 'दिशा: {value}',
   'actions.trade.set.direct_pnl': 'डायरेक्ट P&L: {value}',
   'actions.trade.set.commission': 'कमीशन: {value}',
@@ -8496,6 +8754,7 @@ const hi: Lang = {
   'actions.trade.create.new-instrument': '{instrument} को इंस्ट्रूमेंट में जोड़ें',
   'actions.trade.set-type': 'प्रकार बदलें: {source} से {target}',
   'actions.trade.delete': 'ट्रेड नोट को ट्रैश में भेजें',
+  'actions.trade.repair-property': 'प्रॉपर्टी ठीक करें: {name}',
   'actions.trade.custom-fields': 'कस्टम फ़ील्ड: {labels}',
   'actions.custom-field.create': 'फ़ील्ड {label} बनाएँ ({type})',
   'actions.custom-field.field.label': 'लेबल',
@@ -8510,6 +8769,7 @@ const hi: Lang = {
   'actions.dashboard-comparison.field.name': 'नाम',
   'actions.dashboard-comparison.field.a': 'फ़िल्टर A',
   'actions.dashboard-comparison.field.b': 'फ़िल्टर B',
+  'actions.verified-share.revoke': 'सार्वजनिक सत्यापन पेज को सभी के लिए वापस लें',
   'actions.dashboard-comparison.delete': 'डैशबोर्ड फ़िल्टर मेनू से हटाएँ',
   'actions.session-log-tag.create': 'टैग {short} {label} बनाएँ',
   'actions.session-log-tag.field.label': 'नाम',
@@ -8636,6 +8896,7 @@ const hi: Lang = {
   'agent-action.title.trade.update': 'ट्रेड अपडेट करें',
   'agent-action.title.trade.set_type': 'ट्रेड का प्रकार बदलें',
   'agent-action.title.trade.delete': 'ट्रेड हटाएँ',
+  'agent-action.title.trade.repair_properties': 'ट्रेड नोट की प्रॉपर्टीज़ ठीक करें',
   'agent-action.title.review.create': 'समीक्षा बनाएँ',
   'agent-action.title.review.update': 'समीक्षा अपडेट करें',
   'agent-action.title.review.add_session_log_entries': 'सेशन लॉग में एंट्री जोड़ें',
@@ -8665,6 +8926,7 @@ const hi: Lang = {
   'agent-action.title.mistake.rename': 'गलती का नाम बदलें',
   'agent-action.title.mistake.merge': 'गलतियाँ मर्ज करें',
   'agent-action.title.mistake.delete': 'गलती हटाएँ',
+  'agent-action.title.mistake.update': 'गलती का पेज अपडेट करें',
   'agent-action.title.account_type.create': 'खाता प्रकार बनाएँ',
   'agent-action.title.account_type.rename': 'खाता प्रकार का नाम बदलें',
   'agent-action.title.account_type.move': 'खाता प्रकार खिसकाएँ',
@@ -8720,6 +8982,7 @@ const hi: Lang = {
   'agent-action.title.custom_field.reorder': 'कस्टम फ़ील्ड का क्रम बदलें',
   'agent-action.title.dashboard_comparison.create': 'डैशबोर्ड तुलना सहेजें',
   'agent-action.title.dashboard_comparison.update': 'डैशबोर्ड तुलना अपडेट करें',
+  'agent-action.title.verified_share.revoke': 'सत्यापित लिंक रद्द करें',
   'agent-action.title.dashboard_comparison.delete': 'डैशबोर्ड तुलना हटाएँ',
   'agent-action.title.session_log_tag.create': 'सेशन लॉग टैग बनाएँ',
   'agent-action.title.session_log_tag.update': 'सेशन लॉग टैग अपडेट करें',
@@ -8751,7 +9014,11 @@ const hi: Lang = {
   'agent-approval.hide': 'अभी के लिए छिपाएँ',
   'agent-approval.details': 'विवरण',
   'agent-approval.hide-details': 'विवरण छिपाएँ',
-  'agent-approval.approved': 'स्वीकृत। एजेंट से जारी रखने को कहें।',
+  'agent-approval.applying': 'स्वीकृत। लागू किया जा रहा है…',
+  'agent-approval.applied': 'स्वीकृत और लागू किया गया।',
+  'agent-approval.partially-applied':
+    'स्वीकृत, लेकिन कुछ बदलाव नहीं हो सके। एजेंट देख सकता है कौन से।',
+  'agent-approval.failed': 'स्वीकृत, लेकिन बदलाव नहीं हो सके। एजेंट देख सकता है क्यों।',
   'agent-approval.denied': 'अस्वीकृत। एजेंट ये बदलाव नहीं करेगा।',
   'agent-approval.expired':
     'वह अनुरोध समाप्त हो गया। एजेंट से फिर से प्रयास करने को कहें।',
@@ -8894,6 +9161,19 @@ const hi: Lang = {
   'dashboard.rolling_bias.with_bias': 'बायस के साथ',
   'dashboard.rolling_bias.against_bias': 'बायस के विरुद्ध',
   'dashboard.rolling_bias.before_period_legend': 'डैश्ड: पहले के ट्रेड्स',
+  'widget.biasPnl.name': 'बायस के साथ बनाम विरुद्ध P&L',
+  'widget.biasPnl.description':
+    'आपके बायस के साथ लिए गए ट्रेडों और उसके विरुद्ध लिए गए ट्रेडों का कुल P&L',
+  'dashboard.bias_pnl.tooltip.trades': 'ट्रेड्स: {count} · औसत {average}',
+  'dashboard.bias_pnl.empty':
+    'अभी तक लॉन्ग या शॉर्ट बायस वाले कोई ट्रेड नहीं। अपनी दैनिक समीक्षा के दैनिक बायस विजेट में अपना बायस सेट करें।',
+  'widget.bias-check.question': 'क्या आपका बायस सही निकला?',
+  'widget.bias-check.outcome.played-out': 'सही निकला',
+  'widget.bias-check.outcome.mixed': 'आंशिक',
+  'widget.bias-check.outcome.not-played-out': 'नहीं',
+  'widget.bias-check.row-aria': '{row} के बायस का परिणाम',
+  'widget.bias-check.save-failed': 'आपका जवाब सहेजा नहीं जा सका। फिर से कोशिश करें।',
+  'templateEditor.widget.option.bias-check': 'पूछें कि बायस सही निकला या नहीं',
   'widget.rolling-bias-win-rate.name': 'बायस के अनुसार रोलिंग विन रेट',
   'widget.rolling-bias-win-rate.description':
     'आपके मार्केट बायस के साथ और उसके विरुद्ध लिए गए ट्रेड्स का रोलिंग विन रेट',
@@ -8923,6 +9203,389 @@ const hi: Lang = {
   'tradelog.bias.filter.neutral': 'न्यूट्रल बायस',
   'tradelog.bias.filter.none': 'कोई बायस नहीं',
   'filter.menu.market-bias': 'बायस',
+  'form.trade-type.planned': 'योजनाबद्ध ट्रेड',
+  'form.trade-type.planned-desc':
+    'ऐसा ट्रेड जिसे आप लेने की योजना बनाते हैं। कोई एग्ज़िट या P&L नहीं, और आपके आँकड़ों से बाहर',
+  'planned-trade.badge': 'योजना',
+  'planned-trade.form.section': 'योजना विवरण',
+  'planned-trade.form.planned-on': 'योजना की तारीख',
+  'planned-trade.form.entry': 'योजनाबद्ध एंट्री',
+  'planned-trade.form.entry-placeholder': 'एंट्री मूल्य',
+  'planned-trade.form.size': 'योजनाबद्ध आकार',
+  'planned-trade.form.size-placeholder': 'वैकल्पिक',
+  'planned-trade.form.trigger-placeholder': 'यह ट्रेड लेने के लिए क्या होना चाहिए?',
+  'planned-trade.trigger': 'ट्रिगर',
+  'planned-trade.metric.entry': 'एंट्री',
+  'planned-trade.metric.size': 'आकार {size}',
+  'planned-trade.metric.stop': 'स्टॉप',
+  'planned-trade.metric.targets': 'लक्ष्य',
+  'planned-trade.metric.r': 'योजनाबद्ध R',
+  'planned-trade.metric.r-subtitle': 'लक्ष्यों तक',
+  'planned-trade.metric.reward': 'रिवॉर्ड',
+  'planned-trade.metric.risking': '{amount} जोखिम पर',
+  'planned-trade.no-outcome': 'अभी कोई परिणाम नहीं',
+  'planned-trade.reopen': 'फिर से खोलें',
+  'planned-trade.pick-in-trade-log': 'ट्रेड लॉग में ट्रेड चुनें',
+  'planned-trade.unlink-trade': '{trade} का लिंक हटाएँ',
+  'planned-trade.pick.banner':
+    '{plan} के लिए ट्रेड चुनें। लिंक करने के लिए उसकी पंक्ति चुनें।',
+  'planned-trade.pick.back': 'योजना पर वापस जाएँ',
+  'planned-trade.pick.back-to-review': 'समीक्षा पर वापस जाएँ',
+  'planned-trade.pick.empty': 'अभी कोई मिलता-जुलता ट्रेड नहीं',
+  'planned-trade.pick.empty-hint':
+    'केवल इस योजना के टिकर और दिशा वाले, उसकी तारीख के बाद के बिना लिंक वाले ट्रेड दिखाए गए हैं। नीचे ट्रेड जोड़ें और वह इस योजना से लिंक हो जाएगा।',
+  'planned-trade.pick.add-trade': 'ट्रेड जोड़ें',
+  'planned-trade.pick.show-all-unlinked': 'सभी बिना लिंक वाले ट्रेड दिखाएँ',
+  'planned-trade.pick.link-failed': 'ट्रेड लिंक नहीं हो सका।',
+  'planned-trade.pick.plan-missing':
+    'योजना हटा दी गई थी, इसलिए ट्रेड लिंक नहीं हुआ।',
+  'planned-trade.pick.empty-all-hint':
+    'आपके पास कोई अनलिंक्ड ट्रेड नहीं है। नीचे ट्रेड जोड़ें और वह इस प्लान से लिंक हो जाएगा।',
+  'planned-trade.pick.already-linked':
+    '{trade} पहले से किसी दूसरे प्लान से लिंक है। पहले उस प्लान को खोलें और उसके प्लान बार से लिंक हटाएँ।',
+  'planned-trade.notice.linked': '{trade} योजना से लिंक हो गया',
+  'planned-trade.linked.missed': 'छूटा हुआ ट्रेड',
+  'planned-trade.status.open': 'खुला',
+  'planned-trade.status.taken': 'लिया गया',
+  'planned-trade.status.missed': 'छूटा',
+  'planned-trade.status.not-triggered': 'ट्रिगर नहीं हुआ',
+  'planned-trade.status.cancelled': 'रद्द',
+  'planned-trade.status.not-triggered-short': 'ट्रिगर नहीं',
+  'tradelog.planned-pnl': 'नियोजित रिवॉर्ड',
+  'planned-trade.notice.created': 'योजना बनाई गई',
+  'planned-trade.notice.updated': 'योजना अपडेट की गई',
+  'planned-trade.notice.updated-unlinked':
+    'योजना अपडेट की गई, लेकिन {count} लिंक किए गए ट्रेड अभी भी पुराने नोट से जुड़े हैं। उन्हें ट्रेड से फिर से लिंक करें।',
+  'planned-trade.notice.outcome-failed': 'परिणाम सेट नहीं हो सका।',
+  'planned-trade.validation.date-required': 'वह दिन चुनें जब यह योजना लिखी गई थी',
+  'planned-trade.validation.size-needed':
+    'आकार के अनुसार स्टॉप या लक्ष्य बंद करने के लिए योजनाबद्ध आकार दर्ज करें',
+  'planned-trade.validation.stop-below-entry':
+    'लॉन्ग के लिए स्टॉप को नियोजित एंट्री से नीचे रखें',
+  'planned-trade.validation.stop-above-entry':
+    'शॉर्ट के लिए स्टॉप को नियोजित एंट्री से ऊपर रखें',
+  'planned-trade.validation.target-above-entry':
+    'लॉन्ग के लिए टारगेट को नियोजित एंट्री से ऊपर रखें',
+  'planned-trade.validation.target-below-entry':
+    'शॉर्ट के लिए टारगेट को नियोजित एंट्री से नीचे रखें',
+  'planned-trade.button.add': 'योजना जोड़ें',
+  'planned-trade.button.update': 'योजना अपडेट करें',
+  'tradelog.type.planned': 'नियोजित',
+  'filter.plan.linked': 'योजना से जुड़े',
+  'filter.menu.plan-outcome': 'योजना का परिणाम',
+  'planned-trade.plan': 'योजना',
+  'planned-trade.plan-field-desc':
+    'ट्रेड को उस नियोजित ट्रेड से जोड़ें जिसे वह पूरा करता है।',
+  'planned-trade.no-plan': 'कोई योजना नहीं',
+  'planned-trade.deleted-plan-option': '{name} (हटाई गई)',
+  'planned-trade.notice.link-failed': 'सहेजा गया, लेकिन योजना नहीं जोड़ी जा सकी।',
+  'planned-trade.vs.title': 'योजना बनाम निष्पादन',
+  'planned-trade.vs.desc': 'जुड़ी हुई योजना, ट्रेड ने जो किया उसके साथ।',
+  'planned-trade.vs.actual': 'वास्तविक',
+  'planned-trade.vs.difference': 'अंतर',
+  'planned-trade.vs.plan-charts': 'योजना चार्ट · {count}',
+  'planned-trade.vs.plan-chart-alt': 'योजना चार्ट {n}',
+  'planned-trade.vs.charts': 'चार्ट',
+  'planned-trade.vs.more-charts': 'योजना के {count} और चार्ट दिखाएँ',
+  'planned-trade.vs.plan-deleted':
+    'लिंक की गई योजना हटा दी गई है, इसलिए उसके चार्ट और योजना तुलना अब यहाँ नहीं दिखते।',
+  'planned-trade.vs.remove-link': 'लिंक हटाएँ',
+  'planned-trade.notice.unlink-failed': 'योजना का लिंक नहीं हटाया जा सका।',
+  'planned-trade.vs.as-planned': 'योजना के अनुसार',
+  'planned-trade.vs.different': 'अलग',
+  'planned-trade.vs.target': 'लक्ष्य',
+  'planned-trade.vs.target-n': 'लक्ष्य {n}',
+  'planned-trade.vs.size': 'आकार',
+  'planned-trade.vs.result': 'परिणाम',
+  'planned-trade.vs.above-plan': 'योजना से {amount} ऊपर',
+  'planned-trade.vs.below-plan': 'योजना से {amount} नीचे',
+  'agent-action.title.trade.create_plan': 'नियोजित ट्रेड बनाएं',
+  'agent-action.title.trade.set_plan_outcome': 'नियोजित ट्रेड का परिणाम सेट करें',
+  'agent-action.title.trade.update-plan': 'नियोजित ट्रेड अपडेट करें',
+  'agent-action.title.trade.delete-plan': 'नियोजित ट्रेड हटाएँ',
+  'actions.trade.create-plan': '{date} के लिए {direction} {instrument} की योजना',
+  'actions.trade.plan-outcome': 'परिणाम: {outcome}',
+  'actions.trade.delete-plan': 'योजना नोट को ट्रैश में ले जाएं',
+  'actions.trade.set.plan_date': 'योजना तिथि: {value}',
+  'actions.trade.set.trigger': 'ट्रिगर: {value}',
+  'actions.trade.set.planned_entry': 'नियोजित एंट्री: {value}',
+  'actions.trade.set.planned_size': 'नियोजित आकार: {value}',
+  'actions.trade.set.plan_trade_id': 'योजना: {value}',
+  'navigation.items.nav-mistakes': 'गलतियाँ',
+  'home.quick-links.mistakes': 'गलतियाँ',
+  'command.open-mistakes': 'गलतियाँ खोलें',
+  'mistakes.view.title': 'गलतियाँ',
+  'mistakes.guide.intro.title': 'गलतियाँ में आपका स्वागत है',
+  'mistakes.guide.intro.description':
+    'गलती वह है जिसे आप किसी ट्रेड पर टैग करते हैं, जैसे स्टॉप खिसकाना। यह पेज दिखाता है कि हर गलती आपको कितनी महंगी पड़ती है और क्या वह कम हो रही है।',
+  'mistakes.guide.switcher.title': 'सेटअप्स और गलतियाँ',
+  'mistakes.guide.switcher.description':
+    'यहाँ सेटअप्स और गलतियों के बीच बदलें। दोनों इसी टैब में खुलते हैं।',
+  'mistakes.guide.create.title': 'अपनी पहली गलती बनाएँ',
+  'mistakes.guide.create.description':
+    'एक गलती जोड़ें, फिर उसे उन ट्रेड्स पर टैग करें जहाँ वह हुई। यह पेज उन्हीं ट्रेड्स से भरता है।',
+  'mistakes.guide.filter.title': 'ट्रेड्स चुनें',
+  'mistakes.guide.filter.description':
+    'अपने सभी ट्रेड्स, सिर्फ़ पिछले 25, 50 या 100, या कोई तारीख सीमा देखें, और गलती टैग, दिशा या सेटअप से फ़िल्टर करें।',
+  'mistakes.guide.tiles.title': 'सारांश',
+  'mistakes.guide.tiles.description':
+    'गलती वाले ट्रेड्स से क्या मिला, आप कितनी बार गलती करते हैं, और कौन सी गलतियाँ दोहराई जा रही हैं।',
+  'mistakes.guide.chart.title': 'गलतियाँ आपको कितनी महंगी पड़ती हैं',
+  'mistakes.guide.chart.description':
+    'आपका P&L उन्हीं ट्रेड्स के मुकाबले, बिना गलती वाले ट्रेड्स के। दोनों रेखाओं के बीच का अंतर ही कीमत है।',
+  'mistakes.guide.cost-list.title': 'कीमत के हिसाब से आपकी गलतियाँ',
+  'mistakes.guide.cost-list.description':
+    'हर गलती उसके ट्रेड्स की कीमत के हिसाब से क्रम में है। किसी एक को खोलें और उसका पेज देखें, सुधार योजना और वह कब होती है सहित।',
+  'mistakes.view.open-as-markdown': 'Markdown के रूप में खोलें',
+  'mistakes.view.open-as-mistake': 'Journalit गलती के रूप में खोलें',
+  'mistakes.view.loading': 'गलतियाँ लोड हो रही हैं…',
+  'mistakes.view.error.title': 'गलतियाँ लोड नहीं हो सकीं',
+  'mistakes.view.error.load-failed': 'गलतियों का डेटा लोड नहीं हो सका।',
+  'mistakes.view.error.not-found': 'यह गलती अब मौजूद नहीं है।',
+  'mistakes.view.action.retry': 'फिर से कोशिश करें',
+  'entity.switcher.aria': 'सेटअप और गलतियों के बीच बदलें',
+  'mistakes.view.action.new': 'नई गलती',
+  'mistakes.view.empty.title': 'अभी कोई गलती नहीं',
+  'mistakes.view.empty.detail':
+    'ट्रेड दर्ज या समीक्षा करते समय गलती जोड़ें, या सुधार योजना शुरू करने के लिए यहाँ एक बनाएँ।',
+  'mistakes.view.empty.open-trade-log': 'ट्रेड लॉग खोलें',
+  'mistakes.view.overview.filtered-empty.title':
+    'इन फ़िल्टरों से कोई ट्रेड मेल नहीं खाता',
+  'mistakes.view.overview.filtered-empty.detail':
+    'अपनी गलतियों की लागत देखने के लिए फ़िल्टर बदलें या रीसेट करें।',
+  'mistakes.view.status.active': 'सक्रिय',
+  'mistakes.view.status.archived': 'संग्रहीत',
+  'mistakes.view.plan.title': 'सुधार योजना',
+  'mistakes.view.plan.progress': '{total} में से {done} पूरे',
+  'mistakes.view.plan.edit': 'योजना संपादित करें',
+  'mistakes.view.plan.empty.title': 'अभी कोई सुधार योजना नहीं',
+  'mistakes.view.plan.example.pause': 'ऐसा होने पर रुकें',
+  'mistakes.view.plan.example.check': 'अगली एंट्री को अपने नियमों से जांचें',
+  'mistakes.view.plan.example.note': 'लिखें कि इसकी वजह क्या थी',
+  'mistakes.view.plan.empty.action': 'योजना लिखें',
+  'mistakes.view.plan.hint': 'हर पंक्ति में एक संकल्प। खाली पंक्तियाँ हटा दी जाती हैं।',
+  'mistakes.view.plan.placeholder': 'जैसे: प्रति सत्र अधिकतम 3 ट्रेड',
+  'mistakes.view.plan.add': 'आइटम जोड़ें',
+  'mistakes.view.plan.remove': 'आइटम हटाएँ',
+  'mistakes.view.plan.error.save': 'सुधार योजना सहेजी नहीं जा सकी।',
+  'mistakes.view.detail.back': 'वापस',
+  'mistakes.view.detail.action.view-trades': 'इस गलती वाले ट्रेड देखें',
+  'mistakes.view.detail.action.edit': 'गलती संपादित करें',
+  'mistakes.view.ago.trades.zero': 'सबसे हाल के ट्रेड पर',
+  'mistakes.view.ago.trades.one': '1 ट्रेड पहले',
+  'mistakes.view.ago.trades.other': '{count} ट्रेड पहले',
+  'mistakes.view.ago.days.zero': 'सबसे हाल के ट्रेडिंग दिन पर',
+  'mistakes.view.ago.days.one': '1 ट्रेडिंग दिन पहले',
+  'mistakes.view.ago.days.other': '{count} ट्रेडिंग दिन पहले',
+  'mistakes.create.title': 'गलती बनाएँ',
+  'mistakes.edit.title': 'गलती संपादित करें',
+  'mistakes.create.field.name': 'नाम',
+  'mistakes.create.placeholder.name': 'ज़रूरत से ज़्यादा ट्रेडिंग',
+  'mistakes.create.field.status': 'स्थिति',
+  'mistakes.create.field.color': 'रंग',
+  'mistakes.create.field.tags': 'टैग',
+  'mistakes.create.placeholder.tags': 'अनुशासन, भावनाएँ',
+  'mistakes.create.field.linked-notes': 'जुड़े नोट्स',
+  'mistakes.create.field.linked-notes-desc':
+    'ऐसे नोट्स जोड़ें जो इस गलती या उससे निपटने के तरीके का वर्णन करें।',
+  'mistakes.create.linked-notes.add': '+ नोट जोड़ें',
+  'mistakes.create.linked-notes.remove': 'जुड़ा नोट हटाएँ',
+  'mistakes.create.linked-notes.picker-title': 'एक नोट चुनें',
+  'mistakes.create.linked-notes.no-notes': 'कोई Markdown नोट नहीं मिला।',
+  'mistakes.create.button.create': 'गलती बनाएँ',
+  'mistakes.create.success': 'गलती "{name}" बन गई',
+  'mistakes.create.error.name-required': 'गलती का नाम ज़रूरी है',
+  'mistakes.create.error.save': 'गलती सहेजी नहीं जा सकी।',
+  'mistakes.create.error.tag-save-failed':
+    'टैग को आपकी वैश्विक टैग सूची में सहेजा नहीं जा सका.',
+  'mistakes.edit.button.save': 'बदलाव सहेजें',
+  'mistakes.edit.success': 'गलती "{name}" अपडेट हो गई',
+  'mistakes.edit.delete.button': 'गलती हटाएँ',
+  'mistakes.edit.delete.title': 'गलती हटाएँ',
+  'mistakes.edit.delete.message':
+    '"{name}" हटाएँ? यह लेबल आपके ट्रेडों और दैनिक समीक्षाओं से हट जाएगा। इसे पूर्ववत नहीं किया जा सकता।',
+  'mistakes.edit.delete.confirm': 'हटाएँ',
+  'mistakes.edit.delete.success': 'गलती "{name}" हटा दी गई',
+  'mistakes.edit.delete.error': 'गलती हटाई नहीं जा सकी।',
+  'mistakes.view.detail.calendar.legend.clean': 'साफ़',
+  'mistakes.view.detail.calendar.legend.none': 'कोई ट्रेड नहीं',
+  'mistakes.view.detail.calendar.range.half': 'पिछले 6 महीने',
+  'mistakes.view.detail.calendar.range.quarter': 'पिछले 3 महीने',
+  'mistakes.view.detail.calendar.range.weeks': 'पिछले {count} हफ़्ते',
+  'mistakes.view.detail.calendar.range.year': 'पिछले 12 महीने',
+  'mistakes.view.detail.calendar.summary': '{traded} में से {hit} ट्रेडिंग दिनों पर',
+  'mistakes.view.detail.calendar.tip.clean.one': '1 ट्रेड, इसके बिना',
+  'mistakes.view.detail.calendar.tip.clean.other':
+    '{trades} ट्रेड, किसी में यह नहीं',
+  'mistakes.view.detail.calendar.tip.hit': '{trades} में से {times} ट्रेड में यह था',
+  'mistakes.view.detail.calendar.tip.none': 'कोई ट्रेड नहीं',
+  'mistakes.view.detail.calendar.title': 'आपके कैलेंडर पर',
+  'mistakes.view.detail.calendar.weekday':
+    'सबसे ज़्यादा {weekday} को: {trades} में से {times} ट्रेड',
+  'mistakes.view.detail.calendar.weekday.mon': 'सोमवार',
+  'mistakes.view.detail.calendar.weekday.tue': 'मंगलवार',
+  'mistakes.view.detail.calendar.weekday.wed': 'बुधवार',
+  'mistakes.view.detail.calendar.weekday.thu': 'गुरुवार',
+  'mistakes.view.detail.calendar.weekday.fri': 'शुक्रवार',
+  'mistakes.view.detail.calendar.weekday.sat': 'शनिवार',
+  'mistakes.view.detail.calendar.weekday.sun': 'रविवार',
+  'mistakes.view.detail.calendar.weekday.none': 'कोई दिन अलग नहीं दिखता',
+  'mistakes.view.detail.chart.repeats': 'हर 10 ट्रेड में कितनी बार',
+  'mistakes.view.detail.chart.empty.title': 'अभी पर्याप्त ट्रेड नहीं',
+  'mistakes.view.detail.chart.empty.detail':
+    'चार्ट {needed} ट्रेड से शुरू होता है। आपके पास {count} हैं।',
+  'mistakes.view.detail.chart.in-window.one': 'आपके पिछले {count} ट्रेड में',
+  'mistakes.view.detail.chart.in-window.few': 'आपके पिछले {count} ट्रेड में',
+  'mistakes.view.detail.chart.in-window.many': 'आपके पिछले {count} ट्रेड में',
+  'mistakes.view.detail.chart.in-window.other': 'आपके पिछले {count} ट्रेड में',
+  'mistakes.view.detail.chart.in-all.one': 'आपके {count} ट्रेड में',
+  'mistakes.view.detail.chart.in-all.few': 'आपके सभी {count} ट्रेड में',
+  'mistakes.view.detail.chart.in-all.many': 'आपके सभी {count} ट्रेड में',
+  'mistakes.view.detail.chart.in-all.other': 'आपके सभी {count} ट्रेड में',
+  'mistakes.view.detail.chart.latest': 'नवीनतम',
+  'mistakes.view.detail.chart.average': 'औसत',
+  'mistakes.view.detail.chart.average-per-block': 'औसत {count}',
+  'mistakes.view.detail.never.title': 'अभी किसी ट्रेड पर टैग नहीं',
+  'mistakes.view.detail.never.detail':
+    'किसी ट्रेड पर {name} टैग करें, उसका रिकॉर्ड यहाँ दिखेगा।',
+  'mistakes.view.detail.never.detail-trades':
+    'आपके {count} ट्रेड में से किसी में यह नहीं है। किसी ट्रेड पर {name} टैग करें, उसका रिकॉर्ड यहाँ दिखेगा।',
+  'mistakes.view.detail.stat.clean': 'साफ़',
+  'mistakes.view.detail.stat.cost': 'लागत',
+  'mistakes.view.detail.stat.each-time': 'हर बार की लागत',
+  'mistakes.view.detail.stat.since': 'पिछली बार से',
+  'mistakes.view.detail.stat.since.value': '{count} साफ़',
+  'mistakes.view.detail.stat.with': '{name} के साथ',
+  'mistakes.view.detail.times.one': '1 बार',
+  'mistakes.view.detail.times.other': '{count} बार',
+  'mistakes.view.detail.together.title': 'इसके साथ दिखती है',
+  'mistakes.view.detail.together.alone': 'हमेशा अकेली।',
+  'mistakes.view.detail.trend.up': 'ज़्यादा हो रही है',
+  'mistakes.view.detail.trend.down': 'कम हो रही है',
+  'mistakes.view.detail.trend.flat': 'सामान्य के आसपास',
+  'mistakes.view.detail.usual.about': 'आमतौर पर लगभग {count}',
+  'mistakes.view.detail.usual.after': '{count} ट्रेड के बाद सामान्य स्तर',
+  'mistakes.view.detail.usual.none': 'आमतौर पर एक बार भी नहीं',
+  'mistakes.view.detail.usual.range': 'आमतौर पर {low}–{high}',
+  'mistakes.view.detail.usual.under-one': 'आमतौर पर एक बार से कम',
+  'mistakes.view.detail.action.gallery': 'इस गलती वाले स्क्रीनशॉट देखें',
+  'mistakes.view.window.aria': 'विश्लेषण अवधि',
+  'mistakes.view.filter.aria': 'गलतियाँ फ़िल्टर करें',
+  'mistakes.view.overview.window.one': 'पिछले {count} ट्रेड',
+  'mistakes.view.overview.window.few': 'पिछले {count} ट्रेड',
+  'mistakes.view.overview.window.many': 'पिछले {count} ट्रेड',
+  'mistakes.view.overview.window.other': 'पिछले {count} ट्रेड',
+  'mistakes.view.overview.window.all': 'ऑल टाइम',
+  'mistakes.view.detail.chart.in-range.one': 'सीमा के {count} ट्रेड में',
+  'mistakes.view.detail.chart.in-range.few': 'सीमा के {count} ट्रेड में',
+  'mistakes.view.detail.chart.in-range.many': 'सीमा के {count} ट्रेड में',
+  'mistakes.view.detail.chart.in-range.other': 'सीमा के {count} ट्रेड में',
+  'mistakes.view.overview.tile.pnl': 'गलती वाले ट्रेड का P&L',
+  'mistakes.view.overview.tile.leaks': 'दोहराए जाने वाले नुकसान',
+  'mistakes.view.overview.tile.average': 'गलती वाले ट्रेड का औसत',
+  'mistakes.view.overview.tile.share': 'गलती वाले ट्रेड',
+  'mistakes.view.overview.chart.title': 'गलतियाँ आपको कितनी महँगी पड़ीं',
+  'mistakes.view.overview.chart.subtitle':
+    'आपका P&L, उन्हीं ट्रेड की तुलना में जिनमें गलती वाले ट्रेड शामिल नहीं हैं',
+  'mistakes.view.overview.chart.actual': 'आपका P&L',
+  'mistakes.view.overview.chart.clean': 'गलती वाले ट्रेड के बिना',
+  'mistakes.view.overview.chart.gap.lost': 'गलतियों से नुकसान',
+  'mistakes.view.overview.chart.gap.made': 'गलतियों से कमाई',
+  'mistakes.view.overview.chart.tooltip.trade': 'ट्रेड {index} · {date}',
+  'mistakes.view.overview.chart.tooltip.this-trade':
+    'यह ट्रेड: {mistakes} ({pnl})',
+  'mistakes.view.overview.list.empty': 'कोई सक्रिय गलती नहीं।',
+  'mistakes.view.overview.list.show-all': 'सभी {count} दिखाएँ',
+  'mistakes.view.overview.list.show-fewer': 'कम दिखाएँ',
+  'mistakes.view.overview.list.unseen': '{count} हाल में नहीं दिखीं',
+  'mistakes.view.overview.list.archived': '{count} संग्रहीत',
+  'mistakes.view.overview.column.mistake': 'गलती',
+  'mistakes.view.overview.column.repeats': 'दोहराव',
+  'mistakes.view.overview.column.repeats-span':
+    'पिछले {count} ट्रेड · हर {size} पर',
+  'mistakes.view.overview.column.repeats-span-all':
+    'सभी {count} ट्रेड · हर {size} पर',
+  'mistakes.view.overview.column.times': 'बार',
+  'mistakes.view.overview.column.pnl': 'P&L',
+  'mistakes.view.overview.column.seen': 'आख़िरी बार',
+  'mistakes.view.overview.repeats.sr':
+    'हर {size} ट्रेड में बार, सबसे पुराने पहले: {values}',
+  'mistakes.view.overview.repeats.tip.one': '{size} ट्रेड में 1 बार',
+  'mistakes.view.overview.repeats.tip.other': '{size} ट्रेड में {count} बार',
+  'mistakes.view.overview.repeats.tip.latest': 'सबसे हाल के ट्रेड',
+  'mistakes.view.overview.repeats.tip.ago': '{from}–{to} ट्रेड पहले',
+  'mistakes.view.overview.repeats.tip.average': 'औसत {count}',
+  'mistakes.view.overview.times.more': 'सामान्य से अधिक',
+  'mistakes.view.overview.times.less': 'सामान्य से कम',
+  'mistakes.view.overview.usual.about': 'आमतौर पर लगभग {count}',
+  'mistakes.view.overview.usual.under-one': 'आमतौर पर 1 से कम बार',
+  'mistakes.view.overview.usual.zero': 'आमतौर पर कभी नहीं',
+  'mistakes.view.overview.usual.unknown': 'अभी कोई सामान्य स्तर नहीं',
+  'mistakes.view.overview.seen.never': 'कभी नहीं',
+  'mistakes.view.overview.seen.latest': 'पिछला ट्रेड',
+  'agent.notice.unreadable-trade-note-at':
+    'Journalit AI टूल ट्रेड नोट "{note}" को छोड़ रहे हैं: इसकी प्रॉपर्टीज़ पंक्ति {line} ({field}) पर मान्य YAML नहीं हैं। ट्रेड को फिर से शामिल करने के लिए उस पंक्ति को ठीक करें। या अपने AI एजेंट से इसे ठीक करने के लिए कहें।',
+  'agent.notice.unreadable-trade-note':
+    'Journalit AI टूल ट्रेड नोट "{note}" को छोड़ रहे हैं: इसकी प्रॉपर्टीज़ मान्य YAML नहीं हैं। ट्रेड को फिर से शामिल करने के लिए उन्हें ठीक करें। या अपने AI एजेंट से इसे ठीक करने के लिए कहें।',
+  'agent.notice.duplicate-trade-property':
+    'Journalit AI टूल ट्रेड नोट "{note}" को छोड़ रहे हैं: इसकी प्रॉपर्टी "{field}" एक से अधिक बार है (पंक्ति {line})। ठीक करने के लिए अंतिम मान रखें, या अतिरिक्त पंक्ति स्वयं हटाएँ।',
+  'agent.notice.trade-note-problems.title.one':
+    '{count} ट्रेड नोट पढ़ा नहीं जा सकता',
+  'agent.notice.trade-note-problems.title.few': '{count} ट्रेड नोट पढ़े नहीं जा सकते',
+  'agent.notice.trade-note-problems.title.many':
+    '{count} ट्रेड नोट पढ़े नहीं जा सकते',
+  'agent.notice.trade-note-problems.title.other':
+    '{count} ट्रेड नोट पढ़े नहीं जा सकते',
+  'agent.notice.trade-note-problems.duplicate': '{field} एक से अधिक बार है',
+  'agent.notice.trade-note-problems.unreadable': 'प्रॉपर्टीज़ पढ़ी नहीं जा सकतीं',
+  'agent.notice.trade-note-problems.unreadable-at':
+    'पंक्ति {line} पर अमान्य प्रॉपर्टी',
+  'agent.notice.trade-note-problems.fix': 'ठीक करें',
+  'agent.notice.trade-note-problems.fix-all': 'सभी ठीक करें',
+  'agent.notice.trade-note-problems.open': 'खोलें',
+  'agent.notice.trade-note-problems.fix-aria':
+    '"{note}" को अंतिम मान रखकर ठीक करें',
+  'agent.notice.trade-note-problems.open-aria': '"{note}" खोलें',
+  'agent.notice.trade-note-problems.fix-failed': 'ठीक नहीं हुआ, नोट खोलें',
+  'filter.modal.review-status.skipped': 'रिव्यू छोड़ा गया',
+  'tradelog.batch.skip-review.label': 'रिव्यू छोड़ें',
+  'tradelog.batch.skip-review.aria': 'चुने गए ट्रेड्स का रिव्यू छोड़ें',
+  'tradelog.batch.skipping-review': 'छोड़ रहे हैं...',
+  'tradelog.batch.mark-unreviewed.label': 'अनरिव्यूड मार्क करें',
+  'tradelog.batch.mark-unreviewed.aria': 'चुने गए छोड़े गए ट्रेड्स को अनरिव्यूड मार्क करें',
+  'tradelog.batch.skip-review-confirm.title.one': '{count} ट्रेड का रिव्यू छोड़ें?',
+  'tradelog.batch.skip-review-confirm.title.few': '{count} ट्रेड्स का रिव्यू छोड़ें?',
+  'tradelog.batch.skip-review-confirm.title.many': '{count} ट्रेड्स का रिव्यू छोड़ें?',
+  'tradelog.batch.skip-review-confirm.title.other': '{count} ट्रेड्स का रिव्यू छोड़ें?',
+  'tradelog.batch.skip-review-confirm.message':
+    'ये अनरिव्यूड सूची और रिव्यू गिनती से हट जाते हैं। ये Trade Log, आँकड़ों और डैशबोर्ड में बने रहते हैं।',
+  'notice.undo': 'पूर्ववत करें',
+  'notice.skip-review.one': '{count} ट्रेड का रिव्यू छोड़ा गया।',
+  'notice.skip-review.few': '{count} ट्रेड्स का रिव्यू छोड़ा गया।',
+  'notice.skip-review.many': '{count} ट्रेड्स का रिव्यू छोड़ा गया।',
+  'notice.skip-review.other': '{count} ट्रेड्स का रिव्यू छोड़ा गया।',
+  'notice.mark-unreviewed.one': '{count} ट्रेड अनरिव्यूड मार्क किया गया।',
+  'notice.mark-unreviewed.few': '{count} ट्रेड्स अनरिव्यूड मार्क किए गए।',
+  'notice.mark-unreviewed.many': '{count} ट्रेड्स अनरिव्यूड मार्क किए गए।',
+  'notice.mark-unreviewed.other': '{count} ट्रेड्स अनरिव्यूड मार्क किए गए।',
+  'notice.error.skip-review': 'रिव्यू छोड़ने में त्रुटि।',
+  'notice.error.mark-unreviewed': 'ट्रेड्स को अनरिव्यूड मार्क करने में त्रुटि।',
+  'actions.trade.review-skipped.skip': 'रिव्यू छोड़ें',
+  'actions.trade.review-skipped.unskip': 'अनरिव्यूड मार्क करें (अब छोड़ा नहीं गया)',
+  'plan-feature.unlimited-trades-accounts': 'असीमित ट्रेड और खाते',
+  'plan-feature.analytics': 'विश्लेषण डैशबोर्ड',
+  'plan-feature.trade-sync': 'समर्थित ब्रोकरों के लिए स्वचालित ट्रेड सिंक',
+  'plan-feature.trade-import': 'ब्रोकर एक्सपोर्ट और स्टेटमेंट से ट्रेड आयात',
+  'plan-feature.economic-calendar': 'साप्ताहिक ईवेंट आयात वाला आर्थिक कैलेंडर',
+  'plan-feature.multi-account-sync': 'कई खातों को सिंक करने की सुविधा',
+  'plan-feature.mcp-free': 'प्रति माह 100 MCP टूल कॉल',
+  'plan-feature.mcp-pro': 'प्रति माह 1,000 MCP टूल कॉल',
+  'plan-feature.manual-entry': 'मैनुअल ट्रेड एंट्री',
+  'plan-feature.ai-csv-mapping': 'एआई CSV मैपिंग',
+  'plan-feature.priority-support': 'प्राथमिकता समर्थन',
+  'plan-feature.verified-pnl': 'सत्यापित P&L बैज और शेयर लिंक',
+  'onboarding.awaiting.first-import.signed-out-body':
+    'बिना अकाउंट के अपने ट्रेड का पूर्वावलोकन करें। आपका पहला इम्पोर्ट मुफ़्त है, और साइन इन केवल सेव करते समय करना होगा।',
 };
 
 export default hi;

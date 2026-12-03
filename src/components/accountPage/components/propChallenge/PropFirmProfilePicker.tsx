@@ -25,16 +25,13 @@ interface Props {
   value: PropChallengeConfig;
   disabled: boolean;
   currencyCode: string;
-  
   firmNameField: React.ReactNode;
   challengeNameField: React.ReactNode;
   onChange: (value: PropChallengeConfig) => void;
 }
 
-
 const SAVED_PROFILES = '__saved-profiles';
 const CUSTOM_FIRM = '__custom-firm';
-
 
 function hasTypedIdentity(value: PropChallengeConfig): boolean {
   return (
@@ -42,7 +39,6 @@ function hasTypedIdentity(value: PropChallengeConfig): boolean {
     Boolean(value.firmName?.trim() || value.challengeName.trim())
   );
 }
-
 
 function appliedSelection(value: PropChallengeConfig): {
   firmId: string;
@@ -80,7 +76,6 @@ function catalogReducer(
   }
 }
 
-
 const effectiveFirmId = (
   selectedFirmId: string,
   value: PropChallengeConfig
@@ -90,7 +85,6 @@ interface ChallengeChoice {
   label: string;
   selection: PropFirmProfileSelection;
 }
-
 
 function challengeChoicesFor(
   firmId: string,
@@ -117,7 +111,6 @@ function challengeChoicesFor(
   }));
 }
 
-
 const firmOptions = (
   savedProfiles: readonly PersonalPropFirmProfile[],
   catalog: PropFirmProfileCatalog
@@ -131,7 +124,6 @@ const firmOptions = (
     label: t('account.prop-challenge.profile.custom-firm'),
   },
 ];
-
 
 function hiddenAppliedIdentity(
   value: PropChallengeConfig,
@@ -236,9 +228,6 @@ export function PropFirmProfilePicker({
     if (event.section === 'personalPropFirmProfiles') refreshSavedProfiles();
   });
   const savedProfiles = plugin?.settings.personalPropFirmProfiles ?? [];
-  
-  
-  
   const [selectedFirmId, setSelectedFirmId] = useState(() =>
     effectiveFirmId(appliedSelection(value).firmId, value)
   );
@@ -265,14 +254,9 @@ export function PropFirmProfilePicker({
     };
   }, [service]);
 
-  
-  
-  
   const applySelection = async (selection: PropFirmProfileSelection) => {
     if (!plugin) return;
     setSelectedChallengeId(selection.challenge.id);
-    
-    
     if (selection.challenge.currency !== currencyCode) return;
     if (!isUntouchedChallengeConfig(value)) {
       const confirmed = await showConfirmationModal(plugin.app, {
@@ -282,8 +266,6 @@ export function PropFirmProfilePicker({
         cancelLabel: t('button.cancel'),
       });
       if (!confirmed) {
-        
-        
         const applied = appliedSelection(value);
         setSelectedFirmId(applied.firmId);
         setSelectedChallengeId(applied.challengeId);
@@ -297,11 +279,6 @@ export function PropFirmProfilePicker({
     );
   };
 
-  
-  
-  
-  
-  
   const chooseCustomFirm = () => {
     setSelectedFirmId(CUSTOM_FIRM);
     setSelectedChallengeId('');

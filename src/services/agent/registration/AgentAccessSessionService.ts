@@ -26,7 +26,6 @@ export type AgentAccessSessionSnapshot =
       message: string;
       enabled: boolean;
       retryable: boolean;
-      
       replaceableVault?: ReplaceableAgentVault;
     }>;
 
@@ -201,7 +200,6 @@ export class AgentAccessSessionService {
     return this.#knownAgentAccess.fullAccess;
   }
 
-  
   public async setFullAccess(fullAccess: boolean): Promise<void> {
     if (this.#disposed) return;
     const intent = ++this.#settingsIntent;
@@ -230,7 +228,6 @@ export class AgentAccessSessionService {
     });
   }
 
-  
   public async recoverRegistration(): Promise<void> {
     await this.#writeQueue;
     if (this.#disposed) return;
@@ -245,7 +242,6 @@ export class AgentAccessSessionService {
     await this.#register(() => this.recoverRegistration());
   }
 
-  
   public async reconnect(): Promise<void> {
     await this.#writeQueue;
     if (this.#disposed) return;
@@ -256,7 +252,6 @@ export class AgentAccessSessionService {
     await this.#register(() => this.reconnect());
   }
 
-  
   public async moveAccessToThisVault(vaultId: string): Promise<void> {
     await this.#writeQueue;
     if (this.#disposed) return;
@@ -333,7 +328,6 @@ export class AgentAccessSessionService {
     replaceVaultId: string | undefined
   ): Promise<void> {
     try {
-      
       const result = replaceVaultId
         ? await this.#client.register({ replaceVaultId })
         : await this.#client.register();

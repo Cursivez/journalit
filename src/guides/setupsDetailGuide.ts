@@ -18,7 +18,6 @@ const HAS_EXECUTION_GAP_CONTEXT = {
   equals: true,
 };
 
-
 export function registerSetupsDetailGuide(guideRegistry: GuideRegistry): void {
   guideRegistry.registerGuide({
     id: SETUPS_DETAIL_GUIDE_ID,

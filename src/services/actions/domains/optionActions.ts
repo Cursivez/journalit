@@ -5,6 +5,7 @@ import {
 } from '../../agent/configuration/optionCatalogMutation';
 import { isEventRewritePlan } from '../../agent/configuration/noteRewritePlan';
 import type { OptionCatalogPlanner } from '../../agent/configuration/OptionCatalogPlanner';
+import type { MistakeCatalogNoteChange } from '../../mistake/MistakeService';
 import type {
   OptionAffectedEntry,
   OptionCatalogChange,
@@ -63,6 +64,26 @@ type Planner = Pick<
   'plan' | 'planCreates' | 'execute' | 'executeCreates'
 >;
 
+type SyncMistakeNotes = (change: MistakeCatalogNoteChange) => Promise<void>;
+
+function mistakeNoteChange(
+  summary: OptionChangeSummary
+): MistakeCatalogNoteChange | null {
+  switch (summary.action) {
+    case 'rename_mistake':
+    case 'merge_mistakes':
+      return {
+        kind: 'rename',
+        source: summary.source_value,
+        target: summary.target_value,
+      };
+    case 'delete_mistake':
+      return { kind: 'delete', source: summary.value };
+    default:
+      return null;
+  }
+}
+
 function planError(error: unknown): never {
   if (error instanceof OptionCatalogMutationError) {
     switch (error.code) {
@@ -91,20 +112,17 @@ function executionError(error: unknown): never {
       case 'limit_exceeded':
         throw new ActionExecutionError('invalid_request', false);
       case 'internal_error':
-        
         throw new ActionExecutionError('write_failed', true);
     }
   }
   throw error;
 }
 
-
 function catalogWrites(catalog: OptionChangeSummary['catalog']): {
   writes?: readonly string[];
 } {
   return catalog === 'account_types' ? { writes: ['account:'] } : {};
 }
-
 
 function rewriteAccess(materialized: MaterializedOptionChange): {
   writes?: readonly string[];
@@ -142,7 +160,6 @@ function entryLabel(entry: OptionAffectedEntry): string {
   return 'name' in entry ? entry.name : entry.value;
 }
 
-
 export function describeOptionRename(
   source: string,
   target: string,
@@ -172,7 +189,6 @@ export function describeOptionDelete(value: string, count: number): string {
   if (count === 0) return t('actions.options.delete-entry', { value });
   return tPlural('actions.options.delete', count, { value });
 }
-
 
 function describeChange(summary: OptionChangeSummary): string {
   switch (summary.action) {
@@ -242,7 +258,6 @@ function describeChange(summary: OptionChangeSummary): string {
   }
 }
 
-
 function singleSummary<Id extends SingleId>(
   materialized: MaterializedOptionChange
 ): ActionSummary<Id> {
@@ -256,7 +271,8 @@ function singleSummary<Id extends SingleId>(
 
 function single<Id extends SingleId>(
   planner: Planner,
-  toChange: (input: ActionInput<Id>) => OptionCatalogChange
+  toChange: (input: ActionInput<Id>) => OptionCatalogChange,
+  syncMistakeNotes?: SyncMistakeNotes
 ): ActionDefinition<Id> {
   return {
     async plan(input, context): Promise<ActionPlan<Id>> {
@@ -288,6 +304,10 @@ function single<Id extends SingleId>(
             if (signal.aborted) throw signal.reason;
             return executionError(error);
           }
+          const noteChange = mistakeNoteChange(materialized.summary);
+          if (syncMistakeNotes && noteChange) {
+            await syncMistakeNotes(noteChange);
+          }
           return summary;
         },
       };
@@ -297,7 +317,8 @@ function single<Id extends SingleId>(
 
 function create<Id extends CreateId>(
   planner: Planner,
-  toChange: (value: ActionInput<Id>['values'][number]) => CreateChange
+  toChange: (value: ActionInput<Id>['values'][number]) => CreateChange,
+  syncMistakeNotes?: SyncMistakeNotes
 ): ActionDefinition<Id> {
   return {
     async plan(input, context): Promise<ActionPlan<Id>> {
@@ -309,7 +330,6 @@ function create<Id extends CreateId>(
         if (context.signal.aborted) throw context.signal.reason;
         return planError(error);
       }
-      
       const summary = {
         base_revision: sequence.baseRevision,
         resulting_revision: sequence.resultingRevision,
@@ -340,6 +360,12 @@ function create<Id extends CreateId>(
             if (signal.aborted) throw signal.reason;
             return executionError(error);
           }
+          await syncMistakeNotes?.({
+            kind: 'create',
+            names: sequence.entries.map((entry) =>
+              entryLabel(entry.affectedEntry)
+            ),
+          });
           return summary;
         },
       };
@@ -347,8 +373,10 @@ function create<Id extends CreateId>(
   };
 }
 
-
-export function createOptionActions(planner: Planner): OptionActionDefinitions {
+export function createOptionActions(
+  planner: Planner,
+  syncMistakeNotes: SyncMistakeNotes
+): OptionActionDefinitions {
   return {
     'tag.create': create<'tag.create'>(planner, (value) => ({
       kind: 'create_tag',
@@ -374,22 +402,26 @@ export function createOptionActions(planner: Planner): OptionActionDefinitions {
       kind: 'delete_tag',
       ...input,
     })),
-    'mistake.create': create<'mistake.create'>(planner, (value) => ({
-      kind: 'create_mistake',
-      ...value,
-    })),
-    'mistake.rename': single<'mistake.rename'>(planner, (input) => ({
-      kind: 'rename_mistake',
-      ...input,
-    })),
-    'mistake.merge': single<'mistake.merge'>(planner, (input) => ({
-      kind: 'merge_mistakes',
-      ...input,
-    })),
-    'mistake.delete': single<'mistake.delete'>(planner, (input) => ({
-      kind: 'delete_mistake',
-      ...input,
-    })),
+    'mistake.create': create<'mistake.create'>(
+      planner,
+      (value) => ({ kind: 'create_mistake', ...value }),
+      syncMistakeNotes
+    ),
+    'mistake.rename': single<'mistake.rename'>(
+      planner,
+      (input) => ({ kind: 'rename_mistake', ...input }),
+      syncMistakeNotes
+    ),
+    'mistake.merge': single<'mistake.merge'>(
+      planner,
+      (input) => ({ kind: 'merge_mistakes', ...input }),
+      syncMistakeNotes
+    ),
+    'mistake.delete': single<'mistake.delete'>(
+      planner,
+      (input) => ({ kind: 'delete_mistake', ...input }),
+      syncMistakeNotes
+    ),
     'account_type.create': create<'account_type.create'>(planner, (value) => ({
       kind: 'create_account_type',
       ...value,

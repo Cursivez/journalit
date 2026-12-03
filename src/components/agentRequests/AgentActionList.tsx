@@ -1,5 +1,3 @@
-
-
 import React from 'react';
 import { t, tPlural } from '../../lang/helpers';
 import type { TranslationKey } from '../../lang/locale/en';
@@ -17,12 +15,11 @@ export interface AgentActionListItem {
   readonly display: ActionDisplay;
 }
 
-
-function agentActionTitle(action: ActionId): string {
-  const key: TranslationKey = `agent-action.title.${action}`;
+function agentActionTitle(item: AgentActionListItem): string {
+  const key: TranslationKey =
+    item.display.titleKey ?? `agent-action.title.${item.action}`;
   return t(key);
 }
-
 
 export function useAgentActionDetailMask(): string | null {
   const { shouldMask } = useDisplayFormatter();
@@ -31,14 +28,10 @@ export function useAgentActionDetailMask(): string | null {
 }
 
 interface AgentActionsSummary {
-  
   readonly headline: string;
-  
   readonly detail: string;
-  
   readonly expandable: boolean;
 }
-
 
 function describeAgentAction(
   action: AgentActionListItem,
@@ -49,7 +42,6 @@ function describeAgentAction(
   return (changes.length > 0 ? [target, detailMask] : [target]).join(' · ');
 }
 
-
 export function summarizeAgentActions(
   actions: readonly AgentActionListItem[],
   detailMask: string | null
@@ -57,14 +49,14 @@ export function summarizeAgentActions(
   if (actions.length === 1) {
     const [action] = actions;
     return {
-      headline: agentActionTitle(action.action),
+      headline: agentActionTitle(action),
       detail: describeAgentAction(action, detailMask),
       expandable: false,
     };
   }
   const kinds = new Map<string, number>();
   for (const action of actions) {
-    const title = agentActionTitle(action.action);
+    const title = agentActionTitle(action);
     kinds.set(title, (kinds.get(title) ?? 0) + 1);
   }
   return {
@@ -81,14 +73,10 @@ export function summarizeAgentActions(
 }
 
 export const AgentActionList: React.FC<{
-  
   batchId: string;
   actions: readonly AgentActionListItem[];
 }> = ({ batchId, actions }) => {
   const detailMask = useAgentActionDetailMask();
-  
-  
-  
   return (
     <ol className="journalit-agent-request-actions">
       {actions.map((action, position) => (
@@ -97,7 +85,7 @@ export const AgentActionList: React.FC<{
           className="journalit-agent-request-action"
         >
           <span className="journalit-agent-request-action-kind">
-            {agentActionTitle(action.action)}
+            {agentActionTitle(action)}
           </span>
           <span className="journalit-agent-request-action-detail">
             {describeAgentAction(action, detailMask)}

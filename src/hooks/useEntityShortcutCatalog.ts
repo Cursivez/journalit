@@ -5,7 +5,7 @@ import type { EntityShortcut, EntityShortcutTarget } from '../settings/types';
 import type { AccountCatalogEntry } from '../services/accountPage/types';
 import type { Setup } from '../services/setup/types';
 import { normalizeAccountLookupKey } from '../services/trade/core/TradeAccountIdentity';
-import { normalizeSetupKey } from '../services/setup/setupIdentity';
+import { normalizeEntityKey } from '../services/noteEntity/entityKey';
 import { useEventBus } from './useEventBus';
 
 export interface EntityShortcutCatalogItem {
@@ -86,8 +86,8 @@ function resolveEntityShortcutCatalogItem(
     if (
       shortcutTarget.kind === 'setup' &&
       itemTarget.kind === 'setup' &&
-      normalizeSetupKey(shortcutTarget.setupId) ===
-        normalizeSetupKey(itemTarget.setupId)
+      normalizeEntityKey(shortcutTarget.setupId) ===
+        normalizeEntityKey(itemTarget.setupId)
     ) {
       return item;
     }
@@ -215,5 +215,5 @@ function errorMessage(reason: unknown): string {
 export function entityShortcutTargetKey(target: EntityShortcutTarget): string {
   return target.kind === 'account'
     ? `account:${normalizeAccountLookupKey(target.accountName)}`
-    : `setup:${normalizeSetupKey(target.setupId)}`;
+    : `setup:${normalizeEntityKey(target.setupId)}`;
 }

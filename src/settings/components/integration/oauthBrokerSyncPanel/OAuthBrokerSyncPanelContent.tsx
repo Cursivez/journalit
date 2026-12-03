@@ -1,7 +1,6 @@
-
-
 import React from 'react';
 import { Button } from '../../../../components/ui/Button';
+import Checkbox from '../../../../components/ui/Checkbox';
 import {
   AlertCircle,
   Download,
@@ -28,6 +27,8 @@ import {
   BrokerConnectionStatus,
   type BrokerConnectionTone,
 } from '../brokerSyncKit/BrokerConnectionStatus';
+import { BrokerSyncStoppedNotice } from '../brokerSyncKit/BrokerSyncStoppedNotice';
+import { brokerSyncStopped } from '../../../../services/tradeSync/brokerSyncStopped';
 import { BrokerUnsavedMappingHint } from '../brokerSyncKit/BrokerMappingHint';
 import { BrokerOverviewCard } from '../brokerSyncKit/BrokerOverviewCard';
 import {
@@ -37,6 +38,7 @@ import {
 import { type LocalAccountOption } from '../brokerSyncKit/types';
 import type { AccountDraft, AccountDrafts, HistoryChoice } from './drafts';
 import { oauthBrokerAccountDraftKey } from './drafts';
+import { OAuthBrokerHistoryDateField } from './OAuthBrokerHistoryDateField';
 import type {
   ConnectionUiState,
   OAuthBrokerConnection,
@@ -168,19 +170,15 @@ const OAuthBrokerAccountToggle: React.FC<
       )}
     </span>
   ) : (
-    <label className="journalit-tradovate-account-toggle">
-      <input
-        type="checkbox"
-        checked={draft.syncEnabled}
-        disabled={disabled}
-        onChange={(event) =>
-          updateDraft(connection.id, account.id, {
-            syncEnabled: event.target.checked,
-          })
-        }
-      />
-      {t(selection.copy.syncAccount)}
-    </label>
+    <Checkbox
+      className="journalit-tradovate-account-toggle"
+      checked={draft.syncEnabled}
+      disabled={disabled}
+      onChange={(syncEnabled) =>
+        updateDraft(connection.id, account.id, { syncEnabled })
+      }
+      label={t(selection.copy.syncAccount)}
+    />
   );
 
 const OAuthBrokerHistoryFields: React.FC<
@@ -221,19 +219,14 @@ const OAuthBrokerHistoryFields: React.FC<
         />
       </label>
       {draft.historyChoice === 'custom_date' && (
-        <label>
-          <span>{t(selection.copy.startDate)}</span>
-          <input
-            type="date"
-            value={draft.historyFrom}
-            disabled={disabled}
-            onChange={(event) =>
-              updateDraft(connection.id, account.id, {
-                historyFrom: event.target.value,
-              })
-            }
-          />
-        </label>
+        <OAuthBrokerHistoryDateField
+          label={t(selection.copy.startDate)}
+          value={draft.historyFrom}
+          disabled={disabled}
+          onChange={(historyFrom) =>
+            updateDraft(connection.id, account.id, { historyFrom })
+          }
+        />
       )}
     </div>
   );
@@ -404,7 +397,7 @@ const OAuthBrokerAccountCard: React.FC<OAuthBrokerAccountCardProps> = ({
           updateDraft={updateDraft}
         />
         <div className="journalit-tradovate-account-field journalit-tradovate-local-account-field">
-          <div className="journalit-tradovate-local-account-heading">
+          <div className="journalit-broker-local-account-heading">
             <label
               id={`${localAccountFieldId}-label`}
               htmlFor={localAccountFieldId}
@@ -413,7 +406,7 @@ const OAuthBrokerAccountCard: React.FC<OAuthBrokerAccountCardProps> = ({
             </label>
             <button
               type="button"
-              className="journalit-tradovate-create-local"
+              className="journalit-broker-create-local"
               disabled={
                 busy ||
                 !canSync ||
@@ -510,8 +503,6 @@ const OAuthBrokerConnectionStatusBadge: React.FC<{
   }
 
   return (
-    
-    
     <Tooltip
       content={connectionStatusTooltip}
       disclosureLabel={`${connectionStatusLabel}: ${connectionStatusTooltip}`}
@@ -529,6 +520,7 @@ const OAuthBrokerConnectionActions: React.FC<
     'selection' | 'connection' | 'state' | 'busy' | 'syncConnection'
   > & {
     websiteSetupRequired: boolean;
+    manageConnectionShown: boolean;
     compact: boolean;
     mappingRateLimited: boolean;
   }
@@ -538,6 +530,7 @@ const OAuthBrokerConnectionActions: React.FC<
   state,
   busy,
   websiteSetupRequired,
+  manageConnectionShown,
   compact,
   mappingRateLimited,
   syncConnection,
@@ -549,7 +542,7 @@ const OAuthBrokerConnectionActions: React.FC<
         compact ? ' journalit-tradovate-connection-actions--single' : ''
       }`}
     >
-      {state.requiresWebsite && (
+      {manageConnectionShown && (
         <Button
           variant="secondary"
           size="small"
@@ -631,10 +624,13 @@ const OAuthBrokerConnectionCard: React.FC<OAuthBrokerConnectionCardProps> = ({
   updateDraft,
 }) => {
   const { copy } = selection;
-  
   const websiteSetupRequired =
     selection.mode === 'website' && connection.status === 'setup_required';
   const hasSingleAccount = connection.accounts.length === 1;
+  const syncStoppedProvider = copy.syncStoppedProvider;
+  const syncStoppedNoticeShown = Boolean(
+    syncStoppedProvider && brokerSyncStopped(syncStoppedProvider, connection)
+  );
   const mappingRateLimitedForConnection = connection.accounts.some(
     (account) =>
       mappingDirty[account.canonicalAccountId] &&
@@ -661,6 +657,13 @@ const OAuthBrokerConnectionCard: React.FC<OAuthBrokerConnectionCardProps> = ({
         />
       </summary>
       <div className="journalit-tradovate-connection-body">
+        {syncStoppedProvider && (
+          <BrokerSyncStoppedNotice
+            provider={syncStoppedProvider}
+            connection={connection}
+            reconnectUrl={copy.integrationsUrl}
+          />
+        )}
         {websiteSetupRequired && selection.mode === 'website' && (
           <div className="journalit-tradovate-connection-meta">
             <span>{t(selection.copy.setupRequiredDescription)}</span>
@@ -744,6 +747,9 @@ const OAuthBrokerConnectionCard: React.FC<OAuthBrokerConnectionCardProps> = ({
           state={state}
           busy={busy}
           websiteSetupRequired={websiteSetupRequired}
+          manageConnectionShown={
+            state.requiresWebsite && !syncStoppedNoticeShown
+          }
           compact={hasSingleAccount}
           mappingRateLimited={mappingRateLimitedForConnection}
           syncConnection={syncConnection}

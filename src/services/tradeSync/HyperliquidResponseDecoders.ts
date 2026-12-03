@@ -54,7 +54,6 @@ function integer(value: unknown, minimum = 0): number {
   return value;
 }
 
-
 export function decodeHyperliquidClientDiagnosticsReceipt(
   value: unknown,
   submittedEventCount: number
@@ -81,7 +80,6 @@ function timestamp(value: unknown): string {
     !Number.isFinite(Date.parse(date))
   )
     invalid();
-  
   const day = Number(date.slice(8, 10));
   const month = Number(date.slice(5, 7));
   const year = Number(date.slice(0, 4));
@@ -186,8 +184,6 @@ function decodeAccount(
   if ((historyMode === 'from_date') !== (historyFrom !== undefined)) invalid();
   if (historyFrom !== undefined) {
     const instant = Date.parse(historyFrom);
-    
-    
     if (
       instant === Date.parse('0001-01-01T00:00:00Z') ||
       instant % (24 * 60 * 60 * 1000) !== 0 ||

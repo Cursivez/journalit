@@ -1,10 +1,6 @@
-
-
 const TRADE_RATING_MAX = 5;
 
-
 export type TradeRating = 0.5 | 1 | 1.5 | 2 | 2.5 | 3 | 3.5 | 4 | 4.5 | 5;
-
 
 export const TRADE_RATING_BUCKETS = [5, 4, 3, 2, 1] as const;
 export type TradeRatingBucket = (typeof TRADE_RATING_BUCKETS)[number];
@@ -28,7 +24,6 @@ export function isRatingFilter(value: unknown): value is RatingFilter {
   return typeof value === 'string' && RATING_FILTER_VALUE_SET.has(value);
 }
 
-
 export function isValidTradeRating(value: number): value is TradeRating {
   return (
     Number.isFinite(value) &&
@@ -37,7 +32,6 @@ export function isValidTradeRating(value: number): value is TradeRating {
     Number.isInteger(value * 2)
   );
 }
-
 
 export function parseTradeRating(value: unknown): TradeRating | undefined {
   const numeric =
@@ -48,7 +42,6 @@ export function parseTradeRating(value: unknown): TradeRating | undefined {
         : Number.NaN;
   return isValidTradeRating(numeric) ? numeric : undefined;
 }
-
 
 export function applySubmittedTradeRating(
   frontmatter: Record<string, unknown>,
@@ -69,7 +62,6 @@ export function getTradeRatingBucket(rating: number): TradeRatingBucket {
 export function getRatingFilterValue(rating: number | undefined): RatingFilter {
   return rating === undefined ? 'unrated' : `${getTradeRatingBucket(rating)}`;
 }
-
 
 export function getTradeRatingBucketLabel(bucket: TradeRatingBucket): string {
   return '★'.repeat(bucket);

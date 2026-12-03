@@ -16,7 +16,6 @@ const IMAGE_GALLERY_MIN_CARD_WIDTH: Record<ImageGallerySize, number> = {
   medium: 340,
   large: 460,
 };
-
 const IMAGE_GALLERY_CARD_EXTRA_HEIGHT = 34;
 const IMAGE_GALLERY_SCROLL_UPDATE_ROW_GRANULARITY = 2;
 
@@ -43,10 +42,8 @@ export function shouldReloadImageGalleryForSettingsChange(payload: {
   return payload.source !== 'gallery-folders-service';
 }
 
-
 export interface ImageGalleryGridMetrics {
   columnCount: number;
-  
   rowHeight: number;
   gap: number;
 }
@@ -88,9 +85,6 @@ export function getImageGalleryVirtualWindow(
   );
   const rowsBelow = Math.max(0, totalRows - lastVisibleRow);
 
-  
-  
-  
   return {
     startIndex: firstVisibleRow * columnCount,
     endIndex: Math.min(itemCount, lastVisibleRow * columnCount),
@@ -132,7 +126,6 @@ export function shouldUpdateImageGalleryViewport(
     )
   );
 }
-
 
 export function estimateImageGalleryGridMetrics(
   size: ImageGallerySize,
@@ -217,9 +210,6 @@ function getImageGalleryGroupId(item: ImageGalleryItem): string {
     const configuredRoot = item.folderPath ?? item.sourcePath;
     const lastSlash = item.imagePath.lastIndexOf('/');
     const parentDir = lastSlash >= 0 ? item.imagePath.slice(0, lastSlash) : '';
-    
-    
-    
     if (parentDir === '' || parentDir === configuredRoot) {
       return item.id;
     }

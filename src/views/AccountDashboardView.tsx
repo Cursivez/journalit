@@ -1,5 +1,3 @@
-
-
 import React from 'react';
 import { WorkspaceLeaf } from 'obsidian';
 import JournalitPlugin from '../main';

@@ -1,12 +1,18 @@
-
-
 import React, { useMemo, useState } from 'react';
 import { App, MarkdownView, TFile } from 'obsidian';
 import type { Root } from 'react-dom/client';
 import JournalitPlugin from '../../../main';
-import { t } from '../../../lang/helpers';
+import { t, tPlural } from '../../../lang/helpers';
 import { Button } from '../../ui/Button';
-import { ShareComposer } from '../ShareComposer';
+import Checkbox from '../../ui/Checkbox';
+import { ShareComposer, useShareHideDollarAmounts } from '../ShareComposer';
+import { VerifiedShareOptions } from '../VerifiedShareOptions';
+import {
+  useVerifiedReviewShare,
+  type VerifiedReviewShareState,
+} from './useVerifiedReviewShare';
+import { shownPublicName } from '../usePublicName';
+import { verifiedReviewFooterText } from './verifiedReviewClaim';
 import { ReviewShareCard } from './ReviewShareCard';
 import {
   AlignLeft,
@@ -42,7 +48,6 @@ const LEGEND_LABEL_KEYS = {
 
 const BLOCK_KINDS = ['widget', 'heading', 'media', 'text'] as const;
 
-
 const SectionToggle: React.FC<{
   section: ReviewNoteSection;
   selected: ReadonlySet<string>;
@@ -53,19 +58,19 @@ const SectionToggle: React.FC<{
   const all = ids.length > 0 && selectedCount === ids.length;
 
   return (
-    <label className="journalit-review-share-section-row">
-      <input
-        type="checkbox"
-        checked={all}
-        ref={(input) => {
-          if (input) input.indeterminate = selectedCount > 0 && !all;
-        }}
-        onChange={() => onChange(ids, !all)}
-      />
-      <span className="journalit-review-share-row-label">
-        {section.heading ? section.heading.text : t('share.review.section.top')}
-      </span>
-    </label>
+    <Checkbox
+      className="journalit-review-share-section-row"
+      checked={all}
+      indeterminate={selectedCount > 0}
+      onChange={() => onChange(ids, !all)}
+      label={
+        <span className="journalit-review-share-row-label">
+          {section.heading
+            ? section.heading.text
+            : t('share.review.section.top')}
+        </span>
+      }
+    />
   );
 };
 
@@ -98,12 +103,34 @@ const ReviewSharePanel: React.FC<{
     });
   };
   const allIds = sections.flatMap(reviewNoteSectionItemIds);
-  
-  
   const hasSections = sections.some((section) => section.heading !== null);
   const presentKinds = new Set(
     sections.flatMap((section) => section.items.map((item) => item.kind))
   );
+  const hideDollars = useShareHideDollarAmounts(plugin);
+  const [verifyOptions, setVerifyOptions] = useState(() => ({
+    verifyQr: plugin.settings.display?.verifiedShareMarks ?? true,
+    showUsername: false,
+  }));
+  const verified = useVerifiedReviewShare({
+    plugin,
+    file,
+    verifyQr: verifyOptions.verifyQr,
+    showUsername: verifyOptions.showUsername,
+    hideDollars: hideDollars.hideDollarAmounts,
+  });
+  const verifiedLink = verified.link;
+  const verifiedReview =
+    verifiedLink.status === 'ready'
+      ? {
+          ...verifiedReviewFooterText(verifiedLink.link.review.claim),
+          alias: shownPublicName(
+            verified.publicName,
+            verifyOptions.showUsername
+          ),
+          qr: verifiedLink.modules,
+        }
+      : null;
 
   return (
     <ShareComposer
@@ -111,6 +138,8 @@ const ReviewSharePanel: React.FC<{
       hasContent={sharedBlocks.length > 0}
       copiedMessage={t('share.review.copied')}
       failedMessage={t('share.review.failed')}
+      hideDollars={hideDollars}
+      exportPending={verified.pending}
       renderCard={(ref, hideDollarAmounts) => (
         <ReviewShareCard
           ref={ref}
@@ -118,19 +147,20 @@ const ReviewSharePanel: React.FC<{
           plugin={plugin}
           blocks={sharedBlocks}
           hideDollarAmounts={hideDollarAmounts}
+          verified={verifiedReview}
         />
       )}
     >
       <div className="journalit-review-share-picker-actions">
         <Button
-          variant="text"
+          variant="plain"
           size="small"
           onClick={() => setIncluded(allIds, true)}
         >
           {t('share.review.select-all')}
         </Button>
         <Button
-          variant="text"
+          variant="plain"
           size="small"
           onClick={() => setIncluded(allIds, false)}
         >
@@ -170,34 +200,80 @@ const ReviewSharePanel: React.FC<{
             {section.items.map((item) => {
               const Icon = BLOCK_ICONS[item.kind];
               return (
-                <label
+                <Checkbox
                   key={item.id}
                   className="journalit-review-share-item-row"
-                >
-                  <input
-                    type="checkbox"
-                    checked={selected.has(item.id)}
-                    onChange={() =>
-                      setIncluded([item.id], !selected.has(item.id))
-                    }
-                  />
-                  <Icon
-                    size={14}
-                    className="journalit-review-share-item-icon"
-                    aria-hidden="true"
-                  />
-                  <span className="journalit-review-share-row-label">
-                    {reviewNoteBlockLabel(item)}
-                  </span>
-                </label>
+                  checked={selected.has(item.id)}
+                  onChange={(include) => setIncluded([item.id], include)}
+                  ariaLabel={reviewNoteBlockLabel(item)}
+                  label={
+                    <span className="journalit-review-share-item-label">
+                      <Icon
+                        size={14}
+                        className="journalit-review-share-item-icon"
+                        aria-hidden="true"
+                      />
+                      <span className="journalit-review-share-row-label">
+                        {reviewNoteBlockLabel(item)}
+                      </span>
+                    </span>
+                  }
+                />
               );
             })}
           </div>
         ))}
       </div>
+      {verified.canVerify && (
+        <VerifiedShareOptions
+          verifyQr={verifyOptions.verifyQr}
+          showUsername={verifyOptions.showUsername}
+          publicName={verified.publicName}
+          refused={
+            verifiedLink.status === 'refused' ||
+            verifiedLink.status === 'failed'
+          }
+          disabled={false}
+          hint={t('share.verified.review.qr-hint')}
+          refusedHint={
+            verifiedLink.status === 'refused'
+              ? reviewRefusalHint(verifiedLink)
+              : undefined
+          }
+          onChange={(changes) =>
+            setVerifyOptions((current) => ({ ...current, ...changes }))
+          }
+        />
+      )}
     </ShareComposer>
   );
 };
+
+const REVIEW_REFUSAL_HINTS = {
+  not_verified: 'share.verified.review.qr-none',
+  not_started: 'share.verified.review.qr-not-started',
+  invalid_period: 'share.verified.review.qr-invalid-period',
+  differs: 'share.verified.review.qr-differs',
+} as const;
+
+function reviewRefusalHint(
+  link: Extract<VerifiedReviewShareState, { status: 'refused' }>
+): string {
+  if (link.reason === 'differs' && link.difference) {
+    const { missingFromCard, notInBrokerRecord } = link.difference;
+    if (missingFromCard > 0) {
+      return t('share.verified.review.qr-missing-trades', {
+        trades: tPlural('share.verified.review.trades', missingFromCard),
+      });
+    }
+    if (notInBrokerRecord > 0) {
+      return t('share.verified.review.qr-extra-trades', {
+        trades: tPlural('share.verified.review.trades', notInBrokerRecord),
+      });
+    }
+  }
+  return t(REVIEW_REFUSAL_HINTS[link.reason]);
+}
 
 export class ReviewShareModal extends JournalitModal {
   private root: Root | null = null;
@@ -213,8 +289,6 @@ export class ReviewShareModal extends JournalitModal {
 
   
   private async readNote(): Promise<string> {
-    
-    
     await this.plugin.processorManager
       .getWidgetCodeblockProcessor()
       .ensureImageWidgetIds(this.file.path);
@@ -235,9 +309,6 @@ export class ReviewShareModal extends JournalitModal {
       import('react-dom/client'),
       this.readNote(),
     ]);
-    
-    
-    
     if (!mountPoint.isConnected) return;
     this.root = createRoot(mountPoint);
     this.root.render(

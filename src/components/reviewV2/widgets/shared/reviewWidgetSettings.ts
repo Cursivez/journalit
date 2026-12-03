@@ -1,4 +1,3 @@
-
 import type JournalitPlugin from '../../../../main';
 import { CurrencyCode } from '../../../../utils/currencyConfig';
 import { getSingleExplicitCurrency } from '../../../../utils/currencyAggregation';
@@ -18,7 +17,6 @@ export function readReviewTradeSettings(plugin: JournalitPlugin) {
 export function settingsCurrency(plugin: JournalitPlugin): string {
   return plugin?.settings?.general?.currency || CurrencyCode.USD;
 }
-
 
 export function resolveReviewCurrency(
   trades: Parameters<typeof getSingleExplicitCurrency>[0],

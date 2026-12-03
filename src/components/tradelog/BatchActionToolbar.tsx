@@ -1,9 +1,9 @@
-
-
 import React, { useState, useCallback, memo, useLayoutEffect } from 'react';
-import { Notice, App } from 'obsidian';
+import { App } from 'obsidian';
 import {
   CheckCircle2,
+  CircleDotDashed,
+  RotateCcw,
   Tag,
   FlaskConical,
   AlertTriangle,
@@ -22,9 +22,7 @@ import { t, tPlural } from '../../lang/helpers';
 import { showConfirmationModal } from '../shared/ConfirmationModal';
 import { JournalitModal } from '../modals/JournalitModal';
 import { Button } from '../ui/Button';
-
-const getErrorMessage = (error: unknown): string =>
-  error instanceof Error ? error.message : String(error);
+import { notifyError } from '../../utils/notify';
 
 const readOptions = (
   plugin: JournalitPlugin,
@@ -34,7 +32,11 @@ const readOptions = (
 
 interface BatchActionToolbarProps {
   selectedCount: number;
+  skippableCount: number;
+  skippedCount: number;
   onMarkAsReviewed: () => Promise<void>;
+  onSkipReview: () => Promise<void>;
+  onMarkUnreviewed: () => Promise<void>;
   onAddSetups: (setupIds: string[]) => Promise<void>;
   onAddTags: (tags: string[]) => Promise<void>;
   onAddMistakes: (mistakes: string[]) => Promise<void>;
@@ -47,7 +49,6 @@ interface BatchActionToolbarProps {
   app: App;
   plugin: JournalitPlugin;
 }
-
 
 interface SetupsModalContentProps {
   onConfirm: (selected: string[]) => Promise<void>;
@@ -120,7 +121,6 @@ const SetupsModalContent: React.FC<SetupsModalContentProps> = ({
   );
 };
 
-
 class AddSetupsModal extends JournalitModal {
   private onConfirm: (setups: string[]) => Promise<void>;
   private onModalClose: () => void;
@@ -146,15 +146,12 @@ class AddSetupsModal extends JournalitModal {
     contentEl.empty();
     this.modalEl.addClass('journalit-modal');
 
-    
     contentEl.addClass('batch-action-modal');
 
-    
     this.container = contentEl.createDiv({
       cls: 'batch-action-modal-container',
     });
 
-    
     this.root = createRoot(this.container);
     this.root.render(
       <SetupsModalContent
@@ -179,14 +176,12 @@ interface OptionsBatchModalContentProps {
   initialOptions: string[];
   label: string;
   placeholder: string;
-  
   errorLabel: string;
   onConfirm: (selected: string[]) => Promise<void>;
   onClose: () => void;
   onSaveOption: (option: string) => Promise<void>;
   plugin: JournalitPlugin;
 }
-
 
 const OptionsBatchModalContent: React.FC<OptionsBatchModalContentProps> = ({
   optionType,
@@ -322,7 +317,6 @@ class AddTagsModal extends JournalitModal {
   }
 }
 
-
 class AddMistakesModal extends JournalitModal {
   private mistakeOptions: string[];
   private onConfirm: (mistakes: string[]) => Promise<void>;
@@ -354,15 +348,12 @@ class AddMistakesModal extends JournalitModal {
     contentEl.empty();
     this.modalEl.addClass('journalit-modal');
 
-    
     contentEl.addClass('batch-action-modal');
 
-    
     this.container = contentEl.createDiv({
       cls: 'batch-action-modal-container',
     });
 
-    
     this.root = createRoot(this.container);
     this.root.render(
       <OptionsBatchModalContent
@@ -388,11 +379,109 @@ class AddMistakesModal extends JournalitModal {
   }
 }
 
+interface ReviewSkipActionProps {
+  app: App;
+  skippableCount: number;
+  skippedCount: number;
+  onSkipReview: () => Promise<void>;
+  onMarkUnreviewed: () => Promise<void>;
+  isSubmitting: boolean;
+  loadingAction: string | null;
+  onBusyChange: (action: string | null) => void;
+}
+
+function ReviewSkipAction({
+  app,
+  skippableCount,
+  skippedCount,
+  onSkipReview,
+  onMarkUnreviewed,
+  isSubmitting,
+  loadingAction,
+  onBusyChange,
+}: ReviewSkipActionProps) {
+  const run = async (
+    action: 'skip-review' | 'mark-unreviewed',
+    apply: () => Promise<void>
+  ) => {
+    try {
+      onBusyChange(action);
+      await apply();
+    } catch (error) {
+      console.error(`Error running ${action}:`, error);
+      notifyError(
+        t(
+          action === 'skip-review'
+            ? 'notice.error.skip-review'
+            : 'notice.error.mark-unreviewed'
+        ),
+        error
+      );
+    } finally {
+      onBusyChange(null);
+    }
+  };
+
+  const handleSkipReview = async () => {
+    const confirmed = await showConfirmationModal(app, {
+      title: tPlural(
+        'tradelog.batch.skip-review-confirm.title',
+        skippableCount
+      ),
+      message: [{ text: t('tradelog.batch.skip-review-confirm.message') }],
+      confirmLabel: t('tradelog.batch.skip-review.label'),
+      cancelLabel: t('button.cancel'),
+    });
+    if (confirmed) await run('skip-review', onSkipReview);
+  };
+
+  if (skippableCount === 0 && skippedCount > 0) {
+    return (
+      <Button
+        variant="secondary"
+        size="small"
+        className="batch-action-button"
+        onClick={() => void run('mark-unreviewed', onMarkUnreviewed)}
+        disabled={isSubmitting}
+        aria-label={t('tradelog.batch.mark-unreviewed.aria')}
+      >
+        <RotateCcw size={18} />
+        <span className="btn-label">
+          {loadingAction === 'mark-unreviewed'
+            ? t('tradelog.batch.marking-reviewed')
+            : t('tradelog.batch.mark-unreviewed.label')}
+        </span>
+      </Button>
+    );
+  }
+
+  return (
+    <Button
+      variant="secondary"
+      size="small"
+      className="batch-action-button"
+      onClick={() => void handleSkipReview()}
+      disabled={isSubmitting || skippableCount === 0}
+      aria-label={t('tradelog.batch.skip-review.aria')}
+    >
+      <CircleDotDashed size={18} />
+      <span className="btn-label">
+        {loadingAction === 'skip-review'
+          ? t('tradelog.batch.skipping-review')
+          : t('tradelog.batch.skip-review.label')}
+      </span>
+    </Button>
+  );
+}
 
 export const BatchActionToolbar = memo<BatchActionToolbarProps>(
   ({
     selectedCount,
+    skippableCount,
+    skippedCount,
     onMarkAsReviewed,
+    onSkipReview,
+    onMarkUnreviewed,
     onAddSetups,
     onAddTags,
     onAddMistakes,
@@ -412,7 +501,6 @@ export const BatchActionToolbar = memo<BatchActionToolbarProps>(
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [loadingAction, setLoadingAction] = useState<string | null>(null);
 
-    
     const handleSaveMistake = useCallback(
       async (option: string) => {
         try {
@@ -453,7 +541,6 @@ export const BatchActionToolbar = memo<BatchActionToolbarProps>(
       [plugin]
     );
 
-    
     const handleMarkAsReviewed = useCallback(async () => {
       try {
         setIsSubmitting(true);
@@ -461,16 +548,18 @@ export const BatchActionToolbar = memo<BatchActionToolbarProps>(
         await onMarkAsReviewed();
       } catch (error) {
         console.error('Error marking trades as reviewed:', error);
-        new Notice(
-          t('notice.error.mark-reviewed', { error: getErrorMessage(error) })
-        );
+        notifyError(t('notice.error.mark-reviewed'), error);
       } finally {
         setIsSubmitting(false);
         setLoadingAction(null);
       }
     }, [onMarkAsReviewed]);
 
-    
+    const setBusyAction = useCallback((action: string | null) => {
+      setIsSubmitting(action !== null);
+      setLoadingAction(action);
+    }, []);
+
     const handleAddSetups = useCallback(() => {
       const modal = new AddSetupsModal(
         app,
@@ -481,23 +570,18 @@ export const BatchActionToolbar = memo<BatchActionToolbarProps>(
             await onAddSetups(setups);
           } catch (error) {
             console.error('Error adding setups:', error);
-            new Notice(
-              t('notice.error.add-setups', { error: getErrorMessage(error) })
-            );
+            notifyError(t('notice.error.add-setups'), error);
           } finally {
             setIsSubmitting(false);
             setLoadingAction(null);
           }
         },
-        () => {
-          // intentional
-        },
+        () => {},
         plugin
       );
       modal.open();
     }, [app, onAddSetups, plugin]);
 
-    
     const handleAddMistakes = useCallback(() => {
       const modal = new AddMistakesModal(
         app,
@@ -509,17 +593,13 @@ export const BatchActionToolbar = memo<BatchActionToolbarProps>(
             await onAddMistakes(mistakes);
           } catch (error) {
             console.error('Error adding mistakes:', error);
-            new Notice(
-              t('notice.error.add-mistakes', { error: getErrorMessage(error) })
-            );
+            notifyError(t('notice.error.add-mistakes'), error);
           } finally {
             setIsSubmitting(false);
             setLoadingAction(null);
           }
         },
-        () => {
-          // intentional
-        },
+        () => {},
         handleSaveMistake,
         plugin
       );
@@ -537,24 +617,19 @@ export const BatchActionToolbar = memo<BatchActionToolbarProps>(
             await onAddTags(tags);
           } catch (error) {
             console.error('Error adding tags:', error);
-            new Notice(
-              t('notice.error.add-tags', { error: getErrorMessage(error) })
-            );
+            notifyError(t('notice.error.add-tags'), error);
           } finally {
             setIsSubmitting(false);
             setLoadingAction(null);
           }
         },
-        () => {
-          // intentional
-        },
+        () => {},
         handleSaveTag,
         plugin
       );
       modal.open();
     }, [app, tagOptions, onAddTags, handleSaveTag, plugin]);
 
-    
     const handleDuplicate = useCallback(async () => {
       try {
         setIsSubmitting(true);
@@ -562,16 +637,13 @@ export const BatchActionToolbar = memo<BatchActionToolbarProps>(
         await onDuplicate();
       } catch (error) {
         console.error('Error duplicating trades:', error);
-        new Notice(
-          t('notice.error.duplicate-trades', { error: getErrorMessage(error) })
-        );
+        notifyError(t('notice.error.duplicate-trades'), error);
       } finally {
         setIsSubmitting(false);
         setLoadingAction(null);
       }
     }, [onDuplicate]);
 
-    
     const handleDelete = useCallback(async () => {
       const confirmed = await showConfirmationModal(app, {
         title: t('tradelog.batch.delete-confirm.title'),
@@ -599,9 +671,7 @@ export const BatchActionToolbar = memo<BatchActionToolbarProps>(
         await onDelete();
       } catch (error) {
         console.error('Error deleting trades:', error);
-        new Notice(
-          t('notice.error.delete-trades', { error: getErrorMessage(error) })
-        );
+        notifyError(t('notice.error.delete-trades'), error);
       } finally {
         setIsSubmitting(false);
         setLoadingAction(null);
@@ -651,6 +721,17 @@ export const BatchActionToolbar = memo<BatchActionToolbarProps>(
               <span className="btn-label">{t('button.mark-reviewed')}</span>
             )}
           </Button>
+
+          <ReviewSkipAction
+            app={app}
+            skippableCount={skippableCount}
+            skippedCount={skippedCount}
+            onSkipReview={onSkipReview}
+            onMarkUnreviewed={onMarkUnreviewed}
+            isSubmitting={isSubmitting}
+            loadingAction={loadingAction}
+            onBusyChange={setBusyAction}
+          />
 
           <Button
             variant="secondary"

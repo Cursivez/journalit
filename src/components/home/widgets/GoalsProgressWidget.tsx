@@ -1,5 +1,3 @@
-
-
 import React, {
   memo,
   useCallback,
@@ -65,6 +63,7 @@ import {
   goalStanding,
   parseGoalSessionCount,
 } from './goalMetrics';
+import { Input } from '../../core/Input';
 
 interface GoalsProgressWidgetProps {
   plugin: JournalitPlugin;
@@ -79,7 +78,6 @@ interface GoalProgress {
   periodLabel: string;
   isComplete: boolean;
   direction: GoalDirection;
-  
   exceeded: boolean;
   trades: Trade[];
   scopeMismatch?: boolean;
@@ -190,7 +188,6 @@ const GOAL_PERIOD_LABEL_KEYS = {
 const isGoalType = (value: string): value is GoalType =>
   GOAL_TYPES.some((type) => type === value);
 
-
 const goalPeriodLabel = (
   config: Pick<GoalConfig, 'period' | 'sessionCount'>
 ): string => {
@@ -211,7 +208,6 @@ const goalPeriodLabel = (
   }
 };
 
-
 const goalValueKind = (config: GoalConfig): DisplayValueKind | null => {
   switch (config.type) {
     case 'pnl':
@@ -230,7 +226,6 @@ const goalValueKind = (config: GoalConfig): DisplayValueKind | null => {
 };
 
 type FormatValue = ReturnType<typeof useDisplayFormatter>['formatValue'];
-
 
 const formatGoalValue = (
   config: GoalConfig,
@@ -278,7 +273,6 @@ const formatGoalValue = (
       });
   }
 };
-
 
 const useGoalModel = (
   plugin: JournalitPlugin,
@@ -333,8 +327,6 @@ const useGoalModel = (
       ) {
         setSettingsVersion((prev) => prev + 1);
       }
-      
-      
       if (
         (payload?.section === 'home' || payload?.section === 'all') &&
         !existingConfig &&
@@ -348,7 +340,6 @@ const useGoalModel = (
 
   useEventBus('settings:changed', handleSettingsChanged);
 
-  
   const progress = useMemo((): GoalProgress | null => {
     if (!existingConfig || !dashboardData?.dashboardData?.trades) {
       return null;
@@ -374,8 +365,6 @@ const useGoalModel = (
     const scopeMismatch =
       Boolean(config.accountAware) && contextSelectedGoalAccounts.length === 0;
 
-    
-    
     let scopedTrades = trades;
     if (config.accountAware) {
       const explicitGoalAccountLookupKeys = new Set(
@@ -417,14 +406,11 @@ const useGoalModel = (
     });
     const currencyCode =
       dashboardData.dashboardData?.metrics.conversionBaseCurrency || currency;
-    
     const valueConfig =
       config.type === 'pnl' && rRiskAmount === undefined
         ? { ...config, useRMultiples: false }
         : config;
     const direction = goalDirectionOf(config);
-    
-    
     const standing = scopeMismatch
       ? { percentage: 0, isComplete: false, exceeded: false }
       : goalStanding(current, targetValue, direction);
@@ -464,7 +450,6 @@ const useGoalModel = (
   const usesAccountTargets =
     draft.accountAware && !(draft.goalType === 'pnl' && draft.useRMultiples);
   const periods = goalPeriodsFor(draft.goalType);
-  
   const draftPeriod = periods.includes(draft.period) ? draft.period : 'weekly';
   const sessionCount =
     draftPeriod === 'sessions'
@@ -487,7 +472,6 @@ const useGoalModel = (
         )
       : isValidGoalTarget(draft.goalType, parsedTarget));
 
-  
   const handleSave = useCallback(async () => {
     if (!canSave) return;
     const parsedAccountTargets: Record<string, number> = {};
@@ -566,7 +550,6 @@ const useGoalModel = (
     existingConfig,
   ]);
 
-  
   const getTargetLabel = (): string => {
     if (!existingConfig) return '';
     const configuredGoalAccounts = existingConfig.accountTargetAccounts ?? [];
@@ -605,7 +588,6 @@ const useGoalModel = (
 const getProgressClass = (progress: GoalProgress): string => {
   const { percentage, isComplete } = progress;
   if (progress.direction === 'atMost') {
-    
     if (progress.exceeded) return 'journalit-home-goals--critical';
     if (percentage >= 90) return 'journalit-home-goals--low';
     if (percentage >= 70) return 'journalit-home-goals--medium';
@@ -653,7 +635,6 @@ const goalTargetPlaceholder = (
   }
 };
 
-
 const GoalAccountTargetRows: React.FC<{
   accountNames: string[];
   accountTargets: Record<string, string>;
@@ -678,13 +659,13 @@ const GoalAccountTargetRows: React.FC<{
       {accountTargetAccounts.map((account) => (
         <div key={account} className="journalit-goal-form__account-row">
           <span className="journalit-goal-form__account-name">{account}</span>
-          <input
+          <Input
             type="number"
             value={accountTargets[account] ?? ''}
-            onChange={(e) =>
+            onChange={(nextValue: string) =>
               setAccountTargets({
                 ...accountTargets,
-                [account]: e.target.value,
+                [account]: nextValue,
               })
             }
             placeholder={placeholder}
@@ -744,10 +725,8 @@ type GoalModel = ReturnType<typeof useGoalModel>;
 
 type GoalDraftProps = Pick<GoalModel, 'draft' | 'updateDraft'>;
 
-
 const goalUsesRMultiples = (draft: GoalDraft): boolean =>
   draft.goalType === 'pnl' && draft.useRMultiples;
-
 
 const GoalAmountField: React.FC<
   GoalDraftProps & { accountNames: string[]; currency: string }
@@ -793,10 +772,10 @@ const GoalAmountField: React.FC<
         />
       ) : (
         <div className="journalit-goal-form__amount">
-          <input
+          <Input
             type="number"
             value={draft.target}
-            onChange={(e) => updateDraft('target', e.target.value)}
+            onChange={(nextValue: string) => updateDraft('target', nextValue)}
             placeholder={goalTargetPlaceholder(goalType, usesRMultiplesForPnl)}
             aria-label={amountLabel}
             className="journalit-home-goals__target-input"
@@ -810,13 +789,10 @@ const GoalAmountField: React.FC<
   );
 };
 
-
 const GoalFormOptions: React.FC<
   GoalDraftProps & { rMultiplesEnabled: boolean; hasAccounts: boolean }
 > = ({ draft, updateDraft, rMultiplesEnabled, hasAccounts }) => {
   const showAccountAware = !goalUsesRMultiples(draft) && hasAccounts;
-  
-  
   const showRToggle =
     draft.goalType === 'pnl' && (rMultiplesEnabled || draft.useRMultiples);
   if (!showAccountAware && !showRToggle) return null;
@@ -840,7 +816,6 @@ const GoalFormOptions: React.FC<
     </div>
   );
 };
-
 
 const GoalSettingModal: React.FC<{
   model: Pick<
@@ -964,13 +939,15 @@ const GoalSettingModal: React.FC<{
               {t('home.widget.goals-progress.field.last')}
             </label>
             <span className="journalit-goal-form__session-count">
-              <input
+              <Input
                 id={`${ids}-sessions`}
                 type="number"
                 min={1}
                 step={1}
                 value={draft.sessionCount}
-                onChange={(e) => updateDraft('sessionCount', e.target.value)}
+                onChange={(nextValue: string) =>
+                  updateDraft('sessionCount', nextValue)
+                }
                 className="journalit-home-goals__target-input"
               />
               {t('home.widget.goals-progress.field.sessions-unit')}
@@ -989,29 +966,21 @@ const GoalSettingModal: React.FC<{
   );
 };
 
-
 const GoalLoadingSkeleton: React.FC = () => (
   <div className="journalit-home-goals journalit-home-goals--loading">
-    
     <div className="journalit-home-goals__loading-header">
       <SkeletonText width="70px" height="11px" />
       <SkeletonBox width={12} height={12} borderRadius="3px" />
     </div>
 
-    
     <div className="journalit-home-goals__hero">
-      
       <SkeletonBox width={80} height={28} borderRadius="8px" />
-      
       <SkeletonText width="120px" height="12px" />
-      
       <SkeletonBox width="100%" height={8} borderRadius="4px" />
-      
       <SkeletonText width="90px" height="13px" />
     </div>
   </div>
 );
-
 
 const GoalEmptyState: React.FC<{
   onSetGoal: () => void;
@@ -1051,7 +1020,6 @@ const GoalScopeMismatchState: React.FC<{
   </button>
 );
 
-
 const isGoalMasked = (
   config: GoalConfig,
   shouldMask: (kind: DisplayValueKind) => boolean
@@ -1059,7 +1027,6 @@ const isGoalMasked = (
   const kind = goalValueKind(config);
   return kind !== null && shouldMask(kind);
 };
-
 
 const goalCompletionLabel = (progress: GoalProgress): string => {
   if (progress.direction === 'atMost') {
@@ -1075,7 +1042,6 @@ const goalCompletionLabel = (progress: GoalProgress): string => {
         percent: String(Math.floor(progress.percentage)),
       });
 };
-
 
 const GoalProgressDisplay: React.FC<{
   progress: GoalProgress;
@@ -1124,9 +1090,8 @@ const GoalProgressDisplay: React.FC<{
       className={`journalit-home-goals journalit-home-goals--active ${progressClass}`}
       aria-label={t('home.widget.goals-progress.aria.change-goal')}
     >
-      
       <div className="journalit-home-goals__display-header">
-        <div className="journalit-home-widget__eyebrow">
+        <div className="journalit-home-widget__eyebrow journalit-cap-label">
           {t(GOAL_HEADER_KEYS[progress.direction][existingConfig.type])}
           {showsConversionInfo && (
             <CurrencyConversionInfo
@@ -1141,13 +1106,17 @@ const GoalProgressDisplay: React.FC<{
           {progress.isComplete && !isSensitiveGoalMasked && (
             <div className="journalit-home-goals__complete">
               <Check size={12} />
-              {t('home.widget.goals-progress.goal-reached')}
+              <span className="journalit-cap-label">
+                {t('home.widget.goals-progress.goal-reached')}
+              </span>
             </div>
           )}
           {progress.exceeded && !isSensitiveGoalMasked && (
             <div className="journalit-home-goals__complete journalit-home-goals__complete--exceeded">
               <X size={12} />
-              {t('home.widget.goals-progress.limit-exceeded')}
+              <span className="journalit-cap-label">
+                {t('home.widget.goals-progress.limit-exceeded')}
+              </span>
             </div>
           )}
           <ChevronRight
@@ -1158,12 +1127,9 @@ const GoalProgressDisplay: React.FC<{
         </div>
       </div>
 
-      
       <div className="journalit-home-goals__hero">
-        
         <div className="journalit-home-goals__value">{progress.label}</div>
 
-        
         <div className="journalit-home-goals__target-context">
           {t(
             progress.direction === 'atMost'
@@ -1176,7 +1142,6 @@ const GoalProgressDisplay: React.FC<{
           )}
         </div>
 
-        
         <div className="journalit-home-goals__bar">
           <div
             className="journalit-home-goals__bar-fill"
@@ -1188,7 +1153,6 @@ const GoalProgressDisplay: React.FC<{
           />
         </div>
 
-        
         <div className="journalit-home-goals__percent">
           {progressPercentLabel}
         </div>
@@ -1208,10 +1172,8 @@ const GoalsProgressWidgetComponent: React.FC<GoalsProgressWidgetProps> = ({
   const [accountScopedDashboardState, dispatchAccountScopedDashboardData] =
     useReducer(accountScopedDashboardReducer, { data: null });
 
-  
   const existingConfig = plugin.settings.home?.goals?.[instanceId];
 
-  
   const defaultRiskAmount = plugin.settings.trade?.defaultRiskAmount;
   const [accountMetadataSnapshot, setAccountMetadataSnapshot] = useState(
     () => plugin.settings.account?.accountMetadata
@@ -1299,8 +1261,6 @@ const GoalsProgressWidgetComponent: React.FC<GoalsProgressWidgetProps> = ({
   const dashboardDataForGoal = accountScopedDashboardState.data
     ? { ...dashboardData, dashboardData: accountScopedDashboardState.data }
     : dashboardData;
-  
-  
   const currency = dashboardDataForGoal.dashboardData?.currency ?? liveCurrency;
 
   const model = useGoalModel(
@@ -1315,7 +1275,6 @@ const GoalsProgressWidgetComponent: React.FC<GoalsProgressWidgetProps> = ({
     accountContext
   );
 
-  
   if (model.showModal) {
     return (
       <GoalSettingModal
@@ -1329,17 +1288,14 @@ const GoalsProgressWidgetComponent: React.FC<GoalsProgressWidgetProps> = ({
     );
   }
 
-  
   if (existingConfig && !dashboardData?.dashboardData) {
     return <GoalLoadingSkeleton />;
   }
 
-  
   if (!model.progress) {
     return <GoalEmptyState onSetGoal={model.handleOpenModal} />;
   }
 
-  
   return (
     <GoalProgressDisplay
       progress={model.progress}

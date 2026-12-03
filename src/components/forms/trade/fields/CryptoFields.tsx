@@ -1,19 +1,13 @@
-
-
 import React from 'react';
 import { Input } from '../../../core/Input';
 import { TradeFormData, TradeFormValue, TradeFormErrors } from '../types';
 import { t } from '../../../../lang/helpers';
 
 interface CryptoFieldsProps {
-  
   data: Partial<TradeFormData>;
-  
   errors: TradeFormErrors;
-  
   onChange: (field: keyof TradeFormData, value: TradeFormValue) => void;
 }
-
 
 const CryptoFieldsComponent: React.FC<CryptoFieldsProps> = ({
   data,

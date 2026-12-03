@@ -1,6 +1,6 @@
 import React from 'react';
 import { AlertTriangle, BadgeCheck } from '../shared/icons/ObsidianIcon';
-import { CollapsibleSection } from '../shared/CollapsibleSection';
+import { Accordion } from '../shared/Accordion';
 import { t, tPlural } from '../../lang/helpers';
 import { formatLocalizedMonth } from '../../utils/localizedDateTime';
 import {
@@ -19,12 +19,14 @@ import type { SubscriptionTierRefreshStatus } from '../../services/backend/Subsc
 import {
   resolveBrokerImportRecovery,
   type BrokerImportRecovery,
+  type BrokerImportRecoveryContext,
 } from './brokerImportRecovery';
 import { BrokerImportRecoveryNotice } from './BrokerImportRecoveryNotice';
 import { formatTradeImportPreviewDateTime } from './tradeImportPreviewDate';
 import { workbookImageCountForImport } from '../../services/tradeImport/workbookImages';
 import { tradeImportClassificationLabel } from '../../services/tradeImport/classificationLabels';
 import { TradeImportProGate } from './TradeImportProGate';
+import { TradeImportFreeImportOffer } from './TradeImportFreeImportOffer';
 import { TradeImportPnlCell } from './TradeImportPnlCell';
 import { TradeImportDateOrderQuestion } from './TradeImportDateOrderQuestion';
 import {
@@ -33,6 +35,7 @@ import {
 } from './dateOrderQuestion';
 import type { BreakEvenRangeSettings } from '../../utils/breakEvenRange';
 import { Button } from '../ui/Button';
+import Checkbox from '../ui/Checkbox';
 
 interface GroupedTradeImportDiagnostic {
   affectedRowCount?: number;
@@ -43,7 +46,6 @@ interface GroupedTradeImportDiagnostic {
   rows: number[];
   severity: NonNullable<TradeImportDiagnostic['severity']>;
 }
-
 
 export interface TradeImportDiagnosticMappingActions {
   columnsForField: (field: string) => readonly string[];
@@ -90,7 +92,6 @@ function groupTradeImportDiagnostics(
     };
     const reportedCount = Math.max(1, diagnostic.count ?? 1);
 
-    
     const row = diagnostic.sheetRow ?? diagnostic.row;
     if (typeof row === 'number') {
       group.rows.set(row, Math.max(group.rows.get(row) ?? 0, reportedCount));
@@ -128,12 +129,10 @@ function diagnosticSeverityLabel(
   }
 }
 
-
 const MAP_FIELD_DIAGNOSTIC_CODES: ReadonlySet<string> = new Set([
   'missing_required_mapping',
   'pnl_requires_mapping',
 ]);
-
 
 const NO_COLUMN_FIX_DIAGNOSTIC_CODES: ReadonlySet<string> = new Set([
   'pnl_computed_currency_unverified',
@@ -148,8 +147,6 @@ const DiagnosticColumnFix: React.FC<{
   const columns = mappingActions.columnsForField(field);
   const mapFieldFix = MAP_FIELD_DIAGNOSTIC_CODES.has(code);
   if (columns.length === 0 && !mapFieldFix) return null;
-  
-  
   const dateFormatFix = DATE_FORMAT_DIAGNOSTIC_CODES.has(code);
   const required =
     dateFormatFix || mapFieldFix || mappingActions.isRequiredField(field);
@@ -160,8 +157,8 @@ const DiagnosticColumnFix: React.FC<{
           {t('trade-import.diagnostic.column', { columns: columns.join(', ') })}
         </span>
       )}
-      <button
-        type="button"
+      <Button
+        variant="link"
         className="journalit-trade-import-inline-link"
         onClick={() =>
           required
@@ -174,7 +171,7 @@ const DiagnosticColumnFix: React.FC<{
           : required
             ? t('trade-import.diagnostic.edit-mapping')
             : t('trade-import.diagnostic.unmap-column')}
-      </button>
+      </Button>
     </span>
   );
 };
@@ -189,11 +186,10 @@ export const TradeImportDiagnostics: React.FC<TradeImportDiagnosticsProps> = ({
   if (groupedDiagnostics.length === 0) return null;
 
   return (
-    <CollapsibleSection
-      title={t('trade-import.preview.diagnostics', {
-        count: String(groupedDiagnostics.length),
-      })}
-      defaultOpen={defaultOpen}
+    <Accordion
+      title={t('trade-import.preview.diagnostics')}
+      badge={groupedDiagnostics.length}
+      defaultExpanded={defaultOpen}
       className={className}
     >
       <ul className="journalit-trade-import-diagnostics">
@@ -233,7 +229,7 @@ export const TradeImportDiagnostics: React.FC<TradeImportDiagnosticsProps> = ({
           </li>
         ))}
       </ul>
-    </CollapsibleSection>
+    </Accordion>
   );
 };
 
@@ -261,14 +257,11 @@ function groupOtherAccountMatches(
   return Array.from(counts.values());
 }
 
-
 export const TradeImportOtherAccountNotice: React.FC<{
   classified: ClassifiedPreviewTrade[];
   className?: string;
-  
   localAccountNames: readonly string[];
   onImportIntoAccount: (accountName: string) => void;
-  
   onManageImports: () => void;
 }> = ({
   classified,
@@ -293,8 +286,8 @@ export const TradeImportOtherAccountNotice: React.FC<{
             <span className="journalit-trade-import-notice-actions">
               <span className="journalit-trade-import-notice-actions__row">
                 {switchableAccounts.has(group.accountDisplayName) && (
-                  <button
-                    type="button"
+                  <Button
+                    variant="link"
                     className="journalit-trade-import-inline-link"
                     onClick={() =>
                       onImportIntoAccount(group.accountDisplayName)
@@ -303,15 +296,15 @@ export const TradeImportOtherAccountNotice: React.FC<{
                     {t('trade-import.preview.other-account.import-instead', {
                       account: group.accountDisplayName,
                     })}
-                  </button>
+                  </Button>
                 )}
-                <button
-                  type="button"
+                <Button
+                  variant="link"
                   className="journalit-trade-import-inline-link"
                   onClick={onManageImports}
                 >
                   {t('trade-import.preview.other-account.undo-earlier')}
-                </button>
+                </Button>
               </span>
             </span>
           </span>
@@ -353,7 +346,6 @@ const WorkbookImageThumbnails: React.FC<{
   return (
     <span className="journalit-trade-import-thumbnails">
       {images.slice(0, MAX_ROW_THUMBNAILS).map((image) => {
-        
         const key = `${image.row}:${image.column ?? ''}:${image.path}`;
         const url = urls.get(image.path);
         return url ? (
@@ -396,7 +388,6 @@ const TradeImportPreviewTable: React.FC<{
     itemIds: readonly string[],
     importAnyway: boolean
   ) => void;
-  
   locked?: boolean;
   workbookImageUrls?: ReadonlyMap<string, string>;
 }> = ({
@@ -411,7 +402,6 @@ const TradeImportPreviewTable: React.FC<{
   workbookImageUrls = NO_IMAGE_URLS,
 }) => {
   if (rows.length === 0) return null;
-  
   const hasMessages = rows.some((item) => item.message);
   const hasImages = rows.some(
     (item) => (item.preview.embeddedImages?.length ?? 0) > 0
@@ -438,28 +428,23 @@ const TradeImportPreviewTable: React.FC<{
               <td>
                 {tradeImportClassificationLabel(item.classification)}
                 {onToggleImportAnyway && canImportTradeAnyway(item) && (
-                  <label className="journalit-trade-import-import-anyway">
-                    <input
-                      type="checkbox"
-                      checked={importAnywayItemIds?.has(item.itemId) ?? false}
-                      disabled={locked}
-                      aria-label={t('trade-import.preview.import-anyway-aria', {
-                        symbol: item.preview.symbol,
-                        date: formatTradeImportPreviewDateTime(
-                          item.preview.entryTime,
-                          dateFormat,
-                          use24HourTime
-                        ),
-                      })}
-                      onChange={(event) =>
-                        onToggleImportAnyway(
-                          [item.itemId],
-                          event.target.checked
-                        )
-                      }
-                    />
-                    <span>{t('trade-import.preview.import-anyway')}</span>
-                  </label>
+                  <Checkbox
+                    className="journalit-trade-import-import-anyway"
+                    checked={importAnywayItemIds?.has(item.itemId) ?? false}
+                    disabled={locked}
+                    ariaLabel={t('trade-import.preview.import-anyway-aria', {
+                      symbol: item.preview.symbol,
+                      date: formatTradeImportPreviewDateTime(
+                        item.preview.entryTime,
+                        dateFormat,
+                        use24HourTime
+                      ),
+                    })}
+                    onChange={(checked) =>
+                      onToggleImportAnyway([item.itemId], checked)
+                    }
+                    label={t('trade-import.preview.import-anyway')}
+                  />
                 )}
               </td>
               <td>{item.preview.symbol}</td>
@@ -498,46 +483,43 @@ const TradeImportPreviewTable: React.FC<{
 };
 
 interface TradeImportPreviewReviewProps {
-  
   accountCurrency: string | undefined;
   breakEven: BreakEvenRangeSettings;
   busy: boolean;
   canCommit: boolean;
   classified: ClassifiedPreviewTrade[];
   dateFormat: string;
-  
   entitlementStatus: SubscriptionTierRefreshStatus | null;
+  freeImportOffer: boolean;
   importCompleted: boolean;
+  importingAfterSignIn: boolean;
   isCheckingEntitlement: boolean;
   isRefreshingStatus: boolean;
-  
   localAccountNames: readonly string[];
-  
   mappingActions?: TradeImportDiagnosticMappingActions;
-  
   onChooseDateFormat?: (format: string) => void;
-  
   importAnywayItemIds?: ReadonlySet<string>;
   onToggleImportAnyway?: (
     itemIds: readonly string[],
     importAnyway: boolean
   ) => void;
-  
   workbookImageUrls?: ReadonlyMap<string, string>;
-  
   workbookImagesIncluded?: boolean;
   onToggleWorkbookImages?: (included: boolean) => void;
   onCancel: () => void;
   onChooseAnotherFile: () => void;
   onChangeSource: () => void;
-  
+  onImportAsSource: (source: string) => void;
+  recoveryContext: BrokerImportRecoveryContext;
   onManageImports: () => void;
   onConfirm: () => void;
-  
   onImportIntoAccount: (accountName: string) => void;
   onRefreshStatus: () => void;
+  onSignIn: () => void;
   onUpgrade: () => void;
   preview: TradeImportPreviewResponse;
+  signInRequired: boolean;
+  trialEligible: boolean;
   use24HourTime: boolean;
 }
 
@@ -603,7 +585,6 @@ function buildPreviewOverview(
   };
 }
 
-
 const TradeImportPreviewOutcome: React.FC<{
   preview: TradeImportPreviewResponse;
   overview: TradeImportPreviewOverview;
@@ -648,7 +629,6 @@ const TradeImportPreviewOutcome: React.FC<{
       {preview.outcome === 'failed' && (
         <>
           <p>{t('trade-import.preview.failed.message')}</p>
-          
           {preview.broker === 'MANUAL' && (
             <p>{t('trade-import.preview.failed.guidance')}</p>
           )}
@@ -657,17 +637,16 @@ const TradeImportPreviewOutcome: React.FC<{
       {preview.outcome === 'completed' && overview.importableCount === 0 && (
         <p>
           {t('trade-import.preview.no-eligible')}
-          
           {!hasOtherAccountMatches && (
             <>
               {' '}
-              <button
-                type="button"
+              <Button
+                variant="link"
                 className="journalit-trade-import-inline-link"
                 onClick={onManageImports}
               >
                 {t('trade-import.action.manage-imports')}
-              </button>
+              </Button>
             </>
           )}
         </p>
@@ -676,28 +655,22 @@ const TradeImportPreviewOutcome: React.FC<{
   </div>
 );
 
-
 const ImportAllAnywayToggle: React.FC<{
   itemIds: readonly string[];
   selected: ReadonlySet<string>;
   disabled: boolean;
   onToggle: (itemIds: readonly string[], importAnyway: boolean) => void;
 }> = ({ itemIds, selected, disabled, onToggle }) => (
-  <label className="journalit-trade-import-import-all-anyway">
-    <input
-      type="checkbox"
-      checked={itemIds.every((itemId) => selected.has(itemId))}
-      disabled={disabled}
-      onChange={(event) => onToggle(itemIds, event.target.checked)}
-    />
-    <span>
-      {t('trade-import.preview.import-all-anyway', {
-        count: String(itemIds.length),
-      })}
-    </span>
-  </label>
+  <Checkbox
+    className="journalit-trade-import-import-all-anyway"
+    checked={itemIds.every((itemId) => selected.has(itemId))}
+    disabled={disabled}
+    onChange={(checked) => onToggle(itemIds, checked)}
+    label={t('trade-import.preview.import-all-anyway', {
+      count: String(itemIds.length),
+    })}
+  />
 );
-
 
 const WorkbookImagesToggle: React.FC<{
   count: number;
@@ -706,19 +679,15 @@ const WorkbookImagesToggle: React.FC<{
   onToggle: (included: boolean) => void;
 }> = ({ count, included, disabled, onToggle }) =>
   count > 0 ? (
-    <label className="journalit-trade-import-workbook-images">
-      <input
-        type="checkbox"
-        checked={included}
-        disabled={disabled}
-        onChange={(event) => onToggle(event.target.checked)}
-      />
-      <span>
-        {t('trade-import.preview.include-screenshots', {
-          count: String(count),
-        })}
-      </span>
-    </label>
+    <Checkbox
+      className="journalit-trade-import-workbook-images"
+      checked={included}
+      disabled={disabled}
+      onChange={onToggle}
+      label={t('trade-import.preview.include-screenshots', {
+        count: String(count),
+      })}
+    />
   ) : null;
 
 export const TradeImportPreviewReview: React.FC<
@@ -730,8 +699,10 @@ export const TradeImportPreviewReview: React.FC<
       <TradeImportRecoveryReview
         recovery={recovery}
         diagnostics={props.preview.diagnostics}
+        context={props.recoveryContext}
         busy={props.busy || props.importCompleted}
         onChangeSource={props.onChangeSource}
+        onImportAsSource={props.onImportAsSource}
         onReviewHeader={props.onCancel}
         onChooseAnotherFile={props.onChooseAnotherFile}
       />
@@ -740,30 +711,40 @@ export const TradeImportPreviewReview: React.FC<
   return <TradeImportStandardPreviewReview {...props} />;
 };
 
-
 export function TradeImportRecoveryReview({
   recovery,
   diagnostics,
+  context,
   busy,
   onChangeSource,
+  onImportAsSource,
   onReviewHeader,
   onChooseAnotherFile,
 }: {
   recovery: BrokerImportRecovery;
   diagnostics: TradeImportDiagnostic[];
+  context: BrokerImportRecoveryContext;
   busy: boolean;
   onChangeSource: () => void;
+  onImportAsSource: (source: string) => void;
   onReviewHeader?: () => void;
   onChooseAnotherFile: () => void;
 }) {
+  const { switchToSource } = recovery;
   return (
     <>
       <BrokerImportRecoveryNotice
-        {...recovery.getNoticeProps(diagnostics)}
+        {...recovery.getNoticeProps(diagnostics, context)}
         className="journalit-trade-import-outcome journalit-trade-import-outcome--failed"
         disabled={busy}
         iconSize={20}
-        onSwitchSource={recovery.canChangeSource ? onChangeSource : undefined}
+        onSwitchSource={
+          switchToSource
+            ? () => onImportAsSource(switchToSource(diagnostics, context))
+            : recovery.canChangeSource
+              ? onChangeSource
+              : undefined
+        }
       />
       <TradeImportDiagnostics
         diagnostics={diagnostics.filter(
@@ -808,7 +789,6 @@ const isEntitlementUnverified = (
   entitlementStatus === null ||
   entitlementStatus === 'unverified';
 
-
 const showsFreeTierPreview = ({
   canCommit,
   isCheckingEntitlement,
@@ -827,6 +807,11 @@ const showsFreeTierPreview = ({
   entitlementStatus === 'free' &&
   preview.outcome !== 'failed' &&
   overview.importableCount > 0;
+
+const showsFreeImportOffer = (
+  freeImportOffer: boolean,
+  preview: TradeImportPreviewResponse
+): boolean => freeImportOffer && preview.outcome !== 'failed';
 
 function isConfirmDisabled({
   busy,
@@ -850,8 +835,6 @@ function isConfirmDisabled({
   if (busy || isCheckingEntitlement || isRefreshingStatus || importCompleted)
     return true;
   if (preview.outcome === 'failed') return true;
-  
-  
   return (
     overview.importableCount < 1 &&
     (canCommit || importAnywayCandidateCount === 0)
@@ -880,22 +863,37 @@ function PartialPreviewNotice({
   );
 }
 
-
 function previewConfirmAction({
   canCommit,
   entitlementIsUnverified,
   importableCount,
+  importingAfterSignIn,
   onConfirm,
   onRefreshStatus,
+  onSignIn,
   onUpgrade,
+  signInRequired,
 }: {
   canCommit: boolean;
   entitlementIsUnverified: boolean;
   importableCount: number;
+  importingAfterSignIn: boolean;
   onConfirm: () => void;
   onRefreshStatus: () => void;
+  onSignIn: () => void;
   onUpgrade: () => void;
+  signInRequired: boolean;
 }): { onClick: () => void; label: string } {
+  if (importingAfterSignIn)
+    return {
+      onClick: () => undefined,
+      label: tPlural('trade-import.action.importing-count', importableCount),
+    };
+  if (signInRequired)
+    return {
+      onClick: onSignIn,
+      label: tPlural('trade-import.action.sign-in-to-import', importableCount),
+    };
   if (canCommit)
     return { onClick: onConfirm, label: t('trade-import.action.confirm') };
   if (entitlementIsUnverified)
@@ -911,20 +909,117 @@ function previewConfirmAction({
 
 function PreviewConfirmButton({
   disabled,
+  className,
   ...actionInput
-}: Parameters<typeof previewConfirmAction>[0] & { disabled: boolean }) {
+}: Parameters<typeof previewConfirmAction>[0] & {
+  disabled: boolean;
+  className?: string;
+}) {
   const action = previewConfirmAction(actionInput);
   return (
     <Button
       variant="primary"
       size="small"
-      className="journalit-trade-import-confirm-button"
+      className={
+        className
+          ? `journalit-trade-import-confirm-button ${className}`
+          : 'journalit-trade-import-confirm-button'
+      }
       disabled={disabled}
       onClick={action.onClick}
     >
       {action.label}
     </Button>
   );
+}
+
+function previewImportActions({
+  busy,
+  canCommit,
+  entitlementStatus,
+  freeImportOffer,
+  importAnywayCandidateCount,
+  importCompleted,
+  importingAfterSignIn,
+  isCheckingEntitlement,
+  isRefreshingStatus,
+  onConfirm,
+  onRefreshStatus,
+  onSignIn,
+  onUpgrade,
+  overview,
+  preview,
+  signInRequired,
+}: Pick<
+  TradeImportPreviewReviewProps,
+  | 'busy'
+  | 'canCommit'
+  | 'entitlementStatus'
+  | 'freeImportOffer'
+  | 'importCompleted'
+  | 'importingAfterSignIn'
+  | 'isCheckingEntitlement'
+  | 'isRefreshingStatus'
+  | 'onConfirm'
+  | 'onRefreshStatus'
+  | 'onSignIn'
+  | 'onUpgrade'
+  | 'preview'
+  | 'signInRequired'
+> & {
+  importAnywayCandidateCount: number;
+  overview: TradeImportPreviewOverview;
+}): {
+  showsOffer: boolean;
+  banner: React.ReactNode;
+  bottom: React.ReactNode;
+} {
+  const buttonProps = {
+    canCommit,
+    entitlementIsUnverified: isEntitlementUnverified(
+      isCheckingEntitlement,
+      entitlementStatus
+    ),
+    importableCount: overview.importableCount,
+    importingAfterSignIn,
+    disabled:
+      importingAfterSignIn ||
+      isConfirmDisabled({
+        busy,
+        isCheckingEntitlement,
+        isRefreshingStatus,
+        importCompleted,
+        preview,
+        overview,
+        canCommit,
+        importAnywayCandidateCount,
+      }),
+    onConfirm,
+    onRefreshStatus,
+    onSignIn,
+    onUpgrade,
+    signInRequired,
+  };
+  const showsOffer = showsFreeImportOffer(freeImportOffer, preview);
+  if (showsOffer && (signInRequired || importingAfterSignIn))
+    return {
+      showsOffer,
+      banner: (
+        <PreviewConfirmButton
+          {...buttonProps}
+          className="journalit-trade-import-sync-suggestion__action"
+        />
+      ),
+      bottom: null,
+    };
+  return {
+    showsOffer,
+    banner: undefined,
+    bottom:
+      canCommit || preview.outcome !== 'failed' ? (
+        <PreviewConfirmButton {...buttonProps} />
+      ) : null,
+  };
 }
 
 const TradeImportStandardPreviewReview: React.FC<
@@ -937,7 +1032,9 @@ const TradeImportStandardPreviewReview: React.FC<
   classified,
   dateFormat,
   entitlementStatus,
+  freeImportOffer,
   importCompleted,
+  importingAfterSignIn,
   isCheckingEntitlement,
   isRefreshingStatus,
   localAccountNames,
@@ -953,8 +1050,11 @@ const TradeImportStandardPreviewReview: React.FC<
   onConfirm,
   onImportIntoAccount,
   onRefreshStatus,
+  onSignIn,
   onUpgrade,
   preview,
+  signInRequired,
+  trialEligible,
   use24HourTime,
 }) => {
   const timeZone = getTradeImportTimeZone();
@@ -963,8 +1063,6 @@ const TradeImportStandardPreviewReview: React.FC<
     [classified, importAnywayItemIds, timeZone]
   );
   const visibleClassified = classified.slice(0, MAX_RENDERED_PREVIEW_ROWS);
-  
-  
   const importAnywayCandidateIds = React.useMemo(
     () =>
       classified.flatMap((item) =>
@@ -980,7 +1078,6 @@ const TradeImportStandardPreviewReview: React.FC<
     classified,
     importAnywayItemIds
   );
-  
   const dateOrderDiagnostic = preview.diagnostics.find(
     (diagnostic) =>
       DATE_ORDER_DIAGNOSTIC_CODES.has(diagnostic.code) &&
@@ -1005,6 +1102,7 @@ const TradeImportStandardPreviewReview: React.FC<
           isRefreshingStatus={isRefreshingStatus}
           onRefreshStatus={onRefreshStatus}
           onUpgrade={onUpgrade}
+          trialEligible={trialEligible}
         />
 
         <div className="journalit-trade-import-preview-counts journalit-trade-import-preview-counts--inline">
@@ -1063,8 +1161,29 @@ const TradeImportStandardPreviewReview: React.FC<
   }
 
   const locked = busy || importCompleted;
+  const importActions = previewImportActions({
+    busy,
+    canCommit,
+    entitlementStatus,
+    freeImportOffer,
+    importAnywayCandidateCount: importAnywayCandidateIds.length,
+    importCompleted,
+    importingAfterSignIn,
+    isCheckingEntitlement,
+    isRefreshingStatus,
+    onConfirm,
+    onRefreshStatus,
+    onSignIn,
+    onUpgrade,
+    overview,
+    preview,
+    signInRequired,
+  });
   return (
     <>
+      {importActions.showsOffer && (
+        <TradeImportFreeImportOffer action={importActions.banner} />
+      )}
       <TradeImportPreviewOutcome
         preview={preview}
         overview={overview}
@@ -1139,29 +1258,7 @@ const TradeImportStandardPreviewReview: React.FC<
         >
           {t('trade-import.action.cancel-preview')}
         </Button>
-        {(canCommit || preview.outcome !== 'failed') && (
-          <PreviewConfirmButton
-            canCommit={canCommit}
-            entitlementIsUnverified={isEntitlementUnverified(
-              isCheckingEntitlement,
-              entitlementStatus
-            )}
-            importableCount={overview.importableCount}
-            disabled={isConfirmDisabled({
-              busy,
-              isCheckingEntitlement,
-              isRefreshingStatus,
-              importCompleted,
-              preview,
-              overview,
-              canCommit,
-              importAnywayCandidateCount: importAnywayCandidateIds.length,
-            })}
-            onConfirm={onConfirm}
-            onRefreshStatus={onRefreshStatus}
-            onUpgrade={onUpgrade}
-          />
-        )}
+        {importActions.bottom}
       </div>
     </>
   );

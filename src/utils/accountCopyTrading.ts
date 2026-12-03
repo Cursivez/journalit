@@ -177,17 +177,14 @@ export function isCopyTradingBaseEligible(
   );
 }
 
-
 type CopyTradingRequest =
   | { readonly enabled: false }
   | {
       readonly enabled: true;
       readonly baseAccount: string;
       readonly multiplier: number;
-      
       readonly startDate: Date | null;
     };
-
 
 export function nextCopyTradingPeriods(
   current: readonly CopyTradingPeriod[],

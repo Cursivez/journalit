@@ -1,11 +1,12 @@
 import type { TakeProfitTarget } from '../../../components/forms/trade/types';
+import { readTradeReviewState } from '../../trade/core/TradeReviewState';
 import { isTradeExecutionOwnedBySync } from './tradeExecutionOwnership';
 import type { TFile } from 'obsidian';
 import type JournalitPlugin from '../../../main';
 import type { CustomFieldDefinition } from '../../../types/customFields';
 import { CustomFieldType } from '../../../types/customFields';
 
-import { classifyPnLWithBreakEvenSettings } from '../../../utils/breakEvenRange';
+import { classifyTradePnL } from '../../../utils/breakEvenRange';
 import { createTickerMatcher } from '../../../utils/tickerMatching';
 import {
   getEffectivePnL,
@@ -48,7 +49,8 @@ import {
 import type { ImageGalleryService } from '../../imageGallery/ImageGalleryService';
 import type { SetupService } from '../../setup/SetupService';
 import type { Setup } from '../../setup/types';
-import { normalizeSetupKey } from '../../setup/setupIdentity';
+import { normalizeEntityKey } from '../../noteEntity/entityKey';
+import { mistakeMatchKey } from '../../mistake/mistakeNameMatching';
 import { normalizeTradeAccountIdentity } from '../../trade/core/TradeAccountIdentity';
 import { getTradeMarketSide } from '../../trade/core/TradeDirection';
 import { normalizeTradeExecution } from '../../trade/core/TradeExecutionNormalization';
@@ -57,9 +59,20 @@ import {
   type StopLossTarget,
 } from '../../trade/core/StopLossTargets';
 import { parseTakeProfitTargets } from '../../trade/core/TakeProfitTargets';
-import type { TradeService } from '../../trade/TradeService';
+import { planStatusToWire } from './planWire';
+import {
+  TRADE_PLAN_LINK_KEY,
+  type PlannedTradeService,
+} from '../../plannedTrade/PlannedTradeService';
+import {
+  type PlanStatus,
+  type PlannedTrade,
+} from '../../plannedTrade/plannedTradeModel';
 import type { AgentEntityIdentityService } from '../identity/AgentEntityIdentityService';
-import type { AgentTradeIdentityService } from '../identity/AgentTradeIdentityService';
+import type {
+  AgentTradeIdentityRecord,
+  AgentTradeIdentityService,
+} from '../identity/AgentTradeIdentityService';
 import type {
   QueryTradesRequest,
   TradeFilters,
@@ -70,7 +83,7 @@ const INVALID_REQUEST_MESSAGE = 'Invalid query trades request.';
 const LIMIT_EXCEEDED_MESSAGE = 'Trade query limit exceeded.';
 const ABORTED_MESSAGE = 'Agent operation aborted';
 
-type TradeType = 'regular' | 'missed' | 'backtest';
+type TradeType = 'regular' | 'missed' | 'backtest' | 'planned';
 type Direction = 'long' | 'short';
 type AssetType = 'stock' | 'futures' | 'forex' | 'crypto' | 'options' | 'cfd';
 const ASSET_TYPES: ReadonlySet<string> = new Set<AssetType>([
@@ -144,6 +157,7 @@ export interface AgentTradeReadRecord {
   readonly tags: readonly string[];
   readonly mistakes: readonly string[];
   readonly reviewed: boolean;
+  readonly reviewSkipped: boolean;
   
   readonly rating?: TradeRating;
   
@@ -151,6 +165,27 @@ export interface AgentTradeReadRecord {
   readonly customFields: Readonly<Record<string, CustomFieldValue>>;
   
   readonly details: AgentTradeDetails;
+  readonly planTradeId?: string;
+  readonly plan?: AgentPlanReadFields;
+}
+
+interface AgentPlanReadFields {
+  readonly status: PlanStatus;
+  readonly date: string;
+  readonly trigger?: string;
+  readonly plannedEntry?: number;
+  readonly plannedSize?: number;
+  readonly linkedTradeIds: readonly string[];
+}
+
+type PlanReader = Pick<
+  PlannedTradeService,
+  'getAgentPlans' | 'getPlanFile' | 'getLinkedTrades' | 'resolvePlanLink'
+>;
+
+interface PlanContext {
+  readonly plans: PlanReader;
+  readonly tradeIdByPath: ReadonlyMap<string, string>;
 }
 
 
@@ -424,9 +459,8 @@ interface AgentTradeReadDependencies {
   plugin: Pick<JournalitPlugin, 'settings'>;
   tradeIdentityService: Pick<
     AgentTradeIdentityService,
-    'listTradeIdentitiesStrict' | 'resolveTradeId'
+    'listTradeIdentitiesStrict' | 'resolveTradeId' | 'readTradeSource'
   >;
-  tradeService: Pick<TradeService, 'getTradeData'>;
   entityIdentityService: Pick<
     AgentEntityIdentityService,
     'getOrCreateAccountId' | 'getOrCreateSetupId'
@@ -439,7 +473,7 @@ interface AgentTradeReadDependencies {
   weeklyReviewService: Pick<WeeklyReviewService, 'getMarketBiasForWeek'>;
   customFieldsService: Pick<CustomFieldsService, 'getField' | 'getFields'>;
   getImageGalleryService: () => Pick<ImageGalleryService, 'getAllGalleryItems'>;
-  readFrontmatter: (file: TFile) => Promise<Readonly<Record<string, unknown>>>;
+  getPlannedTradeService: () => Promise<PlanReader>;
 }
 
 interface MaterializedRecord {
@@ -447,6 +481,7 @@ interface MaterializedRecord {
   source: Record<string, unknown>;
   accountNames: string[];
   setupNames: string[];
+  plan?: PlannedTrade;
 }
 
 type SortEntry = NonNullable<QueryTradesRequest['sort']>[number];
@@ -606,7 +641,7 @@ function normalizedSourceArray(value: unknown): string[] {
   return Array.isArray(value) ? normalizedStrings(value) : [];
 }
 
-function normalizedMediaSources(value: unknown): string[] {
+function orderedSourceStrings(value: unknown): string[] {
   if (!Array.isArray(value)) return [];
   const result: string[] = [];
   for (const item of value) {
@@ -712,24 +747,20 @@ function effectivePnl(source: Record<string, unknown>): number | undefined {
   return Number.isFinite(value) ? value : undefined;
 }
 
-function defineInternalProperties(
-  record: Omit<AgentTradeReadRecord, 'file' | 'mediaPaths'>,
-  file: TFile,
-  mediaPaths: readonly string[]
+function hideInternalProperties(
+  record: AgentTradeReadRecord
 ): AgentTradeReadRecord {
   Object.defineProperty(record, 'file', {
-    value: file,
     enumerable: false,
     configurable: false,
     writable: false,
   });
   Object.defineProperty(record, 'mediaPaths', {
-    value: Object.freeze([...mediaPaths]),
     enumerable: false,
     configurable: false,
     writable: false,
   });
-  return record as AgentTradeReadRecord;
+  return record;
 }
 
 function normalizeComparableScalar(
@@ -973,8 +1004,8 @@ function compareBySort(
   switch (sort.field) {
     case 'entry_time':
       return compareOptional(
-        left.entryTime,
-        right.entryTime,
+        recordTime(left),
+        recordTime(right),
         sort.direction,
         (a, b) => a.getTime() - b.getTime()
       );
@@ -1017,6 +1048,138 @@ function compareBySort(
   }
 }
 
+function materializePlan(
+  plan: PlannedTrade,
+  plans: PlanReader
+): MaterializedRecord | null {
+  const file = plans.getPlanFile(plan.path);
+  if (!file || !plan.tradeId) return null;
+  const source: Record<string, unknown> = {
+    path: plan.path,
+    instrument: plan.instrument,
+    direction: plan.direction,
+    stopLosses: plan.stopLosses,
+    takeProfits: plan.takeProfits,
+    tags: plan.tags,
+    images: plan.images,
+  };
+  for (const key of [
+    'assetType',
+    'currency',
+    'dollarPerPoint',
+    'tickSize',
+    'tickValue',
+    'contractSize',
+    'lotSize',
+    'pipValue',
+    'pipSize',
+  ] as const) {
+    if (plan[key] !== undefined) source[key] = plan[key];
+  }
+  return {
+    identity: {
+      file,
+      tradeId: plan.tradeId,
+      tradeType: 'planned',
+      ...(plan.tradeRevision === undefined
+        ? {}
+        : { tradeRevision: plan.tradeRevision }),
+    },
+    source,
+    accountNames: [...plan.account],
+    setupNames: [...plan.setup],
+    plan,
+  };
+}
+
+function planReadFields(
+  plan: PlannedTrade,
+  { plans, tradeIdByPath }: PlanContext
+): AgentPlanReadFields {
+  const linkedTradeIds = plans.getLinkedTrades(plan.path).flatMap((trade) => {
+    const id = tradeIdByPath.get(trade.path);
+    return id ? [id] : [];
+  });
+  return {
+    status: plan.status,
+    date: plan.date,
+    ...(plan.trigger ? { trigger: plan.trigger } : {}),
+    ...(plan.entryPrice === undefined ? {} : { plannedEntry: plan.entryPrice }),
+    ...(plan.positionSize === undefined
+      ? {}
+      : { plannedSize: plan.positionSize }),
+    linkedTradeIds: [...new Set(linkedTradeIds)].sort(compareStrings),
+  };
+}
+
+function planExecutionStatus(status: PlanStatus): ExecutionStatus {
+  return status === 'open'
+    ? 'open'
+    : status === 'cancelled'
+      ? 'cancelled'
+      : 'closed';
+}
+
+function startOfPlanDay(day: string): Date {
+  const [year, month, date] = day.split('-').map(Number);
+  return new Date(year, month - 1, date);
+}
+
+function isPlanInRange(
+  plan: AgentPlanReadFields,
+  from: Date | undefined,
+  to: Date | undefined
+): boolean {
+  const start = startOfPlanDay(plan.date);
+  const end = startOfPlanDay(plan.date);
+  end.setDate(end.getDate() + 1);
+  return !(from && end <= from) && !(to && start > to);
+}
+
+function isRequestedType(
+  record: AgentTradeReadRecord,
+  tradeTypes: readonly TradeType[] | undefined
+): boolean {
+  return !tradeTypes?.length || tradeTypes.includes(record.tradeType);
+}
+
+export function selectRecentRecords(
+  candidates: readonly AgentTradeReadRecord[],
+  tradeTypes: readonly TradeType[] | undefined,
+  period: RecentPeriod,
+  plugin: Pick<JournalitPlugin, 'settings'>
+): AgentTradeReadRecord[] {
+  const matched = candidates.filter((record) =>
+    isRequestedType(record, tradeTypes)
+  );
+  const trades = matched.filter((record) => !record.plan);
+  if (trades.length === matched.length) {
+    return selectRecentPeriodRecords(trades, period, plugin).records;
+  }
+  const plansOnly =
+    !!tradeTypes?.length && !tradeTypes.some((type) => type !== 'planned');
+  const { records: inWindow, range } = selectRecentPeriodRecords(
+    plansOnly ? candidates.filter((record) => !record.plan) : trades,
+    period,
+    plugin
+  );
+  const recent = plansOnly ? [] : inWindow;
+  const plans = range
+    ? matched.filter(
+        (record) =>
+          record.plan && isPlanInRange(record.plan, range.from, range.to)
+      )
+    : [];
+  return [...recent, ...plans];
+}
+
+function recordTime(record: AgentTradeReadRecord): Date | undefined {
+  return (
+    record.entryTime ??
+    (record.plan ? startOfPlanDay(record.plan.date) : undefined)
+  );
+}
+
 export class AgentTradeReadService {
   constructor(private readonly dependencies: AgentTradeReadDependencies) {}
 
@@ -1030,33 +1193,34 @@ export class AgentTradeReadService {
     throwIfAborted(signal, 'fixed');
     const compiled = this.compileRequest(request);
     const identities =
-      (await this.dependencies.tradeIdentityService.listTradeIdentitiesStrict()) as readonly TradeIdentityRecord[];
+      await this.dependencies.tradeIdentityService.listTradeIdentitiesStrict();
     throwIfAborted(signal, 'fixed');
     if (identities.length > MAX_IDENTITY_COUNT) {
       throw new AgentTradeReadError('limit_exceeded');
-    }
-
-    const coreRows = await this.dependencies.tradeService.getTradeData({
-      fresh: true,
-    });
-    throwIfAborted(signal, 'fixed');
-    const rowsByPath = new Map<string, Record<string, unknown>>();
-    for (const row of coreRows) {
-      const path = normalizedString(row.path);
-      if (path && !rowsByPath.has(path)) rowsByPath.set(path, row);
     }
 
     const materialized: MaterializedRecord[] = [];
     for (const identity of identities) {
       throwIfAborted(signal, 'fixed');
       materialized.push(
-        await this.materializeIdentity(identity, rowsByPath, signal, 'fixed')
+        await this.materializeIdentity(identity, signal, 'fixed')
       );
+    }
+    const planContext = await this.planContext(identities);
+    throwIfAborted(signal, 'fixed');
+    if (request.filters?.trade_types?.includes('planned')) {
+      const tradeIds = new Set(identities.map((identity) => identity.tradeId));
+      for (const [tradeId, plan] of planContext.plans.getAgentPlans()) {
+        if (tradeIds.has(tradeId)) continue;
+        const item = materializePlan(plan, planContext.plans);
+        if (item) materialized.push(item);
+      }
     }
 
     const records = await this.projectMaterialized(
       materialized,
       compiled.customFields,
+      planContext,
       signal,
       'fixed'
     );
@@ -1079,31 +1243,16 @@ export class AgentTradeReadService {
     const identity =
       await this.dependencies.tradeIdentityService.resolveTradeId(tradeId);
     throwIfAborted(signal, 'exact');
-    if (!identity) return null;
+    if (!identity) return this.readPlanByTradeId(tradeId, signal);
 
-    let rowsByPath: ReadonlyMap<string, Record<string, unknown>> | undefined;
-    if (identity.tradeType !== 'missed') {
-      const coreRows = await this.dependencies.tradeService.getTradeData({
-        fresh: true,
-      });
-      throwIfAborted(signal, 'exact');
-      const rows = new Map<string, Record<string, unknown>>();
-      for (const row of coreRows) {
-        const path = normalizedString(row.path);
-        if (path && !rows.has(path)) rows.set(path, row);
-      }
-      rowsByPath = rows;
-    }
-
-    const materialized = await this.materializeIdentity(
-      identity,
-      rowsByPath,
-      signal,
-      'exact'
-    );
+    const [materialized, planContext] = await Promise.all([
+      this.materializeIdentity(identity, signal, 'exact'),
+      this.planContext([]),
+    ]);
     const records = await this.projectMaterialized(
       [materialized],
       this.dependencies.customFieldsService.getFields(),
+      planContext,
       signal,
       'exact'
     );
@@ -1111,33 +1260,59 @@ export class AgentTradeReadService {
     return records[0];
   }
 
+  private async readPlanByTradeId(
+    tradeId: string,
+    signal: AbortSignal | undefined
+  ): Promise<AgentTradeReadRecord | null> {
+    const identities =
+      await this.dependencies.tradeIdentityService.listTradeIdentitiesStrict();
+    throwIfAborted(signal, 'exact');
+    const planContext = await this.planContext(identities);
+    const plan = planContext.plans.getAgentPlans().get(tradeId);
+    const item = plan ? materializePlan(plan, planContext.plans) : null;
+    if (!item) return null;
+    const records = await this.projectMaterialized(
+      [item],
+      this.dependencies.customFieldsService.getFields(),
+      planContext,
+      signal,
+      'exact'
+    );
+    throwIfAborted(signal, 'exact');
+    return records[0];
+  }
+
+  private async planContext(
+    identities: readonly TradeIdentityRecord[]
+  ): Promise<PlanContext> {
+    const plans = await this.dependencies.getPlannedTradeService();
+    const tradeIdByPath = new Map<string, string>();
+    for (const identity of identities) {
+      if (identity.tradeType !== 'backtest') {
+        tradeIdByPath.set(identity.file.path, identity.tradeId);
+      }
+    }
+    return { plans, tradeIdByPath };
+  }
+
   private async materializeIdentity(
-    identity: TradeIdentityRecord,
-    rowsByPath: ReadonlyMap<string, Record<string, unknown>> | undefined,
+    identity: AgentTradeIdentityRecord,
     signal: AbortSignal | undefined,
     abortMode: AbortMode
   ): Promise<MaterializedRecord> {
-    let source: Record<string, unknown>;
-    if (identity.tradeType === 'missed') {
-      const frontmatter = await this.dependencies.readFrontmatter(
-        identity.file
+    const source =
+      await this.dependencies.tradeIdentityService.readTradeSource(identity);
+    throwIfAborted(signal, abortMode);
+    if (!source) {
+      throw new Error(
+        `Trade read model has no row for "${identity.file.path}"`
       );
-      throwIfAborted(signal, abortMode);
-      source = {
-        ...frontmatter,
-        path: identity.file.path,
-        isMissedTrade: true,
-      };
-    } else {
-      const row = rowsByPath?.get(identity.file.path);
-      if (!row) throw new Error('Trade read model is incomplete');
-      source = row;
     }
     return {
       identity,
       source,
       accountNames: normalizeTradeAccountIdentity(source).accountNames,
-      setupNames: normalizedSourceArray(source.setup),
+      setupNames: [...new Set(orderedSourceStrings(source.setup))],
     };
   }
 
@@ -1157,6 +1332,7 @@ export class AgentTradeReadService {
   private async projectMaterialized(
     materialized: readonly MaterializedRecord[],
     customFields: readonly CustomFieldDefinition[],
+    planContext: PlanContext,
     signal: AbortSignal | undefined,
     abortMode: AbortMode
   ): Promise<AgentTradeReadRecord[]> {
@@ -1184,7 +1360,8 @@ export class AgentTradeReadService {
         accountIdsByName,
         setupIdsByKey,
         customFields,
-        resolveBias
+        resolveBias,
+        planContext
       )
     );
     throwIfAborted(signal, abortMode);
@@ -1288,7 +1465,7 @@ export class AgentTradeReadService {
     const candidatesByKey = new Map<string, Setup[]>();
     const ambiguousKeys = new Set<string>();
     for (const setup of setups) {
-      const key = normalizeSetupKey(setup.name);
+      const key = normalizeEntityKey(setup.name);
       const candidates = candidatesByKey.get(key) ?? [];
       candidates.push(setup);
       candidatesByKey.set(key, candidates);
@@ -1304,7 +1481,7 @@ export class AgentTradeReadService {
       records.flatMap((record) => record.setupNames)
     );
     for (const name of names) {
-      const key = normalizeSetupKey(name);
+      const key = normalizeEntityKey(name);
       if (result.has(key) || ambiguousKeys.has(key)) continue;
       throwIfAborted(signal, abortMode);
       const id =
@@ -1320,7 +1497,8 @@ export class AgentTradeReadService {
     accountIdsByName: ReadonlyMap<string, string>,
     setupIdsByKey: ReadonlyMap<string, string>,
     fields: readonly CustomFieldDefinition[],
-    resolveBias: TradeMarketBiasResolver
+    resolveBias: TradeMarketBiasResolver,
+    planContext: PlanContext
   ): AgentTradeReadRecord {
     const { source, identity } = item;
     const execution = normalizeTradeExecution(source, {
@@ -1333,10 +1511,11 @@ export class AgentTradeReadService {
       frontmatterNumber(source.breakEvenAccountCurrentBalance);
     const outcomeValue =
       status === 'closed' && pnl !== undefined
-        ? classifyPnLWithBreakEvenSettings(
+        ? classifyTradePnL(
             pnl,
             this.dependencies.plugin.settings.trade,
-            balance
+            balance,
+            source
           )
         : undefined;
     const volume = getTotalEntrySize({
@@ -1348,7 +1527,7 @@ export class AgentTradeReadService {
       return id ? [id] : [];
     });
     const setupIds = item.setupNames.flatMap((name) => {
-      const id = setupIdsByKey.get(normalizeSetupKey(name));
+      const id = setupIdsByKey.get(normalizeEntityKey(name));
       return id ? [id] : [];
     });
     const symbol = normalizedString(source.instrument);
@@ -1374,7 +1553,15 @@ export class AgentTradeReadService {
         : undefined;
     const riskAmount = frontmatterNumber(source.riskAmount);
     const rating = parseTradeRating(source.tradeRating);
-    const record: Omit<AgentTradeReadRecord, 'file' | 'mediaPaths'> = {
+    const plan = item.plan ? planReadFields(item.plan, planContext) : undefined;
+    const planTradeId =
+      identity.tradeType === 'regular' || identity.tradeType === 'missed'
+        ? planContext.plans.resolvePlanLink(
+            source[TRADE_PLAN_LINK_KEY],
+            identity.file.path
+          )?.tradeId
+        : undefined;
+    const record: AgentTradeReadRecord = {
       tradeId: identity.tradeId,
       tradeType: identity.tradeType,
       ...(identity.tradeRevision === undefined
@@ -1385,14 +1572,18 @@ export class AgentTradeReadService {
       ...(missedReason ? { missedReason } : {}),
       ...(exitReason ? { exitReason } : {}),
       ...(direction ? { direction } : {}),
-      executionStatus: status,
+      executionStatus: plan ? planExecutionStatus(plan.status) : status,
       ...(outcomeValue && outcomeValue !== 'unknown'
         ? { outcome: outcomeValue }
         : {}),
       ...(execution.firstEntryTime
         ? { entryTime: execution.firstEntryTime }
         : {}),
-      ...(execution.lastExitTime ? { exitTime: execution.lastExitTime } : {}),
+      ...(execution.lastExitTime &&
+      status !== 'open' &&
+      status !== 'partially_closed'
+        ? { exitTime: execution.lastExitTime }
+        : {}),
       ...(volume !== null && Number.isFinite(volume) && volume > 0
         ? { volume }
         : {}),
@@ -1433,10 +1624,11 @@ export class AgentTradeReadService {
       ...(thesis === undefined ? {} : { thesis }),
       ...(riskAmount === undefined ? {} : { riskAmount }),
       accountIds: [...new Set(accountIds)].sort(compareStrings),
-      setupIds: [...new Set(setupIds)].sort(compareStrings),
+      setupIds: [...new Set(setupIds)],
       tags: normalizedSourceArray(source.tags),
       mistakes: normalizedSourceArray(source.mistake),
       reviewed: source.reviewed === true,
+      reviewSkipped: readTradeReviewState(source) === 'skipped',
       ...(rating === undefined ? {} : { rating }),
       marketBias: execution.firstEntryTime
         ? resolveBias({
@@ -1453,12 +1645,12 @@ export class AgentTradeReadService {
         isAssetType(source.assetType) ? source.assetType : undefined,
         identity.tradeType
       ),
+      ...(planTradeId ? { planTradeId } : {}),
+      ...(plan ? { plan } : {}),
+      file: identity.file,
+      mediaPaths: Object.freeze([...orderedSourceStrings(source.images)]),
     };
-    return defineInternalProperties(
-      record,
-      identity.file,
-      normalizedMediaSources(source.images)
-    );
+    return hideInternalProperties(record);
   }
 
   private async applyFilters(input: {
@@ -1499,9 +1691,28 @@ export class AgentTradeReadService {
         .filter(Boolean)
     );
 
-    const matched = records.filter((record) => {
+    const mistakeKeys = new Set((filters.mistakes ?? []).map(mistakeMatchKey));
+    const candidates = records.filter((record) => {
       throwIfAborted(signal, 'fixed');
-      if (!isEntryTimeInRange(record, from, to)) return false;
+      if (
+        record.plan
+          ? !isPlanInRange(record.plan, from, to)
+          : !isEntryTimeInRange(record, from, to)
+      )
+        return false;
+      if (
+        filters.plan_statuses?.length &&
+        record.plan &&
+        !filters.plan_statuses.includes(planStatusToWire(record.plan.status))
+      )
+        return false;
+      const isPlan = record.plan !== undefined;
+      if (
+        filters.has_plan !== undefined &&
+        !isPlan &&
+        (record.planTradeId !== undefined) !== filters.has_plan
+      )
+        return false;
       if (
         filters.account_ids?.length &&
         !filters.account_ids.some((id) => record.accountIds.includes(id))
@@ -1520,8 +1731,11 @@ export class AgentTradeReadService {
       )
         return false;
       if (
-        filters.mistakes?.length &&
-        !filters.mistakes.some((mistake) => record.mistakes.includes(mistake))
+        mistakeKeys.size > 0 &&
+        !isPlan &&
+        !record.mistakes.some((mistake) =>
+          mistakeKeys.has(mistakeMatchKey(mistake))
+        )
       )
         return false;
       if (
@@ -1531,6 +1745,7 @@ export class AgentTradeReadService {
         return false;
       if (
         filters.status?.length &&
+        !isPlan &&
         !filters.status.some((status) =>
           status === 'open'
             ? record.executionStatus === 'open' ||
@@ -1548,29 +1763,26 @@ export class AgentTradeReadService {
         return false;
       if (
         filters.pnl?.min !== undefined &&
+        !isPlan &&
         (record.pnl === undefined || record.pnl < filters.pnl.min)
       )
         return false;
       if (
         filters.pnl?.max !== undefined &&
+        !isPlan &&
         (record.pnl === undefined || record.pnl > filters.pnl.max)
       )
         return false;
       if (
-        filters.trade_types?.length &&
-        !filters.trade_types.includes(record.tradeType)
-      )
-        return false;
-      if (
         filters.review_status?.length &&
-        !filters.review_status.some((status) =>
-          status === 'reviewed' ? record.reviewed : !record.reviewed
-        )
+        !isPlan &&
+        !filters.review_status.includes(readTradeReviewState(record))
       )
         return false;
       
       if (
         filters.ratings?.length &&
+        !isPlan &&
         !filters.ratings.includes(getRatingFilterValue(record.rating))
       )
         return false;
@@ -1600,17 +1812,24 @@ export class AgentTradeReadService {
         )
           return false;
       }
-      return customClauses.every(({ field, clause }) =>
-        matchesCustomClause(record, field, clause)
+      return (
+        isPlan ||
+        customClauses.every(({ field, clause }) =>
+          matchesCustomClause(record, field, clause)
+        )
       );
     });
-    if (!filters.recent) return matched;
-    
-    return selectRecentPeriodRecords(
-      matched,
+    if (!filters.recent) {
+      return candidates.filter((record) =>
+        isRequestedType(record, filters.trade_types)
+      );
+    }
+    return selectRecentRecords(
+      candidates,
+      filters.trade_types,
       filters.recent,
       this.dependencies.plugin
-    ).records;
+    );
   }
 
   private sortRecords(

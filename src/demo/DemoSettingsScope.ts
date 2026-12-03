@@ -6,7 +6,6 @@ import { normalizeExpectancyBenchmark } from '../settings/expectancyBenchmark';
 
 export type JournalSettingsContext = 'real' | 'sample';
 
-
 const SAMPLE_SETTINGS_SCHEMA_VERSION = 2;
 const PRE_GRID_RESOLUTION_SAMPLE_SCHEMA_VERSION = 1;
 

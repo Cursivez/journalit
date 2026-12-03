@@ -12,6 +12,7 @@ import JournalitPlugin from '../../main';
 import { resolveKeyLevelsGroups } from '../../services/reviews/keyLevelGroups';
 import { t } from '../../lang/helpers';
 import { Tooltip } from '../shared/Tooltip';
+import { mergeClassNames } from '../../utils/classNames';
 import {
   getWidgetByTypeAndConfig,
   getWidgetByType,
@@ -57,6 +58,7 @@ import { DemonTrackerWidget } from '../reviewV2/widgets/DemonTrackerWidget';
 import { KeyLevelsWidget } from '../reviewV2/widgets/KeyLevelsWidget';
 import { KeyEventsWidget } from '../reviewV2/widgets/KeyEventsWidget';
 import { MarketBiasWidget } from '../reviewV2/widgets/MarketBiasWidget';
+import { TradePlansWidget } from '../reviewV2/widgets/TradePlansWidget';
 import {
   resolveMarketBiasRows,
   toMarketBiasWidgetConfig,
@@ -110,6 +112,12 @@ interface TemplatePreviewProps {
   template: ReviewTemplate;
   plugin: JournalitPlugin;
   containerRef?: (element: HTMLDivElement | null) => void;
+  
+  hideHeader?: boolean;
+  
+  selectedIndex?: number;
+  
+  onWidgetSelect?: (index: number) => void;
 }
 
 type DemonTrackerPreviewNoteType =
@@ -223,10 +231,12 @@ function getWidgetPreviewContent({
   widget,
   templateType,
   plugin,
+  marketBiasWidget,
 }: {
   widget: WidgetPlacement;
   templateType: ReviewTemplateType;
   plugin: JournalitPlugin;
+  marketBiasWidget?: WidgetPlacement;
 }): React.ReactNode {
   const {
     tradesDaily,
@@ -684,9 +694,16 @@ function getWidgetPreviewContent({
       return (
         <MarkReviewedWidget
           {...commonProps}
+          config={{ biasCheck: widget.config?.biasCheck === true }}
           previewData={{
             reviewed: true,
             reviewedAt: new Date().toISOString(),
+            biasEntries:
+              templateType === 'drc'
+                ? getMarketBiasPreviewEntries(
+                    toMarketBiasWidgetConfig(marketBiasWidget?.config)
+                  )
+                : undefined,
           }}
         />
       );
@@ -861,6 +878,24 @@ function getWidgetPreviewContent({
       );
     }
 
+    case 'trade-plans': {
+      const { tradePlans } = previewDataBundle;
+      return (
+        <div className="journalit-widget journalit-trade-plans">
+          <TradePlansWidget
+            {...commonProps}
+            previewData={{
+              period: templateType === 'weekly' ? 'week' : 'day',
+              rows:
+                templateType === 'weekly'
+                  ? tradePlans.weekly
+                  : tradePlans.daily,
+            }}
+          />
+        </div>
+      );
+    }
+
     case 'game-performance':
       return (
         <WidgetPlaceholder
@@ -890,23 +925,52 @@ function getWidgetPreviewContent({
       return (
         <WidgetPlaceholder
           widgetType={widget.type}
-          description={t('template.preview.widget.unknown-desc')}
+          description={t(
+            widget.type
+              ? 'template.preview.widget.unknown-desc'
+              : 'template.preview.widget.unpicked-desc'
+          )}
         />
       );
   }
 }
 
-const WidgetRenderer: React.FC<{
-  widget: WidgetPlacement;
-  templateType: ReviewTemplateType;
-  plugin: JournalitPlugin;
-}> = ({ widget, templateType, plugin }) => {
-  return <>{getWidgetPreviewContent({ widget, templateType, plugin })}</>;
-};
+
+
+const WidgetRenderer = React.memo(
+  ({
+    widget,
+    templateType,
+    plugin,
+    marketBiasWidget,
+  }: {
+    widget: WidgetPlacement;
+    templateType: ReviewTemplateType;
+    plugin: JournalitPlugin;
+    marketBiasWidget?: WidgetPlacement;
+  }) => (
+    <>
+      {getWidgetPreviewContent({
+        widget,
+        templateType,
+        plugin,
+        marketBiasWidget,
+      })}
+    </>
+  )
+);
+WidgetRenderer.displayName = 'WidgetRenderer';
 
 
 export const TemplatePreview: React.FC<TemplatePreviewProps> = React.memo(
-  ({ template, plugin, containerRef }) => {
+  ({
+    template,
+    plugin,
+    containerRef,
+    hideHeader,
+    selectedIndex,
+    onWidgetSelect,
+  }) => {
     
     useEffect(() => {}, []);
 
@@ -923,26 +987,32 @@ export const TemplatePreview: React.FC<TemplatePreviewProps> = React.memo(
       );
     }
 
+    const marketBiasWidget = template.widgets.find(
+      (placement) => placement.type === 'market-bias'
+    );
+
     
     
     return (
       <DisplayPolicyProvider privacyModeOverride={false}>
         <div className="template-preview" ref={containerRef}>
           
-          <div className="template-preview-header">
-            <div>
-              <div className="template-preview-title">{template.name}</div>
-              <div className="template-preview-subtitle">
-                {t('template.preview.summary', {
-                  type: template.type.toUpperCase(),
-                  count: String(template.widgets.length),
-                })}
+          {!hideHeader && (
+            <div className="template-preview-header">
+              <div>
+                <div className="template-preview-title">{template.name}</div>
+                <div className="template-preview-subtitle">
+                  {t('template.preview.summary', {
+                    type: template.type.toUpperCase(),
+                    count: String(template.widgets.length),
+                  })}
+                </div>
+              </div>
+              <div className="template-preview-mode-badge">
+                {t('template.preview.mode')}
               </div>
             </div>
-            <div className="template-preview-mode-badge">
-              {t('template.preview.mode')}
-            </div>
-          </div>
+          )}
 
           
           <div className="template-preview-content">
@@ -972,11 +1042,28 @@ export const TemplatePreview: React.FC<TemplatePreviewProps> = React.memo(
                   preferredPosition="top"
                   block
                 >
-                  <div className="template-preview-widget">
+                  <div
+                    className={mergeClassNames(
+                      'template-preview-widget',
+                      onWidgetSelect && 'is-selectable',
+                      index === selectedIndex && 'is-selected'
+                    )}
+                    data-widget-index={index}
+                    
+                    
+                    onClickCapture={
+                      onWidgetSelect ? () => onWidgetSelect(index) : undefined
+                    }
+                  >
                     <WidgetRenderer
                       widget={widget}
                       templateType={template.type}
                       plugin={plugin}
+                      marketBiasWidget={
+                        widget.type === 'mark-reviewed'
+                          ? marketBiasWidget
+                          : undefined
+                      }
                     />
                   </div>
                 </Tooltip>

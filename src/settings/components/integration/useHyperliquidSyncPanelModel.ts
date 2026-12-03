@@ -1,5 +1,3 @@
-
-
 import { useEffect, useMemo, useState } from 'react';
 import type JournalitPlugin from '../../../main';
 import { HyperliquidBrokerSyncClient } from '../../../services/tradeSync/HyperliquidBrokerSyncClient';
@@ -64,7 +62,6 @@ type HyperliquidAvailability =
   | { kind: 'disabled' }
   | { kind: 'available'; eligible: boolean };
 
-
 function isHyperliquidDisabledError(error: unknown): boolean {
   return (
     error instanceof ApiError &&
@@ -73,7 +70,6 @@ function isHyperliquidDisabledError(error: unknown): boolean {
       'hyperliquid_disabled'
   );
 }
-
 
 export function useHyperliquidAvailability(): HyperliquidAvailability {
   const brokerClient = useMemo(() => new HyperliquidBrokerSyncClient(), []);
@@ -109,7 +105,6 @@ export function useHyperliquidSyncPanelModel(
   plugin: JournalitPlugin
 ): OAuthBrokerSyncPanelModel {
   const brokerClient = useMemo(() => new HyperliquidBrokerSyncClient(), []);
-  
   const diagnostics = useMemo(
     () => new HyperliquidClientDiagnosticsService(plugin, brokerClient),
     [brokerClient, plugin]

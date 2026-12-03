@@ -30,4 +30,23 @@ export const BOTTOM_LEFT_NOTIFICATION_STYLES = `
       align-items: stretch;
     }
   }
+
+  
+  body.is-phone .journalit-bottom-left-notifications {
+    --journalit-notice-floor: calc(var(--navbar-bottom-offset) + var(--navbar-height));
+    bottom: max(
+      calc(var(--journalit-notice-floor) + var(--size-4-2)),
+      calc(
+        var(--keyboard-height) +
+          min(var(--keyboard-height) * 1000, var(--mobile-toolbar-height)) +
+          var(--size-4-2)
+      )
+    );
+    transition: bottom 0.2s ease-out;
+  }
+
+  body.is-phone.is-hidden-nav .journalit-bottom-left-notifications,
+  body.is-phone .journalit-bottom-left-notifications.is-above-modal {
+    --journalit-notice-floor: var(--safe-area-inset-bottom);
+  }
 `;

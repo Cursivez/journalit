@@ -51,8 +51,6 @@ function migrateImportedLiveBalances(
       continue;
     const metadata = accounts[name];
     if (!isRecord(metadata)) continue;
-    
-    
     const config = normalizePropChallengeConfig(metadata.propChallenge);
     if (!config) continue;
     const normalized = { ...metadata, propChallenge: config };
@@ -61,7 +59,6 @@ function migrateImportedLiveBalances(
     migratedAccounts[name] = normalized;
     selected = true;
   }
-  
   if (selected)
     settings.account = {
       ...accountSettings,
@@ -108,9 +105,6 @@ function getLegacyAutoCreateSetting(value: unknown): boolean | null {
   if (globalValue === false) return false;
   if (legacyValues.length === 0) return globalValue;
 
-  
-  
-  
   return legacyValues.every(Boolean);
 }
 
@@ -122,7 +116,6 @@ function deleteKey(record: Record<string, unknown>, key: string): boolean {
 
 function removeRetiredSettings(settings: Partial<JournalitSettings>): boolean {
   let changed = deleteKey(settings, 'uiCustomization');
-  
   changed = deleteKey(settings, 'tradeLog') || changed;
   changed = deleteKey(settings, 'viewFilters') || changed;
   for (const [sectionName, key] of [
@@ -154,7 +147,6 @@ function removeRetiredSettings(settings: Partial<JournalitSettings>): boolean {
     changed = deleteKey(settings.reviewV2, 'scalperDefaults') || changed;
   }
 
-  
   if (isRecord(settings.trade)) {
     changed =
       deleteKey(settings.trade, 'includeMissedTradesInCalculations') || changed;
@@ -162,7 +154,6 @@ function removeRetiredSettings(settings: Partial<JournalitSettings>): boolean {
 
   return changed;
 }
-
 
 export function migrateRetiredSettings(
   settings: Partial<JournalitSettings>,
@@ -172,7 +163,10 @@ export function migrateRetiredSettings(
   const legacyAutoCreate = getLegacyAutoCreateSetting(source);
   if (legacyAutoCreate !== null) {
     if (!settings.reviews) {
-      settings.reviews = { globalAutoCreate: legacyAutoCreate };
+      settings.reviews = {
+        globalAutoCreate: legacyAutoCreate,
+        openLocation: 'tab',
+      };
       changed = true;
     } else if (settings.reviews.globalAutoCreate !== legacyAutoCreate) {
       settings.reviews.globalAutoCreate = legacyAutoCreate;
@@ -183,8 +177,6 @@ export function migrateRetiredSettings(
   return removeRetiredSettings(settings) || changed;
 }
 
-
-
 const RENAMED_TRADE_FORM_TAGS_ITEM_ID = 'customTags';
 
 function renameTradeFormTagsItem(value: readonly unknown[]): unknown[] {
@@ -194,7 +186,6 @@ function renameTradeFormTagsItem(value: readonly unknown[]): unknown[] {
   }
   return [...renamed];
 }
-
 
 function migrateTradeFormTagsItemId(
   settings: JournalitSettings,
@@ -227,14 +218,11 @@ function migrateTradeFormTagsItemId(
   return true;
 }
 
-
 export function migrateSettingsSchema(
   settings: JournalitSettings,
   source: unknown,
   options: SettingsSchemaMigrationOptions
 ): boolean {
-  
-  
   const storedVersion = getStoredSchemaVersion(source);
 
   let changed =
@@ -288,11 +276,8 @@ export function migrateSettingsSchema(
       const migratedAccounts = { ...accounts };
       let accountsChanged = false;
       for (const [accountName, metadata] of Object.entries(accounts)) {
-        
         if (options.mode === 'import') {
           const imported = importedAccounts?.[accountName];
-          
-          
           if (
             !isRecord(metadata) ||
             !isRecord(imported) ||
@@ -307,8 +292,6 @@ export function migrateSettingsSchema(
             : metadata.propChallenge;
         if (!config) {
           if (options.mode === 'import') {
-            
-            
             const quarantined = {
               ...metadata,
               propChallengeQuarantine: metadata.propChallenge,
@@ -323,8 +306,6 @@ export function migrateSettingsSchema(
           config,
           originalPersonalProfiles
         );
-        
-        
         if (options.mode === 'import') {
           migratedAccounts[accountName] = {
             ...metadata,
@@ -354,9 +335,6 @@ export function migrateSettingsSchema(
     changed = migrateLayoutGridResolution(settings, source) || changed;
   }
 
-  
-  
-  
   const targetVersion =
     options.mode === 'load' && storedVersion > CURRENT_SETTINGS_SCHEMA_VERSION
       ? storedVersion

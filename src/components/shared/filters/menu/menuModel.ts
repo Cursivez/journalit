@@ -1,9 +1,7 @@
-
-
 import type { ReactNode } from 'react';
 import type { ObsidianIconComponent } from '../../icons/ObsidianIcon';
 import type { FilterMatchMode } from '../filterMatchModes';
-
+import type { RecentPeriod } from '../recentPeriod';
 
 export type FilterSelectionMode = 'include' | 'exclude';
 
@@ -20,22 +18,14 @@ export interface FilterMenuValuesNode<R = void> {
   icon?: ObsidianIconComponent;
   options: FilterMenuOption[];
   included: ReadonlySet<string>;
-  
   excluded: ReadonlySet<string> | null;
-  
   partial?: ReadonlySet<string>;
-  
   optionChildren?: ReadonlyMap<string, FilterMenuNode<R>>;
   emptyLabel?: string;
-  
   appliedCount?: number;
-  
   matchMode: FilterMatchMode | null;
-  
   noValueOption?: string;
-  
   matchChild?: FilterMenuValuesNode<R>;
-  
   singleChoice?: boolean;
   onToggle: (value: string, mode: FilterSelectionMode) => R;
   onClear: () => R;
@@ -49,27 +39,26 @@ interface FilterMenuBranchNode<R = void> {
   children: FilterMenuEntry<R>[];
 }
 
-
 export interface FilterMenuDateRangeNode<R = void> {
   kind: 'date-range';
   id: string;
   label: string;
   icon?: ObsidianIconComponent;
   getInitialRange: () => [Date | null, Date | null];
-  
   onActivate?: () => R;
   onApply: (range: [Date, Date]) => R;
+  recent?: {
+    current: RecentPeriod | undefined;
+    onApply: (period: RecentPeriod) => R;
+  };
 }
-
 
 export interface FilterMenuActionEntry {
   kind: 'action';
   id: string;
   label: string;
   icon?: ObsidianIconComponent;
-  
   iconClassName?: string;
-  
   pairIcon?: { icon: ObsidianIconComponent; className: string };
   onSelect: () => void;
   secondary?: {
@@ -78,7 +67,6 @@ export interface FilterMenuActionEntry {
     onSelect: () => void;
   };
 }
-
 
 export interface FilterMenuFormNode {
   kind: 'form';
@@ -99,7 +87,6 @@ export type FilterMenuEntry<R = void> =
   | { kind: 'divider'; id: string }
   | { kind: 'heading'; id: string; label: string };
 
-
 type FilterMenuPassiveEntry = Exclude<FilterMenuEntry, FilterMenuNode>;
 
 function isPassiveEntry<R>(
@@ -112,11 +99,8 @@ function isPassiveEntry<R>(
   );
 }
 
-
 export interface FilterMenuGuideTour {
-  
   path: string[] | null;
-  
   target: 'panel' | 'option';
   registerTarget: (element: HTMLElement | null) => void;
 }
@@ -150,17 +134,21 @@ function bindNode<R>(
   if (node.kind === 'form') return node;
   if (node.kind === 'date-range') {
     const activate = node.onActivate;
+    const recent = node.recent;
     return {
       ...node,
       onActivate: activate ? () => apply(activate()) : undefined,
       onApply: (range) => apply(node.onApply(range)),
+      recent: recent && {
+        current: recent.current,
+        onApply: (period) => apply(recent.onApply(period)),
+      },
     };
   }
   return node.kind === 'branch'
     ? { ...node, children: bindEntries(node.children, apply) }
     : bindValues(node, apply);
 }
-
 
 export function bindEntries<R>(
   entries: FilterMenuEntry<R>[],
@@ -170,7 +158,6 @@ export function bindEntries<R>(
     isPassiveEntry(entry) ? entry : bindNode(entry, apply)
   );
 }
-
 
 export function checklistNode(config: {
   id: string;
@@ -236,7 +223,6 @@ function isValuesNodeApplied(node: FilterMenuNode): boolean {
   return included > 0 || excluded > 0;
 }
 
-
 export function countAppliedFilters(entries: FilterMenuEntry[]): number {
   let count = 0;
   for (const entry of entries) {
@@ -250,7 +236,6 @@ export function countAppliedFilters(entries: FilterMenuEntry[]): number {
   return count;
 }
 
-
 export function hasAppliedEntries(entries: FilterMenuEntry[]): boolean {
   return entries.some((entry) => {
     if (isPassiveEntry(entry)) return false;
@@ -262,7 +247,6 @@ export function hasAppliedEntries(entries: FilterMenuEntry[]): boolean {
     );
   });
 }
-
 
 export function findChildNode(
   parent: FilterMenuNode | FilterMenuEntry[],

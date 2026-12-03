@@ -51,7 +51,6 @@ interface OpenPicker {
   close: (restoreFocus: boolean) => void;
 }
 
-
 export function useDateTimePicker(options: DateTimePickerOptions): () => void {
   const optionsRef = useRef(options);
   const active = useRef<OpenPicker | null>(null);
@@ -60,7 +59,6 @@ export function useDateTimePicker(options: DateTimePickerOptions): () => void {
   useLayoutEffect(() => {
     optionsRef.current = options;
     escapeRegistrarRef.current = escapeRegistrar;
-    
     active.current?.render();
   }, [options, escapeRegistrar]);
 
@@ -83,11 +81,9 @@ export function useDateTimePicker(options: DateTimePickerOptions): () => void {
     const doc = container.ownerDocument;
     const trigger = triggerRef.current;
     const anchor = positionElement ?? trigger ?? container;
-    
     const focusTarget = positionElement ?? trigger;
     const host = anchoredMenuPortalRoot(anchor).createDiv({
       cls: 'journalit-date-picker-host',
-      
       attr: { [ESCAPE_DELEGATE_ATTRIBUTE]: 'true' },
     });
     const root: Root = createRoot(host);
@@ -106,7 +102,6 @@ export function useDateTimePicker(options: DateTimePickerOptions): () => void {
       for (const remove of listeners) remove();
       const focusWasInside = contains(doc.activeElement);
       host.remove();
-      
       queueMicrotask(() => root.unmount());
       if ((restoreFocus || focusWasInside) && focusTarget?.isConnected)
         focusTarget.focus();
@@ -149,8 +144,6 @@ export function useDateTimePicker(options: DateTimePickerOptions): () => void {
       doc.addEventListener(type, handler, capture);
       listeners.push(() => doc.removeEventListener(type, handler, capture));
     };
-    
-    
     const isOwnControl = (target: EventTarget | null) =>
       isNode(target) &&
       (anchor.contains(target) || Boolean(trigger?.contains(target)));
@@ -162,8 +155,6 @@ export function useDateTimePicker(options: DateTimePickerOptions): () => void {
     };
     listen('mousedown', (event) => dismissFrom(event.target), true);
     listen('focusin', (event) => dismissFrom(event.target), true);
-    
-    
     listen(
       'keydown',
       (event) => {
@@ -175,16 +166,11 @@ export function useDateTimePicker(options: DateTimePickerOptions): () => void {
     );
 
     
-    
-    
-    
     const registrar = escapeRegistrarRef.current;
     const app = getPluginInstance()?.app;
     if (registrar) {
       releaseScope = registrar(() => close(true));
     } else if (app) {
-      
-      
       const inModal = host.closest('.modal-container') !== null;
       const scope = new Scope(inModal ? undefined : app.scope);
       scope.register(null, 'Escape', (event) => {

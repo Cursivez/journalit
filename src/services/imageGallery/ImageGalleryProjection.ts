@@ -1,6 +1,6 @@
 import type JournalitPlugin from '../../main';
 import { parseLocalDateSafe } from '../../utils/dateUtils';
-import { classifyPnLWithBreakEvenSettings } from '../../utils/breakEvenRange';
+import { classifyTradePnL } from '../../utils/breakEvenRange';
 import { calculateEffectiveRMultiple } from '../../utils/formatting';
 import {
   getEffectivePnL,
@@ -42,12 +42,14 @@ import {
 export function classifyOutcome(
   pnl: number,
   plugin: JournalitPlugin,
-  breakEvenBalance?: number
+  breakEvenBalance?: number,
+  trade: TradeRecord = {}
 ): ImageGalleryOutcome {
-  const outcome = classifyPnLWithBreakEvenSettings(
+  const outcome = classifyTradePnL(
     pnl,
     plugin.settings.trade,
-    breakEvenBalance
+    breakEvenBalance,
+    trade
   );
   if (outcome === 'win') return 'winner';
   if (outcome === 'loss') return 'loser';
@@ -79,10 +81,11 @@ export function getTradeStatus(
   }
   if (hasUnknownCanonicalPnL(trade)) return 'closed';
 
-  const outcome = classifyPnLWithBreakEvenSettings(
+  const outcome = classifyTradePnL(
     pnl,
     plugin.settings.trade,
-    breakEvenBalance
+    breakEvenBalance,
+    trade
   );
   if (outcome === 'win') return 'win';
   if (outcome === 'loss') return 'loss';

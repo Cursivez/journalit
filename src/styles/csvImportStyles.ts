@@ -1,5 +1,3 @@
-
-
 export const CSV_IMPORT_STYLES = `
 
 .journalit-csv-import-view-container .view-content {
@@ -11,6 +9,7 @@ export const CSV_IMPORT_STYLES = `
 	flex: 1 1 auto;
 	min-height: 0;
 	overflow-y: auto;
+	scrollbar-gutter: stable;
 	overflow-x: hidden;
 	padding: 0 24px 24px 24px;
 	width: 100%;
@@ -25,67 +24,6 @@ export const CSV_IMPORT_STYLES = `
 
 .journalit-csv-import.journalit-trade-import-simple {
 	padding-top: 14px;
-}
-
-.journalit-csv-import.journalit-trade-import-gate-view {
-	display: flex;
-	align-items: flex-start;
-	justify-content: center;
-	padding-top: 62px;
-}
-
-.journalit-csv-import .journalit-trade-import-gate-card {
-	width: min(100%, 620px);
-	margin: 0 auto;
-	padding: 38px 44px 34px;
-	border: 1px solid var(--background-modifier-border-hover);
-	border-radius: 16px;
-	background: var(--background-primary-alt);
-	text-align: center;
-}
-
-.journalit-csv-import .journalit-trade-import-gate-brand {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    margin-bottom: 18px;
-    color: var(--text-normal);
-    font-size: 13px;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-}
-
-.journalit-csv-import .journalit-trade-import-gate-icon {
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	color: var(--text-accent);
-}
-
-.journalit-csv-import .journalit-trade-import-gate-copy h1 {
-	margin: 0;
-	color: var(--text-normal);
-	font-size: 25px;
-	font-weight: 700;
-	letter-spacing: -0.02em;
-}
-
-.journalit-csv-import .journalit-trade-import-gate-description {
-	max-width: 430px;
-	margin: 12px auto 0 auto;
-	color: var(--text-muted);
-	font-size: 15px;
-	line-height: 1.5;
-}
-
-.journalit-csv-import .journalit-trade-import-gate-actions {
-	display: flex;
-	margin-top: 26px;
-	justify-content: center;
-	gap: 10px;
-	flex-wrap: wrap;
 }
 
 .journalit-csv-import .csv-import-header {
@@ -218,7 +156,7 @@ export const CSV_IMPORT_STYLES = `
 	color: var(--text-normal);
 }
 
-.journalit-csv-import .csv-import-card label {
+.journalit-csv-import .csv-import-card label:where(:not(.jl-checkbox-label)) {
 	display: flex;
 	flex-direction: column;
 	gap: 6px;
@@ -332,6 +270,7 @@ export const CSV_IMPORT_STYLES = `
 	width: 100%;
 	max-height: 280px;
 	overflow-y: auto;
+	scrollbar-gutter: stable;
 	z-index: 30;
 }
 
@@ -342,6 +281,7 @@ export const CSV_IMPORT_STYLES = `
 	width: 100%;
 	max-height: 320px;
 	overflow-y: auto;
+	scrollbar-gutter: stable;
 	z-index: 20;
 }
 
@@ -461,6 +401,7 @@ export const CSV_IMPORT_STYLES = `
 	width: var(--trade-import-menu-width);
 	max-height: var(--trade-import-menu-max-height);
 	overflow-y: auto;
+	scrollbar-gutter: stable;
 }
 
 .journalit-trade-import-dropdown-menu--portal .journalit-trade-import-favorite-option {
@@ -652,22 +593,8 @@ export const CSV_IMPORT_STYLES = `
 
 .journalit-csv-import button.journalit-trade-import-inline-link,
 .journalit-quick-import-modal button.journalit-trade-import-inline-link {
-	display: inline;
-	width: auto;
-	height: auto;
-	min-height: 0;
-	padding: 0;
-	border: 0;
-	background: transparent;
-	background-color: transparent;
-	box-shadow: none;
-	color: var(--text-accent);
-	font: inherit;
-	line-height: inherit;
-	text-decoration: underline;
 	text-align: left;
 	white-space: normal;
-	cursor: pointer;
 }
 
 
@@ -695,17 +622,7 @@ export const CSV_IMPORT_STYLES = `
 	text-align: center;
 }
 
-.journalit-csv-import button.journalit-trade-import-inline-link:hover,
-.journalit-csv-import button.journalit-trade-import-inline-link:focus-visible,
-.journalit-quick-import-modal button.journalit-trade-import-inline-link:hover,
-.journalit-quick-import-modal button.journalit-trade-import-inline-link:focus-visible {
-	background: transparent;
-	background-color: transparent;
-	box-shadow: none;
-	color: var(--text-accent-hover, var(--text-accent));
-}
-
-.journalit-csv-import .csv-import-card label.journalit-trade-import-ai-toggle {
+.journalit-csv-import .csv-import-card .journalit-trade-import-ai-toggle {
 	display: flex;
 	flex-direction: row;
 	align-items: center;
@@ -723,34 +640,8 @@ export const CSV_IMPORT_STYLES = `
 	cursor: pointer;
 }
 
-.journalit-csv-import .csv-import-card label.journalit-trade-import-ai-toggle:hover {
+.journalit-csv-import .csv-import-card .journalit-trade-import-ai-toggle:hover {
 	border-color: var(--interactive-accent);
-}
-
-.journalit-csv-import .csv-import-card label.journalit-trade-import-ai-toggle input {
-	appearance: none;
-	width: 16px;
-	height: 16px;
-	min-width: 16px;
-	max-width: none;
-	margin: 0;
-	border: 1px solid var(--background-modifier-border-hover);
-	border-radius: 4px;
-	background: var(--background-primary);
-}
-
-.journalit-csv-import .csv-import-card label.journalit-trade-import-ai-toggle input:checked {
-	border-color: var(--interactive-accent);
-	background: var(--interactive-accent);
-	color: var(--text-on-accent);
-}
-
-.journalit-csv-import .csv-import-card label.journalit-trade-import-ai-toggle input:disabled {
-	cursor: not-allowed;
-}
-
-.journalit-csv-import .csv-import-card label.journalit-trade-import-ai-toggle span {
-	line-height: 1.3;
 }
 
 .journalit-csv-import .journalit-trade-import-accordion {
@@ -762,10 +653,6 @@ export const CSV_IMPORT_STYLES = `
 .journalit-csv-import .journalit-trade-import-accordion .journalit-settings-accordion__container,
 .journalit-csv-import .journalit-trade-import-accordion .journalit-settings-accordion__content {
 	overflow: visible;
-}
-
-.journalit-csv-import .journalit-trade-import-accordion .journalit-settings-accordion__header {
-	min-height: 42px;
 }
 
 .journalit-csv-import .journalit-trade-import-accordion .journalit-settings-accordion__content p {
@@ -940,7 +827,7 @@ export const CSV_IMPORT_STYLES = `
 	gap: 8px;
 }
 
-.journalit-csv-import .journalit-trade-import-template-panel textarea {
+.journalit-csv-import .journalit-trade-import-template-panel textarea.input {
 	width: 100%;
 	min-height: 74px;
 	resize: vertical;
@@ -1023,7 +910,7 @@ export const CSV_IMPORT_STYLES = `
 }
 
 
-.journalit-csv-import .csv-import-card label.journalit-trade-import-import-anyway {
+.journalit-csv-import .csv-import-card .journalit-trade-import-import-anyway {
 	flex-direction: row;
 	align-items: center;
 	gap: 6px;
@@ -1034,15 +921,7 @@ export const CSV_IMPORT_STYLES = `
 }
 
 
-.journalit-csv-import
-	.csv-import-card
-	.journalit-trade-import-import-anyway
-	input[type='checkbox'] {
-	width: var(--checkbox-size);
-	height: var(--checkbox-size);
-}
-
-.journalit-csv-import .csv-import-card label.journalit-trade-import-import-all-anyway {
+.journalit-csv-import .csv-import-card .journalit-trade-import-import-all-anyway {
 	display: flex;
 	flex-direction: row;
 	align-items: center;
@@ -1076,7 +955,7 @@ export const CSV_IMPORT_STYLES = `
 	white-space: nowrap;
 }
 
-.journalit-csv-import .csv-import-card label.journalit-trade-import-workbook-images {
+.journalit-csv-import .csv-import-card .journalit-trade-import-workbook-images {
 	flex-direction: row;
 	align-items: center;
 	gap: 8px;
@@ -1084,22 +963,7 @@ export const CSV_IMPORT_STYLES = `
 	font-weight: var(--font-normal);
 }
 
-.journalit-csv-import
-	.csv-import-card
-	.journalit-trade-import-import-all-anyway
-	input[type='checkbox'] {
-	width: var(--checkbox-size);
-	height: var(--checkbox-size);
-	margin: 0;
-}
 
-.journalit-csv-import
-	.csv-import-card
-	.journalit-trade-import-workbook-images
-	input[type='checkbox'] {
-	width: var(--checkbox-size);
-	height: var(--checkbox-size);
-}
 
 .journalit-csv-import .journalit-trade-import-date-question {
 	display: flex;
@@ -1580,6 +1444,74 @@ export const CSV_IMPORT_STYLES = `
 	cursor: not-allowed;
 }
 
+.journalit-csv-import .journalit-trade-import-free-offer {
+	container: journalit-trade-import-free-offer / inline-size;
+	flex-wrap: wrap;
+	margin: 0 0 14px;
+	padding: 14px 16px;
+	font-size: var(--font-ui-small);
+}
+
+.journalit-csv-import .journalit-trade-import-free-offer__points {
+	display: flex;
+	flex: 1 1 auto;
+	flex-wrap: wrap;
+	gap: 14px 28px;
+}
+
+.journalit-csv-import .journalit-trade-import-free-offer__point {
+	display: flex;
+	gap: 10px;
+	align-items: flex-start;
+	line-height: 18px;
+	text-wrap: pretty;
+}
+
+.journalit-csv-import .journalit-trade-import-free-offer__glyph {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	width: 16px;
+	height: 1lh;
+	color: var(--text-accent);
+	translate: 0 -1px;
+}
+
+.journalit-csv-import .journalit-trade-import-free-offer .journalit-trade-import-confirm-button {
+	margin-top: 0;
+}
+
+@container journalit-trade-import-free-offer (max-width: 560px) {
+	.journalit-csv-import .journalit-trade-import-free-offer__points {
+		flex-direction: column;
+	}
+
+	.journalit-csv-import .journalit-trade-import-free-offer .journalit-trade-import-sync-suggestion__action {
+		justify-content: center;
+		width: 100%;
+	}
+}
+
+.journalit-csv-import .journalit-trade-import-trial-offer {
+	container: journalit-trade-import-trial-offer / inline-size;
+	flex-wrap: wrap;
+	margin: 0 0 14px;
+	padding: 14px 16px;
+}
+
+.journalit-csv-import .journalit-trade-import-trial-offer .journalit-trade-import-sync-suggestion__text {
+	flex: 1 1 220px;
+	text-wrap: pretty;
+}
+
+@container journalit-trade-import-trial-offer (max-width: 480px) {
+	.journalit-csv-import .journalit-trade-import-trial-offer .journalit-trade-import-sync-suggestion__action {
+		justify-content: center;
+		width: 100%;
+	}
+}
+
 .journalit-csv-import .journalit-trade-import-preview-counts--inline {
 	display: flex;
 	flex-wrap: wrap;
@@ -1650,6 +1582,7 @@ export const CSV_IMPORT_STYLES = `
 .journalit-csv-import .csv-mapper-grid-container {
 	max-height: 320px;
 	overflow-y: auto;
+	scrollbar-gutter: stable;
 	padding-right: 4px;
 }
 
@@ -1814,7 +1747,8 @@ export const CSV_IMPORT_STYLES = `
 }
 
 .journalit-csv-import .csv-preview-table-wrapper {
-	overflow-x: auto;
+	overflow: auto;
+	scrollbar-gutter: stable;
 	max-height: 400px;
 	margin: 12px 0;
 	border: 1px solid var(--background-modifier-border);
@@ -1889,13 +1823,14 @@ export const CSV_IMPORT_STYLES = `
 export const QUICK_IMPORT_MODAL_STYLES = `
 .journalit-quick-import-modal-shell .modal-content {
   padding-top: var(--size-4-2);
+  padding-bottom: var(--size-4-2);
 }
 
 .journalit-quick-import-modal {
   display: flex;
   flex-direction: column;
   gap: var(--size-4-4);
-  min-width: min(520px, 80vw);
+  min-width: min(520px, 100%);
 }
 
 .journalit-quick-import-modal__header {
@@ -2133,6 +2068,7 @@ export const QUICK_IMPORT_MODAL_STYLES = `
 .journalit-quick-import-preview-table-wrap {
   margin-top: var(--size-4-3);
   overflow-x: auto;
+  overflow-y: hidden;
 }
 
 .journalit-quick-import-preview-table {
@@ -2189,16 +2125,16 @@ export const QUICK_IMPORT_MODAL_STYLES = `
 
 .journalit-quick-import-workbook-images {
   display: flex;
-  align-items: center;
-  gap: var(--size-2-3);
   margin-top: var(--size-4-2);
   font-size: var(--font-ui-small);
   color: var(--text-muted);
-  cursor: pointer;
 }
 
-.journalit-quick-import-workbook-images input[type='checkbox'] {
-  margin: 0;
+
+.journalit-quick-import-workbook-images .jl-checkbox-label,
+.journalit-quick-import-workbook-images .jl-checkbox-text {
+  color: inherit;
+  font-size: inherit;
 }
 
 .journalit-quick-import-actions {

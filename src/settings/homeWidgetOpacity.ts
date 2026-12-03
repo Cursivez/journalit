@@ -13,7 +13,6 @@ export function readHomeWidgetOpacities(
   };
 }
 
-
 export function normalizeHomeWidgetOpacity(value: unknown): number {
   if (typeof value !== 'number' || !Number.isFinite(value)) {
     return DEFAULT_HOME_WIDGET_OPACITY;

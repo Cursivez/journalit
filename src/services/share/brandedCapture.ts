@@ -43,6 +43,10 @@ export function isInShareHideDollarAmountsArea(element: Element): boolean {
   return element.closest(`[${SHARE_HIDE_DOLLARS_ATTRIBUTE}]`) !== null;
 }
 
+export function isInShareCard(element: Element): boolean {
+  return element.closest('.journalit-share-card') !== null;
+}
+
 const SHARE_DOLLAR_AMOUNT_ATTRIBUTE = 'data-journalit-share-dollar-amount';
 
 

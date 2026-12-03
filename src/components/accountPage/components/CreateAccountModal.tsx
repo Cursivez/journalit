@@ -1,6 +1,3 @@
-
-
-import { App, Notice } from 'obsidian';
 import React, {
   useState,
   useEffect,
@@ -10,7 +7,6 @@ import React, {
   useRef,
 } from 'react';
 import { AlertTriangle, Info } from '../../shared/icons/ObsidianIcon';
-import { createRoot, Root } from 'react-dom/client';
 import JournalitPlugin from '../../../main';
 import {
   AccountType,
@@ -52,7 +48,6 @@ import {
 import { resolveStageAccountType } from '../../../services/propChallenge/stageAccountTypes';
 import { DisplayPolicyProvider } from '../../../contexts/DisplayPolicyContext';
 import { SegmentedControl } from '../../shared/SegmentedControl';
-import { ModalEscapeProvider } from '../../shared/disclosureEscape';
 import { PropChallengeSettingsSection } from './propChallenge/PropChallengeSettingsSection';
 import { markUntouchedChallengeConfig } from './propChallenge/untouchedChallengeConfigs';
 import {
@@ -90,78 +85,21 @@ import {
   toLiveBalanceAdjustment,
 } from '../../../services/account/liveBalanceAdjustment';
 import { formatAccountTypeLabel } from '../../../utils/accountTypeLabel';
-import { suspendViewGuidesWhileOpen } from '../../../guides/suspendViewGuides';
 import { applyLiveBalanceToCurrentPhase } from '../../../services/propChallenge/PropChallengeBalance';
 import { getCurrentPropChallengePhase } from '../../../services/propChallenge/PropChallengeConfig';
 import { showConfirmationModal } from '../../shared/ConfirmationModal';
-import {
-  AccountFormModal,
-  type AccountFormCloseProps,
-} from './AccountFormModal';
+import type { AccountFormCloseProps } from './accountFormClose';
+import { FormDrawer } from '../../shared/drawer/FormDrawer';
+import { DrawerBody, DrawerFooter } from '../../shared/drawer/Drawer';
+import { Input } from '../../core/Input';
+import { notify } from '../../../utils/notify';
 
 interface CreateAccountModalProps {
-  app: App;
   plugin: JournalitPlugin;
-  onClose: () => void;
   onSave: () => void;
   navigateOnSave?: boolean;
-  
   initialName?: string;
-  
   initialPropChallenge?: boolean;
-}
-
-
-class CreateAccountModal extends AccountFormModal {
-  private props: CreateAccountModalProps;
-  private container: HTMLDivElement;
-  private root: Root | null = null;
-
-  constructor(props: CreateAccountModalProps) {
-    super(props.app);
-    this.titleEl.setText(t('account.create.title'));
-    this.props = props;
-  }
-
-  onOpen() {
-    const { contentEl } = this;
-    this.modalEl.addClass('journalit-account-form-modal');
-    suspendViewGuidesWhileOpen(this.modalEl);
-    contentEl.empty();
-
-    
-
-    
-    this.container = contentEl.createDiv({
-      cls: 'journalit-account-form-container',
-    });
-
-    
-    this.renderComponent();
-  }
-
-  onClose() {
-    
-    if (this.root) {
-      this.root.unmount();
-    }
-    this.props.onClose();
-  }
-
-  private renderComponent() {
-    this.root = createRoot(this.container);
-    this.root.render(
-      <ModalEscapeProvider app={this.app} scope={this.scope}>
-        <CreateAccountModalContent
-          {...this.props}
-          onModalClose={this.closeWithoutConfirm}
-          onRequestClose={() => this.close()}
-          closeHandle={this.closeHandle}
-          initialPropChallenge={this.props.initialPropChallenge}
-        />
-      </ModalEscapeProvider>
-    );
-  }
 }
 
 type CreateAccountFormState = {
@@ -223,9 +161,6 @@ function AccountIdentityFields({
 }: AccountIdentityFieldsProps) {
   const nameInputRef = useRef<HTMLInputElement | null>(null);
 
-  
-  
-  
   useEffect(() => {
     const input = nameInputRef.current;
     if (!input) return;
@@ -239,13 +174,14 @@ function AccountIdentityFields({
     <div className="setting-item two-column">
       <AccountFormField label={t('account.form.field.name')} labelFor="input">
         {(controlId) => (
-          <input
+          <Input
+            variant="modal"
             id={controlId}
             ref={nameInputRef}
             type="text"
             value={account.name}
-            onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-              onChange({ ...account, name: e.target.value })
+            onChange={(nextValue: string) =>
+              onChange({ ...account, name: nextValue })
             }
             placeholder={t('account.form.placeholder.name')}
             disabled={isSaving}
@@ -383,12 +319,13 @@ function LiveBalanceCurrencyFields({
         description={t('account.form.field.live-balance-desc')}
         optional
       >
-        <input
+        <Input
+          variant="modal"
           aria-label={t('account.form.field.live-balance')}
           type="number"
           value={account.liveBalance}
-          onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-            onChange({ ...account, liveBalance: e.target.value })
+          onChange={(nextValue: string) =>
+            onChange({ ...account, liveBalance: nextValue })
           }
           step="100"
           placeholder={String(account.initialBalance || 0)}
@@ -431,11 +368,12 @@ function PropChallengeAccountBasics({
         description={t('account.form.field.live-balance-desc')}
         optional
       >
-        <input
+        <Input
+          variant="modal"
           type="number"
           value={account.liveBalance}
-          onChange={(event) =>
-            onChange({ ...account, liveBalance: event.target.value })
+          onChange={(nextValue: string) =>
+            onChange({ ...account, liveBalance: nextValue })
           }
           step="100"
           placeholder="0"
@@ -734,15 +672,15 @@ const CopyTradingMultiplierInput: React.FC<{
   const [draft, setDraft] = useState(() => String(value));
 
   return (
-    <input
+    <Input
+      variant="modal"
       aria-label={t('account.copy-trading.multiplier')}
       type="number"
       min="0.1"
       max="100"
       step="0.1"
       value={draft}
-      onChange={(event) => {
-        const nextDraft = event.currentTarget.value;
+      onChange={(nextDraft: string) => {
         setDraft(nextDraft);
         const multiplier = Number(nextDraft);
         if (nextDraft !== '' && Number.isFinite(multiplier)) {
@@ -903,7 +841,6 @@ interface CreateAccountModalModelProps {
   initialPropChallenge?: boolean;
 }
 
-
 function suggestAccountName(
   takenNames: Iterable<string>,
   challenge: PropChallengeConfig
@@ -923,12 +860,10 @@ function suggestAccountName(
   return candidate;
 }
 
-
 function defaultPropChallengeState(plugin: JournalitPlugin): {
   propChallenge: PropChallengeConfig;
   accountType?: string;
 } {
-  
   const propChallenge = markUntouchedChallengeConfig(
     createDefaultPropChallengeConfig({
       phaseNames: [
@@ -962,8 +897,6 @@ function useCreateAccountModalModel({
   >(null);
   const [formError, setFormError] = useState<string | null>(null);
 
-  
-  
   const [initialForm] = useState<CreateAccountFormState>(() => {
     const challenge = initialPropChallenge
       ? defaultPropChallengeState(plugin)
@@ -974,7 +907,7 @@ function useCreateAccountModalModel({
         challenge?.accountType ?? AccountType.DEMO,
         plugin.optionsService?.getOptions(OptionType.ACCOUNT_TYPE) ?? []
       ),
-      createdDate: formatLocalDateString(new Date()), 
+      createdDate: formatLocalDateString(new Date()),
       initialBalance: 0,
       liveBalance: '',
       currency: plugin.settings?.general?.currency || CurrencyCode.USD,
@@ -998,8 +931,6 @@ function useCreateAccountModalModel({
   const hasUnsavedChanges = () =>
     JSON.stringify(newAccount) !== JSON.stringify(initialForm);
 
-  
-  
   const refreshAccountTypes = useCallback(() => {
     const optionsService = plugin.optionsService;
     if (!optionsService) return;
@@ -1009,22 +940,18 @@ function useCreateAccountModalModel({
 
     if (types.length === 0) return;
 
-    
     setNewAccount((prev) => {
       const accountType = resolveAvailableAccountType(prev.accountType, types);
       return accountType === prev.accountType ? prev : { ...prev, accountType };
     });
   }, [plugin.optionsService]);
 
-  
   useEffect(() => {
     refreshAccountTypes();
   }, [refreshAccountTypes]);
 
-  
   useEventBus('options:changed', refreshAccountTypes);
 
-  
   const checkAccountNameExists = async (
     accountName: string
   ): Promise<boolean> => {
@@ -1036,14 +963,13 @@ function useCreateAccountModalModel({
       const existingAccounts =
         await plugin.accountPageService.getAccountCatalog();
 
-      
       return existingAccounts.some(
         (account) =>
           account.name.toLowerCase().trim() === accountName.toLowerCase().trim()
       );
     } catch (error) {
       console.error('Error checking account name uniqueness:', error);
-      return false; 
+      return false;
     }
   };
 
@@ -1053,7 +979,6 @@ function useCreateAccountModalModel({
       setIsSaving(true);
       setFormError(null);
 
-      
       if (!newAccount.name || !newAccount.name.trim()) {
         setFormError(t('account.create.error.name-required'));
         return;
@@ -1061,7 +986,6 @@ function useCreateAccountModalModel({
 
       const trimmedName = newAccount.name.trim();
 
-      
       const nameExists = await checkAccountNameExists(trimmedName);
       if (nameExists) {
         setFormError(
@@ -1070,7 +994,6 @@ function useCreateAccountModalModel({
         return;
       }
 
-      
       const createdDate = parseLocalDateSafe(newAccount.createdDate);
       const definitionIssue = accountDefinitionIssue({
         initialBalance: newAccount.initialBalance,
@@ -1098,16 +1021,13 @@ function useCreateAccountModalModel({
         }
       }
 
-      
       if (!plugin.accountPageService) {
         setFormError(t('account.create.error.service-unavailable'));
         return;
       }
 
-      
       createdDate.setHours(0, 0, 0, 0);
 
-      
       if (newAccount.hasProfitTarget && profitTargetDateError) {
         setFormError(t('account.create.error.fix-target-date'));
         return;
@@ -1167,7 +1087,6 @@ function useCreateAccountModalModel({
         ];
       }
 
-      
       const initialBalance =
         newAccount.propChallenge?.phases[0]?.startingBalance ??
         newAccount.initialBalance;
@@ -1203,7 +1122,6 @@ function useCreateAccountModalModel({
         propChallenge = reconciled.config;
       }
 
-      
       await plugin.accountPageService.updateAccountMetadata(trimmedName, {
         name: trimmedName,
         accountType: newAccount.accountType,
@@ -1228,29 +1146,22 @@ function useCreateAccountModalModel({
       });
 
       setFormError(null);
-      
-      new Notice(t('account.create.success', { name: trimmedName }));
+      notify(t('account.create.success', { name: trimmedName }));
 
-      
       eventBus.publish('account:changed', {
         action: 'created',
         accountId: trimmedName,
       });
 
-      
       if (plugin.accountPageService) {
         await plugin.accountPageService.refreshAllAccountData();
       }
 
-      
       onSave();
 
-      
       onModalClose();
 
-      
       if (navigateOnSave && plugin.viewManager) {
-        
         window.setTimeout(() => {
           void plugin.viewManager.openAccountPageView(trimmedName);
         }, 150);
@@ -1279,8 +1190,6 @@ function useCreateAccountModalModel({
     dateDraftGate,
   };
 }
-
-
 
 export const CreateAccountModalContent: React.FC<
   CreateAccountModalProps & AccountFormCloseProps
@@ -1314,14 +1223,9 @@ export const CreateAccountModalContent: React.FC<
     initialPropChallenge,
   });
 
-  
   const suggestedNameRef = useRef('');
-  
-  
   const catalogNamesRef = useRef<string[]>([]);
-  
   useImperativeHandle(closeHandle, () => ({
-    
     closeState: () =>
       isSaving
         ? 'saving'
@@ -1367,8 +1271,6 @@ export const CreateAccountModalContent: React.FC<
             propChallenge
           )
         : undefined;
-    
-    
     const withdrawn =
       previousRef !== undefined &&
       nextRef === undefined &&
@@ -1383,16 +1285,11 @@ export const CreateAccountModalContent: React.FC<
     }));
   };
 
-  
   const detachedChallengeRef = useRef<PropChallengeConfig | undefined>(
     undefined
   );
 
   const handlePropChallengeToggle = (enabled: boolean) => {
-    
-    
-    
-    
     if (newAccount.propChallenge) {
       detachedChallengeRef.current = newAccount.propChallenge;
     }
@@ -1417,126 +1314,125 @@ export const CreateAccountModalContent: React.FC<
 
   return (
     <DateDraftGateContext.Provider value={dateDraftGate}>
-      <div className="journalit-account-form">
-        <CreateAccountErrorMessage message={formError} />
+      <DrawerBody>
+        <div className="journalit-account-form">
+          <CreateAccountErrorMessage message={formError} />
 
-        <AccountIdentityFields
-          account={newAccount}
-          customAccountTypes={customAccountTypes}
-          isSaving={isSaving}
-          onChange={setNewAccount}
-        />
-
-        
-        <PropChallengeToggleField
-          checked={Boolean(newAccount.propChallenge)}
-          disabled={isSaving}
-          onChange={handlePropChallengeToggle}
-        />
-
-        {newAccount.propChallenge ? (
-          <PropChallengeAccountBasics
+          <AccountIdentityFields
             account={newAccount}
+            customAccountTypes={customAccountTypes}
             isSaving={isSaving}
             onChange={setNewAccount}
           />
-        ) : (
-          <>
-            <InitialBalanceDateFields
-              account={newAccount}
-              isSaving={isSaving}
-              isPropChallenge={false}
-              onChange={setNewAccount}
-            />
 
-            <LiveBalanceCurrencyFields
-              account={newAccount}
-              isSaving={isSaving}
-              onChange={setNewAccount}
-            />
-
-            <MonthlyCostField
-              account={newAccount}
-              isSaving={isSaving}
-              onChange={setNewAccount}
-            />
-
-            <DrawdownFields
-              account={newAccount}
-              isSaving={isSaving}
-              onChange={setNewAccount}
-            />
-
-            <ProfitTargetFields
-              account={newAccount}
-              isSaving={isSaving}
-              profitTargetDateError={profitTargetDateError}
-              onProfitTargetDateErrorChange={setProfitTargetDateError}
-              onChange={setNewAccount}
-            />
-          </>
-        )}
-
-        {newAccount.propChallenge && (
-          <DisplayPolicyProvider privacyModeOverride={false}>
-            <PropChallengeSettingsSection
-              existingAccount={false}
-              value={newAccount.propChallenge}
-              currencyCode={newAccount.currency}
-              disabled={isSaving}
-              accountType={newAccount.accountType}
-              onChange={handleChallengeChange}
-              onAccountTypeChange={(accountType) =>
-                setNewAccount((current) => ({ ...current, accountType }))
-              }
-              monthlyCostField={
-                <MonthlyCostField
-                  account={newAccount}
-                  isSaving={isSaving}
-                  onChange={setNewAccount}
-                />
-              }
-            />
-          </DisplayPolicyProvider>
-        )}
-
-        
-        <CopyTradingFields
-          account={newAccount}
-          plugin={plugin}
-          isSaving={isSaving}
-          onChange={setNewAccount}
-        />
-
-        
-        <div className="journalit-modal-actions journalit-account-form-actions">
-          <Button
-            variant="plain"
-            onClick={onRequestClose}
+          <PropChallengeToggleField
+            checked={Boolean(newAccount.propChallenge)}
             disabled={isSaving}
-            className="journalit-modal-actions__cancel"
-          >
-            {t('button.cancel')}
-          </Button>
-          <Button
-            variant="primary"
-            onClick={handleCreate}
-            disabled={isSaving}
-            className="journalit-modal-actions__primary"
-          >
-            {isSaving
-              ? t('account.create.button.creating')
-              : t('account.create.button.create')}
-          </Button>
+            onChange={handlePropChallengeToggle}
+          />
+
+          {newAccount.propChallenge ? (
+            <PropChallengeAccountBasics
+              account={newAccount}
+              isSaving={isSaving}
+              onChange={setNewAccount}
+            />
+          ) : (
+            <>
+              <InitialBalanceDateFields
+                account={newAccount}
+                isSaving={isSaving}
+                isPropChallenge={false}
+                onChange={setNewAccount}
+              />
+
+              <LiveBalanceCurrencyFields
+                account={newAccount}
+                isSaving={isSaving}
+                onChange={setNewAccount}
+              />
+
+              <MonthlyCostField
+                account={newAccount}
+                isSaving={isSaving}
+                onChange={setNewAccount}
+              />
+
+              <DrawdownFields
+                account={newAccount}
+                isSaving={isSaving}
+                onChange={setNewAccount}
+              />
+
+              <ProfitTargetFields
+                account={newAccount}
+                isSaving={isSaving}
+                profitTargetDateError={profitTargetDateError}
+                onProfitTargetDateErrorChange={setProfitTargetDateError}
+                onChange={setNewAccount}
+              />
+            </>
+          )}
+
+          {newAccount.propChallenge && (
+            <DisplayPolicyProvider privacyModeOverride={false}>
+              <PropChallengeSettingsSection
+                existingAccount={false}
+                value={newAccount.propChallenge}
+                currencyCode={newAccount.currency}
+                disabled={isSaving}
+                accountType={newAccount.accountType}
+                onChange={handleChallengeChange}
+                onAccountTypeChange={(accountType) =>
+                  setNewAccount((current) => ({ ...current, accountType }))
+                }
+                monthlyCostField={
+                  <MonthlyCostField
+                    account={newAccount}
+                    isSaving={isSaving}
+                    onChange={setNewAccount}
+                  />
+                }
+              />
+            </DisplayPolicyProvider>
+          )}
+
+          <CopyTradingFields
+            account={newAccount}
+            plugin={plugin}
+            isSaving={isSaving}
+            onChange={setNewAccount}
+          />
+
+          <DrawerFooter>
+            <div className="journalit-modal-actions journalit-account-form-actions">
+              <Button
+                variant="plain"
+                onClick={onRequestClose}
+                disabled={isSaving}
+                className="journalit-modal-actions__cancel"
+              >
+                {t('button.cancel')}
+              </Button>
+              <Button
+                variant="primary"
+                onClick={handleCreate}
+                disabled={isSaving}
+                className="journalit-modal-actions__primary"
+              >
+                {isSaving
+                  ? t('account.create.button.creating')
+                  : t('account.create.button.create')}
+              </Button>
+            </div>
+          </DrawerFooter>
         </div>
-      </div>
+      </DrawerBody>
     </DateDraftGateContext.Provider>
   );
 };
 
-
 export function openCreateAccountModal(
-  app: App,
   plugin: JournalitPlugin,
   onSave: () => void,
   options?: {
@@ -1545,14 +1441,26 @@ export function openCreateAccountModal(
     initialPropChallenge?: boolean;
   }
 ): void {
-  const modal = new CreateAccountModal({
-    app,
+  new FormDrawer({
     plugin,
-    onClose: () => {}, 
-    onSave,
-    navigateOnSave: options?.navigateOnSave,
-    initialName: options?.initialName,
-    initialPropChallenge: options?.initialPropChallenge,
-  });
-  modal.open();
+    key: 'create-account',
+    title: t('account.create.title'),
+    panelClassName: 'journalit-account-form-drawer',
+    unsavedChangesMessage: [
+      { text: t('account.form.unsaved-changes.body') },
+      { text: t('form.modal.unsaved-changes.body2') },
+    ],
+    render: (controls) => (
+      <CreateAccountModalContent
+        plugin={plugin}
+        onSave={onSave}
+        navigateOnSave={options?.navigateOnSave}
+        initialName={options?.initialName}
+        initialPropChallenge={options?.initialPropChallenge}
+        onModalClose={controls.closeWithoutConfirm}
+        onRequestClose={controls.requestClose}
+        closeHandle={controls.closeHandle}
+      />
+    ),
+  }).open();
 }

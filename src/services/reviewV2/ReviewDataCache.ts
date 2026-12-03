@@ -1,6 +1,5 @@
 import { logger } from '../../utils/logger';
 
-
 import { App, TFile, type FrontMatterCache } from 'obsidian';
 import type JournalitPlugin from '../../main';
 import type { UnifiedFilters } from '../../components/shared/filters/types';
@@ -16,12 +15,10 @@ import {
 } from '../../utils/tradingDayUtils';
 import {
   formatLocalDateString,
-  getWeekStartDaySetting,
   parseLocalDateSafe,
   parseTradeTimestampValue,
 } from '../../utils/dateUtils';
-import { getWeeklyReviewDateRange } from '../../utils/weeklyReviewDateRange';
-import { resolveYearlyReviewYear } from '../../utils/yearlyReviewYear';
+import { reviewNoteDateRange } from '../../components/reviewV2/utils/reviewNoteDateRange';
 import { aggregatePnLByCurrency } from '../../utils/currencyAggregation';
 import { resolvePreConversionExcursionFields } from '../../utils/tradeExcursion';
 import { ExchangeRateService } from '../exchangeRate/ExchangeRateService';
@@ -128,11 +125,8 @@ const isAutoPopulatedReviewNoteType = (value: unknown): boolean => {
   }
 };
 
-
 export interface CachedReviewData {
-  
   frontmatter: Record<string, unknown>;
-  
   noteType:
     | 'drc'
     | 'weekly-review'
@@ -140,27 +134,18 @@ export interface CachedReviewData {
     | 'quarterly-review'
     | 'yearly-review'
     | 'trade';
-  
   dateRange: { start: Date; end: Date };
-  
   tradingDayStr?: string;
-  
   filters: UnifiedFilters;
-  
 
   allTrades?: unknown[];
-  
 
   executionBasisTrades?: unknown[];
-  
 
   analyticsBasisTrades?: unknown[];
-  
 
   trades: unknown[];
-  
   sessionMistakesByTradingDay: Record<string, string[]>;
-  
   currencyConversion?: {
     isMultiCurrency: boolean;
     conversionBaseCurrency?: string;
@@ -175,12 +160,9 @@ export interface CachedReviewData {
     brokerBaseCurrencyTradeCount?: number;
     manualFxRateTradeCount?: number;
   };
-  
   version: number;
-  
   populatedAt: number;
 }
-
 
 type CacheSubscriber = (data: CachedReviewData | null) => void;
 
@@ -230,7 +212,6 @@ function toExcursionMetricInput(trade: Record<string, unknown>) {
   };
 }
 
-
 function mergeConversionRateDates(left: string, right: string): string {
   const isSentinel = (rateDate: string) =>
     rateDate === 'broker' || rateDate === 'manual';
@@ -238,7 +219,6 @@ function mergeConversionRateDates(left: string, right: string): string {
   if (!isSentinel(right)) return right;
   return left === 'manual' || right === 'manual' ? 'manual' : 'broker';
 }
-
 
 function materializeExcursionAmounts(
   trades: Array<Record<string, unknown>>,
@@ -321,7 +301,6 @@ function patchMarkdownTradeContextInArray(
 
   return changed ? nextTrades : trades;
 }
-
 
 function tradeHasMarkdownContext(
   trade: Record<string, unknown>,
@@ -455,62 +434,49 @@ function enrichTradeWithCustomFields(
   };
 }
 
-
 interface PendingPopulation {
   promise: Promise<void>;
   timestamp: number;
   generation: number;
 }
 
-
 export class ReviewDataCache {
   private app: App;
   private plugin: JournalitPlugin;
 
-  
   private cache: Map<string, CachedReviewData> = new Map();
 
-  
   private subscribers: Map<string, Set<CacheSubscriber>> = new Map();
 
-  
   private pendingPopulations: Map<string, PendingPopulation> = new Map();
 
-  
   private populationGenerations: Map<string, number> = new Map();
 
-  
   private pendingFilterOverrides: Map<string, UnifiedFilters> = new Map();
 
-  
   private populateDebounceTimers: Map<string, number> = new Map();
 
-  
   private static readonly POPULATE_DEBOUNCE_MS = 150;
 
-  
   private static readonly CACHE_TTL_MS = 10 * 60 * 1000;
 
-  
   private static readonly SESSION_MISTAKES_INDEX_TTL_MS = 10 * 1000;
 
-  
   private sessionMistakesIndex: Record<string, string[]> | null = null;
 
-  
   private sessionMistakesTradingDayByFile: Record<string, string> | null = null;
 
-  
+  private sessionMistakesByFile: Record<string, string[]> | null = null;
+
+  private dailyReviewDays: string[] | null = null;
+
   private sessionMistakesIndexBuiltAt = 0;
 
-  
   private drcAggregationFingerprintByFile: Map<string, string> = new Map();
 
-  
   private sessionVisibleReviewedTradePathsByReview: Map<string, Set<string>> =
     new Map();
 
-  
   private markdownTradeReviewByPath: Map<
     string,
     {
@@ -520,29 +486,22 @@ export class ReviewDataCache {
     }
   > = new Map();
 
-  
   private markdownTradeReviewRefreshByPath: Map<string, Promise<void>> =
     new Map();
 
-  
   private readonly appliedTradeChanges = new Map<
     string,
     {
       until: number;
-      
       before: FrontMatterCache | undefined;
-      
       keys: ReadonlySet<string>;
     }
   >();
 
-  
   private eventCleanup: Unsubscribe[] = [];
 
-  
   private debugEnabled = false;
 
-  
   private exchangeRateService: ExchangeRateService;
 
   constructor(app: App, plugin: JournalitPlugin) {
@@ -555,7 +514,6 @@ export class ReviewDataCache {
     this.startCleanupInterval();
   }
 
-  
   public setDebug(enabled: boolean): void {
     this.debugEnabled = enabled;
   }
@@ -602,8 +560,6 @@ export class ReviewDataCache {
       this.plugin?.settings?.general?.currency || 'USD';
     const currencyGrouped = aggregatePnLByCurrency(scopedTrades, userCurrency);
 
-    
-    
     if (
       currencyGrouped.currencies.some((currency) => currency !== userCurrency)
     ) {
@@ -766,9 +722,6 @@ export class ReviewDataCache {
         commissionType: 'fixed',
         fees: 0,
         currency: baseTrade.currency ?? copyMetadata.currency,
-        
-        
-        
         brokerBaseCurrencyPnl: undefined,
         brokerBaseCurrency: undefined,
         brokerBaseCurrencyPnlSource: undefined,
@@ -812,11 +765,7 @@ export class ReviewDataCache {
     return JSON.stringify(first) === JSON.stringify(second);
   }
 
-  
   private setupEventListeners(): void {
-    
-    
-    
     const handleTradeChanged = (payload: TradeChangedPayload) => {
       if (payload.journalFields) {
         this.refreshJournalFieldsInPlace(
@@ -838,14 +787,10 @@ export class ReviewDataCache {
       }
 
       if (payload.action === 'relocated') {
-        
-        
         this.invalidateAll();
       }
     };
 
-    
-    
     const handleTradeDataChanged = ({ filePaths }: TradeDataChangedPayload) => {
       if (filePaths === 'all') {
         this.appliedTradeChanges.clear();
@@ -864,7 +809,6 @@ export class ReviewDataCache {
       payload: BacktestTradeChangedPayload
     ) => {
       if (payload.journalFieldsOnly) {
-        
         return;
       }
       if (payload.filePath) {
@@ -874,8 +818,6 @@ export class ReviewDataCache {
       }
     };
 
-    
-    
     const handleMissedTradeReviewStatus = (
       payload: MissedTradeChangedPayload
     ) => {
@@ -888,7 +830,6 @@ export class ReviewDataCache {
       });
     };
 
-    
     const handleFilterChanged = (payload: FilterChangedPayload) => {
       const { filePath, filters } = payload;
       if (!filePath || !filters) {
@@ -898,9 +839,6 @@ export class ReviewDataCache {
       void this.reapplyFilters(filePath, normalizeReviewFilters(filters));
     };
 
-    
-    
-    
     const handleReviewFilterSync = (payload: ReviewFilterSyncPayload) => {
       const normalizedFilters = normalizeReviewFilters(payload.filters);
       const trackedFilePaths = new Set<string>([
@@ -917,7 +855,6 @@ export class ReviewDataCache {
       }
     };
 
-    
     const handleSettingsUpdated = (payload: SettingsChangedPayload) => {
       const isGlobalSettingsChange = payload?.section === 'all';
       const isTradingDayBucketingChange =
@@ -937,8 +874,6 @@ export class ReviewDataCache {
         isCurrencyConversionChange ||
         isSessionModeWindowChange
       ) {
-        
-        
         this.invalidateSessionMistakesIndex();
 
         const cachedFilePaths = Array.from(this.cache.keys());
@@ -947,16 +882,10 @@ export class ReviewDataCache {
         }
       }
 
-      
-      
       this.notifyAllSubscribers();
     };
 
-    
     const handleReviewChanged = (payload: ReviewChangedPayload) => {
-      
-      
-      
       if (payload.source === 'review-widget:grades') {
         return;
       }
@@ -983,12 +912,10 @@ export class ReviewDataCache {
       const previousSessionTradingDayStr =
         this.getSessionMistakesTradingDayForFile(filePath);
 
-      
       this.invalidateSessionMistakesIndex();
       this.invalidateByDRCReviewChange(filePath, previousSessionTradingDayStr);
     };
 
-    
     const handleMetadataChanged = (file: TFile) => {
       const frontmatter =
         this.app.metadataCache.getFileCache(file)?.frontmatter;
@@ -1002,8 +929,6 @@ export class ReviewDataCache {
           this.drcAggregationFingerprintByFile.set(file.path, newFingerprint);
         }
 
-        
-        
         if (
           newFingerprint !== null &&
           previousFingerprint !== undefined &&
@@ -1020,8 +945,6 @@ export class ReviewDataCache {
           this.getSessionMistakesTradingDayForFile(file.path);
 
         this.invalidateSessionMistakesIndex();
-        
-        
         this.invalidateByDRCReviewChange(
           file.path,
           previousSessionTradingDayStr
@@ -1037,12 +960,10 @@ export class ReviewDataCache {
       }
 
       if (this.cache.has(file.path)) {
-        
         this.populateDebounced(file.path);
       }
     };
 
-    
     this.eventCleanup.push(
       eventBus.subscribe('trade:changed', handleTradeChanged),
       eventBus.subscribe('trade-data:changed', handleTradeDataChanged),
@@ -1082,7 +1003,6 @@ export class ReviewDataCache {
       });
     }
 
-    
     this.plugin.registerEvent(
       this.app.metadataCache.on('changed', handleMetadataChanged)
     );
@@ -1097,17 +1017,14 @@ export class ReviewDataCache {
     }
   }
 
-  
   private setupFileOpenListener(): void {
     const handleFileOpen = (file: TFile | null) => {
       if (!file) return;
 
-      
       const cache = this.app.metadataCache.getFileCache(file);
       const type: unknown = cache?.frontmatter?.type;
 
       if (isAutoPopulatedReviewNoteType(type)) {
-        
         if (!this.cache.has(file.path)) {
           this.log('Pre-populating on file open:', file.path);
           void this.populate(file.path);
@@ -1120,9 +1037,7 @@ export class ReviewDataCache {
     );
   }
 
-  
   private startCleanupInterval(): void {
-    
     const intervalId = window.setInterval(
       () => {
         this.cleanupStaleEntries();
@@ -1130,13 +1045,11 @@ export class ReviewDataCache {
       5 * 60 * 1000
     );
 
-    
     this.eventCleanup.push(() => {
       window.clearInterval(intervalId);
     });
   }
 
-  
   private cleanupStaleEntries(): void {
     const now = Date.now();
     let removed = 0;
@@ -1147,7 +1060,6 @@ export class ReviewDataCache {
         this.subscribers.has(filePath) &&
         this.subscribers.get(filePath)!.size > 0;
 
-      
       if (age > ReviewDataCache.CACHE_TTL_MS && !hasSubscribers) {
         this.cache.delete(filePath);
         removed++;
@@ -1159,7 +1071,6 @@ export class ReviewDataCache {
     }
   }
 
-  
   public get(filePath: string): CachedReviewData | null {
     const entry = this.cache.get(filePath);
     if (entry) {
@@ -1170,12 +1081,10 @@ export class ReviewDataCache {
     return entry || null;
   }
 
-  
   public has(filePath: string): boolean {
     return this.cache.has(filePath);
   }
 
-  
   public async populate(
     filePath: string,
     filtersOverride?: UnifiedFilters
@@ -1184,7 +1093,6 @@ export class ReviewDataCache {
       ? normalizeReviewFilters(filtersOverride)
       : undefined;
 
-    
     const pending = this.pendingPopulations.get(filePath);
     if (pending) {
       if (normalizedOverride) {
@@ -1246,15 +1154,12 @@ export class ReviewDataCache {
     );
   }
 
-  
   public populateDebounced(filePath: string): void {
-    
     const existingTimer = this.populateDebounceTimers.get(filePath);
     if (existingTimer) {
       window.clearTimeout(existingTimer);
     }
 
-    
     const timer = window.setTimeout(() => {
       this.populateDebounceTimers.delete(filePath);
       void this.populate(filePath);
@@ -1413,7 +1318,6 @@ export class ReviewDataCache {
     }
   }
 
-  
   private takeAppliedTradeChange(filePath: string, now: number): boolean {
     const applied = this.appliedTradeChanges.get(filePath);
     this.appliedTradeChanges.delete(filePath);
@@ -1477,8 +1381,6 @@ export class ReviewDataCache {
       return [];
     }
 
-    
-    
     const missedTradeFiles = await missedTradeService.getMissedTrades(
       start,
       end,
@@ -1519,7 +1421,6 @@ export class ReviewDataCache {
     return mergedTrades;
   }
 
-  
   private async doPopulate(
     filePath: string,
     filtersOverride?: UnifiedFilters,
@@ -1534,23 +1435,19 @@ export class ReviewDataCache {
       return;
     }
 
-    
     const cache = this.app.metadataCache.getFileCache(file);
     const frontmatter = cache?.frontmatter;
 
     if (!frontmatter) {
-      
       await this.retryPopulate(filePath, 5, 150, filtersOverride, generation);
       return;
     }
 
-    
     if (!isReviewNoteType(frontmatter.type)) {
       return;
     }
     const noteType = frontmatter.type;
 
-    
     const canonicalTrade =
       noteType === 'trade'
         ? normalizeTradeExecutionForPeriodAnalytics(frontmatter)
@@ -1565,92 +1462,29 @@ export class ReviewDataCache {
       return;
     }
 
-    
     let start: Date, end: Date;
     let tradingDayStr: string | undefined;
 
-    if (noteType === 'drc') {
-      
-      
-      tradingDayStr = formatLocalDateString(date);
-
-      
-      
-      const tradingDayAnchor = new Date(date);
-      tradingDayAnchor.setHours(12, 0, 0, 0);
-      const tradingDayRange = getTradingDayRange(tradingDayAnchor, this.plugin);
-      start = tradingDayRange.start;
-      end = new Date(tradingDayRange.end.getTime() - 1);
-    } else if (noteType === 'weekly-review') {
-      ({ start, end } = getWeeklyReviewDateRange(
-        date,
-        getWeekStartDaySetting(this.plugin),
-        frontmatter
-      ));
-    } else if (noteType === 'monthly-review') {
-      start = new Date(date.getFullYear(), date.getMonth(), 1);
-      end = new Date(
-        date.getFullYear(),
-        date.getMonth() + 1,
-        0,
-        23,
-        59,
-        59,
-        999
-      );
-    } else if (noteType === 'quarterly-review') {
-      
-      
-      const quarterStart = getStringValue(frontmatter, 'quarterStart');
-      const quarterEnd = getStringValue(frontmatter, 'quarterEnd');
-      const parsedQuarterStart = quarterStart
-        ? parseLocalDateSafe(quarterStart)
-        : null;
-      const parsedQuarterEnd = quarterEnd
-        ? parseLocalDateSafe(quarterEnd)
-        : null;
-      if (parsedQuarterStart && parsedQuarterEnd) {
-        start = parsedQuarterStart;
-        end = parsedQuarterEnd;
-        end.setHours(23, 59, 59, 999);
-      } else {
-        
-        const quarter = Math.floor(date.getMonth() / 3); 
-        const startMonth = quarter * 3;
-        start = new Date(date.getFullYear(), startMonth, 1);
-        end = new Date(date.getFullYear(), startMonth + 3, 0, 23, 59, 59, 999);
-      }
-    } else if (noteType === 'yearly-review') {
-      
-      
-      const yearStart = getStringValue(frontmatter, 'yearStart');
-      const yearEnd = getStringValue(frontmatter, 'yearEnd');
-      const parsedYearStart = yearStart ? parseLocalDateSafe(yearStart) : null;
-      const parsedYearEnd = yearEnd ? parseLocalDateSafe(yearEnd) : null;
-      if (parsedYearStart && parsedYearEnd) {
-        start = parsedYearStart;
-        end = parsedYearEnd;
-        end.setHours(23, 59, 59, 999);
-      } else {
-        
-        const year = resolveYearlyReviewYear(frontmatter, date.getFullYear());
-        start = new Date(year, 0, 1, 0, 0, 0, 0);
-        end = new Date(year, 11, 31, 23, 59, 59, 999);
-      }
-    } else {
-      
+    if (noteType === 'trade') {
       start = date;
       end = date;
+    } else {
+      if (noteType === 'drc') {
+        tradingDayStr = formatLocalDateString(date);
+      }
+      ({ start, end } = reviewNoteDateRange(
+        noteType,
+        date,
+        frontmatter,
+        this.plugin
+      ));
     }
 
-    
     const savedFilters =
       this.plugin.uiStateManager.getState().viewFilters?.reviews;
     const filters: UnifiedFilters = filtersOverride
       ? normalizeReviewFilters(filtersOverride)
       : normalizeReviewFilters(savedFilters);
-
-    
 
     let trades: Array<PartialTradeFrontmatter & Record<string, unknown>> = [];
 
@@ -1671,8 +1505,6 @@ export class ReviewDataCache {
           (await this.plugin.tradeService.getTradeData({
             fresh: false,
           })) as Array<PartialTradeFrontmatter & Record<string, unknown>>;
-        
-        
         const missedTrades = await this.getMissedTradeReviewData(
           noteType === 'drc' ? date : start,
           noteType === 'drc' ? date : end
@@ -1712,8 +1544,6 @@ export class ReviewDataCache {
             }
           }
 
-          
-          
           const analyticsTradingDay =
             trade.isMissedTrade === true
               ? getMissedTradeTradingDay(analyticsTrade, basis, this.plugin)
@@ -1789,9 +1619,6 @@ export class ReviewDataCache {
           return false;
         };
 
-        
-        
-        
         let windowStart = Math.min(start.getTime(), date.getTime());
         let windowEnd = Math.max(end.getTime(), date.getTime());
         for (const session of drcSessionWindows) {
@@ -1802,8 +1629,6 @@ export class ReviewDataCache {
           mayTradeFallInWindow(trade, windowStart, windowEnd)
         );
 
-        
-        
         trades = candidateTrades.filter((trade: PartialTradeFrontmatter) =>
           isTradeInReviewRange(trade, 'entry')
         );
@@ -1904,9 +1729,6 @@ export class ReviewDataCache {
           );
         }
 
-        
-        
-        
         const userCurrency: string =
           this.plugin?.settings?.general?.currency || 'USD';
         const originalScopedTrades = scopedTrades;
@@ -1923,19 +1745,12 @@ export class ReviewDataCache {
             }
           | undefined;
 
-        
-        
-        
         if (scopedTrades.length > 0) {
           const conversionResult = await this.exchangeRateService.convertTrades(
             materializeExcursionAmounts(scopedTrades, userCurrency),
             userCurrency
           );
 
-          
-          
-          
-          
           if (conversionResult) {
             successfulConversion = conversionResult;
             scopedTrades = conversionResult.trades;
@@ -1946,9 +1761,6 @@ export class ReviewDataCache {
           }
         }
 
-        
-        
-        
         const originalAnalyticsBasisTrades =
           analyticsDateBasis !== 'entry' ? analyticsBasisTrades : null;
 
@@ -1960,11 +1772,6 @@ export class ReviewDataCache {
             );
           if (analyticsConversionResult) {
             analyticsBasisTrades = analyticsConversionResult.trades;
-            
-            
-            
-            
-            
             successfulConversion = successfulConversion
               ? {
                   ...successfulConversion,
@@ -1999,9 +1806,6 @@ export class ReviewDataCache {
             const unconvertedAnalyticsCurrencies = Array.from(
               unconvertedAnalyticsCurrencySet
             );
-            
-            
-            
             analyticsBasisTrades = analyticsBasisTrades.filter(
               (trade) => (trade.currency || userCurrency) === userCurrency
             );
@@ -2028,7 +1832,6 @@ export class ReviewDataCache {
           }
         }
 
-        
         const reviewTradeFilterOptions = {
           accountPhaseWindows: resolveAccountPhaseWindowsFromPlugin(
             filters.accountPhases,
@@ -2161,10 +1964,6 @@ export class ReviewDataCache {
               (convertedByCurrency[originalCurrency] || 0) + pnl;
           }
 
-          
-          
-          
-          
           const filteredAnalyticsOriginalCurrencies = new Set<string>();
           for (const trade of filteredAnalyticsOriginals) {
             filteredAnalyticsOriginalCurrencies.add(
@@ -2180,10 +1979,6 @@ export class ReviewDataCache {
           const filteredUnconvertedCurrencySet = new Set(
             filteredUnconvertedCurrencies
           );
-          
-          
-          
-          
           const tradeIdentityKey = (trade: Record<string, unknown>): unknown =>
             typeof trade.tradeId === 'string'
               ? trade.tradeId
@@ -2203,8 +1998,6 @@ export class ReviewDataCache {
             }
             return union;
           };
-          
-          
           const unconvertedSourceTrades =
             analyticsDateBasis === 'entry'
               ? filteredOriginalTrades
@@ -2228,10 +2021,6 @@ export class ReviewDataCache {
                 ]
               : [];
           });
-          
-          
-          
-          
           const sourceCountTrades =
             analyticsDateBasis === 'entry'
               ? pnlContributingTrades
@@ -2301,12 +2090,8 @@ export class ReviewDataCache {
             originalByCurrency,
             convertedByCurrency,
             unconvertedCurrencies: filteredUnconvertedCurrencies,
-            
-            
-            
             partiallyConvertedCurrencies: filteredPartiallyConvertedCurrencies,
             unconvertedTrades,
-            
             originalTradeCount:
               analyticsDateBasis === 'entry'
                 ? filteredOriginalTrades.length
@@ -2330,11 +2115,9 @@ export class ReviewDataCache {
       tradingDayStr
     );
 
-    
     const existingEntry = this.cache.get(filePath);
     const version = existingEntry ? existingEntry.version + 1 : 1;
 
-    
     const entry = this.applySessionVisibilityToCachedData(
       {
         frontmatter,
@@ -2360,7 +2143,6 @@ export class ReviewDataCache {
 
     this.cache.set(filePath, entry);
 
-    
     this.notifySubscribers(filePath, entry);
   }
 
@@ -2430,15 +2212,21 @@ export class ReviewDataCache {
   private invalidateSessionMistakesIndex(): void {
     this.sessionMistakesIndex = null;
     this.sessionMistakesTradingDayByFile = null;
+    this.sessionMistakesByFile = null;
+    this.dailyReviewDays = null;
     this.sessionMistakesIndexBuiltAt = 0;
   }
 
   private rebuildSessionMistakesIndex(): {
     byTradingDay: Record<string, string[]>;
     byFile: Record<string, string>;
+    mistakesByFile: Record<string, string[]>;
+    reviewDays: string[];
   } {
     const byTradingDay: Record<string, string[]> = {};
     const byFile: Record<string, string> = {};
+    const mistakesByFile: Record<string, string[]> = {};
+    const reviewDays = new Set<string>();
 
     const files = this.app.vault.getMarkdownFiles();
     for (const file of files) {
@@ -2448,17 +2236,6 @@ export class ReviewDataCache {
         continue;
       }
       const frontmatter = cachedFrontmatter;
-
-      if (!Array.isArray(frontmatter.sessionMistakes)) {
-        continue;
-      }
-
-      const normalizedMistakes = this.normalizeSessionMistakes(
-        frontmatter.sessionMistakes
-      );
-      if (normalizedMistakes.length === 0) {
-        continue;
-      }
 
       const dateValue = frontmatter.date;
       if (typeof dateValue !== 'string') {
@@ -2471,7 +2248,21 @@ export class ReviewDataCache {
       }
 
       const dayKey = formatLocalDateString(parsedDate);
+      reviewDays.add(dayKey);
+
+      if (!Array.isArray(frontmatter.sessionMistakes)) {
+        continue;
+      }
+
+      const normalizedMistakes = this.normalizeSessionMistakes(
+        frontmatter.sessionMistakes
+      );
+      if (normalizedMistakes.length === 0) {
+        continue;
+      }
+
       byFile[file.path] = dayKey;
+      mistakesByFile[file.path] = normalizedMistakes;
       const existing = byTradingDay[dayKey] || [];
 
       byTradingDay[dayKey] = this.normalizeSessionMistakes([
@@ -2480,7 +2271,12 @@ export class ReviewDataCache {
       ]);
     }
 
-    return { byTradingDay, byFile };
+    return {
+      byTradingDay,
+      byFile,
+      mistakesByFile,
+      reviewDays: [...reviewDays].sort(),
+    };
   }
 
   private getSessionMistakesIndex(): Record<string, string[]> {
@@ -2498,9 +2294,32 @@ export class ReviewDataCache {
     const rebuilt = this.rebuildSessionMistakesIndex();
     this.sessionMistakesIndex = rebuilt.byTradingDay;
     this.sessionMistakesTradingDayByFile = rebuilt.byFile;
+    this.sessionMistakesByFile = rebuilt.mistakesByFile;
+    this.dailyReviewDays = rebuilt.reviewDays;
     this.sessionMistakesIndexBuiltAt = now;
 
     return this.sessionMistakesIndex;
+  }
+
+  public getSessionMistakesByTradingDay(): Record<string, string[]> {
+    const index = this.getSessionMistakesIndex();
+    return Object.fromEntries(
+      Object.entries(index).map(([day, mistakes]) => [day, [...mistakes]])
+    );
+  }
+
+  public getSessionMistakesByFile(): Record<string, string[]> {
+    this.getSessionMistakesIndex();
+    return Object.fromEntries(
+      Object.entries(this.sessionMistakesByFile ?? {}).map(
+        ([path, mistakes]) => [path, [...mistakes]]
+      )
+    );
+  }
+
+  public getDailyReviewDays(): string[] {
+    this.getSessionMistakesIndex();
+    return [...(this.dailyReviewDays ?? [])];
   }
 
   private getSessionMistakesTradingDayForFile(filePath: string): string | null {
@@ -2520,9 +2339,6 @@ export class ReviewDataCache {
       return mistakes.length > 0 ? { [tradingDayStr]: [...mistakes] } : {};
     }
 
-    
-    
-    
     const startDateKey = formatLocalDateString(start);
     const endDateKey = formatLocalDateString(end);
     const minDateKey = startDateKey <= endDateKey ? startDateKey : endDateKey;
@@ -2541,7 +2357,6 @@ export class ReviewDataCache {
     return sessionMistakesByTradingDay;
   }
 
-  
   private async retryPopulate(
     filePath: string,
     retries: number,
@@ -2567,18 +2382,13 @@ export class ReviewDataCache {
     }
   }
 
-  
   private async reapplyFilters(
     filePath: string,
     newFilters: UnifiedFilters
   ): Promise<void> {
-    
-    
-    
     await this.populate(filePath, newFilters);
   }
 
-  
   public invalidate(filePath: string): void {
     this.supersedePopulation(filePath);
     this.cache.delete(filePath);
@@ -2586,7 +2396,6 @@ export class ReviewDataCache {
     this.notifySubscribers(filePath, null);
   }
 
-  
   public invalidateAll(): void {
     const filePaths = Array.from(
       new Set([
@@ -2602,13 +2411,10 @@ export class ReviewDataCache {
     this.pendingFilterOverrides.clear();
     this.invalidateSessionMistakesIndex();
 
-    
     for (const filePath of filePaths) {
       this.notifySubscribers(filePath, null);
     }
 
-    
-    
     for (const filePath of filePaths) {
       this.populateDebounced(filePath);
     }
@@ -2642,8 +2448,6 @@ export class ReviewDataCache {
           for (const { id, key, value } of commit.customFields) {
             if (value === undefined) delete customFields[id];
             else customFields[id] = value;
-            
-            
             if (!REVIEW_TRADE_PROPERTY_KEYS.has(key)) {
               if (value === undefined) delete updated[key];
               else updated[key] = value;
@@ -2654,8 +2458,6 @@ export class ReviewDataCache {
         return updated;
       });
 
-    
-    
     for (const path of new Set([
       ...this.cache.keys(),
       ...this.subscribers.keys(),
@@ -2664,8 +2466,6 @@ export class ReviewDataCache {
       const cached = this.cache.get(path);
       if (cached) {
         changed = false;
-        
-        
         const nextCached: CachedReviewData = {
           ...cached,
           trades: updateTrades(cached.trades),
@@ -2781,6 +2581,7 @@ export class ReviewDataCache {
           ...trade,
           reviewed,
           reviewedAt,
+          ...(reviewed ? { reviewSkipped: undefined } : {}),
         };
       });
     };
@@ -2803,13 +2604,11 @@ export class ReviewDataCache {
     };
   }
 
-  
   private invalidateByTradeChange(
     tradeFilePath: string,
     entryTime?: string
   ): void {
     if (!entryTime) {
-      
       this.invalidateAll();
       return;
     }
@@ -2820,20 +2619,16 @@ export class ReviewDataCache {
       return;
     }
 
-    
     for (const [filePath, cached] of this.cache.entries()) {
       const { start, end } = cached.dateRange;
 
       if (tradeDate >= start && tradeDate <= end) {
-        
         this.invalidate(filePath);
-        
         this.populateDebounced(filePath);
       }
     }
   }
 
-  
   private invalidateByDRCReviewChange(
     drcFilePath: string,
     previousSessionTradingDayStr?: string | null
@@ -2861,7 +2656,6 @@ export class ReviewDataCache {
       return;
     }
 
-    
     const drcTradingDayStr = formatLocalDateString(drcDate);
     const tradingDayAnchor = new Date(drcDate);
     tradingDayAnchor.setHours(12, 0, 0, 0);
@@ -2879,8 +2673,6 @@ export class ReviewDataCache {
       },
     ];
 
-    
-    
     const previousCachedDRC = this.cache.get(drcFilePath);
     if (previousCachedDRC?.noteType === 'drc') {
       const previousStart = previousCachedDRC.dateRange.start;
@@ -2946,7 +2738,6 @@ export class ReviewDataCache {
     }
   }
 
-  
   public subscribe(filePath: string, callback: CacheSubscriber): () => void {
     if (!this.subscribers.has(filePath)) {
       this.subscribers.set(filePath, new Set());
@@ -2965,7 +2756,6 @@ export class ReviewDataCache {
     };
   }
 
-  
   private notifySubscribers(
     filePath: string,
     data: CachedReviewData | null
@@ -2982,16 +2772,12 @@ export class ReviewDataCache {
     }
   }
 
-  
   private notifyAllSubscribers(): void {
     for (const [filePath, data] of this.cache.entries()) {
-      
-      
       this.notifySubscribers(filePath, { ...data });
     }
   }
 
-  
   public getStats(): { entries: number; subscribers: number; pending: number } {
     let totalSubscribers = 0;
     for (const subs of this.subscribers.values()) {
@@ -3005,29 +2791,23 @@ export class ReviewDataCache {
     };
   }
 
-  
   public destroy(): void {
-    
     for (const timer of this.populateDebounceTimers.values()) {
       window.clearTimeout(timer);
     }
     this.populateDebounceTimers.clear();
 
-    
     this.pendingPopulations.clear();
     this.populationGenerations.clear();
     this.pendingFilterOverrides.clear();
     this.markdownTradeReviewRefreshByPath.clear();
 
-    
     this.cache.clear();
     this.invalidateSessionMistakesIndex();
     this.drcAggregationFingerprintByFile.clear();
 
-    
     this.subscribers.clear();
 
-    
     for (const cleanup of this.eventCleanup) {
       cleanup();
     }

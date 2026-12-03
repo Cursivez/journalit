@@ -1,4 +1,3 @@
-
 export function textFingerprint(text: string): number {
   let h1 = 0xdeadbeef;
   let h2 = 0x41c6ce57;

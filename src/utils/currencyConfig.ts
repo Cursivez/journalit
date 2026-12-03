@@ -1,6 +1,3 @@
-
-
-
 export enum CurrencyCode {
   USD = 'USD',
   EUR = 'EUR',
@@ -19,17 +16,13 @@ export enum CurrencyCode {
   NGN = 'NGN',
 }
 
-
 export interface CurrencyConfig {
   code: string;
   symbol: string;
   name: string;
   locale: string;
-  
   decimalPlaces: number;
-  
   symbolBefore: boolean;
-  
   spacing?: string;
 }
 
@@ -50,7 +43,6 @@ function getRuntimeCurrencyFormatter(currencyCode: string): Intl.NumberFormat {
   }
   return formatter;
 }
-
 
 export const CURRENCY_CONFIGS: Record<CurrencyCode, CurrencyConfig> = {
   [CurrencyCode.USD]: {
@@ -269,7 +261,6 @@ function buildRuntimeCurrencyConfig(currencyCode: string): CurrencyConfig {
   }
 }
 
-
 export function parseCuratedCurrencyCode(value: string): CurrencyCode {
   switch (value) {
     case 'USD':
@@ -307,7 +298,6 @@ export function parseCuratedCurrencyCode(value: string): CurrencyCode {
   }
 }
 
-
 export function getCurrencyConfig(
   currencyCode: string | CurrencyCode | undefined | null
 ): CurrencyConfig {
@@ -327,7 +317,6 @@ export function getCurrencyConfig(
   return config;
 }
 
-
 export function getCurrencyOptions() {
   return Object.values(CURRENCY_CONFIGS).map((config) => ({
     value: config.code,
@@ -339,7 +328,6 @@ const UNSUPPORTED_BASE_CURRENCIES = new Set<string>([
   CurrencyCode.KWD,
   CurrencyCode.NGN,
 ]);
-
 
 export function getBaseCurrencyOptions() {
   const options: Array<{ value: string; label: string }> = [];
@@ -357,7 +345,6 @@ export function getBaseCurrencyOptions() {
 
   return options;
 }
-
 
 function isValidCurrencyCode(
   currencyCode: string

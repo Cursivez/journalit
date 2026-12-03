@@ -1,4 +1,3 @@
-
 import React, { useMemo } from 'react';
 import { t } from '../../lang/helpers';
 import { useDisplayFormatter } from '../../hooks/useDisplayPolicy';
@@ -19,12 +18,11 @@ import {
 } from './setupOverviewMetrics';
 import {
   scopeSetupOverviewChartData,
+  countsWinsAndLosses,
+  setupOutcomeLabel,
   type SetupOutcome,
 } from './setupOverviewScope';
-import {
-  OUTCOME_METRIC_LABEL_KEY,
-  SetupOutcomeSummary,
-} from './SetupOverviewOutcome';
+import { SetupOutcomeSummary } from './SetupOverviewOutcome';
 import {
   getOverviewChartHeight,
   OVERVIEW_LINE_CHART_HEIGHT,
@@ -60,7 +58,6 @@ const LazySetupPerformanceRankingChart = React.lazy(async () => {
   return { default: module.SetupPerformanceRankingChart };
 });
 
-
 export const resolveOverviewMetric = (
   metricKey: MetricKey,
   displayRMultiples: boolean,
@@ -72,7 +69,8 @@ export const resolveOverviewMetric = (
       ? metricKey
       : 'profitFactor';
   const effectiveMetricKey: MetricKey =
-    outcome && ALL_OUTCOMES_ONLY_METRIC_KEYS.has(visibleMetricKey)
+    !countsWinsAndLosses(outcome) &&
+    ALL_OUTCOMES_ONLY_METRIC_KEYS.has(visibleMetricKey)
       ? OUTCOME_SCOPE_FALLBACK_METRIC_KEY
       : visibleMetricKey;
   const metric =
@@ -91,7 +89,6 @@ export const resolveOverviewMetric = (
     cumulativeMetricKind,
   };
 };
-
 
 const performanceChartDisplay = ({
   isPairsMode,
@@ -143,19 +140,19 @@ const SetupPerformancePrivacyNote: React.FC<{ isPairsMode: boolean }> = ({
   </p>
 );
 
-
 type OverviewMetric = ReturnType<typeof resolveOverviewMetric>;
-
 
 function outcomeMetricLabel(
   labelKey: OverviewMetric['metric']['labelKey'],
   outcome: SetupOutcome | null
 ): string {
   return outcome
-    ? t(OUTCOME_METRIC_LABEL_KEY[outcome], { metric: t(labelKey) })
+    ? t('setups.view.overview.outcome.metric', {
+        metric: t(labelKey),
+        statuses: setupOutcomeLabel(outcome),
+      })
     : t(labelKey);
 }
-
 
 function useSetupRankingModel({
   viewModels,
@@ -212,9 +209,7 @@ function useSetupRankingModel({
       ),
     [allSetupsSelected, chartViewModels, cumulativeMetricKind, chartTradeIndex]
   );
-  
-  const ranksByMagnitude = outcome !== null;
-  
+  const ranksByMagnitude = outcome !== null && !outcome.includes('win');
   const rankedViewModels = useMemo(
     () =>
       outcome
@@ -270,12 +265,10 @@ function useSetupRankingModel({
     [chartViewModels]
   );
   return {
-    
     outcomeSummary:
       outcome && scopedChartData
         ? { outcome, tradeCount: scopedChartData.tradeCount }
         : null,
-    
     cumulativeCount:
       rankedViewModels.length > 0 ? pnlChartModel.data.length : 0,
     rMetricsBySetupId,
@@ -414,12 +407,11 @@ export const SetupRankingPanel: React.FC<{
             ),
             metricKey: effectiveMetricKey,
             metricLabel: t(metric.labelKey),
-            showOutcomeControl: true,
           })
         : null}
       {display.showEmpty ? (
         <SetupPerformanceEmptyState
-          reason={isPairsMode ? 'pairs' : (outcome ?? 'ranking')}
+          reason={isPairsMode ? 'pairs' : outcome ? 'outcome' : 'ranking'}
         />
       ) : null}
       {display.showPrivacyNote ? (
@@ -651,7 +643,11 @@ const SetupOverviewChartBody: React.FC<{
           metricPrecision={metric.precision}
           metricNeutralTone={metric.neutralTone}
           metricLabel={metricLabel}
-          outcome={outcome ?? undefined}
+          outcome={
+            outcome
+              ? { countsWinsAndLosses: countsWinsAndLosses(outcome) }
+              : undefined
+          }
           isChartMasked={isMasked}
           onPointClick={onSetupSelected}
         />

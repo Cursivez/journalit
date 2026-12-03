@@ -1,5 +1,3 @@
-
-
 function unquoteYamlScalar(value: string): string {
   if (value.length >= 2 && value.startsWith('"') && value.endsWith('"')) {
     try {

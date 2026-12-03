@@ -1,5 +1,3 @@
-
-
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type JournalitPlugin from '../../main';
 import type {
@@ -16,28 +14,20 @@ type EconomicCalendarWeekStatus =
 
 interface WeekState {
   status: EconomicCalendarWeekStatus;
-  
   settledStatus: EconomicCalendarFetchResult['status'] | null;
   events: EconomicCalendarEvent[];
-  
   fetchedAt: number;
-  
   weekDate: Date;
 }
 
 interface EconomicCalendarWeek extends WeekState {
-  
   keyEvents: NewsEvent[];
-  
   refresh: () => Promise<EconomicCalendarFetchResult['status']>;
-  
   refreshKeyEvents: () => Promise<void>;
 }
 
 export function useEconomicCalendarWeek(
   plugin: JournalitPlugin,
-  
-  
   onKeyEventsChanged?: (events: NewsEvent[]) => void
 ): EconomicCalendarWeek {
   const [week, setWeek] = useState<WeekState>(() => ({
@@ -48,13 +38,10 @@ export function useEconomicCalendarWeek(
     weekDate: new Date(),
   }));
   const [keyEvents, setKeyEvents] = useState<NewsEvent[]>([]);
-  
   const weekDateRef = useRef(week.weekDate);
   const isMountedRef = useRef(false);
   const keyEventsReadGenerationRef = useRef(0);
-  
   const weekLoadGenerationRef = useRef(0);
-  
   const newestWeekLoadRef = useRef<Promise<
     EconomicCalendarFetchResult['status']
   > | null>(null);
@@ -86,14 +73,10 @@ export function useEconomicCalendarWeek(
     ): Promise<EconomicCalendarFetchResult['status']> => {
       const isSuperseded = (): boolean =>
         loadGeneration !== weekLoadGenerationRef.current;
-      
-      
       const followNewestLoad = (): Promise<
         EconomicCalendarFetchResult['status']
       > => {
         const newestLoad = newestWeekLoadRef.current;
-        
-        
         if (newestLoad === null) {
           throw new Error(
             '[EconomicCalendar] Superseded week load has no newer load'
@@ -139,7 +122,6 @@ export function useEconomicCalendarWeek(
         return result.status;
       }
 
-      
       setWeek({
         status: 'ok',
         settledStatus: 'ok',
@@ -171,8 +153,6 @@ export function useEconomicCalendarWeek(
 
   const handleReviewChanged = useCallback(
     (payload: ReviewChangedPayload): void => {
-      
-      
       if (payload.type === 'weekly') void refreshKeyEvents();
     },
     [refreshKeyEvents]
@@ -180,8 +160,6 @@ export function useEconomicCalendarWeek(
 
   useEventBus('review:changed', handleReviewChanged);
 
-  
-  
   useEffect(() => {
     const handleSubscriptionChanged = (): void => {
       void refresh();

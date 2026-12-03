@@ -2,7 +2,7 @@ import { App, TFile } from 'obsidian';
 import type JournalitPlugin from '../../main';
 import { safeParseDateValue } from '../../utils/dateUtils';
 import { getTradeIdentityNoteType } from '../../utils/tradeIdentity';
-import { normalizeSetupKey } from '../setup/setupIdentity';
+import { normalizeEntityKey } from '../noteEntity/entityKey';
 import {
   getReviewTargetSignature,
   readMonthlyPeriod,
@@ -36,7 +36,6 @@ export class GraphIndexBuilder {
     this.app = plugin.app;
   }
 
-  
   private async findNestedVaultRoots(journalPath: string): Promise<string[]> {
     const journalParts = journalPath.split('/').filter(Boolean);
     const candidates = new Set(
@@ -173,7 +172,7 @@ export class GraphIndexBuilder {
       index.setupTargetPaths.add(file.path);
       const target = { file, displayText: setup.name };
       for (const value of [setup.id, setup.name, ...setup.aliases]) {
-        const key = normalizeSetupKey(value);
+        const key = normalizeEntityKey(value);
         if (key) addTarget(index.setupsByKey, key, target);
       }
     }

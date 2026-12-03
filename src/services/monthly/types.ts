@@ -1,41 +1,31 @@
-
-
 import type { KeyLevels } from '../../components/drc/types';
 
 export interface MonthlyReviewFrontmatter {
   type: 'monthly-review';
-  date: string; 
-  month: number; 
+  date: string;
+  month: number;
   year: number;
 
-  
   tags?: string[];
 
-  
   reviewQuestions?: Record<string, string>;
 
-  
   monthlyGoals?: string[];
   monthlyGoalStatus?: Record<string, boolean>;
   keyFocusAreas?: string[];
 
-  
   keyLevels?: KeyLevels;
 
-  
   biggestAccomplishment?: string;
   biggestChallenge?: string;
   lessonsLearned?: string[];
 
-  
   nextMonthGoals?: string[];
   areasOfImprovement?: string[];
 
-  
   reviewed?: boolean;
-  reviewedAt?: string; 
+  reviewedAt?: string;
 
-  
   templateId?: string;
   templateVersion?: number;
 }
@@ -54,7 +44,7 @@ export interface WeeklyPerformanceData {
 export interface DemonTrackerEntry {
   mistake: string;
   occurrences: number;
-  dates: string[]; 
+  dates: string[];
 }
 
 export interface GradeDistribution {
@@ -69,15 +59,12 @@ export interface WeeklyGamePerformance {
   weekEndDate: Date;
   weeklyReviewPath?: string;
 
-  
   mentalGradeDistribution: GradeDistribution;
   technicalGradeDistribution: GradeDistribution;
 
-  
   mentalRating?: number;
   technicalRating?: number;
 
-  
   mentalNotes?: string;
   technicalNotes?: string;
 }

@@ -1,3 +1,7 @@
+import { hasAuthoritativeStopLossRiskContext } from '../../../utils/riskCalculation';
+import { resolveTradeRiskBalance } from '../../trade/core/TradeRiskBalance';
+import { planRiskFromBalance } from './tradeRiskFromBalance';
+import type { RiskBalanceAccount } from '../../trade/core/TradeRiskBalance';
 import type { AgentEntityIdentityService } from '../../agent/identity/AgentEntityIdentityService';
 import type {
   AgentTradeIdentityRecord,
@@ -36,6 +40,7 @@ import {
   type Executions,
 } from './tradeActionSupport';
 import { tradeTypeLabel } from './tradeTypeLabels';
+import { findPlan, previewPlan, type PreviewedPlan } from './tradePlanSupport';
 import {
   applyDetailFields,
   applyForexConversion,
@@ -64,6 +69,7 @@ import {
   type CustomFieldChange,
 } from './tradeCustomFieldValues';
 import type { CustomFieldDefinition } from '../../../types/customFields';
+import type { PlannedTradeService } from '../../plannedTrade/PlannedTradeService';
 
 type TradeCreateInput = ActionInput<'trade.create'>;
 type TradeCreateSummary = ActionSummary<'trade.create'>;
@@ -110,6 +116,14 @@ interface TradeCreateActionDependencies {
   getGlobalCurrency: () => string;
   
   forexRates: ForexRateLookup;
+  getPlannedTradeService: () => Promise<
+    Pick<
+      PlannedTradeService,
+      'getAgentPlans' | 'readPlanRevision' | 'readPlanSnapshot' | 'linkTrade'
+    >
+  >;
+  getRiskAccounts?: () => Promise<readonly RiskBalanceAccount[]>;
+  getPercentRiskDefault?: () => number | undefined;
   now?: () => Date;
 }
 
@@ -202,7 +216,11 @@ function validateInput(input: TradeCreateInput): void {
       throw new ActionPlanError('invalid_request', 'exit_reason');
     }
   }
-  if (input.trade_type === 'regular' && input.account_id === undefined) {
+  if (
+    input.trade_type === 'regular' &&
+    input.account_id === undefined &&
+    input.account_ids === undefined
+  ) {
     throw new ActionPlanError('invalid_request', 'account_id');
   }
   if (input.trade_type !== 'regular' && input.take_profit !== undefined) {
@@ -241,6 +259,12 @@ function validateInput(input: TradeCreateInput): void {
   const cost = (value: number) => value >= 0 && value <= MAX_VALUE;
   finite(input.stop_loss, 'stop_loss', price);
   finite(input.take_profit, 'take_profit', price);
+  if (
+    input.risk_from_balance !== undefined &&
+    input.risk_amount !== undefined
+  ) {
+    throw new ActionPlanError('invalid_request', 'risk_from_balance');
+  }
   finite(input.risk_amount, 'risk_amount', (v) => v > 0 && v <= MAX_VALUE);
   finite(input.direct_pnl, 'direct_pnl', amount);
   finite(input.commission, 'commission', cost);
@@ -259,8 +283,8 @@ function compactIso(time: Date): string {
 
 
 interface ResolvedNames {
-  readonly account?: string;
-  readonly setup?: string;
+  readonly accounts: readonly string[];
+  readonly setups: readonly string[];
 }
 
 
@@ -275,6 +299,7 @@ interface PlannedTrade {
   readonly customFields: readonly CustomFieldChange[];
   
   readonly notes?: string;
+  readonly plan?: PreviewedPlan;
 }
 
 
@@ -310,6 +335,7 @@ export class TradeCreateAction implements ActionDefinition<'trade.create'> {
     );
     const names = await this.resolveNames(input, signal);
     const customFields = this.resolveCustomFields(input);
+    const plan = await this.resolvePlan(input, signal);
 
     const defaults = this.deps.instruments.contractDefaults(
       input.instrument,
@@ -325,8 +351,8 @@ export class TradeCreateAction implements ActionDefinition<'trade.create'> {
       entryPrice: executions ? executions.entries[0].price : 0,
       positionSize: 0,
       ...defaults,
-      account: names.account === undefined ? [] : [names.account],
-      setup: names.setup === undefined ? [] : [names.setup],
+      account: [...names.accounts],
+      setup: [...names.setups],
       tags: [...tags],
       mistake: mistakes,
       ...(customFields.length > 0
@@ -422,6 +448,48 @@ export class TradeCreateAction implements ActionDefinition<'trade.create'> {
       { requireAccount: true }
     );
     if (!normalized) throw new ActionPlanError('invalid_request', 'executions');
+    if (input.risk_from_balance) {
+      normalized.data.riskAmount = await planRiskFromBalance({
+        trade: normalized.data,
+        input: input.risk_from_balance,
+        getAccounts: this.deps.getRiskAccounts,
+        resolveAccountId: (id) =>
+          this.deps.entityIdentityService.resolveAccountId(id),
+        currency: globalCurrency,
+        field: 'risk_from_balance',
+      });
+    } else if (input.risk_amount === undefined) {
+      const configured = this.deps.getPercentRiskDefault?.();
+      if (configured !== undefined) {
+        normalized.data.skipDefaultRiskAmount = true;
+        if (
+          configured > 0 &&
+          input.trade_type === 'regular' &&
+          names.accounts.length === 1 &&
+          this.deps.getRiskAccounts &&
+          !hasAuthoritativeStopLossRiskContext(normalized.data)
+        ) {
+          const accounts = await this.deps
+            .getRiskAccounts()
+            .catch((error: unknown) => {
+              console.error(
+                'Could not read the default risk balance for trade creation:',
+                error
+              );
+              return [];
+            });
+          const risk = resolveTradeRiskBalance(
+            normalized.data,
+            { percent: configured },
+            accounts,
+            globalCurrency
+          );
+          if (risk.status === 'resolved')
+            normalized.data.riskAmount = risk.amount;
+        }
+      }
+    }
+    throwIfAborted(signal);
     if (input.unrealized_price_snapshot !== undefined && !normalized.isOpen) {
       throw new ActionPlanError('invalid_request', 'unrealized_price_snapshot');
     }
@@ -454,6 +522,9 @@ export class TradeCreateAction implements ActionDefinition<'trade.create'> {
           : 'open'
         : 'closed',
       pnl: pnl !== null && Number.isFinite(pnl) ? pnl : null,
+      ...(normalized.data.riskAmount === undefined
+        ? {}
+        : { risk_amount: normalized.data.riskAmount }),
     };
     const planned: PlannedTrade = {
       type: input.trade_type,
@@ -465,6 +536,7 @@ export class TradeCreateAction implements ActionDefinition<'trade.create'> {
       addsInstrument,
       customFields,
       ...(notes === '' ? {} : { notes }),
+      ...(plan === undefined ? {} : { plan }),
     };
     const changes = [
       executions
@@ -488,6 +560,16 @@ export class TradeCreateAction implements ActionDefinition<'trade.create'> {
             ),
           }),
     ];
+    if (summary.risk_amount != null) {
+      changes.push(
+        t('actions.trade.set.risk_amount', {
+          value: formatActionMoney(
+            summary.risk_amount,
+            normalized.data.currency || globalCurrency
+          ),
+        })
+      );
+    }
     if (planned.addsInstrument) {
       changes.push(
         t('actions.trade.create.new-instrument', {
@@ -499,6 +581,7 @@ export class TradeCreateAction implements ActionDefinition<'trade.create'> {
       target: `trade:new:${input.trade_type}:${input.instrument}:${compactIso(
         data.entryTime
       )}`,
+      ...(plan ? { writes: [`trade:${input.plan_trade_id}`] } : {}),
       summary,
       affectedNotes: 1,
       display: { target: input.instrument, changes },
@@ -518,10 +601,19 @@ export class TradeCreateAction implements ActionDefinition<'trade.create'> {
     const names = await this.resolveNames(input, signal).catch(() => null);
     if (
       !names ||
-      names.account !== planned.names.account ||
-      names.setup !== planned.names.setup
+      names.accounts.join('\n') !== planned.names.accounts.join('\n') ||
+      names.setups.join('\n') !== planned.names.setups.join('\n')
     ) {
       throw new ActionExecutionError('conflict', false);
+    }
+    if (planned.plan) {
+      const { plan, revision } = planned.plan;
+      const now = await (
+        await this.deps.getPlannedTradeService()
+      )
+        .readPlanRevision(plan.path)
+        .catch(() => null);
+      if (now !== revision) throw new ActionExecutionError('conflict', false);
     }
     if (planned.tags.length > 0) {
       try {
@@ -558,6 +650,7 @@ export class TradeCreateAction implements ActionDefinition<'trade.create'> {
     if (planned.notes !== undefined) {
       await this.writeNotes(path, planned.notes);
     }
+    if (planned.plan) await this.linkPlan(path, planned.plan);
     return new ActionExecution(
       {
         trade_id: created.tradeId,
@@ -651,28 +744,69 @@ export class TradeCreateAction implements ActionDefinition<'trade.create'> {
     }
   }
 
+  private async resolvePlan(
+    input: TradeCreateInput,
+    signal: AbortSignal
+  ): Promise<PreviewedPlan | undefined> {
+    if (input.plan_trade_id === undefined) return undefined;
+    if (input.trade_type === 'backtest') {
+      throw new ActionPlanError('invalid_request', 'plan_trade_id');
+    }
+    const plan = await findPlan(this.deps, input.plan_trade_id);
+    throwIfAborted(signal);
+    if (!plan) throw new ActionPlanError('not_found', 'plan_trade_id');
+    return previewPlan(this.deps, plan, 'plan_trade_id');
+  }
+
+  private async linkPlan(
+    tradePath: string,
+    { plan, revision }: PreviewedPlan
+  ): Promise<void> {
+    try {
+      await (
+        await this.deps.getPlannedTradeService()
+      ).linkTrade(tradePath, plan.path, { planRevision: revision });
+    } catch (error) {
+      console.warn(
+        '[Journalit] Could not link a created trade to its plan:',
+        error
+      );
+      throw new ActionExecutionError('outcome_unknown', false);
+    }
+  }
+
   private async resolveNames(
     input: TradeCreateInput,
     signal: AbortSignal
   ): Promise<ResolvedNames> {
-    let account: string | undefined;
-    let setup: string | undefined;
-    if (input.account_id !== undefined) {
-      const name = await this.deps.entityIdentityService.resolveAccountId(
-        input.account_id
-      );
-      throwIfAborted(signal);
-      if (name === null) throw new ActionPlanError('not_found', 'account_id');
-      account = name;
+    const accounts: string[] = [];
+    const setups: string[] = [];
+    if (input.setup_id !== undefined && input.setup_ids !== undefined) {
+      throw new ActionPlanError('invalid_request', 'setup_ids');
     }
-    if (input.setup_id !== undefined) {
-      const name = await this.deps.entityIdentityService.resolveSetupId(
-        input.setup_id
-      );
-      throwIfAborted(signal);
-      if (name === null) throw new ActionPlanError('not_found', 'setup_id');
-      setup = name;
+    if (input.account_ids !== undefined && input.account_id !== undefined) {
+      throw new ActionPlanError('invalid_request', 'account_ids');
     }
-    return { account, setup };
+    const accountField =
+      input.account_ids === undefined ? 'account_id' : 'account_ids';
+    const accountIds =
+      input.account_ids ??
+      (input.account_id === undefined ? [] : [input.account_id]);
+    for (const id of accountIds) {
+      const name = await this.deps.entityIdentityService.resolveAccountId(id);
+      throwIfAborted(signal);
+      if (name === null) throw new ActionPlanError('not_found', accountField);
+      accounts.push(name);
+    }
+    const field = input.setup_ids === undefined ? 'setup_id' : 'setup_ids';
+    const setupIds =
+      input.setup_ids ?? (input.setup_id === undefined ? [] : [input.setup_id]);
+    for (const id of setupIds) {
+      const name = await this.deps.entityIdentityService.resolveSetupId(id);
+      throwIfAborted(signal);
+      if (name === null) throw new ActionPlanError('not_found', field);
+      setups.push(name);
+    }
+    return { accounts, setups };
   }
 }

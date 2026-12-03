@@ -27,7 +27,6 @@ function getQuestionAliases(): Map<string, string[]> {
   return questionAliases;
 }
 
-
 export function extractReviewContextSections(
   content: string,
   headings: string[]

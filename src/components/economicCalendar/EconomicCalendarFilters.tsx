@@ -1,11 +1,10 @@
-
-
 import React from 'react';
 import type { NewsEventImpact } from '../../services/weekly/types';
 import { t } from '../../lang/helpers';
 import { useGuideTarget } from '../../guides/GuideRuntimeLayer';
 import { ECONOMIC_CALENDAR_FILTERS_TARGET_ID } from '../../guides/economicCalendarGuideIds';
 import { getImpactLabel } from './EconomicCalendarEventRow';
+import Checkbox from '../ui/Checkbox';
 
 interface EconomicCalendarFiltersProps {
   currencies: readonly string[];
@@ -52,11 +51,11 @@ export const EconomicCalendarFilters: React.FC<
                 <button
                   key={currency}
                   type="button"
-                  className="journalit-econ-chip"
+                  className="journalit-chip journalit-econ-chip"
                   aria-pressed={selectedCurrencies.has(currency)}
                   onClick={() => onToggleCurrency(currency)}
                 >
-                  {currency}
+                  <span className="journalit-econ-chip__label">{currency}</span>
                 </button>
               ))}
             </div>
@@ -72,7 +71,7 @@ export const EconomicCalendarFilters: React.FC<
               <button
                 key={impact}
                 type="button"
-                className={`journalit-econ-chip journalit-econ-chip--impact-${impact}`}
+                className={`journalit-chip journalit-econ-chip journalit-econ-chip--impact-${impact}`}
                 aria-pressed={selectedImpacts.has(impact)}
                 onClick={() => onToggleImpact(impact)}
               >
@@ -80,27 +79,22 @@ export const EconomicCalendarFilters: React.FC<
                   className={`journalit-econ-impact journalit-econ-impact--${impact}`}
                   aria-hidden="true"
                 />
-                {getImpactLabel(impact)}
+                <span className="journalit-econ-chip__label">
+                  {getImpactLabel(impact)}
+                </span>
               </button>
             ))}
           </div>
         </div>
       </div>
 
-      <label
-        className={`journalit-econ-select-all${
-          selectAllDisabled ? ' journalit-econ-select-all--disabled' : ''
-        }`}
-        aria-disabled={selectAllDisabled}
-      >
-        <input
-          type="checkbox"
-          checked={selectAllChecked}
-          disabled={selectAllDisabled}
-          onChange={onToggleSelectAll}
-        />
-        {t('view.economic-calendar.select-all')}
-      </label>
+      <Checkbox
+        className="journalit-econ-select-all"
+        checked={selectAllChecked}
+        disabled={selectAllDisabled}
+        onChange={() => onToggleSelectAll()}
+        label={t('view.economic-calendar.select-all')}
+      />
     </div>
   );
 };

@@ -12,7 +12,6 @@ export interface MarketBiasServices {
   weeklyReviewService: Pick<WeeklyReviewService, 'getMarketBiasForWeek'>;
 }
 
-
 export function createPluginTradeMarketBiasResolver(
   plugin: JournalitPlugin,
   { drcService, weeklyReviewService }: MarketBiasServices
@@ -36,7 +35,6 @@ export async function loadMarketBiasServices(
   ]);
   return { drcService, weeklyReviewService };
 }
-
 
 export async function loadTradeMarketBiasResolver(
   plugin: JournalitPlugin

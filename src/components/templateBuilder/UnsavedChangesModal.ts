@@ -1,10 +1,6 @@
-
-
 import { App } from 'obsidian';
 import { t } from '../../lang/helpers';
 import { showConfirmationModal } from '../shared/ConfirmationModal';
-
-
 
 export function showUnsavedChangesModal(app: App): Promise<boolean> {
   return showConfirmationModal(app, {
@@ -18,8 +14,6 @@ export function showUnsavedChangesModal(app: App): Promise<boolean> {
     destructive: true,
   });
 }
-
-
 
 export function showDeleteTemplateModal(
   app: App,

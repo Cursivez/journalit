@@ -1,11 +1,7 @@
-
-
 import { importedKeyEventIdentityKey } from '../economicCalendar/EconomicCalendarService';
 import type { NewsEvent } from './types';
 
-
 export const MAX_AGENT_KEY_EVENTS = 500;
-
 
 export function keyEventSnapshot(event: NewsEvent): string {
   return JSON.stringify([
@@ -25,13 +21,11 @@ export function keyEventSnapshot(event: NewsEvent): string {
   ]);
 }
 
-
 function hash(value: string): string {
   let high = 0xcbf29ce4;
   let low = 0x84222325;
   for (let index = 0; index < value.length; index++) {
     low ^= value.charCodeAt(index);
-    
     const lowProduct = Math.imul(low, 0x1b3) >>> 0;
     const carry = Math.floor(((low >>> 0) * 0x1b3) / 0x100000000);
     high = (Math.imul(high, 0x1b3) + Math.imul(low, 0x100) + carry) >>> 0;
@@ -47,11 +41,9 @@ function identityOf(event: NewsEvent): string | undefined {
   return importedKeyEventIdentityKey(event);
 }
 
-
 export function isImportedKeyEvent(event: NewsEvent): boolean {
   return identityOf(event) !== undefined;
 }
-
 
 export function keyEventKeys(events: readonly NewsEvent[]): string[] {
   const identities = events.map(identityOf);
@@ -77,7 +69,6 @@ export function keyEventKeys(events: readonly NewsEvent[]): string[] {
 const CONTENT_KEY = /^ke_c_([0-9a-f]{16})$/;
 const MANUAL_KEY = /^ke_m_([0-9a-f]{16})_\d+$/;
 
-
 export function isKeyEventKey(value: unknown): value is string {
   return (
     typeof value === 'string' &&
@@ -85,11 +76,9 @@ export function isKeyEventKey(value: unknown): value is string {
   );
 }
 
-
 export function isKeyEventContentKey(value: unknown): value is string {
   return typeof value === 'string' && CONTENT_KEY.test(value);
 }
-
 
 export function locateKeyEvent(
   events: readonly NewsEvent[],
@@ -98,7 +87,6 @@ export function locateKeyEvent(
   const index = keyEventKeys(events).indexOf(key);
   return index >= 0 ? index : 'missing';
 }
-
 
 export function locateKeyEventByContent(
   events: readonly NewsEvent[],
@@ -111,7 +99,6 @@ export function locateKeyEventByContent(
   }
   return 'missing';
 }
-
 
 export function manualKeyEventOccurrence(
   key: string

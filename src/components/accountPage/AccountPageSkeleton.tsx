@@ -1,5 +1,3 @@
-
-
 import React, { memo } from 'react';
 import { SkeletonBox } from '../shared/SkeletonBox';
 import { SkeletonText } from '../shared/SkeletonText';
@@ -17,23 +15,19 @@ export const AccountPageSkeleton = memo(() => {
       <span className="journalit-skeleton-screenreader-status">
         {t('skeleton.account-page.loading')}
       </span>
-      
       <div className="account-page-skeleton-header">
         <SkeletonText width="200px" height="24px" />
         <SkeletonText width="280px" height="14px" />
       </div>
 
-      
       <div className="account-page-skeleton-band">
         <SkeletonBox width="100%" height="64px" borderRadius="8px" />
       </div>
 
-      
       <div className="account-page-skeleton-chart">
         <DashboardWidgetSkeleton type="chart" announceLoading={false} />
       </div>
 
-      
       <div className="account-page-skeleton-metrics">
         {Array.from({ length: 4 }).map((_, idx) => (
           <div key={idx} className="skeleton-metric-card">
@@ -43,7 +37,6 @@ export const AccountPageSkeleton = memo(() => {
         ))}
       </div>
 
-      
       <div className="account-page-skeleton-transactions">
         <DashboardWidgetSkeleton type="table" announceLoading={false} />
       </div>

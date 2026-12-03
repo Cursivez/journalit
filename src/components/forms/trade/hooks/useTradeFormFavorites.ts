@@ -12,7 +12,6 @@ const favoriteLabels = () => ({
   removeLabel: t('csv.account-selector.favorite.remove'),
 });
 
-
 export function useTradeFormFavorites() {
   const [state, setState] = useState(() => {
     const trade = getPluginInstance()?.settings.trade;
@@ -55,7 +54,6 @@ export function useTradeFormFavorites() {
     },
   };
 }
-
 
 export const pinFavoritesFirst = (
   options: readonly string[],

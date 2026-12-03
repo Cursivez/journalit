@@ -1,5 +1,3 @@
-
-
 import type { AccountMetadata } from '../../../settings/types';
 import type { PropChallengePhase } from '../../../services/propChallenge/types';
 import { normalizeAccountLookupKey } from '../../../services/trade/core/TradeAccountIdentity';
@@ -98,7 +96,6 @@ function foreignBrokerIdentities(
   return foreign;
 }
 
-
 export function tradePhaseTimestamp(trade: object): number | undefined {
   return (
     parseTimestamp(Reflect.get(trade, 'settlementTime')) ??
@@ -106,8 +103,6 @@ export function tradePhaseTimestamp(trade: object): number | undefined {
     parseTimestamp(Reflect.get(trade, 'entryTime'))
   );
 }
-
-
 
 export function tradeMatchesAccountPhaseWindows(
   trade: object,
@@ -210,9 +205,6 @@ export function resolveAccountPhaseWindows(
       continue;
     }
 
-    
-    
-    
     const phaseIndex = phases.indexOf(phase);
     const previousEnd =
       phaseIndex > 0
@@ -258,7 +250,6 @@ export function resolveAccountPhaseWindowsFromPlugin(
     now
   );
 }
-
 
 export function offersPhaseList(group: AccountPhaseOptionGroup): boolean {
   return group.phases.length >= 2;

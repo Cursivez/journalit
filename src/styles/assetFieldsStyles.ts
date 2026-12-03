@@ -1,5 +1,3 @@
-
-
 export const ASSET_FIELDS_STYLES = `
     
     .trade-form-view-container .asset-loading-accounts {
@@ -245,5 +243,3 @@ export const ASSET_FIELDS_STYLES = `
       margin-top: var(--size-4-2);
     }
 `;
-
-

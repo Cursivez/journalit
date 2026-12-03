@@ -1,5 +1,3 @@
-
-
 import { t } from '../../../../lang/helpers';
 
 export interface MetricDefinition {
@@ -8,7 +6,6 @@ export interface MetricDefinition {
   description: string;
   category: 'performance' | 'volume' | 'average';
 }
-
 
 export const AVAILABLE_METRICS: MetricDefinition[] = [
   {

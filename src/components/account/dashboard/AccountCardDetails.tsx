@@ -20,9 +20,6 @@ export function calculateAccountCardDetailMetrics(account: AccountData) {
     accountAge: calculateAccountAge(account.createdDate),
     totalWithdrawals:
       calculateAccountWithdrawals(account) + accountPriorPayouts(account),
-    
-    
-    
     totalCosts: calculateAccountCostSummary(account).estimatedTotalCosts,
     withdrawalsByMonth: getWithdrawalsByMonth([account]),
   };
@@ -43,8 +40,6 @@ export function AccountKeyMetrics({
   metrics: AccountCardDetailMetrics;
   formatValue: FormatDisplayValue;
 }) {
-  
-  
   const { shouldMask } = useDisplayFormatter();
   const withdrawalsValue = formatValue({
     kind: 'money',
@@ -116,9 +111,6 @@ export function AccountCardFooter({
   metrics: AccountCardDetailMetrics;
   formatValue: FormatDisplayValue;
 }) {
-  
-  
-  
   const { shouldMask } = useDisplayFormatter();
   const feesMasked = shouldMask('fee');
   return (

@@ -1,7 +1,4 @@
-
-
 import { useCallback, useMemo } from 'react';
-import { Notice } from 'obsidian';
 import { t } from '../../../../lang/helpers';
 import type JournalitPlugin from '../../../../main';
 import { createTradeProjectionOwnershipGuard } from '../../../../services/tradeSync/TradeProjectionOwnership';
@@ -14,18 +11,15 @@ import {
 import { recordBrokerPanelHandoff } from '../../../../services/tradeOperations/recordBrokerPanelHandoff';
 import { logger } from '../../../../utils/logger';
 import type { BrokerDataOwnership } from './types';
-
+import { notifyError } from '../../../../utils/notify';
 
 interface BrokerIdentifiedConnection {
   id: string;
 }
 
-
 type BrokerSyncAllBlockedReason = Exclude<TradeSyncConnectionEligibility, true>;
 
-
 export type BrokerSyncAllEligibility = TradeSyncConnectionEligibility;
-
 
 const BLOCKED_REASON_PRIORITY: BrokerSyncAllBlockedReason[] = [
   'unsaved-changes',
@@ -41,13 +35,10 @@ const BLOCKED_REASON_MESSAGE_KEYS = {
   'not-ready': 'trade-sync.broker.sync-all-blocked.not-ready',
 } as const;
 
-
 export interface BrokerSyncAllSummary {
   succeeded: number;
   total: number;
-  
   hasIssues: boolean;
-  
   partlyFinished: boolean;
 }
 
@@ -56,12 +47,9 @@ interface UseBrokerSyncAllOptions<
 > {
   plugin: JournalitPlugin;
   connections: TConnection[];
-  
   isEligible: (connection: TConnection) => BrokerSyncAllEligibility;
   dataOwnership?: BrokerDataOwnership;
-  
   syncConnections: (connectionIds: string[]) => Promise<BrokerSyncAllResult>;
-  
   completionNotice: (summary: BrokerSyncAllSummary) => string;
   setSyncAllBusy: (syncAllBusy: boolean) => void;
   setBusyConnections: (busyConnections: Record<string, true>) => void;
@@ -72,7 +60,6 @@ interface UseBrokerSyncAllOptions<
 interface BrokerSyncAll {
   syncAll: () => Promise<void>;
   syncAllAvailable: boolean;
-  
   syncAllBlockedMessage?: string;
 }
 
@@ -151,8 +138,6 @@ export function useBrokerSyncAll<
         result.projection.failedCount > 0 ||
         result.projection.pendingCount > 0 ||
         (result.projection.ackFailedCount ?? 0) > 0;
-      
-      
       const message = completionNotice({
         succeeded: synchronizedCount,
         total: result.outcomes.length,
@@ -175,7 +160,7 @@ export function useBrokerSyncAll<
         return;
       }
       logger.error('Broker sync all failed', error);
-      new Notice(t('trade-sync.import.notice.sync-cloud-failed'));
+      notifyError(t('trade-sync.import.notice.sync-cloud-failed'));
     } finally {
       setSyncAllBusy(false);
       setBusyConnections({});

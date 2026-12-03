@@ -1,5 +1,3 @@
-
-
 import type JournalitPlugin from '../../main';
 import { eventBus } from '../events/EventBus';
 import type { Unsubscribe } from '../events/types';
@@ -12,15 +10,12 @@ import {
 import { getTradingDay } from '../../utils/tradingDayUtils';
 import { formatLocalDateString } from '../../utils/dateUtils';
 
-
 export type SessionIndicatorPhase = 'live' | 'preparation' | null;
-
 
 const MAX_RECHECK_DELAY_MS = 60_000;
 const MIN_RECHECK_DELAY_MS = 1_000;
 
 const clampRecheckDelay = (delayMs: number | undefined): number => {
-  
   if (delayMs === undefined) {
     return MAX_RECHECK_DELAY_MS;
   }
@@ -32,7 +27,6 @@ const clampRecheckDelay = (delayMs: number | undefined): number => {
 
 interface SessionPhaseEvaluation {
   phase: SessionIndicatorPhase;
-  
   recheckDelayMs: number | null;
 }
 
@@ -44,9 +38,6 @@ function evaluateSessionPhase(
     plugin.settings.sessionMode;
 
   if (sessionWindows.length === 0 && !unplannedSession) {
-    
-    
-    
     return { phase: null, recheckDelayMs: null };
   }
 
@@ -71,8 +62,6 @@ function evaluateSessionPhase(
     };
   }
 
-  
-  
   const leadTimeMs = preparationLeadTimeMinutes * 60 * 1000;
   const timeUntilStartMs = phaseState.timeUntilStartMs;
   const timeUntilPreparationMs =
@@ -86,7 +75,6 @@ function evaluateSessionPhase(
   };
 }
 
-
 export class SessionPhaseWatcher {
   private snapshot: SessionIndicatorPhase = null;
   private readonly listeners = new Set<() => void>();
@@ -94,7 +82,6 @@ export class SessionPhaseWatcher {
   private readonly unsubscribeSettings: Unsubscribe;
   private readonly unsubscribeReview: Unsubscribe;
   private destroyed = false;
-  
   private unplannedSession: ResolvedUnplannedSessionWindow | undefined;
   private unplannedDrcPath: string | null = null;
   private unplannedTradingDayKey: string | null = null;
@@ -102,7 +89,6 @@ export class SessionPhaseWatcher {
 
   constructor(private readonly plugin: JournalitPlugin) {
     this.unsubscribeSettings = eventBus.subscribe('settings:changed', () => {
-      
       this.unplannedDrcPath = null;
       this.clearTimer();
       this.tick();
@@ -149,7 +135,6 @@ export class SessionPhaseWatcher {
     void this.refreshUnplannedSession();
   };
 
-  
   private refreshUnplannedSession = async (): Promise<void> => {
     const drcService = this.plugin.drcService;
     if (!drcService || this.destroyed || this.refreshInFlight) return;

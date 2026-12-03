@@ -1,5 +1,3 @@
-
-
 import type { AvailableCustomFieldFilter } from '../types';
 import type { DropdownOption } from '../../../../types/customFields';
 import type { FilterMenuLayout, PanelPosition } from './filterMenuPosition';
@@ -10,15 +8,12 @@ export interface FilterMenuAsyncOptions {
   imageTags?: DropdownOption[];
 }
 
-
 export type LoadedFilterMenuOptions = Partial<FilterMenuAsyncOptions>;
 
 interface FilterMenuState {
   layout: FilterMenuLayout;
-  
   openPath: string[];
   positions: Array<PanelPosition | null>;
-  
   layoutTick: number;
 }
 

@@ -1,5 +1,3 @@
-
-
 import type { JournalitSettings } from '../../settings/types';
 
 export function tradeImportAccountCurrency(

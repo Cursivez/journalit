@@ -1,5 +1,3 @@
-
-
 import React, { useCallback } from 'react';
 import { TFile } from 'obsidian';
 import { TradeTimeline } from './TradeTimeline';
@@ -24,7 +22,6 @@ export const TradeNavigation: React.FC<TradeNavigationProps> = ({
   currentTradePath,
   navigateTo,
 }) => {
-  
   const handleTradeClick = useCallback(
     (tradePath: string) => {
       if (tradePath === currentTradePath) return;
@@ -33,7 +30,6 @@ export const TradeNavigation: React.FC<TradeNavigationProps> = ({
     [navigateTo, currentTradePath]
   );
 
-  
   const allTrades = React.useMemo(() => {
     const seen = new Set<string>();
     const deduplicated: TFile[] = [];
@@ -50,7 +46,6 @@ export const TradeNavigation: React.FC<TradeNavigationProps> = ({
 
   return (
     <div className="trade-navigation-container">
-      
       <TradeTimeline
         trades={allTrades}
         currentTradePath={currentTradePath}

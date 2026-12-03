@@ -1,5 +1,3 @@
-
-
 import { t } from '../../../../lang/helpers';
 import {
   isUnconfirmedTerm,
@@ -12,7 +10,6 @@ import {
 } from './propChallengeRuleHelp';
 
 type FormatDisplayValue = (options: DisplayValueOptions) => string;
-
 
 type PropChallengeLedgerState =
   | 'needs-review'
@@ -38,12 +35,10 @@ export type PropChallengeLedgerTone =
   | 'warning'
   | 'negative';
 
-
 interface PropChallengeLedgerExplanation {
   title: string;
   description: string;
   formula: string;
-  
   calculations: string[];
   disclosureLabel: string;
 }
@@ -53,21 +48,15 @@ export interface PropChallengeLedgerRow {
   kind: PropChallengeRuleEvaluation['kind'];
   label: string;
   explanation?: PropChallengeLedgerExplanation;
-  
   help: PropChallengeLedgerHelp;
-  
   progressText: string;
-  
   progressRatio: number;
-  
   limitRatio?: number;
-  
   count?: { current: number; target: number };
   requirementText: string;
   state: PropChallengeLedgerState;
   tone: PropChallengeLedgerTone;
 }
-
 
 export type PropChallengeLedgerEntry = Omit<PropChallengeLedgerRow, 'kind'>;
 
@@ -82,8 +71,6 @@ const TONE_BY_STATE: Record<PropChallengeLedgerState, PropChallengeLedgerTone> =
     safe: 'positive',
     clear: 'positive',
     'within-rule': 'positive',
-    
-    
     'needs-profit': 'neutral',
     'near-limit': 'warning',
     'limit-reached': 'warning',
@@ -106,9 +93,6 @@ function money(
   value: number,
   currency: string
 ): string {
-  
-  
-  
   return formatValue({
     kind: 'money',
     value,
@@ -129,7 +113,6 @@ function requirement(
   return t(`account.prop-challenge.ledger.requirement.${key}`, { value });
 }
 
-
 function attainmentState(
   satisfied: boolean,
   doneState: Extract<PropChallengeLedgerState, 'reached' | 'met'>,
@@ -139,7 +122,6 @@ function attainmentState(
   if (startedCount !== undefined && startedCount <= 0) return 'not-started';
   return 'in-progress';
 }
-
 
 function limitState(
   breached: boolean,
@@ -151,7 +133,6 @@ function limitState(
   return safeState;
 }
 
-
 function shareText(formatValue: FormatDisplayValue, value: number): string {
   return formatValue({
     kind: 'percentage',
@@ -159,7 +140,6 @@ function shareText(formatValue: FormatDisplayValue, value: number): string {
     precision: Number.isInteger(value) ? 0 : 1,
   });
 }
-
 
 function consistencyExplanation(
   rule: Extract<PropChallengeRuleEvaluation, { kind: 'consistency' }>,
@@ -197,9 +177,6 @@ function consistencyExplanation(
             })
       );
     } else if (rule.target <= 0) {
-      
-      
-      
       calculations.push(
         t('account.prop-challenge.ledger.tooltip.consistency.no-maximum')
       );
@@ -215,9 +192,6 @@ function consistencyExplanation(
         t('account.prop-challenge.ledger.tooltip.consistency.goal-hint')
       );
     }
-    
-    
-    
   } else {
     calculations.push(
       t('account.prop-challenge.ledger.tooltip.consistency.pending')
@@ -283,12 +257,6 @@ function buildRow(
       };
 
     case 'drawdown': {
-      
-      
-      
-      
-      
-      
       const drawdown = (value: number) =>
         formatValue({
           kind: 'drawdown',
@@ -297,8 +265,6 @@ function buildRow(
           signed: false,
         });
       return {
-        
-        
         progressText: t('account.prop-challenge.ledger.value.used', {
           used: drawdown(rule.breached ? rule.maximumUsed : rule.currentUsed),
         }),
@@ -311,8 +277,6 @@ function buildRow(
     }
 
     case 'daily_loss_limit': {
-      
-      
       const risk = (value: number) =>
         formatValue({
           kind: 'risk',
@@ -320,10 +284,6 @@ function buildRow(
           currencyCode: currency,
           signed: false,
         });
-      
-      
-      
-      
       if (rule.breached && (rule.breachAction ?? 'fail') === 'fail') {
         return {
           progressText: t('account.prop-challenge.ledger.value.used', {
@@ -410,28 +370,15 @@ function buildRow(
     }
 
     case 'consistency': {
-      
-      
-      
       const percent = (value: number) => shareText(formatValue, value);
-      
-      
-      
-      
-      
-      
       const requirementText =
         rule.comparison === 'strictly_below'
           ? `< ${percent(rule.target)}`
           : requirement('best-day', percent(rule.target));
-      
-      
       const bestDayShare = () =>
         t('account.prop-challenge.ledger.value.best-day-share', {
           value: percent(rule.bestDayPercent),
         });
-      
-      
       const limitRatio = clampRatio(rule.target / 100);
       if (rule.satisfied) {
         return {
@@ -443,10 +390,6 @@ function buildRow(
         };
       }
       if (rule.totalProfit > 0) {
-        
-        
-        
-        
         const hasGoal = rule.requiredTotalProfit > rule.totalProfit;
         return {
           progressText: hasGoal
@@ -476,29 +419,23 @@ function buildRow(
   }
 }
 
-
 export function buildPropChallengeLedgerRows(
   rules: readonly PropChallengeRuleEvaluation[],
   formatValue: FormatDisplayValue,
   currency: string
 ): PropChallengeLedgerRow[] {
   return rules.flatMap((rule) => {
-    
     if (isUnconfirmedTerm(rule)) return [];
     const row = buildRow(rule, formatValue, currency);
     return [
       {
         ruleId: rule.ruleId,
         kind: rule.kind,
-        
-        
         label:
           rule.kind === 'drawdown'
             ? t(`account.prop-challenge.summary.rule.drawdown-${rule.mode}`)
             : t(`account.prop-challenge.summary.rule.${rule.kind}`),
         tone: TONE_BY_STATE[row.state],
-        
-        
         explanation:
           rule.kind === 'consistency'
             ? consistencyExplanation(rule, formatValue, currency)

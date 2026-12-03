@@ -70,9 +70,6 @@ function applySourceEdits(
     const containingEdit = selectedEdits[selectedEdits.length - 1];
     if (containingEdit && edit.from < containingEdit.to) {
       if (edit.to <= containingEdit.to) continue;
-      
-      
-      
       throw new Error('Overlapping Markdown source edits are not supported');
     }
     selectedEdits.push(edit);
@@ -135,7 +132,6 @@ function getAuthoritativeInlineUrl(
   const url = findDirectChild(node, 'URL');
   if (!url) return undefined;
   const title = findDirectChild(node, 'LinkTitle');
-  
   
   return content[node.to] === ')' && title && content[title.from] === '('
     ? undefined
@@ -425,8 +421,6 @@ function parseMarkdownInlineDestination(
     endIndex: index + 1,
   };
 }
-
-
 
 
 function mapExtendedMarkdownInlineLinks(
@@ -778,7 +772,6 @@ function mapMarkdownReferenceUses(
     ? content
     : transformed + content.slice(retainedUntil);
 }
-
 
 
 function mapExtendedMarkdownReferenceLinks(

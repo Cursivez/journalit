@@ -1,8 +1,7 @@
-
-
 import React from 'react';
 import { Server } from '../../../../components/shared/icons/ObsidianIcon';
 import { BrokerInlineHint } from './BrokerMappingHint';
+import { Button } from '../../../../components/ui/Button';
 
 interface BrokerOverviewCardLink {
   label: string;
@@ -12,13 +11,10 @@ interface BrokerOverviewCardLink {
 interface BrokerOverviewCardProps {
   title: string;
   description: string;
-  
   descriptionExtra?: React.ReactNode;
   manageLink: BrokerOverviewCardLink;
   actions: React.ReactNode;
-  
   actionsHint?: string;
-  
   footerLink?: BrokerOverviewCardLink;
 }
 
@@ -37,13 +33,13 @@ export const BrokerOverviewCard: React.FC<BrokerOverviewCardProps> = ({
         <Server size={20} />
         <span>{title}</span>
       </span>
-      <button
-        type="button"
+      <Button
+        variant="link"
         className="journalit-broker-manage-link"
         onClick={manageLink.onClick}
       >
         {manageLink.label}
-      </button>
+      </Button>
     </div>
     <div className="status-card-content journalit-broker-overview-content">
       <p>{description}</p>
@@ -55,13 +51,13 @@ export const BrokerOverviewCard: React.FC<BrokerOverviewCardProps> = ({
     {actionsHint && <BrokerInlineHint message={actionsHint} />}
     {footerLink && (
       <div className="journalit-broker-docs-link-row">
-        <button
-          type="button"
+        <Button
+          variant="link"
           className="journalit-broker-manage-link"
           onClick={footerLink.onClick}
         >
           {footerLink.label}
-        </button>
+        </Button>
       </div>
     )}
   </div>

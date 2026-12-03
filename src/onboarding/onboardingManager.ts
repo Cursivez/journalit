@@ -1,6 +1,3 @@
-
-
-import { Notice } from 'obsidian';
 import { t } from '../lang/helpers';
 import type JournalitPlugin from '../main';
 import { OnboardingCompletionWatcher } from '../services/onboarding/OnboardingCompletionWatcher';
@@ -12,6 +9,7 @@ import {
   markHomeVisited,
   markOnboardingShown,
 } from '../utils/homeVisitState';
+import { notifyError } from '../utils/notify';
 
 export class OnboardingManager {
   private isOnboardingLaunchInProgress = false;
@@ -20,23 +18,20 @@ export class OnboardingManager {
 
   constructor(private plugin: JournalitPlugin) {}
 
-  
   async showOnboardingModal(): Promise<boolean> {
     try {
       const onboardingService = await this.getService();
       await onboardingService.restart();
       await this.plugin.viewManager.openOnboardingView();
-      
       markOnboardingShown(this.plugin.app);
       return true;
     } catch (error) {
       console.error('Failed to launch onboarding flow:', error);
-      new Notice(t('notice.error.open-onboarding'));
+      notifyError(t('notice.error.open-onboarding'));
       return false;
     }
   }
 
-  
   async checkAndShowOnboarding(): Promise<boolean> {
     if (this.isOnboardingLaunchInProgress) {
       return false;
@@ -46,8 +41,6 @@ export class OnboardingManager {
       const onboardingService = await this.getService();
 
       if (!onboardingService.shouldLaunchAtStartup()) {
-        
-        
         if (!hasOnboardingBeenShown(this.plugin.app)) {
           markOnboardingShown(this.plugin.app);
           markHomeVisited(this.plugin.app);
@@ -60,7 +53,6 @@ export class OnboardingManager {
       this.isOnboardingLaunchInProgress = true;
 
       if (onboardingService.isInProgress()) {
-        
         await this.plugin.viewManager.openOnboardingView();
         markOnboardingShown(this.plugin.app);
         return true;
@@ -70,7 +62,6 @@ export class OnboardingManager {
       return await this.showOnboardingModal();
     } catch (error) {
       console.error('Error checking/showing onboarding:', error);
-      
       return false;
     } finally {
       this.isOnboardingLaunchInProgress = false;
@@ -84,7 +75,6 @@ export class OnboardingManager {
     this.unsubscribeGuideGate = null;
   }
 
-  
   async ensureCompletionWatcher(): Promise<void> {
     try {
       await this.getService();
@@ -102,8 +92,6 @@ export class OnboardingManager {
       this.watcher = new OnboardingCompletionWatcher(this.plugin, service);
       this.watcher.start();
     }
-    
-    
     const guideService = this.plugin.viewGuideService;
     if (guideService && !this.unsubscribeGuideGate) {
       this.unsubscribeGuideGate = service.subscribe(() =>

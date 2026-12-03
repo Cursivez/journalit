@@ -1,6 +1,13 @@
+import {
+  matchesLibraryForexSpec,
+  matchesLibraryFuturesSpec,
+} from '../../../../data/instrumentSpecs';
 import type JournalitPlugin from '../../../../main';
 import { logger } from '../../../../utils/logger';
+import { resolveImageInput } from '../../../../utils/imageMediaUtils';
 import { t } from '../../../../lang/helpers';
+import { getDefaultRiskMode } from '../../../../services/trade/core/TradeRiskBalance';
+import { useTradeRiskBalance } from './useTradeRiskBalance';
 import { useDateDraftGate } from '../../../core/DateDraftGate';
 
 
@@ -23,6 +30,7 @@ import {
   TradeFormData,
   TradeFormErrors,
   TradeFormValue,
+  type TradeImageUrlResult,
   DEFAULT_TRADE_FORM_DATA,
 } from '../types';
 import {
@@ -30,7 +38,10 @@ import {
   resolveFormExitExplicitness,
 } from '../exitExplicitness';
 import { resolveFavoriteAccounts } from '../../../../services/account/favoriteAccounts';
-import type { TradeFormLayoutSettings } from '../../../../settings/types';
+import type {
+  TradeFormInputMode,
+  TradeFormLayoutSettings,
+} from '../../../../settings/types';
 import {
   validateTradeForm,
   hasFormErrors,
@@ -54,6 +65,11 @@ import {
 import { useEventBus } from '../../../../hooks/useEventBus';
 import { getTradingDay } from '../../../../utils/tradingDayUtils';
 import { isTradeOpenWithContext } from '../../../../utils/tradeStatusUtils';
+import {
+  isOpenDirectResultTrade,
+  startsAsOpenPriceTrade,
+  withoutDirectResult,
+} from '../directResultStatus';
 import { applyAutoCommission } from '../../../../services/trade/autoCommission';
 import { moveExecutionsOnDay } from '../executionDates';
 import {
@@ -140,7 +156,7 @@ const withResolvedSnapshotExitExplicitness = (
       ...exit,
       hasExplicitPrice: isEmptyExitPlaceholder(exit)
         ? false
-        : resolveFormExitExplicitness(exit, data.useDirectPnLInput),
+        : resolveFormExitExplicitness(exit),
     })),
   };
 };
@@ -276,8 +292,13 @@ const clearInvalidUnrealizedSnapshot = (
 };
 
 const normalizeSubmittedTradeStatus = (
-  data: Partial<TradeFormData>
+  data: Partial<TradeFormData>,
+  inputMode: TradeFormInputMode | undefined
 ): Partial<TradeFormData> => {
+  if (isOpenDirectResultTrade(data, inputMode)) {
+    return withoutDirectResult(data);
+  }
+
   const isRegularPriceBasedTrade =
     data.useDirectPnLInput !== true &&
     data.isMissedTrade !== true &&
@@ -289,7 +310,7 @@ const normalizeSubmittedTradeStatus = (
   }
 
   const explicitExits = (data.exits ?? []).filter((exit) =>
-    resolveFormExitExplicitness(exit, data.useDirectPnLInput)
+    resolveFormExitExplicitness(exit)
   );
   const isOpenTrade = isTradeOpenWithContext({
     
@@ -311,9 +332,14 @@ const normalizeSubmittedTradeStatus = (
 const syncHiddenDirectPnLExitTime = (
   data: Partial<TradeFormData>,
   layout: TradeFormLayoutSettings | undefined,
-  preserveExistingExitTime: boolean
+  preserveExistingExitTime: boolean,
+  directResultInputMode: TradeFormInputMode | undefined
 ): Partial<TradeFormData> => {
-  if (preserveExistingExitTime || data.useDirectPnLInput !== true) {
+  if (
+    preserveExistingExitTime ||
+    data.useDirectPnLInput !== true ||
+    isOpenDirectResultTrade(data, directResultInputMode)
+  ) {
     return data;
   }
 
@@ -387,6 +413,11 @@ export const useTradeForm = ({
   
   const layoutInputMode = (layout ?? plugin.settings?.trade?.tradeFormLayout)
     ?.inputMode;
+  const [startedAsOpenPriceTrade] = useState(() =>
+    startsAsOpenPriceTrade(initialData, layoutInputMode)
+  );
+  const directResultInputMode: TradeFormInputMode | undefined =
+    startedAsOpenPriceTrade ? 'prices' : layoutInputMode;
   const resolveBlankDefaultDay = useCallback(
     (data: Partial<TradeFormData>): Date | undefined =>
       data.isBacktestTrade === true &&
@@ -505,7 +536,7 @@ export const useTradeForm = ({
       });
 
       
-      if (isOpenTrade) {
+      if (isOpenTrade && !isOpenDirectResultTrade(editData, layoutInputMode)) {
         
         
         editData.useDirectPnLInput = false;
@@ -523,7 +554,11 @@ export const useTradeForm = ({
       
       
       
-      if (editData.useDirectPnLInput && editData.directPnL === undefined) {
+      if (
+        editData.useDirectPnLInput &&
+        editData.directPnL === undefined &&
+        !isOpenDirectResultTrade(editData, layoutInputMode)
+      ) {
         editData.directPnL = deriveRawDirectPnLFromStoredCombinedPnL(editData);
       }
       if (!editData.useDirectPnLInput) {
@@ -626,20 +661,59 @@ export const useTradeForm = ({
       console.error('Error applying starred symbol from settings:', error);
     }
 
-    
-    try {
-      if (plugin.settings.trade.defaultRiskAmount) {
-        const defaultRisk = plugin.settings.trade.defaultRiskAmount;
-        if (defaultRisk > 0 && !mergedData.riskAmount) {
-          mergedData.riskAmount = defaultRisk;
-        }
-      }
-    } catch (error) {
-      console.error('Error loading default risk amount from settings:', error);
+    const defaultRisk = plugin.settings.trade.defaultRiskAmount;
+    if (
+      defaultRisk &&
+      defaultRisk > 0 &&
+      !mergedData.riskAmount &&
+      (getDefaultRiskMode(plugin.settings.trade.defaultRiskMode) === 'fixed' ||
+        (!mergedData.isMissedTrade && !mergedData.isBacktestTrade))
+    ) {
+      mergedData.riskAmount = defaultRisk;
     }
 
     return mergedData;
   });
+  const riskLayout = layout ?? plugin.settings.trade.tradeFormLayout;
+  const riskBalance = useTradeRiskBalance(
+    plugin,
+    formData,
+    !isEditMode &&
+      !initialData.isMissedTrade &&
+      !initialData.isBacktestTrade &&
+      !initialData.isPlannedTrade &&
+      initialData.riskAmount === undefined,
+    !riskLayout || riskLayout.visibleItems.includes('riskPlanning')
+  );
+  const isPercentRisk = riskBalance.mode === 'percent';
+  const riskAmountFromBalance = riskBalance.resolved?.amount;
+  const usesPercentDefault =
+    getDefaultRiskMode(plugin.settings.trade.defaultRiskMode) === 'percent';
+  const fixedRiskDefault = usesPercentDefault
+    ? undefined
+    : plugin.settings.trade.defaultRiskAmount;
+  const riskAdjustedData = useMemo(
+    () =>
+      applyRMultipleEntries(
+        isPercentRisk
+          ? {
+              ...formData,
+              riskAmount: riskAmountFromBalance,
+              skipDefaultRiskAmount: true,
+            }
+          : usesPercentDefault
+            ? { ...formData, skipDefaultRiskAmount: true }
+            : formData,
+        fixedRiskDefault
+      ),
+    [
+      formData,
+      isPercentRisk,
+      riskAmountFromBalance,
+      usesPercentDefault,
+      fixedRiskDefault,
+    ]
+  );
   const formDataRef = useRef(formData);
   useLayoutEffect(() => {
     formDataRef.current = formData;
@@ -720,6 +794,41 @@ export const useTradeForm = ({
 
   
   const submissionInFlightRef = useRef(false);
+  const pendingImageUrlAdds = useRef(
+    new Map<string, Promise<TradeImageUrlResult>>()
+  );
+  const appendImagePaths = useCallback(
+    (paths: string[]) => {
+      const images = formDataRef.current.images ?? [];
+      const next = [...new Set([...images, ...paths])];
+      if (next.length === images.length) return false;
+      commitFormData({ ...formDataRef.current, images: next });
+      return true;
+    },
+    [commitFormData]
+  );
+  const addImageUrl = useCallback(
+    (url: string): Promise<TradeImageUrlResult> => {
+      const adds = pendingImageUrlAdds.current;
+      const existing = adds.get(url);
+      if (existing) return existing;
+
+      const pending = resolveImageInput(
+        plugin.app,
+        url,
+        formDataRef.current.filePath
+      )
+        .then((path): TradeImageUrlResult => ({
+          kind: appendImagePaths([path]) ? 'added' : 'duplicate',
+          path,
+        }))
+        .catch((): TradeImageUrlResult => ({ kind: 'invalid' }))
+        .finally(() => adds.delete(url));
+      adds.set(url, pending);
+      return pending;
+    },
+    [plugin.app, appendImagePaths]
+  );
 
   
   const [tempImages, setTempImages] = useState<string[]>([]);
@@ -735,7 +844,10 @@ export const useTradeForm = ({
 
   const runValidation = useCallback(
     (nextData: Partial<TradeFormData>) => {
-      const validationErrors = validateTradeForm(nextData);
+      const validationErrors = validateTradeForm(
+        nextData,
+        directResultInputMode
+      );
 
       
       if (plugin?.customFieldsService && nextData.customFields) {
@@ -754,16 +866,16 @@ export const useTradeForm = ({
       setErrors(validationErrors);
       return validationErrors;
     },
-    [plugin]
+    [plugin, directResultInputMode]
   );
 
   const hasDisplayedErrors = Object.keys(errors).length > 0;
 
   useEffect(() => {
     if (!formSubmitted && !hasDisplayedErrors) return;
-    runValidation(materializeBlankTradeTimes(formData));
+    runValidation(materializeBlankTradeTimes(riskAdjustedData));
   }, [
-    formData,
+    riskAdjustedData,
     formSubmitted,
     hasDisplayedErrors,
     materializeBlankTradeTimes,
@@ -830,7 +942,7 @@ export const useTradeForm = ({
           );
         }
       } else {
-        if (isPersistedTradeUpload(imagePath)) {
+        if (await isPersistedUpload(imagePath)) {
           setImagesToDelete((prev) =>
             prev.includes(imagePath) ? prev : [...prev, imagePath]
           );
@@ -955,25 +1067,25 @@ export const useTradeForm = ({
 
       
       
-      const convertedData = applyRMultipleEntries(
-        nextData,
-        plugin.settings?.trade?.defaultRiskAmount
-      );
+      const convertedData = isPercentRisk
+        ? nextData
+        : applyRMultipleEntries(nextData, fixedRiskDefault);
 
       commitFormData(convertedData);
 
-      if (formSubmitted) {
+      if (formSubmitted && !isPercentRisk) {
         runValidation(materializeBlankTradeTimes(convertedData));
       }
     },
     [
       commitFormData,
       formSubmitted,
+      isPercentRisk,
       materializeBlankTradeTimes,
       resolveBlankDefaultDay,
       plugin.optionsService,
       plugin.settings?.general?.currency,
-      plugin.settings?.trade?.defaultRiskAmount,
+      fixedRiskDefault,
       runValidation,
     ]
   );
@@ -982,14 +1094,20 @@ export const useTradeForm = ({
   
   
   useEventBus('settings:changed', (payload) => {
-    if (payload.section !== 'trade' || payload.source !== 'defaultRiskAmount') {
+    if (
+      isPercentRisk ||
+      payload.section !== 'trade' ||
+      payload.source !== 'defaultRiskAmount'
+    ) {
       return;
     }
     const current = formDataRef.current;
     if (!current.rEntries) return;
     const converted = applyRMultipleEntries(
       current,
-      plugin.settings?.trade?.defaultRiskAmount
+      getDefaultRiskMode(plugin.settings.trade.defaultRiskMode) === 'fixed'
+        ? plugin.settings.trade.defaultRiskAmount
+        : undefined
     );
     commitFormData(converted);
     if (formSubmitted) {
@@ -1100,19 +1218,52 @@ export const useTradeForm = ({
     [plugin.app]
   );
 
-  const isPersistedTradeUpload = useCallback(
-    (imagePath: string): boolean =>
-      isEditMode &&
-      isManagedTradeMediaPath({
+  const isPersistedUpload = useCallback(
+    async (imagePath: string): Promise<boolean> => {
+      if (!isEditMode || !initialData.filePath) return false;
+      if (initialData.isPlannedTrade) {
+        return (await plugin.serviceManager.getPlannedTradeService()).ownsMedia(
+          initialData.filePath,
+          imagePath
+        );
+      }
+      return isManagedTradeMediaPath({
         mediaPath: imagePath,
         tradeFilePath: initialData.filePath,
         instrument: initialData.instrument,
-      }),
-    [initialData.filePath, initialData.instrument, isEditMode]
+      });
+    },
+    [
+      initialData.filePath,
+      initialData.instrument,
+      initialData.isPlannedTrade,
+      isEditMode,
+      plugin,
+    ]
   );
 
   const handleAddImage = async (file: File): Promise<string> => {
     try {
+      if (formData.isPlannedTrade) {
+        const plannedTradeService =
+          await plugin.serviceManager.getPlannedTradeService();
+        const { folder, fileNamePrefix } = plannedTradeService.mediaFolderFor(
+          {
+            instrument: formData.instrument || 'UNKNOWN',
+            date: formData.planDate || plannedTradeService.today(),
+          },
+          isEditMode ? initialData.filePath : undefined
+        );
+        await ensureFolderHierarchy(folder);
+        const savedPath = await imageService.saveImage(
+          file,
+          folder,
+          fileNamePrefix
+        );
+        setTempImages((prev) => [...prev, savedPath]);
+        return savedPath;
+      }
+
       const pluginInstance = plugin;
       const tradeService = pluginInstance ? pluginInstance.tradeService : null;
 
@@ -1259,8 +1410,11 @@ export const useTradeForm = ({
   };
 
   
-  const handleSubmit = async (e: SyntheticEvent<HTMLFormElement>) => {
+  const handleSubmit = async (
+    e: Pick<SyntheticEvent<HTMLFormElement>, 'preventDefault'>
+  ) => {
     e.preventDefault();
+    if (riskBalance.blockedReason) return;
 
     
     setFormSubmitted(true);
@@ -1271,8 +1425,10 @@ export const useTradeForm = ({
     
     
     const reconciledFormData = applyRMultipleEntries(
-      formData,
-      plugin.settings?.trade?.defaultRiskAmount
+      riskAdjustedData,
+      getDefaultRiskMode(plugin.settings.trade.defaultRiskMode) === 'fixed'
+        ? plugin.settings.trade.defaultRiskAmount
+        : undefined
     );
     const submitReadyData = clearInvalidUnrealizedSnapshot(
       syncHiddenDirectPnLExitTime(
@@ -1280,7 +1436,8 @@ export const useTradeForm = ({
           withResolvedSnapshotExitExplicitness(reconciledFormData)
         ),
         layout ?? plugin?.settings.trade.tradeFormLayout,
-        isEditMode
+        isEditMode && !isOpenDirectResultTrade(initialData, layoutInputMode),
+        directResultInputMode
       )
     );
 
@@ -1296,7 +1453,8 @@ export const useTradeForm = ({
     
     
     const dataToSubmit = {
-      ...normalizeSubmittedTradeStatus(submitReadyData),
+      ...normalizeSubmittedTradeStatus(submitReadyData, directResultInputMode),
+      images: formDataRef.current.images,
     };
     
     delete dataToSubmit.rEntries;
@@ -1315,7 +1473,10 @@ export const useTradeForm = ({
     if (formData.useDirectPnLInput !== undefined) {
       dataToSubmit.useDirectPnLInput = formData.useDirectPnLInput;
     }
-    if (reconciledFormData.directPnL !== undefined) {
+    if (
+      reconciledFormData.directPnL !== undefined &&
+      !isOpenDirectResultTrade(dataToSubmit, directResultInputMode)
+    ) {
       dataToSubmit.directPnL = reconciledFormData.directPnL;
     }
 
@@ -1338,6 +1499,16 @@ export const useTradeForm = ({
 
       submissionInFlightRef.current = true;
 
+      if (pendingImageUrlAdds.current.size > 0) {
+        const settled = await Promise.all(pendingImageUrlAdds.current.values());
+        const paths = settled.flatMap((resolved) =>
+          'path' in resolved ? [resolved.path] : []
+        );
+        dataToSubmit.images = [
+          ...new Set([...(dataToSubmit.images ?? []), ...paths]),
+        ];
+      }
+
       try {
         await resolveSetupSelections(plugin, dataToSubmit);
       } catch (error) {
@@ -1354,21 +1525,31 @@ export const useTradeForm = ({
       
       await saveCustomOptions(dataToSubmit);
 
-      
-      try {
-        for (const imagePath of imagesToDelete) {
-          await imageService.deleteImage(imagePath, true); 
-        }
-      } catch (error) {
-        console.error('Failed to delete marked images:', error);
-      }
-
       let nextTempImages = tempImages;
 
+      const planPath = dataToSubmit.planPath;
+      const submittedImages = dataToSubmit.images ?? [];
+      const planImageCopies = new Set(
+        !isEditMode && planPath && dataToSubmit.isMissedTrade
+          ? await plugin.serviceManager
+              .getPlannedTradeService()
+              .then((plans) =>
+                submittedImages.filter(
+                  (image) =>
+                    plans.ownsMedia(planPath, image) &&
+                    plugin.app.vault.getAbstractFileByPath(image) instanceof
+                      TFile
+                )
+              )
+          : []
+      );
+      const planImageCopiesMade: string[] = [];
+
       if (
+        !dataToSubmit.isPlannedTrade &&
         Array.isArray(dataToSubmit.images) &&
         dataToSubmit.images.length > 0 &&
-        tempImages.length > 0
+        (tempImages.length > 0 || planImageCopies.size > 0)
       ) {
         try {
           const pluginInstance = plugin;
@@ -1491,7 +1672,8 @@ export const useTradeForm = ({
             const tempImageSet = new Set(tempImages);
 
             for (const imagePath of dataToSubmit.images) {
-              if (!tempImageSet.has(imagePath)) {
+              const copy = planImageCopies.has(imagePath);
+              if (!tempImageSet.has(imagePath) && !copy) {
                 updatedImages.push(imagePath);
                 continue;
               }
@@ -1509,7 +1691,12 @@ export const useTradeForm = ({
                   const newPath = normalizePath(`${baseFolder}/${newFileName}`);
 
                   try {
-                    await plugin.app.vault.rename(file, newPath);
+                    if (copy) {
+                      await plugin.app.vault.copy(file, newPath);
+                      planImageCopiesMade.push(newPath);
+                    } else {
+                      await plugin.app.vault.rename(file, newPath);
+                    }
                     finalPath = newPath;
                   } catch (error) {
                     console.warn(`Failed to move image ${imagePath}:`, error);
@@ -1521,9 +1708,12 @@ export const useTradeForm = ({
               tempImageMap.set(imagePath, finalPath);
             }
 
-            const updatedTempImages = tempImages.map(
-              (imagePath) => tempImageMap.get(imagePath) || imagePath
-            );
+            const updatedTempImages = [
+              ...tempImages.map(
+                (imagePath) => tempImageMap.get(imagePath) || imagePath
+              ),
+              ...planImageCopiesMade,
+            ];
             const updatedImageAnnotations = rekeyImageAnnotations(
               dataToSubmit.imageAnnotations,
               tempImageMap
@@ -1550,6 +1740,27 @@ export const useTradeForm = ({
         }
       }
 
+      if (
+        (dataToSubmit.images ?? []).some((image) => planImageCopies.has(image))
+      ) {
+        const trackedUploads = new Set(nextTempImages);
+        for (const path of planImageCopiesMade) {
+          if (trackedUploads.has(path)) continue;
+          const copy = plugin.app.vault.getAbstractFileByPath(path);
+          if (copy) {
+            await plugin.app.fileManager.trashFile(copy).catch((error) => {
+              console.error('Failed to remove an image copy:', error);
+            });
+          }
+        }
+        setSubmissionErrors((current) => ({
+          ...current,
+          form: t('image.uploader.error-add-failed'),
+        }));
+        submissionInFlightRef.current = false;
+        return;
+      }
+
       
       pendingImagesRef.current = [];
       setCleanupPerformed(true);
@@ -1569,6 +1780,13 @@ export const useTradeForm = ({
         pendingImagesRef.current = nextTempImages;
         setCleanupPerformed(false);
         return;
+      }
+      try {
+        for (const imagePath of imagesToDelete) {
+          await imageService.deleteImage(imagePath, true); 
+        }
+      } catch (error) {
+        console.error('Failed to delete marked images:', error);
       }
 
       if (
@@ -1639,14 +1857,31 @@ export const useTradeForm = ({
               }
             : undefined;
 
+        const keepsLibraryFutures =
+          futuresData !== undefined &&
+          !existingInstrument?.futuresData &&
+          matchesLibraryFuturesSpec(data.instrument, futuresData);
+        const keepsLibraryForex =
+          forexData !== undefined &&
+          !existingInstrument?.forexData &&
+          matchesLibraryForexSpec(data.instrument, forexData);
+
         if (existingInstrument) {
           if (!isEditSubmission) {
-            if (data.assetType === 'futures' && futuresData !== undefined) {
+            if (
+              data.assetType === 'futures' &&
+              futuresData !== undefined &&
+              !keepsLibraryFutures
+            ) {
               await optionsService.setFuturesDataForInstrument(
                 data.instrument,
                 futuresData
               );
-            } else if (data.assetType === 'forex' && forexData !== undefined) {
+            } else if (
+              data.assetType === 'forex' &&
+              forexData !== undefined &&
+              !keepsLibraryForex
+            ) {
               await optionsService.setForexDataForInstrument(
                 data.instrument,
                 forexData
@@ -1663,8 +1898,8 @@ export const useTradeForm = ({
             OptionType.INSTRUMENT,
             data.instrument,
             data.assetType,
-            isEditSubmission ? undefined : futuresData,
-            isEditSubmission ? undefined : forexData,
+            isEditSubmission || keepsLibraryFutures ? undefined : futuresData,
+            isEditSubmission || keepsLibraryForex ? undefined : forexData,
             isEditSubmission ? undefined : cfdData
           );
         }
@@ -1789,6 +2024,12 @@ export const useTradeForm = ({
       (initial.missedReason || '').trim();
     const exitReasonChanged =
       (formData.exitReason || '').trim() !== (initial.exitReason || '').trim();
+    const triggerChanged =
+      (formData.trigger || '').trim() !== (initial.trigger || '').trim();
+    const planDateChanged =
+      (formData.planDate || '') !== (initial.planDate || '');
+    const planLinkChanged =
+      (formData.planPath || '') !== (initial.planPath || '');
     const directionChanged =
       (formData.direction || '') !== (initial.direction || '');
     const normalizeDividendSnapshot = (
@@ -1916,6 +2157,7 @@ export const useTradeForm = ({
     });
 
     return (
+      riskBalance.isDirty ||
       unconvertedREntry ||
       instrumentChanged ||
       entryPriceChanged ||
@@ -1940,6 +2182,9 @@ export const useTradeForm = ({
       thesisChanged ||
       missedReasonChanged ||
       exitReasonChanged ||
+      triggerChanged ||
+      planDateChanged ||
+      planLinkChanged ||
       imagesChanged ||
       imageAnnotationsChanged ||
       directionChanged ||
@@ -1947,6 +2192,7 @@ export const useTradeForm = ({
       takeProfitsChanged
     );
   }, [
+    riskBalance.isDirty,
     formData.instrument,
     formData.entryPrice,
     formData.exitPrice,
@@ -1971,6 +2217,9 @@ export const useTradeForm = ({
     formData.thesis,
     formData.missedReason,
     formData.exitReason,
+    formData.trigger,
+    formData.planDate,
+    formData.planPath,
     formData.images,
     formData.imageAnnotations,
     formData.direction,
@@ -1994,7 +2243,10 @@ export const useTradeForm = ({
     : 'idle';
 
   return {
-    formData,
+    formData: riskAdjustedData,
+    riskBalance,
+    startedAsOpenPriceTrade,
+    directResultInputMode,
     backtestSessionDay: resolveBlankDefaultDay(formData),
     errors: displayedErrors,
     dateDraftGate,
@@ -2002,6 +2254,8 @@ export const useTradeForm = ({
     formRef,
     handleFieldChange,
     handleAddImage,
+    addImageUrl,
+    appendImagePaths,
     deleteImageFile,
     handleSubmit,
     handleCancel,

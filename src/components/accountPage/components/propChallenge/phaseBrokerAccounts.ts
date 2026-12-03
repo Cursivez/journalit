@@ -1,5 +1,3 @@
-
-
 import type { AccountTradeData } from '../../../../services/accountPage/types';
 import type { PropChallengePhase } from '../../../../services/propChallenge/types';
 import { getTradeBrokerIdentity } from '../../../../services/propChallenge/tradeIdentity';

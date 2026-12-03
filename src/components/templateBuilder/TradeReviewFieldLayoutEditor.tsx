@@ -35,7 +35,6 @@ interface ListedField {
   label: string;
 }
 
-
 export function applySectionSelection(
   groups: TradeReviewFieldGroups,
   placement: TradeReviewFieldPlacement,
@@ -66,7 +65,6 @@ interface TradeReviewFieldLayoutEditorProps {
   onChange: (layout: TradeReviewFieldLayout) => void;
 }
 
-
 export const TradeReviewFieldLayoutEditor: React.FC<
   TradeReviewFieldLayoutEditorProps
 > = ({ config, customFieldDefinitions, onChange }) => {
@@ -81,9 +79,6 @@ export const TradeReviewFieldLayoutEditor: React.FC<
     ])
   );
 
-  
-  
-  
   const getFieldLabel = (field: TradeReviewFieldId): string | undefined => {
     if (isTradeReviewCustomFieldRef(field)) return customFieldLabels.get(field);
     if (field === 'customFields') {
@@ -98,9 +93,6 @@ export const TradeReviewFieldLayoutEditor: React.FC<
       const label = getFieldLabel(field);
       return label === undefined ? [] : [{ field, label }];
     });
-  
-  
-  
   const placementByField = new Map<TradeReviewFieldId, TradeReviewFieldGroup>(
     (['cards', 'visible', 'collapsed', 'hidden'] as const).flatMap((group) =>
       groups[group].map(
@@ -127,8 +119,6 @@ export const TradeReviewFieldLayoutEditor: React.FC<
       cards: next.cards,
       visible: next.visible,
       collapsed: next.collapsed,
-      
-      
       hidden: next.hidden.filter(isTradeReviewCustomFieldRef),
     });
   };
@@ -142,8 +132,6 @@ export const TradeReviewFieldLayoutEditor: React.FC<
         );
         const labels = new Map(
           options.map(({ field, label }): [string, string] => {
-            
-            
             const group = placementByField.get(field);
             return [
               field,

@@ -10,11 +10,8 @@ interface MonthlyReturnYear {
 }
 
 interface ReturnDay {
-  
   inflows: number;
-  
   outflows: number;
-  
   events: { time: number; performance: number; flow: number }[];
 }
 
@@ -31,7 +28,6 @@ function isExternal(transaction: AccountTransaction): boolean {
   );
 }
 
-
 export function firstTradeInScope(
   account: AccountData,
   asOf: Date = new Date()
@@ -47,7 +43,6 @@ export function firstTradeInScope(
   }
   return null;
 }
-
 
 export function withPropChallengePhaseResets(
   account: AccountData
@@ -107,7 +102,6 @@ export function withPropChallengePhaseResets(
   return { ...account, transactions };
 }
 
-
 export function calculateMonthlyReturns(
   accounts: readonly AccountData[],
   asOf: Date = new Date()
@@ -129,8 +123,6 @@ export function calculateMonthlyReturns(
         if (!external || transaction.balanceAfter <= 0) continue;
         funded = true;
       }
-      
-      
       const delta = transaction.balanceAfter - previousBalance;
       previousBalance = transaction.balanceAfter;
       const key = formatLocalDateString(transaction.date);
@@ -178,7 +170,6 @@ export function calculateMonthlyReturns(
         let capital = balance + day.inflows;
         let performance = 0;
         available ||= capital > 0;
-        
         const closePeriod = (flow: number) => {
           if (performance !== 0) {
             const periodFactor = 1 + performance / capital;
@@ -196,7 +187,6 @@ export function calculateMonthlyReturns(
           performance = 0;
           available ||= capital > 0;
         };
-        
         for (const event of [...day.events].sort((a, b) => a.time - b.time)) {
           if (event.flow === 0) performance += event.performance;
           else closePeriod(event.flow);
@@ -222,7 +212,6 @@ export function calculateMonthlyReturns(
   }
   return result;
 }
-
 
 export function convertLedgerCurrency(
   account: AccountData,

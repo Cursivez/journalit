@@ -6,7 +6,9 @@ import {
   SETUPS_COUNT_CONTEXT_KEY,
   SETUPS_CREATE_BUTTON_TARGET_ID,
   SETUPS_MAIN_GUIDE_ID,
+  SETUPS_MAIN_GUIDE_SWITCHER_VERSION,
   SETUPS_SETUP_AVAILABLE_ACTION_ID,
+  SETUPS_SWITCHER_TARGET_ID,
   SETUPS_VIEW_TABS_TARGET_ID,
 } from './setupsGuideIds';
 
@@ -20,12 +22,11 @@ const EMPTY_CONTEXT = {
   equals: 0,
 };
 
-
 export function registerSetupsMainGuide(guideRegistry: GuideRegistry): void {
   guideRegistry.registerGuide({
     id: SETUPS_MAIN_GUIDE_ID,
     viewType: SETUPS_VIEW_TYPE,
-    version: 11,
+    version: SETUPS_MAIN_GUIDE_SWITCHER_VERSION,
     autoShow: true,
     priority: 100,
     initialStepId: 'intro',
@@ -36,6 +37,13 @@ export function registerSetupsMainGuide(guideRegistry: GuideRegistry): void {
         description: t('setups.guide.intro.description'),
         progression: 'manual',
         placement: 'center',
+      },
+      {
+        id: 'switcher',
+        title: t('setups.guide.switcher.title'),
+        description: t('setups.guide.switcher.description'),
+        progression: 'manual',
+        targetId: SETUPS_SWITCHER_TARGET_ID,
       },
       {
         id: 'create-new-setup',

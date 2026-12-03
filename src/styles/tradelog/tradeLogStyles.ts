@@ -43,6 +43,7 @@ export const TRADE_LOG_STYLES = `
   min-height: 0;
   padding: 0;
   overflow-y: auto;
+  scrollbar-gutter: stable;
 }
 
 .journalit-trade-log-empty-container .journalit-empty-state {
@@ -291,37 +292,16 @@ export const TRADE_LOG_STYLES = `
 
 
 .trade-log-content {
+  display: flex;
+  flex-direction: column;
   flex: 1;
-  overflow-y: auto;
-  overflow-x: hidden;
+  height: 100%;
+  max-height: 100%;
+  min-height: 0;
+  overflow: hidden;
   padding: 0;
   position: relative;
-  min-height: 0; 
-  
-  -webkit-overflow-scrolling: touch;
-  scroll-behavior: auto; 
-  will-change: scroll-position;
-  
   contain: layout;
-}
-
-
-
-.trade-log-content.trades-view,
-.trade-log-content.tree-view {
-
-  display: flex;
-
-  flex-direction: column;
-
-  min-height: 0; 
-
-  height: 100%; 
-
-  max-height: 100%; 
-
-  overflow: visible; 
-
 }
 
 
@@ -345,22 +325,6 @@ export const TRADE_LOG_STYLES = `
   min-width: var(--journalit-tradelog-min-width, 100%);
   width: 100%;
   position: relative; 
-}
-
-
-.trade-log-content.trades-view,
-.trade-log-content.tree-view {
-  overflow: hidden; 
-}
-
-
-.trade-log-content::-webkit-scrollbar {
-  width: 8px;
-}
-
-.trade-log-content::-webkit-scrollbar-thumb {
-  background: var(--background-modifier-border);
-  border-radius: 4px;
 }
 
 
@@ -417,16 +381,18 @@ export const TRADE_LOG_STYLES = `
   visibility: visible;
 }
 
-
 .trade-log-virtual-list {
   height: var(--journalit-tradelog-virtual-height, 600px);
   width: 100%;
   overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
 }
 
 .trade-log-scroll-container {
   height: var(--journalit-tradelog-scroll-height, 600px);
   overflow-y: auto;
+  scrollbar-gutter: stable;
   overflow-x: hidden;
 }
 
@@ -942,12 +908,11 @@ button.journalit-native-button--unstyled.node-label {
   line-height: 1.3;
 }
 
-.sort-indicator {
+.journalit-trade-log-view-container .header-cell > :is(.sort-indicator, .sort-indicator-unsorted) {
   flex-shrink: 0;
 }
 
 .sort-indicator-unsorted {
-  flex-shrink: 0;
   color: var(--text-faint);
   opacity: 0.5;
 }
@@ -1220,6 +1185,44 @@ button.journalit-native-button--unstyled.node-label {
   font-weight: 500;
   text-transform: uppercase;
   color: var(--text-normal);
+}
+
+.journalit-tradelog-plan-row-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+}
+
+
+.trade-status-cell .journalit-tradelog-plan-status {
+  padding: 1px 7px;
+  border: 1px dashed color-mix(in srgb, currentColor 45%, transparent);
+  background: transparent;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+
+.trade-pnl-cell .journalit-tradelog-planned-pnl {
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  padding: 1px var(--journalit-space-2);
+  border: 1px dashed var(--background-modifier-border-hover);
+  border-radius: var(--journalit-radius-sm);
+  color: var(--text-muted);
+  font-family: var(--font-monospace);
+  font-size: var(--journalit-font-size-body);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  direction: ltr;
+  unicode-bidi: isolate;
 }
 
 .journalit-trade-market-bias-cell {
@@ -1527,6 +1530,10 @@ ${TRADE_ACCOUNT_CELL_STYLES}
   color: var(--text-muted);
 }
 
+.trade-reviewed-icon--skipped {
+  color: var(--text-faint);
+}
+
 
 .journalit-trade-rating-cell {
   display: flex;
@@ -1541,27 +1548,6 @@ ${TRADE_ACCOUNT_CELL_STYLES}
   align-items: center;
   justify-content: center;
   padding: 0;
-}
-
-.trade-select-checkbox {
-  width: 16px;
-  height: 16px;
-  cursor: pointer;
-  accent-color: var(--interactive-accent);
-}
-
-.header-select {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0;
-}
-
-.header-select input[type="checkbox"] {
-  width: 16px;
-  height: 16px;
-  cursor: pointer;
-  accent-color: var(--interactive-accent);
 }
 
 
@@ -1901,7 +1887,7 @@ ${TRADE_ACCOUNT_CELL_STYLES}
   display: inline-flex;
   align-items: center;
   padding: 2px 8px;
-  border-radius: 12px;
+  border-radius: var(--journalit-radius-sm);
   font-size: 11px;
   font-weight: 500;
   white-space: nowrap;
@@ -1971,14 +1957,6 @@ ${TRADE_ACCOUNT_CELL_STYLES}
   margin: 2px 0;
   line-height: 1.4;
   white-space: nowrap;
-}
-
-.journalit-tooltip.mistakes-tooltip .tooltip-title {
-  color: var(--color-red);
-}
-
-.journalit-tooltip.setups-tooltip .tooltip-title {
-  color: var(--text-accent);
 }
 
 .journalit-tooltip.thesis-tooltip .tooltip-content {

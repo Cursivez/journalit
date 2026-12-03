@@ -1,5 +1,3 @@
-
-
 import React, { useMemo, useCallback, useState, useEffect } from 'react';
 import { X } from '../shared/icons/ObsidianIcon';
 import {
@@ -59,25 +57,21 @@ function mergeQuickLinksWithDefaults(
   return changed ? merged : currentQuickLinks;
 }
 
-
 const restrictToHorizontalAxis: Modifier = ({ transform }) => {
   return {
     ...transform,
-    y: 0, 
+    y: 0,
   };
 };
 
 interface QuickLinksRowProps {
   plugin: JournalitPlugin;
   isEditing?: boolean;
-  
   quickLinks?: QuickLinkButton[];
-  
   onQuickLinksChange?: (quickLinks: QuickLinkButton[]) => void;
   shortcutPickerOpen: boolean;
   onShortcutPickerClose: () => void;
 }
-
 
 const SortableQuickLinkButton: React.FC<{
   quickLink: QuickLinkButton;
@@ -284,7 +278,6 @@ const QuickLinksRowComponent: React.FC<QuickLinksRowProps> = ({
     [localQuickLinks, propQuickLinks]
   );
 
-  
   useEffect(() => {
     const settingsQuickLinks = plugin.settings.home?.quickLinks;
     const defaultQuickLinks = DEFAULT_SETTINGS.home?.quickLinks || [];
@@ -301,20 +294,17 @@ const QuickLinksRowComponent: React.FC<QuickLinksRowProps> = ({
     }
   }, [plugin, onQuickLinksChange]);
 
-  
   const actionResolver = useMemo(
     () => new QuickLinkActionResolver(plugin),
     [plugin]
   );
 
-  
   const visibleQuickLinks = useMemo(() => {
     return [...quickLinks]
       .filter((ql) => ql.visible)
       .sort((a, b) => a.order - b.order);
   }, [quickLinks]);
 
-  
   const handleDragEnd = useCallback(
     (event: DragEndEvent) => {
       const { active, over } = event;
@@ -323,14 +313,12 @@ const QuickLinksRowComponent: React.FC<QuickLinksRowProps> = ({
         const activeId = active.id.toString();
         const overId = over.id.toString();
 
-        
         const oldIndex = visibleQuickLinks.findIndex(
           (ql) => ql.id === activeId
         );
         const newIndex = visibleQuickLinks.findIndex((ql) => ql.id === overId);
 
         if (oldIndex !== -1 && newIndex !== -1) {
-          
           const newVisibleQuickLinks = [...visibleQuickLinks];
           const [movedItem] = newVisibleQuickLinks.splice(oldIndex, 1);
           newVisibleQuickLinks.splice(newIndex, 0, movedItem);
@@ -349,26 +337,20 @@ const QuickLinksRowComponent: React.FC<QuickLinksRowProps> = ({
           }
           const maxVisibleOrder = newVisibleQuickLinks.length - 1;
 
-          
           const updatedQuickLinks = quickLinks.map((ql) => {
             const newIndex = visibleOrderById.get(ql.id);
             if (newIndex !== undefined) {
-              
               return { ...ql, order: newIndex };
             }
 
-            
             const hiddenIndex = hiddenOrderById.get(ql.id) ?? 0;
             return { ...ql, order: maxVisibleOrder + 1 + hiddenIndex };
           });
 
-          
           setLocalQuickLinks(updatedQuickLinks);
 
-          
           onQuickLinksChange?.(updatedQuickLinks);
 
-          
           if (plugin.settings.home) {
             plugin.settings.home.quickLinks = updatedQuickLinks;
             void plugin.saveSettings();
@@ -379,20 +361,16 @@ const QuickLinksRowComponent: React.FC<QuickLinksRowProps> = ({
     [visibleQuickLinks, quickLinks, plugin, onQuickLinksChange]
   );
 
-  
   const handleRemoveQuickLink = useCallback(
     (quickLinkId: string) => {
       const updatedQuickLinks = quickLinks.map((ql) =>
         ql.id === quickLinkId ? { ...ql, visible: false } : ql
       );
 
-      
       setLocalQuickLinks(updatedQuickLinks);
 
-      
       onQuickLinksChange?.(updatedQuickLinks);
 
-      
       if (plugin.settings.home) {
         plugin.settings.home.quickLinks = updatedQuickLinks;
         void plugin.saveSettings();
@@ -401,7 +379,6 @@ const QuickLinksRowComponent: React.FC<QuickLinksRowProps> = ({
     [quickLinks, plugin, onQuickLinksChange]
   );
 
-  
   const handleQuickLinkClick = useCallback(
     async (action: QuickLinkAction) => {
       try {

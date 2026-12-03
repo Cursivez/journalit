@@ -1,28 +1,17 @@
-
-
 import React, { memo } from 'react';
 import { Funnel } from './icons/ObsidianIcon';
 import { t } from '../../lang/helpers';
 
 interface FilterButtonProps {
-  
   onClick: () => void;
-  
   activeFilterCount: number;
-  
   className?: string;
-  
   disabled?: boolean;
-  
   ariaLabel?: string;
-  
   ariaLabelledBy?: string;
-  
   ariaExpanded?: boolean;
-  
   ariaHaspopup?: React.AriaAttributes['aria-haspopup'];
 }
-
 
 export const FilterButton = memo<FilterButtonProps>(
   ({
@@ -76,7 +65,6 @@ export const FilterButton = memo<FilterButtonProps>(
 );
 
 FilterButton.displayName = 'FilterButton';
-
 
 export const FILTER_BUTTON_STYLES = `
   

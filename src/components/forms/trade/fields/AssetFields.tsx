@@ -11,15 +11,21 @@ import React, {
   useMemo,
   useRef,
 } from 'react';
-import { Notice } from 'obsidian';
 import { NumberInput } from '../../../core/NumberInput';
+import { TradeRiskAmountField } from './TradeRiskAmountField';
 import { RMultipleEntryInput } from './RMultipleEntryInput';
 import {
   hasRMultipleEntryValues,
   resolveRMultipleEntryRisk,
 } from '../rMultipleEntry';
-import { TRADE_FORM_RISK_AMOUNT_INPUT_ID } from './RiskAmountActions';
 import { ComboBox } from '../../../core/ComboBox';
+import type { ComboBoxSuggestion } from '../../../core/combobox/comboBoxOptions';
+import {
+  isLibraryAssetType,
+  matchesLibraryFuturesSpec,
+  searchInstrumentLibrary,
+  type InstrumentLibraryMatch,
+} from '../../../../data/instrumentSpecs';
 import { Select } from '../../../core/Select';
 import { Button } from '../../../ui/Button';
 import { RMultipleValue } from '../../../shared/display/DisplayValue';
@@ -79,8 +85,10 @@ import { CFDFields } from './CFDFields';
 import { EntryExitFields } from './EntryExitFields';
 import { PlannedPriceTargetList } from './PlannedPriceTargetList';
 import { StopLossesSection } from './StopLossesSection';
+import { PlanEntryFields, PlanDateField, PlanTriggerField } from './PlanFields';
 import { openCreateAccountModal } from '../../../accountPage/components/CreateAccountModal';
 import { useForexPnlConversionRate } from './hooks/useForexPnlConversionRate';
+import { notifyError } from '../../../../utils/notify';
 
 const parseCommissionType = (value: string): 'fixed' | 'percentage' =>
   value === 'percentage' ? 'percentage' : 'fixed';
@@ -158,7 +166,8 @@ function resolveEffectiveTradeFormInputMode({
   isOpenTrade: boolean;
   useDirectPnLInput?: boolean;
 }): TradeFormInputMode {
-  if (forcePriceInputMode || isOpenTrade) return 'prices';
+  if (forcePriceInputMode) return 'prices';
+  if (isOpenTrade && useDirectPnLInput !== true) return 'prices';
   if (layoutInputMode === 'prices') return 'prices';
   if (useDirectPnLInput === false) return 'prices';
 
@@ -410,7 +419,9 @@ function AccountSelectField({
       
       allowCreate={true}
       isMulti={true}
-      required={!data.isMissedTrade && !data.isBacktestTrade}
+      required={
+        !data.isMissedTrade && !data.isBacktestTrade && !data.isPlannedTrade
+      }
       placeholder={t('form.placeholder.select-accounts')}
     />
   );
@@ -1016,15 +1027,10 @@ function RiskManagementSection({
       case 'riskAmount':
         return (
           <div className="field" key={fieldId}>
-            <NumberInput
-              id={TRADE_FORM_RISK_AMOUNT_INPUT_ID}
-              label={t('form.field.risk-amount')}
+            <TradeRiskAmountField
               value={data.riskAmount}
-              onChange={(value) => onChange('riskAmount', value)}
+              onChange={(value) => onRMultipleEntryChange('riskAmount', value)}
               error={errors.riskAmount}
-              precision={2}
-              allowDecimal={true}
-              placeholder={t('form.placeholder.risk-amount')}
             />
             {canCalculateStopLossRiskAmount(data) &&
               (() => {
@@ -1032,7 +1038,7 @@ function RiskManagementSection({
                 const riskBudgetAmount =
                   typeof data.riskAmount === 'number' && data.riskAmount > 0
                     ? data.riskAmount
-                    : defaultRiskAmount > 0
+                    : !data.skipDefaultRiskAmount && defaultRiskAmount > 0
                       ? defaultRiskAmount
                       : undefined;
                 const calculatedRiskRMultiple =
@@ -1211,8 +1217,15 @@ interface EntryExitSectionProps {
   onChange: (field: keyof TradeFormData, value: TradeFormValue) => void;
 }
 
-function DirectionField({ data, errors, onChange }: EntryExitSectionProps) {
-  if (data.assetType === 'options') return null;
+function DirectionField({
+  data,
+  errors,
+  onChange,
+  forOptions = false,
+}: EntryExitSectionProps & {
+  forOptions?: boolean;
+}) {
+  if (data.assetType === 'options' && !forOptions) return null;
 
   return (
     <div className="field">
@@ -1327,6 +1340,44 @@ function shouldClearAutoDerivedCfdCurrencyOnAssetTypeChange({
     fxRate === undefined &&
     !hasExplicitCurrencySelection
   );
+}
+
+const tickValueFormat = new Intl.NumberFormat('en-US', {
+  style: 'currency',
+  currency: 'USD',
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 4,
+});
+
+function librarySuggestionDetail(
+  match: InstrumentLibraryMatch,
+  assetType: string
+): string | undefined {
+  if (match.futures) {
+    return t('trade-form.instrument.tick-value', {
+      value: tickValueFormat.format(match.futures.tickValue),
+    });
+  }
+  if (match.forex) {
+    return t('trade-form.instrument.pip-size', {
+      value: String(match.forex.pipSize),
+    });
+  }
+  if (assetType === 'cfd') return t('trade-form.instrument.cfd-broker-size');
+  return undefined;
+}
+
+function librarySuggestionsFor(
+  assetType: string | undefined
+): ((query: string) => ComboBoxSuggestion[]) | undefined {
+  if (!isLibraryAssetType(assetType)) return undefined;
+  return (query) =>
+    searchInstrumentLibrary(assetType, query).map((match) => ({
+      value: match.symbol,
+      label: match.symbol,
+      description: match.name,
+      detail: librarySuggestionDetail(match, assetType),
+    }));
 }
 
 function shouldClearInvalidInstrumentOnAssetTypeChange({
@@ -1457,7 +1508,8 @@ function useAssetFieldsModel({
     ],
     []
   );
-  const requiresAccount = !data.isMissedTrade && !data.isBacktestTrade;
+  const requiresAccount =
+    !data.isMissedTrade && !data.isBacktestTrade && !data.isPlannedTrade;
   const hasSelectedAccount =
     Array.isArray(data.account) && data.account.length > 0;
   const isAccountCreationBlocked =
@@ -1607,7 +1659,7 @@ function useAssetFieldsModel({
       
       if (!data.assetType) {
         console.error('Cannot add instrument: No asset type selected');
-        new Notice(t('notice.error.asset-type-required'));
+        notifyError(t('notice.error.asset-type-required'));
         return;
       }
 
@@ -1747,7 +1799,6 @@ function useAssetFieldsModel({
     
     
     if (!isValid) {
-      previousInstrumentRef.current = data.instrument;
       if (
         shouldClearInvalidInstrumentOnAssetTypeChange({
           isValid,
@@ -1755,9 +1806,11 @@ function useAssetFieldsModel({
           currentAssetType: data.assetType,
         })
       ) {
+        previousInstrumentRef.current = data.instrument;
         onChange('instrument', '');
+        return;
       }
-      return;
+      if (previousInstrumentRef.current === data.instrument) return;
     }
 
     
@@ -1886,6 +1939,16 @@ function useAssetFieldsModel({
     if (!optionsService) return;
 
     const instrument = data.instrument;
+    if (
+      !optionsService.getFuturesDataForInstrument(instrument) &&
+      matchesLibraryFuturesSpec(instrument, {
+        dollarPerPoint: data.dollarPerPoint,
+        tickSize: data.tickSize,
+        tickValue: data.tickValue,
+      })
+    ) {
+      return;
+    }
 
     
     const saveTimeout = window.setTimeout(() => {
@@ -1993,7 +2056,6 @@ function useAssetFieldsModel({
       }
 
       openCreateAccountModal(
-        plugin.app,
         plugin,
         () => {
           void loadAccountOptions();
@@ -2188,6 +2250,7 @@ const resolveEntryExitVisibility = ({
         getPluginInstance()?.customFieldsService?.getFields()
       ) && isLayoutItemShown(context, 'unrealizedSnapshot'),
     dividends: isLayoutItemShown(context, 'dividends'),
+    tradeStatus: isLayoutItemShown(context, 'tradeStatus'),
     directPnlToggle: shouldShowDirectPnlToggle({
       isLayoutVisible: isTradeFormLayoutItemVisible(layout, 'directPnlToggle'),
       isEditMode,
@@ -2304,6 +2367,111 @@ function TradeCurrencyField({
   );
 }
 
+function PlannedTradeFormFields({
+  data,
+  errors,
+  onChange,
+  layout,
+  model,
+  onAssetTypeChange,
+}: {
+  data: Partial<TradeFormData>;
+  errors: TradeFormErrors;
+  onChange: (field: keyof TradeFormData, value: TradeFormValue) => void;
+  layout: TradeFormLayoutSettings;
+  model: Pick<
+    ReturnType<typeof useAssetFieldsModel>,
+    | 'accountOptions'
+    | 'isLoadingAccounts'
+    | 'handleCreateAccount'
+    | 'instrumentOptions'
+    | 'getInstrumentLabel'
+    | 'handleSaveInstrument'
+    | 'debouncedOnChange'
+  >;
+  onAssetTypeChange: (assetType: string) => void;
+}) {
+  return (
+    <FormSection title={t('planned-trade.form.section')}>
+      <PlanDateField data={data} errors={errors} onChange={onChange} />
+      <AccountField
+        data={data}
+        errors={errors}
+        accountOptions={model.accountOptions}
+        isLoadingAccounts={model.isLoadingAccounts}
+        isAccountCreationBlocked={false}
+        onChange={onChange}
+        onCreateAccount={model.handleCreateAccount}
+      />
+      {showsAssetTypeSelector(layout, data) && (
+        <AssetTypeField
+          data={data}
+          errors={errors}
+          onChange={(field, value) => {
+            if (field === 'assetType' && typeof value === 'string') {
+              onAssetTypeChange(value);
+              return;
+            }
+            onChange(field, value);
+          }}
+        />
+      )}
+      <div className="field">
+        <ComboBox
+          label={model.getInstrumentLabel()}
+          options={model.instrumentOptions}
+          value={data.instrument || ''}
+          onChange={(value) => onChange('instrument', value)}
+          error={errors.instrument}
+          allowCreate={true}
+          isMulti={false}
+          onSaveOption={model.handleSaveInstrument}
+          required={true}
+        />
+      </div>
+      {(data.assetType === 'futures' || data.assetType === 'forex') && (
+        <AssetSpecificFields
+          data={data}
+          errors={errors}
+          onChange={onChange}
+          showManualFxRate={false}
+          showExchange={false}
+          showStructuralFields={true}
+        />
+      )}
+      <DirectionField
+        data={data}
+        errors={errors}
+        onChange={onChange}
+        forOptions
+      />
+      <PlanEntryFields data={data} errors={errors} onChange={onChange} />
+      <div className="risk-management-section">
+        <div className="risk-fields">
+          <StopLossesSection
+            data={data}
+            errors={errors}
+            pricePrecision={getPricePrecision(data.assetType)}
+            sizePrecision={getSizePrecision(data.assetType)}
+            unit={layout.stopLossUnit}
+            onChange={model.debouncedOnChange}
+          />
+          <TakeProfitsSection
+            takeProfits={data.takeProfits ?? []}
+            errors={errors}
+            pricePrecision={getPricePrecision(data.assetType)}
+            sizePrecision={getSizePrecision(data.assetType)}
+            takeProfitUnit={layout.takeProfitUnit}
+            positionSize={data.positionSize}
+            onChange={model.debouncedOnChange}
+          />
+        </div>
+      </div>
+      <PlanTriggerField data={data} onChange={onChange} />
+    </FormSection>
+  );
+}
+
 const AssetFieldsComponent: React.FC<AssetFieldsProps> = ({
   data,
   errors,
@@ -2319,6 +2487,10 @@ const AssetFieldsComponent: React.FC<AssetFieldsProps> = ({
     'tradeCurrency'
   );
   const favorites = useTradeFormFavorites();
+  const getLibrarySuggestions = useMemo(
+    () => librarySuggestionsFor(data.assetType),
+    [data.assetType]
+  );
   const {
     pnlCurrency,
     tradeCurrencyOptions,
@@ -2429,6 +2601,27 @@ const AssetFieldsComponent: React.FC<AssetFieldsProps> = ({
     }
   };
 
+  if (data.isPlannedTrade) {
+    return (
+      <PlannedTradeFormFields
+        data={data}
+        errors={errors}
+        onChange={onChange}
+        layout={layout}
+        model={{
+          accountOptions,
+          isLoadingAccounts,
+          handleCreateAccount,
+          instrumentOptions,
+          getInstrumentLabel,
+          handleSaveInstrument,
+          debouncedOnChange,
+        }}
+        onAssetTypeChange={handleAssetTypeChange}
+      />
+    );
+  }
+
   return (
     <FormSection title={t('form.section.trade-details')}>
       <AccountField
@@ -2469,6 +2662,9 @@ const AssetFieldsComponent: React.FC<AssetFieldsProps> = ({
           allowCreate={true}
           isMulti={false}
           onSaveOption={handleSaveInstrument}
+          getSuggestions={getLibrarySuggestions}
+          optionsHeading={t('trade-form.instrument.your-symbols')}
+          suggestionsHeading={t('trade-form.instrument.library')}
           required={true}
         />
       </div>

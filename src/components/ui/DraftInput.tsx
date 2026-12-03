@@ -1,15 +1,11 @@
-
-
 import React, { useState } from 'react';
 
 type DraftInputProps = Omit<
   React.InputHTMLAttributes<HTMLInputElement>,
   'value' | 'defaultValue'
 > & {
-  
   value: string | number;
 };
-
 
 export function DraftInput({
   value,

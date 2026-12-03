@@ -1,7 +1,3 @@
-
-
-
-
 export const IMAGE_STYLES = `
   
   .journalit-image-upload-wrapper {
@@ -43,6 +39,7 @@ export const IMAGE_STYLES = `
     color: var(--text-normal);
     border-color: var(--interactive-accent);
     background: var(--background-modifier-hover);
+    transform: none;
   }
 
   .journalit-image-upload-paste-area {
@@ -134,10 +131,11 @@ export const IMAGE_STYLES = `
     background-color: color-mix(in srgb, var(--interactive-accent) 8%, transparent);
   }
 
-  button.journalit-native-button.journalit-image-upload-file-area.dragging-over {
+  :is(button.journalit-native-button.journalit-image-upload-file-area, .journalit-trade-media-slot).dragging-over {
+    border-width: 2px;
     border-color: var(--interactive-accent);
     background-color: color-mix(in srgb, var(--interactive-accent) 10%, transparent);
-    transform: scale(1.02);
+    transform: scale(var(--journalit-media-drag-scale-x, 1.02), 1.02);
   }
 
   .journalit-image-upload-label {
@@ -158,8 +156,8 @@ export const IMAGE_STYLES = `
   }
 
   
-  .journalit-image-upload-file-area::after {
-    content: "Drop image here";
+  :is(button.journalit-native-button.journalit-image-upload-file-area, .journalit-trade-media-slot)::after {
+    content: attr(data-drop-label);
     position: absolute;
     top: 50%;
     left: 50%;
@@ -172,7 +170,7 @@ export const IMAGE_STYLES = `
     transition: opacity 0.2s ease;
   }
 
-  .journalit-image-upload-file-area.dragging-over::after {
+  :is(button.journalit-native-button.journalit-image-upload-file-area, .journalit-trade-media-slot).dragging-over::after {
     opacity: 1;
   }
 
@@ -1117,6 +1115,7 @@ export const IMAGE_STYLES = `
     width: min(360px, calc(100vw - 48px));
     max-height: calc(100vh - 132px);
     overflow: auto;
+    scrollbar-gutter: stable;
     padding: 16px;
     border: 1px solid var(--background-modifier-border);
     border-radius: 12px;
@@ -1400,7 +1399,8 @@ export const IMAGE_STYLES = `
     pointer-events: none;
   }
 
-  .journalit-fullscreen-video-timeline {
+  
+  input.journalit-slider.journalit-fullscreen-video-timeline {
     position: absolute;
     inset: 0;
     z-index: 3;
@@ -1505,14 +1505,12 @@ export const IMAGE_STYLES = `
     padding: 0;
   }
 
-  .journalit-fullscreen-video-volume {
-    width: 100%;
+  
+  input.journalit-slider.journalit-fullscreen-video-volume {
+    --interactive-accent: var(--text-on-accent);
+    --journalit-control-field-fill-hover: rgba(var(--mono-rgb-100), 0.28);
     min-width: 0;
     height: 2rem;
-    margin: 0;
-    padding: 0;
-    accent-color: var(--text-on-accent);
-    cursor: pointer;
   }
 
   @media (max-width: 768px) {
@@ -1800,71 +1798,13 @@ export const IMAGE_STYLES = `
   }
 
   
-  .journalit-compact-uploader-url-input {
+  .journalit-compact-uploader-url-field {
     flex: 1;
     min-width: 0;
-    box-sizing: border-box;
-    height: var(--journalit-control-height);
-    padding: 0 8px;
-    font-size: var(--font-ui-small);
-    background-color: var(--journalit-control-field-fill);
-    border: 0;
-    border-radius: var(--journalit-control-radius);
-    outline: 1px solid transparent;
-    outline-offset: -1px;
-    box-shadow: var(--journalit-control-field-ring);
-    color: var(--text-normal);
-    transition: background-color 90ms ease-out;
   }
 
-  .journalit-compact-uploader-url-input::placeholder {
-    color: var(--text-faint);
-  }
-
-  .journalit-compact-uploader-url-input:focus {
-    outline-color: var(--journalit-control-focus);
-    box-shadow: none;
-  }
-
-  .journalit-compact-uploader-url-input[aria-invalid='true'] {
-    outline-color: var(--journalit-status-error);
-  }
-
-  .journalit-compact-uploader-url-input:disabled {
-    background: var(--background-secondary);
-    color: var(--text-muted);
-    cursor: not-allowed;
-  }
-
-  
   .journalit-compact-uploader-btn {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0.4rem;
-    background: transparent;
-    border: none;
-    border-radius: var(--radius-s);
-    color: var(--text-muted);
-    cursor: pointer;
-    opacity: 0.6;
-    transition: opacity 0.2s ease;
     flex-shrink: 0;
-  }
-
-  .journalit-compact-uploader-btn:hover:not(:disabled) {
-    opacity: 1;
-    color: var(--text-normal);
-  }
-
-  .journalit-compact-uploader-btn:disabled {
-    opacity: 0.3;
-    cursor: not-allowed;
-  }
-
-  .journalit-compact-uploader-btn svg {
-    width: 16px;
-    height: 16px;
   }
 
   
@@ -1879,15 +1819,6 @@ export const IMAGE_STYLES = `
       gap: 0.4rem;
     }
 
-    .journalit-compact-uploader-url-input {
-      padding: 0.4rem;
-      font-size: 0.85em;
-    }
-
-    .journalit-compact-uploader-btn svg {
-      width: 14px;
-      height: 14px;
-    }
   }
 
   

@@ -1,5 +1,3 @@
-
-
 export const ACCOUNT_DASHBOARD_SKELETON_STYLES = `
 .journalit-account-dashboard .account-dashboard-skeleton {
   width: 100%;

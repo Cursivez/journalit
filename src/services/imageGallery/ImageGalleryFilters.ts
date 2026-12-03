@@ -18,6 +18,8 @@ import {
   isRecord,
   SELECTABLE_TRADE_STATUSES,
 } from './ImageGalleryInternal';
+import { REVIEW_STATUS_FILTER_VALUES } from '../tradelog/types';
+import { readTradeReviewState } from '../trade/core/TradeReviewState';
 
 function getTimestamp(date: string): number {
   const timestamp = parseLocalDateSafe(date)?.getTime() ?? Number.NaN;
@@ -239,8 +241,9 @@ export function matchesImageGalleryTradeLogFilters(
     }
   }
 
-  if (filters.tradeTypes.length > 0 && filters.tradeTypes.length < 3) {
-    if (!item.tradeType || !filters.tradeTypes.includes(item.tradeType)) {
+  const tradeTypes = filters.tradeTypes.filter((type) => type !== 'planned');
+  if (filters.tradeTypes.length > 0 && tradeTypes.length < 3) {
+    if (!item.tradeType || !tradeTypes.includes(item.tradeType)) {
       return false;
     }
   }
@@ -300,10 +303,14 @@ export function matchesImageGalleryTradeLogFilters(
     return false;
   }
 
-  if (filters.reviewStatus.length === 1) {
+  if (
+    filters.reviewStatus.length > 0 &&
+    filters.reviewStatus.length < REVIEW_STATUS_FILTER_VALUES.length
+  ) {
     if (item.reviewed === undefined) return false;
-    const reviewed = item.reviewed ? 'reviewed' : 'unreviewed';
-    if (!filters.reviewStatus.includes(reviewed)) return false;
+    if (!filters.reviewStatus.includes(readTradeReviewState(item))) {
+      return false;
+    }
   }
 
   if (

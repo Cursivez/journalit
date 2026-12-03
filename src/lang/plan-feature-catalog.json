@@ -1,0 +1,91 @@
+{
+  "version": 3,
+  "pricingProFeatureIds": [
+    "trade-sync",
+    "trade-import",
+    "economic-calendar",
+    "prop-firm-profiles",
+    "multi-account-sync",
+    "verified-pnl",
+    "priority-support",
+    "mcp-pro"
+  ],
+  "features": {
+    "unlimited-trades-accounts": {
+      "plan": "free",
+      "defaultLabel": "Unlimited trades & accounts",
+      "pluginTranslationKey": "plan-feature.unlimited-trades-accounts"
+    },
+    "local-journal": {
+      "plan": "free",
+      "defaultLabel": "Journal stored on your device"
+    },
+    "custom-fields": {
+      "plan": "free",
+      "defaultLabel": "Custom fields & properties"
+    },
+    "markdown-notes": {
+      "plan": "free",
+      "defaultLabel": "Rich markdown notes"
+    },
+    "analytics": {
+      "plan": "free",
+      "defaultLabel": "Analytics dashboard",
+      "pluginTranslationKey": "plan-feature.analytics"
+    },
+    "manual-entry": {
+      "plan": "free",
+      "defaultLabel": "Manual trade entry",
+      "pluginTranslationKey": "plan-feature.manual-entry"
+    },
+    "mcp-free": {
+      "plan": "free",
+      "defaultLabel": "100 MCP tool calls / month",
+      "pluginTranslationKey": "plan-feature.mcp-free"
+    },
+    "trade-sync": {
+      "plan": "pro",
+      "defaultLabel": "Automatic Trade Sync for supported brokers",
+      "pluginTranslationKey": "plan-feature.trade-sync"
+    },
+    "trade-import": {
+      "plan": "pro",
+      "defaultLabel": "Trade Import for broker exports and statements",
+      "pluginTranslationKey": "plan-feature.trade-import"
+    },
+    "economic-calendar": {
+      "plan": "pro",
+      "defaultLabel": "Economic Calendar with weekly event imports",
+      "pluginTranslationKey": "plan-feature.economic-calendar"
+    },
+    "prop-firm-profiles": {
+      "plan": "pro",
+      "defaultLabel": "Prop-firm profiles that prefill challenge rules"
+    },
+    "multi-account-sync": {
+      "plan": "pro",
+      "defaultLabel": "Multi-account sync support",
+      "pluginTranslationKey": "plan-feature.multi-account-sync"
+    },
+    "priority-support": {
+      "plan": "pro",
+      "defaultLabel": "Priority support",
+      "pluginTranslationKey": "plan-feature.priority-support"
+    },
+    "mcp-pro": {
+      "plan": "pro",
+      "defaultLabel": "1,000 MCP tool calls / month",
+      "pluginTranslationKey": "plan-feature.mcp-pro"
+    },
+    "ai-csv-mapping": {
+      "plan": "pro",
+      "defaultLabel": "AI CSV Mapping",
+      "pluginTranslationKey": "plan-feature.ai-csv-mapping"
+    },
+    "verified-pnl": {
+      "plan": "pro",
+      "defaultLabel": "Verified P&L badge and share links",
+      "pluginTranslationKey": "plan-feature.verified-pnl"
+    }
+  }
+}

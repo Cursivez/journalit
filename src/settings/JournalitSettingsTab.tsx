@@ -1,18 +1,13 @@
 
 
-import {
-  App,
-  ButtonComponent,
-  Notice,
-  PluginSettingTab,
-  SettingPage,
-  setIcon,
-} from 'obsidian';
+import { App, ButtonComponent, PluginSettingTab, SettingPage } from 'obsidian';
 import type { SettingControl, SettingDefinitionItem } from 'obsidian';
 import React from 'react';
 import { flushSync } from 'react-dom';
 import { createRoot, Root } from 'react-dom/client';
 import { eventBus } from '../services/events/EventBus';
+import { createDomButton } from '../components/ui/domControls';
+import { DropdownSelect } from '../components/shared/DropdownSelect';
 import { clearUpgradeOrigin } from '../services/upgrade/upgradeOrigin';
 import { OptionType } from '../services/options/CustomOptionsService';
 import { t } from '../lang/helpers';
@@ -26,6 +21,7 @@ import {
 import { saveDisplayName } from './displayName';
 import {
   OPEN_CUSTOM_FIELDS_REQUEST,
+  OPEN_PUBLIC_ALIAS_REQUEST,
   OPEN_REVIEW_FIELDS_REQUEST,
 } from './settingsOpenRequests';
 import {
@@ -53,7 +49,16 @@ import { openExternalUrl } from '../utils/externalLinks';
 import { openTradeFormLayoutSettingsModal } from '../components/forms/trade/TradeFormLayoutSettingsModal';
 import { JOURNALIT_SETTINGS_RESOURCES } from './settingsResources';
 import { LOGO_DATA_URI } from '../assets/logoData';
+import { DefaultRiskAccountPreview } from './components/general/DefaultRiskAccountPreview';
+import { DisplayPolicyProvider } from '../contexts/DisplayPolicyContext';
+import {
+  getDefaultRiskMode,
+  MAX_RISK_PERCENT,
+} from '../services/trade/core/TradeRiskBalance';
 import { HomeWidgetOpacityControl } from './components/general/HomeWidgetOpacityControl';
+import { VerifiedLinksList } from './components/privacy/VerifiedLinksList';
+import { PublicAliasEditor } from './components/privacy/PublicAliasEditor';
+import { notify } from '../utils/notify';
 
 interface NativeSettingDefinitionPage {
   type: 'page';
@@ -666,11 +671,21 @@ function createReviewsItems(
                 if (commands?.executeCommandById) {
                   commands.executeCommandById('journalit:open-layout-builder');
                 } else {
-                  new Notice(t('settings.reviews.notice.builder-not-found'));
+                  notify(t('settings.reviews.notice.builder-not-found'));
                 }
               });
           },
         },
+        dropdownSetting(
+          t('settings.reviews.open-location'),
+          t('settings.reviews.open-location-desc'),
+          'reviews.openLocation',
+          {
+            tab: t('settings.reviews.open-location.tab'),
+            rightPane: t('settings.reviews.open-location.right-pane'),
+          },
+          'tab'
+        ),
       ],
     },
     {
@@ -775,6 +790,8 @@ function createReviewsItems(
 function createCalculationsItems(
   tab: JournalitSettingsTab
 ): NativeSettingDefinitionItem[] {
+  const usesPercentRisk = () =>
+    getDefaultRiskMode(tab.plugin.settings.trade.defaultRiskMode) === 'percent';
   const usesPercentBreakEven = () =>
     tab.plugin.settings.trade.breakEvenThresholdMode ===
     'percentage_current_balance';
@@ -837,21 +854,63 @@ function createCalculationsItems(
     {
       type: 'group',
       heading: t('settings.hub.risk'),
+      cls: 'journalit-settings-group journalit-risk-settings',
       items: [
-        numberSetting(
-          t('settings.general.default-risk'),
-          t('settings.general.default-risk-desc'),
-          'trade.defaultRiskAmount',
-          0,
-          { min: 0, step: 0.01 }
+        calculationRuleSetting(
+          tab,
+          t('settings.general.default-risk-rule'),
+          t('settings.general.default-risk-rule-desc'),
+          'trade.defaultRiskMode',
+          {
+            fixed: t('settings.general.default-risk-fixed'),
+            percent: t('settings.general.default-risk-percent-option'),
+          },
+          'fixed'
         ),
+        {
+          ...numberSetting(
+            t('settings.general.default-risk-percent'),
+            t('settings.general.default-risk-percent-desc'),
+            'trade.defaultRiskPercent',
+            1,
+            { min: 0, max: MAX_RISK_PERCENT, step: 0.01 }
+          ),
+          visible: usesPercentRisk,
+        },
+        {
+          ...numberSetting(
+            t('settings.general.default-risk'),
+            t('settings.general.default-risk-desc'),
+            'trade.defaultRiskAmount',
+            0,
+            { min: 0, step: 0.01 }
+          ),
+          visible: () => !usesPercentRisk(),
+        },
+        {
+          name: t('settings.general.default-risk-account-preview'),
+          desc: t('settings.general.default-risk-account-preview-desc'),
+          visible: usesPercentRisk,
+          render: ({ settingEl, controlEl }) => {
+            settingEl.addClass('journalit-risk-settings-row');
+            const root = createRoot(controlEl);
+            root.render(
+              <DisplayPolicyProvider>
+                <DefaultRiskAccountPreview plugin={tab.plugin} />
+              </DisplayPolicyProvider>
+            );
+            return () => root.unmount();
+          },
+        },
       ],
     },
     {
       type: 'group',
       heading: t('settings.hub.break-even'),
+      cls: 'journalit-settings-group journalit-break-even-settings',
       items: [
-        dropdownSetting(
+        calculationRuleSetting(
+          tab,
           t('settings.general.break-even-threshold-mode'),
           t('settings.general.break-even-threshold-mode-desc'),
           'trade.breakEvenThresholdMode',
@@ -1026,6 +1085,29 @@ function createPreferencesItems(
                   () => !plugin.settings.trade.displayRMultiples,
                   ['share', 'screenshot']
                 ),
+                toggleSetting(
+                  t('settings.general.verified-share-marks'),
+                  t('settings.general.verified-share-marks-desc'),
+                  'display.verifiedShareMarks',
+                  true,
+                  undefined,
+                  ['share', 'qr', 'verify', 'verified']
+                ),
+                inlineReactRow(
+                  t('settings.general.public-alias'),
+                  t('settings.general.public-alias-desc'),
+                  () => <PublicAliasEditor plugin={plugin} />,
+                  {
+                    app: tab.app,
+                    request: OPEN_PUBLIC_ALIAS_REQUEST,
+                    focusSelector: '.journalit-public-alias input',
+                  }
+                ),
+                inlineReactRow(
+                  t('settings.general.verified-links'),
+                  t('settings.general.verified-links-desc'),
+                  () => <VerifiedLinksList plugin={plugin} />
+                ),
               ],
             },
           ],
@@ -1054,6 +1136,12 @@ function createPreferencesItems(
                   () =>
                     plugin.settings.backendIntegration
                       ?.showUpdateNotifications === false
+                ),
+                toggleSetting(
+                  t('settings.general.announcements'),
+                  t('settings.general.announcements-desc'),
+                  'backendIntegration.showAnnouncements',
+                  true
                 ),
               ],
             },
@@ -1228,7 +1316,7 @@ function inlineReactRow(
   name: string,
   desc: string | undefined,
   content: () => React.ReactNode,
-  scrollRequest?: { app: App; request: string }
+  scrollRequest?: { app: App; request: string; focusSelector?: string }
 ): NativeSettingDefinitionRender {
   return {
     name,
@@ -1250,7 +1338,11 @@ function inlineReactRow(
         scrollRequest.app.loadLocalStorage(scrollRequest.request) === '1'
       ) {
         scrollRequest.app.saveLocalStorage(scrollRequest.request, null);
-        scrollIntoViewOnceAttached(setting.settingEl);
+        scrollIntoViewOnceAttached(
+          setting.settingEl,
+          30,
+          scrollRequest.focusSelector
+        );
       }
       return () => {
         root.unmount();
@@ -1261,14 +1353,41 @@ function inlineReactRow(
 }
 
 
-function scrollIntoViewOnceAttached(el: HTMLElement, framesLeft = 30): void {
+function scrollIntoViewOnceAttached(
+  el: HTMLElement,
+  framesLeft = 30,
+  focusSelector?: string
+): void {
   el.win.requestAnimationFrame(() => {
     if (el.isConnected) {
       el.scrollIntoView({ block: 'start' });
+      if (focusSelector) focusFieldUntilItSticks(el, focusSelector);
     } else if (framesLeft > 0) {
-      scrollIntoViewOnceAttached(el, framesLeft - 1);
+      scrollIntoViewOnceAttached(el, framesLeft - 1, focusSelector);
     }
   });
+}
+
+function focusFieldUntilItSticks(
+  el: HTMLElement,
+  selector: string,
+  framesLeft = 40
+): void {
+  const target = el.querySelector<HTMLElement>(selector);
+  if (target) {
+    if (el.ownerDocument.activeElement === target) {
+      return;
+    }
+    target.focus({ preventScroll: true });
+    if (el.ownerDocument.activeElement === target) {
+      return;
+    }
+  }
+  if (framesLeft > 1) {
+    el.win.requestAnimationFrame(() => {
+      if (el.isConnected) focusFieldUntilItSticks(el, selector, framesLeft - 1);
+    });
+  }
 }
 
 interface ReactPageOptions {
@@ -1371,17 +1490,10 @@ function createNativeHomeIntroItems(
         }> = [];
 
         for (const link of links) {
-          const button = setting.controlEl.createEl('button', {
-            cls: 'journalit-button journalit-button--secondary journalit-button--small',
-            attr: { type: 'button' },
-          });
-          setIcon(
-            button.createSpan({ cls: 'journalit-settings-home-resource-icon' }),
-            link.icon
-          );
-          button.createSpan({
-            cls: 'journalit-button__label',
+          const button = createDomButton(setting.controlEl, {
             text: link.label,
+            size: 'small',
+            icon: link.icon,
           });
 
           const handleClick = () => openExternalUrl(link.url);
@@ -1445,6 +1557,61 @@ function numberSetting(
     name,
     desc,
     control: { type: 'number', key, defaultValue, ...options },
+  };
+}
+
+function calculationRuleSetting(
+  tab: JournalitSettingsTab,
+  name: string,
+  desc: string,
+  key: string,
+  labels: Record<string, string>,
+  defaultValue: string
+): NativeSettingDefinitionRender {
+  const options = Object.entries(labels).map(([value, label]) => ({
+    value,
+    label,
+  }));
+  return {
+    name,
+    desc,
+    aliases: Object.values(labels),
+    render: ({ settingEl, controlEl }) => {
+      settingEl.addClass('journalit-calculation-rule-row');
+      const root = createRoot(controlEl);
+      const render = () => {
+        const value = tab.getControlValue(key);
+        root.render(
+          <DropdownSelect
+            ariaLabel={name}
+            options={options}
+            value={
+              typeof value === 'string' &&
+              Object.prototype.hasOwnProperty.call(labels, value)
+                ? value
+                : defaultValue
+            }
+            onChange={(next) => {
+              void tab.setControlValue(key, next).catch((error: unknown) => {
+                console.error('Could not save calculation rule:', error);
+              });
+              render();
+            }}
+          />
+        );
+      };
+      render();
+      const unsubscribe = eventBus.subscribe(
+        'settings:changed',
+        ({ section }) => {
+          if (section === 'trade' || section === 'all') render();
+        }
+      );
+      return () => {
+        unsubscribe();
+        root.unmount();
+      };
+    },
   };
 }
 

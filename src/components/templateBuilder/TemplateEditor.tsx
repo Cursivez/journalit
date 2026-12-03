@@ -10,7 +10,6 @@ import React, {
 } from 'react';
 import { useEventBus } from '../../hooks/useEventBus';
 import { resolveDefaultTradeTemplate } from '../../services/templates/defaultTradeTemplateMetadata';
-import { Notice } from 'obsidian';
 import { DndContext, DragEndEvent, closestCenter } from '@dnd-kit/core';
 import {
   SortableContext,
@@ -51,6 +50,15 @@ import {
   parseRollingBiasPeriod,
 } from '../../services/marketBias/rollingBiasWinRate';
 import { FloatingUnsavedChangesBanner } from './FloatingUnsavedChangesBanner';
+import { useEditorPreviewSplit } from './useEditorPreviewSplit';
+import {
+  LayoutEditorPanes,
+  LayoutEditorSkeleton,
+  LayoutViewModeToggle,
+} from './LayoutEditorFrame';
+import type { LayoutViewMode } from './LayoutEditorFrame';
+import { useLayoutViewMode } from './useLayoutViewMode';
+import { useSplitPreviewLinking } from './useSplitPreviewLinking';
 import {
   getWidgetNameByPlacement,
   type WidgetDefinition,
@@ -77,11 +85,7 @@ import {
 } from '../../guides/layoutBuilderGuideIds';
 import { openExternalUrl } from '../../utils/externalLinks';
 import { TradeReviewQuestionEditor } from './TradeReviewQuestionEditor';
-import {
-  KeyLevelsConfigEditor,
-  useKeyLevelsParentGroups,
-  type KeyLevelsParentGroups,
-} from './KeyLevelsConfigEditor';
+import { KeyLevelsConfigEditor } from './KeyLevelsConfigEditor';
 import { TradeReviewFieldLayoutEditor } from './TradeReviewFieldLayoutEditor';
 import type {
   TradeReviewFieldLayout,
@@ -89,8 +93,8 @@ import type {
   TradeReviewQuestionConfigKey,
   TradeReviewWidgetConfig,
 } from '../reviewV2/widgets/tradeReviewConfig';
+import { isValidTradeReviewQuestionGraph } from '../reviewV2/widgets/tradeReviewCodeblock';
 import {
-  isValidTradeReviewQuestionGraph,
   resolveTradeReviewFieldLayout,
   TRADE_REVIEW_FIELD_PLACEMENT_CONFIG_KEYS,
   TRADE_REVIEW_FIELD_PLACEMENTS,
@@ -100,6 +104,11 @@ import { mergeClassNames } from '../../utils/classNames';
 import { WidgetInsertSlot, getFirstInsertableIndex } from './WidgetInsertSlot';
 import { DropdownSelect } from '../shared/DropdownSelect';
 import { Button } from '../ui/Button';
+import Checkbox from '../ui/Checkbox';
+import { Input } from '../core/Input';
+import { TextArea } from '../core/TextArea';
+import { IconButton } from '../ui/IconButton';
+import { notify, notifyError } from '../../utils/notify';
 
 interface TemplateEditorProps {
   plugin: JournalitPlugin;
@@ -194,7 +203,6 @@ interface SortableWidgetItemProps {
   availableDrcMarkdownHeadings: string[];
   
   availableTradeNoteHeadings: string[];
-  keyLevelsParentGroups: KeyLevelsParentGroups;
   skipWeekends: boolean;
   onWidgetChange: (index: number, widget: WidgetDefinition) => void;
   onConfigChange: (index: number, config: Record<string, unknown>) => void;
@@ -205,6 +213,8 @@ interface SortableWidgetItemProps {
   onPickerCancel: (index: number) => void;
   
   insertSlotBefore: React.ReactNode;
+  
+  isSelected: boolean;
 }
 
 const cloneWidgetPlacements = (
@@ -291,7 +301,6 @@ interface WidgetConfigEditorProps {
   availableMarkdownHeadings: string[];
   availableDrcMarkdownHeadings: string[];
   availableTradeNoteHeadings: string[];
-  keyLevelsParentGroups: KeyLevelsParentGroups;
   skipWeekends: boolean;
   onConfigChange: (index: number, config: Record<string, unknown>) => void;
 }
@@ -303,19 +312,14 @@ const SessionLogConfigEditor: React.FC<WidgetConfigEditorProps> = ({
 }) => {
   return (
     <div className="template-widget-config-row">
-      <label className="template-review-context-toggle-row">
-        <input
-          type="checkbox"
-          checked={widget.config?.hideEmptyOutsideSession === true}
-          onChange={(event) =>
-            onConfigChange(index, {
-              ...widget.config,
-              hideEmptyOutsideSession: event.target.checked,
-            })
-          }
-        />
-        {t('templateEditor.widget.session-log.hide-empty-outside')}
-      </label>
+      <Checkbox
+        className="template-review-context-toggle-row"
+        checked={widget.config?.hideEmptyOutsideSession === true}
+        onChange={(hideEmptyOutsideSession) =>
+          onConfigChange(index, { ...widget.config, hideEmptyOutsideSession })
+        }
+        label={t('templateEditor.widget.session-log.hide-empty-outside')}
+      />
     </div>
   );
 };
@@ -353,18 +357,19 @@ const MarkdownHeaderConfigEditor: React.FC<WidgetConfigEditorProps> = ({
           })
         }
       />
-      <input
+      <Input
         type="text"
+        size="sm"
         value={headerText}
-        onChange={(e) =>
+        onChange={(text) =>
           onConfigChange(index, {
             ...widget.config,
             level: headerLevel,
-            text: e.target.value,
+            text,
           })
         }
         placeholder={t('templateEditor.widget.header-text-placeholder')}
-        className="template-input template-input--compact template-widget-config-input"
+        containerClassName="template-widget-config-input"
       />
     </div>
   );
@@ -379,17 +384,18 @@ const MarkdownZoneConfigEditor: React.FC<WidgetConfigEditorProps> = ({
   const markdownZoneText = markdownZoneConfig?.text ?? '';
   return (
     <div className="template-widget-config-row template-widget-config-row--markdown-zone">
-      <textarea
+      <TextArea
         value={markdownZoneText}
-        onChange={(e) =>
+        onChange={(text) =>
           onConfigChange(index, {
             ...widget.config,
-            text: e.target.value,
+            text,
           })
         }
         aria-label={t('templateEditor.widget.markdown-zone-text-label')}
         placeholder={t('templateEditor.widget.markdown-zone-text-placeholder')}
-        className="template-input template-widget-config-textarea"
+        containerClassName="template-widget-config-input"
+        className="template-widget-config-textarea"
         rows={3}
       />
     </div>
@@ -601,18 +607,12 @@ const ReviewContextFieldsConfigEditor: React.FC<WidgetConfigEditorProps> = ({
           {t('templateEditor.widget.review-context-fields.empty-values')}
         </div>
         <div className="template-review-context-config-control">
-          <label className="template-review-context-toggle-row">
-            <input
-              type="checkbox"
-              checked={reviewContextConfig?.hideEmpty ?? false}
-              onChange={(event) =>
-                updateReviewContextConfig({
-                  hideEmpty: event.target.checked,
-                })
-              }
-            />
-            {t('templateEditor.widget.review-context-fields.hide-empty')}
-          </label>
+          <Checkbox
+            className="template-review-context-toggle-row"
+            checked={reviewContextConfig?.hideEmpty ?? false}
+            onChange={(hideEmpty) => updateReviewContextConfig({ hideEmpty })}
+            label={t('templateEditor.widget.review-context-fields.hide-empty')}
+          />
         </div>
       </div>
     </div>
@@ -710,30 +710,20 @@ const TradeReviewConfigEditor: React.FC<WidgetConfigEditorProps> = ({
           {t('templateEditor.widget.trade-review.display')}
         </div>
         <div className="template-review-context-config-control template-trade-review-toggle-list">
-          <label className="template-review-context-toggle-row">
-            <input
-              type="checkbox"
-              checked={tradeReviewConfig.showImages !== false}
-              onChange={(event) =>
-                updateTradeReviewConfig({
-                  showImages: event.target.checked,
-                })
-              }
-            />
-            {t('templateEditor.widget.trade-review.show-images')}
-          </label>
-          <label className="template-review-context-toggle-row">
-            <input
-              type="checkbox"
-              checked={tradeReviewConfig.defaultExpanded === false}
-              onChange={(event) =>
-                updateTradeReviewConfig({
-                  defaultExpanded: !event.target.checked,
-                })
-              }
-            />
-            {t('templateEditor.widget.weekly-drc-start-collapsed')}
-          </label>
+          <Checkbox
+            className="template-review-context-toggle-row"
+            checked={tradeReviewConfig.showImages !== false}
+            onChange={(showImages) => updateTradeReviewConfig({ showImages })}
+            label={t('templateEditor.widget.trade-review.show-images')}
+          />
+          <Checkbox
+            className="template-review-context-toggle-row"
+            checked={tradeReviewConfig.defaultExpanded === false}
+            onChange={(collapsed) =>
+              updateTradeReviewConfig({ defaultExpanded: !collapsed })
+            }
+            label={t('templateEditor.widget.weekly-drc-start-collapsed')}
+          />
         </div>
       </div>
 
@@ -995,21 +985,19 @@ const WeeklyDrcContextConfigEditor: React.FC<WidgetConfigEditorProps> = ({
           />
         </label>
 
-        <label className="template-weekly-drc-collapse-toggle">
-          <input
-            type="checkbox"
-            checked={!(weeklyDrcConfig?.defaultExpanded ?? true)}
-            onChange={(e) =>
-              onConfigChange(
-                index,
-                buildWeeklyDrcConfig(weeklyDrcHeadings, {
-                  defaultExpanded: !e.target.checked,
-                })
-              )
-            }
-          />
-          {t('templateEditor.widget.weekly-drc-start-collapsed')}
-        </label>
+        <Checkbox
+          className="template-weekly-drc-collapse-toggle"
+          checked={!(weeklyDrcConfig?.defaultExpanded ?? true)}
+          onChange={(collapsed) =>
+            onConfigChange(
+              index,
+              buildWeeklyDrcConfig(weeklyDrcHeadings, {
+                defaultExpanded: !collapsed,
+              })
+            )
+          }
+          label={t('templateEditor.widget.weekly-drc-start-collapsed')}
+        />
       </div>
 
       <div className="template-previous-context-sections">
@@ -1056,11 +1044,10 @@ const WeeklyDrcContextConfigEditor: React.FC<WidgetConfigEditorProps> = ({
                 }
               />
             </div>
-            <button
-              type="button"
-              className="template-previous-context-remove template-previous-context-remove--icon journalit-icon-button"
+            <IconButton
+              className="template-previous-context-remove template-previous-context-remove--icon"
               onClick={() => removeWeeklyDrcHeading(headingIndex)}
-              aria-label={t('button.remove')}
+              ariaLabel={t('button.remove')}
             >
               <svg
                 width="12"
@@ -1075,7 +1062,7 @@ const WeeklyDrcContextConfigEditor: React.FC<WidgetConfigEditorProps> = ({
                 <line x1="18" y1="6" x2="6" y2="18" />
                 <line x1="6" y1="6" x2="18" y2="18" />
               </svg>
-            </button>
+            </IconButton>
           </div>
         ))}
       </div>
@@ -1228,6 +1215,7 @@ const WidgetRowConfig: React.FC<
       {ConfigEditor && <ConfigEditor {...editorProps} />}
       <WidgetOptionControls
         widget={editorProps.widget}
+        templateType={editorProps.templateType}
         onConfigChange={(config) =>
           editorProps.onConfigChange(editorProps.index, config)
         }
@@ -1242,10 +1230,10 @@ const WidgetRowActions: React.FC<{
   onRemove: (index: number) => void;
 }> = ({ index, onDuplicate, onRemove }) => (
   <div className="template-section-actions">
-    <button
+    <IconButton
       onClick={() => onDuplicate(index)}
-      className="template-section-action template-section-duplicate journalit-icon-button"
-      aria-label={t('builder.sidebar.duplicate')}
+      className="template-section-action template-section-duplicate"
+      ariaLabel={t('builder.sidebar.duplicate')}
     >
       <svg
         width="12"
@@ -1258,11 +1246,11 @@ const WidgetRowActions: React.FC<{
         <rect x="9" y="9" width="13" height="13" rx="2" />
         <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
       </svg>
-    </button>
-    <button
+    </IconButton>
+    <IconButton
       onClick={() => onRemove(index)}
-      className="template-section-action template-section-remove journalit-icon-button"
-      aria-label={t('button.remove')}
+      className="template-section-action template-section-remove"
+      ariaLabel={t('button.remove')}
     >
       <svg
         width="12"
@@ -1280,7 +1268,7 @@ const WidgetRowActions: React.FC<{
         <path d="M10 11v5" />
         <path d="M14 11v5" />
       </svg>
-    </button>
+    </IconButton>
   </div>
 );
 
@@ -1294,7 +1282,6 @@ function useSortableWidgetItemContent({
   availableMarkdownHeadings,
   availableDrcMarkdownHeadings,
   availableTradeNoteHeadings,
-  keyLevelsParentGroups,
   skipWeekends,
   onWidgetChange,
   onConfigChange,
@@ -1303,6 +1290,7 @@ function useSortableWidgetItemContent({
   isJustAdded,
   onPickerCancel,
   insertSlotBefore,
+  isSelected,
 }: SortableWidgetItemProps): React.ReactNode {
   const {
     attributes,
@@ -1324,8 +1312,10 @@ function useSortableWidgetItemContent({
       className={mergeClassNames(
         'template-section-card',
         isDragging && 'is-dragging',
-        isJustAdded && 'template-section-card--just-added'
+        isJustAdded && 'template-section-card--just-added',
+        isSelected && 'is-selected'
       )}
+      data-widget-index={index}
     >
       {insertSlotBefore}
       
@@ -1400,7 +1390,6 @@ function useSortableWidgetItemContent({
         availableMarkdownHeadings={availableMarkdownHeadings}
         availableDrcMarkdownHeadings={availableDrcMarkdownHeadings}
         availableTradeNoteHeadings={availableTradeNoteHeadings}
-        keyLevelsParentGroups={keyLevelsParentGroups}
         skipWeekends={skipWeekends}
         onConfigChange={onConfigChange}
       />
@@ -1411,12 +1400,7 @@ function useSortableWidgetItemContent({
 const SortableWidgetItem: React.FC<SortableWidgetItemProps> = (props) =>
   useSortableWidgetItemContent(props);
 
-type ViewMode = 'editor' | 'preview';
-
-const getViewModeOptions = (): SegmentOption<ViewMode>[] => [
-  { value: 'preview', label: t('templateEditor.mode.preview') },
-  { value: 'editor', label: t('templateEditor.mode.editor') },
-];
+type ViewMode = LayoutViewMode;
 
 function useTemplateEditorModel({
   plugin,
@@ -1427,19 +1411,14 @@ function useTemplateEditorModel({
   onDirtyStateChange,
   onCanEditChange,
   openInEditor = false,
-}: TemplateEditorProps) {
+  isSplit,
+}: TemplateEditorProps & {
+  
+  isSplit: boolean;
+}) {
   
   const [template, setTemplate] = useState<ReviewTemplate | null>(null);
-  const [viewMode, setViewMode] = useState<ViewMode>(
-    openInEditor ? 'editor' : 'preview'
-  );
-  
-  
-  const [lastTemplateId, setLastTemplateId] = useState(templateId);
-  if (templateId !== lastTemplateId) {
-    setLastTemplateId(templateId);
-    if (openInEditor) setViewMode('editor');
-  }
+  const [viewMode, setViewMode] = useLayoutViewMode(templateId, openInEditor);
   const [editingName, setEditingName] = useState('');
   const [editingWidgets, setEditingWidgetsState] = useState<WidgetPlacement[]>(
     []
@@ -1549,11 +1528,6 @@ function useTemplateEditorModel({
     [editingWidgets]
   );
 
-  const keyLevelsParentGroups = useKeyLevelsParentGroups(
-    templateService,
-    templateType
-  );
-
   const availableDrcMarkdownHeadings = useMemo(() => {
     if (templateType === 'drc') return availableMarkdownHeadings;
 
@@ -1593,7 +1567,8 @@ function useTemplateEditorModel({
   }, [hasChanges, onDirtyStateChange]);
 
   
-  const canEdit = viewMode === 'editor' && template && !template.isBuiltIn;
+  const canEdit =
+    (isSplit || viewMode === 'editor') && template && !template.isBuiltIn;
 
   
   
@@ -1617,7 +1592,7 @@ function useTemplateEditorModel({
   const handleSave = useCallback(async () => {
     if (!template) return;
     if (hasIncompleteTradeReviewQuestion(editingWidgets)) {
-      new Notice(t('validation.complete-required'));
+      notifyError(t('validation.complete-required'));
       return;
     }
 
@@ -1632,14 +1607,10 @@ function useTemplateEditorModel({
       guideAddedWidgetIdRef.current = null;
       onTemplateChange?.();
       emitGuideAction(LAYOUT_BUILDER_TEMPLATE_SAVED_ACTION_ID);
-      new Notice(t('notice.template-saved'));
+      notify(t('notice.template-saved'));
     } catch (error) {
       console.error('Failed to save template:', error);
-      new Notice(
-        error instanceof Error
-          ? error.message
-          : t('notice.error.template-save-failed')
-      );
+      notifyError(t('notice.error.template-save-failed'), error);
     }
   }, [
     templateService,
@@ -1682,13 +1653,15 @@ function useTemplateEditorModel({
       guideAddedWidgetIdRef.current = editorId;
       setJustAddedEditorId(editorId);
       emitGuideAction(LAYOUT_BUILDER_WIDGET_ADDED_ACTION_ID);
+      return editorId;
     },
     [commitEditingWidgets, emitGuideAction, getWidgetEditorId]
   );
 
-  const handleAddWidget = useCallback(() => {
-    handleInsertWidget(editingWidgetsRef.current.length);
-  }, [handleInsertWidget]);
+  const handleAddWidget = useCallback(
+    () => handleInsertWidget(editingWidgetsRef.current.length),
+    [handleInsertWidget]
+  );
 
   
   
@@ -1709,7 +1682,7 @@ function useTemplateEditorModel({
     (index: number) => {
       const currentWidgets = editingWidgetsRef.current;
       if (currentWidgets[index].locked) {
-        new Notice(t('notice.info.cannot-remove-locked'));
+        notifyError(t('notice.info.cannot-remove-locked'));
         return;
       }
       const newWidgets = [...currentWidgets];
@@ -1724,8 +1697,8 @@ function useTemplateEditorModel({
       const currentWidgets = editingWidgetsRef.current;
       const sourceWidget = currentWidgets[index];
       if (!sourceWidget || sourceWidget.locked) {
-        new Notice(t('notice.error.duplicate-to-customize'));
-        return;
+        notifyError(t('notice.error.duplicate-to-customize'));
+        return null;
       }
 
       const duplicatedWidget: WidgetPlacement = {
@@ -1739,8 +1712,9 @@ function useTemplateEditorModel({
       const newWidgets = [...currentWidgets];
       newWidgets.splice(index + 1, 0, duplicatedWidget);
       commitEditingWidgets(newWidgets);
+      return getWidgetEditorId(duplicatedWidget);
     },
-    [commitEditingWidgets]
+    [commitEditingWidgets, getWidgetEditorId]
   );
 
   const handleWidgetChange = useCallback(
@@ -1876,16 +1850,20 @@ function useTemplateEditorModel({
       getWidgetEditorId,
       hasChanges,
       replaceWidgetPlacement,
+      setViewMode,
     ]
   );
 
   useGuideBackHandler(handleGuideBack);
 
-  const handleViewModeChange = useCallback((nextViewMode: ViewMode) => {
-    
-    setJustAddedEditorId(null);
-    setViewMode(nextViewMode);
-  }, []);
+  const handleViewModeChange = useCallback(
+    (nextViewMode: ViewMode) => {
+      
+      setJustAddedEditorId(null);
+      setViewMode(nextViewMode);
+    },
+    [setViewMode]
+  );
 
   const handleOpenWidgetLibraryDocs = useCallback(() => {
     openExternalUrl('https://journalit.co/docs/layout-builder#widget-library');
@@ -1909,7 +1887,6 @@ function useTemplateEditorModel({
     availableMarkdownHeadings,
     availableDrcMarkdownHeadings,
     availableTradeNoteHeadings,
-    keyLevelsParentGroups,
     canEdit,
     getWidgetEditorId,
     previewTemplate,
@@ -1938,6 +1915,7 @@ function useTemplateEditorModel({
 }
 
 export const TemplateEditor: React.FC<TemplateEditorProps> = (props) => {
+  const split = useEditorPreviewSplit();
   const {
     plugin,
     templateType,
@@ -1950,7 +1928,6 @@ export const TemplateEditor: React.FC<TemplateEditorProps> = (props) => {
     availableMarkdownHeadings,
     availableDrcMarkdownHeadings,
     availableTradeNoteHeadings,
-    keyLevelsParentGroups,
     canEdit,
     getWidgetEditorId,
     previewTemplate,
@@ -1975,13 +1952,40 @@ export const TemplateEditor: React.FC<TemplateEditorProps> = (props) => {
     registerSaveButtonTarget,
     registerInsertSlotTarget,
     isInsertSlotGuideStepVisible,
-  } = useTemplateEditorModel(props);
+  } = useTemplateEditorModel({ ...props, isSplit: split.isSplit });
+
+  const {
+    deferredPreviewTemplate,
+    selectedIndex,
+    editorPaneRef,
+    previewPaneRef,
+    scrollSync,
+    handleAddWidgetAndReveal,
+    handleInsertWidgetAndReveal,
+    handleDuplicateWidgetAndReveal,
+    handleWidgetChangeAndReveal,
+    handlePreviewWidgetSelect,
+    handleEditorPaneClick,
+    handleEditorPaneFocus,
+  } = useSplitPreviewLinking({
+    isSplit: split.isSplit,
+    isSorting,
+    editingWidgets,
+    getWidgetEditorId,
+    previewTemplate,
+    handleAddWidget,
+    handleInsertWidget,
+    handleDuplicateWidget,
+    handleWidgetChange,
+  });
 
   if (!template || !previewTemplate) {
     return (
-      <div className="template-editor-loading">
-        {t('templateEditor.loading')}
-      </div>
+      <LayoutEditorSkeleton
+        split={split}
+        viewMode={viewMode}
+        onViewModeChange={handleViewModeChange}
+      />
     );
   }
 
@@ -1995,23 +1999,135 @@ export const TemplateEditor: React.FC<TemplateEditorProps> = (props) => {
         
         ref={index === minInsertIndex ? registerInsertSlotTarget : undefined}
         revealed={index === minInsertIndex && isInsertSlotGuideStepVisible}
-        onInsert={handleInsertWidget}
+        onInsert={handleInsertWidgetAndReveal}
       />
     ) : null;
+
+  const editorPanel = (
+    <div className="template-editor-content" ref={registerEditorPanelTarget}>
+      
+      {template?.isBuiltIn && (
+        <div className="template-editor-notice template-editor-notice--warning template-editor-notice--spaced">
+          <Info size={16} className="template-editor-notice__icon" />
+          <span>{t('templateEditor.built-in-notice')}</span>
+        </div>
+      )}
+
+      
+      <div className="template-editor-field">
+        <label
+          htmlFor="journalit-templateeditor-1956"
+          className="template-editor-field-label"
+        >
+          {t('templateEditor.field.template-name')}
+        </label>
+        <Input
+          id="journalit-templateeditor-1956"
+          type="text"
+          value={editingName}
+          onChange={setEditingName}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' && canEdit && hasChanges) {
+              e.preventDefault();
+              void handleSave();
+            }
+          }}
+          disabled={!canEdit}
+        />
+      </div>
+
+      
+      <div>
+        <div className="template-editor-widget-header">
+          <div className="template-editor-widget-label">
+            {t('templateEditor.field.widgets', {
+              count: String(editingWidgets.length),
+            })}
+          </div>
+          {canEdit && (
+            <div className="template-editor-widget-actions">
+              <Button
+                variant="secondary"
+                size="small"
+                onClick={() => void handleOpenWidgetLibraryDocs()}
+                className="template-action-button template-action-button--neutral template-action-button--compact"
+              >
+                {t('templateEditor.button.widget-library-docs')}
+              </Button>
+              <Button
+                variant="primary"
+                size="small"
+                ref={registerAddWidgetButtonTarget}
+                onClick={handleAddWidgetAndReveal}
+                className="template-action-button template-action-button--secondary template-action-button--compact"
+              >
+                {t('templateEditor.button.add-widget')}
+              </Button>
+            </div>
+          )}
+        </div>
+
+        <DndContext
+          collisionDetection={closestCenter}
+          onDragStart={handleDragStart}
+          onDragCancel={handleDragCancel}
+          onDragEnd={handleDragEnd}
+        >
+          <SortableContext
+            items={editingWidgets.map(getWidgetEditorId)}
+            strategy={verticalListSortingStrategy}
+          >
+            <div
+              className={mergeClassNames(
+                'template-editor-widget-list',
+                isSorting && 'is-sorting'
+              )}
+            >
+              {editingWidgets.map((widget, index) => (
+                <SortableWidgetItem
+                  key={getWidgetEditorId(widget)}
+                  id={getWidgetEditorId(widget)}
+                  index={index}
+                  widget={widget}
+                  plugin={plugin}
+                  isEditing={!!canEdit}
+                  templateType={templateType}
+                  availableMarkdownHeadings={availableMarkdownHeadings}
+                  availableDrcMarkdownHeadings={availableDrcMarkdownHeadings}
+                  availableTradeNoteHeadings={availableTradeNoteHeadings}
+                  skipWeekends={plugin.settings.trade.skipWeekends ?? true}
+                  onWidgetChange={handleWidgetChangeAndReveal}
+                  onConfigChange={handleWidgetConfigChange}
+                  onDuplicate={handleDuplicateWidgetAndReveal}
+                  onRemove={handleRemoveWidget}
+                  isJustAdded={justAddedEditorId === getWidgetEditorId(widget)}
+                  onPickerCancel={handlePickerCancel}
+                  insertSlotBefore={renderInsertSlot(index)}
+                  isSelected={index === selectedIndex}
+                />
+              ))}
+              {renderInsertSlot(editingWidgets.length, true)}
+            </div>
+          </SortableContext>
+        </DndContext>
+      </div>
+    </div>
+  );
 
   return (
     <div
       className={`template-editor-root${showUnsavedBanner ? ' template-editor-root--has-floating-unsaved' : ''}`}
+      ref={split.rootRef}
     >
       
       <div className="template-editor-topbar">
         <div className="template-editor-topbar-group">
-          <SegmentedControl
-            options={getViewModeOptions()}
-            value={viewMode}
-            onChange={(v) => handleViewModeChange(v)}
-            size="small"
-          />
+          {!split.isSplit && (
+            <LayoutViewModeToggle
+              value={viewMode}
+              onChange={handleViewModeChange}
+            />
+          )}
           <div className="template-editor-title-group">
             <span className="template-editor-title-name">
               {hasChanges ? editingName : template.name}
@@ -2028,131 +2144,31 @@ export const TemplateEditor: React.FC<TemplateEditorProps> = (props) => {
         </div>
       </div>
 
-      
-      <div className="template-editor-canvas template-editor-canvas-container">
-        {viewMode === 'preview' ? (
-          <TemplatePreview template={previewTemplate} plugin={plugin} />
-        ) : (
-          <div
-            className="template-editor-content"
-            ref={registerEditorPanelTarget}
-          >
-            
-            {template?.isBuiltIn && (
-              <div className="template-editor-notice template-editor-notice--warning template-editor-notice--spaced">
-                <Info size={16} className="template-editor-notice__icon" />
-                <span>{t('templateEditor.built-in-notice')}</span>
-              </div>
-            )}
-
-            
-            <div className="template-editor-field">
-              <label
-                htmlFor="journalit-templateeditor-1956"
-                className="template-editor-field-label"
-              >
-                {t('templateEditor.field.template-name')}
-              </label>
-              <input
-                id="journalit-templateeditor-1956"
-                type="text"
-                value={editingName}
-                onChange={(e) => setEditingName(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' && canEdit && hasChanges) {
-                    e.preventDefault();
-                    void handleSave();
-                  }
-                }}
-                disabled={!canEdit}
-                className="template-form-input"
-              />
-            </div>
-
-            
-            <div>
-              <div className="template-editor-widget-header">
-                <div className="template-editor-widget-label">
-                  {t('templateEditor.field.widgets', {
-                    count: String(editingWidgets.length),
-                  })}
-                </div>
-                {canEdit && (
-                  <div className="template-editor-widget-actions">
-                    <Button
-                      variant="secondary"
-                      size="small"
-                      onClick={() => void handleOpenWidgetLibraryDocs()}
-                      className="template-action-button template-action-button--neutral template-action-button--compact"
-                    >
-                      {t('templateEditor.button.widget-library-docs')}
-                    </Button>
-                    <Button
-                      variant="primary"
-                      size="small"
-                      ref={registerAddWidgetButtonTarget}
-                      onClick={() => void handleAddWidget()}
-                      className="template-action-button template-action-button--secondary template-action-button--compact"
-                    >
-                      {t('templateEditor.button.add-widget')}
-                    </Button>
-                  </div>
-                )}
-              </div>
-
-              <DndContext
-                collisionDetection={closestCenter}
-                onDragStart={handleDragStart}
-                onDragCancel={handleDragCancel}
-                onDragEnd={handleDragEnd}
-              >
-                <SortableContext
-                  items={editingWidgets.map(getWidgetEditorId)}
-                  strategy={verticalListSortingStrategy}
-                >
-                  <div
-                    className={mergeClassNames(
-                      'template-editor-widget-list',
-                      isSorting && 'is-sorting'
-                    )}
-                  >
-                    {editingWidgets.map((widget, index) => (
-                      <SortableWidgetItem
-                        key={getWidgetEditorId(widget)}
-                        id={getWidgetEditorId(widget)}
-                        index={index}
-                        widget={widget}
-                        plugin={plugin}
-                        isEditing={!!canEdit}
-                        templateType={templateType}
-                        availableMarkdownHeadings={availableMarkdownHeadings}
-                        availableDrcMarkdownHeadings={
-                          availableDrcMarkdownHeadings
-                        }
-                        availableTradeNoteHeadings={availableTradeNoteHeadings}
-                        keyLevelsParentGroups={keyLevelsParentGroups}
-                        skipWeekends={
-                          plugin.settings.trade.skipWeekends ?? true
-                        }
-                        onWidgetChange={handleWidgetChange}
-                        onConfigChange={handleWidgetConfigChange}
-                        onDuplicate={handleDuplicateWidget}
-                        onRemove={handleRemoveWidget}
-                        isJustAdded={
-                          justAddedEditorId === getWidgetEditorId(widget)
-                        }
-                        onPickerCancel={handlePickerCancel}
-                        insertSlotBefore={renderInsertSlot(index)}
-                      />
-                    ))}
-                    {renderInsertSlot(editingWidgets.length, true)}
-                  </div>
-                </SortableContext>
-              </DndContext>
-            </div>
-          </div>
-        )}
-      </div>
+      <LayoutEditorPanes
+        split={split}
+        viewMode={viewMode}
+        editor={editorPanel}
+        preview={
+          split.isSplit ? (
+            <TemplatePreview
+              template={deferredPreviewTemplate ?? previewTemplate}
+              plugin={plugin}
+              hideHeader
+              selectedIndex={selectedIndex}
+              onWidgetSelect={handlePreviewWidgetSelect}
+            />
+          ) : (
+            <TemplatePreview template={previewTemplate} plugin={plugin} />
+          )
+        }
+        editorPaneRef={editorPaneRef}
+        previewPaneRef={previewPaneRef}
+        editorPaneProps={{
+          onClickCapture: handleEditorPaneClick,
+          onFocusCapture: handleEditorPaneFocus,
+          ...scrollSync.editorPaneProps,
+        }}
+      />
 
       
       {showUnsavedBanner && (

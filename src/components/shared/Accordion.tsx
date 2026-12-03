@@ -1,5 +1,3 @@
-
-
 import React, { useCallback, useEffect, useLayoutEffect } from 'react';
 import { useOptimizedAccordion } from '../../hooks/useOptimizedAccordion';
 import { cssVars } from '../../styles/inlineStylePolicy';
@@ -7,6 +5,7 @@ import { ChevronDown } from './icons/ObsidianIcon';
 
 interface AccordionProps {
   title: string;
+  badge?: string | number;
   defaultExpanded?: boolean;
   expanded?: boolean;
   onExpandedChange?: (expanded: boolean) => void;
@@ -18,6 +17,7 @@ interface AccordionProps {
 export const Accordion: React.FC<AccordionProps> = React.memo(
   ({
     title,
+    badge,
     defaultExpanded = false,
     expanded,
     onExpandedChange,
@@ -41,17 +41,12 @@ export const Accordion: React.FC<AccordionProps> = React.memo(
       stagger: { opacity: 25 },
     });
 
-    
-    
-    
     useLayoutEffect(() => {}, []);
 
-    
     useEffect(() => {
       remeasureContent();
     }, [children, remeasureContent]);
 
-    
     useEffect(() => {
       onRemeasureContentChange?.(remeasureContent);
     }, [onRemeasureContentChange, remeasureContent]);
@@ -94,6 +89,9 @@ export const Accordion: React.FC<AccordionProps> = React.memo(
             <ChevronDown size={16} />
           </span>
           <span className="journalit-settings-accordion__title">{title}</span>
+          {badge !== undefined && badge !== 0 && (
+            <span className="journalit-settings-accordion__badge">{badge}</span>
+          )}
         </button>
 
         <div

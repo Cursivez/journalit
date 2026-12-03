@@ -1,5 +1,3 @@
-
-
 import React from 'react';
 import { Button } from '../../ui/Button';
 import { SyncingTradesGraphic } from '../graphics/SyncingTradesGraphic';
@@ -15,22 +13,17 @@ export interface OnboardingPathOption {
 }
 
 interface ChoosePathStepProps {
-  kicker: string;
   title: string;
   subtitle: string;
   options: OnboardingPathOption[];
   busy: boolean;
   onBack: () => void | Promise<void>;
-  
   statusText?: string;
-  
   className?: string;
-  
   showGraphic?: boolean;
 }
 
 export const ChoosePathStep: React.FC<ChoosePathStepProps> = ({
-  kicker,
   title,
   subtitle,
   options,
@@ -45,7 +38,6 @@ export const ChoosePathStep: React.FC<ChoosePathStepProps> = ({
   >
     <div className="feature-content-wrapper">
       <div className="feature-left">
-        <div className="explore-kicker">{kicker}</div>
         <div className="step-header explore-header">
           <h2>{title}</h2>
           <p className="step-subtitle">{subtitle}</p>

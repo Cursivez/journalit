@@ -1,4 +1,3 @@
-
 import type { BreakEvenRangeSettings } from '../../../../utils/breakEvenRange';
 import type {
   PerformanceBreakdownMetric,
@@ -6,7 +5,7 @@ import type {
 } from '../../../../settings/types';
 import {
   calculateWinRateExcludingBreakeven,
-  classifyPnLWithBreakEvenSettings,
+  classifyTradePnL,
 } from '../../../../utils/breakEvenRange';
 import type { Trade } from '../../utils/dataUtils';
 import { calculateEffectiveRMultiple } from '../../../../utils/formatting';
@@ -14,7 +13,6 @@ import {
   getEffectivePnL,
   isPnlContributingTrade,
 } from '../../../../utils/tradeStatusUtils';
-
 
 export type PerformanceGroupExtractor = (trade: Trade) => readonly string[];
 
@@ -27,7 +25,6 @@ interface PerformanceBreakdownOptions {
   metric: PerformanceBreakdownMetric;
   viewMode: PerformanceBreakdownViewMode;
   getGroups: PerformanceGroupExtractor;
-  
   fixedRowOrder?: readonly string[];
 }
 
@@ -264,11 +261,12 @@ export const buildPerformanceBreakdown = (
     if (groups.length === 0) continue;
 
     const pnl = getEffectivePnL(trade);
-    const outcome = classifyPnLWithBreakEvenSettings(
+    const outcome = classifyTradePnL(
       pnl,
       options.breakEvenSettings,
       trade.breakEvenAccountCurrentBalanceTotal ??
-        trade.breakEvenAccountCurrentBalance
+        trade.breakEvenAccountCurrentBalance,
+      trade
     );
     const effectiveR = getEffectiveRMultiple(trade, pnl, options);
 

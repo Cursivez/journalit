@@ -24,7 +24,10 @@ type Configuration = Extract<
 type ChallengesProjection = NonNullable<Configuration['prop_challenges']>;
 type WireChallenge = ChallengesProjection['challenges'][number];
 type WirePhase = WireChallenge['phases'][number];
-type WireRule = WirePhase['rules'][number];
+type DraftPhase = Omit<WirePhase, 'rules'> & {
+  rules: Record<string, unknown>[];
+};
+type DraftChallenge = Omit<WireChallenge, 'phases'> & { phases: DraftPhase[] };
 type WireCost = WireChallenge['costs'][number];
 type WirePriorPayout = NonNullable<WireChallenge['prior_payouts']>[number];
 type WireProgress = NonNullable<WireChallenge['progress']>;
@@ -36,12 +39,10 @@ const MAX_COSTS = 200;
 const MAX_AMOUNT = 1_000_000_000_000;
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
-
 export interface PropChallengeSource {
   readonly account: AccountConfigurationSource;
   readonly config: PropChallengeConfig;
   readonly evaluation: PropChallengePhaseEvaluation | null;
-  
   readonly history: {
     readonly trades: readonly AccountTradeData[];
     readonly transactions: readonly AccountTransaction[];
@@ -70,7 +71,7 @@ function id(value: string): string {
   return value;
 }
 
-function wirePhase(phase: PropChallengePhase): WirePhase {
+function wirePhase(phase: PropChallengePhase): DraftPhase {
   if (!isBoundedString(phase.name, 120) || phase.rules.length > MAX_RULES) {
     throw new Unrepresentable();
   }
@@ -93,8 +94,7 @@ function wirePhase(phase: PropChallengePhase): WirePhase {
           },
         }
       : {}),
-    
-    rules: phase.rules.map((rule) => ruleToWire(rule) as WireRule),
+    rules: phase.rules.map(ruleToWire),
     has_payout_policy: phase.payoutPolicy !== undefined,
   };
 }
@@ -125,7 +125,6 @@ function wirePriorPayout(payout: PropChallengePriorPayout): WirePriorPayout {
     ...(note && isBoundedString(note, 500) ? { note } : {}),
   };
 }
-
 
 function firmFloor(
   rule: PropChallengePhaseEvaluation['rules'][number],
@@ -173,7 +172,7 @@ function wireProgress(
 
 async function wireChallenge(
   source: PropChallengeSource
-): Promise<WireChallenge> {
+): Promise<DraftChallenge> {
   const { config, account } = source;
   if (
     config.phases.length > MAX_PHASES ||
@@ -229,10 +228,9 @@ async function wireChallenge(
   };
 }
 
-
-function fitsContract(challenge: WireChallenge): boolean {
+function fitsContract(challenge: DraftChallenge): WireChallenge | null {
   try {
-    parseAgentToolResult('inspect_configuration', {
+    const result = parseAgentToolResult('inspect_configuration', {
       status: 'ok',
       meta: {
         contract_version: agentContractManifest.version,
@@ -243,12 +241,13 @@ function fitsContract(challenge: WireChallenge): boolean {
         prop_challenges: { challenges: [challenge], omitted_count: 0 },
       },
     });
-    return true;
+    return result.status === 'ok'
+      ? (result.configuration.prop_challenges?.challenges[0] ?? null)
+      : null;
   } catch {
-    return false;
+    return null;
   }
 }
-
 
 export async function projectPropChallengeConfiguration(
   sources: readonly PropChallengeSource[]
@@ -261,8 +260,8 @@ export async function projectPropChallengeConfiguration(
       continue;
     }
     try {
-      const challenge = await wireChallenge(source);
-      if (!fitsContract(challenge)) throw new Unrepresentable();
+      const challenge = fitsContract(await wireChallenge(source));
+      if (challenge === null) throw new Unrepresentable();
       challenges.push(challenge);
     } catch (error) {
       if (!(error instanceof Unrepresentable)) throw error;

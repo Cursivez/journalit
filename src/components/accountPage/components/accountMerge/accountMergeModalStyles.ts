@@ -1,5 +1,3 @@
-
-
 export const ACCOUNT_MERGE_MODAL_STYLES = `
 .journalit-account-merge-modal {
   width: min(820px, 94vw);
@@ -93,6 +91,7 @@ export const ACCOUNT_MERGE_MODAL_STYLES = `
   gap: var(--size-4-4);
   max-height: 58vh;
   overflow-y: auto;
+  scrollbar-gutter: stable;
   padding-right: var(--size-2-1);
 }
 
@@ -146,6 +145,7 @@ export const ACCOUNT_MERGE_MODAL_STYLES = `
   overflow: hidden;
   max-height: 260px;
   overflow-y: auto;
+  scrollbar-gutter: stable;
 }
 
 .journalit-account-merge-modal__row {
@@ -212,17 +212,6 @@ export const ACCOUNT_MERGE_MODAL_STYLES = `
   flex: 0 0 auto;
 }
 
-.journalit-account-merge-modal__chip {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--size-2-2);
-  padding: var(--size-2-1) var(--size-2-2) var(--size-2-1) var(--size-2-1);
-  border: 1px solid var(--background-modifier-border);
-  border-radius: var(--radius-m);
-  background: var(--background-secondary);
-  font-size: var(--font-ui-small);
-}
-
 .journalit-account-merge-modal__chip-index {
   display: inline-flex;
   align-items: center;
@@ -272,22 +261,15 @@ export const ACCOUNT_MERGE_MODAL_STYLES = `
 }
 
 
-.journalit-account-merge-modal__target {
-  display: flex;
-  flex-direction: column;
-  gap: var(--size-2-2);
-}
-
-.journalit-account-merge-modal__target-row {
+.journalit-account-merge-modal .journalit-account-merge-modal__target .journalit-radio-group__option {
   display: grid;
-  grid-template-columns: auto 110px minmax(0, 1fr);
+  grid-template-columns: 130px minmax(0, 1fr);
   align-items: center;
   gap: var(--size-4-2);
 }
 
-.journalit-account-merge-modal__target-label {
-  cursor: pointer;
-  font-size: var(--font-ui-small);
+.journalit-account-merge-modal .journalit-account-merge-modal__target .journalit-radio-group__content {
+  padding-left: 0;
 }
 
 .journalit-account-merge-modal__target-input {
@@ -295,16 +277,6 @@ export const ACCOUNT_MERGE_MODAL_STYLES = `
   width: 280px;
   max-width: 100%;
   justify-self: start;
-}
-
-
-.journalit-account-merge-modal__field > input,
-.journalit-account-merge-modal input.journalit-account-merge-modal__target-input,
-.journalit-account-merge-modal__identity .journalit-prop-challenge-field > input,
-.journalit-account-merge-modal__phase-rules .journalit-prop-challenge-field > input {
-  min-height: 38px;
-  border-radius: var(--radius-s);
-  font-size: var(--font-ui-medium);
 }
 
 
@@ -717,12 +689,8 @@ export const ACCOUNT_MERGE_MODAL_STYLES = `
 
 
 @container (max-width: 520px) {
-  .journalit-account-merge-modal__target-row {
-    grid-template-columns: auto minmax(0, 1fr);
-  }
-
-  .journalit-account-merge-modal__target-row > :nth-child(3) {
-    grid-column: 1 / -1;
+  .journalit-account-merge-modal .journalit-account-merge-modal__target .journalit-radio-group__option {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 `;

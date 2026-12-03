@@ -1,10 +1,11 @@
-
-
 import React, { useState, useMemo, useCallback } from 'react';
 import JournalitPlugin from '../../../main';
 import { calculateEffectiveRMultiple } from '../../../utils/formatting';
 import { useDisplayFormatter } from '../../../hooks/useDisplayPolicy';
-import { classifyPnLWithBreakEvenSettings } from '../../../utils/breakEvenRange';
+import {
+  classifyPnLWithBreakEvenSettings,
+  classifyTradePnL,
+} from '../../../utils/breakEvenRange';
 import {
   getEffectivePnL,
   isPnlContributingTrade,
@@ -72,10 +73,10 @@ interface BestWorstDaysWidgetProps {
 }
 
 interface BestWorstDaysWidgetConfig {
-  showBest?: boolean; 
-  showWorst?: boolean; 
-  showTradeCount?: boolean; 
-  showWinRate?: boolean; 
+  showBest?: boolean;
+  showWorst?: boolean;
+  showTradeCount?: boolean;
+  showWinRate?: boolean;
 }
 
 const DEFAULT_CONFIG: BestWorstDaysWidgetConfig = {
@@ -89,7 +90,7 @@ interface DayStats {
   date: Date;
   dateKey: string;
   pnl: number;
-  pnlR: number | undefined; 
+  pnlR: number | undefined;
   tradeCount: number;
   wins: number;
   losses: number;
@@ -110,7 +111,6 @@ export const BestWorstDaysWidget: React.FC<BestWorstDaysWidgetProps> =
     ({ filePath, plugin, config = {}, preview = false, previewData }) => {
       const mergedConfig = { ...DEFAULT_CONFIG, ...config };
 
-      
       const {
         trades: cachedTrades,
         loading: cacheLoading,
@@ -118,13 +118,11 @@ export const BestWorstDaysWidget: React.FC<BestWorstDaysWidgetProps> =
         currencyConversion,
       } = useReviewTrades(filePath, plugin);
 
-      
       const trades = asReviewBestWorstTrades(
         preview && previewData ? previewData.trades : cachedTrades
       );
       const loading = preview ? false : cacheLoading;
 
-      
       const [, setSettingsVersion] = useState(0);
 
       useEventBus(
@@ -135,11 +133,9 @@ export const BestWorstDaysWidget: React.FC<BestWorstDaysWidgetProps> =
         !preview
       );
 
-      
       const isValidContext =
         preview || (noteType !== 'drc' && noteType !== 'trade');
 
-      
       const currency = resolveReviewCurrency(trades, plugin);
       const { formatValue, shouldMask } = useDisplayFormatter();
       const isPnlMasked = shouldMask('pnl');
@@ -153,7 +149,6 @@ export const BestWorstDaysWidget: React.FC<BestWorstDaysWidgetProps> =
         breakEvenRangeMin,
         breakEvenRangeMax,
       } = readReviewTradeSettings(plugin);
-      
       const { bestDay, worstDay } = useMemo(() => {
         const closedTrades = asReviewBestWorstTrades(
           trades.flatMap((trade) =>
@@ -167,16 +162,14 @@ export const BestWorstDaysWidget: React.FC<BestWorstDaysWidgetProps> =
           return { bestDay: null, worstDay: null };
         }
 
-        
         const dayMap = new Map<string, DayStats>();
 
         closedTrades.forEach((trade) => {
-          
           const tradingDay = getReviewTradeTradingDay(trade, plugin);
           if (!tradingDay) {
             return;
           }
-          const dateKey = formatLocalDateString(tradingDay); 
+          const dateKey = formatLocalDateString(tradingDay);
 
           const existing = dayMap.get(dateKey) || {
             date: tradingDay,
@@ -193,7 +186,6 @@ export const BestWorstDaysWidget: React.FC<BestWorstDaysWidgetProps> =
             trades: [],
           };
 
-          
           const accountCount = getAccountCount(trade);
           const tradePnL = getDisplayPnL(
             getEffectivePnL(trade),
@@ -201,7 +193,6 @@ export const BestWorstDaysWidget: React.FC<BestWorstDaysWidgetProps> =
             applyAccountCountMultiplier
           );
 
-          
           const tradeRMultiple = calculateEffectiveRMultiple(
             getEffectivePnL(trade),
             trade.rMultiple,
@@ -236,7 +227,7 @@ export const BestWorstDaysWidget: React.FC<BestWorstDaysWidgetProps> =
             existing.breakEvenBalances.add(breakEvenBalanceForDisplay);
           }
 
-          const tradeOutcome = classifyPnLWithBreakEvenSettings(
+          const tradeOutcome = classifyTradePnL(
             tradePnL,
             {
               breakEvenRangeMin,
@@ -244,7 +235,9 @@ export const BestWorstDaysWidget: React.FC<BestWorstDaysWidgetProps> =
               breakEvenThresholdMode,
               breakEvenThresholdPercent,
             },
-            breakEvenBalanceForDisplay
+            breakEvenBalanceForDisplay,
+            trade,
+            { pnlAtSnapshotScale: getEffectivePnL(trade) }
           );
 
           if (tradeOutcome === 'win') {
@@ -261,7 +254,6 @@ export const BestWorstDaysWidget: React.FC<BestWorstDaysWidgetProps> =
           dayMap.set(dateKey, existing);
         });
 
-        
         dayMap.forEach((day) => {
           const decidedTrades = day.wins + day.losses;
           day.winRate =
@@ -270,7 +262,6 @@ export const BestWorstDaysWidget: React.FC<BestWorstDaysWidgetProps> =
 
         const days = Array.from(dayMap.values());
 
-        
         const sortedByPnl = [...days].sort((a, b) => b.pnl - a.pnl);
 
         const resolveOutcome = (
@@ -323,7 +314,6 @@ export const BestWorstDaysWidget: React.FC<BestWorstDaysWidgetProps> =
         breakEvenRangeMax,
       ]);
 
-      
       const formatDayName = (date: Date): string => {
         const dayNameKeys = [
           'common.day.sunday',
@@ -349,22 +339,17 @@ export const BestWorstDaysWidget: React.FC<BestWorstDaysWidgetProps> =
       }
 
       const openDRC = async (date: Date) => {
-        
         if (preview) return;
 
         try {
-          
           const drcPath = plugin.drcService?.getDRCNotePath(date);
           if (!drcPath) return;
 
-          
           const file = plugin.app.vault.getAbstractFileByPath(drcPath);
           if (file) {
             await openReviewWidgetFile(plugin, drcPath);
           } else if (plugin.settings.drc.autoCreateDRCOnNavigation) {
-            
             await plugin.drcService.createDRC(date);
-            
             const newPath = plugin.drcService?.getDRCNotePath(date);
             if (newPath) await openReviewWidgetFile(plugin, newPath);
           }
@@ -397,7 +382,6 @@ export const BestWorstDaysWidget: React.FC<BestWorstDaysWidgetProps> =
         return items;
       };
 
-      
       if (!preview && !isValidContext) {
         return (
           <InvalidContextMessage

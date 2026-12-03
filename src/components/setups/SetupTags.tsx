@@ -1,7 +1,10 @@
 import React, { useCallback, useId, useMemo, useState } from 'react';
 
 import type JournalitPlugin from '../../main';
-import type { SetupDirection } from '../../services/setup/types';
+import type {
+  SetupDirection,
+  SetupOutcomeScope,
+} from '../../services/setup/types';
 import { t } from '../../lang/helpers';
 import { UNTAGGED_SETUP_FILTER_VALUE } from '../../utils/setupTagFilter';
 import { Tag } from '../shared/icons/ObsidianIcon';
@@ -12,8 +15,11 @@ import {
   type FilterMenuEntry,
   checklistNode,
 } from '../shared/filters/menu/menuModel';
+import { periodFilterNode } from '../shared/filters/menu/periodFilterNode';
+import type { HomePeriodSelection } from '../../settings/homePeriod';
 import { FILTER_MENU_ICONS } from '../shared/filters/menu/filterMenuIcons';
 import type { SetupViewModel } from './setupsViewTypes';
+import { SETUP_STATUS_OPTIONS } from './setupOverviewScope';
 import {
   isDefaultSetupTradeTypeSelection,
   type SetupTradeType,
@@ -281,7 +287,7 @@ export const SetupTagSummary: React.FC<SetupTagSummaryProps> = ({ tags }) => {
           </span>
         </span>
       </SetupTagsTooltip>
-      <span className="journalit-setups-view__sr-only">{tags.join(', ')}</span>
+      <span className="journalit-entity-view__sr-only">{tags.join(', ')}</span>
     </div>
   );
 };
@@ -314,9 +320,14 @@ interface SetupOverviewFilterProps {
   selectedTags: string[];
   selectedDirections: SetupDirectionFilter[];
   tradeTypes: SetupTradeType[];
+  period: HomePeriodSelection;
   onTagsChange: (tags: string[]) => void;
   onDirectionsChange: (directions: SetupDirectionFilter[]) => void;
   onTradeTypesChange: (tradeTypes: SetupTradeType[]) => void;
+  onPeriodChange: (period: HomePeriodSelection) => void;
+  getPeriodDateRange: () => [Date | null, Date | null];
+  outcomeScope: SetupOutcomeScope | null;
+  onOutcomeScopeChange: (outcomeScope: SetupOutcomeScope) => void;
   onReset: () => void;
 }
 
@@ -334,7 +345,6 @@ const directionLabel = (direction: SetupDirectionFilter) =>
     ? t('setups.create.direction.any')
     : t(`setups.create.direction.${direction}`);
 
-
 function selectedTagOptionValues(
   options: ReadonlyArray<{ value: string }>,
   selectedTags: readonly string[]
@@ -349,16 +359,20 @@ function selectedTagOptionValues(
   return values;
 }
 
-
 export const SetupOverviewFilter: React.FC<SetupOverviewFilterProps> = ({
   app,
   availableTags,
   selectedTags,
   selectedDirections,
   tradeTypes,
+  period,
   onTagsChange,
   onDirectionsChange,
   onTradeTypesChange,
+  onPeriodChange,
+  getPeriodDateRange,
+  outcomeScope,
+  onOutcomeScopeChange,
   onReset,
 }) => {
   const triggerLabelId = useId();
@@ -385,16 +399,20 @@ export const SetupOverviewFilter: React.FC<SetupOverviewFilterProps> = ({
     [availableTags, selectedTags]
   );
 
-  
   const entries = useMemo<FilterMenuEntry[]>(
     () => [
+      periodFilterNode({
+        selection: period,
+        defaultPeriod: 'lifetime',
+        getPeriodDateRange,
+        onChange: onPeriodChange,
+      }),
+      { kind: 'divider', id: 'divider-period' },
       checklistNode({
         id: 'tags',
         label: t('setups.view.tags'),
         icon: FILTER_MENU_ICONS.tags,
         options: tagOptions,
-        
-        
         selected: selectedTagOptionValues(tagOptions, validTags),
         onToggle: (tag) => {
           const key = normalizeTagKey(tag);
@@ -431,8 +449,6 @@ export const SetupOverviewFilter: React.FC<SetupOverviewFilterProps> = ({
         onClear: () => onDirectionsChange([]),
       }),
       { kind: 'divider', id: 'divider-trades' },
-      
-      
       checklistNode({
         id: 'tradeTypes',
         label: t('filter.menu.trade-type'),
@@ -458,11 +474,41 @@ export const SetupOverviewFilter: React.FC<SetupOverviewFilterProps> = ({
         },
         onClear: () => onTradeTypesChange([]),
       }),
+      ...(outcomeScope === null
+        ? []
+        : [
+            checklistNode({
+              id: 'status',
+              label: t('filter.menu.status'),
+              icon: FILTER_MENU_ICONS.status,
+              options: SETUP_STATUS_OPTIONS.map((option) => ({
+                value: option.value,
+                label: t(option.labelKey),
+              })),
+              selected: outcomeScope,
+              onToggle: (value) => {
+                onOutcomeScopeChange(
+                  SETUP_STATUS_OPTIONS.flatMap((option) =>
+                    (option.value === value) !==
+                    outcomeScope.includes(option.value)
+                      ? [option.value]
+                      : []
+                  )
+                );
+              },
+              onClear: () => onOutcomeScopeChange([]),
+            }),
+          ]),
     ],
     [
+      getPeriodDateRange,
       onDirectionsChange,
+      onOutcomeScopeChange,
+      onPeriodChange,
       onTagsChange,
       onTradeTypesChange,
+      outcomeScope,
+      period,
       selectedDirections,
       tagOptions,
       tradeTypes,
@@ -472,7 +518,7 @@ export const SetupOverviewFilter: React.FC<SetupOverviewFilterProps> = ({
 
   return (
     <>
-      <span id={triggerLabelId} className="journalit-setups-view__sr-only">
+      <span id={triggerLabelId} className="journalit-entity-view__sr-only">
         {t('setups.view.overview.tag-filter.aria')}
       </span>
       <CascadingFilterMenu

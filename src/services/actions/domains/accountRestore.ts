@@ -4,13 +4,10 @@ import { DrawdownType, ProfitTargetType } from '../../account/types';
 import { ActionPlanError } from '../ActionErrors';
 import type { ActionInput, ActionSummary } from '../ActionTypes';
 
-
-
 export type UpdateFields = ActionInput<'account.update'>['fields'];
 export type ChangedField =
   ActionSummary<'account.update'>['changed_fields'][number];
 type WireDrawdown = NonNullable<UpdateFields['drawdown']>;
-
 
 export function sameStored(left: unknown, right: unknown): boolean {
   const normal = (value: unknown) =>
@@ -38,7 +35,6 @@ function finiteNumber(value: unknown): number | undefined {
     : undefined;
 }
 
-
 function wireDrawdown(before: AccountMetadata): WireDrawdown | undefined {
   if (before.drawdownType === DrawdownType.NONE) return { type: 'none' };
   const amount = finiteNumber(before.drawdownAmount);
@@ -63,7 +59,6 @@ function wireDrawdown(before: AccountMetadata): WireDrawdown | undefined {
   }
   return { type: 'manual', amount, snapshots };
 }
-
 
 function previousFields(
   changed: readonly ChangedField[],
@@ -135,7 +130,6 @@ function previousFields(
   return Object.keys(fields).length > 0 ? fields : null;
 }
 
-
 export function restoringUpdate(
   written: {
     readonly accountId: string;
@@ -144,7 +138,6 @@ export function restoringUpdate(
   },
   before: AccountMetadata | undefined,
   after: AccountMetadata | undefined,
-  
   fieldUpdates: (
     fields: UpdateFields,
     account: AccountMetadata

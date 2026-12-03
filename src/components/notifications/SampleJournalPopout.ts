@@ -3,6 +3,7 @@ import type {
   DemoSessionSnapshot,
 } from '../../demo/DemoSessionService';
 import { t } from '../../lang/helpers';
+import { createDomButton } from '../ui/domControls';
 import {
   mountBottomLeftNotification,
   removeBottomLeftNotification,
@@ -122,17 +123,14 @@ export class SampleJournalPopout {
     action: PopoutAction,
     disabled: boolean
   ): void {
-    const variantClass =
-      action.variant === 'primary'
-        ? 'journalit-sample-popout__button--primary'
-        : 'journalit-sample-popout__button--secondary';
-    const button = container.createEl('button', {
-      cls: `${variantClass} journalit-sample-popout__button`,
-      attr: { type: 'button' },
+    createDomButton(container, {
       text: action.label,
+      variant: action.variant,
+      size: 'small',
+      cls: 'journalit-sample-popout__button',
+      disabled,
+      onClick: () => void action.run(),
     });
-    button.disabled = disabled;
-    button.addEventListener('click', () => void action.run());
   }
 
   private hide(): void {

@@ -1,5 +1,3 @@
-
-
 import { t, type TranslationKey } from '../../../../lang/helpers';
 import type {
   PropChallengePayoutEvaluation,
@@ -15,7 +13,6 @@ import {
 } from './propChallengeRuleHelp';
 
 type FormatDisplayValue = (options: DisplayValueOptions) => string;
-
 
 const SHORT_WEEKDAY_KEYS = {
   monday: 'calendar.day.mon',
@@ -47,7 +44,6 @@ function maximum(value: string): string {
 function pair(current: string, target: string): string {
   return t('account.prop-challenge.ledger.value.ratio', { current, target });
 }
-
 
 function entry(
   satisfied: boolean,
@@ -132,9 +128,6 @@ function requirementRow(
     }
 
     case 'consistency':
-      
-      
-      
       if (requirement.cycleProfit <= 0)
         return {
           ...base,
@@ -148,7 +141,6 @@ function requirementRow(
         ...base,
         ...entry(requirement.satisfied, true),
         progressText: share(requirement.current),
-        
         progressRatio: clampRatio(requirement.current / 100),
         limitRatio: clampRatio(requirement.target / 100),
         requirementText: maximum(share(requirement.target)),
@@ -161,10 +153,6 @@ function requirementRow(
           ? t(`common.day.${requirement.currentWeekday}`)
           : '—',
         progressRatio: requirement.satisfied ? 1 : 0,
-        
-        
-        
-        
         requirementText: requirement.allowedWeekdays
           .map((weekday) => t(SHORT_WEEKDAY_KEYS[weekday]))
           .join(', '),
@@ -179,7 +167,6 @@ function requirementRow(
       };
   }
 }
-
 
 export function buildPayoutRequirementLedgerRows(
   payout: PropChallengePayoutEvaluation,

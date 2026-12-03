@@ -38,6 +38,7 @@ import type {
   AccountMergeTrade,
   AccountReferenceChange,
 } from './types';
+import { processFrontmatter } from '../../utils/frontmatterWrite';
 
 const MERGE_TRADE_TYPES: TradeType[] = ['regular', 'missed', 'backtest'];
 
@@ -113,7 +114,6 @@ function sameAccountKeys(
   return a.length === b.length && a.every((key, index) => key === b[index]);
 }
 
-
 function collectPlanSourceKeys(plan: AccountMergePlan): ReadonlySet<string> {
   const targetKey = normalizeAccountLookupKey(plan.targetAccountName);
   const keys = new Set<string>();
@@ -135,7 +135,6 @@ function collectPlanSourceKeys(plan: AccountMergePlan): ReadonlySet<string> {
   }
   return keys;
 }
-
 
 function restoreMergedNoteAccounts(
   current: readonly string[],
@@ -185,11 +184,7 @@ export class AccountMergeService {
     const accountPageService = this.requireAccountPageService();
     const sourceInputs: AccountMergeSourceInput[] = [];
 
-    
-    
     for (const source of sources) {
-      
-      
       const metadata = accountPageService.getRevivedAccountMetadata(
         source.accountName
       );
@@ -245,8 +240,6 @@ export class AccountMergeService {
       sources: sourceInputs,
       existingAccountNames: catalog.map((entry) => entry.name),
       now: new Date(),
-      
-      
       resolveAccountTypeForStage: (stage) =>
         resolveStageAccountType(
           this.plugin.settings.account?.challengeStageAccountTypes,
@@ -278,9 +271,6 @@ export class AccountMergeService {
 
     const snapshot = this.captureSettingsSnapshot();
     const now = new Date();
-    
-    
-    
     const addsAccountOption = this.accountOptionMissing(plan.targetAccountName);
     let record: AccountMergeRecord;
     try {
@@ -381,8 +371,6 @@ export class AccountMergeService {
     const targetKey = normalizeAccountLookupKey(record.targetAccountName);
     const deletedNames: string[] = [];
 
-    
-    
     for (const source of record.sources) {
       if (normalizeAccountLookupKey(source.accountName) === targetKey) {
         continue;
@@ -405,7 +393,6 @@ export class AccountMergeService {
     await accountPageService.refreshAllAccountData();
   }
 
-  
   public async markReviewed(recordId: string): Promise<void> {
     const record = this.requireRecord(recordId);
     const previous = record.reviewedAt;
@@ -413,7 +400,6 @@ export class AccountMergeService {
     try {
       await this.plugin.saveSettings();
     } catch (error) {
-      
       record.reviewedAt = previous;
       throw error;
     }
@@ -517,8 +503,6 @@ export class AccountMergeService {
     accountName: string,
     plan: AccountMergePlan
   ): void {
-    
-    
     const metadata =
       this.requireAccountPageService().getRevivedAccountMetadata(accountName);
     if (!metadata) {
@@ -566,31 +550,25 @@ export class AccountMergeService {
   ): Promise<string[]> {
     const file = this.requireFile(path);
     let previousAccount: string[] = [];
-    await this.plugin.app.fileManager.processFrontMatter(
-      file,
-      (frontmatter) => {
-        if (!isRecord(frontmatter)) {
-          return;
-        }
-        previousAccount = normalizeAccountField(frontmatter.account);
-        
-        
-        
-        const effectiveNext =
-          revalidate &&
-          !sameAccountKeys(previousAccount, revalidate.expectedPrevious)
-            ? rewriteAccountList(
-                previousAccount,
-                revalidate.sourceKeys,
-                revalidate.targetAccountName
-              )
-            : nextAccount;
-        frontmatter.account = serializeAccountField(
-          frontmatter.account,
-          effectiveNext
-        );
+    await processFrontmatter(this.plugin.app, file, (frontmatter) => {
+      if (!isRecord(frontmatter)) {
+        return;
       }
-    );
+      previousAccount = normalizeAccountField(frontmatter.account);
+      const effectiveNext =
+        revalidate &&
+        !sameAccountKeys(previousAccount, revalidate.expectedPrevious)
+          ? rewriteAccountList(
+              previousAccount,
+              revalidate.sourceKeys,
+              revalidate.targetAccountName
+            )
+          : nextAccount;
+      frontmatter.account = serializeAccountField(
+        frontmatter.account,
+        effectiveNext
+      );
+    });
     return previousAccount;
   }
 
@@ -612,7 +590,6 @@ export class AccountMergeService {
       restoreAccount: string[];
     }> = [];
     try {
-      
       for (const rewrite of rewrites) {
         const previousAccount = await this.writeNoteAccount(
           rewrite.path,
@@ -647,7 +624,6 @@ export class AccountMergeService {
   private async restoreNotesBestEffort(
     rewrites: ReadonlyArray<{ path: string; account: readonly string[] }>
   ): Promise<void> {
-    
     for (let index = rewrites.length - 1; index >= 0; index -= 1) {
       const rewrite = rewrites[index];
       try {
@@ -682,7 +658,6 @@ export class AccountMergeService {
       const targetEntry = this.requireSourceMetadata(plan.targetAccountName);
       previousTargetMetadata = cloneValue(targetEntry.metadata);
       if (targetEntry.key !== plan.targetAccountName) {
-        
         delete accountMetadata[targetEntry.key];
         referenceChanges.push(
           ...repointAccountReferences(
@@ -851,7 +826,6 @@ export class AccountMergeService {
     }
   }
 
-  
   private accountOptionMissing(accountName: string): boolean {
     const optionsService = this.plugin.optionsService;
     if (!optionsService) return false;
@@ -881,7 +855,6 @@ export class AccountMergeService {
     }
   }
 
-  
   private async removeAccountOption(accountName: string): Promise<void> {
     const optionsService = this.plugin.optionsService;
     if (!optionsService) return;
@@ -967,8 +940,6 @@ export class AccountMergeService {
       plan.targetAccountName
     );
 
-    
-    
     for (const account of inventory.accounts) {
       const previousLocalAccountName = account.mapping?.localAccountName;
       if (
@@ -1016,7 +987,6 @@ export class AccountMergeService {
       return;
     }
 
-    
     for (const mapping of backendMappings) {
       if (mapping.status !== 'repointed') {
         continue;

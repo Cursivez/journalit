@@ -43,7 +43,6 @@ type SetupFields = NonNullable<ActionInput<'setup.create'>['fields']>;
 type ChangedField = ActionSummary<'setup.update'>['changed_fields'][number];
 type UpdateFields = ActionInput<'setup.update'>['fields'];
 
-
 const CHANGED_FIELD_ORDER: readonly ChangedField[] = [
   'status',
   'direction',
@@ -58,7 +57,6 @@ const CHANGED_FIELD_ORDER: readonly ChangedField[] = [
 ];
 
 interface SetupActionDependencies {
-  
   readSetups(): Promise<readonly Setup[]>;
   setupService: Pick<
     SetupService,
@@ -71,7 +69,6 @@ interface SetupActionDependencies {
   >;
   links: Pick<SetupLinkCodec, 'resolve' | 'describe'>;
   getTagCatalog(): readonly string[];
-  
   referencePaths(name: string): readonly string[];
 }
 
@@ -89,7 +86,6 @@ function sameList(left: readonly string[], right: readonly string[]): boolean {
 function sameName(left: string, right: string): boolean {
   return left.toLowerCase() === right.toLowerCase();
 }
-
 
 function toRuleSet(fields: SetupFields): {
   ruleGroups: SetupRuleGroup[];
@@ -114,7 +110,6 @@ function toRuleSet(fields: SetupFields): {
     })),
   };
 }
-
 
 function ruleSetKey(
   groups: readonly SetupRuleGroup[],
@@ -153,7 +148,6 @@ class SetupPlanner {
     return setup;
   }
 
-  
   tags(requested: readonly string[]): string[] {
     const catalog = this.deps.getTagCatalog();
     return requested.map((tag) => {
@@ -186,7 +180,6 @@ class SetupPlanner {
     }
   }
 
-  
   async current(
     setupId: string,
     revision: string,
@@ -215,7 +208,6 @@ class SetupPlanner {
     return this.deps.referencePaths(name);
   }
 }
-
 
 async function setupPatch(
   planner: SetupPlanner,
@@ -301,7 +293,6 @@ async function setupPatch(
   };
 }
 
-
 function withPatch(setup: Setup, patch: Partial<SetupData>): Setup {
   const { color, rules, ...rest } = patch;
   return {
@@ -311,7 +302,6 @@ function withPatch(setup: Setup, patch: Partial<SetupData>): Setup {
     ...(rules === undefined || typeof rules === 'string' ? {} : { rules }),
   };
 }
-
 
 async function createdNote(
   planner: SetupPlanner,
@@ -565,8 +555,6 @@ function deleteAction(planner: SetupPlanner): ActionDefinition<'setup.delete'> {
             executionSignal
           );
           try {
-            
-            
             await planner.service.deleteSetup(latest.id, {
               revision: note.revision,
               unreferenced: affected === 0,
@@ -583,7 +571,6 @@ function deleteAction(planner: SetupPlanner): ActionDefinition<'setup.delete'> {
     },
   };
 }
-
 
 export function createSetupActions(
   deps: SetupActionDependencies

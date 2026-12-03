@@ -27,8 +27,6 @@ const UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 type SupportedProvider = 'tradovate' | 'hyperliquid';
 type ChannelState = { scheduledFlush?: number; blockedUntil: number };
-
-
 const workByPlugin = new WeakMap<JournalitPlugin, Promise<void>>();
 const channelsByPlugin = new WeakMap<
   JournalitPlugin,
@@ -288,7 +286,6 @@ async function serialized(
   await current;
 }
 
-
 export class BrokerClientDiagnosticsChannel<
   Schema extends BrokerClientDiagnosticSchema,
 > {
@@ -344,7 +341,6 @@ export class BrokerClientDiagnosticsChannel<
       operation.provider !== this.spec.provider
     )
       return;
-    
     const normalizedEvent = normalizeEvent({
       eventType: event.eventType,
       errorCode: event.errorCode,
@@ -454,7 +450,6 @@ export class BrokerClientDiagnosticsChannel<
           this.spec.writeQueue(queue);
           await this.plugin.saveSettings().catch(() => undefined);
         }
-        
         if (queue.length === 0) return;
         const ownerAuthSessionVersion = ApiClient.getAuthSessionVersion();
         if (
@@ -465,8 +460,6 @@ export class BrokerClientDiagnosticsChannel<
           return;
         const retained: BrokerClientDiagnosticBatch<Schema>[] = [];
         let deliveryAvailable = true;
-        
-        
         for (const batch of queue) {
           if (
             batch.ownerUserId !== ownerUserId ||

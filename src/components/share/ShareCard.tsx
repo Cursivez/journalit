@@ -5,6 +5,12 @@ import {
   shareEagerMediaProps,
   shareHideDollarAmountsProps,
 } from '../../services/share/brandedCapture';
+import {
+  VerifiedReviewShareFooter,
+  VerifiedShareFooter,
+  type VerifiedReviewFooterClaim,
+  type VerifiedShareFooterClaim,
+} from './VerifiedShareFooter';
 
 export const ShareCard = React.forwardRef<
   HTMLDivElement,
@@ -12,8 +18,19 @@ export const ShareCard = React.forwardRef<
     children: React.ReactNode;
     hideDollarAmounts: boolean;
     className?: string;
+    verified?: VerifiedShareFooterClaim | null;
+    verifiedReview?: VerifiedReviewFooterClaim | null;
   }
->(function ShareCard({ children, hideDollarAmounts, className = '' }, ref) {
+>(function ShareCard(
+  {
+    children,
+    hideDollarAmounts,
+    className = '',
+    verified = null,
+    verifiedReview = null,
+  },
+  ref
+) {
   return (
     <div
       ref={ref}
@@ -23,10 +40,16 @@ export const ShareCard = React.forwardRef<
       style={cssVars({ '--journalit-share-logo': `url("${LOGO_DATA_URI}")` })}
     >
       {children}
-      <div className="journalit-share-card-footer">
-        <span className="journalit-share-card-mark" aria-hidden="true" />
-        <span className="journalit-share-card-url">journalit.co</span>
-      </div>
+      {verifiedReview ? (
+        <VerifiedReviewShareFooter claim={verifiedReview} />
+      ) : verified ? (
+        <VerifiedShareFooter claim={verified} />
+      ) : (
+        <div className="journalit-share-card-footer">
+          <span className="journalit-share-card-mark" aria-hidden="true" />
+          <span className="journalit-share-card-url">journalit.co</span>
+        </div>
+      )}
     </div>
   );
 });

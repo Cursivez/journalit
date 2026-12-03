@@ -1,5 +1,3 @@
-
-
 import React from 'react';
 import {
   Server,
@@ -14,11 +12,9 @@ import { t } from '../../../lang/helpers';
 import { formatDateDisplay } from '../../../utils/dateUtils';
 
 interface StatusCardsProps {
-  
   connectionStatus: 'connected' | 'disconnected' | 'unknown';
   onRefreshConnection: () => void | Promise<void>;
 
-  
   lastSyncTime?: string;
   syncCount: number;
   isSyncing: boolean;
@@ -26,7 +22,6 @@ interface StatusCardsProps {
   onForceSync: () => void | Promise<void>;
   onCancelSync: () => void | Promise<void>;
 
-  
   accountCount: number;
   onManageAccounts: () => void | Promise<void>;
 }
@@ -99,7 +94,6 @@ export const StatusCards: React.FC<StatusCardsProps> = ({
 
   return (
     <div className="status-cards">
-      
       <div className={`status-card status-card--${connectionStatus}`}>
         <div className="status-card-header">
           <Server size={20} />
@@ -122,7 +116,6 @@ export const StatusCards: React.FC<StatusCardsProps> = ({
         </div>
       </div>
 
-      
       <div className="status-card">
         <div className="status-card-header">
           <RefreshCw size={20} />
@@ -177,7 +170,6 @@ export const StatusCards: React.FC<StatusCardsProps> = ({
         </div>
       </div>
 
-      
       <div className="status-card">
         <div className="status-card-header">
           <Users size={20} />

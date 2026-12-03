@@ -2,6 +2,7 @@ import React, { useCallback, useMemo, useReducer, useState } from 'react';
 
 import type JournalitPlugin from '../../main';
 import { t } from '../../lang/helpers';
+import { EntitySwitcher } from '../shared/entity/EntitySwitcher';
 
 import {
   useGuideAction,
@@ -19,6 +20,7 @@ import {
   SETUPS_PAIRS_OPENED_ACTION_ID,
   SETUPS_PAIRS_TAB_TARGET_ID,
   SETUPS_TAG_FILTER_TARGET_ID,
+  SETUPS_SWITCHER_TARGET_ID,
   SETUPS_VIEW_TABS_TARGET_ID,
 } from '../../guides/setupsGuideIds';
 import { EmptyState } from '../shared/EmptyState';
@@ -32,7 +34,7 @@ import type {
   SetupTradeIndex,
   SetupViewModel,
 } from './setupsViewTypes';
-import { normalizeSetupOutcomeScope } from './setupOverviewScope';
+import { countsWinsAndLosses } from './setupOverviewScope';
 import { ALL_OUTCOMES_ONLY_METRIC_KEYS } from './setupOverviewMetrics';
 import {
   setupOverviewChartSettingsReducer,
@@ -47,15 +49,18 @@ import {
   type SetupDirectionFilter,
   useSetupOverviewTagFilter,
 } from './SetupTags';
-import type { App } from 'obsidian';
 import type { SetupTradeType } from '../../services/setup/setupTradeTypes';
+import type { HomePeriodSelection } from '../../settings/homePeriod';
+import { Button } from '../ui/Button';
 
 function useSetupOverviewFilterActions({
   currentGuideStepId,
   handleDirectionFiltersChange,
   handleFiltersChange,
   handleTagFiltersChange,
+  onOutcomeScopeChange,
   onTradeTypesChange,
+  onPeriodChange,
   setIsCompareSelecting,
 }: {
   currentGuideStepId: string | null;
@@ -65,7 +70,9 @@ function useSetupOverviewFilterActions({
     directions: SetupDirectionFilter[]
   ) => number;
   handleTagFiltersChange: (tags: string[]) => number;
+  onOutcomeScopeChange: (outcomeScope: SetupOutcomeScope) => void;
   onTradeTypesChange: (tradeTypes: SetupTradeType[]) => void;
+  onPeriodChange: (period: HomePeriodSelection) => void;
   setIsCompareSelecting: React.Dispatch<React.SetStateAction<boolean>>;
 }) {
   const exitInvalidCompareSelection = useCallback(
@@ -88,8 +95,16 @@ function useSetupOverviewFilterActions({
   );
   const onReset = useCallback(() => {
     onTradeTypesChange([]);
+    onPeriodChange({ period: 'lifetime' });
+    onOutcomeScopeChange([]);
     exitInvalidCompareSelection(handleFiltersChange([], []));
-  }, [exitInvalidCompareSelection, handleFiltersChange, onTradeTypesChange]);
+  }, [
+    exitInvalidCompareSelection,
+    handleFiltersChange,
+    onPeriodChange,
+    onOutcomeScopeChange,
+    onTradeTypesChange,
+  ]);
   return { onDirectionsChange, onReset, onTagsChange };
 }
 
@@ -121,9 +136,8 @@ function useSetupOverviewChartSettings(plugin: JournalitPlugin) {
       metricKey:
         plugin.uiStateManager.getState().setupOverviewMetricKey ??
         'profitFactor',
-      outcomeScope: normalizeSetupOutcomeScope(
-        plugin.uiStateManager.getState().setupOverviewOutcomeScope
-      ),
+      outcomeScope:
+        plugin.uiStateManager.getState().setupOverviewStatuses ?? [],
       chartMode:
         plugin.uiStateManager.getState().setupOverviewChartMode ?? 'setups',
       pairMetricKey:
@@ -138,21 +152,22 @@ function useSetupOverviewChartSettings(plugin: JournalitPlugin) {
     
     
     const resetsOutcome =
-      chartSettings.outcomeScope !== 'all' &&
+      chartSettings.outcomeScope.length > 0 &&
+      !countsWinsAndLosses(chartSettings.outcomeScope) &&
       ALL_OUTCOMES_ONLY_METRIC_KEYS.has(nextMetricKey);
     if (resetsOutcome) {
-      dispatchChartSettings({ type: 'outcomeScope', outcomeScope: 'all' });
+      dispatchChartSettings({ type: 'outcomeScope', outcomeScope: [] });
     }
     void plugin.uiStateManager.updateState({
       setupOverviewMetricKey: nextMetricKey,
-      ...(resetsOutcome ? { setupOverviewOutcomeScope: 'all' } : {}),
+      ...(resetsOutcome ? { setupOverviewStatuses: [] } : {}),
     });
   };
 
   const handleOutcomeScopeChange = (nextScope: SetupOutcomeScope) => {
     dispatchChartSettings({ type: 'outcomeScope', outcomeScope: nextScope });
     void plugin.uiStateManager.updateState({
-      setupOverviewOutcomeScope: nextScope,
+      setupOverviewStatuses: [...nextScope],
     });
   };
 
@@ -199,6 +214,9 @@ export const SetupOverviewPage: React.FC<{
   outcomeMetrics: SetupOutcomeMetricsSource;
   tradeTypes: SetupTradeType[];
   onTradeTypesChange: (tradeTypes: SetupTradeType[]) => void;
+  period: HomePeriodSelection;
+  onPeriodChange: (period: HomePeriodSelection) => void;
+  getPeriodDateRange: () => [Date | null, Date | null];
   selectedSetupIds: string[];
   onSelectedSetupIdsChange: (setupIds: string[]) => void;
   onOpenSetup: (setupId: string, setupName: string, setupPath?: string) => void;
@@ -211,6 +229,9 @@ export const SetupOverviewPage: React.FC<{
   outcomeMetrics,
   tradeTypes,
   onTradeTypesChange,
+  period,
+  onPeriodChange,
+  getPeriodDateRange,
   selectedSetupIds,
   onSelectedSetupIdsChange,
   onOpenSetup,
@@ -255,11 +276,14 @@ export const SetupOverviewPage: React.FC<{
     handleDirectionFiltersChange,
     handleFiltersChange,
     handleTagFiltersChange,
+    onOutcomeScopeChange: handleOutcomeScopeChange,
     onTradeTypesChange,
+    onPeriodChange,
     setIsCompareSelecting,
   });
   const emitGuideAction = useGuideAction();
   const registerViewTabsTarget = useGuideTarget(SETUPS_VIEW_TABS_TARGET_ID);
+  const registerSwitcherTarget = useGuideTarget(SETUPS_SWITCHER_TARGET_ID);
   const registerPairsTabTarget = useGuideTarget(SETUPS_PAIRS_TAB_TARGET_ID);
   const registerOverviewTabTarget = useGuideTarget(
     SETUPS_OVERVIEW_TAB_TARGET_ID
@@ -356,13 +380,10 @@ export const SetupOverviewPage: React.FC<{
     onCompareSelected(setupIds);
   };
 
-  const effectiveVisibleSelectedSetupIdsSet = new Set(
-    effectiveVisibleSelectedSetupIds
-  );
   return (
-    <div className="journalit-setups-view">
+    <div className="journalit-entity-view journalit-setups-view">
       <SetupOverviewHeader
-        app={plugin.app}
+        plugin={plugin}
         availableTags={availableTags}
         canCompare={effectiveViewModels.length >= 2}
         chartMode={effectiveChartMode}
@@ -371,18 +392,28 @@ export const SetupOverviewPage: React.FC<{
         selectedSetupCount={effectiveVisibleSelectedSetupIds.length}
         selectedTagFilters={selectedTagFilters}
         tradeTypes={tradeTypes}
+        period={period}
+        getPeriodDateRange={getPeriodDateRange}
         onCompare={handleCompareAction}
         onCreateSetup={handleCreateSetupAction}
         onDirectionFiltersChange={handleOverviewDirectionFiltersChange}
+        outcomeScope={
+          effectiveChartMode === 'pairs' || metricKey === 'timesSeen'
+            ? null
+            : outcomeScope
+        }
+        onOutcomeScopeChange={handleOutcomeScopeChange}
         onOverview={handleOverviewAction}
         onPairs={handlePairsAction}
         onResetFilters={resetOverviewFilters}
         onTagFiltersChange={handleOverviewTagFiltersChange}
         onTradeTypesChange={onTradeTypesChange}
+        onPeriodChange={onPeriodChange}
         registerCompareTabTarget={registerCompareTabTarget}
         registerCreateButtonTarget={registerCreateButtonTarget}
         registerOverviewTabTarget={registerOverviewTabTarget}
         registerPairsTabTarget={registerPairsTabTarget}
+        registerSwitcherTarget={registerSwitcherTarget}
         registerTagFilterTarget={registerTagFilterTarget}
         registerViewTabsTarget={registerViewTabsTarget}
       />
@@ -398,83 +429,127 @@ export const SetupOverviewPage: React.FC<{
         pairMetricKey={pairMetricKey}
         selectedSetupIds={chartSelectedSetupIds}
         onMetricKeyChange={handleMetricKeyChange}
-        onOutcomeScopeChange={handleOutcomeScopeChange}
         onPairMetricKeyChange={handlePairMetricKeyChange}
         onSelectedSetupIdsChange={handleChartSelectedSetupIdsChange}
         onSetupSelected={handleSetupChartSelected}
       />
 
-      {viewModels.length === 0 ? (
-        <EmptyState
-          className="journalit-setups-overview-empty-state"
-          iconSize={42}
-          message={t('setups.view.empty.no-setups')}
-          subMessage={t('setups.view.empty.no-setups-submessage')}
-          actionButtonText={t('setups.view.action.new')}
-          onActionButtonClick={handleCreateSetupAction}
-        />
-      ) : effectiveViewModels.length === 0 ? (
-        <EmptyState
-          className="journalit-setups-overview-empty-state"
-          iconSize={42}
-          message={t('setups.view.overview.tag-filter.empty')}
-          subMessage={t('setups.view.overview.tag-filter.empty-submessage')}
-          actionButtonText={t('setups.view.overview.tag-filter.reset')}
-          onActionButtonClick={resetOverviewFilters}
-        />
-      ) : (
-        <section
-          className="journalit-setups-card-grid"
-          ref={registerCardGridTarget}
-        >
-          {currentGuideStepId === 'compare-select' ? (
-            <button
-              type="button"
-              className="journalit-skeleton-screenreader-status"
-              onClick={handleGuideCompareAutoSelect}
-            >
-              {t('setups.guide.compare-select.title')}
-            </button>
-          ) : null}
-          {sortedOverviewViewModels.map((viewModel) => (
-            <SetupCard
-              key={viewModel.setup.id}
-              viewModel={viewModel}
-              linkedTrades={tradeIndex.any.get(viewModel.setup.id) ?? []}
-              displayRMultiples={
-                plugin.settings.trade?.displayRMultiples ?? false
-              }
-              compareMode={effectiveIsCompareSelecting}
-              compareSelected={effectiveVisibleSelectedSetupIdsSet.has(
-                viewModel.setup.id
-              )}
-              compareDisabled={
-                effectiveIsCompareSelecting &&
-                effectiveVisibleSelectedSetupIds.length >= 2 &&
-                !effectiveVisibleSelectedSetupIdsSet.has(viewModel.setup.id)
-              }
-              onOpen={() => {
-                onOpenSetup(
-                  viewModel.setup.id,
-                  viewModel.setup.name,
-                  viewModel.setup.filePath
-                );
-              }}
-              onToggleCompare={() =>
-                handleToggleSetupForCompare(viewModel.setup.id)
-              }
-            />
-          ))}
-        </section>
-      )}
+      <SetupOverviewCards
+        plugin={plugin}
+        hasSetups={viewModels.length > 0}
+        viewModels={sortedOverviewViewModels}
+        tradeIndex={tradeIndex}
+        registerCardGridTarget={registerCardGridTarget}
+        showGuideAutoSelect={currentGuideStepId === 'compare-select'}
+        isCompareSelecting={effectiveIsCompareSelecting}
+        selectedSetupIds={effectiveVisibleSelectedSetupIds}
+        onCreateSetup={handleCreateSetupAction}
+        onResetFilters={resetOverviewFilters}
+        onGuideAutoSelect={handleGuideCompareAutoSelect}
+        onOpenSetup={onOpenSetup}
+        onToggleCompare={handleToggleSetupForCompare}
+      />
     </div>
   );
 };
 
 SetupOverviewPage.displayName = 'SetupOverviewPage';
 
+const SetupOverviewCards: React.FC<{
+  plugin: JournalitPlugin;
+  hasSetups: boolean;
+  viewModels: SetupViewModel[];
+  tradeIndex: SetupTradeIndex;
+  registerCardGridTarget: (element: HTMLElement | null) => void;
+  showGuideAutoSelect: boolean;
+  isCompareSelecting: boolean;
+  selectedSetupIds: string[];
+  onCreateSetup: () => void;
+  onResetFilters: () => void;
+  onGuideAutoSelect: () => void;
+  onOpenSetup: (setupId: string, setupName: string, setupPath?: string) => void;
+  onToggleCompare: (setupId: string) => void;
+}> = ({
+  plugin,
+  hasSetups,
+  viewModels,
+  tradeIndex,
+  registerCardGridTarget,
+  showGuideAutoSelect,
+  isCompareSelecting,
+  selectedSetupIds,
+  onCreateSetup,
+  onResetFilters,
+  onGuideAutoSelect,
+  onOpenSetup,
+  onToggleCompare,
+}) => {
+  if (!hasSetups) {
+    return (
+      <EmptyState
+        className="journalit-setups-overview-empty-state"
+        iconSize={42}
+        message={t('setups.view.empty.no-setups')}
+        subMessage={t('setups.view.empty.no-setups-submessage')}
+        actionButtonText={t('setups.view.action.new')}
+        onActionButtonClick={onCreateSetup}
+      />
+    );
+  }
+  if (viewModels.length === 0) {
+    return (
+      <EmptyState
+        className="journalit-setups-overview-empty-state"
+        iconSize={42}
+        message={t('setups.view.overview.tag-filter.empty')}
+        subMessage={t('setups.view.overview.tag-filter.empty-submessage')}
+        actionButtonText={t('setups.view.overview.tag-filter.reset')}
+        onActionButtonClick={onResetFilters}
+      />
+    );
+  }
+  const selected = new Set(selectedSetupIds);
+  const selectionFull = isCompareSelecting && selectedSetupIds.length >= 2;
+  const displayRMultiples = plugin.settings.trade?.displayRMultiples ?? false;
+  return (
+    <section
+      className="journalit-setups-card-grid"
+      ref={registerCardGridTarget}
+    >
+      {showGuideAutoSelect ? (
+        <button
+          type="button"
+          className="journalit-skeleton-screenreader-status"
+          onClick={onGuideAutoSelect}
+        >
+          {t('setups.guide.compare-select.title')}
+        </button>
+      ) : null}
+      {viewModels.map((viewModel) => (
+        <SetupCard
+          key={viewModel.setup.id}
+          viewModel={viewModel}
+          linkedTrades={tradeIndex.any.get(viewModel.setup.id) ?? []}
+          displayRMultiples={displayRMultiples}
+          compareMode={isCompareSelecting}
+          compareSelected={selected.has(viewModel.setup.id)}
+          compareDisabled={selectionFull && !selected.has(viewModel.setup.id)}
+          onOpen={() => {
+            onOpenSetup(
+              viewModel.setup.id,
+              viewModel.setup.name,
+              viewModel.setup.filePath
+            );
+          }}
+          onToggleCompare={() => onToggleCompare(viewModel.setup.id)}
+        />
+      ))}
+    </section>
+  );
+};
+
 const SetupOverviewHeader: React.FC<{
-  app: App;
+  plugin: JournalitPlugin;
   availableTags: string[];
   canCompare: boolean;
   chartMode: SetupOverviewChartMode;
@@ -483,22 +558,28 @@ const SetupOverviewHeader: React.FC<{
   selectedSetupCount: number;
   selectedTagFilters: string[];
   tradeTypes: SetupTradeType[];
+  period: HomePeriodSelection;
+  getPeriodDateRange: () => [Date | null, Date | null];
   onCompare: () => void;
   onCreateSetup: () => void;
   onDirectionFiltersChange: (directions: SetupDirectionFilter[]) => void;
+  outcomeScope: SetupOutcomeScope | null;
+  onOutcomeScopeChange: (outcomeScope: SetupOutcomeScope) => void;
   onOverview: () => void;
   onPairs: () => void;
   onResetFilters: () => void;
   onTagFiltersChange: (tags: string[]) => void;
   onTradeTypesChange: (tradeTypes: SetupTradeType[]) => void;
+  onPeriodChange: (period: HomePeriodSelection) => void;
   registerCompareTabTarget: (element: HTMLElement | null) => void;
   registerCreateButtonTarget: (element: HTMLElement | null) => void;
   registerOverviewTabTarget: (element: HTMLElement | null) => void;
   registerPairsTabTarget: (element: HTMLElement | null) => void;
+  registerSwitcherTarget: (element: HTMLElement | null) => void;
   registerTagFilterTarget: (element: HTMLElement | null) => void;
   registerViewTabsTarget: (element: HTMLElement | null) => void;
 }> = ({
-  app,
+  plugin,
   availableTags,
   canCompare,
   chartMode,
@@ -507,28 +588,36 @@ const SetupOverviewHeader: React.FC<{
   selectedSetupCount,
   selectedTagFilters,
   tradeTypes,
+  period,
+  getPeriodDateRange,
   onCompare,
   onCreateSetup,
   onDirectionFiltersChange,
+  outcomeScope,
+  onOutcomeScopeChange,
   onOverview,
   onPairs,
   onResetFilters,
   onTagFiltersChange,
   onTradeTypesChange,
+  onPeriodChange,
   registerCompareTabTarget,
   registerCreateButtonTarget,
   registerOverviewTabTarget,
   registerPairsTabTarget,
+  registerSwitcherTarget,
   registerTagFilterTarget,
   registerViewTabsTarget,
 }) => (
-  <header className="journalit-setups-view__header">
+  <header className="journalit-entity-view__header">
     <div>
-      <h1 className="journalit-setups-view__title journalit-setups-view__sr-only">
-        {t('setups.view.title')}
-      </h1>
+      <EntitySwitcher
+        plugin={plugin}
+        current="setups"
+        guideTargetRef={registerSwitcherTarget}
+      />
     </div>
-    <div className="journalit-setups-view__tabs" ref={registerViewTabsTarget}>
+    <div className="journalit-entity-view__tabs" ref={registerViewTabsTarget}>
       <SegmentedControl<SetupOverviewChartMode | 'compare'>
         ariaLabel={t('setups.view.tabs.aria')}
         className="journalit-setups-view__tab-control"
@@ -564,32 +653,37 @@ const SetupOverviewHeader: React.FC<{
         }}
       />
     </div>
-    <div className="journalit-setups-view__actions">
+    <div className="journalit-entity-view__actions">
       <div
         className="journalit-setups-tag-filter-target"
         ref={registerTagFilterTarget}
       >
         <SetupOverviewFilter
-          app={app}
+          app={plugin.app}
           availableTags={availableTags}
           selectedDirections={selectedDirectionFilters}
           selectedTags={selectedTagFilters}
           tradeTypes={tradeTypes}
+          period={period}
+          getPeriodDateRange={getPeriodDateRange}
           onDirectionsChange={onDirectionFiltersChange}
+          onPeriodChange={onPeriodChange}
+          outcomeScope={outcomeScope}
+          onOutcomeScopeChange={onOutcomeScopeChange}
           onReset={onResetFilters}
           onTagsChange={onTagFiltersChange}
           onTradeTypesChange={onTradeTypesChange}
         />
       </div>
-      <button
-        className="journalit-setups-create-button"
+      <Button
+        variant="primary"
         onClick={onCreateSetup}
         aria-label={t('setups.view.action.create')}
         ref={registerCreateButtonTarget}
       >
         <Plus size={15} />
-        <span>{t('setups.view.action.new')}</span>
-      </button>
+        {t('setups.view.action.new')}
+      </Button>
     </div>
   </header>
 );

@@ -1,5 +1,3 @@
-
-
 import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { Drawer } from '../drawer/Drawer';
 import {
@@ -21,7 +19,6 @@ interface TabOverflow {
   right: boolean;
 }
 
-
 const measureTabOverflow = (row: HTMLElement): TabOverflow => {
   const max = row.scrollWidth - row.clientWidth;
   const offset = Math.abs(row.scrollLeft);
@@ -33,7 +30,6 @@ const measureTabOverflow = (row: HTMLElement): TabOverflow => {
     ? { left: after, right: before }
     : { left: before, right: after };
 };
-
 
 const DrawerTabStrip: React.FC<{
   tabs: WidgetDrawerTab[];
@@ -108,7 +104,6 @@ const DrawerTabStrip: React.FC<{
           </button>
         ))}
       </div>
-      
       {overflow.left && (
         <button
           type="button"
@@ -146,24 +141,17 @@ export interface WidgetDrawerItem {
   description: string;
   tabId: string;
   renderPreview: () => React.ReactNode;
-  
   inUse: boolean;
-  
   addedCount?: number;
-  
   compact?: boolean;
-  
   detail?: string;
 }
-
 
 export interface WidgetDrawerAction {
   id: string;
   label: string;
   icon: ObsidianIconComponent;
-  
   ariaLabel?: string;
-  
   emphasis?: boolean;
   onSelect: () => void | Promise<void>;
 }
@@ -173,18 +161,14 @@ interface WidgetPreviewDrawerProps {
   subtitle: string;
   tabs: WidgetDrawerTab[];
   items: WidgetDrawerItem[];
-  
   actionGroup?: { tabId: string; actions: WidgetDrawerAction[] };
   onAdd: (itemId: string) => void | Promise<void>;
-  
   onRemove?: (itemId: string) => void | Promise<void>;
   onClose: () => void;
   panelRef?: React.Ref<HTMLDivElement>;
 }
 
 const NAV_SELECTOR = '[data-journalit-wpd-nav]';
-
-
 
 const PRIMARY_SELECTOR = '[data-journalit-wpd-primary]';
 
@@ -195,7 +179,6 @@ function matchesQuery(query: string, ...fields: string[]): boolean {
   if (!query) return true;
   return fields.some((field) => field.toLowerCase().includes(query));
 }
-
 
 function findArrowTarget(
   elements: HTMLElement[],
@@ -300,7 +283,6 @@ const WidgetCard: React.FC<{
       className="journalit-wpd-card"
       data-journalit-wpd-nav=""
       data-journalit-wpd-primary=""
-      
       
       aria-labelledby={labelId}
       onClick={() => onAdd(item.id)}
@@ -411,7 +393,6 @@ export const WidgetPreviewDrawer: React.FC<WidgetPreviewDrawerProps> = ({
     inUseItems.length === 0 &&
     visibleActions.length === 0;
 
-  
   const availableSections =
     activeTabId === ALL_TAB_ID
       ? tabs.map((tab) => ({
@@ -427,14 +408,9 @@ export const WidgetPreviewDrawer: React.FC<WidgetPreviewDrawerProps> = ({
           },
         ];
 
-  
-  
-  
   const rememberFocusPosition = () => {
     const navElements = getNavElements(bodyRef.current);
     const activeElement = window.activeDocument.activeElement;
-    
-    
     if (!activeElement?.matches(':focus-visible')) {
       pendingFocusIndexRef.current = null;
       return;
@@ -553,11 +529,10 @@ export const WidgetPreviewDrawer: React.FC<WidgetPreviewDrawerProps> = ({
         />
       </label>
 
-      
       <DisplayPolicyProvider privacyModeOverride={false}>
         <div
           ref={bodyRef}
-          className="journalit-wpd-body"
+          className="journalit-wpd-body journalit-drawer-scroller"
           onKeyDown={handleBodyKeyDown}
           role="presentation"
         >

@@ -16,7 +16,6 @@ export interface PaymentRecoveryBannerModel {
   updatePaymentMethod: () => void;
 }
 
-
 export function usePaymentRecoveryBanner(
   plugin: JournalitPlugin
 ): PaymentRecoveryBannerModel | null {

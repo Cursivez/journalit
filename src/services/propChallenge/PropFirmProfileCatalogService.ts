@@ -12,7 +12,6 @@ import {
 } from './normalization';
 
 const FIRM_INDEX_PATH = '/api/v1/prop-firm-profiles/firms';
-
 const FIRM_INDEX_TTL_MS = 24 * 60 * 60 * 1000;
 
 type PropFirmProfileCatalogRefreshResult =
@@ -65,9 +64,6 @@ export class PropFirmProfileCatalogService {
     if (!backend || !authToken || backend.subscriptionTier !== 'premium') {
       return { kind: 'unavailable', catalog: cache?.catalog };
     }
-    
-    
-    
     const requestUserId = backend.userId;
 
     ApiClient.setAuthToken(authToken);
@@ -108,8 +104,6 @@ export class PropFirmProfileCatalogService {
       ) {
         return { kind: 'unavailable' };
       }
-      
-      
       if (responseContract !== '5')
         return { kind: 'unavailable', catalog: cache?.catalog };
       if (responseStatus === 304 && cache) {
@@ -133,12 +127,10 @@ export class PropFirmProfileCatalogService {
     }
   }
 
-  
   getFirmIndex(): PropFirmIndex | undefined {
     return this.plugin.settings.backendIntegration?.propFirmIndexCache?.index;
   }
 
-  
   async refreshFirmIndex(): Promise<PropFirmIndex | undefined> {
     const backend = this.plugin.settings.backendIntegration;
     const cache = backend?.propFirmIndexCache;
@@ -228,7 +220,6 @@ export class PropFirmProfileCatalogService {
     try {
       await this.plugin.saveSettings();
     } catch (error) {
-      
       backend.propFirmProfileCatalogCache = previous;
       throw error;
     }

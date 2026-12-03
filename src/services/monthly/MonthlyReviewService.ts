@@ -1,6 +1,5 @@
 import { logger } from '../../utils/logger';
 
-
 import { App, TFile, normalizePath, FileView, WorkspaceLeaf } from 'obsidian';
 import type JournalitPlugin from '../../main';
 import type { NavigationSource } from '../../navigation/types';
@@ -50,6 +49,7 @@ import {
   type ReviewFrontmatterGuard,
   type ReviewInitialContent,
 } from '../reviews';
+import { processFrontmatter } from '../../utils/frontmatterWrite';
 
 const getPnlContributingTrades = (trades: Trade[]): Trade[] =>
   trades.filter((trade) => isPnlContributingTrade(trade));
@@ -116,25 +116,21 @@ export class MonthlyReviewService extends CustomDataService {
   ) {
     super(app, {
       ...config,
-      namespace: 'monthly-reviews', 
-      cacheTTL: 5 * 60 * 1000, 
+      namespace: 'monthly-reviews',
+      cacheTTL: 5 * 60 * 1000,
       persistCache: true,
     });
     this.setPlugin(plugin);
     this.folderPathService = folderPathService || null;
 
-    
     if (!this.folderPathService) {
       void this.initializeFolderPathService();
     }
 
-    
     eventBus.subscribe(
       'review:changed',
       async (payload: ReviewChangedPayload) => {
         if (payload.type === 'monthly' && payload.action === 'opened') {
-          
-          
           const now = Date.now();
           if (!this.lastCacheClear || now - this.lastCacheClear > 5000) {
             await this.clearCache();
@@ -154,7 +150,6 @@ export class MonthlyReviewService extends CustomDataService {
     );
   }
 
-  
   private getPlugin(): JournalitPlugin {
     if (!this.plugin) {
       throw new Error('Plugin not initialized');
@@ -162,7 +157,6 @@ export class MonthlyReviewService extends CustomDataService {
     return this.plugin;
   }
 
-  
   private async initializeFolderPathService(): Promise<void> {
     try {
       if (this.getPlugin()?.serviceManager) {
@@ -175,7 +169,6 @@ export class MonthlyReviewService extends CustomDataService {
     }
   }
 
-  
   private getTemplateServices(): {
     templateService: ReviewTemplateService;
     transformService: TemplateTransformationService;
@@ -195,7 +188,6 @@ export class MonthlyReviewService extends CustomDataService {
   }
   protected defaultFrontmatter(): MonthlyReviewFrontmatter {
     const now = new Date();
-    
     const year = now.getFullYear();
     const month = String(now.getMonth() + 1).padStart(2, '0');
     const day = String(now.getDate()).padStart(2, '0');
@@ -223,7 +215,6 @@ export class MonthlyReviewService extends CustomDataService {
     return frontmatter?.type === 'monthly-review';
   }
 
-  
   public getReviewStreakItems(): ReviewStreakItem[] {
     const journalFolder = normalizePath(this.getJournalFolderPath());
     const journalFolderPrefix = `${journalFolder}/`;
@@ -256,28 +247,21 @@ export class MonthlyReviewService extends CustomDataService {
     return items;
   }
 
-  
   private async ensureDirectoryExists(filePath: string): Promise<void> {
-    
     const dirPath = filePath.substring(0, filePath.lastIndexOf('/'));
 
-    
     if (!(await this.app.vault.adapter.exists(dirPath))) {
-      
       await this.app.vault.createFolder(dirPath);
     }
   }
 
-  
   private getJournalFolderPath(): string {
     if (this.folderPathService) {
       return this.folderPathService.journalFolderPath;
     }
-    
     return '!Journalit';
   }
 
-  
   getMonthlyReviewPath(date: Date): string {
     const year = date.getFullYear();
     const monthNum = date.getMonth() + 1;
@@ -291,7 +275,6 @@ export class MonthlyReviewService extends CustomDataService {
       );
     }
 
-    
     const journalPath = this.getJournalFolderPath();
     const month = monthNum.toString().padStart(2, '0');
     const quarterStr = getQuarterString(getQuarterForMonth(monthNum));
@@ -300,7 +283,6 @@ export class MonthlyReviewService extends CustomDataService {
     );
   }
 
-  
   private formatDateForDisplay(date: Date): string {
     const year = date.getFullYear();
     const month = String(date.getMonth() + 1).padStart(2, '0');
@@ -308,24 +290,19 @@ export class MonthlyReviewService extends CustomDataService {
     return `${year}-${month}-${day}`;
   }
 
-  
   async createMonthlyReview(
     date: Date,
     options: { sampleMaterialization?: SampleReviewMaterialization } = {}
   ): Promise<TFile | null> {
     const filePath = this.getMonthlyReviewPath(date);
 
-    
     const existingFile = this.app.vault.getAbstractFileByPath(filePath);
     if (existingFile instanceof TFile) {
       return existingFile;
     }
 
-    
     await this.ensureDirectoryExists(filePath);
 
-    
-    
     const frontmatter: MonthlyReviewFrontmatter = {
       ...this.defaultFrontmatter(),
       date: this.formatDateForDisplay(date),
@@ -333,7 +310,6 @@ export class MonthlyReviewService extends CustomDataService {
       year: date.getFullYear(),
     };
 
-    
     const generatedContent = this.generateInitialContent(
       frontmatter,
       undefined,
@@ -346,7 +322,6 @@ export class MonthlyReviewService extends CustomDataService {
       ? addSampleOwnershipToMarkdown(generatedContent, claimedOwnership)
       : generatedContent;
 
-    
     try {
       const file = await this.app.vault.create(filePath, content);
       if (claimedOwnership) {
@@ -411,32 +386,27 @@ export class MonthlyReviewService extends CustomDataService {
     return { file, created: true };
   }
 
-  
   public async openMonthlyReview(
     date: Date,
     createNewLeaf: boolean = true,
     focusLeaf: boolean = true,
     source: NavigationSource = 'standard'
   ): Promise<void> {
-    
     if (!(date instanceof Date) || isNaN(date.getTime())) {
       console.error('Invalid date passed to openMonthlyReview:', date);
       return;
     }
 
     try {
-      
-      const targetMonth = date.getMonth() + 1; 
+      const targetMonth = date.getMonth() + 1;
       const targetYear = date.getFullYear();
 
-      
       let existingMonthlyLeaf: WorkspaceLeaf | null = null;
 
       this.app.workspace.iterateAllLeaves((leaf) => {
         if (leaf.view instanceof FileView && leaf.view.file) {
           const file = leaf.view.file;
 
-          
           const frontmatter =
             this.app.metadataCache.getFileCache(file)?.frontmatter;
 
@@ -445,12 +415,11 @@ export class MonthlyReviewService extends CustomDataService {
             Number(frontmatter?.month) === targetMonth &&
             Number(frontmatter?.year) === targetYear
           ) {
-            existingMonthlyLeaf = leaf; 
+            existingMonthlyLeaf = leaf;
           }
         }
       });
 
-      
       if (existingMonthlyLeaf) {
         void this.app.workspace.revealLeaf(existingMonthlyLeaf);
         this.app.workspace.setActiveLeaf(existingMonthlyLeaf, {
@@ -459,25 +428,21 @@ export class MonthlyReviewService extends CustomDataService {
         return;
       }
 
-      
       const monthlyReviewPath = this.getMonthlyReviewPath(date);
 
-      
       const exists = await this.app.vault.adapter.exists(monthlyReviewPath);
 
       if (exists) {
-        
-        await this.getPlugin().openFile(
+        await this.getPlugin().openReviewNote(
           monthlyReviewPath,
           createNewLeaf,
           focusLeaf,
           source
         );
       } else {
-        
         const monthlyReview = await this.createMonthlyReview(date);
         if (monthlyReview) {
-          await this.getPlugin().openFile(
+          await this.getPlugin().openReviewNote(
             monthlyReview.path,
             createNewLeaf,
             focusLeaf,
@@ -498,13 +463,11 @@ export class MonthlyReviewService extends CustomDataService {
     }
   }
 
-  
   private generateInitialContent(
     frontmatter: MonthlyReviewFrontmatter,
     initialContent?: ReviewInitialContent,
     sampleMaterialization?: SampleReviewMaterialization
   ): string {
-    
     const monthlyData: Record<string, unknown> = {
       type: frontmatter.type,
       date: frontmatter.date,
@@ -513,11 +476,9 @@ export class MonthlyReviewService extends CustomDataService {
       tags: [],
     };
 
-    
     const { templateService, transformService } = this.getTemplateServices();
     const template = templateService.getDefaultTemplate('monthly');
 
-    
     monthlyData.templateId = template.id;
     monthlyData.templateVersion = template.version;
 
@@ -528,7 +489,6 @@ export class MonthlyReviewService extends CustomDataService {
       'monthlyGoalStatus'
     );
 
-    
     const authoredData = sampleMaterialization
       ? materializeSampleReviewFrontmatter(monthlyData, sampleMaterialization)
       : monthlyData;
@@ -541,15 +501,11 @@ export class MonthlyReviewService extends CustomDataService {
       : content;
   }
 
-  
   async getMonthlyTrades(year: number, month: number): Promise<Trade[]> {
     try {
-      
-      const endDate = new Date(year, month, 0); 
+      const endDate = new Date(year, month, 0);
       endDate.setHours(23, 59, 59, 999);
 
-      
-      
       const trades: Trade[] = [];
       const files = this.app.vault.getMarkdownFiles();
 
@@ -564,13 +520,11 @@ export class MonthlyReviewService extends CustomDataService {
           ) {
             const normalizedExecution =
               normalizeTradeExecutionForPeriodAnalytics(frontmatter);
-            if (!normalizedExecution) continue; 
+            if (!normalizedExecution) continue;
             const entryTime = normalizedExecution.entryTime;
 
-            
             const tradingDay = getTradingDay(entryTime, this.plugin);
 
-            
             if (
               tradingDay.getFullYear() === year &&
               tradingDay.getMonth() + 1 === month
@@ -597,7 +551,6 @@ export class MonthlyReviewService extends CustomDataService {
     }
   }
 
-  
   async getWeeklyPerformance(
     year: number,
     month: number
@@ -613,7 +566,6 @@ export class MonthlyReviewService extends CustomDataService {
 
       const weeklyData = new Map<number, WeeklyPerformanceData>();
 
-      
       const weeklyService = this.getPlugin()?.serviceManager
         ? await this.getPlugin().serviceManager.getWeeklyReviewService()
         : this.getPlugin()?.weeklyReviewService;
@@ -621,20 +573,17 @@ export class MonthlyReviewService extends CustomDataService {
       const weekStartDay = getWeekStartDaySetting(this.getPlugin());
       const pnlContributingTrades = getPnlContributingTrades(trades);
 
-      
       pnlContributingTrades.forEach((trade: Trade) => {
         const tradeDate = new Date(trade.entryTime);
         const weekStart = getWeekStartDate(tradeDate, weekStartDay);
         const weekNumber = getWeekNumberForDate(tradeDate, weekStartDay);
 
-        
         if (tradeDate.getMonth() + 1 !== month) return;
 
         if (!weeklyData.has(weekNumber)) {
           const weekEnd = new Date(weekStart);
           weekEnd.setDate(weekEnd.getDate() + 6);
 
-          
           let weeklyReviewPath: string | undefined;
           if (weeklyService) {
             weeklyReviewPath = weeklyService.getWeeklyReviewPath(weekStart);
@@ -657,7 +606,6 @@ export class MonthlyReviewService extends CustomDataService {
         weekStats.pnl += getEffectivePnL(trade);
       });
 
-      
       weeklyData.forEach((weekStats, weekNumber) => {
         const weekTrades = pnlContributingTrades.filter((trade) => {
           const tradeDate = new Date(trade.entryTime);
@@ -691,7 +639,6 @@ export class MonthlyReviewService extends CustomDataService {
               : 0;
       });
 
-      
       return Array.from(weeklyData.values()).sort(
         (a, b) => a.weekNumber - b.weekNumber
       );
@@ -701,19 +648,16 @@ export class MonthlyReviewService extends CustomDataService {
     }
   }
 
-  
   private getWeekNumber(date: Date): number {
     const weekStartDay = getWeekStartDaySetting(this.getPlugin());
     return getWeekNumberForDate(date, weekStartDay);
   }
 
-  
   async getDemonTrackerData(
     year: number,
     month: number
   ): Promise<DemonTrackerEntry[]> {
     try {
-      
       let drcService = this.getPlugin()?.drcService;
       if (!drcService && this.getPlugin()?.serviceManager) {
         try {
@@ -728,9 +672,8 @@ export class MonthlyReviewService extends CustomDataService {
         return [];
       }
 
-      
       const startDate = new Date(year, month - 1, 1);
-      const endDate = new Date(year, month, 0); 
+      const endDate = new Date(year, month, 0);
 
       const mistakeMap = new Map<string, DemonTrackerEntry>();
       const monthDates: Date[] = [];
@@ -802,7 +745,6 @@ export class MonthlyReviewService extends CustomDataService {
         });
       });
 
-      
       return Array.from(mistakeMap.values()).sort(
         (a, b) => b.occurrences - a.occurrences
       );
@@ -812,7 +754,6 @@ export class MonthlyReviewService extends CustomDataService {
     }
   }
 
-  
   async getAdjacentMonthlyReview(
     currentDate: Date,
     offset: number,
@@ -828,7 +769,6 @@ export class MonthlyReviewService extends CustomDataService {
       return path;
     }
 
-    
     const settings = this.getPlugin()?.settings;
     if (autoCreate && settings?.monthly?.autoCreateMonthlyReviewOnNavigation) {
       const newFile = await this.createMonthlyReview(targetDate);
@@ -838,7 +778,6 @@ export class MonthlyReviewService extends CustomDataService {
     return null;
   }
 
-  
   async getBestPerformingWeek(
     year: number,
     month: number
@@ -851,7 +790,6 @@ export class MonthlyReviewService extends CustomDataService {
     );
   }
 
-  
   async getWorstPerformingWeek(
     year: number,
     month: number
@@ -864,16 +802,13 @@ export class MonthlyReviewService extends CustomDataService {
     );
   }
 
-  
   async getWeeklyGamePerformance(
     year: number,
     month: number
   ): Promise<WeeklyGamePerformance[]> {
     try {
-      
       const weeklyPerformance = await this.getWeeklyPerformance(year, month);
 
-      
       const weeklyService = this.getPlugin()?.serviceManager
         ? await this.getPlugin().serviceManager.getWeeklyReviewService()
         : this.getPlugin()?.weeklyReviewService;
@@ -889,10 +824,8 @@ export class MonthlyReviewService extends CustomDataService {
         return [];
       }
 
-      
       const gamePerformanceData = await Promise.all(
         weeklyPerformance.map(async (week) => {
-          
           const mentalGradeDistribution: GradeDistribution = {
             A: 0,
             B: 0,
@@ -904,26 +837,21 @@ export class MonthlyReviewService extends CustomDataService {
             C: 0,
           };
 
-          
           const drcs = await weeklyService.getDRCsForWeek(week.weekStartDate);
 
-          
           for (const { data: drcData } of drcs) {
             const drcDate = parseLocalDateSafe(drcData.date);
-            if (!drcDate) continue; 
+            if (!drcDate) continue;
 
-            
             if (
               drcDate.getMonth() + 1 === month &&
               drcDate.getFullYear() === year
             ) {
-              
               const mentalGrade = getGradeValue(drcData.mentalGrade);
               if (mentalGrade) {
                 mentalGradeDistribution[mentalGrade]++;
               }
 
-              
               const technicalGrade = getGradeValue(drcData.technicalGrade);
               if (technicalGrade) {
                 technicalGradeDistribution[technicalGrade]++;
@@ -931,7 +859,6 @@ export class MonthlyReviewService extends CustomDataService {
             }
           }
 
-          
           let mentalRating: number | undefined;
           let technicalRating: number | undefined;
           let mentalNotes: string | undefined;
@@ -975,7 +902,6 @@ export class MonthlyReviewService extends CustomDataService {
     }
   }
 
-  
   public async updateMonthlyReviewFrontmatter(
     filePath: string,
     updates: Partial<Record<string, unknown>>
@@ -1011,7 +937,6 @@ export class MonthlyReviewService extends CustomDataService {
     );
   }
 
-  
   public async updateMonthlyReviewFrontmatterWith(
     filePath: string,
     compute: (
@@ -1031,7 +956,8 @@ export class MonthlyReviewService extends CustomDataService {
     const file = this.app.vault.getAbstractFileByPath(filePath);
     if (!(file instanceof TFile))
       throw new Error(`Monthly Review file not found: ${filePath}`);
-    await this.app.fileManager.processFrontMatter(
+    await processFrontmatter(
+      this.app,
       file,
       (frontmatter: Record<string, unknown>) => {
         applyReviewFrontmatterUpdates(frontmatter, compute(frontmatter));

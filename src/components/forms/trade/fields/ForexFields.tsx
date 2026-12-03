@@ -1,5 +1,3 @@
-
-
 import React from 'react';
 import { t } from '../../../../lang/helpers';
 import { NumberInput } from '../../../core/NumberInput';
@@ -8,16 +6,11 @@ import { useCurrency } from '../../../../contexts/CurrencyContext';
 import { resolveForexQuoteCurrency } from '../../../../utils/forexCurrency';
 
 interface ForexFieldsProps {
-  
   data: Partial<TradeFormData>;
-  
   errors: TradeFormErrors;
-  
   onChange: (field: keyof TradeFormData, value: TradeFormValue) => void;
-  
   showManualFxRate: boolean;
 }
-
 
 const ForexFieldsComponent: React.FC<ForexFieldsProps> = ({
   data,
@@ -26,10 +19,8 @@ const ForexFieldsComponent: React.FC<ForexFieldsProps> = ({
   showManualFxRate,
 }) => {
   const { currency: globalCurrency } = useCurrency();
-  
   const standardLotSizes = [100000, 10000, 1000];
 
-  
   const isCustomLotSize =
     data.lotSize !== undefined &&
     data.lotSize !== null &&
@@ -94,7 +85,6 @@ const ForexFieldsComponent: React.FC<ForexFieldsProps> = ({
         )}
       </div>
 
-      
       {Boolean(isCustomLotSize) && (
         <div className="field">
           <NumberInput

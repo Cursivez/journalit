@@ -1,5 +1,3 @@
-
-
 import { type RefObject, useEffect, useLayoutEffect, useState } from 'react';
 import {
   type FilterMenuLayout,
@@ -9,7 +7,6 @@ import {
   computePanelPositions,
 } from './filterMenuPosition';
 import { MENU_ITEM_SELECTOR } from './FilterMenuPanels';
-
 
 function naturalPanelHeight(panel: HTMLElement): number {
   const list = panel.querySelector<HTMLElement>(
@@ -25,12 +22,10 @@ interface UsePanelPlacementInput {
   openPath: string[];
   visibleDepths: number[];
   positions: Array<PanelPosition | null>;
-  
   contentKey: unknown;
   triggerRef: RefObject<HTMLElement | null>;
   panelRefs: RefObject<Array<HTMLDivElement | null>>;
   anchorRefs: RefObject<Map<string, HTMLElement>>;
-  
   pendingFocusDepthRef: RefObject<number | null>;
   onPositions: (positions: Array<PanelPosition | null>) => void;
 }
@@ -48,8 +43,6 @@ export function usePanelPlacement({
   pendingFocusDepthRef,
   onPositions,
 }: UsePanelPlacementInput): void {
-  
-  
   const [sizeTick, setSizeTick] = useState(0);
   useEffect(() => {
     const trigger = triggerRef.current;

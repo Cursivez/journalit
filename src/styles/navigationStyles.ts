@@ -1,5 +1,3 @@
-
-
 export const NAVIGATION_STYLES = `
   .journalit-navigation-view-container {
     height: 100% !important;
@@ -377,6 +375,28 @@ export const NAVIGATION_STYLES = `
     min-width: 0;
   }
 
+  
+  .journalit-navigation-view-container .journalit-nav-search-input-wrapper .journalit-nav-search-field {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .journalit-navigation-view-container .journalit-nav-search-field input.input.journalit-nav-search-input {
+    height: auto;
+    min-height: 0;
+    padding: 0;
+    font-size: var(--font-ui-smaller);
+  }
+
+  .journalit-navigation-view-container .journalit-nav-search-field input.input.journalit-nav-search-input,
+  .journalit-navigation-view-container .journalit-nav-search-field input.input.journalit-nav-search-input:hover,
+  .journalit-navigation-view-container .journalit-nav-search-field input.input.journalit-nav-search-input:focus {
+    background: transparent;
+    box-shadow: none;
+    outline: none;
+    border-radius: 0;
+  }
+
   :is(.journalit-navigation-view-container, .journalit-entity-shortcut-picker) .journalit-nav-search-input:focus {
     border: none !important;
     outline: none !important;
@@ -399,26 +419,14 @@ export const NAVIGATION_STYLES = `
   }
 
   :is(.journalit-navigation-view-container, .journalit-entity-shortcut-picker) .journalit-nav-search-clear {
-    background: none;
-    border: none;
-    padding: 2px;
-    cursor: pointer;
-    color: var(--text-faint);
-    display: flex;
-    align-items: center;
-    border-radius: 3px;
     flex-shrink: 0;
-  }
-
-  :is(.journalit-navigation-view-container, .journalit-entity-shortcut-picker) .journalit-nav-search-clear:hover {
-    color: var(--text-muted);
-    background-color: var(--background-modifier-hover);
   }
 
   .journalit-navigation-view-container :is(.journalit-nav-search-results, .journalit-nav-content-scroll) {
     flex: 1;
     min-height: 0;
     overflow-y: auto;
+    scrollbar-gutter: stable;
     padding-bottom: 8px;
     overscroll-behavior: contain;
     scroll-behavior: auto;

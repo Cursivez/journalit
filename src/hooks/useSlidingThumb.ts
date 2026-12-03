@@ -11,7 +11,6 @@ export interface SlidingThumb {
   width: number;
 }
 
-
 export function useSlidingThumb(
   activeSelector: string,
   dependencies: DependencyList
@@ -33,7 +32,6 @@ export function useSlidingThumb(
         return;
       }
 
-      
       setThumb((current) => {
         const next = { left: active.offsetLeft, width: active.offsetWidth };
         return current &&
@@ -45,7 +43,6 @@ export function useSlidingThumb(
     };
 
     measure();
-    
     if (typeof ResizeObserver === 'undefined') return;
     const resizeObserver = new ResizeObserver(measure);
     resizeObserver.observe(container);

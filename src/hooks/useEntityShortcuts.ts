@@ -1,5 +1,4 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
-import { Notice } from 'obsidian';
 
 import type JournalitPlugin from '../main';
 import type { EntityShortcut, EntityShortcutTarget } from '../settings/types';
@@ -11,6 +10,7 @@ import {
   useEntityShortcutCatalog,
 } from './useEntityShortcutCatalog';
 import { useEventBus } from './useEventBus';
+import { notifyError } from '../utils/notify';
 
 type EntityShortcutSurface = 'home' | 'navigation';
 
@@ -81,7 +81,7 @@ export function useEntityShortcuts(
           } catch (error) {
             applyShortcuts(previousShortcuts);
             console.error('Failed to save entity shortcuts:', error);
-            new Notice(t('error.settings.save-failed'), 5000);
+            notifyError(t('error.settings.save-failed'));
             return;
           }
           eventBus.publish('entity-shortcuts:changed', { surface });

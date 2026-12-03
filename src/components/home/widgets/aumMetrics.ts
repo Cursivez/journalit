@@ -5,7 +5,6 @@ import {
   DEFAULT_TRADING_DAY_CUTOFF_TIME,
 } from '../../../utils/tradingDayUtils';
 
-
 export function calculateCurrentAumMetrics(
   accounts: Pick<
     AccountData,
@@ -22,26 +21,19 @@ export function calculateCurrentAumMetrics(
   const todayKey = formatLocalDateString(endDay);
   const startKey = formatLocalDateString(start);
   let previousAUM = 0;
-  
   const points = Array.from({ length: 30 }, (_, index) => {
     const date = new Date(start);
     date.setDate(start.getDate() + index);
     return { date: formatLocalDateString(date), total: 0 };
   });
   for (const account of accounts) {
-    
-    
     const creationKey = formatLocalDateString(account.createdDate);
-    
-    
-    
     const balances = account.transactions.map((transaction) => ({
       date: tradingDayKey(transaction.date),
       balance: transaction.balanceAfter,
     }));
     let balance = account.initialBalance;
     let index = 0;
-    
     while (index < balances.length && balances[index].date < startKey) {
       balance = balances[index++].balance;
     }

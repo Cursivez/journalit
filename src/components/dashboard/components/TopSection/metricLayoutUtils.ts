@@ -2,7 +2,6 @@ function balancedColumns(metricCount: number, columnCap: number): number {
   return Math.ceil(metricCount / Math.ceil(metricCount / columnCap));
 }
 
-
 export function getMetricLayoutColumns(metricCount: number): {
   wide: number;
   large: number;

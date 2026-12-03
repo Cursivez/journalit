@@ -1,5 +1,3 @@
-
-
 import React, {
   memo,
   useCallback,
@@ -23,6 +21,8 @@ import { getSizePrecision } from '../../forms/trade/utils';
 import { hasTranslation, t } from '../../../lang/helpers';
 import { DraftInput } from '../../ui/DraftInput';
 import { DropdownSelect } from '../../shared/DropdownSelect';
+import { SegmentedControl } from '../../shared/SegmentedControl';
+import { Input } from '../../core/Input';
 
 interface PositionSizeWidgetProps {
   plugin: JournalitPlugin;
@@ -67,11 +67,9 @@ interface ForexCalculationResult {
   potentialProfit: number | null;
 }
 
-
 const FUTURES_OPTIONS = Object.entries(FUTURES_SPECS)
   .map(([symbol, spec]) => ({ symbol, name: spec.name }))
   .sort((a, b) => a.symbol.localeCompare(b.symbol));
-
 
 const FOREX_OPTIONS = Object.entries(FOREX_SPECS)
   .map(([symbol, spec]) => ({ symbol, name: spec.name }))
@@ -110,8 +108,6 @@ const clampRiskPercent = (value: number): number => {
   return Math.min(MAX_RISK_PERCENT, Math.max(MIN_RISK_PERCENT, value));
 };
 
-
-
 const useStockCalculation = (
   entryPrice: string,
   stopLoss: string,
@@ -123,7 +119,6 @@ const useStockCalculation = (
   return useMemo(() => {
     const entry = parseFloat(entryPrice) || 0;
 
-    
     if (useDollarValue) {
       const dollarAmount = parseFloat(stockDollarValue) || 0;
       if (entry <= 0 || dollarAmount <= 0) return null;
@@ -144,7 +139,6 @@ const useStockCalculation = (
       };
     }
 
-    
     const stop = parseFloat(stopLoss) || 0;
     if (entry <= 0 || stop <= 0) return null;
 
@@ -154,7 +148,6 @@ const useStockCalculation = (
     const shares = riskAmount / priceDiff;
     const isLong = entry > stop;
 
-    
     const target = parseFloat(stockProfitTarget) || 0;
     let riskRewardRatio: number | null = null;
     let potentialProfit: number | null = null;
@@ -200,15 +193,12 @@ const useFuturesCalculation = (
     const pointsDiff = Math.abs(entry - stop);
     if (pointsDiff === 0) return null;
 
-    
     const riskPerContract = pointsDiff * futuresSpec.dollarPerPoint;
     const contracts = riskAmount / riskPerContract;
     const isLong = entry > stop;
 
-    
     const ticksDiff = pointsDiff / futuresSpec.tickSize;
 
-    
     const target = parseFloat(futuresProfitTarget) || 0;
     let riskRewardRatio: number | null = null;
     let potentialProfit: number | null = null;
@@ -244,11 +234,9 @@ const useForexCalculation = (
     const pips = parseFloat(forexStopPips) || 0;
     if (pips <= 0) return null;
 
-    
     const riskPerLot = pips * forexSpec.pipValue;
     const lots = riskAmount / riskPerLot;
 
-    
     const targetPips = parseFloat(forexProfitTargetPips) || 0;
     let riskRewardRatio: number | null = null;
     let potentialProfit: number | null = null;
@@ -270,8 +258,6 @@ const useForexCalculation = (
     };
   }, [forexStopPips, forexProfitTargetPips, riskAmount, forexSpec]);
 };
-
-
 
 interface HeaderProps {
   onSaveDefaults: () => void;
@@ -319,17 +305,14 @@ const PositionSizeTabs: React.FC<TabsProps> = ({
   onAssetTypeChange,
 }) => {
   return (
-    <div className="journalit-home-position__tabs">
-      {assetTabs.map((tab) => (
-        <button
-          key={tab.id}
-          onClick={() => onAssetTypeChange(tab.id)}
-          className={`journalit-home-position__tab ${assetType === tab.id ? 'journalit-home-position__tab--active' : ''}`}
-        >
-          {tab.label}
-        </button>
-      ))}
-    </div>
+    <SegmentedControl<PositionSizeAssetType>
+      className="journalit-home-position__tabs"
+      size="small"
+      fullWidth
+      value={assetType}
+      onChange={onAssetTypeChange}
+      options={assetTabs.map((tab) => ({ value: tab.id, label: tab.label }))}
+    />
   );
 };
 
@@ -365,12 +348,11 @@ const CommonInputs: React.FC<CommonInputsProps> = ({
       </label>
       <label className="journalit-home-position__label">
         {t('widget.position-size.risk-percent')}
-        <input
+        <Input
           type="text"
           inputMode="decimal"
           value={riskPercentInput}
-          onChange={(e) => {
-            const nextValue = e.currentTarget.value;
+          onChange={(nextValue: string) => {
             if (isAllowedRiskPercentInput(nextValue)) {
               onRiskPercentInputChange(nextValue);
             }
@@ -416,70 +398,72 @@ const StockInputs: React.FC<StockInputsProps> = ({
   return (
     <>
       {useDollarValue ? (
-        
         <div className="journalit-home-position__grid">
           <label className="journalit-home-position__label">
             {t('widget.position-size.entry-price')}
-            <input
+            <Input
               ref={stockEntryInputRef}
               type="number"
               step="0.01"
               placeholder="0.00"
               value={entryPrice}
-              onChange={(e) => onEntryPriceChange(e.target.value)}
+              onChange={(nextValue: string) => onEntryPriceChange(nextValue)}
               className="journalit-home-position__input"
             />
           </label>
           <label className="journalit-home-position__label">
             {t('widget.position-size.investment-dollar')}
-            <input
+            <Input
               type="number"
               step="100"
               placeholder={t('widget.position-size.placeholder.example', {
                 value: '10000',
               })}
               value={stockDollarValue}
-              onChange={(e) => onStockDollarValueChange(e.target.value)}
+              onChange={(nextValue: string) =>
+                onStockDollarValueChange(nextValue)
+              }
               className="journalit-home-position__input"
             />
           </label>
         </div>
       ) : (
-        
         <>
           <div className="journalit-home-position__grid">
             <label className="journalit-home-position__label">
               {t('widget.position-size.entry-price')}
-              <input
+              <Input
                 ref={stockEntryInputRef}
                 type="number"
                 step="0.01"
                 placeholder="0.00"
                 value={entryPrice}
-                onChange={(e) => onEntryPriceChange(e.target.value)}
+                onChange={(nextValue: string) => onEntryPriceChange(nextValue)}
                 className="journalit-home-position__input"
               />
             </label>
             <label className="journalit-home-position__label">
               {t('form.field.stop-loss')}
-              <input
+              <Input
                 type="number"
                 step="0.01"
                 placeholder="0.00"
                 value={stopLoss}
-                onChange={(e) => onStopLossChange(e.target.value)}
+                onChange={(nextValue: string) => onStopLossChange(nextValue)}
                 className="journalit-home-position__input"
               />
             </label>
           </div>
           <label className="journalit-home-position__label">
             {t('widget.position-size.profit-target-optional')}
-            <input
+            <Input
               type="number"
               step="0.01"
               placeholder="0.00"
               value={stockProfitTarget}
-              onChange={(e) => onStockProfitTargetChange(e.target.value)}
+              onChange={(nextValue: string) =>
+                onStockProfitTargetChange(nextValue)
+              }
               className="journalit-home-position__input"
             />
           </label>
@@ -542,36 +526,38 @@ const FuturesInputs: React.FC<FuturesInputsProps> = ({
       <div className="journalit-home-position__grid">
         <label className="journalit-home-position__label">
           {t('widget.position-size.entry-price')}
-          <input
+          <Input
             ref={futuresEntryInputRef}
             type="number"
             step={futuresSpec?.tickSize || 0.01}
             placeholder="0.00"
             value={futuresEntry}
-            onChange={(e) => onFuturesEntryChange(e.target.value)}
+            onChange={(nextValue: string) => onFuturesEntryChange(nextValue)}
             className="journalit-home-position__input"
           />
         </label>
         <label className="journalit-home-position__label">
           {t('form.field.stop-loss')}
-          <input
+          <Input
             type="number"
             step={futuresSpec?.tickSize || 0.01}
             placeholder="0.00"
             value={futuresStop}
-            onChange={(e) => onFuturesStopChange(e.target.value)}
+            onChange={(nextValue: string) => onFuturesStopChange(nextValue)}
             className="journalit-home-position__input"
           />
         </label>
       </div>
       <label className="journalit-home-position__label">
         {t('widget.position-size.profit-target-optional')}
-        <input
+        <Input
           type="number"
           step={futuresSpec?.tickSize || 0.01}
           placeholder="0.00"
           value={futuresProfitTarget}
-          onChange={(e) => onFuturesProfitTargetChange(e.target.value)}
+          onChange={(nextValue: string) =>
+            onFuturesProfitTargetChange(nextValue)
+          }
           className="journalit-home-position__input"
         />
       </label>
@@ -627,7 +613,7 @@ const ForexInputs: React.FC<ForexInputsProps> = ({
       <div className="journalit-home-position__grid">
         <label className="journalit-home-position__label">
           {t('widget.position-size.stop-loss-pips')}
-          <input
+          <Input
             ref={forexStopInputRef}
             type="number"
             step="1"
@@ -636,13 +622,13 @@ const ForexInputs: React.FC<ForexInputsProps> = ({
               value: '20',
             })}
             value={forexStopPips}
-            onChange={(e) => onForexStopPipsChange(e.target.value)}
+            onChange={(nextValue: string) => onForexStopPipsChange(nextValue)}
             className="journalit-home-position__input"
           />
         </label>
         <label className="journalit-home-position__label">
           {t('widget.position-size.target-pips-optional')}
-          <input
+          <Input
             type="number"
             step="1"
             min="1"
@@ -650,7 +636,9 @@ const ForexInputs: React.FC<ForexInputsProps> = ({
               value: '40',
             })}
             value={forexProfitTargetPips}
-            onChange={(e) => onForexProfitTargetPipsChange(e.target.value)}
+            onChange={(nextValue: string) =>
+              onForexProfitTargetPipsChange(nextValue)
+            }
             className="journalit-home-position__input"
           />
         </label>
@@ -694,7 +682,6 @@ const positionUnitLabel = (unit: string | undefined): string => {
   return hasTranslation(key) ? t(key) : key;
 };
 
-
 const positionDirectionOf = ({
   assetType,
   useDollarValue,
@@ -718,7 +705,6 @@ const PositionDirectionBadge: React.FC<{ isLong: boolean }> = ({ isLong }) => (
     {isLong ? t('form.field.direction.long') : t('form.field.direction.short')}
   </span>
 );
-
 
 const positionExtraInfo = ({
   assetType,
@@ -836,7 +822,6 @@ const PositionSizeResults: React.FC<ResultsProps> = (props) => {
   const { assetType, result, currency, useDollarValue, shouldMask } = props;
   const positionSize = result?.positionSize;
   const isLong = positionDirectionOf(props);
-  
   const reward =
     !useDollarValue &&
     result?.riskRewardRatio != null &&
@@ -849,7 +834,6 @@ const PositionSizeResults: React.FC<ResultsProps> = (props) => {
 
   return (
     <div className="journalit-home-position__results">
-      
       <div className="journalit-home-position__results-primary">
         <span
           className={`journalit-home-position__results-value ${positionSize ? 'journalit-home-position__results-value--active' : ''}`}
@@ -864,9 +848,7 @@ const PositionSizeResults: React.FC<ResultsProps> = (props) => {
         {isLong !== undefined && <PositionDirectionBadge isLong={isLong} />}
       </div>
 
-      
       <div className="journalit-home-position__stats">
-        
         <div className="journalit-home-position__stats-left">
           <PositionAmountStat {...props} />
         </div>
@@ -877,7 +859,6 @@ const PositionSizeResults: React.FC<ResultsProps> = (props) => {
             isRiskRewardMasked={shouldMask('metric')}
           />
         ) : (
-          
           <span className="journalit-home-position__extra">
             {positionExtraInfo(props)}
           </span>
@@ -1011,10 +992,8 @@ const PositionSizeWidgetComponent: React.FC<PositionSizeWidgetProps> = ({
     return () => window.clearTimeout(timeoutId);
   }, [autoFocusOnMount, assetType]);
 
-  
   const useDollarValue = plugin.settings?.trade?.useDollarValueInput ?? false;
 
-  
   const futuresSpec = useMemo<FuturesSpec | undefined>(
     () => FUTURES_SPECS[futuresSymbol],
     [futuresSymbol]
@@ -1038,10 +1017,8 @@ const PositionSizeWidgetComponent: React.FC<PositionSizeWidgetProps> = ({
     updateFormState({ riskPercentInput: String(getCommittedRiskPercent()) });
   }, [getCommittedRiskPercent, updateFormState]);
 
-  
   const riskAmount = accountBalance * (riskPercent / 100);
 
-  
   const stockCalculation = useStockCalculation(
     entryPrice,
     stopLoss,
@@ -1066,7 +1043,6 @@ const PositionSizeWidgetComponent: React.FC<PositionSizeWidgetProps> = ({
     forexSpec
   );
 
-  
   const handleSaveDefaults = useCallback(async () => {
     if (!plugin.settings.home) {
       plugin.settings.home = {
@@ -1097,7 +1073,6 @@ const PositionSizeWidgetComponent: React.FC<PositionSizeWidgetProps> = ({
     updateFormState,
   ]);
 
-  
   const handleReset = useCallback(() => {
     const defs = plugin.settings.home?.positionSizeDefaults;
     dispatchFormState({
@@ -1153,7 +1128,6 @@ const PositionSizeWidgetComponent: React.FC<PositionSizeWidgetProps> = ({
         parsedRiskPercent={parsedRiskPercent}
       />
 
-      
       {assetType === 'stock' && (
         <StockInputs
           useDollarValue={useDollarValue}

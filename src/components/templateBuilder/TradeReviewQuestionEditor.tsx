@@ -22,6 +22,9 @@ import {
 } from '../reviewV2/widgets/tradeReviewConfig';
 import { DropdownSelect } from '../shared/DropdownSelect';
 import { Button } from '../ui/Button';
+import { Input } from '../core/Input';
+import { TextArea } from '../core/TextArea';
+import { IconButton } from '../ui/IconButton';
 
 interface TradeReviewQuestionEditorProps {
   config: TradeReviewWidgetConfig;
@@ -120,6 +123,8 @@ const TradeReviewQuestionRow: React.FC<TradeReviewQuestionRowProps> = ({
   onMoveQuestion,
 }) => {
   const isChoice = question.type === 'choice';
+  
+  const fieldNameId = useId();
   const conditionValue = question.visibleWhen
     ? encodeConditionValue(
         question.visibleWhen.questionId,
@@ -136,23 +141,28 @@ const TradeReviewQuestionRow: React.FC<TradeReviewQuestionRowProps> = ({
         {questionIndex + 1}
       </span>
       <div className="template-trade-review-question-fields">
+        <span id={`${fieldNameId}-question`} hidden>
+          {t('templateEditor.widget.trade-review.question-label')}
+        </span>
+        <span id={`${fieldNameId}-option`} hidden>
+          {t('templateEditor.widget.trade-review.option-placeholder')}
+        </span>
+        <span id={`${fieldNameId}-answer`} hidden>
+          {t('templateEditor.widget.trade-review.answer-placeholder-label')}
+        </span>
         <div className="template-trade-review-question-main">
-          <label className="template-trade-review-field-label">
-            <span className="template-trade-review-visually-hidden">
-              {t('templateEditor.widget.trade-review.question-label')}
-            </span>
-            <input
-              type="text"
-              value={question.label}
-              className="template-input template-trade-review-question-input"
-              placeholder={t(
-                'templateEditor.widget.trade-review.question-placeholder'
-              )}
-              onChange={(event) =>
-                onUpdateQuestion(questionIndex, { label: event.target.value })
-              }
-            />
-          </label>
+          <Input
+            type="text"
+            size="sm"
+            containerClassName="template-trade-review-field-label"
+            className="template-trade-review-question-input"
+            aria-labelledby={`${fieldNameId}-question`}
+            value={question.label}
+            placeholder={t(
+              'templateEditor.widget.trade-review.question-placeholder'
+            )}
+            onChange={(label) => onUpdateQuestion(questionIndex, { label })}
+          />
           <div className="template-trade-review-question-meta">
             <DropdownSelect
               ariaLabel={t(
@@ -237,39 +247,29 @@ const TradeReviewQuestionRow: React.FC<TradeReviewQuestionRowProps> = ({
                   key={option.id}
                   className="template-trade-review-option-row"
                 >
-                  <label className="template-trade-review-field-label template-trade-review-option-field-label">
-                    <span className="template-trade-review-visually-hidden">
-                      {t(
-                        'templateEditor.widget.trade-review.option-placeholder'
-                      )}
-                    </span>
-                    <input
-                      type="text"
-                      value={option.label}
-                      className="template-input template-trade-review-option-input"
-                      placeholder={t(
-                        'templateEditor.widget.trade-review.option-placeholder'
-                      )}
-                      onChange={(event) =>
-                        onUpdateOption(
-                          questionIndex,
-                          optionIndex,
-                          event.target.value
-                        )
-                      }
-                    />
-                  </label>
+                  <Input
+                    type="text"
+                    size="sm"
+                    containerClassName="template-trade-review-field-label template-trade-review-option-field-label"
+                    className="template-trade-review-option-input"
+                    aria-labelledby={`${fieldNameId}-option`}
+                    value={option.label}
+                    placeholder={t(
+                      'templateEditor.widget.trade-review.option-placeholder'
+                    )}
+                    onChange={(label) =>
+                      onUpdateOption(questionIndex, optionIndex, label)
+                    }
+                  />
                   <Tooltip content={t('button.remove')}>
-                    <button
-                      type="button"
-                      className="journalit-template-builder-button template-trade-review-question-action template-trade-review-question-action--remove template-trade-review-option-remove journalit-icon-button"
+                    <IconButton
+                      ariaLabel={t('button.remove')}
+                      tooltip={false}
+                      className="journalit-template-builder-button template-trade-review-question-action template-trade-review-question-action--remove template-trade-review-option-remove"
                       onClick={() => onRemoveOption(questionIndex, optionIndex)}
                     >
                       <X size={13} aria-hidden="true" />
-                      <span className="template-trade-review-visually-hidden">
-                        {t('button.remove')}
-                      </span>
-                    </button>
+                    </IconButton>
                   </Tooltip>
                 </div>
               )
@@ -284,63 +284,54 @@ const TradeReviewQuestionRow: React.FC<TradeReviewQuestionRowProps> = ({
             </Button>
           </div>
         ) : (
-          <label className="template-trade-review-field-label">
-            <span className="template-trade-review-visually-hidden">
-              {t('templateEditor.widget.trade-review.answer-placeholder-label')}
-            </span>
-            <textarea
-              value={question.placeholder ?? ''}
-              className="template-input template-trade-review-placeholder-input"
-              placeholder={t(
-                'templateEditor.widget.trade-review.answer-placeholder'
-              )}
-              onChange={(event) =>
-                onUpdateQuestion(questionIndex, {
-                  placeholder: event.target.value,
-                })
-              }
-            />
-          </label>
+          <TextArea
+            size="sm"
+            rows={1}
+            containerClassName="template-trade-review-field-label"
+            aria-labelledby={`${fieldNameId}-answer`}
+            value={question.placeholder ?? ''}
+            className="template-trade-review-placeholder-input"
+            placeholder={t(
+              'templateEditor.widget.trade-review.answer-placeholder'
+            )}
+            onChange={(placeholder) =>
+              onUpdateQuestion(questionIndex, { placeholder })
+            }
+          />
         )}
       </div>
       <div className="template-trade-review-question-actions">
         <Tooltip content={t('button.move-up')}>
-          <button
-            type="button"
-            className="journalit-template-builder-button template-trade-review-question-action journalit-icon-button"
+          <IconButton
+            ariaLabel={t('button.move-up')}
+            tooltip={false}
+            className="journalit-template-builder-button template-trade-review-question-action"
             disabled={questionIndex === 0}
             onClick={() => onMoveQuestion(questionIndex, -1)}
           >
             <ArrowUp size={14} aria-hidden="true" />
-            <span className="template-trade-review-visually-hidden">
-              {t('button.move-up')}
-            </span>
-          </button>
+          </IconButton>
         </Tooltip>
         <Tooltip content={t('button.move-down')}>
-          <button
-            type="button"
-            className="journalit-template-builder-button template-trade-review-question-action journalit-icon-button"
+          <IconButton
+            ariaLabel={t('button.move-down')}
+            tooltip={false}
+            className="journalit-template-builder-button template-trade-review-question-action"
             disabled={questionIndex === questionCount - 1}
             onClick={() => onMoveQuestion(questionIndex, 1)}
           >
             <ArrowDown size={14} aria-hidden="true" />
-            <span className="template-trade-review-visually-hidden">
-              {t('button.move-down')}
-            </span>
-          </button>
+          </IconButton>
         </Tooltip>
         <Tooltip content={t('button.remove')}>
-          <button
-            type="button"
-            className="journalit-template-builder-button template-trade-review-question-action template-trade-review-question-action--remove journalit-icon-button"
+          <IconButton
+            ariaLabel={t('button.remove')}
+            tooltip={false}
+            className="journalit-template-builder-button template-trade-review-question-action template-trade-review-question-action--remove"
             onClick={() => onRemoveQuestion(questionIndex)}
           >
             <Trash2 size={14} aria-hidden="true" />
-            <span className="template-trade-review-visually-hidden">
-              {t('button.remove')}
-            </span>
-          </button>
+          </IconButton>
         </Tooltip>
       </div>
     </div>

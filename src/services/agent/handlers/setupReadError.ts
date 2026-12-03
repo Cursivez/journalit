@@ -1,6 +1,5 @@
 import { SetupCatalogInvalidError } from '../../setup/setupReadErrors';
 
-
 export function setupReadErrorResult(error: unknown) {
   if (!(error instanceof SetupCatalogInvalidError)) return undefined;
   return {

@@ -1,5 +1,3 @@
-
-
 import React, { useMemo } from 'react';
 import { Plus } from '../../shared/icons/ObsidianIcon';
 import { AVAILABLE_HOME_WIDGETS, type HomeWidgetCategory } from '../homeTypes';
@@ -20,7 +18,6 @@ import { getCurrentStreakConfig } from '../../../utils/currentStreakConfig';
 
 interface HomeWidgetSelectorProps {
   activeWidgets: string[];
-  
   homeSettings: HomeSettings | undefined;
   hiddenQuickLinks: QuickLinkButton[];
   onAddWidget: (widgetId: string) => void | Promise<void>;
@@ -37,7 +34,6 @@ const CATEGORY_LABEL_KEYS = {
   accounts: 'home.widget-selector.tab.accounts',
   workflow: 'home.widget-selector.tab.workflow',
 } as const satisfies Record<HomeWidgetCategory, string>;
-
 
 const sortByGridPosition = (
   instanceIds: string[],
@@ -84,10 +80,6 @@ export const HomeWidgetSelector: React.FC<HomeWidgetSelectorProps> = React.memo(
     );
 
     const items = useMemo<WidgetDrawerItem[]>(() => {
-      
-      
-      
-      
       const instancesByType: Record<string, string[]> = {};
       for (const widgetId of activeWidgets) {
         const baseType = widgetId.split('-')[0];
@@ -118,7 +110,6 @@ export const HomeWidgetSelector: React.FC<HomeWidgetSelectorProps> = React.memo(
         return [
           { ...base, addedCount: instances.length },
           ...instances.map((instanceId, index) => {
-            
             const label = labels[index];
             const duplicates = labels.filter((other) => other === label);
             const ordinal =

@@ -84,7 +84,6 @@ function parseAccessTokenExpiry(value: unknown): number | undefined {
   return Number.isFinite(expiry) ? expiry : undefined;
 }
 
-
 export class TokenManager implements AuthTokenRefresher {
   private refreshFlight: RefreshFlight | null = null;
   private readonly circuit = new AuthRefreshCircuit();

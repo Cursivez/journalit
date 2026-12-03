@@ -7,7 +7,6 @@ import { TAG_BUCKETS } from './tagSchema';
 
 const RESERVED_TAG_BUCKETS = new Set<string>(Object.values(TAG_BUCKETS));
 
-
 export function normalizeTradeTagList(values: readonly string[]): string[] {
   const normalized: string[] = [];
   const seen = new Set<string>();
@@ -43,7 +42,6 @@ export function isReservedTradeTagPath(value: string): boolean {
 
 export type TradeSelectionField = 'setup' | 'mistake';
 
-
 export function readTradeSelectionEntry(
   value: string,
   field: TradeSelectionField
@@ -55,19 +53,12 @@ export function readTradeSelectionEntry(
   return cleaned.slice(separatorIndex + 1).trim() || null;
 }
 
-
 export function selectionOptionKey(
   value: string,
   field: TradeSelectionField
 ): string {
   return (readTradeSelectionEntry(value, field) ?? value.trim()).toLowerCase();
 }
-
-
-export function isLeakedSelectionTagPath(value: string): boolean {
-  return isReservedTradeTagPath(cleanTagValue(value));
-}
-
 
 export function normalizeTradeSelectionForWrite(
   values: readonly string[],
@@ -82,7 +73,6 @@ export function normalizeTradeSelectionForWrite(
   }
   return Array.from(normalized.values());
 }
-
 
 export function canonicalizeTradeTagSelection(
   previousValues: readonly string[],
@@ -124,7 +114,6 @@ function hasReservedTagBucketPrefix(value: string): boolean {
     RESERVED_TAG_BUCKETS.has(value.slice(0, pathSeparator).toLowerCase())
   );
 }
-
 
 export function storedTagValuesMatch(
   stored: string,

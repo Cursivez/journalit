@@ -28,6 +28,7 @@ import { TradeRatingCard } from './components/TradeRatingCard';
 import { useTradeMetrics } from './hooks';
 import { resolveDefaultTradeTemplate } from '../../services/templates/defaultTradeTemplateMetadata';
 import {
+  normalizeTradeNoteSectionOrder,
   TradeNoteSectionId,
   TradeTemplate,
   TradeTemplateAssetType,
@@ -54,18 +55,16 @@ import {
   tradeShareSectionProps,
   type TradeShareOptions,
 } from '../share/tradeShare/tradeShareModel';
+import { getTradeMediaOwner } from '../../services/trade/core/TradeMediaOwnership';
 import { calculateTradeReturnPercent } from '../tradelog/tradeMetricUtils';
+import { useLinkedPlan } from '../plannedTrade/usePlanLinkedTrades';
+import {
+  PlanLinkMissingLine,
+  PlanVsExecutionCard,
+} from '../plannedTrade/PlanVsExecutionCard';
+import { TRADE_PLAN_LINK_KEY } from '../../services/plannedTrade/PlannedTradeService';
 
 const TRADE_NAV_CACHE_PREFIX = 'trade-nav-';
-
-const DEFAULT_TRADE_NOTE_SECTION_ORDER: TradeNoteSectionId[] = [
-  'images',
-  'metrics',
-  'thesis',
-  'missedReason',
-  'metadata',
-  'reviewButton',
-];
 
 async function updateTradeNoteReviewStatus(
   plugin: JournalitPlugin,
@@ -133,7 +132,7 @@ function mergeSectionConfig<K extends keyof TradeTemplate['sections']>(
   };
 }
 
-function getEffectiveTradeTemplate(
+export function getEffectiveTradeTemplate(
   template: TradeTemplate | null,
   assetType: string | undefined
 ): TradeTemplate | null {
@@ -177,6 +176,11 @@ function getEffectiveTradeTemplate(
         override.sections,
         'missedReason'
       ),
+      planVsExecution: mergeSectionConfig(
+        template.sections,
+        override.sections,
+        'planVsExecution'
+      ),
       rating: mergeSectionConfig(
         template.sections,
         override.sections,
@@ -214,15 +218,7 @@ const MissedTradeReasonSection: React.FC<{ reason: string }> = ({ reason }) => (
 function getTradeNoteSectionOrder(
   template: TradeTemplate | null
 ): TradeNoteSectionId[] {
-  const configured = template?.sectionOrder ?? [];
-  const valid = configured.filter(
-    (sectionId): sectionId is TradeNoteSectionId =>
-      DEFAULT_TRADE_NOTE_SECTION_ORDER.includes(sectionId)
-  );
-  const missing = DEFAULT_TRADE_NOTE_SECTION_ORDER.filter(
-    (sectionId) => !valid.includes(sectionId)
-  );
-  return [...valid, ...missing];
+  return normalizeTradeNoteSectionOrder(template?.sectionOrder);
 }
 
 function isTradeThesisSectionVisible(template: TradeTemplate | null): boolean {
@@ -315,6 +311,8 @@ interface TradeNoteProps {
   onEditClick?: (data: TradeNoteProps['data']) => void;
   onDataUpdate?: (updatedData: Partial<TradeFormData>) => void;
   shareOptions?: TradeShareOptions;
+  
+  layout?: TradeTemplate;
 }
 
 type TradeNoteMetrics = ReturnType<typeof useTradeMetrics>['metrics'];
@@ -439,7 +437,7 @@ const TradeNoteHeader: React.FC<{
 };
 
 export const TradeNote: React.FC<TradeNoteProps> = React.memo(
-  function TradeNote({ data, onEditClick, shareOptions }) {
+  function TradeNote({ data, onEditClick, shareOptions, layout }) {
     
     const [filePath, setFilePath] = useState<string>(
       data.filePath || 'unknown'
@@ -500,6 +498,10 @@ export const TradeNote: React.FC<TradeNoteProps> = React.memo(
       ? shareOptions.presentation.labelColors
       : liveLabelColors;
     const { service: accountPageService } = useAccountPageService();
+    const { plan: linkedPlan, missing: linkedPlanMissing } = useLinkedPlan(
+      filePath,
+      !isShare && data[TRADE_PLAN_LINK_KEY] !== undefined
+    );
     const [customFieldDefinitions, setCustomFieldDefinitions] = useState<
       CustomFieldDefinition[]
     >(() => plugin?.customFieldsService?.getFields() || []);
@@ -616,10 +618,11 @@ export const TradeNote: React.FC<TradeNoteProps> = React.memo(
     
     
     const tradeTemplate = React.useMemo<TradeTemplate | null>(() => {
+      if (layout) return layout;
       if (!plugin) return null;
       return resolveDefaultTradeTemplate(plugin);
       // eslint-disable-next-line react-hooks/exhaustive-deps -- templateRefreshKey is the change signal for settings-backed layouts
-    }, [plugin, templateRefreshKey]);
+    }, [layout, plugin, templateRefreshKey]);
 
     const effectiveTradeTemplate = React.useMemo(
       () => getEffectiveTradeTemplate(tradeTemplate, data.assetType),
@@ -846,6 +849,7 @@ export const TradeNote: React.FC<TradeNoteProps> = React.memo(
               shareOptions &&
               (sectionId === 'navigation' ||
                 sectionId === 'reviewButton' ||
+                sectionId === 'planVsExecution' ||
                 !shareOptions.sections.has(sectionId))
             )
               return null;
@@ -860,6 +864,14 @@ export const TradeNote: React.FC<TradeNoteProps> = React.memo(
                     images={data.images}
                     onEditClick={handleEditClick}
                     sourcePath={filePath}
+                    editPlugin={
+                      plugin &&
+                      onEditClick &&
+                      !shareOptions &&
+                      getTradeMediaOwner(filePath, data.instrument)
+                        ? plugin
+                        : undefined
+                    }
                     layout={resolveTradeShareImageLayout(
                       shareOptions?.imageLayout ?? 'current',
                       effectiveTradeTemplate?.sections?.images?.layout ??
@@ -890,6 +902,26 @@ export const TradeNote: React.FC<TradeNoteProps> = React.memo(
                         />
                       ) : null
                     }
+                  />
+                ) : null;
+              case 'planVsExecution':
+                if (
+                  effectiveTradeTemplate?.sections?.planVsExecution?.show ===
+                  false
+                ) {
+                  return null;
+                }
+                if (linkedPlanMissing) {
+                  return (
+                    <PlanLinkMissingLine key={sectionId} tradePath={filePath} />
+                  );
+                }
+                return linkedPlan ? (
+                  <PlanVsExecutionCard
+                    key={sectionId}
+                    plan={linkedPlan}
+                    trade={data}
+                    sourcePath={filePath}
                   />
                 ) : null;
               case 'thesis':
@@ -923,10 +955,14 @@ export const TradeNote: React.FC<TradeNoteProps> = React.memo(
                     data={data}
                     onAccountClick={handleAccountClick}
                     config={effectiveTradeTemplate?.sections?.metadata}
+                    hideAccounts={shareOptions?.verifiedOnly === true}
                     labelColors={labelColors}
+                    plan={linkedPlan}
+                    sourcePath={filePath}
                   >
                     {effectiveTradeTemplate?.sections?.metadata
                       ?.showCustomFields !== false &&
+                      !shareOptions?.verifiedOnly &&
                       hasCustomFieldContent && (
                         <TradeCustomFieldsSection data={data} />
                       )}

@@ -1,5 +1,3 @@
-
-
 import { App, TFile, normalizePath, FileView, WorkspaceLeaf } from 'obsidian';
 import type JournalitPlugin from '../../main';
 import type { NavigationSource } from '../../navigation/types';
@@ -46,6 +44,7 @@ import {
   getEffectivePnL,
   isPnlContributingTrade,
 } from '../../utils/tradeStatusUtils';
+import { processFrontmatter } from '../../utils/frontmatterWrite';
 
 const getPnlContributingTrades = (trades: Trade[]): Trade[] =>
   trades.filter((trade) => isPnlContributingTrade(trade));
@@ -105,18 +104,16 @@ export class YearlyReviewService extends CustomDataService {
     super(app, {
       ...config,
       namespace: 'yearly-reviews',
-      cacheTTL: 5 * 60 * 1000, 
+      cacheTTL: 5 * 60 * 1000,
       persistCache: true,
     });
     this.setPlugin(plugin);
     this.folderPathService = folderPathService || null;
 
-    
     if (!this.folderPathService) {
       void this.initializeFolderPathService();
     }
 
-    
     eventBus.subscribe(
       'review:changed',
       async (payload: ReviewChangedPayload) => {
@@ -131,7 +128,6 @@ export class YearlyReviewService extends CustomDataService {
     );
   }
 
-  
   private getPlugin(): JournalitPlugin {
     if (!this.plugin) {
       throw new Error('Plugin not initialized');
@@ -139,7 +135,6 @@ export class YearlyReviewService extends CustomDataService {
     return this.plugin;
   }
 
-  
   private async initializeFolderPathService(): Promise<void> {
     try {
       if (this.getPlugin()?.serviceManager) {
@@ -152,7 +147,6 @@ export class YearlyReviewService extends CustomDataService {
     }
   }
 
-  
   private getTemplateServices(): {
     templateService: ReviewTemplateService;
     transformService: TemplateTransformationService;
@@ -173,7 +167,6 @@ export class YearlyReviewService extends CustomDataService {
 
   protected defaultFrontmatter(): YearlyReviewFrontmatter {
     const now = new Date();
-    
     const year = now.getFullYear();
     const month = String(now.getMonth() + 1).padStart(2, '0');
     const day = String(now.getDate()).padStart(2, '0');
@@ -200,7 +193,6 @@ export class YearlyReviewService extends CustomDataService {
     return frontmatter?.type === 'yearly-review';
   }
 
-  
   private async ensureDirectoryExists(filePath: string): Promise<void> {
     const dirPath = filePath.substring(0, filePath.lastIndexOf('/'));
     if (!(await this.app.vault.adapter.exists(dirPath))) {
@@ -208,7 +200,6 @@ export class YearlyReviewService extends CustomDataService {
     }
   }
 
-  
   private getJournalFolderPath(): string {
     if (this.folderPathService) {
       return this.folderPathService.journalFolderPath;
@@ -216,7 +207,6 @@ export class YearlyReviewService extends CustomDataService {
     return '!Journalit';
   }
 
-  
   async getYearlyReviewPath(date: Date): Promise<string> {
     const year = date.getFullYear();
 
@@ -224,13 +214,11 @@ export class YearlyReviewService extends CustomDataService {
       return this.folderPathService.getYearlyReviewPath(year);
     }
 
-    
     return normalizePath(
       `${this.getJournalFolderPath()}/${year}/${year}-Review.md`
     );
   }
 
-  
   private formatDateForDisplay(date: Date): string {
     const year = date.getFullYear();
     const month = String(date.getMonth() + 1).padStart(2, '0');
@@ -238,24 +226,19 @@ export class YearlyReviewService extends CustomDataService {
     return `${year}-${month}-${day}`;
   }
 
-  
   async createYearlyReview(
     date: Date,
     options: { sampleMaterialization?: SampleReviewMaterialization } = {}
   ): Promise<TFile | null> {
     const filePath = await this.getYearlyReviewPath(date);
 
-    
     const existingFile = this.app.vault.getAbstractFileByPath(filePath);
     if (existingFile instanceof TFile) {
       return existingFile;
     }
 
-    
     await this.ensureDirectoryExists(filePath);
 
-    
-    
     const year = date.getFullYear();
     const frontmatter: YearlyReviewFrontmatter = {
       ...this.defaultFrontmatter(),
@@ -263,7 +246,6 @@ export class YearlyReviewService extends CustomDataService {
       year: year,
     };
 
-    
     const generatedContent = this.generateInitialContent(
       frontmatter,
       undefined,
@@ -276,7 +258,6 @@ export class YearlyReviewService extends CustomDataService {
       ? addSampleOwnershipToMarkdown(generatedContent, claimedOwnership)
       : generatedContent;
 
-    
     try {
       const file = await this.app.vault.create(filePath, content);
       if (claimedOwnership) {
@@ -331,7 +312,6 @@ export class YearlyReviewService extends CustomDataService {
     return { file, created: true };
   }
 
-  
   public async openYearlyReview(
     date: Date,
     createNewLeaf: boolean = true,
@@ -346,7 +326,6 @@ export class YearlyReviewService extends CustomDataService {
     try {
       const targetYear = date.getFullYear();
 
-      
       let existingYearlyLeaf: WorkspaceLeaf | null = null;
 
       this.app.workspace.iterateAllLeaves((leaf) => {
@@ -376,7 +355,7 @@ export class YearlyReviewService extends CustomDataService {
       const exists = await this.app.vault.adapter.exists(yearlyReviewPath);
 
       if (exists) {
-        await this.getPlugin().openFile(
+        await this.getPlugin().openReviewNote(
           yearlyReviewPath,
           createNewLeaf,
           focusLeaf,
@@ -385,7 +364,7 @@ export class YearlyReviewService extends CustomDataService {
       } else {
         const yearlyReview = await this.createYearlyReview(date);
         if (yearlyReview) {
-          await this.getPlugin().openFile(
+          await this.getPlugin().openReviewNote(
             yearlyReview.path,
             createNewLeaf,
             focusLeaf,
@@ -406,14 +385,11 @@ export class YearlyReviewService extends CustomDataService {
     }
   }
 
-  
   private generateInitialContent(
     frontmatter: YearlyReviewFrontmatter,
     initialContent?: ReviewInitialContent,
     sampleMaterialization?: SampleReviewMaterialization
   ): string {
-    
-
     const yearlyData: Record<string, unknown> = {
       type: frontmatter.type,
       date: frontmatter.date,
@@ -446,7 +422,6 @@ export class YearlyReviewService extends CustomDataService {
       : content;
   }
 
-  
   async getYearlyTrades(year: number): Promise<Trade[]> {
     try {
       const trades: Trade[] = [];
@@ -468,7 +443,6 @@ export class YearlyReviewService extends CustomDataService {
 
             const tradingDay = getTradingDay(entryTime, this.plugin);
 
-            
             if (tradingDay.getFullYear() === year) {
               trades.push(
                 buildPeriodAnalyticsTrade(
@@ -492,7 +466,6 @@ export class YearlyReviewService extends CustomDataService {
     }
   }
 
-  
   async getQuarterlyPerformance(
     year: number
   ): Promise<QuarterlyPerformanceData[]> {
@@ -504,7 +477,6 @@ export class YearlyReviewService extends CustomDataService {
 
       const quarterlyData = new Map<number, QuarterlyPerformanceData>();
 
-      
       const quarterEntries = await Promise.all(
         [1, 2, 3, 4].map(async (quarter) => {
           const quarterStart = getQuarterStartDate(year, quarter);
@@ -540,7 +512,6 @@ export class YearlyReviewService extends CustomDataService {
 
       const pnlContributingTrades = getPnlContributingTrades(trades);
 
-      
       pnlContributingTrades.forEach((trade: Trade) => {
         const tradeDate = new Date(trade.entryTime);
         const tradeQuarter = getQuarterForMonth(tradeDate.getMonth() + 1);
@@ -552,7 +523,6 @@ export class YearlyReviewService extends CustomDataService {
         }
       });
 
-      
       quarterlyData.forEach((quarterStats, quarter) => {
         const quarterTrades = pnlContributingTrades.filter((trade) => {
           const tradeDate = new Date(trade.entryTime);
@@ -593,7 +563,6 @@ export class YearlyReviewService extends CustomDataService {
     }
   }
 
-  
   async getDemonTrackerData(year: number): Promise<YearlyDemonTrackerEntry[]> {
     try {
       const trades = await this.getYearlyTrades(year);
@@ -604,7 +573,6 @@ export class YearlyReviewService extends CustomDataService {
     }
   }
 
-  
   private getDemonTrackerDataFromTrades(
     trades: Trade[]
   ): YearlyDemonTrackerEntry[] {
@@ -633,7 +601,6 @@ export class YearlyReviewService extends CustomDataService {
     );
   }
 
-  
   async getAdjacentYearlyReview(
     currentDate: Date,
     offset: number,
@@ -659,7 +626,6 @@ export class YearlyReviewService extends CustomDataService {
     return null;
   }
 
-  
   async getBestPerformingQuarter(
     year: number
   ): Promise<QuarterlyPerformanceData | null> {
@@ -671,7 +637,6 @@ export class YearlyReviewService extends CustomDataService {
     );
   }
 
-  
   async getWorstPerformingQuarter(
     year: number
   ): Promise<QuarterlyPerformanceData | null> {
@@ -683,7 +648,6 @@ export class YearlyReviewService extends CustomDataService {
     );
   }
 
-  
   async getQuarterlyGamePerformance(
     year: number
   ): Promise<QuarterlyGamePerformance[]> {
@@ -708,7 +672,6 @@ export class YearlyReviewService extends CustomDataService {
           C: 0,
         };
 
-        
         const quarterStart = quarterData.quarterStartDate;
         const quarterEnd = quarterData.quarterEndDate;
 
@@ -737,7 +700,6 @@ export class YearlyReviewService extends CustomDataService {
           }
         }
 
-        
         let mentalRating: number | undefined;
         let technicalRating: number | undefined;
         let mentalNotes: string | undefined;
@@ -786,7 +748,6 @@ export class YearlyReviewService extends CustomDataService {
     }
   }
 
-  
   public async updateYearlyReviewFrontmatter(
     filePath: string,
     updates: Partial<Record<string, unknown>>
@@ -830,7 +791,8 @@ export class YearlyReviewService extends CustomDataService {
     const file = this.app.vault.getAbstractFileByPath(filePath);
     if (!(file instanceof TFile))
       throw new Error(`Yearly Review file not found: ${filePath}`);
-    await this.app.fileManager.processFrontMatter(
+    await processFrontmatter(
+      this.app,
       file,
       (frontmatter: Record<string, unknown>) => {
         guard(frontmatter);

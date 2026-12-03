@@ -1,5 +1,3 @@
-
-
 import { hasTranslation, t } from '../../lang/helpers';
 import {
   TradeLogColumnId,
@@ -12,7 +10,6 @@ import {
 } from '../../types/customFields';
 
 const CUSTOM_TRADE_LOG_COLUMN_PREFIX = 'cf:';
-
 
 const DEFAULT_TRADE_LOG_SETTINGS: TradeLogSettings = {
   expandedMode: false,
@@ -108,7 +105,6 @@ export const COLUMN_CATEGORIES: { id: ColumnCategory }[] = [
 ];
 
 const COLUMN_DEFINITIONS: ColumnDefinition[] = [
-  
   {
     id: 'select',
     width: 40,
@@ -166,7 +162,6 @@ const COLUMN_DEFINITIONS: ColumnDefinition[] = [
     category: 'basic',
   },
 
-  
   {
     id: 'date',
     width: 88,
@@ -224,7 +219,6 @@ const COLUMN_DEFINITIONS: ColumnDefinition[] = [
     category: 'timing',
   },
 
-  
   {
     id: 'entryPrice',
     width: 76,
@@ -258,7 +252,6 @@ const COLUMN_DEFINITIONS: ColumnDefinition[] = [
     category: 'prices',
   },
 
-  
   {
     id: 'slDistanceDollar',
     width: 74,
@@ -348,7 +341,6 @@ const COLUMN_DEFINITIONS: ColumnDefinition[] = [
     category: 'risk',
   },
 
-  
   {
     id: 'positionSize',
     width: 76,
@@ -398,7 +390,6 @@ const COLUMN_DEFINITIONS: ColumnDefinition[] = [
     category: 'position',
   },
 
-  
   {
     id: 'setups',
     width: 64,
@@ -462,7 +453,7 @@ const COLUMN_DEFINITIONS: ColumnDefinition[] = [
     defaultVisible: false,
     type: 'text',
     category: 'review',
-  }, 
+  },
 ];
 
 function getCustomColumnType(fieldType: CustomFieldType): ColumnType {
@@ -494,7 +485,7 @@ function isCustomColumnSortable(field: CustomFieldDefinition): boolean {
 function getCustomColumnWidth(fieldType: CustomFieldType): number {
   switch (fieldType) {
     case CustomFieldType.NUMBER:
-      return 120; 
+      return 120;
     case CustomFieldType.DATE:
       return 90;
     case CustomFieldType.DATETIME:
@@ -589,7 +580,6 @@ export function resolveTradeLogSettings(
   };
 }
 
-
 export function getVisibleColumns(
   columnVisibility: Partial<Record<string, boolean>>,
   columnOrder: string[],
@@ -599,7 +589,6 @@ export function getVisibleColumns(
     allColumns.map((col) => [col.id, col])
   );
 
-  
   const order =
     columnOrder.length > 0 ? columnOrder : allColumns.map((col) => col.id);
 
@@ -616,11 +605,9 @@ export function getVisibleColumns(
   );
 
   return [...ordered, ...remaining].filter((col): col is ColumnDefinition => {
-    
     if (Object.keys(columnVisibility).length === 0) {
       return col.defaultVisible;
     }
-    
     return columnVisibility[col.id] !== undefined
       ? Boolean(columnVisibility[col.id])
       : col.defaultVisible;
@@ -649,28 +636,25 @@ export function getColumnCategoryLabel(category: ColumnCategory): string {
   return hasTranslation(labelKey) ? t(labelKey) : labelKey;
 }
 
-
 export function generateGridTemplate(
   columns: ColumnDefinition[],
   viewLevel?: string,
   isExpandedMode?: boolean,
   measuredWidths?: Record<string, number>
 ): string {
-  
   const expandableColumns = ['setups', 'mistakes', 'tags'];
 
   const columnTemplate = columns
     .map((col) => {
       if (col.width === 0) {
-        return 'minmax(240px, 2fr)'; 
+        return 'minmax(240px, 2fr)';
       }
       if (col.id === 'select') {
-        return '40px'; 
+        return '40px';
       }
       if (col.id === 'image') {
-        return '50px'; 
+        return '50px';
       }
-      
       if (
         isExpandedMode &&
         (expandableColumns.includes(col.id) ||
@@ -678,18 +662,14 @@ export function generateGridTemplate(
       ) {
         const measuredWidth = measuredWidths?.[col.id];
         if (measuredWidth && measuredWidth > 0) {
-          
           return `${Math.ceil(measuredWidth) + 8}px`;
         }
-        
         return `minmax(${col.width}px, max-content)`;
       }
-      
       return `minmax(${col.width}px, 1fr)`;
     })
     .join(' ');
 
-  
   if (viewLevel && viewLevel !== 'trades') {
     return `20px ${columnTemplate}`;
   }
@@ -697,17 +677,14 @@ export function generateGridTemplate(
   return columnTemplate;
 }
 
-
 export function getSortIconName(
   columnType: ColumnType,
   sortDirection: 'asc' | 'desc' | null
 ): string {
-  
   if (!sortDirection) {
     return 'ArrowUpDown';
   }
 
-  
   switch (columnType) {
     case 'currency':
     case 'number':

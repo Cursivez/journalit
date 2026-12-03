@@ -1,5 +1,3 @@
-
-
 import React, { memo, useState, useEffect, useCallback } from 'react';
 import { FileText, File, Clock } from '../../shared/icons/ObsidianIcon';
 import JournalitPlugin from '../../../main';
@@ -28,16 +26,13 @@ const getItemIcon = (
     return resolveIcon(item.icon, File);
   }
 
-  
   if (item.type === 'file' && item.title) {
     const title = item.title.toLowerCase();
 
-    
     if (title.includes('drc') || title.includes('daily report card')) {
       return resolveIcon('calendar', FileText);
     }
 
-    
     if (
       title.includes('weekly review') ||
       title.includes('week review') ||
@@ -46,7 +41,6 @@ const getItemIcon = (
       return resolveIcon('calendar-check', FileText);
     }
 
-    
     if (
       title.includes('monthly review') ||
       title.includes('month review') ||
@@ -99,18 +93,14 @@ export const RecentItemsWidget = memo<RecentItemsWidgetProps>(({ plugin }) => {
     () => plugin.uiStateManager.getState().recentItems || []
   );
 
-  
   const [, setJournalPath] = useState<string>('!Journalit');
 
-  
   const handleRecentItemsChanged = useCallback(() => {
-    
     setRecentItems(plugin.uiStateManager.getState().recentItems || []);
   }, [plugin]);
 
   useEventBus('recent-items:changed', handleRecentItemsChanged);
 
-  
   useEffect(() => {
     const fetchJournalPath = async () => {
       if (plugin.serviceManager?.getFolderPathService) {
@@ -126,24 +116,19 @@ export const RecentItemsWidget = memo<RecentItemsWidgetProps>(({ plugin }) => {
     void fetchJournalPath();
   }, [plugin.serviceManager]);
 
-  
   const filteredItems = recentItems
     .filter((item) => {
-      
       if (item.type === 'view' && item.viewType === HOME_VIEW_TYPE)
         return false;
 
-      
       if (
         plugin.settings.home?.filterRecentItemsToJournalit &&
         item.type === 'file'
       ) {
-        
         const folderPathService = plugin.serviceManager?.getFolderPathService();
 
         if (!folderPathService || !item.path) return false;
 
-        
         return folderPathService.isJournalPath(item.path);
       }
 
@@ -170,7 +155,6 @@ export const RecentItemsWidget = memo<RecentItemsWidgetProps>(({ plugin }) => {
             await plugin.viewManager.openCSVImportView();
             break;
           case 'journalit-account-page-view': {
-            
             const accountName = item.title.replace(/^Account:\s*/, '');
             await plugin.viewManager.openAccountPageView(accountName);
             break;
@@ -192,7 +176,6 @@ export const RecentItemsWidget = memo<RecentItemsWidgetProps>(({ plugin }) => {
 
   return (
     <div className="journalit-home-recent">
-      
       <div className="journalit-home-widget__eyebrow journalit-home-recent__header">
         {t('home.widget.recent.title')}
       </div>

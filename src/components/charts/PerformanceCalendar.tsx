@@ -1,5 +1,3 @@
-
-
 import React, {
   useEffect,
   useMemo,
@@ -10,7 +8,12 @@ import React, {
 } from 'react';
 import { useEventBus } from '../../hooks/useEventBus';
 import { useReviewedCalendarData } from '../../hooks/useReviewedCalendarData';
-import { CheckCircle2 } from '../shared/icons/ObsidianIcon';
+import {
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+} from '../shared/icons/ObsidianIcon';
+import { IconButton } from '../ui/IconButton';
 import { usePlugin } from '../../hooks/usePlugin';
 import { calculateEffectiveRMultiple } from '../../utils/formatting';
 import {
@@ -53,8 +56,6 @@ import type { NavigationSource } from '../../navigation/types';
 import { resolveSidebarTabNavigation } from '../../navigation/sidebarTabBehavior';
 import type JournalitPlugin from '../../main';
 
-
-
 const applyAccountCountMultiplier = false;
 
 function resolveCalendarReviewNavigation(
@@ -81,7 +82,6 @@ function resolveCalendarReviewNavigation(
   };
 }
 
-
 interface PerformanceCalendarProps {
   trades: Trade[];
   filters?: FilterState;
@@ -91,10 +91,8 @@ interface PerformanceCalendarProps {
   compactWidthThreshold?: number;
   compactHeightThreshold?: number;
   navigationSource?: NavigationSource;
-  
   toolbarAction?: React.ReactNode;
 }
-
 
 interface DayData {
   date: Date | null;
@@ -105,12 +103,10 @@ interface DayData {
   isToday: boolean;
   rMultiple: number | null;
   reviewed: boolean;
-  
   missed: MissedTotals | null;
   breakEvenAccountCurrentBalance?: number;
   hasUnresolvedBreakEvenBalance?: boolean;
 }
-
 
 const ReviewedIndicator: React.FC = () => (
   <>
@@ -139,7 +135,6 @@ const OUTCOME_TONE = {
   breakeven: 'neutral',
   unknown: 'neutral',
 } as const;
-
 
 function dayToneOf(
   day: DayData,
@@ -193,7 +188,6 @@ const tradeCountLabel = (tradeCount: number): string =>
     ? t('calendar.trade', { count: '1' })
     : t('calendar.trades', { count: String(tradeCount) });
 
-
 const CalendarDayContent: React.FC<{ day: DayData }> = ({ day }) => {
   const { currency } = useCurrency();
   const { formatValue } = useDisplayFormatter();
@@ -245,7 +239,6 @@ const CalendarDayMissed: React.FC<{ day: DayData; missed: MissedTotals }> = ({
     <MissedTradesMarker />
   );
 
-
 const CalendarDay = memo<{
   day: DayData;
   onClick?: (date: Date) => void;
@@ -292,7 +285,6 @@ const CalendarDay = memo<{
 
 CalendarDay.displayName = 'CalendarDay';
 
-
 export const PerformanceCalendar = memo<PerformanceCalendarProps>(
   ({
     trades,
@@ -312,8 +304,6 @@ export const PerformanceCalendar = memo<PerformanceCalendarProps>(
     const calendarRef = useRef<HTMLDivElement>(null);
     const [isCompact, setIsCompact] = useState(false);
 
-    
-    
     const skipWeekends = plugin?.settings?.trade?.skipWeekends ?? true;
     const weekStartDay = getWeekStartDaySetting(plugin ?? undefined);
     const [, setSettingsVersion] = useState(0);
@@ -336,9 +326,6 @@ export const PerformanceCalendar = memo<PerformanceCalendarProps>(
       const updateCompactMode = () => {
         const { width, height } = calendarElement.getBoundingClientRect();
 
-        
-        
-        
         
         if (width <= 0 || height <= 0) {
           return;
@@ -400,7 +387,6 @@ export const PerformanceCalendar = memo<PerformanceCalendarProps>(
 
     const isPnlMasked = shouldMask('pnl');
 
-    
     const defaultRiskAmount = useMemo(
       () => plugin?.settings?.trade?.defaultRiskAmount,
       [plugin?.settings?.trade?.defaultRiskAmount]
@@ -436,9 +422,6 @@ export const PerformanceCalendar = memo<PerformanceCalendarProps>(
       ]
     );
 
-    
-    
-    
     const {
       tradesByDate,
       tradeCountByDate,
@@ -447,7 +430,6 @@ export const PerformanceCalendar = memo<PerformanceCalendarProps>(
       hasUnresolvedBreakEvenBalanceByDate,
       missedByDate,
     } = useMemo(() => {
-      
       const tradesByDate: { [date: string]: number } = {};
       const tradeCountByDate: { [date: string]: number } = {};
       const tradeIdsByDate: { [date: string]: Set<string> } = {};
@@ -462,10 +444,7 @@ export const PerformanceCalendar = memo<PerformanceCalendarProps>(
           (filters?.dateRange?.[1] && date > filters.dateRange[1])
         );
 
-      
       trades.forEach((trade) => {
-        
-        
         if (trade.isMissedTrade === true) {
           addMissedTrade(missedByDate, trade, {
             analyticsDateBasis,
@@ -490,17 +469,14 @@ export const PerformanceCalendar = memo<PerformanceCalendarProps>(
           return;
         }
 
-        
         if (!isPnlContributingTrade(trade)) {
           return;
         }
 
-        
         if (trade.isBacktestTrade === true) {
           return;
         }
 
-        
         if (!trade.instrument) {
           return;
         }
@@ -600,36 +576,25 @@ export const PerformanceCalendar = memo<PerformanceCalendarProps>(
       trades,
     ]);
 
-    
-    
     const { gridStartDate } = useMemo(() => {
       let startDate: Date;
       let endDate: Date;
       const today = new Date();
       const currentYear = today.getFullYear();
-      const currentMonth = today.getMonth(); 
+      const currentMonth = today.getMonth();
 
-      
       if (!filters?.dateRange?.[0] && !filters?.dateRange?.[1]) {
-        
-        startDate = new Date(currentYear, currentMonth, 1); 
-        endDate = new Date(currentYear, currentMonth + 1, 0); 
-      }
-      
-      else if (
+        startDate = new Date(currentYear, currentMonth, 1);
+        endDate = new Date(currentYear, currentMonth + 1, 0);
+      } else if (
         filters?.dateRange?.[0] &&
         filters.dateRange[0].getFullYear() === currentYear &&
-        filters.dateRange[0].getMonth() === 0 && 
+        filters.dateRange[0].getMonth() === 0 &&
         filters.dateRange[0].getDate() === 1
-        
       ) {
-        
-        startDate = new Date(currentYear, 0, 1); 
-        endDate = new Date(currentYear, 11, 31); 
-      }
-      
-      else {
-        
+        startDate = new Date(currentYear, 0, 1);
+        endDate = new Date(currentYear, 11, 31);
+      } else {
         startDate =
           filters?.dateRange?.[0] ||
           (trades.length > 0
@@ -645,15 +610,14 @@ export const PerformanceCalendar = memo<PerformanceCalendarProps>(
                   })
                 )
               )
-            : today); 
+            : today);
 
-        endDate = filters?.dateRange?.[1] || today; 
+        endDate = filters?.dateRange?.[1] || today;
       }
 
-      
       if (startDate > endDate) {
-        startDate = new Date(endDate); 
-        startDate.setDate(1); 
+        startDate = new Date(endDate);
+        startDate.setDate(1);
         console.warn(
           'Calendar: Corrected invalid date range where start date was after end date.'
         );
@@ -722,9 +686,6 @@ export const PerformanceCalendar = memo<PerformanceCalendarProps>(
       ],
       []
     );
-    
-    
-    
     const todayKey = formatLocalDateString(new Date());
 
     const calendar = useMemo(
@@ -757,12 +718,9 @@ export const PerformanceCalendar = memo<PerformanceCalendarProps>(
       ]
     );
 
-    
-    
     const handleDayClick = useCallback(
       (date: Date) => {
         if (onDayClick) {
-          
           onDayClick(date);
         } else if (plugin) {
           const { createNewLeaf, focusLeaf, source } =
@@ -778,15 +736,12 @@ export const PerformanceCalendar = memo<PerformanceCalendarProps>(
       [navigationSource, onDayClick, plugin]
     );
 
-    
     const handleWeekClick = (date: Date) => {
       if (onWeekClick) {
-        
         onWeekClick(date);
       } else if (plugin) {
         const { createNewLeaf, focusLeaf, source } =
           resolveCalendarReviewNavigation(plugin, navigationSource);
-        
         if (plugin.weeklyReviewService) {
           void plugin.weeklyReviewService.openWeeklyReview(
             date,
@@ -795,7 +750,6 @@ export const PerformanceCalendar = memo<PerformanceCalendarProps>(
             source
           );
         } else if (plugin.drcService) {
-          
           console.warn(
             'WeeklyReviewService not found, falling back to DRCService'
           );
@@ -861,14 +815,14 @@ export const PerformanceCalendar = memo<PerformanceCalendarProps>(
           <div
             className={`journalit-dashboard-calendar-month-toolbar${toolbarAction ? ' journalit-dashboard-calendar-month-toolbar--with-action' : ''}`}
           >
-            <button
+            <IconButton
               className="journalit-dashboard-calendar-nav-button"
-              type="button"
+              tooltip={false}
               onClick={() => setVisibleMonthOffset((offset) => offset - 1)}
-              aria-label={t('button.back')}
+              ariaLabel={t('button.back')}
             >
-              ←
-            </button>
+              <ChevronLeft size={16} />
+            </IconButton>
             <div className="journalit-dashboard-calendar-current-month">
               <button
                 className="journalit-dashboard-calendar-header-link"
@@ -895,14 +849,14 @@ export const PerformanceCalendar = memo<PerformanceCalendarProps>(
                 {visibleMonth.getFullYear()}
               </button>
             </div>
-            <button
+            <IconButton
               className="journalit-dashboard-calendar-nav-button"
-              type="button"
+              tooltip={false}
               onClick={() => setVisibleMonthOffset((offset) => offset + 1)}
-              aria-label={t('button.next')}
+              ariaLabel={t('button.next')}
             >
-              →
-            </button>
+              <ChevronRight size={16} />
+            </IconButton>
             {toolbarAction}
           </div>
           <div
@@ -939,10 +893,7 @@ export const PerformanceCalendar = memo<PerformanceCalendarProps>(
             className={`journalit-dashboard-calendar-grid ${skipWeekends ? 'hide-weekends' : ''}`}
           >
             {calendar.flatMap((week, weekIndex) => {
-              
               if (skipWeekends) {
-                
-                
                 const hasValidWeekdays = week.some(
                   (day, dayIndex) =>
                     weekdayIndices.has(dayIndex) &&
@@ -953,7 +904,6 @@ export const PerformanceCalendar = memo<PerformanceCalendarProps>(
                 if (!hasValidWeekdays) return [];
               }
 
-              
               let weeklyPnL = 0;
               let weeklyTradeCount = 0;
               let validDays = 0;
@@ -967,12 +917,10 @@ export const PerformanceCalendar = memo<PerformanceCalendarProps>(
                 (day) => day.currentMonth
               );
 
-              
               const firstValidDate = currentMonthWeekDays.find(
                 (day) => day.date
               )?.date;
 
-              
               currentMonthWeekDays.forEach((day) => {
                 if (day.pnl !== null) {
                   weeklyPnL += day.pnl;
@@ -1051,7 +999,6 @@ export const PerformanceCalendar = memo<PerformanceCalendarProps>(
                       );
                     })}
 
-                    
                     {(() => {
                       const weekReviewed = firstValidDate
                         ? isWeekReviewed(firstValidDate)
@@ -1157,7 +1104,6 @@ export const PerformanceCalendar = memo<PerformanceCalendarProps>(
 
 PerformanceCalendar.displayName = 'PerformanceCalendar';
 
-
 const generateCalendarGrid = (
   startDate: Date,
   endDate: Date,
@@ -1173,23 +1119,18 @@ const generateCalendarGrid = (
 ) => {
   const calendar = [];
 
-  
   const currentDate = new Date(startDate);
-  currentDate.setDate(1); 
+  currentDate.setDate(1);
 
-  
   const lastDate = new Date(endDate.getFullYear(), endDate.getMonth() + 1, 0);
 
-  
   while (currentDate <= lastDate) {
     const year = currentDate.getFullYear();
     const month = currentDate.getMonth();
 
-    
     const firstDay = new Date(year, month, 1);
-    const firstDayOfWeek = (firstDay.getDay() - weekStartDayIndex + 7) % 7; 
+    const firstDayOfWeek = (firstDay.getDay() - weekStartDayIndex + 7) % 7;
 
-    
     const lastDay = new Date(year, month + 1, 0);
     const lastDayOfWeek = (lastDay.getDay() - weekStartDayIndex + 7) % 7;
     const calendarStartDate = new Date(firstDay);
@@ -1197,15 +1138,12 @@ const generateCalendarGrid = (
     const calendarEndDate = new Date(lastDay);
     calendarEndDate.setDate(lastDay.getDate() + (6 - lastDayOfWeek));
 
-    
     const cursorDate = new Date(calendarStartDate);
     const monthWeeks = [];
 
-    
     while (cursorDate <= calendarEndDate) {
       const week = [];
 
-      
       for (let i = 0; i < 7; i++) {
         const dateObj = new Date(cursorDate);
         const dayYear = dateObj.getFullYear();
@@ -1249,7 +1187,6 @@ const generateCalendarGrid = (
 
     calendar.push(...monthWeeks);
 
-    
     currentDate.setMonth(currentDate.getMonth() + 1);
   }
 

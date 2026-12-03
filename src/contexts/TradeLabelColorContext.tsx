@@ -1,13 +1,13 @@
 import { createContext, use } from 'react';
 import { LabelColor } from '../types/labelColor';
-import { normalizeSetupKey } from '../services/setup/setupIdentity';
+import { normalizeEntityKey } from '../services/noteEntity/entityKey';
 import { normalizeOptionKey } from '../utils/stringNormalization';
 
 export interface TradeLabelColors {
   setups: Readonly<Record<string, LabelColor>>;
+  mistakes: Readonly<Record<string, LabelColor>>;
   tags: Readonly<Record<string, LabelColor>>;
 }
-
 
 export function normalizeTradeTagColors(
   colors: Readonly<Record<string, LabelColor>>
@@ -21,6 +21,7 @@ export function normalizeTradeTagColors(
 
 const EMPTY_TRADE_LABEL_COLORS: TradeLabelColors = {
   setups: {},
+  mistakes: {},
   tags: {},
 };
 
@@ -38,7 +39,7 @@ export function getSetupLabelColor(
   colors: Readonly<Record<string, LabelColor>>,
   label: string
 ): LabelColor | undefined {
-  return colors[normalizeSetupKey(label)];
+  return colors[normalizeEntityKey(label)];
 }
 
 export function getTagLabelColor(

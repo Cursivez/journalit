@@ -1,5 +1,3 @@
-
-
 import React, { useEffect, useRef } from 'react';
 import { t } from '../../lang/helpers';
 import {
@@ -82,7 +80,6 @@ interface SourceSummaryProps {
   onOpenGuide: (url: string) => void;
 }
 
-
 export const TradeImportSourceSummary: React.FC<SourceSummaryProps> = ({
   source,
   brokerId,
@@ -155,13 +152,11 @@ export const TradeImportSourceSummary: React.FC<SourceSummaryProps> = ({
   );
 };
 
-
 export const TradeImportSyncSuggestion: React.FC<{
   suggestion: TradeSyncSuggestion;
   sourceLabel: string;
   syncOnly: boolean;
   busy: boolean;
-  
   revealRequest?: number;
   onOpenTradeSync: () => void;
 }> = ({

@@ -13,7 +13,6 @@ interface UseHomeGuideResolutionOptions {
   guideService: ViewGuideService | null;
   leaf: WorkspaceLeaf;
   isActive: boolean;
-  
   isEditing: boolean;
 }
 
@@ -24,7 +23,6 @@ const isGuideFinished = (
   const state = guideService.getPersistedGuideState(guideId);
   return state?.status === 'completed' || state?.status === 'skipped';
 };
-
 
 export const useHomeGuideResolution = ({
   guideService,

@@ -1,5 +1,3 @@
-
-
 import React, {
   useState,
   useRef,
@@ -21,23 +19,22 @@ interface VirtualizedAccountListProps {
   itemHeight?: number;
   containerHeight?: number;
   overscan?: number;
-  columns?: number; 
-  minColumnWidth?: number; 
+  columns?: number;
+  minColumnWidth?: number;
   propChallengeDataByAccountId?: ReadonlyMap<string, AccountPageData>;
   tradingDayCutoffTime?: string;
 }
-
 
 export const VirtualizedAccountList: React.FC<VirtualizedAccountListProps> =
   React.memo(
     ({
       accounts,
       openAccount,
-      itemHeight = 140, 
-      containerHeight = 600, 
-      overscan = 3, 
-      columns, 
-      minColumnWidth = 300, 
+      itemHeight = 140,
+      containerHeight = 600,
+      overscan = 3,
+      columns,
+      minColumnWidth = 300,
       propChallengeDataByAccountId,
       tradingDayCutoffTime,
     }) => {
@@ -45,14 +42,12 @@ export const VirtualizedAccountList: React.FC<VirtualizedAccountListProps> =
       const [containerWidth, setContainerWidth] = useState(0);
       const scrollElementRef = useRef<HTMLDivElement>(null);
 
-      
       const actualColumns = useMemo(() => {
         if (columns) return columns;
-        if (containerWidth === 0) return 1; 
+        if (containerWidth === 0) return 1;
         return Math.max(1, Math.floor(containerWidth / minColumnWidth));
       }, [columns, containerWidth, minColumnWidth]);
 
-      
       const accountRows = useMemo(() => {
         const rows: AccountData[][] = [];
         for (let i = 0; i < accounts.length; i += actualColumns) {
@@ -61,7 +56,6 @@ export const VirtualizedAccountList: React.FC<VirtualizedAccountListProps> =
         return rows;
       }, [accounts, actualColumns]);
 
-      
       const visibleRange = useMemo(() => {
         const start = Math.max(
           0,
@@ -82,13 +76,11 @@ export const VirtualizedAccountList: React.FC<VirtualizedAccountListProps> =
         overscan,
       ]);
 
-      
       const visibleRows = useMemo(
         () => accountRows.slice(visibleRange.start, visibleRange.end),
         [accountRows, visibleRange]
       );
 
-      
       const handleScroll = useCallback(() => {
         if (scrollElementRef.current) {
           window.requestAnimationFrame(() => {
@@ -99,31 +91,25 @@ export const VirtualizedAccountList: React.FC<VirtualizedAccountListProps> =
         }
       }, []);
 
-      
       const totalHeight = accountRows.length * itemHeight;
 
-      
       const offsetY = visibleRange.start * itemHeight;
 
-      
       useEffect(() => {
         const scrollElement = scrollElementRef.current;
         if (!scrollElement) return;
 
         const resizeObserver = new ResizeObserver((entries) => {
           for (const entry of entries) {
-            
             const width = entry.contentRect.width;
             setContainerWidth(width);
 
-            
             handleScroll();
           }
         });
 
         resizeObserver.observe(scrollElement);
 
-        
         setContainerWidth(scrollElement.clientWidth);
 
         return () => {
@@ -140,14 +126,12 @@ export const VirtualizedAccountList: React.FC<VirtualizedAccountListProps> =
           })}
           onScroll={handleScroll}
         >
-          
           <div
             className="virtualized-account-list__spacer"
             style={cssVars({
               '--journalit-account-list-total-height': `${totalHeight}px`,
             })}
           >
-            
             <div
               className="virtualized-account-list__rows"
               style={virtualItemStyle({
@@ -161,7 +145,7 @@ export const VirtualizedAccountList: React.FC<VirtualizedAccountListProps> =
               {visibleRows.map((row, rowIndex) => (
                 <div
                   key={visibleRange.start + rowIndex}
-                  className="account-cards virtualized-account-list__row" 
+                  className="account-cards virtualized-account-list__row"
                 >
                   {row.map((account) => (
                     <AccountCard
@@ -182,7 +166,6 @@ export const VirtualizedAccountList: React.FC<VirtualizedAccountListProps> =
       );
     },
     (prevProps, nextProps) => {
-      
       return (
         prevProps.accounts === nextProps.accounts &&
         prevProps.openAccount === nextProps.openAccount &&

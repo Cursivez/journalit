@@ -1,6 +1,7 @@
 
 
 import React, {
+  useId,
   useState,
   useEffect,
   useRef,
@@ -30,6 +31,7 @@ import { useKeyEventRestore } from './useKeyEventRestore';
 import { useCachedBackendProEntitlement } from '../../../hooks/useBackendProEntitlement';
 import { ComboBox } from '../../core/ComboBox';
 import { FastDateTimeInput } from '../../core/FastDateTimeInput';
+import { TextArea } from '../../core/TextArea';
 import { SkeletonBox } from '../../shared/SkeletonBox';
 import { InvalidContextMessage } from './InvalidContextMessage';
 import { OptionType } from '../../../services/options/CustomOptionsService';
@@ -71,6 +73,7 @@ import { useKeyEventDayPicker } from './useKeyEventDayPicker';
 import { useKeyEventsNoNews, type KeyEventsDayRow } from './useKeyEventsNoNews';
 import { DropdownSelect } from '../../shared/DropdownSelect';
 import { Button } from '../../ui/Button';
+import { IconButton } from '../../ui/IconButton';
 
 
 interface KeyEventsPreviewData {
@@ -413,7 +416,10 @@ const KeyEventsNewsQuestion: React.FC<{
   onMarkNoNews: () => void;
   onAddEvent: () => void;
 }> = ({ onMarkNoNews, onAddEvent }) => (
-  <div className="key-events-no-news" {...shareCaptureExcludeProps}>
+  <div
+    className="key-events-no-news key-events-no-news--question"
+    {...shareCaptureExcludeProps}
+  >
     <span className="key-events-no-news-label">
       {t('widget.key-events.news-question')}
     </span>
@@ -577,6 +583,7 @@ const KeyEventsAddForm: React.FC<KeyEventsAddFormProps> = ({
 }) => {
   const isDrc = mode === 'drc';
   const isWeekly = mode === 'weekly-review';
+  const notesLabelId = useId();
   return (
     <div
       className={`key-events-form ${isDrc ? 'key-events-form--drc' : ''}`}
@@ -630,15 +637,17 @@ const KeyEventsAddForm: React.FC<KeyEventsAddFormProps> = ({
       />
 
       <div className="key-events-notes-header">
-        <span className="key-events-notes-label">
+        <span id={notesLabelId} className="key-events-notes-label">
           {t('widget.key-events.notes-label')}
         </span>
         <InfoTooltip content={t('widget.key-events.default-notes-tooltip')} />
       </div>
-      <textarea
+      <TextArea
         value={notes}
-        onChange={(e) => onNotesChange(e.target.value)}
+        onChange={onNotesChange}
         placeholder={t('widget.key-events.notes-placeholder')}
+        aria-labelledby={notesLabelId}
+        rows={2}
         className="key-events-notes-input"
       />
 
@@ -1426,10 +1435,11 @@ export const KeyEventsWidget: React.FC<KeyEventsWidgetProps> = React.memo(
                 }
               />
 
-              <textarea
+              <TextArea
                 value={editEventNotes}
-                onChange={(e) => setEditEventNotes(e.target.value)}
+                onChange={setEditEventNotes}
                 placeholder={t('widget.key-events.notes-placeholder')}
+                rows={2}
                 className="key-events-notes-input"
               />
 
@@ -1504,20 +1514,20 @@ export const KeyEventsWidget: React.FC<KeyEventsWidgetProps> = React.memo(
                 className="key-events-item-actions"
                 {...shareCaptureExcludeProps}
               >
-                <button
-                  className="key-events-action-button journalit-icon-button"
+                <IconButton
+                  className="key-events-action-button"
                   onClick={() => void handleStartEditEvent(event, index)}
-                  aria-label={t('button.edit')}
+                  ariaLabel={t('button.edit')}
                 >
                   <Edit size={14} aria-hidden="true" />
-                </button>
-                <button
-                  className="key-events-remove-button journalit-icon-button"
+                </IconButton>
+                <IconButton
+                  className="key-events-remove-button"
                   onClick={() => void handleRemoveEvent(index)}
-                  aria-label={t('button.remove')}
+                  ariaLabel={t('button.remove')}
                 >
                   <Trash size={14} aria-hidden="true" />
-                </button>
+                </IconButton>
               </div>
             )}
           </div>

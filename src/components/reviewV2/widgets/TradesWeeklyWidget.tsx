@@ -1,5 +1,3 @@
-
-
 import React, { useMemo } from 'react';
 import JournalitPlugin from '../../../main';
 import {
@@ -84,7 +82,7 @@ interface TradesWeeklyWidgetProps {
 }
 
 interface WeeklyDataPoint {
-  date: string; 
+  date: string;
   originalDate?: string;
   pnl: number;
   fill: string;
@@ -107,7 +105,6 @@ export const TradesWeeklyWidget: React.FC<TradesWeeklyWidgetProps> = ({
   preview = false,
   previewData,
 }) => {
-  
   const {
     analyticsBasisTrades: cachedTrades,
     loading: cacheLoading,
@@ -115,7 +112,6 @@ export const TradesWeeklyWidget: React.FC<TradesWeeklyWidgetProps> = ({
     currencyConversion,
   } = useReviewTrades(filePath, plugin);
 
-  
   const trades = asReviewPeriodTrades(
     preview && previewData ? previewData.trades : cachedTrades
   );
@@ -123,11 +119,9 @@ export const TradesWeeklyWidget: React.FC<TradesWeeklyWidgetProps> = ({
 
   const height = config.height ?? 250;
 
-  
   const applyAccountCountMultiplier = false;
   const defaultRiskAmount = plugin?.settings?.trade?.defaultRiskAmount;
 
-  
   const chartData: WeeklyDataPoint[] = useMemo(() => {
     if (trades.length === 0) return [];
 
@@ -200,7 +194,6 @@ export const TradesWeeklyWidget: React.FC<TradesWeeklyWidgetProps> = ({
       }
     }
 
-    
     const result: WeeklyDataPoint[] = [];
     const sortedWeeks = Array.from(weeklyMap.keys()).sort();
 
@@ -220,7 +213,6 @@ export const TradesWeeklyWidget: React.FC<TradesWeeklyWidgetProps> = ({
     return result;
   }, [trades, applyAccountCountMultiplier, defaultRiskAmount, plugin]);
 
-  
   if (noteType === 'drc' || noteType === 'weekly-review') {
     return (
       <InvalidContextMessage

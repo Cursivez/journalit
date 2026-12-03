@@ -1,5 +1,3 @@
-
-
 import React, { useState, useMemo, useCallback } from 'react';
 import JournalitPlugin from '../../../main';
 import { calculateEffectiveRMultiple } from '../../../utils/formatting';
@@ -31,7 +29,10 @@ import { TradesPreviewData } from '../../../types/reviewV2';
 import { useReviewTrades } from '../hooks/useReviewData';
 import { useEventBus } from '../../../hooks/useEventBus';
 import { t } from '../../../lang/helpers';
-import { classifyPnLWithBreakEvenSettings } from '../../../utils/breakEvenRange';
+import {
+  classifyPnLWithBreakEvenSettings,
+  classifyTradePnL,
+} from '../../../utils/breakEvenRange';
 import { getBreakEvenBalanceForDisplayTrade } from './shared/breakEvenDisplayUtils';
 import { openReviewWidgetFile } from '../reviewWidgetNavigation';
 
@@ -73,10 +74,10 @@ interface BestWorstQuartersWidgetProps {
 }
 
 interface BestWorstQuartersWidgetConfig {
-  showBest?: boolean; 
-  showWorst?: boolean; 
-  showTradeCount?: boolean; 
-  showWinRate?: boolean; 
+  showBest?: boolean;
+  showWorst?: boolean;
+  showTradeCount?: boolean;
+  showWinRate?: boolean;
 }
 
 const DEFAULT_CONFIG: BestWorstQuartersWidgetConfig = {
@@ -87,12 +88,12 @@ const DEFAULT_CONFIG: BestWorstQuartersWidgetConfig = {
 };
 
 interface QuarterStats {
-  quarter: number; 
+  quarter: number;
   year: number;
   quarterStart: Date;
   quarterEnd: Date;
   pnl: number;
-  pnlR: number | undefined; 
+  pnlR: number | undefined;
   tradeCount: number;
   wins: number;
   losses: number;
@@ -117,7 +118,6 @@ export const BestWorstQuartersWidget: React.FC<BestWorstQuartersWidgetProps> =
     ({ filePath, plugin, config = {}, preview = false, previewData }) => {
       const mergedConfig = { ...DEFAULT_CONFIG, ...config };
 
-      
       const {
         trades: cachedTrades,
         loading: cacheLoading,
@@ -125,13 +125,11 @@ export const BestWorstQuartersWidget: React.FC<BestWorstQuartersWidgetProps> =
         currencyConversion,
       } = useReviewTrades(filePath, plugin);
 
-      
       const trades = asReviewBestWorstTrades(
         preview && previewData ? previewData.trades : cachedTrades
       );
       const loading = preview ? false : cacheLoading;
 
-      
       const [, setSettingsVersion] = useState(0);
 
       useEventBus(
@@ -142,7 +140,6 @@ export const BestWorstQuartersWidget: React.FC<BestWorstQuartersWidgetProps> =
         !preview
       );
 
-      
       const currency = resolveReviewCurrency(trades, plugin);
       const { formatValue, shouldMask } = useDisplayFormatter();
       const isPnlMasked = shouldMask('pnl');
@@ -155,7 +152,6 @@ export const BestWorstQuartersWidget: React.FC<BestWorstQuartersWidgetProps> =
         breakEvenRangeMin,
         breakEvenRangeMax,
       } = readReviewTradeSettings(plugin);
-      
       const { bestQuarter, worstQuarter } = useMemo(() => {
         const closedTrades = asReviewBestWorstTrades(
           trades.flatMap((trade) =>
@@ -169,17 +165,15 @@ export const BestWorstQuartersWidget: React.FC<BestWorstQuartersWidgetProps> =
           return { bestQuarter: null, worstQuarter: null };
         }
 
-        
         const quarterMap = new Map<string, QuarterStats>();
 
         closedTrades.forEach((trade) => {
-          
           const tradingDay = getReviewTradeTradingDay(trade, plugin);
           if (!tradingDay) {
             return;
           }
           const year = tradingDay.getFullYear();
-          const quarter = getQuarter(tradingDay); 
+          const quarter = getQuarter(tradingDay);
           const quarterKey = `${year}-Q${quarter}`;
           const quarterStart = getQuarterStartDate(year, quarter);
           const quarterEnd = getQuarterEndDate(year, quarter);
@@ -201,7 +195,6 @@ export const BestWorstQuartersWidget: React.FC<BestWorstQuartersWidgetProps> =
             trades: [],
           };
 
-          
           const accountCount = getAccountCount(trade);
           const tradePnL = getDisplayPnL(
             getEffectivePnL(trade),
@@ -209,7 +202,6 @@ export const BestWorstQuartersWidget: React.FC<BestWorstQuartersWidgetProps> =
             applyAccountCountMultiplier
           );
 
-          
           const tradeRMultiple = calculateEffectiveRMultiple(
             getEffectivePnL(trade),
             trade.rMultiple,
@@ -244,7 +236,7 @@ export const BestWorstQuartersWidget: React.FC<BestWorstQuartersWidgetProps> =
             existing.breakEvenBalances.add(breakEvenBalanceForDisplay);
           }
 
-          const tradeOutcome = classifyPnLWithBreakEvenSettings(
+          const tradeOutcome = classifyTradePnL(
             tradePnL,
             {
               breakEvenRangeMin,
@@ -252,7 +244,9 @@ export const BestWorstQuartersWidget: React.FC<BestWorstQuartersWidgetProps> =
               breakEvenThresholdMode,
               breakEvenThresholdPercent,
             },
-            breakEvenBalanceForDisplay
+            breakEvenBalanceForDisplay,
+            trade,
+            { pnlAtSnapshotScale: getEffectivePnL(trade) }
           );
 
           if (tradeOutcome === 'win') {
@@ -269,7 +263,6 @@ export const BestWorstQuartersWidget: React.FC<BestWorstQuartersWidgetProps> =
           quarterMap.set(quarterKey, existing);
         });
 
-        
         quarterMap.forEach((quarterData) => {
           const decidedTrades = quarterData.wins + quarterData.losses;
           quarterData.winRate =
@@ -278,7 +271,6 @@ export const BestWorstQuartersWidget: React.FC<BestWorstQuartersWidgetProps> =
 
         const quarters = Array.from(quarterMap.values());
 
-        
         const sortedByPnl = [...quarters].sort((a, b) => b.pnl - a.pnl);
 
         const resolveOutcome = (
@@ -334,8 +326,6 @@ export const BestWorstQuartersWidget: React.FC<BestWorstQuartersWidgetProps> =
         breakEvenRangeMax,
       ]);
 
-      
-
       if (loading) {
         return (
           <BestWorstSkeletonGrid
@@ -348,29 +338,24 @@ export const BestWorstQuartersWidget: React.FC<BestWorstQuartersWidgetProps> =
       }
 
       const openQuarterlyReview = async (quarterData: QuarterStats) => {
-        
         if (preview) return;
 
         try {
-          
           const quarterlyPath =
             await plugin.quarterlyReviewService?.getQuarterlyReviewPath(
               quarterData.quarterStart
             );
           if (!quarterlyPath) return;
 
-          
           const file = plugin.app.vault.getAbstractFileByPath(quarterlyPath);
           if (file) {
             await openReviewWidgetFile(plugin, quarterlyPath);
           } else if (
             plugin.settings.quarterly?.autoCreateQuarterlyReviewOnNavigation
           ) {
-            
             await plugin.quarterlyReviewService.createQuarterlyReview(
               quarterData.quarterStart
             );
-            
             const newPath =
               await plugin.quarterlyReviewService?.getQuarterlyReviewPath(
                 quarterData.quarterStart
@@ -411,7 +396,6 @@ export const BestWorstQuartersWidget: React.FC<BestWorstQuartersWidgetProps> =
         return items;
       };
 
-      
       const allowedNoteTypes = ['yearly-review'];
       if (!preview && noteType && !allowedNoteTypes.includes(noteType)) {
         return (

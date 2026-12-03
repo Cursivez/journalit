@@ -19,8 +19,9 @@ export const AGENT_SCOPES = [
   'configuration:write',
 ] as const satisfies readonly AgentScope[];
 
+type AgentToolInvocation = Extract<AgentRelayMessage, { type: 'tool.invoke' }>;
 type AgentToolRequest<Tool extends AgentToolName> = Extract<
-  Extract<AgentRelayMessage, { type: 'tool.invoke' }>,
+  AgentToolInvocation,
   { tool: Tool }
 >['arguments'];
 
@@ -35,7 +36,6 @@ function requiredIntegrationScope(
     case 'start_sync':
     case 'open_import_workflow':
     case 'import_economic_calendar':
-      
       return 'integrations:run';
     default: {
       const exhaustiveAction: never = request;
@@ -44,11 +44,9 @@ function requiredIntegrationScope(
   }
 }
 
-
 const actionScopes: ReadonlyMap<string, AgentScope> = new Map(
   agentActionCatalog.map((entry) => [entry.id, entry.scope])
 );
-
 
 function hasApplyChangesPermission(
   request: AgentToolRequest<'apply_changes'>,
@@ -62,13 +60,12 @@ function hasApplyChangesPermission(
   });
 }
 
-export function hasAgentToolPermission<Tool extends AgentToolName>(
-  tool: Tool,
-  request: AgentToolRequest<Tool>,
-  scopes: readonly AgentScope[]
+export function hasAgentToolPermission(
+  invocation: AgentToolInvocation
 ): boolean {
+  const { scopes } = invocation;
   let requiredScope: AgentScope | undefined;
-  switch (tool) {
+  switch (invocation.tool) {
     case 'inspect_journal':
       requiredScope = undefined;
       break;
@@ -81,7 +78,6 @@ export function hasAgentToolPermission<Tool extends AgentToolName>(
       requiredScope = 'analytics:read';
       break;
     case 'get_premarket_brief':
-      
       return (
         scopes.includes('analytics:read') && scopes.includes('reviews:read')
       );
@@ -89,8 +85,8 @@ export function hasAgentToolPermission<Tool extends AgentToolName>(
       requiredScope = 'reviews:read';
       break;
     case 'view_image':
-      
-      requiredScope = 'trade_id' in request ? 'trades:read' : 'reviews:read';
+      requiredScope =
+        'trade_id' in invocation.arguments ? 'trades:read' : 'reviews:read';
       break;
     case 'inspect_configuration':
       requiredScope = 'configuration:read';
@@ -99,17 +95,12 @@ export function hasAgentToolPermission<Tool extends AgentToolName>(
       requiredScope = 'navigation:control';
       break;
     case 'apply_changes':
-      return hasApplyChangesPermission(
-        request as AgentToolRequest<'apply_changes'>,
-        scopes
-      );
+      return hasApplyChangesPermission(invocation.arguments, scopes);
     case 'run_integration':
-      requiredScope = requiredIntegrationScope(
-        request as AgentToolRequest<'run_integration'>
-      );
+      requiredScope = requiredIntegrationScope(invocation.arguments);
       break;
     default: {
-      const exhaustiveTool: never = tool;
+      const exhaustiveTool: never = invocation;
       return exhaustiveTool;
     }
   }

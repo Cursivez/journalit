@@ -1,5 +1,3 @@
-
-
 import {
   DrawdownType,
   ProfitTargetType,
@@ -20,26 +18,20 @@ type PropChallengeDrawdownMode =
 
 export interface ProjectedPropChallengeRules {
   phaseId: string;
-  
   startingBalance: number;
-  
   startMs?: number;
   endMs: number;
   drawdown?: {
     mode: PropChallengeDrawdownMode;
     amount: number;
   };
-  
   profitTargetValue?: number;
-  
   profitTargetNeedsBalance?: { percent: number };
 }
-
 
 export function projectCurrentPropChallengeRules(
   config: PropChallengeConfig | undefined,
   now: Date = new Date(),
-  
   phaseId?: string | null
 ): ProjectedPropChallengeRules | undefined {
   if (!config) return undefined;
@@ -92,7 +84,6 @@ export function projectCurrentPropChallengeRules(
   };
 }
 
-
 export function applyPropChallengeRuleProjection(
   account: AccountData,
   now: Date = new Date()
@@ -100,7 +91,6 @@ export function applyPropChallengeRuleProjection(
   const config = account.propChallenge;
   const projection = projectCurrentPropChallengeRules(config, now);
   if (!projection || !config) return account;
-  
   if (
     config.phases[0]?.id !== projection.phaseId ||
     projection.startingBalance !== account.initialBalance
@@ -108,9 +98,6 @@ export function applyPropChallengeRuleProjection(
     return account;
   }
 
-  
-  
-  
   const needsBalance = projection.profitTargetNeedsBalance;
   if (needsBalance) {
     return {

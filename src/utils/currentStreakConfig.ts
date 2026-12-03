@@ -1,5 +1,3 @@
-
-
 import type {
   CurrentStreakConfig,
   CurrentStreakKind,
@@ -54,7 +52,6 @@ const createCurrentStreakConfig = (
   createdAt,
 });
 
-
 export const getCurrentStreakConfig = (
   home: HomeSettings | undefined,
   instanceId: string
@@ -73,7 +70,6 @@ export const getCurrentStreakConfig = (
         : new Date().toISOString(),
   };
 };
-
 
 export const setCurrentStreakConfig = (
   home: HomeSettings,

@@ -1,5 +1,3 @@
-
-
 import React from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { type App } from 'obsidian';
@@ -14,7 +12,6 @@ interface CustomFieldFromColumnModalOptions {
   header: string;
   sampleValues: readonly string[];
   existingLabels: readonly string[];
-  
   onCreate: (field: NewColumnCustomField) => Promise<boolean>;
 }
 

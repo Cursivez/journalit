@@ -1,4 +1,3 @@
-
 import React from 'react';
 import {
   Bar,
@@ -84,7 +83,6 @@ interface PerformanceBreakdownChartProps extends BaseWidgetProps {
   emptyMessage: string;
   maskedLabel: string;
   getGroups: PerformanceGroupExtractor;
-  
   fixedRowOrder?: readonly string[];
 }
 
@@ -161,9 +159,7 @@ interface PerformanceBreakdownBodyProps extends Omit<
   'dateFormat' | 'skeletonType'
 > {
   data: DashboardData;
-  
   filters: FilterState;
-  
   compare: WidgetCompare | null;
 }
 
@@ -238,9 +234,7 @@ const breakdownDisplayData = ({
   return insertDividerPoint(chartData, dividerIndex, dividerLabel);
 };
 
-
 const COMPARE_MAX_ROWS = PERFORMANCE_BREAKDOWN_MAX_VISIBLE_ROWS;
-
 
 const comparePerformanceRows = (
   aRows: readonly PerformanceBreakdownRow[],
@@ -291,7 +285,6 @@ interface PerformanceBreakdownBarHandlers {
   onLabelClick: (label: string, event: React.MouseEvent) => void;
   onLabelTouch: (label: string) => void;
 }
-
 
 const breakdownBarInteraction = (
   canNavigate: boolean,
@@ -493,7 +486,6 @@ const PerformanceBreakdownPlot: React.FC<PerformanceBreakdownPlotProps> = ({
   );
 };
 
-
 const PerformanceBreakdownCompareView: React.FC<{
   a: ReturnType<typeof buildPerformanceBreakdown>;
   b: ReturnType<typeof buildPerformanceBreakdown>;
@@ -524,7 +516,6 @@ const PerformanceBreakdownCompareView: React.FC<{
   if (a.rankedRows.length === 0 && b.rankedRows.length === 0) {
     return <PerformanceBreakdownNoDataState message={emptyMessage} />;
   }
-  
   const inR = a.usesRMultiples && b.usesRMultiples;
   const rows = comparePerformanceRows(
     a.rankedRows,
@@ -599,8 +590,6 @@ const PerformanceBreakdownBody: React.FC<PerformanceBreakdownBodyProps> = ({
   } = breakdownTradeSettings(plugin?.settings.trade);
 
   const useStoredRMultiple = analyticsDateBasis !== 'exit';
-  
-  
   const analyzeSource = (source: DashboardData) => {
     const trades = breakdownSourceTrades(source, analyticsDateBasis);
     const mixedCurrency = hasUnconvertedMixedCurrencyPerformanceGroups(trades, {

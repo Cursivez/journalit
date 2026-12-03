@@ -132,8 +132,6 @@ function publishTagRewriteCommitted(
       annotationNoteChanged = true;
     }
   }
-  
-  
   if (annotationNoteChanged) eventBus.publish('image-gallery:changed');
 }
 

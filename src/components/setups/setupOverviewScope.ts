@@ -1,4 +1,5 @@
-
+import { t, type TranslationKey } from '../../lang/helpers';
+import type { SetupTradeOutcome } from '../../services/setup/setupTradeOutcome';
 import type {
   SetupMetrics,
   SetupOutcomeScope,
@@ -11,7 +12,16 @@ import type {
   SetupViewModel,
 } from './setupsViewTypes';
 
-export type SetupOutcome = Exclude<SetupOutcomeScope, 'all'>;
+export type SetupOutcome = SetupOutcomeScope;
+
+export const SETUP_STATUS_OPTIONS: ReadonlyArray<{
+  value: SetupTradeOutcome;
+  labelKey: TranslationKey;
+}> = [
+  { value: 'win', labelKey: 'tradelog.filter.winners' },
+  { value: 'loss', labelKey: 'tradelog.filter.losers' },
+  { value: 'breakeven', labelKey: 'tradelog.filter.breakeven' },
+];
 
 export const EMPTY_SETUP_METRICS: SetupMetrics = {
   totalTrades: 0,
@@ -35,15 +45,20 @@ export const EMPTY_SETUP_METRICS: SetupMetrics = {
   inactivityStreak: 0,
 };
 
-
-export function normalizeSetupOutcomeScope(value: unknown): SetupOutcomeScope {
-  return value === 'wins' || value === 'losses' ? value : 'all';
+export function setupOutcomeLabel(outcome: SetupOutcome): string {
+  return SETUP_STATUS_OPTIONS.flatMap((option) =>
+    outcome.includes(option.value) ? [t(option.labelKey)] : []
+  ).join(', ');
 }
 
+export function countsWinsAndLosses(outcome: SetupOutcome | null): boolean {
+  return (
+    outcome === null || (outcome.includes('win') && outcome.includes('loss'))
+  );
+}
 
 function isInOutcome(trade: SetupLinkedTrade, outcome: SetupOutcome): boolean {
-  if (!trade.pnlContributing) return false;
-  return trade.outcome === (outcome === 'wins' ? 'win' : 'loss');
+  return trade.pnlContributing && outcome.includes(trade.outcome);
 }
 
 function scopeTradesBySetup(
@@ -59,7 +74,6 @@ function scopeTradesBySetup(
   }
   return scoped;
 }
-
 
 export function scopeSetupOverviewChartData(
   viewModels: SetupViewModel[],
@@ -85,7 +99,6 @@ export function scopeSetupOverviewChartData(
   };
 }
 
-
 export function buildSetupTimesSeenChartData(
   viewModels: SetupViewModel[]
 ): SetupTimesSeenPoint[] {
@@ -107,7 +120,6 @@ export function buildSetupTimesSeenChartData(
     );
 }
 
-
 export function getMostSkippedSetup(
   points: SetupTimesSeenPoint[]
 ): SetupTimesSeenPoint | null {
@@ -118,7 +130,6 @@ export function getMostSkippedSetup(
       mostSkipped = point;
       continue;
     }
-    
     const difference =
       point.missed * mostSkipped.seen - mostSkipped.missed * point.seen;
     if (

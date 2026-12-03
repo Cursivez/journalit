@@ -82,6 +82,17 @@ contract_version: "1.0.0"
 contract_digest: string
 cached: boolean
 row_count?: number
+
+warnings?: AgentWarning[]
+}
+
+export interface AgentWarning {
+code: "unreadable_trade_note"
+path: string
+line?: number
+field?: string
+message: string
+hint: string
 }
 export interface Entity {
 id: string
@@ -96,6 +107,6 @@ retryable: boolean
 details?: {
 field: string
 
-reason: ("connection_not_usable" | "connection_not_found" | "connection_busy" | "connection_needs_reconnect" | "journalit_offline" | "connection_limit_exceeded" | "connection_action_unsupported" | "connection_unavailable" | "missed_trades_unsupported" | "action_invalid" | "action_target_not_found" | "action_conflict" | "action_limit_exceeded" | "action_unsupported" | "action_not_permitted" | "preview_expired" | "changes_unavailable" | "result_too_large" | "request_contract_violation")
+reason: ("connection_not_usable" | "connection_not_found" | "connection_busy" | "connection_needs_reconnect" | "journalit_offline" | "connection_limit_exceeded" | "connection_action_unsupported" | "connection_unavailable" | "missed_trades_unsupported" | "planned_trades_unsupported" | "action_invalid" | "action_overlaps_batch" | "action_target_not_found" | "action_conflict" | "action_limit_exceeded" | "action_unsupported" | "action_not_permitted" | "trade_has_multiple_setups" | "preview_expired" | "changes_unavailable" | "result_too_large" | "request_contract_violation")
 }[]
 }

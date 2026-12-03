@@ -18,6 +18,21 @@ export const SHARED_COMPONENT_STYLES = `
     font-size: calc(1em * var(--journalit-fit-text-scale, 1));
   }
 
+  @supports (text-box: trim-both cap alphabetic) {
+    :where(.journalit-cap-label) {
+      padding-block: calc((1lh - 1cap) / 2);
+      text-box: trim-both cap alphabetic;
+    }
+  }
+
+  :where(.journalit-cap-slot) {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    height: 1lh;
+  }
+
 
 .journalit-modal-field { display: flex; flex-direction: column; gap: 8px; }
 .journalit-modal-field .label { font-size: var(--font-ui-small); font-weight: 600; }
@@ -27,14 +42,14 @@ export const SHARED_COMPONENT_STYLES = `
 .journalit-modal-field .errorMessage { color: var(--text-error); }
 
 .journalit-modal-input,
-.journalit-create-setup-modal .create-setup-form .setting-item-control input,
-.journalit-create-setup-modal .create-setup-form .setting-item-control textarea {
+.journalit-create-setup-drawer .create-setup-form .setting-item-control input,
+.journalit-create-setup-drawer .create-setup-form .setting-item-control textarea {
   width: 100%;
   box-sizing: border-box;
 }
 .journalit-modal-input:disabled,
-.journalit-create-setup-modal .create-setup-form .setting-item-control input:disabled,
-.journalit-create-setup-modal .create-setup-form .setting-item-control textarea:disabled {
+.journalit-create-setup-drawer .create-setup-form .setting-item-control input:disabled,
+.journalit-create-setup-drawer .create-setup-form .setting-item-control textarea:disabled {
   color: var(--text-muted);
   cursor: not-allowed;
 }
@@ -230,48 +245,6 @@ export const SHARED_COMPONENT_STYLES = `
     background: var(--journalit-label-color);
     color: var(--journalit-label-foreground);
     border: 1px solid var(--journalit-label-color);
-  }
-
-  .journalit-toolbar-button {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    box-sizing: border-box;
-    min-width: var(--journalit-control-height);
-    height: var(--journalit-control-height);
-    padding: 0 10px;
-    background: var(--journalit-control-secondary-fill);
-    border: 0;
-    border-radius: var(--journalit-control-radius);
-    box-shadow: var(--journalit-control-secondary-shadow);
-    color: var(--text-normal);
-    cursor: pointer;
-    font-size: var(--font-ui-small);
-    line-height: 1;
-    transition: background-color 90ms ease-out;
-  }
-
-  .journalit-toolbar-button--icon {
-    width: var(--journalit-control-height);
-    padding: 0;
-  }
-
-  .journalit-toolbar-button:hover:not(:disabled),
-  .journalit-toolbar-button:focus-visible:not(:disabled) {
-    background: var(--journalit-control-secondary-fill-hover);
-    color: var(--text-normal);
-  }
-
-  .journalit-toolbar-button--active {
-    background: var(--journalit-control-primary-fill);
-    box-shadow: var(--journalit-control-primary-shadow);
-    color: var(--text-on-accent);
-  }
-
-  .journalit-toolbar-button:disabled {
-    opacity: 0.6;
-    cursor: default;
   }
 
   .journalit-toolbar-select {
@@ -523,6 +496,7 @@ export const SHARED_COMPONENT_STYLES = `
   .journalit-note-file-picker__file-list {
     flex: 1;
     overflow: auto;
+    scrollbar-gutter: stable;
     border: 1px solid var(--background-modifier-border);
     border-radius: 4px;
   }
@@ -651,6 +625,7 @@ export const SHARED_COMPONENT_STYLES = `
     min-width: 0 !important;
     flex: 1 1 auto !important;
     overflow-y: auto !important;
+    scrollbar-gutter: stable;
     overflow-x: hidden !important;
     padding: 8px 0 !important;
     min-height: 0 !important;
@@ -678,6 +653,7 @@ export const SHARED_COMPONENT_STYLES = `
     display: flex !important;
     flex-direction: column !important;
     overflow: hidden !important;
+    scrollbar-gutter: auto;
   }
 
   .journalit-entity-shortcut-virtual-list {
@@ -686,6 +662,8 @@ export const SHARED_COMPONENT_STYLES = `
     height: 100%;
     min-height: 0;
     overflow-x: hidden !important;
+    overflow-y: auto;
+    scrollbar-gutter: stable;
     overscroll-behavior: contain;
     scroll-behavior: auto;
     will-change: scroll-position;
@@ -1318,33 +1296,6 @@ export const SHARED_COMPONENT_STYLES = `
     padding: 20px;
   }
 
-  .journalit-external-link-button {
-    background: var(--background-secondary);
-    color: var(--text-normal);
-    border: 1px solid var(--background-modifier-border);
-    border-radius: 6px;
-    padding: 6px 12px;
-    font-size: 12px;
-    font-weight: 500;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    transition: all 0.2s ease;
-  }
-
-  .journalit-external-link-button:hover {
-    background: var(--background-modifier-hover);
-  }
-
-  .journalit-external-link-button__icon {
-    width: 14px;
-    height: 14px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
   
   .journalit-fast-datetime {
     display: flex;
@@ -1553,7 +1504,9 @@ export const SHARED_COMPONENT_STYLES = `
   }
 
   
+  
   .jl-checkbox-wrapper {
+    position: relative;
     display: inline-flex;
     align-items: center;
     gap: 8px;
@@ -1571,7 +1524,8 @@ export const SHARED_COMPONENT_STYLES = `
   }
 
   
-  .jl-checkbox-wrapper .jl-checkbox-input {
+  
+  .jl-checkbox-wrapper .jl-checkbox-input.jl-checkbox-input {
     position: absolute;
     opacity: 0;
     width: 0;
@@ -1620,12 +1574,16 @@ export const SHARED_COMPONENT_STYLES = `
   }
 
   .jl-checkbox-check {
+    --icon-size: 10px;
     color: var(--text-on-accent);
     display: block;
     pointer-events: none;
   }
 
   .jl-checkbox-text {
+    display: inline-flex;
+    flex-direction: column;
+    gap: 2px;
     font-size: 13px;
     font-weight: 500;
     color: inherit;
@@ -1819,6 +1777,12 @@ export const SHARED_COMPONENT_STYLES = `
     background: var(--text-error);
   }
 
+  .journalit-segmented-progress .journalit-segmented-progress__segment.is-current,
+  .journalit-segmented-progress
+    .journalit-segmented-progress__segment.is-current.is-met {
+    background: var(--text-normal);
+  }
+
   .journalit-tooltip--visible {
     opacity: 1;
   }
@@ -1966,4 +1930,173 @@ export const SHARED_COMPONENT_STYLES = `
     opacity: 1;
   }
 
+  .jl-checkbox-description {
+    color: var(--text-muted);
+    font-size: var(--font-ui-smaller);
+    font-weight: 400;
+  }
+
+  
+  input.journalit-slider {
+    -webkit-appearance: none;
+    appearance: none;
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 80px;
+    height: 16px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  input.journalit-slider::-webkit-slider-runnable-track {
+    height: 4px;
+    border-radius: var(--radius-s);
+    background: linear-gradient(
+      to right,
+      var(--interactive-accent) 0 var(--journalit-slider-fill, 0%),
+      var(--journalit-control-field-fill-hover) var(--journalit-slider-fill, 0%) 100%
+    );
+  }
+
+  input.journalit-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 14px;
+    height: 14px;
+    margin-top: -5px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--interactive-accent);
+    color: var(--text-on-accent);
+    box-shadow: 0 0 0 2px var(--background-primary);
+    transition: transform 85ms ease-out;
+  }
+
+  input.journalit-slider:not(:disabled)::-webkit-slider-thumb:hover {
+    transform: scale(1.15);
+    background: var(--interactive-accent);
+    color: var(--text-on-accent);
+    box-shadow: 0 0 0 2px var(--background-primary);
+  }
+
+  input.journalit-slider:focus {
+    outline: none;
+    box-shadow: none;
+  }
+
+  input.journalit-slider:focus-visible::-webkit-slider-thumb {
+    box-shadow: 0 0 0 2px var(--background-primary), 0 0 0 4px var(--journalit-control-focus);
+  }
+
+  input.journalit-slider:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
+  
+  .journalit-radio-group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--journalit-space-2);
+  }
+
+  .journalit-radio-group__option {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--journalit-space-2);
+  }
+
+  .journalit-radio-group .journalit-radio-group__input.journalit-radio-group__input {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    padding: 0;
+    opacity: 0;
+  }
+
+  .journalit-radio-group__choice {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    cursor: pointer;
+    color: var(--text-normal);
+    font-size: var(--font-ui-small);
+  }
+
+  .journalit-radio-group__option[data-disabled='true'] .journalit-radio-group__choice {
+    cursor: not-allowed;
+    color: var(--text-faint);
+  }
+
+  .journalit-radio-group__radio {
+    position: relative;
+    flex: 0 0 16px;
+    box-sizing: border-box;
+    width: 16px;
+    height: 16px;
+    margin-top: 1px;
+    border-radius: 50%;
+    background: var(--journalit-control-field-fill);
+    box-shadow: var(--journalit-control-field-ring);
+  }
+
+  .journalit-radio-group__option[data-selected='true'] .journalit-radio-group__radio {
+    background: var(--interactive-accent);
+    color: var(--text-on-accent);
+    box-shadow: none;
+  }
+
+  .journalit-radio-group__option[data-selected='true'] .journalit-radio-group__radio::after {
+    content: '';
+    position: absolute;
+    inset: 5px;
+    border-radius: 50%;
+    background: var(--text-on-accent);
+  }
+
+  .journalit-radio-group__input:focus-visible + .journalit-radio-group__choice .journalit-radio-group__radio {
+    outline: 2px solid var(--journalit-control-focus);
+    outline-offset: 1px;
+  }
+
+  .journalit-radio-group__option[data-disabled='false'] .journalit-radio-group__choice:hover .journalit-radio-group__radio {
+    background: var(--journalit-control-field-fill-hover);
+  }
+
+  .journalit-radio-group__option[data-selected='true'][data-disabled='false'] .journalit-radio-group__choice:hover .journalit-radio-group__radio {
+    background: var(--interactive-accent-hover);
+    color: var(--text-on-accent);
+  }
+
+  .journalit-radio-group__option[data-disabled='true'] .journalit-radio-group__radio {
+    opacity: 0.5;
+  }
+
+  .journalit-radio-group__text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .journalit-radio-group__label {
+    font-weight: 500;
+  }
+
+  .journalit-radio-group__description {
+    color: var(--text-muted);
+    font-size: var(--font-ui-smaller);
+  }
+
+  .journalit-radio-group__content {
+    padding-left: 24px;
+  }
 `;

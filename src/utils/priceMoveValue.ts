@@ -57,7 +57,6 @@ const hasFuturesTickEconomics = (
   isPositiveFiniteNumber(trade.tickSize) &&
   isPositiveFiniteNumber(trade.tickValue);
 
-
 export function hasAuthoritativePriceMoveMultiplier(
   trade: PriceMoveValueInput
 ): boolean {
@@ -75,14 +74,11 @@ export function hasAuthoritativePriceMoveMultiplier(
         isPositiveFiniteNumber(trade.pipValue)
       );
     case 'cfd':
-      
-      
       return isPositiveFiniteNumber(trade.contractSize);
     default:
       return true;
   }
 }
-
 
 export function calculateAssetAdjustedPriceMoveValue(
   trade: PriceMoveValueInput,

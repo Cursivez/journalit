@@ -15,8 +15,12 @@ export function useTradeLabelColorData(
   const [setupColors, setSetupColors] = useState<Record<string, LabelColor>>(
     {}
   );
+  const [mistakeColors, setMistakeColors] = useState<
+    Record<string, LabelColor>
+  >({});
   const isMountedRef = useRef(true);
   const setupRefreshVersionRef = useRef(0);
+  const mistakeRefreshVersionRef = useRef(0);
 
   useEffect(() => {
     isMountedRef.current = true;
@@ -47,11 +51,35 @@ export function useTradeLabelColorData(
     }
   }, [plugin]);
 
+  const refreshMistakeColors = useCallback(async () => {
+    const refreshVersion = ++mistakeRefreshVersionRef.current;
+    if (!plugin) {
+      setMistakeColors({});
+      return;
+    }
+
+    try {
+      const mistakeService = await plugin.serviceManager.getMistakeService();
+      const nextColors = await mistakeService.getMistakeLabelColors();
+      if (
+        !isMountedRef.current ||
+        refreshVersion !== mistakeRefreshVersionRef.current
+      )
+        return;
+
+      setMistakeColors(nextColors);
+    } catch (error) {
+      logger.debug('Failed to load mistake label colors', error);
+    }
+  }, [plugin]);
+
   useEffect(() => {
     void refreshSetupColors();
-  }, [refreshSetupColors]);
+    void refreshMistakeColors();
+  }, [refreshMistakeColors, refreshSetupColors]);
 
   useEventBus('setup:changed', refreshSetupColors, Boolean(plugin));
+  useEventBus('mistake:changed', refreshMistakeColors, Boolean(plugin));
   useEventBus(
     'options:changed',
     () => {
@@ -68,7 +96,7 @@ export function useTradeLabelColorData(
   }, [optionsVersion, plugin]);
 
   return useMemo(
-    () => ({ setups: setupColors, tags: tagColors }),
-    [setupColors, tagColors]
+    () => ({ setups: setupColors, mistakes: mistakeColors, tags: tagColors }),
+    [mistakeColors, setupColors, tagColors]
   );
 }

@@ -1,5 +1,3 @@
-
-
 import React, { useLayoutEffect } from 'react';
 import { ColumnDefinition, getColumnLabel } from './columnConfig';
 import { cssVars } from '../../styles/inlineStylePolicy';
@@ -27,15 +25,11 @@ export const TradeLogMiniHeader = React.memo<TradeLogMiniHeaderProps>(
           '--journalit-tradelog-mini-grid-template': gridTemplate,
         })}
       >
-        
         <div className="tree-structure" />
 
-        
         <div className="mini-header-row">
-          
           <div className="tree-indicator-cell-header" />
 
-          
           {visibleColumns.map((col) => {
             const label = getColumnLabel(col);
             const isMoneyColumn = col.id === 'fees' || col.id === 'dividends';

@@ -8,6 +8,7 @@ import {
   type StopLossTarget,
 } from './core/StopLossTargets';
 import { KNOWN_TRADE_FRONTMATTER_KEYS } from './core/TradeFrontmatterKeys';
+import { readTradeReviewState } from './core/TradeReviewState';
 import {
   applySubmittedTradeRating,
   parseTradeRating,
@@ -31,7 +32,6 @@ import {
   type TradeJournalCommit,
   type TradeJournalValues,
 } from './core/TradeJournalFields';
-
 
 import {
   App,
@@ -138,6 +138,9 @@ import { getDefaultTradeTemplateMetadata } from '../templates/defaultTradeTempla
 import { getDefaultTradeNoteSectionsMarkdown } from '../templates/tradeNoteSections';
 import { TradeEventBridge } from './core/TradeEventBridge';
 import { planTradeMutation } from './core/TradeMutationPlanner';
+import { getDefaultRiskMode } from './core/TradeRiskBalance';
+import { resolveBreakEvenRangeForWrite } from './core/BreakEvenAccountBalance';
+import { type BreakEvenRangeAtClose } from '../../utils/breakEvenRange';
 import type { TradeNoteKind } from './core/types';
 import {
   buildTradeFilePath,
@@ -212,6 +215,8 @@ import {
   isTradeIdentityEligibleNote,
   type TradeId,
 } from '../../utils/tradeIdentity';
+import { isPlanNoteFileName } from '../plannedTrade/planNotePath';
+import { processFrontmatter } from '../../utils/frontmatterWrite';
 
 const CANONICAL_EXECUTION_INDEX_FIELDS = new Set([
   'entryTime',
@@ -232,7 +237,6 @@ type RuntimeExitExecution = RuntimeEntryExecution & {
   hasExplicitPrice?: boolean;
 };
 
-
 function changedFrontmatterKeys(
   before: Record<string, unknown>,
   after: Record<string, unknown>
@@ -241,7 +245,6 @@ function changedFrontmatterKeys(
     (key) => !Object.is(before[key], after[key])
   );
 }
-
 
 function tradeJournalNoteKind(
   frontmatter: Record<string, unknown>
@@ -255,7 +258,6 @@ function tradeJournalNoteKind(
       : 'trade';
 }
 
-
 function announceInPlaceWrite(
   filePath: string,
   before: Record<string, unknown>,
@@ -267,9 +269,7 @@ function announceInPlaceWrite(
   });
 }
 
-
 type TradeJournalNoteKind = 'trade' | 'missed-trade' | 'backtest-trade';
-
 
 const JOURNAL_BATCH_CONCURRENCY = 4;
 
@@ -329,7 +329,6 @@ function isJournalitTradeNoteFrontmatter(
 
 const isBooleanTrueFlag = (value: unknown): boolean =>
   value === true || value === 'true';
-
 
 function isStopLossMigrationCandidate(
   frontmatter: Record<string, unknown>,
@@ -831,7 +830,6 @@ function getCanonicalExecutionRuntimeValue(
     return data[field];
   }
 
-  
   let derived = derivedRuntimeFieldsByData.get(data);
   if (!derived) {
     derived = deriveCanonicalExecutionRuntimeFields(data);
@@ -863,7 +861,6 @@ function withCanonicalExecutionRuntimeFields(
     ...derived,
   };
 }
-
 
 function withNormalizedStopLosses(
   trade: Record<string, unknown>
@@ -903,40 +900,25 @@ function normalizeExtractedMTComment(comment: unknown): string | undefined {
   return normalizedDisplayText;
 }
 
-
 interface EntryTransaction {
-  
   time: Date;
-  
   price: number;
-  
   size: number;
-  
   notional?: number;
 }
 
-
 interface ExitTransaction {
-  
   time: Date;
-  
   price: number;
-  
   size: number;
-  
   notional?: number;
-  
   hasExplicitPrice?: boolean;
 }
 
-
 interface DividendTransaction {
-  
   time: Date;
-  
   amount: number;
 }
-
 
 export class TradeJournalPartialWriteError extends Error {
   constructor(
@@ -950,51 +932,57 @@ export class TradeJournalPartialWriteError extends Error {
   }
 }
 
-
 export interface TradeJournalEntryEdit {
-  
   thesis?: string;
   reviewed?: { reviewed: boolean; reviewedAt: string };
-  
+  reviewSkipped?: boolean;
   tradeRating?: TradeRating | null;
-  
   images?: { add?: string[]; remove?: string[] };
-  
   notes?: string;
-  
   appendNotes?: boolean;
+  reviewAnswers?: TradeReviewAnswersEdit;
 }
 
+export interface TradeReviewAnswersEdit {
+  questionOrder: Array<{
+    id: string;
+    label: string;
+    knownLabels: string[];
+    depth: number;
+  }>;
+  answers: Array<{
+    questionId: string;
+    questionLabel: string;
+    value: string;
+    selectedOptionId?: string;
+  }>;
+}
 
 export interface TradeData {
-  
   entries?: EntryTransaction[];
   exits?: ExitTransaction[];
   idealExits?: IdealExitTransaction[];
   dividends?: DividendTransaction[];
 
-  
   tradeStatus?: 'OPEN' | 'PARTIALLY_CLOSED' | 'CLOSED' | 'CANCELLED';
   openQuantity?: number;
   closedQuantity?: number;
 
-  
   entryTime: Date;
-  exitTime?: Date; 
+  exitTime?: Date;
   entryPrice: number;
-  exitPrice?: number; 
+  exitPrice?: number;
   hasExplicitExitPrice?: boolean;
   positionSize: number;
   direction: string;
 
-  accountId?: string; 
+  accountId?: string;
   thesis?: string;
   images?: string[];
   imageAnnotations?: ImageAnnotations;
   instrument?: string;
   assetType?: string;
   account?: string[];
-  
   clearAccountAssignment?: boolean;
   setup?: string[];
   mistake?: string[];
@@ -1008,9 +996,9 @@ export interface TradeData {
   stopLosses?: StopLossTarget[];
   takeProfits?: TakeProfitTarget[];
   riskAmount?: number;
-  currency?: string; 
-  fxRate?: number; 
-  fxRateBaseCurrency?: string; 
+  currency?: string;
+  fxRate?: number;
+  fxRateBaseCurrency?: string;
   brokerBaseCurrencyPnl?: number;
   brokerBaseCurrency?: string;
   brokerBaseCurrencyPnlSource?: string;
@@ -1021,23 +1009,19 @@ export interface TradeData {
   unrealizedPriceSnapshot?: number;
   unrealizedPriceSnapshotTime?: Date;
 
-  
   exchange?: string;
 
-  
   underlyingSymbol?: string;
   expirationDate?: Date;
   strikePrice?: number;
   optionType?: string;
   contractSize?: number;
 
-  
   contractSymbol?: string;
   dollarPerPoint?: number;
   tickSize?: number;
   tickValue?: number;
 
-  
   currencyPair?: string;
   lotSize?: number;
   pipValue?: number;
@@ -1048,59 +1032,42 @@ export interface TradeData {
   forexPnlConversionRateDate?: string;
   forexPnlConversionRateSource?: 'automatic' | 'manual';
 
-  
   tradingPair?: string;
   cryptoExchange?: string;
 
-  
   leverageRatio?: number;
 
-  
   lossReview?: LossReviewData;
   tradeReview?: TradeReviewData;
 
-  
   reviewed?: boolean;
   reviewedAt?: string;
+  reviewSkipped?: boolean;
   tradeRating?: number;
-  
   clearTradeRating?: boolean;
 
-  
   notes?: string;
 
-  
   mtComment?: string;
   lastBrokerSyncAt?: string;
 
-  
   originalPnl?: number;
   originalRMultiple?: number;
-  
   _originalPnlWasNull?: boolean;
 
-  
   authoritativePnl?: number | null;
 
-  
   skipDefaultRiskAmount?: boolean;
 
-  
-  
-  
   clearUnsetCurrencyFields?: boolean;
-  
   clearUnsetForexPnlConversionFields?: boolean;
 
-  
   useDirectPnLInput?: boolean;
   directPnL?: number;
 
-  
   executionLedgerVersion?: number;
   executionIds?: string[];
 
-  
   tradeId?: TradeId;
   schemaVersion?: number;
   tradeRevision?: number;
@@ -1121,16 +1088,11 @@ export interface TradeData {
   canonicalBroker?: string;
   canonicalAccountDisplayName?: string;
   canonicalProjectionSchemaVersion?: number;
-  
   canonicalProjectionClearFields?: CanonicalProjectionClearField[];
-  
   clearUnsetFields?: readonly string[];
 
-  
-  
   customFields?: CustomFieldValues;
 
-  
   [key: string]: unknown;
 }
 
@@ -1235,8 +1197,6 @@ class TradeCreationBatchImpl implements TradeCreationBatch {
   }
 }
 
-
-
 function withResolvedSelectionTagPaths(
   trade: Record<string, unknown>
 ): Record<string, unknown> {
@@ -1270,11 +1230,9 @@ function withResolvedSelectionTagPaths(
     : { ...trade, setup, mistake };
 }
 
-
 const MAX_TRADE_RANGE_RESULTS = 4;
 
 export class TradeService extends CustomDataService {
-  
   private readonly normalizedTradeRecords = new WeakMap<
     object,
     Map<string, TradeRecord>
@@ -1287,14 +1245,11 @@ export class TradeService extends CustomDataService {
       canonicalProjectionGeneration?: string;
     }
   >();
-  
   private tradeReviewWriteQueueByFile = new Map<string, Promise<unknown>>();
 
-  
   private static getFolderPath(folderPathService: FolderPathService): string {
     return folderPathService.journalFolderPath;
   }
-  
   public async updateTrade(
     data: TradeData,
     filePath: string,
@@ -1322,7 +1277,6 @@ export class TradeService extends CustomDataService {
     );
   }
 
-  
   public async updateTradeJournalFields(
     filePath: string,
     patch: TradeJournalPatch
@@ -1339,7 +1293,6 @@ export class TradeService extends CustomDataService {
     );
   }
 
-  
   public async updateTradeJournalFieldsFromCurrent(
     filePath: string,
     derive: (current: TradeJournalValues) => TradeJournalPatch,
@@ -1356,7 +1309,6 @@ export class TradeService extends CustomDataService {
     );
   }
 
-  
   public async updateTradeRating(
     filePath: string,
     rating: number | null
@@ -1393,7 +1345,6 @@ export class TradeService extends CustomDataService {
           addImages: [imagePath],
         });
       } catch (error) {
-        
         const current = await readFrontmatterFromDisk(this.app, file);
         if (!journalStringList(current.images).includes(imagePath)) {
           await imageService.deleteImage(imagePath);
@@ -1404,7 +1355,6 @@ export class TradeService extends CustomDataService {
     });
   }
 
-  
   public async updateTradeJournalEntry(
     filePath: string,
     edit: TradeJournalEntryEdit,
@@ -1451,27 +1401,55 @@ export class TradeService extends CustomDataService {
     const file = this.app.vault.getAbstractFileByPath(filePath);
     if (!(file instanceof TFile))
       throw new Error(`Trade not found: ${filePath}`);
-    const notes = edit.notes;
-    if (notes !== undefined) {
+    const { notes, reviewAnswers } = edit;
+    if (notes !== undefined || reviewAnswers !== undefined) {
       await this.app.vault.process(file, (original) => {
-        const content = edit.appendNotes
-          ? ensureTradeNoteOwnershipMarker(original)
-          : original;
-        const existing = edit.appendNotes
-          ? extractUserOwnedTradeNotes(content)
-          : undefined;
-        const next = replaceUserOwnedTradeNotes(
-          content,
-          existing ? `${existing}\n\n${notes}` : notes
-        );
-        if (next === null) throw new Error('Trade notes cannot be replaced');
+        let next = original;
+        if (notes !== undefined) {
+          const content = edit.appendNotes
+            ? ensureTradeNoteOwnershipMarker(next)
+            : next;
+          const existing = edit.appendNotes
+            ? extractUserOwnedTradeNotes(content)
+            : undefined;
+          const replaced = replaceUserOwnedTradeNotes(
+            content,
+            existing ? `${existing}\n\n${notes}` : notes
+          );
+          if (replaced === null) {
+            throw new Error('Trade notes cannot be replaced');
+          }
+          next = replaced;
+        }
+        for (const answer of reviewAnswers?.answers ?? []) {
+          next = upsertTradeReviewMarkdownQuestion({
+            content: next,
+            questionId: answer.questionId,
+            questionLabel: answer.questionLabel,
+            value: answer.value,
+            selectedOptionId: answer.selectedOptionId,
+            questionOrder: reviewAnswers?.questionOrder,
+          });
+        }
         return next;
       });
     }
-    const { thesis, reviewed, tradeRating, images } = edit;
+    if (reviewAnswers !== undefined) {
+      await forceMetadataCacheRefresh(this.app, file);
+      eventBus.publish('trade:changed', {
+        action: 'trade-review-updated',
+        filePaths: [filePath],
+      });
+    }
+    const { thesis, reviewed, reviewSkipped, tradeRating, images } = edit;
     const patchesJournal =
       thesis !== undefined || tradeRating !== undefined || images !== undefined;
-    if (!patchesJournal && reviewed === undefined) return;
+    if (
+      !patchesJournal &&
+      reviewed === undefined &&
+      reviewSkipped === undefined
+    )
+      return;
     const fieldsService = plugin.serviceManager.getCustomFieldsService();
     let journalFields: TradeJournalCommit = { customFields: [] };
     const commit = this.commitTradeJournalWrite(
@@ -1499,12 +1477,17 @@ export class TradeService extends CustomDataService {
             reviewed.reviewedAt
           );
         }
+        if (reviewSkipped !== undefined) {
+          applyTradeJournalBatchEdit(frontmatter, {
+            type: reviewSkipped ? 'skip-review' : 'unskip-review',
+          });
+        }
         return true;
       },
-      { announceInPlace: true }
+      { announceInPlace: reviewSkipped === undefined }
     );
     const { kind, written } =
-      notes === undefined
+      notes === undefined && reviewAnswers === undefined
         ? await commit
         : await commit.catch((error: unknown) => {
             throw new TradeJournalPartialWriteError(error);
@@ -1551,7 +1534,6 @@ export class TradeService extends CustomDataService {
     }
   }
 
-  
   private async runTradeJournalWrite<T>(
     filePath: string,
     write: (currentPath: string) => Promise<T>
@@ -1617,7 +1599,6 @@ export class TradeService extends CustomDataService {
     return true;
   }
 
-  
   public async applyJournalEditToTrades(
     filePaths: readonly string[],
     edit: TradeJournalBatchEdit
@@ -1631,8 +1612,8 @@ export class TradeService extends CustomDataService {
       skipped: 0,
       errors: 0,
       total: filePaths.length,
+      writtenPaths: [],
     };
-    
     const written: Array<
       { kind: TradeJournalNoteKind; path: string } | undefined
     > = [];
@@ -1671,9 +1652,6 @@ export class TradeService extends CustomDataService {
         result.errors++;
       }
     };
-    
-    
-    
     let next = 0;
     await Promise.all(
       Array.from(
@@ -1690,7 +1668,9 @@ export class TradeService extends CustomDataService {
       'backtest-trade': [],
     };
     for (const outcome of written) {
-      if (outcome) writtenByKind[outcome.kind].push(outcome.path);
+      if (!outcome) continue;
+      writtenByKind[outcome.kind].push(outcome.path);
+      result.writtenPaths.push(outcome.path);
     }
 
     const timestamp = Date.now();
@@ -1718,7 +1698,6 @@ export class TradeService extends CustomDataService {
     return result;
   }
 
-  
   private async commitTradeJournalWrite(
     plugin: JournalitPlugin,
     filePath: string,
@@ -1737,7 +1716,7 @@ export class TradeService extends CustomDataService {
       plugin.serviceManager.getBackendIntegrationServiceIfInitialized();
     backend?.ignoreNextFileModification(filePath);
     try {
-      await this.app.fileManager.processFrontMatter(file, (value: unknown) => {
+      await processFrontmatter(this.app, file, (value: unknown) => {
         if (!isRecord(value)) throw new Error('Invalid trade frontmatter');
         if (
           value.type !== 'trade' &&
@@ -1774,9 +1753,6 @@ export class TradeService extends CustomDataService {
       backend?.cancelIgnoredFileModification(filePath);
       return { kind: commit.kind, written: false };
     }
-    
-    
-    
     try {
       await forceMetadataCacheRefresh(this.app, file);
       if (commit.identity) {
@@ -1818,7 +1794,6 @@ export class TradeService extends CustomDataService {
     return this.tradeCommandService.getCurrentTradeMutationRevision(filePath);
   }
 
-  
   public runSerializedNoteWrite<T>(
     filePath: string,
     write: () => Promise<T>
@@ -1826,7 +1801,6 @@ export class TradeService extends CustomDataService {
     return this.tradeCommandService.runSerializedUpdate(filePath, write);
   }
 
-  
   public async getTradeEditRevision(
     filePath: string
   ): Promise<{ contentRevision: string; editRevision: string }> {
@@ -1837,7 +1811,8 @@ export class TradeService extends CustomDataService {
     data: TradeData,
     filePath: string,
     source?: string,
-    noteKind: TradeNoteKind = 'trade'
+    noteKind: TradeNoteKind = 'trade',
+    commitEventBatch?: TradeCommitEventBatch
   ): Promise<string> {
     const originalFilePath = filePath;
     let wasRelocated = false;
@@ -1847,21 +1822,16 @@ export class TradeService extends CustomDataService {
     let managedRelocationPaths: [string, string] | null = null;
 
     try {
-      const defaultRisk = this.plugin?.settings.trade.defaultRiskAmount;
-
-      
       const fileExists = await this.app.vault.adapter.exists(filePath);
       if (!fileExists) {
         throw new Error(`Trade file does not exist: ${filePath}`);
       }
 
-      
       let file = this.app.vault.getAbstractFileByPath(filePath);
       if (!file || !(file instanceof TFile)) {
         throw new Error(`Invalid file path: ${filePath}`);
       }
 
-      
       const diskFrontmatter = await readFrontmatterFromDisk(this.app, file);
       const existingFrontmatterRecord =
         Object.keys(diskFrontmatter).length > 0 ? diskFrontmatter : null;
@@ -1909,7 +1879,6 @@ export class TradeService extends CustomDataService {
         mode: 'update',
         data,
         allowEmptyAccount,
-        defaultRiskAmount: defaultRisk,
         financialFieldsChanged: true,
         existingPathContext: {
           filePath,
@@ -1924,11 +1893,9 @@ export class TradeService extends CustomDataService {
         },
       }).normalizedData;
 
-      
-      let financialFieldsChanged = true; 
+      let financialFieldsChanged = true;
 
       try {
-        
         const file = this.app.vault.getAbstractFileByPath(filePath);
         if (file && file instanceof TFile) {
           const cachedFrontmatter =
@@ -2035,7 +2002,6 @@ export class TradeService extends CustomDataService {
                   existingExecution.positionSize ||
                   0) !== normalizedForComparison.positionSize);
 
-            
             financialFieldsChanged =
               executionAggregatesChanged ||
               existingFrontmatter.direction !==
@@ -2108,7 +2074,6 @@ export class TradeService extends CustomDataService {
         mode: 'update',
         data: normalizedForComparison,
         allowEmptyAccount,
-        defaultRiskAmount: defaultRisk,
         financialFieldsChanged,
         existingPathContext: {
           filePath,
@@ -2133,11 +2098,9 @@ export class TradeService extends CustomDataService {
           plan.normalizedEntryTime
         );
 
-        
         const newFolderPath = newPath.substring(0, newPath.lastIndexOf('/'));
         await this.ensureDirectoryExists(newFolderPath);
 
-        
         if (newPath !== filePath) {
           originalTradeContentBeforeRelocation =
             await readFileContentForMutation(this.app, file);
@@ -2425,10 +2388,19 @@ export class TradeService extends CustomDataService {
       }
       delete data.canonicalProjectionClearFields;
       applyClearedTradeFields(frontmatterData, data);
+      delete frontmatterData.breakEvenRangeAtClose;
+      if (existingFrontmatterRecord) {
+        const range = await resolveBreakEvenRangeForWrite({
+          closesTrade: frontmatterData.tradeStatus === 'CLOSED',
+          existing: existingFrontmatterRecord,
+          trade: frontmatterData,
+          plugin: this.plugin,
+          batch: commitEventBatch,
+        });
+        if (range) frontmatterData.breakEvenRangeAtClose = range;
+      }
       delete data.clearUnsetFields;
 
-      
-      
       if (relocatedManagedMedia.length > 0) {
         await this.updateFrontmatter(
           file,
@@ -2453,7 +2425,6 @@ export class TradeService extends CustomDataService {
         this.app,
         relocatedManagedMedia
       );
-      
 
       const updatedContent = await readFileContentForMutation(this.app, file);
       const contentWithOwnershipMarker =
@@ -2472,9 +2443,6 @@ export class TradeService extends CustomDataService {
         ]);
       }
 
-      
-
-      
       await this.clearCacheWithPrefix('trade:');
 
       return filePath;
@@ -2580,64 +2548,44 @@ export class TradeService extends CustomDataService {
       }
     }
   }
-  
   public recentlyCreatedFiles?: Set<string>;
-  
   private readonly rollbackSuppressedDeletionPaths = new Set<string>();
   private readonly pendingCreationBatchPaths = new Set<string>();
-  
   private unsubscribeOptions?: Unsubscribe;
-  
   public get TRADES_FOLDER(): string {
     return this.tradesFolder;
   }
 
-  
   public get JOURNALIT_FOLDER(): string {
     return this.folderPathService.journalFolderPath;
   }
 
-  
   private readonly tradesFolder = 'trades';
 
-  
   private folderPathService: FolderPathService;
 
-  
   private readonly tradeNoteStore: ObsidianTradeNoteStore;
   private readonly tradeReadModel: TradeReadModel;
   private readonly tradeEventBridge: TradeEventBridge;
   private readonly tradeCommandService: TradeCommandService;
 
-  
   private metadataCacheReady: boolean = false;
-  
   private metadataCacheReadyPromise: Promise<void>;
-  
   private resolveMetadataCacheReady: (() => void) | null = null;
 
-  
   private tradeIndexReady: boolean = false;
-  
   private needsTradeIndexRefresh: boolean = false;
-  
   private readonly tradeRangeResults = new WeakMap<
     object,
     Map<string, { path: string; inRange: boolean }>
   >();
-  
   private tradeIndexReadyPromise: Promise<void>;
-  
   private resolveTradeIndexReady: (() => void) | null = null;
 
-  
   private unsubscribeIndexReady?: Unsubscribe;
-  
   private unsubscribeFolderPathChanged?: Unsubscribe;
   private folderPathRefreshGeneration = 0;
-  
   private vaultRenameBridgeRegistered: boolean = false;
-  
   private manualTradeCreationTimes: number[] | null = null;
   private unsubscribeManualTradeCacheInvalidation?: Unsubscribe;
   private manualTradeCacheVaultEventsRegistered: boolean = false;
@@ -2701,13 +2649,11 @@ export class TradeService extends CustomDataService {
     });
   }
 
-  
   constructor(
     app: App,
     folderPathService: FolderPathService,
     config: CustomDataServiceConfig = {}
   ) {
-    
     const appRef = app;
     const folderPathServiceRef = folderPathService;
     const shouldScanTradeFile = (file: TFile): boolean => {
@@ -2736,12 +2682,11 @@ export class TradeService extends CustomDataService {
     super(app, {
       folder: TradeService.getFolderPath(folderPathService),
       extension: '.md',
-      cacheTTL: 5 * 60 * 1000, 
+      cacheTTL: 5 * 60 * 1000,
       persistCache: true,
       namespace: config.namespace || 'trade',
       enableIndexing: true,
       indexes: [
-        
         {
           name: 'trades',
           fields: [
@@ -2762,13 +2707,11 @@ export class TradeService extends CustomDataService {
           dataFilter: shouldIndexTradeData,
           folderFilter: canContainIndexedTradeFiles,
         },
-        
         {
           name: 'trade-unique-values',
           fields: ['instrument', 'account', 'setup', 'mistake', 'tags'],
           includeNested: false,
           valueExtractor: (data, field) => {
-            
             if (!isRecord(data)) {
               return undefined;
             }
@@ -2889,7 +2832,6 @@ export class TradeService extends CustomDataService {
     );
   }
 
-  
   private normalizeUniqueOptionValues(values: unknown[]): string[] {
     if (!Array.isArray(values) || values.length === 0) {
       return [];
@@ -2913,21 +2855,6 @@ export class TradeService extends CustomDataService {
     });
 
     return Array.from(new Set(normalizedValues));
-  }
-
-  
-  private normalizeUniqueSelectionValues(
-    values: unknown[],
-    field: TradeSelectionField
-  ): string[] {
-    return Array.from(
-      new Set(
-        this.normalizeUniqueOptionValues(values).flatMap((value) => {
-          const selection = readTradeSelectionEntry(value, field);
-          return selection ? [selection] : [];
-        })
-      )
-    );
   }
 
   private canUseTradeIndexes(): boolean {
@@ -2982,11 +2909,9 @@ export class TradeService extends CustomDataService {
     return Array.from(files.values());
   }
 
-  
   public async getUniqueInstruments(): Promise<string[]> {
     await this.waitForTradeDataReady();
 
-    
     if (this.canUseTradeIndexes()) {
       const uniqueValues = this.getUniqueIndexValues(
         'trade-unique-values',
@@ -2997,21 +2922,17 @@ export class TradeService extends CustomDataService {
       }
     }
 
-    
     const trades = await this.getAllTrades(undefined, {
       useIndexes: this.canUseTradeIndexes(),
     });
-    
     const instruments = trades.flatMap((trade) => {
       const instrument = this.getTradeValue(trade, 'instrument');
       return instrument ? [instrument] : [];
     });
 
-    
     return this.normalizeUniqueOptionValues(instruments);
   }
 
-  
   public async getUniqueAccounts(): Promise<string[]> {
     const trades = await this.getAllTrades(undefined, {
       useIndexes: this.canUseTradeIndexes(),
@@ -3035,94 +2956,29 @@ export class TradeService extends CustomDataService {
     );
   }
 
-  
   public getAccountService(): null {
-    
     return null;
   }
 
-  
   public getAccountPageService(): AccountPageService | undefined {
     return this.plugin?.accountPageService;
   }
 
-  
-  public async getUniqueSetups(): Promise<string[]> {
-    await this.waitForTradeDataReady();
-
-    
-    if (this.canUseTradeIndexes()) {
-      const uniqueValues = this.getUniqueIndexValues(
-        'trade-unique-values',
-        'setup'
-      );
-      if (uniqueValues.length > 0) {
-        return this.normalizeUniqueSelectionValues(uniqueValues, 'setup');
-      }
-    }
-
-    
-    const trades = await this.getAllTrades(undefined, {
-      useIndexes: this.canUseTradeIndexes(),
-    });
-    
-    const setups = trades.flatMap((trade) =>
-      this.getTradeArrayValue(trade, 'setup').filter(Boolean)
-    );
-
-    
-    return this.normalizeUniqueSelectionValues(setups, 'setup');
-  }
-
-  
-  public async getUniqueMistakes(): Promise<string[]> {
-    await this.waitForTradeDataReady();
-
-    
-    if (this.canUseTradeIndexes()) {
-      const uniqueValues = this.getUniqueIndexValues(
-        'trade-unique-values',
-        'mistake'
-      );
-      if (uniqueValues.length > 0) {
-        return this.normalizeUniqueSelectionValues(uniqueValues, 'mistake');
-      }
-    }
-
-    
-    const trades = await this.getAllTrades(undefined, {
-      useIndexes: this.canUseTradeIndexes(),
-    });
-    
-    const mistakes = trades.flatMap((trade) =>
-      this.getTradeArrayValue(trade, 'mistake').filter(Boolean)
-    );
-
-    
-    return this.normalizeUniqueSelectionValues(mistakes, 'mistake');
-  }
-
-  
   private hasTradeStatusChanged(
     existingFrontmatter: Record<string, unknown>,
     newData: Record<string, unknown>
   ): boolean {
-    
     const existingLogicalStatus =
       this.determineLogicalTradeStatus(existingFrontmatter);
 
-    
     const newLogicalStatus = this.determineLogicalTradeStatus(newData);
 
-    
     return existingLogicalStatus !== newLogicalStatus;
   }
 
-  
   private determineLogicalTradeStatus(
     tradeData: Record<string, unknown>
   ): 'OPEN' | 'PARTIALLY_CLOSED' | 'CLOSED' | 'CANCELLED' {
-    
     if (
       tradeData.tradeStatus === 'OPEN' ||
       tradeData.tradeStatus === 'PARTIALLY_CLOSED' ||
@@ -3132,7 +2988,6 @@ export class TradeService extends CustomDataService {
       return tradeData.tradeStatus;
     }
 
-    
     const hasExitTime =
       tradeData.exitTime !== undefined && tradeData.exitTime !== null;
     const exitPrice = tradeData.exitPrice;
@@ -3146,18 +3001,15 @@ export class TradeService extends CustomDataService {
       Array.isArray(tradeData.exits) &&
       tradeData.exits.length > 0;
 
-    
     if (hasExitTime && hasExitPrice) return 'CLOSED';
     if (hasExitsArray) return 'CLOSED';
 
     return 'OPEN';
   }
 
-  
   public async getUniqueTags(): Promise<string[]> {
     await this.waitForTradeDataReady();
 
-    
     if (this.canUseTradeIndexes()) {
       const uniqueValues = this.getUniqueIndexValues(
         'trade-unique-values',
@@ -3168,77 +3020,77 @@ export class TradeService extends CustomDataService {
       }
     }
 
-    
     const trades = await this.getAllTrades(undefined, {
       useIndexes: this.canUseTradeIndexes(),
     });
-    
     const tags = trades.flatMap((trade) =>
       this.getTradeArrayValue(trade, 'tags').filter(Boolean)
     );
 
-    
     return this.normalizeUniqueOptionValues(tags);
   }
-
-  
 
   public async getTradeData(options?: {
     fresh?: boolean;
   }): Promise<Array<Record<string, unknown>>> {
-    
-    
-    
-    
     await this.waitForTradeDataReady();
 
-    
     const allMarkdownFiles = this.getTrackedMarkdownFiles();
 
     const bypassIndexes = this.tradeReadModel.shouldBypassIndexes();
 
-    
     const trades = await this.getAllTrades(allMarkdownFiles, {
       useIndexes: options?.fresh ? false : !bypassIndexes,
     });
 
-    
     const result = await this.resolveTradePathsAsync(trades, allMarkdownFiles);
 
-    return result.map((trade) => {
-      const tradeRecord = trade as Record<string, unknown>;
-      const canonicalTradeId = tradeRecord.canonicalTradeId;
-      const canonicalTradeVersion = this.parseFiniteNumber(
-        tradeRecord.canonicalTradeVersion
-      );
-      if (
-        typeof tradeRecord.path === 'string' &&
-        typeof canonicalTradeId === 'string' &&
-        canonicalTradeVersion !== undefined
-      ) {
-        this.projectionIdentityByPath.set(tradeRecord.path, {
-          canonicalTradeId,
-          canonicalTradeVersion,
-          canonicalProjectionGeneration:
-            typeof tradeRecord.canonicalProjectionGeneration === 'string'
-              ? tradeRecord.canonicalProjectionGeneration
-              : undefined,
-        });
-      }
-      const existingAccountRefs = tradeRecord.accountRefs;
-
-      if (Array.isArray(existingAccountRefs)) {
-        return trade;
-      }
-
-      return {
-        ...trade,
-        accountRefs: normalizeTradeAccountIdentity(tradeRecord).refs,
-      };
-    });
+    return result.map((trade) => this.finishTradeDataRow(trade));
   }
 
-  
+  public async readTradeDataRow(
+    file: TFile,
+    frontmatter: Readonly<Record<string, unknown>>
+  ): Promise<Record<string, unknown>> {
+    const record =
+      frontmatter === this.app.metadataCache.getFileCache(file)?.frontmatter
+        ? await this.readTradeRecord(file)
+        : this.normalizeTradeRecord({ ...frontmatter, path: file.path });
+    return this.finishTradeDataRow(record);
+  }
+
+  private finishTradeDataRow(trade: TradeRecord): Record<string, unknown> {
+    const tradeRecord = trade as Record<string, unknown>;
+    const canonicalTradeId = tradeRecord.canonicalTradeId;
+    const canonicalTradeVersion = this.parseFiniteNumber(
+      tradeRecord.canonicalTradeVersion
+    );
+    if (
+      typeof tradeRecord.path === 'string' &&
+      typeof canonicalTradeId === 'string' &&
+      canonicalTradeVersion !== undefined
+    ) {
+      this.projectionIdentityByPath.set(tradeRecord.path, {
+        canonicalTradeId,
+        canonicalTradeVersion,
+        canonicalProjectionGeneration:
+          typeof tradeRecord.canonicalProjectionGeneration === 'string'
+            ? tradeRecord.canonicalProjectionGeneration
+            : undefined,
+      });
+    }
+    const existingAccountRefs = tradeRecord.accountRefs;
+
+    if (Array.isArray(existingAccountRefs)) {
+      return trade;
+    }
+
+    return {
+      ...trade,
+      accountRefs: normalizeTradeAccountIdentity(tradeRecord).refs,
+    };
+  }
+
   public async getTradeCount(): Promise<number> {
     if (
       this.canUseTradeIndexes() &&
@@ -3270,7 +3122,6 @@ export class TradeService extends CustomDataService {
     return count;
   }
 
-  
   public getManualTradeCreationTimes(): readonly number[] {
     if (this.manualTradeCreationTimes) return this.manualTradeCreationTimes;
 
@@ -3297,13 +3148,10 @@ export class TradeService extends CustomDataService {
     this.manualTradeCreationTimes = null;
   }
 
-  
-
   private async resolveTradePathsAsync(
     trades: TradeRecord[],
     allMarkdownFiles?: TFile[]
   ): Promise<TradeRecord[]> {
-    
     const tradesWithPaths = trades.filter(
       (t) => t.path && t.path.trim() !== ''
     );
@@ -3311,10 +3159,8 @@ export class TradeService extends CustomDataService {
       return trades;
     }
 
-    
     const files = allMarkdownFiles || this.getTrackedMarkdownFiles();
 
-    
     const fileMap = new Map<string, TFile | null>();
     for (const file of files) {
       const cachedFrontmatter =
@@ -3330,7 +3176,6 @@ export class TradeService extends CustomDataService {
         frontmatter.instrument &&
         entryTime
       ) {
-        
         const key = `${frontmatter.instrument}-${entryTime}-${frontmatter.direction || ''}`;
         const existingMatch = fileMap.get(key);
         if (existingMatch === undefined) {
@@ -3341,7 +3186,6 @@ export class TradeService extends CustomDataService {
       }
     }
 
-    
     const BATCH_SIZE = 100;
 
     const result: TradeRecord[] = [];
@@ -3350,12 +3194,10 @@ export class TradeService extends CustomDataService {
       const batch = trades.slice(i, i + BATCH_SIZE);
 
       const processedBatch = batch.map((trade) => {
-        
         if (trade.path && trade.path.trim() !== '') {
           return trade;
         }
 
-        
         let matchingFile: TFile | undefined;
         let hasAmbiguousMatch = false;
         const entryTime = this.getTradePathResolutionEntryTime(trade);
@@ -3382,7 +3224,6 @@ export class TradeService extends CustomDataService {
 
       result.push(...processedBatch);
 
-      
       if (i + BATCH_SIZE < trades.length) {
         await new Promise((resolve) => window.setTimeout(resolve, 0));
       }
@@ -3403,7 +3244,6 @@ export class TradeService extends CustomDataService {
       : null;
   }
 
-  
   private generateUniqueTradePath(trade: TradeRecord): string {
     const date = trade.entryTime instanceof Date ? trade.entryTime : new Date();
     const ticker =
@@ -3424,8 +3264,6 @@ export class TradeService extends CustomDataService {
     return `${directory}/${ticker}-${formattedDate}-T${randomSuffix}.md`;
   }
 
-  
-
   public async readFrontmatter(
     file: TFile,
     options?: FrontmatterReadOptions
@@ -3433,20 +3271,14 @@ export class TradeService extends CustomDataService {
     return super.readFrontmatter(file, options);
   }
 
-  
   public getApp(): App {
     return this.app;
   }
-
-  
 
   private async getAllTrades(
     allMarkdownFiles?: TFile[],
     queryOptions?: { useIndexes?: boolean }
   ): Promise<TradeRecord[]> {
-    
-    
-    
     await this.waitForTradeDataReady();
 
     const useIndexes = queryOptions?.useIndexes ?? true;
@@ -3455,9 +3287,6 @@ export class TradeService extends CustomDataService {
       this.indexManager?.isIndexReady('trades') &&
       this.indexManager.getIndex('trades').length === 0
     ) {
-      
-      
-      
       return [];
     }
 
@@ -3468,13 +3297,9 @@ export class TradeService extends CustomDataService {
         async () => {
           if (useIndexes) {
             const entries = this.indexManager?.queryIndex('trades', {}) ?? [];
-            
-            
             const records: TradeRecord[] = [];
             for (const { data, file } of entries) {
               if (!isRecord(data)) break;
-              
-              
               records.push(await this.readTradeRecord(file, data));
             }
             if (entries.length > 0 && records.length === entries.length) {
@@ -3484,14 +3309,11 @@ export class TradeService extends CustomDataService {
 
           const files = await this.getTradeFiles(allMarkdownFiles);
 
-          
           if (files.length === 0) {
             return [];
           }
 
           const tradeData: TradeRecord[] = [];
-          
-          
           const slicer = createTimeSlicer();
 
           for (const file of files) {
@@ -3499,7 +3321,7 @@ export class TradeService extends CustomDataService {
               tradeData.push(await this.readTradeRecord(file));
             } catch (error) {
               console.error(`Error processing trade file ${file.path}:`, error);
-              tradeData.push({ path: file.path }); 
+              tradeData.push({ path: file.path });
             }
             await slicer.maybeYield();
           }
@@ -3509,10 +3331,6 @@ export class TradeService extends CustomDataService {
         cacheKey,
         {
           offlineCapable: true,
-          
-          
-          
-          
           useCache: false,
         }
       );
@@ -3520,7 +3338,7 @@ export class TradeService extends CustomDataService {
       return Array.isArray(result) ? result : [];
     } catch (error) {
       console.error('Error in getAllTrades:', error);
-      return []; 
+      return [];
     }
   }
 
@@ -3534,7 +3352,6 @@ export class TradeService extends CustomDataService {
     );
   }
 
-  
   private async readTradeRecord(
     file: TFile,
     fallback?: Record<string, unknown>
@@ -3557,7 +3374,6 @@ export class TradeService extends CustomDataService {
     );
   }
 
-  
   private memoizedTradeRecord(
     source: object,
     path: string
@@ -3572,7 +3388,6 @@ export class TradeService extends CustomDataService {
     frontmatter: Record<string, unknown>
   ): TradeRecord {
     const record = this.normalizeTradeRecord({ ...frontmatter, path });
-    
     const byPath =
       this.normalizedTradeRecords.get(source) ?? new Map<string, TradeRecord>();
     byPath.set(path, record);
@@ -3623,7 +3438,6 @@ export class TradeService extends CustomDataService {
     };
   }
 
-  
   private getTradeValue(
     trade: Record<string, unknown>,
     field: string
@@ -3631,14 +3445,12 @@ export class TradeService extends CustomDataService {
     return trade && trade[field] ? safeString(trade[field]) : null;
   }
 
-  
   private getTradeArrayValue(
     trade: Record<string, unknown>,
     field: string
   ): string[] {
     if (!trade || !trade[field]) return [];
 
-    
     if (Array.isArray(trade[field])) {
       return (trade[field] as unknown[]).map(String);
     } else {
@@ -3651,20 +3463,17 @@ export class TradeService extends CustomDataService {
     }
   }
 
-  
   public addRecentlyCreatedFile(filePath: string): void {
     if (!this.recentlyCreatedFiles) {
       this.recentlyCreatedFiles = new Set<string>();
     }
     this.recentlyCreatedFiles.add(filePath);
 
-    
     window.setTimeout(() => {
       this.recentlyCreatedFiles?.delete(filePath);
     }, 10000);
   }
 
-  
   public async waitForTradeDataReady(): Promise<void> {
     await this.waitForMetadataCacheReady();
 
@@ -3690,10 +3499,6 @@ export class TradeService extends CustomDataService {
         console.warn(
           'TradeService: metadata cache readiness timeout, proceeding anyway'
         );
-        
-        
-        
-        
         if (this.isIndexingEnabled()) {
           this.needsTradeIndexRefresh = true;
         }
@@ -3756,9 +3561,6 @@ export class TradeService extends CustomDataService {
         finish();
       });
 
-      
-      
-      
       if (this.indexManager?.isIndexReady('trades')) {
         finish();
       }
@@ -3799,7 +3601,6 @@ export class TradeService extends CustomDataService {
     });
   }
 
-  
   public setPlugin(plugin: JournalitPlugin): void {
     super.setPlugin(plugin);
 
@@ -3883,9 +3684,6 @@ export class TradeService extends CustomDataService {
 
     if (typeof this.app.metadataCache.on === 'function') {
       plugin.registerEvent(
-        
-        
-        
         this.app.metadataCache.on('resolved', () => {
           this.markMetadataCacheReady();
         })
@@ -3894,8 +3692,6 @@ export class TradeService extends CustomDataService {
       this.markMetadataCacheReady();
     }
 
-    
-    
     if (!this.metadataCacheReady && isMetadataCacheResolved(this.app)) {
       this.markMetadataCacheReady();
     }
@@ -3923,8 +3719,6 @@ export class TradeService extends CustomDataService {
       this.markTradeIndexReady();
     }
 
-    
-    
     if (typeof plugin.app.metadataCache.on === 'function') {
       plugin.registerEvent(
         plugin.app.metadataCache.on('deleted', async (file, previousCache) => {
@@ -3954,7 +3748,6 @@ export class TradeService extends CustomDataService {
         })
       );
     } else {
-      
       plugin.registerEvent(
         plugin.app.vault.on('delete', async (file) => {
           if (file.path.endsWith('.md')) {
@@ -4135,305 +3928,299 @@ export class TradeService extends CustomDataService {
         try {
           let updated = false;
           let updatedFileType: 'trade' | 'backtest-trade' | null = null;
-          const write = this.app.fileManager.processFrontMatter(
-            file,
-            (frontmatter) => {
-              const frontmatterData = asTradeFinancialFrontmatter(frontmatter);
-              if (!frontmatterData) return;
-              const frontmatterRecord = frontmatterData;
-              if (
-                frontmatterData.type !== 'trade' &&
-                frontmatterData.type !== 'backtest-trade'
-              ) {
-                return;
-              }
+          const write = processFrontmatter(this.app, file, (frontmatter) => {
+            const frontmatterData = asTradeFinancialFrontmatter(frontmatter);
+            if (!frontmatterData) return;
+            const frontmatterRecord = frontmatterData;
+            if (
+              frontmatterData.type !== 'trade' &&
+              frontmatterData.type !== 'backtest-trade'
+            ) {
+              return;
+            }
 
-              updatedFileType = frontmatterData.type;
+            updatedFileType = frontmatterData.type;
 
-              const instrumentValue =
-                typeof frontmatterData.instrument === 'string'
-                  ? frontmatterData.instrument.toLowerCase()
-                  : '';
-              const assetTypeValue =
-                typeof frontmatterData.assetType === 'string'
-                  ? frontmatterData.assetType.toLowerCase()
-                  : '';
+            const instrumentValue =
+              typeof frontmatterData.instrument === 'string'
+                ? frontmatterData.instrument.toLowerCase()
+                : '';
+            const assetTypeValue =
+              typeof frontmatterData.assetType === 'string'
+                ? frontmatterData.assetType.toLowerCase()
+                : '';
 
-              if (
-                instrumentValue !== normalizedInstrument ||
-                assetTypeValue !== normalizedAssetType
-              ) {
-                return;
-              }
+            if (
+              instrumentValue !== normalizedInstrument ||
+              assetTypeValue !== normalizedAssetType
+            ) {
+              return;
+            }
 
-              const identityResult =
-                ensureTradeIdentityFrontmatter(frontmatterRecord);
-              if (identityResult.changed) {
+            const identityResult =
+              ensureTradeIdentityFrontmatter(frontmatterRecord);
+            if (identityResult.changed) {
+              updated = true;
+            }
+
+            if (
+              normalizedAssetType === 'futures' &&
+              'dollarPerPoint' in specs
+            ) {
+              if (frontmatterData.dollarPerPoint !== specs.dollarPerPoint) {
+                frontmatterData.dollarPerPoint = specs.dollarPerPoint;
                 updated = true;
               }
-
-              if (
-                normalizedAssetType === 'futures' &&
-                'dollarPerPoint' in specs
-              ) {
-                if (frontmatterData.dollarPerPoint !== specs.dollarPerPoint) {
-                  frontmatterData.dollarPerPoint = specs.dollarPerPoint;
-                  updated = true;
-                }
-                if (frontmatterData.tickSize !== specs.tickSize) {
-                  frontmatterData.tickSize = specs.tickSize;
-                  updated = true;
-                }
-                if (frontmatterData.tickValue !== specs.tickValue) {
-                  frontmatterData.tickValue = specs.tickValue;
-                  updated = true;
-                }
-              }
-
-              if (normalizedAssetType === 'forex' && 'lotSize' in specs) {
-                if (frontmatterData.lotSize !== specs.lotSize) {
-                  frontmatterData.lotSize = specs.lotSize;
-                  updated = true;
-                }
-                if (frontmatterData.pipValue !== specs.pipValue) {
-                  frontmatterData.pipValue = specs.pipValue;
-                  updated = true;
-                }
-                if (frontmatterData.pipSize !== specs.pipSize) {
-                  frontmatterData.pipSize = specs.pipSize;
-                  updated = true;
-                }
-              }
-
-              if (normalizedAssetType === 'cfd' && 'contractSize' in specs) {
-                if (frontmatterData.contractSize !== specs.contractSize) {
-                  frontmatterData.contractSize = specs.contractSize;
-                  updated = true;
-                }
-              }
-
-              if (
-                typeof frontmatterData.canonicalTradeId === 'string' &&
-                frontmatterData.canonicalTradeId.trim()
-              ) {
-                return;
-              }
-
-              const isOpenTrade = isTradeOpenWithContext({
-                tradeStatus: frontmatterData.tradeStatus,
-                exitTime: frontmatterData.exitTime,
-                pnl: frontmatterData.pnl,
-                useDirectPnLInput: frontmatterData.useDirectPnLInput,
-                exits: frontmatterData.exits,
-                entries: frontmatterData.entries,
-              });
-
-              const normalizedExecution = normalizeTradeExecution(
-                frontmatterRecord,
-                {
-                  deriveMissingExplicitness: true,
-                }
-              );
-
-              const entries: EntryTransaction[] =
-                normalizedExecution.entries.flatMap((entry) => {
-                  const time = entry.time ?? normalizedExecution.firstEntryTime;
-                  return entry.price !== null && entry.size !== null && time
-                    ? [
-                        {
-                          time,
-                          price: entry.price,
-                          size: entry.size,
-                          notional: entry.notional,
-                        },
-                      ]
-                    : [];
-                });
-
-              const exits: ExitTransaction[] =
-                normalizedExecution.exits.flatMap((exit) => {
-                  const time =
-                    exit.time ??
-                    normalizedExecution.lastExitTime ??
-                    normalizedExecution.firstEntryTime;
-                  return exit.price !== null && exit.size !== null && time
-                    ? [
-                        {
-                          time,
-                          price: exit.price,
-                          size: exit.size,
-                          notional: exit.notional,
-                          ...(exit.hasExplicitPrice !== undefined
-                            ? { hasExplicitPrice: exit.hasExplicitPrice }
-                            : {}),
-                        },
-                      ]
-                    : [];
-                });
-
-              const dividends =
-                parseTradeDividendTransactions(frontmatterData.dividends, {
-                  parseTime: (value) =>
-                    value ? new Date(safeString(value)) : new Date(),
-                  filter: (dividend) => dividend.amount !== undefined,
-                })?.map((dividend) => ({
-                  time: dividend.time,
-                  amount: dividend.amount ?? 0,
-                })) || [];
-
-              const entryPrice =
-                normalizedExecution.weightedEntryPrice ??
-                normalizedExecution.entryPrice ??
-                undefined;
-              const exitPrice =
-                normalizedExecution.resolvedExitPrice ??
-                normalizedExecution.exitPrice ??
-                undefined;
-              const positionSize =
-                normalizedExecution.positionSize ?? undefined;
-              const commission = parseNumber(frontmatterData.commission);
-              const fees = parseNumber(frontmatterData.fees);
-              const swap = parseNumber(frontmatterData.swap);
-              const rebate = parseNumber(frontmatterData.rebate);
-
-              const hasEntryExit =
-                entryPrice !== undefined &&
-                exitPrice !== undefined &&
-                positionSize !== undefined;
-              const hasEntriesExits = entries.length > 0 && exits.length > 0;
-              const hasOpenTradeRealizedCashflow =
-                isOpenTrade &&
-                hasRealizedPnLComponents({
-                  tradeStatus:
-                    typeof frontmatterData.tradeStatus === 'string'
-                      ? frontmatterData.tradeStatus
-                      : undefined,
-                  exits: exits.length > 0 ? exits : undefined,
-                  dividends: dividends.length > 0 ? dividends : undefined,
-                  commission,
-                  fees,
-                  swap,
-                  rebate,
-                  useDirectPnLInput: frontmatterData.useDirectPnLInput === true,
-                  directPnL: parseNumber(frontmatterData.directPnL),
-                });
-
-              if (
-                !hasEntryExit &&
-                !hasEntriesExits &&
-                !hasOpenTradeRealizedCashflow
-              ) {
-                if (
-                  isOpenTrade &&
-                  (frontmatterData.pnl !== undefined ||
-                    frontmatterData.rMultiple !== undefined)
-                ) {
-                  frontmatterData.pnl = undefined;
-                  frontmatterData.rMultiple = undefined;
-                  updated = true;
-                }
-                return;
-              }
-
-              if (isDirectPnLInputEnabled(frontmatterData.useDirectPnLInput)) {
-                return;
-              }
-
-              const direction = normalizeDirection(frontmatterData.direction);
-
-              if (!direction && assetTypeValue !== 'options') {
-                return;
-              }
-
-              const pnlData: Partial<TradeFormData> = {
-                entries: entries.length > 0 ? entries : undefined,
-                exits: exits.length > 0 ? exits : undefined,
-                dividends: dividends.length > 0 ? dividends : undefined,
-                entryTime:
-                  normalizedExecution.firstEntryTime ??
-                  (frontmatterData.entryTime
-                    ? new Date(frontmatterData.entryTime)
-                    : new Date()),
-                exitTime:
-                  normalizedExecution.lastExitTime ??
-                  (frontmatterData.exitTime
-                    ? new Date(frontmatterData.exitTime)
-                    : undefined),
-                entryPrice: entryPrice ?? 0,
-                exitPrice: exitPrice ?? 0,
-                positionSize: positionSize ?? 0,
-                direction: direction || '',
-                assetType: frontmatterData.assetType,
-                commission: parseNumber(frontmatterData.commission),
-                hasExplicitCommission:
-                  typeof frontmatterData.hasExplicitCommission === 'boolean'
-                    ? frontmatterData.hasExplicitCommission
-                    : undefined,
-                commissionType: frontmatterData.commissionType,
-                fees: parseNumber(frontmatterData.fees),
-                swap: parseNumber(frontmatterData.swap),
-                rebate: parseNumber(frontmatterData.rebate),
-                stopLosses: parseStopLossTargets(frontmatterData.stopLosses),
-                riskAmount: parseNumber(frontmatterData.riskAmount),
-                useDirectPnLInput: frontmatterData.useDirectPnLInput,
-                directPnL: parseNumber(frontmatterData.directPnL),
-                tradeStatus: frontmatterData.tradeStatus,
-                contractSize: parseNumber(frontmatterData.contractSize),
-                tickSize: parseNumber(frontmatterData.tickSize),
-                tickValue: parseNumber(frontmatterData.tickValue),
-                dollarPerPoint: parseNumber(frontmatterData.dollarPerPoint),
-                lotSize: parseNumber(frontmatterData.lotSize),
-                pipValue: parseNumber(frontmatterData.pipValue),
-                pipSize: parseNumber(frontmatterData.pipSize),
-                forexPnlConversionRate: parseNumber(
-                  frontmatterData.forexPnlConversionRate
-                ),
-              };
-
-              const newPnL = calculatePnL(pnlData);
-              const newRMultiple = calculateRMultiple(pnlData);
-
-              const existingPnL = parseNumber(frontmatterData.pnl);
-              const existingRMultiple = parseNumber(frontmatterData.rMultiple);
-
-              if (existingPnL !== newPnL) {
-                frontmatterData.pnl = newPnL;
+              if (frontmatterData.tickSize !== specs.tickSize) {
+                frontmatterData.tickSize = specs.tickSize;
                 updated = true;
               }
-
-              if (existingRMultiple !== newRMultiple) {
-                frontmatterData.rMultiple = newRMultiple;
+              if (frontmatterData.tickValue !== specs.tickValue) {
+                frontmatterData.tickValue = specs.tickValue;
                 updated = true;
-              }
-
-              if (updated) {
-                const existingTradeId =
-                  typeof frontmatterData.tradeId === 'string' &&
-                  frontmatterData.tradeId.length > 0
-                    ? frontmatterData.tradeId
-                    : buildTradeIdentityFields(frontmatterRecord).tradeId;
-                const existingSchemaVersion = Number(
-                  frontmatterData.schemaVersion
-                );
-                const existingTradeRevision = this.getTradeRevisionValue(
-                  frontmatterData.tradeRevision
-                );
-
-                frontmatterData.tradeId = existingTradeId;
-                frontmatterData.schemaVersion = Number.isFinite(
-                  existingSchemaVersion
-                )
-                  ? Math.max(
-                      existingSchemaVersion,
-                      this.getTradeSchemaVersion()
-                    )
-                  : this.getTradeSchemaVersion();
-                frontmatterData.tradeRevision = existingTradeRevision
-                  ? existingTradeRevision + 1
-                  : 1;
               }
             }
-          );
+
+            if (normalizedAssetType === 'forex' && 'lotSize' in specs) {
+              if (frontmatterData.lotSize !== specs.lotSize) {
+                frontmatterData.lotSize = specs.lotSize;
+                updated = true;
+              }
+              if (frontmatterData.pipValue !== specs.pipValue) {
+                frontmatterData.pipValue = specs.pipValue;
+                updated = true;
+              }
+              if (frontmatterData.pipSize !== specs.pipSize) {
+                frontmatterData.pipSize = specs.pipSize;
+                updated = true;
+              }
+            }
+
+            if (normalizedAssetType === 'cfd' && 'contractSize' in specs) {
+              if (frontmatterData.contractSize !== specs.contractSize) {
+                frontmatterData.contractSize = specs.contractSize;
+                updated = true;
+              }
+            }
+
+            if (
+              typeof frontmatterData.canonicalTradeId === 'string' &&
+              frontmatterData.canonicalTradeId.trim()
+            ) {
+              return;
+            }
+
+            const isOpenTrade = isTradeOpenWithContext({
+              tradeStatus: frontmatterData.tradeStatus,
+              exitTime: frontmatterData.exitTime,
+              pnl: frontmatterData.pnl,
+              useDirectPnLInput: frontmatterData.useDirectPnLInput,
+              exits: frontmatterData.exits,
+              entries: frontmatterData.entries,
+            });
+
+            const normalizedExecution = normalizeTradeExecution(
+              frontmatterRecord,
+              {
+                deriveMissingExplicitness: true,
+              }
+            );
+
+            const entries: EntryTransaction[] =
+              normalizedExecution.entries.flatMap((entry) => {
+                const time = entry.time ?? normalizedExecution.firstEntryTime;
+                return entry.price !== null && entry.size !== null && time
+                  ? [
+                      {
+                        time,
+                        price: entry.price,
+                        size: entry.size,
+                        notional: entry.notional,
+                      },
+                    ]
+                  : [];
+              });
+
+            const exits: ExitTransaction[] = normalizedExecution.exits.flatMap(
+              (exit) => {
+                const time =
+                  exit.time ??
+                  normalizedExecution.lastExitTime ??
+                  normalizedExecution.firstEntryTime;
+                return exit.price !== null && exit.size !== null && time
+                  ? [
+                      {
+                        time,
+                        price: exit.price,
+                        size: exit.size,
+                        notional: exit.notional,
+                        ...(exit.hasExplicitPrice !== undefined
+                          ? { hasExplicitPrice: exit.hasExplicitPrice }
+                          : {}),
+                      },
+                    ]
+                  : [];
+              }
+            );
+
+            const dividends =
+              parseTradeDividendTransactions(frontmatterData.dividends, {
+                parseTime: (value) =>
+                  value ? new Date(safeString(value)) : new Date(),
+                filter: (dividend) => dividend.amount !== undefined,
+              })?.map((dividend) => ({
+                time: dividend.time,
+                amount: dividend.amount ?? 0,
+              })) || [];
+
+            const entryPrice =
+              normalizedExecution.weightedEntryPrice ??
+              normalizedExecution.entryPrice ??
+              undefined;
+            const exitPrice =
+              normalizedExecution.resolvedExitPrice ??
+              normalizedExecution.exitPrice ??
+              undefined;
+            const positionSize = normalizedExecution.positionSize ?? undefined;
+            const commission = parseNumber(frontmatterData.commission);
+            const fees = parseNumber(frontmatterData.fees);
+            const swap = parseNumber(frontmatterData.swap);
+            const rebate = parseNumber(frontmatterData.rebate);
+
+            const hasEntryExit =
+              entryPrice !== undefined &&
+              exitPrice !== undefined &&
+              positionSize !== undefined;
+            const hasEntriesExits = entries.length > 0 && exits.length > 0;
+            const hasOpenTradeRealizedCashflow =
+              isOpenTrade &&
+              hasRealizedPnLComponents({
+                tradeStatus:
+                  typeof frontmatterData.tradeStatus === 'string'
+                    ? frontmatterData.tradeStatus
+                    : undefined,
+                exits: exits.length > 0 ? exits : undefined,
+                dividends: dividends.length > 0 ? dividends : undefined,
+                commission,
+                fees,
+                swap,
+                rebate,
+                useDirectPnLInput: frontmatterData.useDirectPnLInput === true,
+                directPnL: parseNumber(frontmatterData.directPnL),
+              });
+
+            if (
+              !hasEntryExit &&
+              !hasEntriesExits &&
+              !hasOpenTradeRealizedCashflow
+            ) {
+              if (
+                isOpenTrade &&
+                (frontmatterData.pnl !== undefined ||
+                  frontmatterData.rMultiple !== undefined)
+              ) {
+                frontmatterData.pnl = undefined;
+                frontmatterData.rMultiple = undefined;
+                updated = true;
+              }
+              return;
+            }
+
+            if (isDirectPnLInputEnabled(frontmatterData.useDirectPnLInput)) {
+              return;
+            }
+
+            const direction = normalizeDirection(frontmatterData.direction);
+
+            if (!direction && assetTypeValue !== 'options') {
+              return;
+            }
+
+            const pnlData: Partial<TradeFormData> = {
+              entries: entries.length > 0 ? entries : undefined,
+              exits: exits.length > 0 ? exits : undefined,
+              dividends: dividends.length > 0 ? dividends : undefined,
+              entryTime:
+                normalizedExecution.firstEntryTime ??
+                (frontmatterData.entryTime
+                  ? new Date(frontmatterData.entryTime)
+                  : new Date()),
+              exitTime:
+                normalizedExecution.lastExitTime ??
+                (frontmatterData.exitTime
+                  ? new Date(frontmatterData.exitTime)
+                  : undefined),
+              entryPrice: entryPrice ?? 0,
+              exitPrice: exitPrice ?? 0,
+              positionSize: positionSize ?? 0,
+              direction: direction || '',
+              assetType: frontmatterData.assetType,
+              commission: parseNumber(frontmatterData.commission),
+              hasExplicitCommission:
+                typeof frontmatterData.hasExplicitCommission === 'boolean'
+                  ? frontmatterData.hasExplicitCommission
+                  : undefined,
+              commissionType: frontmatterData.commissionType,
+              fees: parseNumber(frontmatterData.fees),
+              swap: parseNumber(frontmatterData.swap),
+              rebate: parseNumber(frontmatterData.rebate),
+              stopLosses: parseStopLossTargets(frontmatterData.stopLosses),
+              riskAmount: parseNumber(frontmatterData.riskAmount),
+              useDirectPnLInput: frontmatterData.useDirectPnLInput,
+              directPnL: parseNumber(frontmatterData.directPnL),
+              tradeStatus: frontmatterData.tradeStatus,
+              contractSize: parseNumber(frontmatterData.contractSize),
+              tickSize: parseNumber(frontmatterData.tickSize),
+              tickValue: parseNumber(frontmatterData.tickValue),
+              dollarPerPoint: parseNumber(frontmatterData.dollarPerPoint),
+              lotSize: parseNumber(frontmatterData.lotSize),
+              pipValue: parseNumber(frontmatterData.pipValue),
+              pipSize: parseNumber(frontmatterData.pipSize),
+              forexPnlConversionRate: parseNumber(
+                frontmatterData.forexPnlConversionRate
+              ),
+            };
+
+            const newPnL = calculatePnL(pnlData);
+            const newRMultiple = calculateRMultiple(pnlData);
+
+            const existingPnL = parseNumber(frontmatterData.pnl);
+            const existingRMultiple = parseNumber(frontmatterData.rMultiple);
+
+            if (existingPnL !== newPnL) {
+              frontmatterData.pnl = newPnL;
+              updated = true;
+            }
+
+            if (existingRMultiple !== newRMultiple) {
+              frontmatterData.rMultiple = newRMultiple;
+              updated = true;
+            }
+
+            if (updated) {
+              const existingTradeId =
+                typeof frontmatterData.tradeId === 'string' &&
+                frontmatterData.tradeId.length > 0
+                  ? frontmatterData.tradeId
+                  : buildTradeIdentityFields(frontmatterRecord).tradeId;
+              const existingSchemaVersion = Number(
+                frontmatterData.schemaVersion
+              );
+              const existingTradeRevision = this.getTradeRevisionValue(
+                frontmatterData.tradeRevision
+              );
+
+              frontmatterData.tradeId = existingTradeId;
+              frontmatterData.schemaVersion = Number.isFinite(
+                existingSchemaVersion
+              )
+                ? Math.max(existingSchemaVersion, this.getTradeSchemaVersion())
+                : this.getTradeSchemaVersion();
+              frontmatterData.tradeRevision = existingTradeRevision
+                ? existingTradeRevision + 1
+                : 1;
+            }
+          });
           const reparsed = waitForMetadataReparse(this.app, file, 100, write);
           await write;
 
@@ -4460,7 +4247,6 @@ export class TradeService extends CustomDataService {
     }
 
     if (updatedCount > 0) {
-      
       await Promise.all(pendingReparses);
       const timestamp = Date.now();
 
@@ -4501,7 +4287,6 @@ export class TradeService extends CustomDataService {
     return updatedCount;
   }
 
-  
   public async createTrade(
     data: TradeData,
     options?: TradeCreateOptions
@@ -4694,16 +4479,27 @@ export class TradeService extends CustomDataService {
     options?: TradeCreateOptions
   ): Promise<string> {
     try {
+      const settings = this.plugin?.settings.trade;
       const plan = planTradeMutation({
         mode: 'create',
         data,
-        defaultRiskAmount: this.plugin?.settings.trade.defaultRiskAmount,
+        defaultRiskAmount:
+          getDefaultRiskMode(settings?.defaultRiskMode) === 'fixed'
+            ? settings?.defaultRiskAmount
+            : undefined,
       });
       data = plan.normalizedData;
       const noteKind = options?.noteKind ?? 'trade';
 
-      
-      
+      const breakEvenRangeAtClose = await resolveBreakEvenRangeForWrite({
+        closesTrade:
+          !plan.isOpen &&
+          data.tradeStatus !== 'CANCELLED' &&
+          data.tradeStatus !== 'PARTIALLY_CLOSED',
+        trade: data,
+        plugin: this.plugin,
+        batch: options?.commitEventBatch,
+      });
       const filePath = await this.getTradeFilePath(data, noteKind);
       const targetFolderPath = filePath.slice(0, filePath.lastIndexOf('/'));
       try {
@@ -4712,8 +4508,6 @@ export class TradeService extends CustomDataService {
         // intentional
       }
 
-      
-      
       const fileExists = await this.app.vault.adapter.exists(filePath);
       if (fileExists) {
         const existingFiles = await this.listFilesInFolder(targetFolderPath);
@@ -4726,26 +4520,22 @@ export class TradeService extends CustomDataService {
         throw new Error(`File already exists: ${filePath}`);
       }
 
-      
       const content = this.generateTradeContent(
         data,
         noteKind,
-        options?.applyLayoutNoteSections ?? true
+        options?.applyLayoutNoteSections ?? true,
+        breakEvenRangeAtClose
       );
 
-      
-      
       if (!this.recentlyCreatedFiles) {
         this.recentlyCreatedFiles = new Set<string>();
       }
       this.recentlyCreatedFiles.add(filePath);
 
-      
       window.setTimeout(() => {
         this.recentlyCreatedFiles?.delete(filePath);
       }, 10000);
 
-      
       const newFile = await this.app.vault.create(filePath, content);
       if (options?.creationBatch) {
         await options.creationBatch.registerCreatedFile(filePath);
@@ -4753,9 +4543,6 @@ export class TradeService extends CustomDataService {
         await forceMetadataCacheRefresh(this.app, newFile, 500);
       }
 
-      
-
-      
       if (options?.creationBatch) {
         await options.creationBatch.requestCacheInvalidation();
       } else {
@@ -4763,21 +4550,17 @@ export class TradeService extends CustomDataService {
       }
 
       const runPostCreateTasks = async () => {
-        
         if (
           this.plugin?.settings.trade.autoOpenCreatedTrades &&
           !options?.suppressAutoOpen
         ) {
-          
           if (this.plugin?.processorManager) {
-            await this.plugin.processorManager.getTradeNoteProcessor(); 
+            await this.plugin.processorManager.getTradeNoteProcessor();
           }
 
           try {
-            
             await this.plugin.openFile(filePath, true);
 
-            
             window.setTimeout(() => {
               Promise.resolve(
                 this.plugin?.tradeNoteProcessor?.renderActiveComponent()
@@ -4789,7 +4572,6 @@ export class TradeService extends CustomDataService {
               });
             }, 50);
           } catch (error) {
-            
             console.warn('Failed to auto-open created trade:', error);
           }
         }
@@ -4798,64 +4580,47 @@ export class TradeService extends CustomDataService {
         if (plugin?.settings.reviews?.globalAutoCreate === true) {
           const tradeDate = new Date(data.entryTime);
 
-          
           try {
-            
             if (plugin.drcService) {
-              
               const drcPath = plugin.drcService.getDRCNotePath(tradeDate);
 
-              
               const drcExists = await this.app.vault.adapter.exists(drcPath);
 
-              
               if (!drcExists) {
                 await plugin.drcService.createDRC(tradeDate);
               }
             }
           } catch (error) {
-            
             console.error('Failed to auto-create DRC for trade:', error);
           }
 
-          
           try {
-            
             if (plugin.weeklyReviewService) {
-              
               const weeklyReviewPath =
                 plugin.weeklyReviewService.getWeeklyReviewPath(tradeDate);
 
-              
               const weeklyReviewExists =
                 await this.app.vault.adapter.exists(weeklyReviewPath);
 
-              
               if (!weeklyReviewExists) {
                 await plugin.weeklyReviewService.createWeeklyReview(tradeDate);
               }
             }
           } catch (error) {
-            
             console.error(
               'Failed to auto-create Weekly Review for trade:',
               error
             );
           }
 
-          
           try {
-            
             if (plugin.monthlyReviewService) {
-              
               const monthlyReviewPath =
                 plugin.monthlyReviewService.getMonthlyReviewPath(tradeDate);
 
-              
               const monthlyReviewExists =
                 await this.app.vault.adapter.exists(monthlyReviewPath);
 
-              
               if (!monthlyReviewExists) {
                 await plugin.monthlyReviewService.createMonthlyReview(
                   tradeDate
@@ -4863,28 +4628,22 @@ export class TradeService extends CustomDataService {
               }
             }
           } catch (error) {
-            
             console.error(
               'Failed to auto-create Monthly Review for trade:',
               error
             );
           }
 
-          
           try {
-            
             if (plugin.quarterlyReviewService) {
-              
               const quarterlyReviewPath =
                 await plugin.quarterlyReviewService.getQuarterlyReviewPath(
                   tradeDate
                 );
 
-              
               const quarterlyReviewExists =
                 await this.app.vault.adapter.exists(quarterlyReviewPath);
 
-              
               if (!quarterlyReviewExists) {
                 await plugin.quarterlyReviewService.createQuarterlyReview(
                   tradeDate
@@ -4892,33 +4651,26 @@ export class TradeService extends CustomDataService {
               }
             }
           } catch (error) {
-            
             console.error(
               'Failed to auto-create Quarterly Review for trade:',
               error
             );
           }
 
-          
           try {
-            
             const yearlyReviewService =
               await plugin.serviceManager.getYearlyReviewService();
 
-            
             const yearlyReviewPath =
               await yearlyReviewService.getYearlyReviewPath(tradeDate);
 
-            
             const yearlyReviewExists =
               await this.app.vault.adapter.exists(yearlyReviewPath);
 
-            
             if (!yearlyReviewExists) {
               await yearlyReviewService.createYearlyReview(tradeDate);
             }
           } catch (error) {
-            
             console.error(
               'Failed to auto-create Yearly Review for trade:',
               error
@@ -4951,7 +4703,6 @@ export class TradeService extends CustomDataService {
     }
   }
 
-  
   public async getTrades(
     startDate: Date,
     endDate: Date,
@@ -4965,7 +4716,6 @@ export class TradeService extends CustomDataService {
       };
     }
   ): Promise<TFile[]> {
-    
     const plugin = this.plugin;
     const tradingStartDate = plugin
       ? getTradingDay(startDate, plugin)
@@ -5018,9 +4768,6 @@ export class TradeService extends CustomDataService {
         return false;
       }
 
-      
-      
-      
       const snapshotCaptureTime = safeParseDateValue(
         frontmatter.unrealizedPriceSnapshotTime
       );
@@ -5034,7 +4781,6 @@ export class TradeService extends CustomDataService {
       );
     };
 
-    
     tradingEndDate.setHours(23, 59, 59, 999);
     const isTradingDayInRange = (tradingDay: Date): boolean =>
       tradingDay >= tradingStartDate && tradingDay <= tradingEndDate;
@@ -5067,7 +4813,6 @@ export class TradeService extends CustomDataService {
         isSnapshotCaptureInRange(frontmatter, tradeForAnalytics)
       );
     };
-    
     const rangeKey = JSON.stringify([
       tradingStartDate.getTime(),
       tradingEndDate.getTime(),
@@ -5077,15 +4822,11 @@ export class TradeService extends CustomDataService {
       plugin?.settings?.trade?.tradingDayCutoffTime ?? null,
       this.folderPathService.journalFolderPath,
     ]);
-    
-    
     const isTradeInRange = (
       file: TFile,
       frontmatter: Record<string, unknown> | null | undefined
     ): boolean => {
       if (!frontmatter) return false;
-      
-      
       let results = this.tradeRangeResults.get(frontmatter);
       const known = results?.get(rangeKey);
       if (known?.path === file.path) return known.inRange;
@@ -5103,7 +4844,6 @@ export class TradeService extends CustomDataService {
     const cachedFrontmatter = (file: TFile) =>
       this.app.metadataCache.getFileCache(file)?.frontmatter;
 
-    
     const recentMatchingFiles: TFile[] = [];
     if (this.recentlyCreatedFiles && this.recentlyCreatedFiles.size > 0) {
       for (const recentPath of this.recentlyCreatedFiles) {
@@ -5133,21 +4873,14 @@ export class TradeService extends CustomDataService {
       this.canUseTradeIndexes() &&
       (indexReady || indexDirty);
 
-    
     if (canUseIndex) {
       try {
-        
         const indexResults = this.queryIndex('trades', {}, {});
 
         if (indexReady) {
-          
-          
           const indexedFiles: TFile[] = [];
-          
           const slicer = createTimeSlicer();
           for (const entry of indexResults) {
-            
-            
             const pause = slicer.maybeYield();
             if (pause) await pause;
             if (fileErrorPaths.has(entry.file.path)) continue;
@@ -5166,9 +4899,6 @@ export class TradeService extends CustomDataService {
             }
           }
 
-          
-          
-          
           const indexedPaths = new Set(indexedFiles.map((file) => file.path));
           return [
             ...indexedFiles,
@@ -5181,16 +4911,9 @@ export class TradeService extends CustomDataService {
         if (options?.diagnostics?.mode !== 'silent') {
           console.warn('Error using index for date range query:', error);
         }
-        
       }
     }
 
-    
-
-    
-    
-
-    
     const allMarkdownFiles = this.getTrackedMarkdownFiles();
     const allFiles = allMarkdownFiles.filter(
       (file) =>
@@ -5198,8 +4921,6 @@ export class TradeService extends CustomDataService {
         this.folderPathService.isJournalPath(file.path)
     );
 
-    
-    
     const allFilePaths = new Set(allFiles.map((file) => file.path));
     for (const recentFile of recentMatchingFiles) {
       if (!allFilePaths.has(recentFile.path)) {
@@ -5208,14 +4929,11 @@ export class TradeService extends CustomDataService {
       }
     }
 
-    
     const matchingFiles: TFile[] = [];
     const slicer = createTimeSlicer();
 
     for (const file of allFiles) {
       if (fileErrorPaths.has(file.path)) continue;
-      
-      
       const pause = slicer.maybeYield();
       if (pause) await pause;
       try {
@@ -5235,7 +4953,6 @@ export class TradeService extends CustomDataService {
     return matchingFiles;
   }
 
-  
   public async readTradeContent(file: TFile): Promise<string> {
     return this.app.vault.read(file);
   }
@@ -5251,15 +4968,12 @@ export class TradeService extends CustomDataService {
     );
   }
 
-  
-
   public async extractTradeData(
     file: TFile,
     frontmatterOverride?: Record<string, unknown>,
     contentOverride?: string
   ): Promise<Record<string, unknown> | null> {
     try {
-      
       const cachedFrontmatter =
         this.app.metadataCache.getFileCache(file)?.frontmatter;
       const cachedFrontmatterRecord =
@@ -5273,7 +4987,6 @@ export class TradeService extends CustomDataService {
         this.folderPathService.isJournalPath(file.path) &&
         isTradeIdentityEligibleNote(frontmatter, file.path);
 
-      
       if (
         !frontmatter ||
         (frontmatter.type !== 'trade' &&
@@ -5285,7 +4998,6 @@ export class TradeService extends CustomDataService {
         return null;
       }
 
-      
       const isExtractTradeOpen = isTradeOpenWithContext({
         tradeStatus:
           typeof frontmatter.tradeStatus === 'string'
@@ -5385,7 +5097,6 @@ export class TradeService extends CustomDataService {
         frontmatter.tradeReview
       );
 
-      
       return {
         path: file.path,
         tradeId: getTradeIdValue(frontmatter.tradeId),
@@ -5493,9 +5204,6 @@ export class TradeService extends CustomDataService {
           typeof frontmatter.instrument === 'string'
             ? frontmatter.instrument
             : 'Unknown',
-        
-        
-        
         direction:
           typeof frontmatter.direction === 'string'
             ? frontmatter.direction
@@ -5575,8 +5283,6 @@ export class TradeService extends CustomDataService {
           frontmatter.mfePrice != null && frontmatter.mfePrice !== ''
             ? this.parseFiniteNumber(frontmatter.mfePrice)
             : undefined,
-        
-        
         unrealizedPriceSnapshot:
           !areSnapshotKeysClaimedByCustomFields(
             this.plugin?.customFieldsService?.getFields()
@@ -5600,7 +5306,6 @@ export class TradeService extends CustomDataService {
           ? null
           : (extractedExitTime ?? extractedEntryTime ?? new Date()),
 
-        
         entries: normalizedExecution.entries.map((entry) => ({
           time: entry.time,
           price: entry.price ?? 0,
@@ -5623,8 +5328,6 @@ export class TradeService extends CustomDataService {
           })) || [],
         idealExits,
 
-        
-        
         setup: normalizeTradeJournalSelection(frontmatter.setup, 'setup'),
 
         mistake: normalizeTradeJournalSelection(frontmatter.mistake, 'mistake'),
@@ -5701,6 +5404,8 @@ export class TradeService extends CustomDataService {
           typeof frontmatter.reviewedAt === 'string'
             ? frontmatter.reviewedAt
             : undefined,
+        reviewSkipped:
+          readTradeReviewState(frontmatter) === 'skipped' ? true : undefined,
         tradeRating: parseTradeRating(frontmatter.tradeRating),
         currency:
           typeof frontmatter.currency === 'string'
@@ -5799,75 +5504,6 @@ export class TradeService extends CustomDataService {
     );
   }
 
-  
-  public async updateLossReview(
-    filePath: string,
-    lossReviewData: LossReviewData,
-    source: string = 'unknown'
-  ): Promise<void> {
-    try {
-      
-      const file = this.app.vault.getAbstractFileByPath(filePath);
-      if (!file || !(file instanceof TFile)) {
-        throw new Error(`Invalid file path: ${filePath}`);
-      }
-
-      let shouldPublishCommittedChange = false;
-
-      await this.app.fileManager.processFrontMatter(file, (frontmatter) => {
-        if (!isRecord(frontmatter)) return;
-        const frontmatterRecord = frontmatter;
-        if (isTradeIdentityEligibleNote(frontmatterRecord, file.path)) {
-          const existingIdentity = getTradeIdentityFields(frontmatterRecord);
-          const tradeId =
-            existingIdentity.tradeId ??
-            buildTradeIdentityFields(frontmatterRecord).tradeId;
-          const schemaVersion = Math.max(
-            existingIdentity.schemaVersion ?? 0,
-            this.getTradeSchemaVersion()
-          );
-          const tradeRevision = this.tradeReadModel.getNextRevision(
-            tradeId,
-            this.getTradeRevisionValue(frontmatterRecord.tradeRevision) ?? 0
-          );
-
-          frontmatterRecord.tradeId = tradeId;
-          frontmatterRecord.schemaVersion = schemaVersion;
-          frontmatterRecord.tradeRevision = tradeRevision;
-          shouldPublishCommittedChange = true;
-        }
-
-        
-        frontmatterRecord.lossReview = lossReviewData;
-      });
-
-      
-      await forceMetadataCacheRefresh(this.app, file);
-      if (shouldPublishCommittedChange) {
-        await this.publishCanonicalTradeCommit(filePath, 'updated', {
-          suppressLegacyTradeChanged: true,
-        });
-      }
-
-      
-      if (source !== 'user-input') {
-        
-        
-        eventBus.publish('trade:changed', {
-          action: 'loss-review-updated',
-          filePaths: [filePath],
-        });
-      }
-    } catch (error) {
-      console.error(
-        `[TradeService] Error updating loss review for ${filePath}:`,
-        error
-      );
-      throw error;
-    }
-  }
-
-  
   public async updateTradeReview(
     filePath: string,
     tradeReviewData: TradeReviewData,
@@ -5890,7 +5526,7 @@ export class TradeService extends CustomDataService {
 
       let shouldPublishCommittedChange = false;
 
-      await this.app.fileManager.processFrontMatter(file, (frontmatter) => {
+      await processFrontmatter(this.app, file, (frontmatter) => {
         if (!isRecord(frontmatter)) return;
         const frontmatterRecord = frontmatter;
         if (isTradeIdentityEligibleNote(frontmatterRecord, file.path)) {
@@ -6007,7 +5643,6 @@ export class TradeService extends CustomDataService {
     await this.waitForTradeIndexReady();
   }
 
-  
   public async migrateScalarStopLossFrontmatter(): Promise<{
     migrated: number;
     failed: number;
@@ -6018,8 +5653,6 @@ export class TradeService extends CustomDataService {
     let failed = 0;
 
     for (const file of this.app.vault.getMarkdownFiles()) {
-      
-      
       let frontmatter: unknown =
         this.app.metadataCache.getFileCache(file)?.frontmatter;
       if (!frontmatter) {
@@ -6047,7 +5680,8 @@ export class TradeService extends CustomDataService {
       }
 
       try {
-        await this.app.fileManager.processFrontMatter(
+        await processFrontmatter(
+          this.app,
           file,
           (fm: Record<string, unknown>) => {
             if (!Object.prototype.hasOwnProperty.call(fm, 'stopLoss')) return;
@@ -6165,7 +5799,7 @@ export class TradeService extends CustomDataService {
           await replaceFileContent(this.app, file, nextContent);
         }
         if (tradeReview || legacyLossReview) {
-          await this.app.fileManager.processFrontMatter(file, (fm) => {
+          await processFrontmatter(this.app, file, (fm) => {
             if (isRecord(fm)) {
               const currentLossReview = isRecord(fm.lossReview)
                 ? fm.lossReview
@@ -6276,11 +5910,6 @@ export class TradeService extends CustomDataService {
         if (!review || Object.keys(review.sections).length === 0) continue;
         scannedTrades++;
 
-        
-        
-        
-        
-        
         if (
           !plan.hasPersistedQuestionSource &&
           !Object.keys(review.sections).some(isLegacyOnlyTradeReviewQuestionId)
@@ -6352,10 +5981,6 @@ export class TradeService extends CustomDataService {
 
     const reviewV2Settings = plugin.settings.reviewV2;
     const templateSettings = plugin.settings.templates;
-    
-    
-    
-    
     const legacyQuestionsInUse =
       legacyReviewedTrades > 0 || plan.hasPersistedQuestionSource;
     if (
@@ -6421,7 +6046,6 @@ export class TradeService extends CustomDataService {
     };
   }
 
-  
   public async updateTradeReviewStatus(
     filePath: string,
     reviewed: boolean,
@@ -6430,7 +6054,6 @@ export class TradeService extends CustomDataService {
   ): Promise<void> {
     try {
       await this.runTradeReviewWrite(filePath, async () => {
-        
         const file = this.app.vault.getAbstractFileByPath(filePath);
         if (!file || !(file instanceof TFile)) {
           throw new Error(`Invalid file path: ${filePath}`);
@@ -6438,7 +6061,7 @@ export class TradeService extends CustomDataService {
 
         let shouldPublishCommittedChange = false;
 
-        await this.app.fileManager.processFrontMatter(file, (frontmatter) => {
+        await processFrontmatter(this.app, file, (frontmatter) => {
           if (!isRecord(frontmatter)) return;
           const frontmatterRecord = frontmatter;
           const before = { ...frontmatterRecord };
@@ -6471,7 +6094,6 @@ export class TradeService extends CustomDataService {
           announceInPlaceWrite(filePath, before, frontmatterRecord);
         });
 
-        
         await forceMetadataCacheRefresh(this.app, file);
         if (shouldPublishCommittedChange) {
           await this.publishCanonicalTradeCommit(filePath, 'updated', {
@@ -6479,7 +6101,6 @@ export class TradeService extends CustomDataService {
           });
         }
 
-        
         eventBus.publish('trade:changed', {
           action: 'review-status-updated',
           filePaths: [filePath],
@@ -6543,7 +6164,7 @@ export class TradeService extends CustomDataService {
       }
 
       try {
-        await this.app.fileManager.processFrontMatter(file, (current) => {
+        await processFrontmatter(this.app, file, (current) => {
           if (!isRecord(current)) return;
           backfillCanonicalExecutionFrontmatter(current);
         });
@@ -6579,7 +6200,6 @@ export class TradeService extends CustomDataService {
     return result;
   }
 
-  
   public feedsTradeData(
     path: string,
     frontmatter: Record<string, unknown> | undefined
@@ -6587,7 +6207,6 @@ export class TradeService extends CustomDataService {
     return isTradeIndexEligible({ path }, frontmatter, this.folderPathService);
   }
 
-  
   public feedsMissedTradeData(
     path: string,
     frontmatter: Record<string, unknown> | undefined
@@ -6595,7 +6214,6 @@ export class TradeService extends CustomDataService {
     return isMissedTradeNote({ path }, frontmatter, this.folderPathService);
   }
 
-  
   protected override cachedQueriesDependingOn(
     path: string,
     frontmatter: FrontMatterCache | undefined
@@ -6603,28 +6221,18 @@ export class TradeService extends CustomDataService {
     return this.feedsTradeData(path, frontmatter) ? 'all' : null;
   }
 
-  
   private async getTradeFiles(allMarkdownFiles?: TFile[]): Promise<TFile[]> {
-    
     const allFiles = allMarkdownFiles || this.getTrackedMarkdownFiles();
 
-    
-    
     const journalFiles = allFiles.filter((file) =>
       this.folderPathService.isJournalPath(file.path)
     );
 
-    
-    
-    
-    
     const existingFiles = journalFiles.filter(
       (file) => this.app.vault.getAbstractFileByPath(file.path) !== null
     );
 
-    
     const tradeFiles = existingFiles.filter((file) => {
-      
       const cachedFrontmatter =
         this.app.metadataCache.getFileCache(file)?.frontmatter;
       const frontmatter =
@@ -6633,20 +6241,20 @@ export class TradeService extends CustomDataService {
           : null;
 
       if (!frontmatter) {
-        
-        const isTradePath = file.path.includes(`/${this.tradesFolder}/`);
-        if (isTradePath) {
-          return true;
-        }
+        return (
+          file.path.includes(`/${this.tradesFolder}/`) &&
+          !isPlanNoteFileName(file.path)
+        );
+      }
+
+      if (
+        frontmatter.isMissedTrade ||
+        frontmatter.type === 'missed-trade' ||
+        frontmatter.type === 'planned-trade'
+      ) {
         return false;
       }
 
-      
-      if (frontmatter?.isMissedTrade || frontmatter?.type === 'missed-trade') {
-        return false;
-      }
-
-      
       if (
         frontmatter?.type === 'trade' ||
         frontmatter?.type === 'backtest-trade'
@@ -6654,7 +6262,6 @@ export class TradeService extends CustomDataService {
         return true;
       }
 
-      
       const isTradePath = file.path.includes(`/${this.tradesFolder}/`);
       if (isTradePath) {
         return true;
@@ -6666,41 +6273,14 @@ export class TradeService extends CustomDataService {
     return tradeFiles;
   }
 
-  
   public sanitizeTickerForFilename(ticker: string): string {
     return sanitizeTradeSymbolForFilename(ticker);
   }
 
-  
   public getWeekOfMonth(date: Date): string {
-    
     return getISOWeekString(date);
   }
 
-  
-  public async getTradePathComponents(date: Date): Promise<{
-    year: string;
-    month: string;
-    weekOfMonth: string;
-    formattedDate: string;
-  }> {
-    const year = date.getFullYear().toString();
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const weekOfMonth = getISOWeekString(date);
-
-    
-    const dateFormat = this.plugin?.settings.trade.dateFormat || 'DDMMYY';
-    const formattedDate = this.formatDateForFilename(date, dateFormat);
-
-    return {
-      year,
-      month,
-      weekOfMonth,
-      formattedDate,
-    };
-  }
-
-  
   private getTradeFilePath(
     data: TradeData,
     noteKind: TradeNoteKind = 'trade'
@@ -6718,7 +6298,6 @@ export class TradeService extends CustomDataService {
     );
   }
 
-  
   private async generateTradePathForKind(
     noteKind: TradeNoteKind,
     ticker: string,
@@ -6736,7 +6315,6 @@ export class TradeService extends CustomDataService {
     return this.generateNewTradePath(ticker, date);
   }
 
-  
   public async generateNewTradePath(
     ticker: string,
     date: Date
@@ -6760,27 +6338,20 @@ export class TradeService extends CustomDataService {
     });
   }
 
-  
   public async getTradeNumberForDay(
     ticker: string,
     date: Date
   ): Promise<number> {
-    
     const targetFolder = this.getTargetFolderPath(date);
 
-    
     const files = await this.listFilesInFolder(targetFolder);
 
-    
-    
-    
     const escapedTicker = ticker.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const datePattern = getTradeFilenameDateTokens(date).join('|');
     const pattern = new RegExp(
       `^${escapedTicker}-(?:${datePattern})-T(\\d+)\\.md$`
     );
 
-    
     let maxTradeNumber = 0;
     for (const file of files) {
       const filename = file.split('/').pop() || '';
@@ -6795,23 +6366,19 @@ export class TradeService extends CustomDataService {
     return nextTradeNumber;
   }
 
-  
   private async listFilesInFolder(folderPath: string): Promise<string[]> {
     try {
-      
       const exists = await this.app.vault.adapter.exists(folderPath);
       if (!exists) {
-        
         try {
           await this.app.vault.adapter.mkdir(folderPath);
-          return []; 
+          return [];
         } catch (createError) {
           console.warn(`Error creating folder ${folderPath}:`, createError);
           return [];
         }
       }
 
-      
       const files = await this.app.vault.adapter.list(folderPath);
       return files.files || [];
     } catch (error) {
@@ -6820,9 +6387,7 @@ export class TradeService extends CustomDataService {
     }
   }
 
-  
   private async ensureDirectoryExists(path: string): Promise<void> {
-    
     const normalized = normalizePath(path);
     const parts = normalized.split('/');
     let currentPath = '';
@@ -6835,19 +6400,14 @@ export class TradeService extends CustomDataService {
         try {
           await this.app.vault.createFolder(currentPath);
         } catch (error: unknown) {
-          
-          
           if (!this.app.vault.getAbstractFileByPath(currentPath)) {
-            
             throw error;
           }
-          
         }
       }
     }
   }
 
-  
   public getTargetFolderPath(date: Date): string {
     return buildTradeDirectoryPath(
       this.folderPathService,
@@ -6856,7 +6416,6 @@ export class TradeService extends CustomDataService {
     );
   }
 
-  
   public async deleteImage(imagePath: string): Promise<boolean> {
     try {
       const normalizedPath = normalizePath(imagePath);
@@ -6866,11 +6425,9 @@ export class TradeService extends CustomDataService {
         await this.app.vault.adapter.remove(normalizedPath);
         return true;
       } else {
-        
         return false;
       }
     } catch (error) {
-      
       if (getErrorCode(error) === 'ENOENT') {
         return false;
       }
@@ -6879,31 +6436,25 @@ export class TradeService extends CustomDataService {
     }
   }
 
-  
   public async deleteEmptyFolder(folderPath: string): Promise<boolean> {
     try {
       const normalizedPath = normalizePath(folderPath);
       const exists = await this.app.vault.adapter.exists(normalizedPath);
 
       if (!exists) {
-        
         return false;
       }
 
-      
       const { files = [], folders = [] } =
         await this.app.vault.adapter.list(normalizedPath);
 
-      
       if (files.length === 0 && folders.length === 0) {
         await this.app.vault.adapter.rmdir(normalizedPath, false);
         return true;
       } else {
-        
         return false;
       }
     } catch (error) {
-      
       if (getErrorCode(error) === 'ENOENT') {
         return false;
       }
@@ -6912,21 +6463,19 @@ export class TradeService extends CustomDataService {
     }
   }
 
-  
   public formatDateForFilename(date: Date, format: string): string {
     return formatTradeDateForFilename(date, format);
   }
 
-  
   private generateTradeContent(
     data: TradeData,
     noteKind: TradeNoteKind,
-    applyLayoutNoteSections: boolean
+    applyLayoutNoteSections: boolean,
+    breakEvenRangeAtClose?: BreakEvenRangeAtClose
   ): string {
     const plan = planTradeMutation({
       mode: 'create',
       data,
-      defaultRiskAmount: this.plugin?.settings.trade.defaultRiskAmount,
     });
     const normalizedData = plan.normalizedData;
     const identityFields = buildTradeIdentityFields(normalizedData);
@@ -6952,6 +6501,7 @@ export class TradeService extends CustomDataService {
         noteKind,
       }
     );
+    frontmatterData.breakEvenRangeAtClose = breakEvenRangeAtClose;
     const frontmatterYAML = serializeTradeFrontmatter(frontmatterData, {
       arrayStyle: 'block',
       scalarStyle: 'minimal',
@@ -6981,7 +6531,6 @@ export class TradeService extends CustomDataService {
     });
   }
 
-  
   public async handleTradeDeletion(
     filePath: string,
     deletedFile?: TFile,
@@ -6997,9 +6546,6 @@ export class TradeService extends CustomDataService {
         this.discardCreatedTradeState(normalizedPath);
         return;
       }
-
-      
-      
 
       const deletedEntry = this.tradeReadModel.getEntryForPath(filePath);
       const indexedProjection = this.projectionIdentityByPath.get(filePath);
@@ -7088,8 +6634,6 @@ export class TradeService extends CustomDataService {
       if (tradeImportId && tradeImportVersion !== undefined) {
         try {
           const plugin = getPluginInstance();
-          
-          
           if (
             plugin &&
             !isServerDeletedTradeProjection(plugin, tradeImportId)
@@ -7138,9 +6682,7 @@ export class TradeService extends CustomDataService {
                 tradeImportVersion,
                 filePath,
                 canonicalProjectionGeneration
-              ).catch(() => {
-                // intentional
-              });
+              ).catch(() => {});
             }
           }
         } catch {
@@ -7148,14 +6690,8 @@ export class TradeService extends CustomDataService {
         }
       }
 
-      
       await this.clearCache();
 
-      
-      
-      
-      
-      
       eventBus.publish('trade:changed', {
         action: 'deleted',
         filePaths: [filePath],

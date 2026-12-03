@@ -15,8 +15,7 @@ const es: Lang = {
   'tradelog.export.mobile':
     'En móviles, el archivo se guarda en la raíz de la bóveda.',
   'tradelog.export.saved': 'Exportación guardada en la bóveda: {filename}',
-  'tradelog.export.failed':
-    'No se pudieron exportar las operaciones. Inténtalo de nuevo.',
+  'tradelog.export.failed': 'No se pudieron exportar las operaciones.',
   'tradelog.export.empty':
     'No hay operaciones coincidentes o columnas de datos visibles para exportar.',
   'tradelog.export.guide':
@@ -35,6 +34,11 @@ const es: Lang = {
   'trade-import.recovery.bybit-header.message':
     'El encabezado seleccionado no coincide con el historial de operaciones de Bybit. Revisa la fila de encabezados o exporta operaciones con precios y cantidades ejecutados, no solo precios de órdenes. Para asignar otro formato, elige explícitamente {manualSource}.',
   'update.installed.title': 'Novedades',
+  'settings.general.announcements': 'Mostrar anuncios',
+  'settings.general.announcements-desc':
+    'Noticias ocasionales de Journalit, como ofertas y nuevas funciones, en una pequeña tarjeta. Si está desactivado, Journalit no descarga anuncios.',
+  'announcements.card.aria-label': 'Anuncio de Journalit',
+  'announcements.card.hide': 'Ocultar este anuncio',
   'settings.general.available-update-notifications':
     'Mostrar recordatorios de actualización',
   'settings.general.available-update-notifications-desc':
@@ -76,19 +80,9 @@ const es: Lang = {
   'account.prop-challenge.rule.comparison': 'Comparación',
   'templateEditor.widget.session-log.hide-empty-outside':
     'Ocultar el registro fuera de sesión cuando esté vacío',
-  'templateEditor.widget.key-levels.groups': 'Grupos',
-  'templateEditor.widget.key-levels.add-group': 'Añadir grupo',
-  'templateEditor.widget.key-levels.group-placeholder':
-    'Nombre del grupo, p. ej. NQ',
-  'templateEditor.widget.key-levels.group-name': 'Nombre del grupo',
-  'templateEditor.widget.key-levels.remove-group': 'Eliminar grupo',
   'templateEditor.widget.key-levels.inherited': 'Niveles semanales y mensuales',
   'templateEditor.widget.key-levels.inherited-show': 'Mostrar',
   'templateEditor.widget.key-levels.inherited-hide': 'Ocultar',
-  'templateEditor.widget.key-levels.inherits-from': 'Hereda de',
-  'templateEditor.widget.key-levels.inherits-weekly': 'Semanal: {groups}',
-  'templateEditor.widget.key-levels.inherits-monthly': 'Mensual: {groups}',
-  'templateEditor.widget.key-levels.no-widget': 'sin widget de niveles clave',
   'account.profiles.correction-title': 'Corrección del catálogo',
   'account.profiles.correction-source': 'Fuente de las reglas',
   'account.profiles.correction-period': 'Historial afectado',
@@ -197,6 +191,40 @@ const es: Lang = {
     'Máxima pérdida abierta vs P&L final por operación',
   'widget.maeScatter.empty':
     'No hay operaciones cerradas con MAE disponible en esta unidad.',
+  'widget.mfeBars.name': 'MFE dejado sobre la mesa',
+  'widget.mfeBars.description':
+    'Cuánto del mejor beneficio abierto de cada operación se conservó',
+  'widget.mfeBars.empty': 'Aún no hay suficientes operaciones con MFE',
+  'widget.idealExitBars.name': 'Salida ideal dejada sobre la mesa',
+  'widget.idealExitBars.description':
+    'Cuánto de la salida ideal de cada operación se conservó',
+  'widget.idealExitBars.empty':
+    'Aún no hay suficientes operaciones con salida ideal',
+  'widget.leftOnTable.realized': 'Realizado',
+  'widget.leftOnTable.left': 'Dejado sobre la mesa',
+  'widget.leftOnTable.reference.mfe': 'MFE {amount}',
+  'widget.leftOnTable.reference.ideal': 'Salida ideal {amount}',
+  'widget.leftOnTable.loss.mfe': 'Estuvo en ganancia, cerró con pérdida',
+  'widget.leftOnTable.loss.ideal':
+    'La salida ideal era ganadora, cerró con pérdida',
+  'widget.leftOnTable.beat': 'Superado por {amount}',
+  'widget.leftOnTable.kept': 'Conservó {percent}, dejó {amount}',
+  'widget.setupExitBars.name': 'Dejado sobre la mesa por setup',
+  'widget.setupExitBars.description':
+    'Lo que cada setup dejó sobre la mesa y cuántas veces saliste antes de tiempo.',
+  'widget.setupExitBars.empty':
+    'Se necesitan {count} operaciones con setup y MFE',
+  'widget.setupExits.left': 'Dejado sobre la mesa {amount}',
+  'widget.setupExits.mfe': 'MFE',
+  'widget.setupExits.ideal': 'Salida ideal',
+  'widget.setupExits.shown': '{shown} de {total} setups',
+  'widget.setupExits.trades': 'Operaciones: {count}',
+  'widget.setupExits.ideal-coverage':
+    'Salida ideal en {count} de {total} operaciones',
+  'widget.setupExits.early': 'Salidas tempranas {percent} ({early} de {total})',
+  'widget.setupExits.no-ideal': 'Sin datos de salida ideal',
+  'widget.setupExits.no-mfe': 'Sin datos de MFE',
+  'widget.setupExits.kept': '{percent} del MFE conservado',
 
   'trade-sync.tradovate.status.connecting': 'Conectando',
   'trade-sync.tradovate.status.setup-required':
@@ -477,16 +505,15 @@ const es: Lang = {
   
   
   'form.import-shortcut.open': 'Abrir importación de operaciones',
-  'form.manual-import-nudge.title.one':
-    'Consejo: has añadido {count} operación a mano',
+  'form.manual-import-nudge.title.one': 'Has escrito {count} operación a mano',
   'form.manual-import-nudge.title.few':
-    'Consejo: has añadido {count} operaciones a mano',
+    'Has escrito {count} operaciones a mano',
   'form.manual-import-nudge.title.many':
-    'Consejo: has añadido {count} operaciones a mano',
+    'Has escrito {count} operaciones a mano',
   'form.manual-import-nudge.title.other':
-    'Consejo: has añadido {count} operaciones a mano',
+    'Has escrito {count} operaciones a mano',
   'form.manual-import-nudge.body':
-    'La importación de operaciones puede traer tu historial del bróker o de una hoja de cálculo de una sola vez, en lugar de una operación cada vez.',
+    'Impórtalas desde tu bróker o desde una hoja de cálculo. Previsualiza tus operaciones gratis antes de decidir.',
   'form.manual-import-nudge.cta': 'Ver mis operaciones',
   'form.manual-import-nudge.dismiss': 'Ahora no',
   'form.layout.customize': 'Personalizar formulario',
@@ -536,6 +563,9 @@ const es: Lang = {
     'Campo de mercado para operaciones de acciones y cripto.',
   'form.layout.item.direct-pnl-toggle-desc':
     'Cambiar una operación concreta a introducir el P&L total en lugar de los precios de salida.',
+  'form.layout.item.trade-status': 'Estado abierto/cerrado',
+  'form.layout.item.trade-status-desc':
+    'Marca una operación registrada por resultado como aún abierta. Si se oculta, las operaciones se guardan como cerradas.',
   'form.layout.manual-fx-rate': 'Anulación del tipo de cambio',
   'form.layout.result-r': 'Resultado en R',
   'form.layout.mae-mfe-entry': 'MAE / MFE introducido como',
@@ -579,11 +609,28 @@ const es: Lang = {
     'El tamaño del take profit debe ser mayor que 0.',
   'trade.validation.take-profit-total-size-range':
     'Los tamaños de take profit no pueden superar el tamaño de la posición.',
+  'form.risk.unit': 'Unidad del importe de riesgo',
+  'form.risk.amount-percent': 'Importe de riesgo (porcentaje)',
+  'form.risk.based-on': 'Base del riesgo',
+  'form.risk.choose-account-balance': 'Elegir saldo de cuenta',
+  'form.risk.choose-balance': 'Elige un saldo para calcular el riesgo.',
+  'form.risk.select-account': 'Selecciona una cuenta para calcular el riesgo.',
+  'form.risk.loading-balances': 'Cargando saldos de cuentas…',
+  'form.risk.balance-unavailable':
+    'Esta cuenta no tiene un saldo positivo para calcular el riesgo.',
+  'form.risk.currency-mismatch': 'Usa un saldo en la moneda de la operación.',
+  'form.risk.invalid-amount':
+    'Introduce un porcentaje que dé un importe de riesgo válido.',
+  'form.risk.one-risk-amount': 'Un solo importe de riesgo para la operación.',
+  'form.risk.account-balance': 'Saldo de la cuenta: {balance}',
   'form.field.risk-amount': 'Monto en Riesgo',
   'form.field.profit-loss': 'Ganancia/Pérdida',
   'form.field.total-pnl': 'P&L de la operación',
   'form.field.total-pnl-r': 'P&L de la operación (R)',
   'form.field.direct-pnl-r-placeholder': 'p. ej. 2 o -1',
+  'form.field.trade-status': 'Estado',
+  'form.field.trade-status.closed': 'Cerrada',
+  'form.field.trade-status.open': 'Abierta',
   'form.field.mae-placeholder-r': 'Drawdown máximo en R',
   'form.field.mfe-placeholder-r': 'Ganancia máxima en R',
   'form.r-entry.one-r': '1R equivale a {amount}',
@@ -798,7 +845,7 @@ const es: Lang = {
 
   
   'tradelog.settings.modal.unsaved-changes.body1':
-    'Tienes cambios sin guardar en la configuración de columnas.',
+    'Tienes cambios sin guardar.',
   'tradelog.settings.modal.unsaved-changes.body2':
     '¿Estás seguro de que quieres cerrar sin guardar?',
 
@@ -1114,18 +1161,14 @@ const es: Lang = {
   
   'notice.error.open-journalit':
     'Error al abrir Journalit. Por favor intenta recargar Obsidian.',
-  'notice.error.open-drc': 'Error al abrir DRC: {error}',
-  'notice.error.open-trade-log':
-    'No se pudo abrir el Registro de operaciones: {error}',
-  'notice.error.open-csv-import': 'No se pudo abrir Trade Import: {error}',
-  'notice.error.open-weekly-review': 'Error al abrir Revisión Semanal: {error}',
-  'notice.error.open-monthly-review':
-    'Error al abrir Revisión Mensual: {error}',
-  'notice.error.open-quarterly-review':
-    'Error al abrir Revisión Trimestral: {error}',
-  'notice.error.open-yearly-review': 'Error al abrir Revisión Anual: {error}',
+  'notice.error.open-drc': 'Error al abrir DRC.',
+  'notice.error.open-trade-log': 'No se pudo abrir el Registro de operaciones.',
+  'notice.error.open-csv-import': 'No se pudo abrir Trade Import.',
+  'notice.error.open-weekly-review': 'Error al abrir Revisión Semanal.',
+  'notice.error.open-monthly-review': 'Error al abrir Revisión Mensual.',
+  'notice.error.open-quarterly-review': 'Error al abrir Revisión Trimestral.',
+  'notice.error.open-yearly-review': 'Error al abrir Revisión Anual.',
 
-  'notice.error.open-release-notes': 'Error al abrir notas de versión: {error}',
   'notice.guide.replay-unavailable':
     'El sistema de guías aún no está listo. Inténtalo de nuevo.',
   'notice.guide.no-active-view':
@@ -1134,12 +1177,10 @@ const es: Lang = {
     'Todavía no hay una guía registrada para esta vista ({viewType}).',
   'notice.guide.unavailable-in-current-state':
     'La guía de esta vista no está disponible en su estado actual.',
-  'notice.guide.replay-failed':
-    'No se pudo iniciar la guía. Inténtalo de nuevo.',
+  'notice.guide.replay-failed': 'No se pudo iniciar la guía.',
   'notice.guide.replay-started': 'Guía reiniciada para esta vista.',
-  'notice.error.open-layout-builder':
-    'Error al abrir Constructor de Diseño: {error}',
-  'notice.error.switch-template': 'Error al cambiar layout: {error}',
+  'notice.error.open-layout-builder': 'Error al abrir Constructor de Diseño.',
+  'notice.error.switch-template': 'Error al cambiar layout.',
   'notice.error.no-template-support': 'Este tipo de nota no admite layouts.',
   'notice.error.no-templates':
     'No hay layouts disponibles para este tipo de nota.',
@@ -1147,31 +1188,28 @@ const es: Lang = {
     'El tipo de activo es requerido al añadir un instrumento',
   'notice.error.column-required':
     'Al menos una columna debe permanecer visible',
-  'notice.error.save-settings': 'Error al guardar configuración: {error}',
+  'notice.error.save-settings': 'Error al guardar configuración.',
   'notice.error.sign-in-vault':
     'Por favor inicia sesión para registrar tu bóveda.',
   'notice.error.sign-in-sync':
     'Por favor inicia sesión para usar la sincronización automática.',
   'notice.error.restore-auth':
     'No se pudo restaurar la autenticación. Vuelve a iniciar sesión desde Configuración → Autenticación.',
-  'notice.error.export-settings':
-    'Error al exportar configuración. Revisa la consola para más detalles.',
-  'notice.error.import-settings': 'Error al importar configuración: {error}',
-  'notice.error.reset-settings':
-    'Error al restablecer configuración. Revisa la consola para más detalles.',
+  'notice.error.export-settings': 'Error al exportar configuración.',
+  'notice.error.import-settings': 'Error al importar configuración.',
+  'notice.error.reset-settings': 'Error al restablecer configuración.',
 
-  'notice.error.mark-reviewed':
-    'Error al marcar operaciones como revisadas: {error}',
-  'notice.error.add-setups': 'Error al añadir setups: {error}',
-  'notice.error.add-tags': 'Error al añadir etiquetas: {error}',
-  'notice.error.add-mistakes': 'Error al añadir errores: {error}',
-  'notice.error.duplicate-trades': 'Error al duplicar operaciones: {error}',
-  'notice.error.delete-trades': 'Error al eliminar operaciones: {error}',
+  'notice.error.mark-reviewed': 'Error al marcar operaciones como revisadas.',
+  'notice.error.add-setups': 'Error al añadir setups.',
+  'notice.error.add-tags': 'Error al añadir etiquetas.',
+  'notice.error.add-mistakes': 'Error al añadir errores.',
+  'notice.error.duplicate-trades': 'Error al duplicar operaciones.',
+  'notice.error.delete-trades': 'Error al eliminar operaciones.',
   'notice.error.cannot-delete-builtin':
     'No se pueden eliminar los layouts integrados',
   'notice.error.duplicate-to-customize':
     'Duplica este layout para personalizarlo',
-  'notice.error.sign-out': 'No se pudo cerrar sesión. Inténtalo de nuevo.',
+  'notice.error.sign-out': 'No se pudo cerrar sesión.',
   'notice.error.open-upgrade-modal':
     'Se solicitó una función premium pero no se pudo cargar el diálogo de actualización.',
 
@@ -1196,12 +1234,12 @@ const es: Lang = {
   'notice.trade-created': '{type} creada: {path}',
   'notice.new-trade-created':
     'Nueva operación creada: {instrument} {direction}',
-  'notice.error.trade-update-failed': 'Error al actualizar {type}: {error}',
-  'notice.error.trade-create-failed': 'Error al crear {type}: {error}',
+  'notice.error.trade-update-failed': 'Error al actualizar {type}.',
+  'notice.error.trade-create-failed': 'Error al crear {type}.',
   'notice.template-applied': 'Layout aplicada: {name}',
 
   'notice.csv-template-deleted': 'Plantilla "{name}" eliminada',
-  'notice.csv-template-delete-failed': 'Error al eliminar plantilla: {error}',
+  'notice.csv-template-delete-failed': 'Error al eliminar plantilla.',
   'notice.csv-template-imported': 'Plantilla "{name}" importada exitosamente',
   'notice.csv-missing-fields':
     'Asigna todos los campos obligatorios antes de generar una vista previa.',
@@ -1211,13 +1249,10 @@ const es: Lang = {
   'notice.mark-reviewed.other':
     'Se marcaron {count} operaciones como revisadas',
 
-  'notice.error.open-account-dashboard':
-    'No se pudieron abrir Cuentas: {error}',
+  'notice.error.open-account-dashboard': 'No se pudieron abrir Cuentas.',
   'notice.error.open-trade-form-edit':
-    'Error al abrir formulario de operación en modo edición: {error}',
-  'notice.error.open-onboarding':
-    'Error al abrir flujo de incorporación. Revisa la consola para más detalles.',
-  'notice.error.switch-template-generic': 'Error al cambiar layout',
+    'Error al abrir formulario de operación en modo edición.',
+  'notice.error.open-onboarding': 'Error al abrir flujo de incorporación.',
 
   'notice.error.cannot-change-folder-during-sync':
     'No se puede cambiar la ruta de la carpeta mientras la sincronización está en progreso. Por favor espera a que se complete la sincronización.',
@@ -1507,15 +1542,15 @@ const es: Lang = {
   
   
   
-  'tradelog.settings.active-columns': 'Columnas Activas',
-  'tradelog.settings.available-columns': 'Columnas Disponibles',
+  'tradelog.settings.tab-active': 'Activas',
+  'tradelog.settings.tab-hidden': 'Ocultas',
   'tradelog.settings.active-desc':
-    'Arrastra para reordenar columnas. Haz clic en X para eliminar.',
+    'Arrastra para reordenar. Haz clic en el ojo para ocultar.',
   'tradelog.settings.available-desc':
-    'Haz clic en una columna para añadirla a tu tabla.',
+    'Haz clic en una para mostrarla en tu tabla.',
   'tradelog.settings.no-active':
-    'Sin columnas activas. Añade columnas desde la pestaña Disponibles.',
-  'tradelog.settings.all-active': 'Todas las columnas están activas.',
+    'No hay nada activo. Muestra alguna desde la pestaña Ocultas.',
+  'tradelog.settings.all-active': 'No hay nada oculto.',
   'tradelog.settings.expanded-view': 'Vista Expandida',
   'tradelog.settings.expanded-view-desc':
     'Mostrar etiquetas, setups y errores como insignias',
@@ -1917,7 +1952,13 @@ const es: Lang = {
   'view.economic-calendar.retry': 'Reintentar',
   'view.economic-calendar.select-all': 'Seleccionar todo',
   'view.economic-calendar.select-aria': 'Seleccionar {event}',
-  'view.economic-calendar.impact-aria': 'Impacto: {impact}',
+  'view.economic-calendar.impact-change-aria':
+    'Impacto {impact}. Haz clic para cambiarlo.',
+  'view.economic-calendar.impact-changed-aria':
+    'Impacto {impact}, definido por ti (calendario: {calendarImpact}). Haz clic para cambiarlo.',
+  'view.economic-calendar.impact-calendar-default':
+    'Predeterminado del calendario',
+  'view.economic-calendar.impact-save-failed': 'No se pudo guardar el impacto.',
   'view.economic-calendar.all-day': 'Todo el día',
   'view.economic-calendar.holiday-aria': 'Festivo',
   'view.economic-calendar.forecast': 'Previsión',
@@ -1935,6 +1976,9 @@ const es: Lang = {
     'Estos filtros solo cambian este calendario',
   'economicCalendar.guide.main.filters.description':
     'Los filtros de divisa e impacto limitan lo que ves y seleccionas aquí. No cambian las reglas de importación automática.',
+  'economicCalendar.guide.impact.title': 'Define tu propio impacto',
+  'economicCalendar.guide.impact.description':
+    'Haz clic en el punto de impacto de un evento para cambiarlo. Journalit lo recuerda para todas las publicaciones futuras de ese evento.',
   'economicCalendar.guide.main.settings.title':
     'Configura la importación automática en Ajustes',
   'economicCalendar.guide.main.settings.description':
@@ -1973,6 +2017,13 @@ const es: Lang = {
   'settings.economic-calendar.include-holidays': 'Incluir festivos',
   'settings.economic-calendar.include-holidays-desc':
     'Importa festivos bancarios y actas de bancos centrales como entradas de todo el día.',
+  'settings.economic-calendar.impact-overrides': 'Tus niveles de impacto',
+  'settings.economic-calendar.impact-overrides-desc':
+    'Eventos cuyo impacto cambiaste en el calendario. Restablece uno para volver a usar el impacto del calendario.',
+  'settings.economic-calendar.impact-overrides-reset-all': 'Restablecer todo',
+  'settings.economic-calendar.impact-overrides-reset': 'Restablecer',
+  'settings.economic-calendar.impact-overrides-reset-aria':
+    'Restablecer el impacto de {event}',
   'settings.economic-calendar.open-view': 'Abrir calendario económico',
   'settings.economic-calendar.open-view-desc':
     'Revisa esta semana e importa eventos manualmente.',
@@ -2026,7 +2077,7 @@ const es: Lang = {
     'Fecha de creación de cuenta actualizada a {date}',
   'account.header.notice.update-failed-log':
     'Error al actualizar la fecha de creación de cuenta:',
-  'account.header.notice.update-failed': 'Error al actualizar fecha: {error}',
+  'account.header.notice.update-failed': 'Error al actualizar fecha.',
 
   
   
@@ -2047,8 +2098,7 @@ const es: Lang = {
     '"{name}" es un nombre de tipo de cuenta reservado',
   'account.settings.notice.type-added':
     'Tipo de cuenta "{name}" agregado exitosamente',
-  'account.settings.notice.add-error':
-    'Error al agregar tipo de cuenta: {error}',
+  'account.settings.notice.add-error': 'Error al agregar tipo de cuenta.',
   'account.settings.notice.cannot-delete-archived':
     'No se puede eliminar el tipo "Archivada" - está reservado para archivar cuentas',
   'account.settings.notice.analyze-error':
@@ -2057,19 +2107,16 @@ const es: Lang = {
     'No se puede eliminar "{name}" - tiene {count} cuentas asociadas. Función de migración próximamente.',
   'account.settings.notice.saved':
     'Configuración del panel de cuentas guardada exitosamente',
-  'account.settings.notice.save-error':
-    'Error al guardar configuración: {error}',
+  'account.settings.notice.save-error': 'Error al guardar configuración.',
   'account.settings.notice.migration-target-required':
     'Por favor seleccione un tipo de cuenta destino para reasignación',
-  'account.settings.notice.migration-failed': 'Migración fallida: {error}',
+  'account.settings.notice.migration-failed': 'Migración fallida.',
   'account.settings.notice.type-deleted':
     'Tipo de cuenta "{name}" eliminado exitosamente',
   'account.settings.notice.type-deleted-with-cleanup':
     'Tipo de cuenta "{name}" eliminado exitosamente (limpiados: {actions})',
-  'account.settings.notice.migration-error': 'Error durante migración: {error}',
-  'account.settings.notice.delete-error':
-    'Error al eliminar tipo de cuenta: {error}',
-  'account.settings.notice.operation-failed': '{operation} fallida: {error}',
+  'account.settings.notice.migration-error': 'Error durante migración.',
+  'account.settings.notice.delete-error': 'Error al eliminar tipo de cuenta.',
   'account.settings.notice.migration-no-targets':
     'No se pueden migrar cuentas - no hay otros tipos de cuenta disponibles. Cree un nuevo tipo primero.',
   'account.settings.notice.type-deleted-migrated':
@@ -2260,8 +2307,8 @@ const es: Lang = {
   'account.edit-event.button.deleting': 'Eliminando...',
   'account.edit-event.success.update': '{type} actualizado exitosamente',
   'account.edit-event.success.delete': '{type} eliminado exitosamente',
-  'account.edit-event.error.update': 'Error al actualizar transacción: {error}',
-  'account.edit-event.error.delete': 'Error al eliminar transacción: {error}',
+  'account.edit-event.error.update': 'Error al actualizar transacción.',
+  'account.edit-event.error.delete': 'Error al eliminar transacción.',
   'account.edit-event.delete-confirm.title': 'Eliminar {type}',
   'account.edit-event.delete-confirm.message':
     '¿Está seguro que desea eliminar este {type} de {amount} del {date}?',
@@ -2532,10 +2579,10 @@ const es: Lang = {
   'account.edit.error.drawdown-required':
     'El monto de drawdown debe ser mayor a 0',
   'account.edit.error.future-date': 'La fecha de creación no puede ser futura',
-  'account.edit.error.update-failed': 'Error al actualizar cuenta: {error}',
+  'account.edit.error.update-failed': 'Error al actualizar cuenta.',
   'account.edit.error.service-unavailable':
     'El servicio de cuentas no está disponible',
-  'account.edit.error.delete-failed': 'Error al eliminar cuenta: {error}',
+  'account.edit.error.delete-failed': 'Error al eliminar cuenta.',
   'account.edit.success.updated': 'Cuenta "{name}" actualizada exitosamente',
   'account.edit.success.updated-with-references':
     'Cuenta actualizada de "{oldName}" a "{newName}" y todas las referencias de notas actualizadas',
@@ -2630,7 +2677,7 @@ const es: Lang = {
   'account.add-event.error.invalid-date': 'Formato de fecha inválido',
   'account.add-event.error.future-date':
     'La fecha de transacción no puede ser futura',
-  'account.add-event.error.failed': 'Error al agregar transacción: {error}',
+  'account.add-event.error.failed': 'Error al agregar transacción.',
   'account.add-event.confirm.title': 'Confirmar Transacción',
   'account.add-event.confirm.message':
     '¿Agregar {type} de {amount} a la cuenta "{account}" el {date}?',
@@ -2770,10 +2817,6 @@ const es: Lang = {
   'account-dashboard.guide.empty.create.title': 'Crea aquí tu primera cuenta',
   'account-dashboard.guide.empty.create.description':
     'Haz clic en este botón para crear la primera cuenta que quieres que Journalit siga.',
-  'account-dashboard.guide.empty.after-create.title':
-    'Al guardar, Journalit abre la página de la cuenta',
-  'account-dashboard.guide.empty.after-create.description':
-    'Completa los datos básicos de la cuenta y guarda. La siguiente guía continuará en la Página de Cuenta de esa cuenta.',
   'account-dashboard.guide.main.intro.title': 'Estas son tus cuentas',
   'account-dashboard.guide.main.intro.description':
     'Usa esta página para comparar todas tus cuentas en un solo lugar. Los desafíos de prop firm permanecen en los mismos grupos de cuentas, con su fase y el progreso de sus reglas en cada tarjeta.',
@@ -3001,9 +3044,6 @@ const es: Lang = {
   'trade-sync.trial.title': 'Automatiza tu diario de trading',
   'trade-sync.trial.description':
     'Ahorra hasta 7 horas a la semana con Journalit Pro.',
-  'trade-sync.trial.benefit.sync': 'Sincronización automática de operaciones',
-  'trade-sync.trial.benefit.import':
-    'Importa operaciones desde cualquier lugar',
   'trade-sync.trial.cta': 'Comienza tu prueba gratuita de 14 días',
   'trade-sync.trial.existing-subscriber': '¿Ya estás suscrito? Inicia sesión',
   'trade-sync.trial.eligibility':
@@ -3069,7 +3109,7 @@ const es: Lang = {
     'Sincronización completa: {total} operaciones procesadas ({newFiles} nuevas, {updated} actualizadas) en {accounts} cuenta(s)',
   'backend.notice.sync-complete-no-trades':
     'Sincronización completa - no se encontraron operaciones nuevas',
-  'backend.notice.sync-failed': 'Sincronización fallida: {error}',
+  'backend.notice.sync-failed': 'Sincronización fallida.',
 
   'backend.accounts.linked': 'Cuentas MT Vinculadas',
   'backend.accounts.linked-desc':
@@ -3097,7 +3137,6 @@ const es: Lang = {
   'backend.accounts.relink': 'Volver a vincular',
   'backend.accounts.relink-success': 'Cuenta de MetaTrader vinculada de nuevo',
   'backend.accounts.ignored.title': 'Cuentas desvinculadas',
-  'backend.accounts.ignored.count': '{count} ocultas',
   'backend.accounts.ignored.empty': 'No hay cuentas desvinculadas.',
   'backend.accounts.ignored-at': 'Desvinculada',
 
@@ -3119,19 +3158,6 @@ const es: Lang = {
   'backend.section.accounts.title': 'Gestión de Cuentas',
 
   
-  'settings.auth.feature.csv-import': 'Trade Import',
-  'settings.auth.feature.ai-mapping': 'Mapeo de Trade Import con IA',
-  'settings.auth.feature.trade-sync': 'Sincronización de operaciones',
-  'settings.auth.feature.economic-calendar': 'Calendario económico',
-  'settings.auth.feature.basic-tracking': 'Seguimiento básico',
-
-  'settings.auth.feature.manual-entry': 'Entrada manual de operaciones',
-  'settings.auth.feature.analytics-reviews': 'Analíticas y revisiones',
-  'settings.auth.feature.ai-tool-calls-free':
-    '100 llamadas a herramientas de IA/mes',
-  'settings.auth.feature.ai-tool-calls-pro':
-    'Más llamadas a herramientas de IA',
-  'settings.auth.feature.priority-support': 'Soporte Prioritario',
 
   
   'backend.sync.just-now': 'Justo ahora',
@@ -3238,6 +3264,11 @@ const es: Lang = {
   'settings.reviews.template-builder-desc':
     'Crea, edita y gestiona tus diseños visualmente. La Vista del Constructor te permite arrastrar y soltar secciones, configurar opciones y previsualizar tus diseños en tiempo real.',
   'settings.reviews.open-builder': 'Abrir Constructor de Diseño',
+  'settings.reviews.open-location': 'Abrir notas de revisión en',
+  'settings.reviews.open-location-desc':
+    'Un panel a la derecha mantiene tu vista actual visible junto a la revisión.',
+  'settings.reviews.open-location.tab': 'Nueva pestaña',
+  'settings.reviews.open-location.right-pane': 'Panel a la derecha',
   'settings.general.review-links-new-tab':
     'Abrir enlaces de widgets de revisión en pestañas nuevas',
   'settings.general.review-links-new-tab-desc':
@@ -3327,8 +3358,7 @@ const es: Lang = {
     'Gestor de servicios no disponible',
   'settings.account-linking.error.backend-service':
     'Servicio backend no disponible',
-  'settings.account-linking.error.relink-failed':
-    'Error al revincular cuenta: {error}',
+  'settings.account-linking.error.relink-failed': 'Error al revincular cuenta.',
 
   
   
@@ -3371,8 +3401,7 @@ const es: Lang = {
     'Añadir nuevo nombre para mostrar...',
   'settings.general.display-name-aria':
     'Nombre para mostrar en mensaje de bienvenida',
-  'settings.general.display-name-save-failed':
-    'Error al guardar nombre. Por favor intenta de nuevo.',
+  'settings.general.display-name-save-failed': 'Error al guardar nombre.',
 
   'settings.general.privacy-mode': 'Modo Privacidad',
   'settings.general.privacy-mode-desc':
@@ -3401,7 +3430,7 @@ const es: Lang = {
   'settings.general.home-widget-opacity-desc':
     'Fondos de widgets con imagen: 0% es transparente y 100% es opaco. Se aplica al tema actual; los valores de los temas claro y oscuro se guardan por separado.',
   'settings.general.home-widget-opacity-save-failed':
-    'No se pudo guardar la opacidad de los widgets. Inténtalo de nuevo.',
+    'No se pudo guardar la opacidad de los widgets.',
   'settings.general.home-background': 'Imagen de fondo de Home',
   'settings.general.home-background-desc':
     'Usa una imagen de tu bóveda o elige una de tu ordenador para copiarla a la bóveda.',
@@ -3443,13 +3472,12 @@ const es: Lang = {
   'settings.general.update-image-paths-no-update':
     'No se necesitó actualizar ninguna ruta de imagen',
   'settings.general.update-image-paths-errors':
-    'Se actualizaron {updated} operaciones con {failed} errores. Revisa la consola para más detalles.',
+    'Se actualizaron {updated} operaciones con {failed} errores.',
   'settings.general.update-image-paths-failed':
-    'Error al actualizar rutas de imágenes. Revisa la consola para más detalles.',
+    'Error al actualizar rutas de imágenes.',
   'settings.general.folder-updated':
     'Ruta de carpeta de diario actualizada. Las nuevas operaciones se crearán en: {path}',
-  'settings.general.folder-update-failed':
-    'Error al actualizar la ruta: {error}',
+  'settings.general.folder-update-failed': 'Error al actualizar la ruta.',
 
   'settings.general.auto-open-trades': 'Auto-abrir Operaciones Creadas',
   'settings.general.auto-open-trades-desc':
@@ -3551,7 +3579,7 @@ const es: Lang = {
   'settings.general.break-even-threshold-mode':
     'Tipo de umbral de punto de equilibrio',
   'settings.general.break-even-threshold-mode-desc':
-    'Elige si el punto de equilibrio se determina con un rango fijo de P&L o con un porcentaje del saldo actual de la cuenta de cada operación.',
+    'Las operaciones que se cierren a partir de ahora conservan este rango. Las ya cerradas sin un rango guardado siguen usando estos ajustes.',
   'settings.general.break-even-mode-fixed': 'Rango de importe fijo',
   'settings.general.break-even-mode-percent':
     'Porcentaje del saldo actual de la cuenta',
@@ -3568,8 +3596,19 @@ const es: Lang = {
 
   'settings.general.default-risk': 'Monto de Riesgo Predeterminado',
   'settings.general.default-risk-desc':
-    'Monto de riesgo predeterminado (en moneda de cuenta) usado para cálculos de R-múltiplo. Deja vacío para requerir entrada manual por operación.',
-
+    'Importe fijo en la moneda de la cuenta.',
+  'settings.general.default-risk-percent-desc':
+    'Porcentaje del saldo de la cuenta. Si hay varias cuentas, elige un saldo en la operación.',
+  'settings.general.default-risk-percent': 'Riesgo predeterminado (porcentaje)',
+  'settings.general.default-risk-rule': 'Regla de riesgo predeterminado',
+  'settings.general.default-risk-rule-desc':
+    'Se aplica a operaciones nuevas. El importe de riesgo queda fijado al guardar.',
+  'settings.general.default-risk-fixed': 'Importe fijo',
+  'settings.general.default-risk-percent-option': 'Porcentaje del saldo',
+  'settings.general.default-risk-account-preview': 'Vista previa de cuenta',
+  'settings.general.default-risk-account-preview-desc':
+    'La cuenta de la vista previa no se guarda.',
+  'settings.general.default-risk-choose-account': 'Elegir cuenta',
   'settings.general.display-r-multiples': 'Mostrar R-Múltiplos',
   'settings.general.display-r-multiples-desc':
     'Mostrar valores de R-múltiplo (ratios de riesgo-recompensa) en lugar de montos en moneda en todo el plugin',
@@ -3901,7 +3940,7 @@ const es: Lang = {
   'settings.customization.custom-fields.error.duplicate-key':
     'Ya existe un campo con esta clave de frontmatter',
   'settings.customization.custom-fields.error.save-failed':
-    'Error al guardar el campo. Por favor intenta de nuevo.',
+    'Error al guardar el campo.',
   'settings.customization.custom-fields.notice.import-summary':
     'Se importaron {validCount} campos válidos de {totalCount} totales',
 
@@ -4013,9 +4052,9 @@ const es: Lang = {
   'settings.customization.custom-fields.saved-options.description':
     'Gestiona las opciones que los usuarios han creado para campos personalizados',
   'settings.customization.custom-fields.saved-options.delete-error':
-    'Error al eliminar opción. Por favor intenta de nuevo.',
+    'Error al eliminar opción.',
   'settings.customization.custom-fields.saved-options.clear-error':
-    'Error al limpiar opciones. Por favor intenta de nuevo.',
+    'Error al limpiar opciones.',
 
   'settings.customization.custom-fields.option.delete-confirm':
     '¿Estás seguro de que quieres eliminar la opción "{optionName}"?',
@@ -4142,6 +4181,12 @@ const es: Lang = {
   'widget.review-context-fields.source-empty':
     'Todavía no hay valores heredados completados en esta revisión principal.',
   'widget.review-context-fields.input-placeholder': 'Añadir {field}',
+  'widget.review-context-fields.expand-all': 'Expandir todos los periodos',
+  'widget.review-context-fields.collapse-all': 'Contraer periodos',
+  'widget.review-context-fields.show-all': 'Mostrar los {count}',
+  'widget.review-context-fields.show-less': 'Mostrar menos',
+  'widget.review-context-fields.show-source': 'Mostrar {source}',
+  'widget.review-context-fields.hide-source': 'Ocultar {source}',
 
   'widget.review.title': 'Revisión de Desempeño',
   'widget.review.mental-game': 'Juego Mental',
@@ -4241,6 +4286,21 @@ const es: Lang = {
   'widget.key-levels.importance.medium': 'Media',
   'widget.key-levels.importance.low': 'Baja',
   'widget.key-levels.no-group': 'Sin grupo',
+  'widget.key-levels.groups.add': 'Grupo',
+  'widget.key-levels.groups.new': 'Nuevo grupo',
+  'widget.key-levels.groups.name': 'Nombre del grupo',
+  'widget.key-levels.groups.options': 'Opciones de {name}',
+  'widget.key-levels.groups.rename': 'Renombrar',
+  'widget.key-levels.groups.move-left': 'Mover a la izquierda',
+  'widget.key-levels.groups.move-right': 'Mover a la derecha',
+  'widget.key-levels.groups.delete': 'Eliminar grupo',
+  'widget.key-levels.groups.delete-title': '¿Eliminar «{name}»?',
+  'widget.key-levels.groups.delete-message':
+    'Se eliminarán sus niveles en esta nota ({count}).',
+  'widget.key-levels.groups.all': 'Todos {count}',
+  'widget.key-levels.groups.name-taken': 'Ya existe un grupo llamado «{name}».',
+  'widget.key-levels.groups.changed':
+    'Este widget de niveles clave cambió en la nota. Inténtalo de nuevo.',
 
   
   'widget.market-bias.name': 'Sesgo de mercado',
@@ -4256,9 +4316,25 @@ const es: Lang = {
   'widget.market-bias.neutral': 'Neutral',
   'widget.market-bias.short': 'Corto',
   'widget.market-bias.row-aria': 'Sesgo para {row}',
-  'widget.market-bias.save-failed':
-    'No se pudo guardar tu sesgo. Inténtalo de nuevo.',
+  'widget.market-bias.save-failed': 'No se pudo guardar tu sesgo.',
   'widget.market-bias.invalid-context':
+    'Este widget solo está disponible en DRC y revisiones Semanales',
+  'widget.trade-plans.name': 'Planes de trading',
+  'widget.trade-plans.description':
+    'Planifica las operaciones que quieres hacer ese día o semana y resuelve cada una',
+  'widget.trade-plans.title.day': 'Planes de trading',
+  'widget.trade-plans.title.week': 'Planes de trading de la semana',
+  'widget.trade-plans.add': 'Añadir plan',
+  'widget.trade-plans.link-trade': 'Vincular operación',
+  'widget.trade-plans.empty.day': 'No hay planes para este día',
+  'widget.trade-plans.empty.week': 'No hay planes para esta semana',
+  'widget.trade-plans.more-setups': '{count} más: {setups}',
+  'widget.trade-plans.planned-on': 'Planeado el {day}',
+  'widget.trade-plans.level.entry': 'Entrada {price}',
+  'widget.trade-plans.level.stop': 'Stop {price}',
+  'widget.trade-plans.level.target': 'Objetivo {price}',
+  'widget.trade-plans.open-plan': 'Abrir plan {name}',
+  'widget.trade-plans.invalid-context':
     'Este widget solo está disponible en DRC y revisiones Semanales',
   'templateEditor.widget.market-bias.bias-for': 'Sesgo para',
   'templateEditor.widget.market-bias.bias-for.overall': 'Un sesgo general',
@@ -4339,7 +4415,7 @@ const es: Lang = {
   'widget.images.placeholder': 'Pega la URL o ruta del archivo multimedia...',
   'widget.images.placeholder-add-more': 'Agregar más medios...',
   'widget.images.notice-remove-failed':
-    'No se pudo quitar el contenido multimedia de esta nota. Inténtalo de nuevo.',
+    'No se pudo quitar el contenido multimedia de esta nota.',
 
   
   'widget.mark-reviewed.name': 'Marcar como Revisado',
@@ -4612,6 +4688,18 @@ const es: Lang = {
     '¿La gestión siguió tu plan?',
   'widget.trade-review.image-alt-prefix': 'Imagen de revisión de operación',
   'widget.trade-review.placeholder.default': 'Escribe tus ideas...',
+  'widget.trade-review.step-count': 'Pregunta {current} de {total}',
+  'widget.trade-review.step-follow-up': 'seguimiento',
+  'widget.trade-review.previous-question': 'Pregunta anterior',
+  'widget.trade-review.next-question': 'Siguiente pregunta',
+  'widget.trade-review.done-answering': 'Terminar preguntas',
+  'widget.trade-review.edit-answer': 'Editar respuesta: {question}',
+  'widget.trade-review.no-answer': 'Sin respuesta',
+  'widget.trade-review.summary': 'Resumen',
+  'widget.trade-review.finish': 'Terminar',
+  'widget.trade-review.back-to-summary': 'Volver al resumen',
+  'widget.trade-review.not-answered-count': 'Sin responder: {count}',
+  'widget.trade-review.all-answered': 'Todas respondidas',
 
   'widget.trade-review.field.entry': 'Entrada',
   'widget.trade-review.field.exit': 'Salida',
@@ -4911,8 +4999,7 @@ const es: Lang = {
     'Este nombre de campo entra en conflicto con un campo existente. Por favor elige un nombre diferente.',
   'error.settings.invalid-field-name':
     'Nombre de campo inválido. Los nombres de campo solo pueden contener letras, números y guiones bajos.',
-  'error.settings.save-failed':
-    'No se pueden guardar tus cambios. Por favor verifica tu configuración e intenta nuevamente.',
+  'error.settings.save-failed': 'No se pueden guardar tus cambios.',
   'error.settings.load-failed':
     'No se puede cargar la configuración de campos personalizados. Tus campos personalizados pueden no mostrarse correctamente.',
   'error.settings.import-failed':
@@ -4941,8 +5028,7 @@ const es: Lang = {
     'No hay opciones para restablecer. La categoría ya está vacía.',
   'error.options.reset-failed':
     'No se pueden restablecer las opciones. Por favor intenta nuevamente.',
-  'error.options.save-failed':
-    'No se pueden guardar los cambios de opción. Por favor verifica tu configuración e intenta nuevamente.',
+  'error.options.save-failed': 'No se pueden guardar los cambios de opción.',
   'error.options.generic':
     'Ocurrió un error al gestionar opciones. Por favor intenta nuevamente.',
 
@@ -5030,9 +5116,11 @@ const es: Lang = {
   'csv.export-template.button.copy': 'Copiar al Portapapeles',
 
   'csv.mapper.field.symbol': 'Símbolo',
-  'csv.mapper.field.direction': 'Dirección (Largo/Corto)',
+  'csv.mapper.field.direction': 'Dirección (Largo/Corto, Call/Put)',
   'csv.mapper.field.entry-time': 'Hora de Entrada',
   'csv.mapper.field.exit-time': 'Hora de Salida',
+  'csv.mapper.field.entry-date': 'Fecha de entrada',
+  'csv.mapper.field.exit-date': 'Fecha de salida',
   'csv.mapper.field.entry-price': 'Precio de Entrada',
   'csv.mapper.field.exit-price': 'Precio de Salida',
   'csv.mapper.field.quantity': 'Cantidad',
@@ -5048,6 +5136,10 @@ const es: Lang = {
   'csv.mapper.help.order-id': 'Usado para agregar rellenos parciales',
   'csv.mapper.help.asset-types': 'acciones, opciones, futuros, forex, cripto',
   'csv.mapper.help.status': 'Estado de operación: ABIERTA o CERRADA',
+  'csv.mapper.help.entry-date':
+    'Columna de fecha cuando la hora está en otra columna; asigna esa columna como Hora de entrada',
+  'csv.mapper.help.exit-date':
+    'Fecha de salida cuando está separada de la Hora de salida; sin asignar se usa la Fecha de entrada',
 
   'csv.mapper.category.required': 'Campos Requeridos',
   'csv.mapper.category.optional-core': 'Campos Principales Opcionales',
@@ -5134,7 +5226,7 @@ const es: Lang = {
 
   'csv.results.broker': 'Bróker: {broker}',
 
-  'csv.results.errors-header': 'HAZ CLIC PARA VER LOS ERRORES ({count})',
+  'csv.results.errors-title': 'Errores',
   'csv.results.discord-note':
     'Opcional: si necesitas ayuda, haz clic en Copiar informe y pégalo en Discord.',
 
@@ -5740,6 +5832,21 @@ const es: Lang = {
   'home.widget.profit-target-widget.description':
     'Progreso del objetivo de ganancias por cuenta',
   'home.widget.eval-roi.name': 'ROI de evals',
+  'home.widget.mistakes-clean.name': 'Trades limpios',
+  'home.widget.mistakes-clean.description':
+    'Proporción de tus últimos 25 trades sin errores y tu error más frecuente',
+  'home.widget.mistakes-clean.title': 'Trades limpios',
+  'home.widget.mistakes-clean.window': 'Últimos {count} trades',
+  'home.widget.mistakes-clean.clean': 'limpios',
+  'home.widget.mistakes-clean.change': '{change}%',
+  'home.widget.mistakes-clean.most-frequent': 'Error más frecuente:',
+  'home.widget.mistakes-clean.strip-label':
+    '{clean} de los últimos {total} trades sin errores, del más antiguo al más reciente',
+  'home.widget.mistakes-clean.empty-trades': 'Aún no hay trades',
+  'home.widget.mistakes-clean.empty-mistakes':
+    'Etiqueta errores en tus trades para seguir los trades limpios',
+  'home.widget.mistakes-clean.unable-to-load':
+    'No se pudieron cargar los errores',
   'home.widget.challenge-alerts.name': 'Alertas de challenge',
   'home.widget.challenge-alerts.description':
     'Cuentas de fondeo fallidas, aprobadas o con pago',
@@ -5858,7 +5965,8 @@ const es: Lang = {
   'share.motion.verified': 'Verificado',
   'share.motion.self-reported': 'Autodeclarado',
   'share.motion.imported': 'Importado de archivo',
-  'share.motion.demo': 'Demo',
+  'share.motion.sim': 'Simulada',
+  'share.motion.prop-firm': 'Empresa de fondeo',
   'share.motion.live': 'Real',
   'share.motion.length': 'Duración',
   'share.motion.length-auto': 'Igual que el fondo',
@@ -5897,6 +6005,94 @@ const es: Lang = {
     'Ocultar importes en dólares en las imágenes compartidas',
   'settings.general.hide-dollar-amounts-in-shares-desc':
     'Con los múltiplos R activados, las capturas de operaciones y las tarjetas de revisión omiten el riesgo, las comisiones, los cargos y el MAE/MFE en dólares.',
+  'settings.general.verified-share-marks': 'Verificar operaciones compartidas',
+  'settings.general.verified-share-marks-desc':
+    'Añade un código QR a las imágenes de operaciones sincronizadas con el bróker. Abre una página en journalit.co donde cualquiera puede comprobar la operación con el registro del bróker. Requiere Journalit Pro.',
+  'settings.general.public-alias': 'Alias público',
+  'settings.general.public-alias-desc':
+    'El nombre @ de las operaciones y plantillas que compartes.',
+  'settings.general.public-alias-hint':
+    '3–30 caracteres: letras, números, _ y .',
+  'settings.general.public-alias-signed-out':
+    'Inicia sesión para definir un alias.',
+  'settings.general.verified-links': 'Enlaces verificados',
+  'settings.general.verified-links-desc':
+    'Enlaces de tus imágenes compartidas. Revoca uno para retirarlo.',
+  'settings.general.verified-links-empty': 'Aún no hay enlaces verificados.',
+  'settings.general.verified-links-error':
+    'No se pudieron cargar tus enlaces verificados.',
+  'settings.general.verified-links-signed-out':
+    'Inicia sesión para ver tus enlaces verificados.',
+  'settings.general.verified-links-retry': 'Reintentar',
+  'settings.general.verified-links-open': 'Abrir',
+  'settings.general.verified-links-revoke': 'Revocar',
+  'settings.general.verified-links-confirm': 'Confirmar',
+  'settings.general.verified-links-revoked': 'Revocado',
+  'settings.general.verified-links-more': 'Mostrar anteriores',
+  'settings.general.verified-links-amount-hidden': 'Importe oculto',
+  'settings.general.verified-links-revoke-failed':
+    'No se pudo revocar el enlace. Inténtalo de nuevo.',
+  'share.verified.qr': 'Código QR de verificación',
+  'share.verified.qr-hint':
+    'Abre una página en journalit.co que muestra esta operación según el registro del bróker.',
+  'share.verified.qr-hint-note':
+    'Abre una página en journalit.co que muestra esta operación según el registro del bróker. Se omiten los valores que el registro del bróker no puede confirmar, como R, riesgo, costes y la cuenta.',
+  'share.verified.qr-unavailable':
+    'Journalit no pudo confirmar estos valores ahora, así que la imagen no lleva código QR.',
+  'share.verified.show-alias': 'Mostrar mi alias',
+  'share.verified.alias-loading': 'Comprobando tu alias',
+  'share.verified.alias-unavailable':
+    'No se pudo comprobar tu alias. Inténtalo de nuevo cuando tengas conexión.',
+  'share.verified.alias-missing':
+    'Añade un alias para mostrar quién compartió esto. Tu correo nunca se muestra.',
+  'share.verified.alias-shown': 'Se muestra como {alias}',
+  'share.verified.alias-set': 'Definir alias',
+  'share.verified.alias-change': 'Cambiar alias',
+  'share.verified.alias-save': 'Guardar alias',
+  'share.verified.alias-error-length': 'Usa de 3 a 30 caracteres.',
+  'share.verified.alias-error-characters':
+    'Usa letras, números, guiones bajos y puntos. Un punto no puede ir al principio ni al final ni junto a otro punto.',
+  'share.verified.alias-error-reserved':
+    'Ese alias está reservado. Elige uno que no mencione Journalit, la verificación ni al personal.',
+  'share.verified.alias-error-taken':
+    'Alguien ya usa ese alias o uno demasiado parecido.',
+  'share.verified.alias-error-failed':
+    'No se pudo guardar tu alias. Inténtalo de nuevo.',
+  'share.verified.review.partial': '{verified} de {total} verificadas',
+  'share.verified.review.firms.one': '{count} empresa de fondeo',
+  'share.verified.review.firms.few': '{count} empresas de fondeo',
+  'share.verified.review.firms.many': '{count} empresas de fondeo',
+  'share.verified.review.firms.other': '{count} empresas de fondeo',
+  'share.verified.review.accounts.one': '{count} cuenta',
+  'share.verified.review.accounts.few': '{count} cuentas',
+  'share.verified.review.accounts.many': '{count} cuentas',
+  'share.verified.review.accounts.other': '{count} cuentas',
+  'share.verified.review.trades.one': '{count} operación',
+  'share.verified.review.trades.few': '{count} operaciones',
+  'share.verified.review.trades.many': '{count} operaciones',
+  'share.verified.review.trades.other': '{count} operaciones',
+  'share.verified.review.account-unnamed': 'Cuenta del bróker',
+  'share.verified.review.qr-hint':
+    'Abre una página en journalit.co que cuenta las operaciones sincronizadas con el bróker en este periodo según su registro. Las notas y widgets de la revisión no se verifican.',
+  'share.verified.review.qr-none':
+    'No hay operaciones sincronizadas con el bróker en este periodo, así que la imagen no lleva código QR.',
+  'share.verified.review.qr-not-started':
+    'Este periodo aún no ha empezado, así que no hay operaciones que verificar y la imagen no lleva código QR.',
+  'share.verified.review.qr-invalid-period':
+    'Journalit no pudo comprobar las fechas de esta revisión, así que la imagen no lleva código QR.',
+  'share.verified.review.qr-differs':
+    'El registro del bróker de este periodo no coincide con las operaciones de esta bóveda, así que la imagen no lleva código QR.',
+  'share.verified.review.qr-missing-trades':
+    'Esta revisión deja fuera {trades} del registro del bróker de este periodo, así que la imagen no lleva código QR.',
+  'share.verified.review.qr-extra-trades':
+    'El registro del bróker de este periodo no incluye {trades} contadas en esta revisión, así que la imagen no lleva código QR.',
+  'settings.general.verified-links-review-day': 'Revisión diaria',
+  'settings.general.verified-links-review-week': 'Revisión semanal',
+  'settings.general.verified-links-review-month': 'Revisión mensual',
+  'settings.general.verified-links-review-quarter': 'Revisión trimestral',
+  'settings.general.verified-links-review-year': 'Revisión anual',
+  'settings.general.verified-links-review-trades':
+    '{verified} de {total} operaciones verificadas',
   'share.review.hide-dollar-amounts': 'Ocultar importes en dólares',
   'share.review.hide-dollar-amounts-hint':
     'Omite el riesgo, las comisiones y otros valores en dólares.',
@@ -5920,6 +6116,11 @@ const es: Lang = {
     'Seleccionar o escribir para añadir nuevo...',
   'combobox.aria.remove-item': 'Eliminar {item}',
   'combobox.add-option': 'Agregar "{value}"',
+  'trade-form.instrument.your-symbols': 'Tus símbolos',
+  'trade-form.instrument.library': 'Biblioteca de Journalit',
+  'trade-form.instrument.tick-value': '{value} por tick',
+  'trade-form.instrument.pip-size': 'Tamaño del pip {value}',
+  'trade-form.instrument.cfd-broker-size': 'Tamaño de contrato de tu bróker',
 
   
   'skeleton.tradelog.loading': 'Cargando datos de operaciones',
@@ -5960,20 +6161,9 @@ const es: Lang = {
   'paste.error.permission-denied': 'Permiso denegado',
 
   
-  'release-notes.title': 'Notas de la Versión',
-  'release-notes.loading-plugin': 'Cargando plugin...',
-
-  'release-notes.no-content': 'No se encontraron notas de la versión',
-  'release-notes.current-version': 'Actual: v{version}',
-  'release-notes.version': 'Versión {version}',
-  'release-notes.link.docs': 'Documentación',
-  'release-notes.link.discord': 'Discord',
-  'release-notes.link.github': 'GitHub',
-
   
 
   'shared.empty-state.message': 'No hay datos disponibles',
-  'shared.collapsible.active-filters': '{count} filtros activos',
   'shared.filter.disabled-preview': 'Filtros deshabilitados en vista previa',
   'shared.filter.open': 'Abrir filtros',
   'shared.filter.active-count': '{count} filtros activos',
@@ -5984,13 +6174,6 @@ const es: Lang = {
   'upgrade.feature-message':
     '{featureName} es una función Pro. Actualiza para desbloquear automatización avanzada y funciones.',
   'upgrade.benefits-title': 'Las Funciones Pro Incluyen:',
-  'upgrade.benefit.csv': 'Trade Import con mapeo de columnas asistido por IA',
-  'upgrade.benefit.economic-calendar':
-    'Calendario Económico con importación automática semanal de eventos',
-  'upgrade.benefit.trade-sync': 'Trade Sync para brokers compatibles',
-  'upgrade.benefit.multi-account': 'Soporte multi-cuenta',
-  'upgrade.benefit.ai-tool-calls':
-    'Más llamadas a herramientas de IA al mes para apps de IA conectadas',
   'upgrade.prop-profiles.message-firms':
     'Journalit tiene listas las reglas de {count} firmas prop para rellenar tu desafío.',
   'upgrade.prop-profiles.message-firm':
@@ -6047,6 +6230,8 @@ const es: Lang = {
   'templateEditor.built-in-notice':
     'Los layouts integrados no se pueden editar. Duplica este layout o crea uno nuevo para personalizarlo.',
   'templateEditor.unsaved-changes': 'Cambios sin guardar',
+  'templateEditor.split.resize':
+    'Cambiar el tamaño del editor y la vista previa',
   'templateEditor.field.template-name': 'Nombre de Layout',
   'templateEditor.field.widgets': 'Widgets ({count})',
   'templateEditor.button.add-widget': '+ Agregar Widget',
@@ -6063,8 +6248,8 @@ const es: Lang = {
   'templateEditor.widget.show-rating-column': 'Mostrar columna de calificación',
   'image.uploader.too-many-files':
     'Puedes añadir como máximo {count} archivos más a la vez.',
-  'template.transformation.changed-in-editor':
-    'Para proteger los cambios sin guardar, cambie esta nota a la vista de lectura en todos los paneles y vuelva a intentarlo.',
+  'template.transformation.editor-busy':
+    'Esta nota seguía editándose, así que no se cambió el diseño. Inténtalo de nuevo.',
   'templateEditor.widget.option.max-images': 'Máx. de imágenes',
   'templateEditor.widget.option.no-limit': 'Sin límite',
   'templateEditor.widget.option.layout': 'Diseño',
@@ -6151,6 +6336,10 @@ const es: Lang = {
   'image.uploader.paste-title': 'Pegar medios del portapapeles (Ctrl+V)',
   'image.uploader.pasting': 'Pegando...',
   'image.uploader.paste': 'Pegar',
+  'image.uploader.drop-or': 'Suelta una imagen o',
+  'image.uploader.drop-release': 'Suelta para añadir',
+  'image.uploader.upload': 'Subir',
+  'image.uploader.paste-link': 'Pega un enlace de imagen o gráfico',
   'image.uploader.url-placeholder': 'Pegar URL de medios o ruta de archivo...',
   'image.uploader.url-input-aria': 'Campo de URL de medios',
   'image.uploader.file-upload-aria': 'Subir desde archivo',
@@ -6409,8 +6598,10 @@ const es: Lang = {
   'template.review-type.review': 'Revisión',
   'template.builder.select-template': 'Selecciona una layout para editar',
   'template.builder.loading': 'Cargando Constructor de Diseño...',
-  'template.builder.create-from-sidebar':
-    'O crea una nueva desde la barra lateral',
+  'template.builder.empty-subtitle':
+    'Elige un diseño abajo o crea uno nuevo desde el menú de al lado.',
+  'builder.picker.placeholder': 'Elige un diseño',
+  'builder.picker.actions': 'Acciones del diseño',
   'template.builder.snippet-coming-soon': 'Editor de fragmentos próximamente',
 
   'template.preview.empty': 'No hay widgets en este layout',
@@ -6422,6 +6613,7 @@ const es: Lang = {
   'template.preview.widget.game-performance-desc':
     'Distribuciones de calificaciones mentales/técnicas',
   'template.preview.widget.unknown-desc': 'Tipo de widget desconocido',
+  'template.preview.widget.unpicked-desc': 'Elige un widget para verlo aquí',
 
   
   'template.section.forecast': 'Pronóstico',
@@ -6455,7 +6647,6 @@ const es: Lang = {
     'El siguiente contenido no encajó en el nuevo layout.',
   'template.transformation.orphaned-content.desc2':
     'Revísalo e intégralo arriba, o elimínalo si ya no es necesario.',
-  'template.editor.loading': 'Cargando layout...',
   'template.editor.built-in': 'Incorporado',
   'template.editor.unsaved-changes': 'Cambios sin guardar',
 
@@ -6592,9 +6783,8 @@ const es: Lang = {
   'onboarding.activation.success.title': '¡Inicio de sesión completo!',
 
   'onboarding.notice.complete-failed':
-    'No se pudo guardar la finalización del onboarding. Inténtalo de nuevo más tarde.',
+    'No se pudo guardar la finalización del onboarding.',
   'onboarding.notice.completed': 'Tu diario está listo. Onboarding completado.',
-  'onboarding.familiarity.kicker': 'Una pregunta rápida',
   'onboarding.familiarity.title': '¿Has usado Obsidian antes?',
   'onboarding.familiarity.subtitle':
     'Journalit funciona dentro de Obsidian. Si es nuevo para ti, solo te mostraremos lo necesario.',
@@ -6603,7 +6793,6 @@ const es: Lang = {
   'onboarding.familiarity.option.no.label': 'No, soy nuevo en Obsidian',
   'onboarding.familiarity.option.no.description':
     'Una pantalla corta, sin recorrido.',
-  'onboarding.orientation.kicker': 'Nuevo en Obsidian',
   'onboarding.orientation.title': 'Cuatro cosas que saber',
   'onboarding.orientation.subtitle':
     'Es todo lo que necesitas para usar Journalit.',
@@ -6627,10 +6816,9 @@ const es: Lang = {
   'onboarding.orientation.privacy.body':
     'Las notas, capturas y revisiones son tus propios archivos. Solo las operaciones que importas o sincronizas pasan por los servidores de Journalit.',
   'onboarding.orientation.continue': 'Entendido',
-  'onboarding.data-source.kicker': 'Tus operaciones',
   'onboarding.data-source.title': '¿Dónde están tus operaciones ahora?',
   'onboarding.data-source.subtitle':
-    'Tu historial forma parte de tu ventaja. Tráelo contigo y tus estadísticas tendrán sentido desde el primer día, en lugar de esperar meses a que se acumulen operaciones nuevas.',
+    'Trae tu historial y tus estadísticas tendrán sentido desde el primer día.',
   'onboarding.data-source.option.broker.label': 'En mi bróker o plataforma',
   'onboarding.data-source.option.broker.description':
     'Conéctalo o importa lo que exporta.',
@@ -6645,7 +6833,6 @@ const es: Lang = {
     'En ningún sitio aún, quiero explorar un ejemplo',
   'onboarding.data-source.option.sample.description':
     'Echa un vistazo a un diario ya hecho antes de añadir tus operaciones.',
-  'onboarding.broker.kicker': 'Tu bróker',
   'onboarding.broker.title': '¿Qué bróker o plataforma?',
   'onboarding.awaiting.sign-in.action': 'Inicia sesión para continuar',
   'onboarding.awaiting.sign-in.body':
@@ -6665,7 +6852,6 @@ const es: Lang = {
   'onboarding.broker.loading': 'Comprobando brókers compatibles...',
   'onboarding.broker.offline':
     'No se pudo cargar la lista completa. Aún puedes conectar un bróker compatible o importar un archivo.',
-  'onboarding.personalise.kicker': 'Configura tu diario',
   'onboarding.personalise.title': 'Unas decisiones rápidas',
   'onboarding.personalise.subtitle':
     'Personalizamos Journalit según tus respuestas.',
@@ -6686,7 +6872,6 @@ const es: Lang = {
   'onboarding.personalise.asset.crypto': 'Cripto',
   'onboarding.personalise.asset.options': 'Opciones',
   'onboarding.personalise.asset.mixed': 'Una mezcla',
-  'onboarding.first-trade.kicker': 'Casi listo',
   'onboarding.first-trade.title': 'Añade tu primera operación',
   'onboarding.first-trade.subtitle':
     'Tu diario está listo. Registra una operación y Journalit empieza a trabajar con ella.',
@@ -6703,7 +6888,6 @@ const es: Lang = {
   'onboarding.preparing-sample.failed.body':
     'Puedes intentarlo de nuevo o elegir otra forma de empezar.',
   'onboarding.preparing-sample.retry': 'Reintentar',
-  'onboarding.sample-exploring.kicker': 'Diario de ejemplo',
   'onboarding.sample-exploring.title': 'Estás explorando el diario de ejemplo',
   'onboarding.sample-exploring.body':
     'Tómate tu tiempo. Cuando salgas del ejemplo, seguiremos aquí: personalizar tu propio diario y añadir tu primera operación.',
@@ -6712,7 +6896,6 @@ const es: Lang = {
     'No se pudo restaurar el diario de ejemplo',
   'onboarding.sample-exploring.failed.body':
     'Sal del ejemplo para eliminar lo que queda y sigue configurando tu propio diario.',
-  'onboarding.awaiting.kicker': 'Esperando tus primeras operaciones',
   'onboarding.awaiting.first-sync.title': 'Termina de conectar tu bróker',
   'onboarding.awaiting.first-sync.body':
     'Completa la conexión en Ajustes > Trade Sync. Cuando se sincronicen tus primeras operaciones, esta configuración se cerrará sola.',
@@ -6728,10 +6911,9 @@ const es: Lang = {
   'onboarding.awaiting.change-route': 'Elegir otra forma',
   'onboarding.notice.personalise-failed':
     'No se pudieron aplicar tus opciones de configuración. Puedes ajustarlas después en Ajustes.',
-  'onboarding.notice.trade-sync-open-failed':
-    'No se pudo abrir Trade Sync. Inténtalo de nuevo.',
+  'onboarding.notice.trade-sync-open-failed': 'No se pudo abrir Trade Sync.',
   'onboarding.notice.skip-failed':
-    'No se pudo guardar el salto del onboarding. Inténtalo de nuevo más tarde.',
+    'No se pudo guardar el salto del onboarding.',
 
   
 
@@ -6776,15 +6958,14 @@ const es: Lang = {
   'navigation.items.nav-economic-calendar': 'Calendario económico',
   'navigation.items.nav-position-size': 'Calculadora de tamaño de posición',
   'notice.error.open-navigation-sidebar':
-    'No se pudo abrir la barra lateral de navegación. Inténtalo de nuevo.',
+    'No se pudo abrir la barra lateral de navegación.',
   'navigation.setting.open': 'Abrir barra lateral de navegación',
   'navigation.setting.open.desc':
     'Muéstrala ahora y expande la barra lateral de Obsidian si está contraída.',
   'navigation.setting.open.button': 'Abrir barra lateral',
   'calendar.setting.open': 'Abrir calendario',
   'calendar.setting.open.button': 'Abrir calendario',
-  'notice.error.open-calendar-sidebar':
-    'No se pudo abrir el calendario. Inténtalo de nuevo.',
+  'notice.error.open-calendar-sidebar': 'No se pudo abrir el calendario.',
   'navigation.setting.tab-behavior': 'Comportamiento de pestaña de navegación',
   'navigation.setting.tab-behavior.desc':
     'Cómo abrir vistas y revisiones desde las barras laterales de Journalit',
@@ -6999,7 +7180,7 @@ const es: Lang = {
   'settings.customization.review-fields.field-summary':
     'Tipo: {type} • Revisiones: {reviews}',
   'settings.customization.review-fields.error.save-failed':
-    'No se pudo guardar el campo de revisión. Inténtalo de nuevo.',
+    'No se pudo guardar el campo de revisión.',
   'settings.customization.review-fields.delete.confirm-message':
     '¿Seguro que quieres eliminar el campo de revisión personalizado "{fieldLabel}"?',
   'settings.customization.review-fields.reset.confirm-message':
@@ -7170,13 +7351,8 @@ const es: Lang = {
     'Comprueba que todos los campos obligatorios estén asignados, que el formato de fecha seleccionado coincida con tu archivo y que las columnas numéricas contengan valores de operación válidos.',
   'trade-import.notice.complete':
     'Trade Import completado: {written} escritas o actualizadas, {duplicateCount} duplicadas, {failedCount} fallidas',
-  'trade-import.gate.brand-left': 'Operaciones',
-  'trade-import.gate.brand-right': 'Importar',
-  'trade-import.gate.sign-in.title':
-    'Previsualiza gratis tu historial de trading',
-  'trade-import.gate.sign-in':
-    'Inicia sesión o crea una cuenta gratuita de Journalit para analizar tu archivo. Solo necesitas Pro cuando importes las operaciones.',
-  'trade-import.gate.sign-in.cta': 'Iniciar sesión para previsualizar gratis',
+  'trade-import.free-offer.first-import': 'Tu primera importación es gratis',
+  'trade-import.free-offer.no-card': 'Sin tarjeta',
 
   'trade-import.step.select': '1. Select import settings',
   'trade-import.step.privacy': '2. Privacy acknowledgement',
@@ -7329,10 +7505,16 @@ const es: Lang = {
     'Parece una exportación de Rendimiento de Tradovate. Journalit importa el informe Órdenes para reconstruir tus ejecuciones con precisión. En Tradovate, ve a Reports > Orders y descarga el CSV.',
   'trade-import.preview.tradovate-performance.guide':
     'Ver guía de exportación de Tradovate',
+  'trade-import.preview.ninjatrader-fills.title':
+    'Exportación de NinjaTrader incorrecta',
+  'trade-import.preview.ninjatrader-fills.message':
+    'Esto parece una exportación de Fills de NinjaTrader. Exporta la pestaña Orders en su lugar, o conecta la sincronización de Tradovate si tu cuenta está vinculada a Tradovate.',
+  'trade-import.preview.ninjatrader-fills.guide':
+    'Ver guía de exportación de NinjaTrader',
   'trade-import.preview.metatrader-statement.title':
     'Extracto de MetaTrader no compatible',
   'trade-import.preview.metatrader-statement.message':
-    'Journalit importa el informe original del historial de la cuenta de MetaTrader. Configura MetaTrader en inglés, abre Account History / History, elige Save as Report y sube el archivo .html o .htm original sin editarlo ni convertirlo.',
+    'En la versión de escritorio, haz clic derecho en la lista de Account History (MT4) o Toolbox > History (MT5). Elige Save as Report (MT4) o Report (MT5). Sube el archivo original .html o .htm (o .xlsx en MT5) sin editarlo ni convertirlo. Si se rechaza el archivo, cambia el idioma de MetaTrader a inglés y vuelve a exportar el informe.',
   'trade-import.preview.metatrader-statement.guide':
     'Ver guía de exportación de MetaTrader',
   'trade-import.preview.tradingview-export.title':
@@ -7371,7 +7553,16 @@ const es: Lang = {
   'trade-import.pro-gate.subtitle':
     'Activa PRO para escribirlas en tu bóveda como notas de operación.',
   'trade-import.pro-gate.cta': 'Activar PRO',
-  'trade-import.preview.diagnostics': 'Detalles para revisar ({count})',
+  'trade-import.trial-gate.title.one':
+    'Importa esta operación con una prueba gratuita de 14 días',
+  'trade-import.trial-gate.title.few':
+    'Importa estas {count} operaciones con una prueba gratuita de 14 días',
+  'trade-import.trial-gate.title.many':
+    'Importa estas {count} operaciones con una prueba gratuita de 14 días',
+  'trade-import.trial-gate.title.other':
+    'Importa estas {count} operaciones con una prueba gratuita de 14 días',
+  'trade-import.trial-gate.cta': 'Comenzar prueba gratuita de 14 días',
+  'trade-import.preview.diagnostics': 'Detalles para revisar',
   'trade-import.preview.affected-rows': 'Filas afectadas: {count}',
   'trade-import.table.status': 'Estado',
   'trade-import.table.symbol': 'Símbolo',
@@ -7409,7 +7600,7 @@ const es: Lang = {
   'trade-import.server-deletion.blocked-broker-history':
     'Esta cuenta tiene historial de sincronización del broker y no se puede eliminar aquí. Elimina importaciones individuales.',
   'trade-import.server-deletion.failed':
-    'No se pudo eliminar del servidor de Journalit. Inténtalo de nuevo.',
+    'No se pudo eliminar del servidor de Journalit.',
   'trade-import.server-deletion.notice':
     'Notas de operaciones movidas a la papelera tras una eliminación en el servidor: {count}',
   'trade-import.server-deletion.account.title':
@@ -7455,6 +7646,23 @@ const es: Lang = {
     'Activar PRO para importar {count} operaciones',
   'trade-import.action.activate-pro.other':
     'Activar PRO para importar {count} operaciones',
+  'trade-import.action.importing-count.one': 'Importando {count} operación…',
+  'trade-import.action.importing-count.few': 'Importando {count} operaciones…',
+  'trade-import.action.importing-count.many': 'Importando {count} operaciones…',
+  'trade-import.action.importing-count.other':
+    'Importando {count} operaciones…',
+  'trade-import.action.sign-in-to-import.one':
+    'Inicia sesión para importar {count} operación',
+  'trade-import.action.sign-in-to-import.few':
+    'Inicia sesión para importar {count} operaciones',
+  'trade-import.action.sign-in-to-import.many':
+    'Inicia sesión para importar {count} operaciones',
+  'trade-import.action.sign-in-to-import.other':
+    'Inicia sesión para importar {count} operaciones',
+  'trade-import.notice.signed-out-rate-limited':
+    'Has alcanzado el límite de vistas previas de esta hora. Inicia sesión para seguir importando.',
+  'trade-import.notice.signed-out-file-too-large':
+    'Los archivos de más de {size} MB necesitan una cuenta. Inicia sesión para ver la vista previa de este archivo.',
   'trade-import.action.cancel-preview': 'Cancelar vista previa',
   'trade-import.broker.manual': 'Asignación manual',
   'trade-import.source.title': '¿De dónde vienen estas operaciones?',
@@ -7470,6 +7678,16 @@ const es: Lang = {
     'El formato del archivo se lee automáticamente, sin mapeo.',
   'trade-import.source.guide': 'Cómo exportar',
   'trade-import.source.change': 'Cambiar',
+  'trade-import.recovery.wrong-source.title':
+    'Esto no parece un archivo de {source}',
+  'trade-import.recovery.wrong-source.suggested-message':
+    'Parece una exportación de {source}.',
+  'trade-import.recovery.wrong-source.suggested-action':
+    'Importar como {source}',
+  'trade-import.recovery.wrong-source.manual-message':
+    'Prueba a importarlo como tu propia hoja de cálculo y asigna las columnas.',
+  'trade-import.recovery.wrong-source.manual-action':
+    'Importar como hoja propia',
   'trade-import.recovery.rithmic-order-history.title':
     'Formato de Rithmic no compatible',
   'trade-import.recovery.rithmic-order-history.message':
@@ -7569,6 +7787,15 @@ const es: Lang = {
   'setups.guide.empty.create-setup.description':
     'Crea primero un setup. Cuando exista, esta guía continuará con el recorrido normal.',
 
+  'setups.guide.switcher.title': 'Setups y Errores',
+  'setups.guide.switcher.description':
+    'Cambia aquí entre Setups y Errores. Errores muestra qué hábitos te cuestan dinero.',
+  'setups.guide.whats-new.mistakes.switcher.title': 'Nuevo: Errores',
+  'setups.guide.whats-new.mistakes.switcher.description':
+    'Usa este selector para pasar de Setups a Errores. Errores ahora tiene su propia página.',
+  'setups.guide.whats-new.mistakes.page.title': 'Qué muestra Errores',
+  'setups.guide.whats-new.mistakes.page.description':
+    'Errores ordena los errores que etiquetas en tus operaciones por lo que cuestan, y cada uno tiene una página con un plan de recuperación. También puedes abrirlo desde la barra lateral.',
   'setups.guide.intro.title': 'Bienvenido a Setups',
   'setups.guide.intro.description':
     'Esta vista reúne playbooks de setups, operaciones vinculadas, notas, capturas y reglas en un solo lugar.',
@@ -7741,20 +7968,30 @@ const es: Lang = {
   'setups.view.detail.execution-gap.empty':
     'Registra operaciones no tomadas o de backtest para este setup para analizar las brechas de ejecución.',
   'setups.view.detail.brief.linked-notes': '{count} notas vinculadas',
-  'setups.view.detail.brief.linked-notes-modal.subtitle':
-    'Notas vinculadas a {name}.',
   'setups.view.detail.brief.screenshots': '{count} capturas de pantalla',
   'setups.view.detail.brief.no-screenshots': 'Aún no hay capturas vinculadas.',
   'setups.view.detail.brief.screenshot-alt':
     'Captura de pantalla del setup {index}',
   'setups.view.detail.brief.screenshot-open':
     'Abrir captura de pantalla {index}',
-  'setups.view.detail.brief.count.rules': '{count} reglas',
-  'setups.view.detail.brief.count.notes': '{count} notas',
-  'setups.view.detail.brief.count.images': '{count} imágenes',
+  'setups.view.detail.brief.count.rules.one': '{count} regla',
+  'setups.view.detail.brief.count.rules.few': '{count} reglas',
+  'setups.view.detail.brief.count.rules.many': '{count} reglas',
+  'setups.view.detail.brief.count.rules.other': '{count} reglas',
+  'setups.view.detail.brief.count.notes.one': '{count} nota',
+  'setups.view.detail.brief.count.notes.few': '{count} notas',
+  'setups.view.detail.brief.count.notes.many': '{count} notas',
+  'setups.view.detail.brief.count.notes.other': '{count} notas',
+  'setups.view.detail.brief.count.images.one': '{count} imagen',
+  'setups.view.detail.brief.count.images.few': '{count} imágenes',
+  'setups.view.detail.brief.count.images.many': '{count} imágenes',
+  'setups.view.detail.brief.count.images.other': '{count} imágenes',
   'setups.view.detail.brief.more': '+{count} más',
   'setups.view.detail.attention.title': 'Requiere atención',
-  'setups.view.detail.attention.count': '{count} elementos',
+  'setups.view.detail.attention.count.one': '{count} elemento',
+  'setups.view.detail.attention.count.few': '{count} elementos',
+  'setups.view.detail.attention.count.many': '{count} elementos',
+  'setups.view.detail.attention.count.other': '{count} elementos',
   'setups.view.detail.attention.empty':
     'No se encontraron problemas en el setup.',
   'setups.view.detail.attention.show-more': '+{count} más',
@@ -7813,6 +8050,24 @@ const es: Lang = {
     '{count} proyección(es) pendiente(s)',
   'trade-sync.tradovate.pending-acks': '{count} ACK(s) locales pendientes',
   'trade-sync.source.rithmic': 'Rithmic',
+  'trade-sync.sync-stopped.title': 'Sincronización detenida',
+  'trade-sync.sync-stopped.reconnect': 'Volver a conectar',
+  'trade-sync.sync-stopped.until-reconnect':
+    'Las nuevas operaciones de {connection} no se sincronizarán hasta que vuelvas a conectar.',
+  'trade-sync.sync-stopped.not-listed':
+    'Esta cuenta ya no aparece en {broker}. Si aún la usas, vuelve a conectarla.',
+  'trade-sync.sync-stopped.tradovate.renewal-exhausted':
+    'Tradovate dejó de permitir que Journalit renueve su inicio de sesión.',
+  'trade-sync.sync-stopped.tradovate.signed-out':
+    'Tradovate cerró la sesión de Journalit en tu cuenta.',
+  'trade-sync.sync-stopped.ctrader.approve-again':
+    'cTrader necesita que vuelvas a aprobar el acceso de Journalit.',
+  'trade-sync.sync-stopped.rithmic.agreements':
+    'Rithmic necesita que aceptes sus acuerdos. Inicia sesión una vez en R|Trader y acéptalos.',
+  'trade-sync.sync-stopped.rithmic.invalid-credentials':
+    'Rithmic rechazó tu usuario o contraseña guardados.',
+  'trade-sync.sync-stopped.rithmic.log-in-again':
+    'Rithmic necesita que vuelvas a iniciar sesión.',
   'trade-sync.source.rithmic.description':
     'Sincroniza las operaciones de Rithmic en la nube y proyéctalas en esta bóveda.',
   'trade-sync.rithmic.plugin-sync-description':
@@ -7872,6 +8127,8 @@ const es: Lang = {
     'La sincronización de Rithmic está desactivada para esta conexión. Gestiónala en Journalit.co.',
   'trade-sync.rithmic.error.sync-failed':
     'La sincronización de Rithmic falló. Revisa la conexión en Journalit.co e inténtalo de nuevo.',
+  'trade-sync.rithmic.error.history-no-data':
+    'Rithmic no devolvió operaciones pasadas para esta conexión, así que no se importó nada anterior. Journalit volverá a pedirlas en la próxima sincronización.',
   'trade-sync.rithmic.error.stream-attention':
     'La conexión persistente de Rithmic requiere atención. Actualiza el estado y vuelve a conciliar.',
   'trade-sync.broker.mapping-unsaved-hint':
@@ -8021,7 +8278,7 @@ const es: Lang = {
   'session-mode.unplanned.notice.none-running':
     'No hay ninguna sesión no planificada en curso.',
   'session-mode.unplanned.notice.failed':
-    'No se pudo actualizar la sesión no planificada. Consulta la consola para más detalles.',
+    'No se pudo actualizar la sesión no planificada.',
   'session-mode.ended.stat.trades': 'Operaciones',
   'session-mode.ended.stat.notes': 'Notas',
   'session-mode.ended.stat.gate-checks': 'Revisiones de gate',
@@ -8383,26 +8640,16 @@ const es: Lang = {
   'setups.view.metric.trade-count': 'Cantidad de trades',
   'setups.view.metric.share-of-trades': 'Proporción de trades',
   'setups.view.metric.share-of-trades-value': '{share} de los trades',
-  'setups.view.overview.outcome.aria': 'Trades a contar',
-  'setups.view.overview.outcome.all': 'Todos',
-  'setups.view.overview.outcome.wins': 'Ganadores',
-  'setups.view.overview.outcome.losses': 'Perdedores',
-  'setups.view.overview.outcome.count.wins': 'Trades ganadores: {count}',
-  'setups.view.overview.outcome.count.losses': 'Trades perdedores: {count}',
   'setups.view.overview.outcome.largest': 'Mayor',
-  'setups.view.overview.outcome.metric.wins': '{metric} · trades ganadores',
-  'setups.view.overview.outcome.metric.losses': '{metric} · trades perdedores',
-  'setups.view.overview.outcome.share.wins': '{share} de los trades ganadores',
-  'setups.view.overview.outcome.share.losses':
-    '{share} de los trades perdedores',
-  'setups.view.overview.outcome.empty.wins':
-    'No hay trades ganadores con estos setups',
-  'setups.view.overview.outcome.empty.losses':
-    'No hay trades perdedores con estos setups',
+  'setups.view.overview.outcome.count': '{statuses}: {count}',
+  'setups.view.overview.outcome.metric': '{metric} · {statuses}',
+  'setups.view.overview.outcome.share': '{share} de los trades contados',
+  'setups.view.overview.outcome.empty':
+    'Ningún trade con estos setups coincide con el filtro de Estado',
   'setups.view.overview.outcome.empty-submessage':
-    'Cambia a Todos para ver cada trade.',
+    'Borra el filtro de Estado para ver cada trade.',
   'setups.view.overview.outcome.privacy-submessage':
-    'Desactiva el modo de privacidad para contar trades ganadores o perdedores.',
+    'Desactiva el Modo privacidad para filtrar el gráfico por Estado.',
   'setups.view.metric.times-seen': 'Veces visto',
   'setups.view.times-seen.taken': 'Tomadas',
   'setups.view.times-seen.missed': 'No tomadas',
@@ -8424,6 +8671,7 @@ const es: Lang = {
   'setups.view.metric.win-rate': 'Tasa de acierto',
   'setups.view.metric.profit-factor': 'Factor de beneficio',
   'setups.view.metric.last-traded': 'Última operación',
+  'setups.view.metric.not-in-range': 'Sin operaciones en este rango',
   'setups.view.metric.expected-value': 'Valor esperado',
 
   'setups.view.status.active': 'Activo',
@@ -8452,7 +8700,6 @@ const es: Lang = {
 
   'setups.view.detail.brief.health': 'Estado del setup',
   'setups.view.detail.brief.profile': 'Perfil',
-  'setups.view.detail.brief.linked-notes-modal.title': 'Notas vinculadas',
   'setups.view.detail.brief.view-all': 'Ver todo',
   'setups.view.detail.brief.status.complete': 'Completo',
   'setups.view.detail.brief.status.missing': 'Pendiente',
@@ -8565,7 +8812,7 @@ const es: Lang = {
   'settings.gallery-folders.not-a-folder':
     'Selecciona una carpeta en lugar de un archivo multimedia.',
   'settings.gallery-folders.save-failed':
-    'No se pudieron guardar las carpetas de la galería. Inténtalo de nuevo.',
+    'No se pudieron guardar las carpetas de la galería.',
   'tradelog.guide.gallery-grouping.title':
     'Agrupa el contenido multimedia por entrada del diario',
   'tradelog.guide.gallery-grouping.description':
@@ -9630,7 +9877,7 @@ const es: Lang = {
   'sample.notice.removed': 'Diario de ejemplo eliminado.',
   'sample.notice.removed-preserved':
     'Diario de ejemplo eliminado. Se conservaron {count} archivos cuya propiedad no pudo comprobarse.',
-  'sample.notice.error': 'Error en la operación del diario de ejemplo: {error}',
+  'sample.notice.error': 'Error en la operación del diario de ejemplo.',
   'command.open-sample-journal': 'Abrir diario de ejemplo',
   'command.exit-sample-journal': 'Salir del diario de ejemplo',
   'command.reset-sample-journal': 'Restablecer diario de ejemplo',
@@ -9718,10 +9965,14 @@ const es: Lang = {
     'Reinicia días, beneficio diario, beneficio del ciclo y consistencia después de un pago registrado. Conserva días válidos de toda la fase; una vista previa no reinicia nada.',
   
   
-  
   'actions.value.cleared': 'sin valor',
   'actions.trade.set.account_id': 'Cuenta: {value}',
   'actions.trade.set.setup_id': 'Setup: {value}',
+  'actions.trade.set.setup_ids': 'Setups: {value}',
+  'actions.trade.review-answer.set':
+    'Respuesta de revisión de operaciones: {question}',
+  'actions.trade.review-answer.clear':
+    'Borrar respuesta de revisión de operaciones: {question}',
   'actions.trade.set.stop_loss': 'Stop loss: {value}',
   'actions.trade.thesis.set': 'Actualizar tesis',
   'actions.trade.thesis.clear': 'Eliminar tesis',
@@ -9808,6 +10059,14 @@ const es: Lang = {
   'actions.setup.field.playbook': 'playbook',
   'actions.setup.field.rules': 'reglas',
   'actions.setup.field.linked_notes': 'notas vinculadas',
+  'actions.mistake.target': 'Error {name}',
+  'actions.mistake.update': 'Actualizar: {fields}',
+  'actions.mistake.field.status': 'estado',
+  'actions.mistake.field.color': 'color',
+  'actions.mistake.field.tags': 'etiquetas',
+  'actions.mistake.field.plan_items': 'plan de recuperación',
+  'actions.mistake.field.notes': 'notas',
+  'actions.mistake.field.linked_notes': 'notas vinculadas',
   'actions.trade.set.direction': 'Dirección: {value}',
   'actions.trade.set.direct_pnl': 'P&L directo: {value}',
   'actions.trade.set.commission': 'Comisión: {value}',
@@ -9855,6 +10114,7 @@ const es: Lang = {
     'Añadir {instrument} a los instrumentos',
   'actions.trade.set-type': 'Cambiar tipo: de {source} a {target}',
   'actions.trade.delete': 'Mover la nota de la operación a la papelera',
+  'actions.trade.repair-property': 'Reparar propiedad: {name}',
   'actions.trade.custom-fields': 'Campos personalizados: {labels}',
   'actions.custom-field.create': 'Crear campo {label} ({type})',
   'actions.custom-field.field.label': 'nombre',
@@ -9870,6 +10130,8 @@ const es: Lang = {
   'actions.dashboard-comparison.field.name': 'nombre',
   'actions.dashboard-comparison.field.a': 'filtro A',
   'actions.dashboard-comparison.field.b': 'filtro B',
+  'actions.verified-share.revoke':
+    'Retirar la página pública de verificación para todos',
   'actions.dashboard-comparison.delete': 'Quitar del menú de filtros del panel',
   'actions.session-log-tag.create': 'Crear etiqueta {short} {label}',
   'actions.session-log-tag.field.label': 'nombre',
@@ -10009,6 +10271,8 @@ const es: Lang = {
   'agent-action.title.trade.update': 'Actualizar operación',
   'agent-action.title.trade.set_type': 'Cambiar tipo de operación',
   'agent-action.title.trade.delete': 'Eliminar operación',
+  'agent-action.title.trade.repair_properties':
+    'Reparar propiedades de la nota de operación',
   'agent-action.title.review.create': 'Crear revisión',
   'agent-action.title.review.update': 'Actualizar revisión',
   'agent-action.title.review.add_session_log_entries':
@@ -10042,6 +10306,7 @@ const es: Lang = {
   'agent-action.title.mistake.rename': 'Renombrar error',
   'agent-action.title.mistake.merge': 'Fusionar errores',
   'agent-action.title.mistake.delete': 'Eliminar error',
+  'agent-action.title.mistake.update': 'Actualizar página del error',
   'agent-action.title.account_type.create': 'Crear tipos de cuenta',
   'agent-action.title.account_type.rename': 'Renombrar tipo de cuenta',
   'agent-action.title.account_type.move': 'Mover tipo de cuenta',
@@ -10108,6 +10373,7 @@ const es: Lang = {
     'Guardar comparación del panel',
   'agent-action.title.dashboard_comparison.update':
     'Actualizar comparación del panel',
+  'agent-action.title.verified_share.revoke': 'Revocar enlace verificado',
   'agent-action.title.dashboard_comparison.delete':
     'Eliminar comparación del panel',
   'agent-action.title.session_log_tag.create':
@@ -10146,7 +10412,12 @@ const es: Lang = {
   'agent-approval.hide': 'Ocultar por ahora',
   'agent-approval.details': 'Detalles',
   'agent-approval.hide-details': 'Ocultar detalles',
-  'agent-approval.approved': 'Aprobado. Pide al agente que continúe.',
+  'agent-approval.applying': 'Aprobado. Aplicando…',
+  'agent-approval.applied': 'Aprobado y aplicado.',
+  'agent-approval.partially-applied':
+    'Aprobado, pero algunos cambios no se pudieron hacer. El agente puede ver cuáles.',
+  'agent-approval.failed':
+    'Aprobado, pero los cambios no se pudieron hacer. El agente puede ver por qué.',
   'agent-approval.denied': 'Denegado. El agente no hará estos cambios.',
   'agent-approval.expired':
     'Esa solicitud caducó. Pide al agente que lo intente de nuevo.',
@@ -10295,6 +10566,20 @@ const es: Lang = {
   'dashboard.rolling_bias.against_bias': 'En contra del sesgo',
   'dashboard.rolling_bias.before_period_legend':
     'Discontinua: operaciones anteriores',
+  'widget.biasPnl.name': 'P&L a favor vs en contra del sesgo',
+  'widget.biasPnl.description':
+    'P&L total de las operaciones a favor de tu sesgo y de las operaciones en contra',
+  'dashboard.bias_pnl.tooltip.trades': 'Operaciones: {count} · Media {average}',
+  'dashboard.bias_pnl.empty':
+    'Aún no hay operaciones con sesgo largo o corto. Define tu sesgo en el widget Sesgo diario de tu revisión diaria.',
+  'widget.bias-check.question': '¿Se cumplió tu sesgo?',
+  'widget.bias-check.outcome.played-out': 'Se cumplió',
+  'widget.bias-check.outcome.mixed': 'Parcial',
+  'widget.bias-check.outcome.not-played-out': 'No',
+  'widget.bias-check.row-aria': 'Resultado del sesgo para {row}',
+  'widget.bias-check.save-failed':
+    'No se pudo guardar tu respuesta. Inténtalo de nuevo.',
+  'templateEditor.widget.option.bias-check': 'Preguntar si el sesgo se cumplió',
   'widget.rolling-bias-win-rate.name': 'Tasa de acierto móvil por sesgo',
   'widget.rolling-bias-win-rate.description':
     'Tasa de acierto móvil de las operaciones a favor y en contra de tu sesgo de mercado',
@@ -10324,6 +10609,426 @@ const es: Lang = {
   'tradelog.bias.filter.neutral': 'Sesgo neutral',
   'tradelog.bias.filter.none': 'Sin sesgo',
   'filter.menu.market-bias': 'Sesgo',
+  'form.trade-type.planned': 'Operación planificada',
+  'form.trade-type.planned-desc':
+    'Una operación que planeas hacer. Sin salidas ni P&L, y fuera de tus estadísticas',
+  'planned-trade.badge': 'Plan',
+  'planned-trade.form.section': 'Detalles del plan',
+  'planned-trade.form.planned-on': 'Planificado el',
+  'planned-trade.form.entry': 'Entrada planificada',
+  'planned-trade.form.entry-placeholder': 'Precio de entrada',
+  'planned-trade.form.size': 'Tamaño planificado',
+  'planned-trade.form.size-placeholder': 'Opcional',
+  'planned-trade.form.trigger-placeholder':
+    '¿Qué tiene que pasar para tomar esta operación?',
+  'planned-trade.trigger': 'Disparador',
+  'planned-trade.metric.entry': 'Entrada',
+  'planned-trade.metric.size': 'Tamaño {size}',
+  'planned-trade.metric.stop': 'Stop',
+  'planned-trade.metric.targets': 'Objetivos',
+  'planned-trade.metric.r': 'R planificado',
+  'planned-trade.metric.r-subtitle': 'hasta los objetivos',
+  'planned-trade.metric.reward': 'Recompensa',
+  'planned-trade.metric.risking': 'arriesgando {amount}',
+  'planned-trade.no-outcome': 'Sin resultado aún',
+  'planned-trade.reopen': 'Reabrir',
+  'planned-trade.pick-in-trade-log':
+    'Elegir operación en el Registro de Operaciones',
+  'planned-trade.unlink-trade': 'Desvincular {trade}',
+  'planned-trade.pick.banner':
+    'Elige la operación de {plan}. Selecciona su fila para vincularla.',
+  'planned-trade.pick.back': 'Volver al plan',
+  'planned-trade.pick.back-to-review': 'Volver a la revisión',
+  'planned-trade.pick.empty': 'Aún no hay ninguna operación que coincida',
+  'planned-trade.pick.empty-hint':
+    'Solo se muestran operaciones sin vincular con el ticker y la dirección de este plan desde su fecha. Añade la operación abajo y quedará vinculada a este plan.',
+  'planned-trade.pick.add-trade': 'Añadir operación',
+  'planned-trade.pick.show-all-unlinked':
+    'Mostrar todas las operaciones sin vincular',
+  'planned-trade.pick.link-failed': 'No se pudo vincular la operación.',
+  'planned-trade.pick.plan-missing':
+    'El plan se eliminó, así que la operación no se vinculó.',
+  'planned-trade.pick.empty-all-hint':
+    'No tienes operaciones sin vincular. Añade la operación abajo y quedará vinculada a este plan.',
+  'planned-trade.pick.already-linked':
+    '{trade} ya está vinculada a otro plan. Abre ese plan y quita primero el vínculo en su barra de plan.',
+  'planned-trade.notice.linked': '{trade} vinculada al plan',
+  'planned-trade.linked.missed': 'Operación perdida',
+  'planned-trade.status.open': 'Abierto',
+  'planned-trade.status.taken': 'Tomada',
+  'planned-trade.status.missed': 'Perdida',
+  'planned-trade.status.not-triggered': 'No se activó',
+  'planned-trade.status.cancelled': 'Cancelada',
+  'planned-trade.status.not-triggered-short': 'Sin activar',
+  'tradelog.planned-pnl': 'Recompensa planeada',
+  'planned-trade.notice.created': 'Plan creado',
+  'planned-trade.notice.updated': 'Plan actualizado',
+  'planned-trade.notice.updated-unlinked':
+    'Plan actualizado, pero {count} operación(es) vinculada(s) aún apuntan a la nota anterior. Vuelve a vincularlas desde la operación.',
+  'planned-trade.notice.outcome-failed': 'No se pudo fijar el resultado.',
+  'planned-trade.validation.date-required':
+    'Elige el día en que se escribió este plan',
+  'planned-trade.validation.size-needed':
+    'Indica un tamaño planificado para cerrar stops u objetivos por tamaño',
+  'planned-trade.validation.stop-below-entry':
+    'Coloca el stop por debajo de la entrada planificada en un largo',
+  'planned-trade.validation.stop-above-entry':
+    'Coloca el stop por encima de la entrada planificada en un corto',
+  'planned-trade.validation.target-above-entry':
+    'Coloca el objetivo por encima de la entrada planificada en un largo',
+  'planned-trade.validation.target-below-entry':
+    'Coloca el objetivo por debajo de la entrada planificada en un corto',
+  'planned-trade.button.add': 'Añadir plan',
+  'planned-trade.button.update': 'Actualizar plan',
+  'tradelog.type.planned': 'Planificadas',
+  'filter.plan.linked': 'Vinculadas a un plan',
+  'filter.menu.plan-outcome': 'Resultado del plan',
+  'planned-trade.plan': 'Plan',
+  'planned-trade.plan-field-desc':
+    'Vincula una operación con la operación planificada que ejecuta.',
+  'planned-trade.no-plan': 'Sin plan',
+  'planned-trade.deleted-plan-option': '{name} (eliminado)',
+  'planned-trade.notice.link-failed':
+    'Guardado, pero no se pudo vincular el plan.',
+  'planned-trade.vs.title': 'Plan vs. ejecución',
+  'planned-trade.vs.desc':
+    'Un plan vinculado junto a lo que hizo la operación.',
+  'planned-trade.vs.actual': 'Real',
+  'planned-trade.vs.difference': 'Diferencia',
+  'planned-trade.vs.plan-charts': 'Gráficos del plan · {count}',
+  'planned-trade.vs.plan-chart-alt': 'Gráfico del plan {n}',
+  'planned-trade.vs.charts': 'Gráficos',
+  'planned-trade.vs.more-charts': 'Mostrar {count} gráficos más del plan',
+  'planned-trade.vs.plan-deleted':
+    'El plan vinculado se eliminó, así que sus gráficos y la comparación con el plan ya no se muestran aquí.',
+  'planned-trade.vs.remove-link': 'Quitar vínculo',
+  'planned-trade.notice.unlink-failed':
+    'No se pudo quitar el vínculo con el plan.',
+  'planned-trade.vs.as-planned': 'Según el plan',
+  'planned-trade.vs.different': 'Distinto',
+  'planned-trade.vs.target': 'Objetivo',
+  'planned-trade.vs.target-n': 'Objetivo {n}',
+  'planned-trade.vs.size': 'Tamaño',
+  'planned-trade.vs.result': 'Resultado',
+  'planned-trade.vs.above-plan': '{amount} por encima del plan',
+  'planned-trade.vs.below-plan': '{amount} por debajo del plan',
+  'agent-action.title.trade.create_plan': 'Crear operación planificada',
+  'agent-action.title.trade.set_plan_outcome':
+    'Establecer resultado de la operación planificada',
+  'agent-action.title.trade.update-plan': 'Actualizar operación planificada',
+  'agent-action.title.trade.delete-plan': 'Eliminar operación planificada',
+  'actions.trade.create-plan':
+    'Planificar {direction} {instrument} para {date}',
+  'actions.trade.plan-outcome': 'Resultado: {outcome}',
+  'actions.trade.delete-plan': 'Mover la nota del plan a la papelera',
+  'actions.trade.set.plan_date': 'Fecha del plan: {value}',
+  'actions.trade.set.trigger': 'Disparador: {value}',
+  'actions.trade.set.planned_entry': 'Entrada planificada: {value}',
+  'actions.trade.set.planned_size': 'Tamaño planificado: {value}',
+  'actions.trade.set.plan_trade_id': 'Plan: {value}',
+  'navigation.items.nav-mistakes': 'Errores',
+  'home.quick-links.mistakes': 'Errores',
+  'command.open-mistakes': 'Abrir errores',
+  'mistakes.view.title': 'Errores',
+  'mistakes.guide.intro.title': 'Bienvenido a Errores',
+  'mistakes.guide.intro.description':
+    'Un error es algo que etiquetas en una operación, como mover tu stop. Esta página muestra cuánto te cuesta cada uno y si va a mejor.',
+  'mistakes.guide.switcher.title': 'Setups y Errores',
+  'mistakes.guide.switcher.description':
+    'Cambia aquí entre Setups y Errores. Ambos se abren en esta pestaña.',
+  'mistakes.guide.create.title': 'Crea tu primer error',
+  'mistakes.guide.create.description':
+    'Añade un error y etiquétalo en las operaciones donde ocurrió. Esta página se completa con esas operaciones.',
+  'mistakes.guide.filter.title': 'Elige las operaciones',
+  'mistakes.guide.filter.description':
+    'Mira todas tus operaciones, solo las últimas 25, 50 o 100, o un rango de fechas, y filtra por etiqueta de error, dirección o setup.',
+  'mistakes.guide.tiles.title': 'El resumen',
+  'mistakes.guide.tiles.description':
+    'Lo que dieron las operaciones con error, con qué frecuencia cometes uno y qué errores se repiten.',
+  'mistakes.guide.chart.title': 'Lo que te cuestan los errores',
+  'mistakes.guide.chart.description':
+    'Tu P&L frente a las mismas operaciones sin las que tuvieron un error. La distancia entre las líneas es el coste.',
+  'mistakes.guide.cost-list.title': 'Tus errores, por coste',
+  'mistakes.guide.cost-list.description':
+    'Cada error se ordena por lo que costaron sus operaciones. Abre uno para ver su página, con un plan de recuperación y cuándo ocurre.',
+  'mistakes.view.open-as-markdown': 'Abrir como Markdown',
+  'mistakes.view.open-as-mistake': 'Abrir como error de Journalit',
+  'mistakes.view.loading': 'Cargando errores…',
+  'mistakes.view.error.title': 'No se pudieron cargar los errores',
+  'mistakes.view.error.load-failed':
+    'No se pudieron cargar los datos de errores.',
+  'mistakes.view.error.not-found': 'Este error ya no existe.',
+  'mistakes.view.action.retry': 'Reintentar',
+  'entity.switcher.aria': 'Cambiar entre Setups y Errores',
+  'mistakes.view.action.new': 'Nuevo error',
+  'mistakes.view.empty.title': 'Aún no hay errores',
+  'mistakes.view.empty.detail':
+    'Añade un error al registrar o revisar una operación, o crea uno aquí para empezar un plan de recuperación.',
+  'mistakes.view.empty.open-trade-log': 'Abrir registro de operaciones',
+  'mistakes.view.overview.filtered-empty.title':
+    'Ninguna operación coincide con estos filtros',
+  'mistakes.view.overview.filtered-empty.detail':
+    'Cambia o restablece los filtros para ver cuánto te cuestan tus errores.',
+  'mistakes.view.status.active': 'Activo',
+  'mistakes.view.status.archived': 'Archivado',
+  'mistakes.view.plan.title': 'Plan de recuperación',
+  'mistakes.view.plan.progress': '{done} de {total} hechos',
+  'mistakes.view.plan.edit': 'Editar plan',
+  'mistakes.view.plan.empty.title': 'Aún no hay plan de recuperación',
+  'mistakes.view.plan.example.pause': 'Haz una pausa cuando ocurra',
+  'mistakes.view.plan.example.check':
+    'Revisa la siguiente entrada con tus reglas',
+  'mistakes.view.plan.example.note': 'Anota qué lo provocó',
+  'mistakes.view.plan.empty.action': 'Escribir plan',
+  'mistakes.view.plan.hint':
+    'Un compromiso por línea. Las líneas vacías se descartan.',
+  'mistakes.view.plan.placeholder': 'p. ej. Máximo 3 operaciones por sesión',
+  'mistakes.view.plan.add': 'Añadir elemento',
+  'mistakes.view.plan.remove': 'Eliminar elemento',
+  'mistakes.view.plan.error.save':
+    'No se pudo guardar el plan de recuperación.',
+  'mistakes.view.detail.back': 'Volver',
+  'mistakes.view.detail.action.view-trades': 'Ver operaciones con este error',
+  'mistakes.view.detail.action.edit': 'Editar error',
+  'mistakes.view.ago.trades.zero': 'En la última operación',
+  'mistakes.view.ago.trades.one': 'Hace 1 operación',
+  'mistakes.view.ago.trades.other': 'Hace {count} operaciones',
+  'mistakes.view.ago.days.zero': 'En el último día de trading',
+  'mistakes.view.ago.days.one': 'Hace 1 día de trading',
+  'mistakes.view.ago.days.other': 'Hace {count} días de trading',
+  'mistakes.create.title': 'Crear error',
+  'mistakes.edit.title': 'Editar error',
+  'mistakes.create.field.name': 'Nombre',
+  'mistakes.create.placeholder.name': 'Sobreoperar',
+  'mistakes.create.field.status': 'Estado',
+  'mistakes.create.field.color': 'Color',
+  'mistakes.create.field.tags': 'Etiquetas',
+  'mistakes.create.placeholder.tags': 'Disciplina, Emociones',
+  'mistakes.create.field.linked-notes': 'Notas vinculadas',
+  'mistakes.create.field.linked-notes-desc':
+    'Adjunta notas que describan este error o cómo lo gestionas.',
+  'mistakes.create.linked-notes.add': '+ Vincular nota',
+  'mistakes.create.linked-notes.remove': 'Quitar nota vinculada',
+  'mistakes.create.linked-notes.picker-title': 'Elegir una nota',
+  'mistakes.create.linked-notes.no-notes': 'No se encontraron notas Markdown.',
+  'mistakes.create.button.create': 'Crear error',
+  'mistakes.create.success': 'Error «{name}» creado',
+  'mistakes.create.error.name-required': 'El nombre del error es obligatorio',
+  'mistakes.create.error.save': 'No se pudo guardar el error.',
+  'mistakes.create.error.tag-save-failed':
+    'No se pudo guardar la etiqueta en la lista global de etiquetas.',
+  'mistakes.edit.button.save': 'Guardar cambios',
+  'mistakes.edit.success': 'Error «{name}» actualizado',
+  'mistakes.edit.delete.button': 'Eliminar error',
+  'mistakes.edit.delete.title': 'Eliminar error',
+  'mistakes.edit.delete.message':
+    '¿Eliminar «{name}»? La etiqueta se quitará de tus operaciones y revisiones diarias. Esto no se puede deshacer.',
+  'mistakes.edit.delete.confirm': 'Eliminar',
+  'mistakes.edit.delete.success': 'Error «{name}» eliminado',
+  'mistakes.edit.delete.error': 'No se pudo eliminar el error.',
+  'mistakes.view.detail.calendar.legend.clean': 'Limpio',
+  'mistakes.view.detail.calendar.legend.none': 'Sin operaciones',
+  'mistakes.view.detail.calendar.range.half': 'Últimos 6 meses',
+  'mistakes.view.detail.calendar.range.quarter': 'Últimos 3 meses',
+  'mistakes.view.detail.calendar.range.weeks': 'Últimas {count} semanas',
+  'mistakes.view.detail.calendar.range.year': 'Últimos 12 meses',
+  'mistakes.view.detail.calendar.summary':
+    'En {hit} de {traded} días de trading',
+  'mistakes.view.detail.calendar.tip.clean.one': '1 operación, ninguna con él',
+  'mistakes.view.detail.calendar.tip.clean.other':
+    '{trades} operaciones, ninguna con él',
+  'mistakes.view.detail.calendar.tip.hit':
+    '{times} de {trades} operaciones lo tuvieron',
+  'mistakes.view.detail.calendar.tip.none': 'Sin operaciones',
+  'mistakes.view.detail.calendar.title': 'En tu calendario',
+  'mistakes.view.detail.calendar.weekday':
+    'Más a menudo los {weekday}: {times} de {trades} operaciones',
+  'mistakes.view.detail.calendar.weekday.mon': 'lunes',
+  'mistakes.view.detail.calendar.weekday.tue': 'martes',
+  'mistakes.view.detail.calendar.weekday.wed': 'miércoles',
+  'mistakes.view.detail.calendar.weekday.thu': 'jueves',
+  'mistakes.view.detail.calendar.weekday.fri': 'viernes',
+  'mistakes.view.detail.calendar.weekday.sat': 'sábados',
+  'mistakes.view.detail.calendar.weekday.sun': 'domingos',
+  'mistakes.view.detail.calendar.weekday.none':
+    'Ningún día de la semana destaca',
+  'mistakes.view.detail.chart.repeats': 'Veces cada 10 operaciones',
+  'mistakes.view.detail.chart.empty.title':
+    'Aún no hay suficientes operaciones',
+  'mistakes.view.detail.chart.empty.detail':
+    'El gráfico empieza con {needed} operaciones. Tienes {count}.',
+  'mistakes.view.detail.chart.in-window.one':
+    'en tus últimas {count} operaciones',
+  'mistakes.view.detail.chart.in-window.few':
+    'en tus últimas {count} operaciones',
+  'mistakes.view.detail.chart.in-window.many':
+    'en tus últimas {count} operaciones',
+  'mistakes.view.detail.chart.in-window.other':
+    'en tus últimas {count} operaciones',
+  'mistakes.view.detail.chart.in-all.one': 'en tu {count} operación',
+  'mistakes.view.detail.chart.in-all.few': 'en todas tus {count} operaciones',
+  'mistakes.view.detail.chart.in-all.many': 'en todas tus {count} operaciones',
+  'mistakes.view.detail.chart.in-all.other': 'en todas tus {count} operaciones',
+  'mistakes.view.detail.chart.latest': 'Últimas',
+  'mistakes.view.detail.chart.average': 'Promedio',
+  'mistakes.view.detail.chart.average-per-block': 'Promedio {count}',
+  'mistakes.view.detail.never.title': 'Aún no está en ninguna operación',
+  'mistakes.view.detail.never.detail':
+    'Etiqueta una operación con {name} y su historial aparecerá aquí.',
+  'mistakes.view.detail.never.detail-trades':
+    'Ninguna de tus {count} operaciones lo tiene. Etiqueta una operación con {name} y su historial aparecerá aquí.',
+  'mistakes.view.detail.stat.clean': 'Limpio',
+  'mistakes.view.detail.stat.cost': 'Coste',
+  'mistakes.view.detail.stat.each-time': 'Cada vez cuesta',
+  'mistakes.view.detail.stat.since': 'Desde la última vez',
+  'mistakes.view.detail.stat.since.value': '{count} limpias',
+  'mistakes.view.detail.stat.with': 'Con {name}',
+  'mistakes.view.detail.times.one': '1 vez',
+  'mistakes.view.detail.times.other': '{count} veces',
+  'mistakes.view.detail.together.title': 'Aparece junto a',
+  'mistakes.view.detail.together.alone': 'Siempre aparece solo.',
+  'mistakes.view.detail.trend.up': 'Ocurre más',
+  'mistakes.view.detail.trend.down': 'Ocurre menos',
+  'mistakes.view.detail.trend.flat': 'Lo habitual',
+  'mistakes.view.detail.usual.about': 'normalmente unas {count}',
+  'mistakes.view.detail.usual.after': 'habitual tras {count} operaciones',
+  'mistakes.view.detail.usual.none': 'normalmente ninguna',
+  'mistakes.view.detail.usual.range': 'normalmente {low}–{high}',
+  'mistakes.view.detail.usual.under-one': 'normalmente menos de una vez',
+  'mistakes.view.detail.action.gallery': 'Ver capturas con este error',
+  'mistakes.view.window.aria': 'Ventana de análisis',
+  'mistakes.view.filter.aria': 'Filtrar errores',
+  'mistakes.view.overview.window.one': 'Últimas {count} operaciones',
+  'mistakes.view.overview.window.few': 'Últimas {count} operaciones',
+  'mistakes.view.overview.window.many': 'Últimas {count} operaciones',
+  'mistakes.view.overview.window.other': 'Últimas {count} operaciones',
+  'mistakes.view.overview.window.all': 'Todo el tiempo',
+  'mistakes.view.detail.chart.in-range.one': 'en {count} operaciones del rango',
+  'mistakes.view.detail.chart.in-range.few': 'en {count} operaciones del rango',
+  'mistakes.view.detail.chart.in-range.many':
+    'en {count} operaciones del rango',
+  'mistakes.view.detail.chart.in-range.other':
+    'en {count} operaciones del rango',
+  'mistakes.view.overview.tile.pnl': 'P&L en operaciones con error',
+  'mistakes.view.overview.tile.leaks': 'Fugas repetidas',
+  'mistakes.view.overview.tile.average': 'Media por operación con error',
+  'mistakes.view.overview.tile.share': 'Operaciones con error',
+  'mistakes.view.overview.chart.title': 'Lo que te cuestan los errores',
+  'mistakes.view.overview.chart.subtitle':
+    'Tu P&L frente a las mismas operaciones sin las que tuvieron un error',
+  'mistakes.view.overview.chart.actual': 'Tu P&L',
+  'mistakes.view.overview.chart.clean': 'Sin operaciones con error',
+  'mistakes.view.overview.chart.gap.lost': 'Perdido por errores',
+  'mistakes.view.overview.chart.gap.made': 'Ganado con errores',
+  'mistakes.view.overview.chart.tooltip.trade': 'Operación {index} · {date}',
+  'mistakes.view.overview.chart.tooltip.this-trade':
+    'Esta operación: {mistakes} ({pnl})',
+  'mistakes.view.overview.list.empty': 'No hay errores activos.',
+  'mistakes.view.overview.list.show-all': 'Mostrar las {count}',
+  'mistakes.view.overview.list.show-fewer': 'Mostrar menos',
+  'mistakes.view.overview.list.unseen': '{count} sin ver últimamente',
+  'mistakes.view.overview.list.archived': '{count} archivados',
+  'mistakes.view.overview.column.mistake': 'Error',
+  'mistakes.view.overview.column.repeats': 'Repeticiones',
+  'mistakes.view.overview.column.repeats-span':
+    'últimas {count} operaciones · cada {size}',
+  'mistakes.view.overview.column.repeats-span-all':
+    'todas las {count} operaciones · cada {size}',
+  'mistakes.view.overview.column.times': 'Veces',
+  'mistakes.view.overview.column.pnl': 'P&L',
+  'mistakes.view.overview.column.seen': 'Última vez',
+  'mistakes.view.overview.repeats.sr':
+    'Veces cada {size} operaciones, de la más antigua a la más reciente: {values}',
+  'mistakes.view.overview.repeats.tip.one': '1 vez en {size} operaciones',
+  'mistakes.view.overview.repeats.tip.other':
+    '{count} veces en {size} operaciones',
+  'mistakes.view.overview.repeats.tip.latest': 'Últimas operaciones',
+  'mistakes.view.overview.repeats.tip.ago': 'Hace {from}–{to} operaciones',
+  'mistakes.view.overview.repeats.tip.average': 'Promedio {count}',
+  'mistakes.view.overview.times.more': 'Más de lo habitual',
+  'mistakes.view.overview.times.less': 'Menos de lo habitual',
+  'mistakes.view.overview.usual.about': 'Normalmente unas {count}',
+  'mistakes.view.overview.usual.under-one': 'Normalmente menos de una vez',
+  'mistakes.view.overview.usual.zero': 'Normalmente ninguna',
+  'mistakes.view.overview.usual.unknown': 'Aún no hay una cifra habitual',
+  'mistakes.view.overview.seen.never': 'Nunca',
+  'mistakes.view.overview.seen.latest': 'Última operación',
+  'agent.notice.unreadable-trade-note-at':
+    'Las herramientas de IA de Journalit omiten la nota de operación "{note}": sus propiedades no son YAML válido en la línea {line} ({field}). Corrige esa línea para volver a incluir la operación. O pide a tu agente de IA que la repare.',
+  'agent.notice.unreadable-trade-note':
+    'Las herramientas de IA de Journalit omiten la nota de operación "{note}": sus propiedades no son YAML válido. Corrígelas para volver a incluir la operación. O pide a tu agente de IA que la repare.',
+  'agent.notice.duplicate-trade-property':
+    'Las herramientas de IA de Journalit omiten la nota de operación "{note}": su propiedad "{field}" aparece más de una vez (línea {line}). Conserva el último valor para repararla o elimina tú la línea sobrante.',
+  'agent.notice.trade-note-problems.title.one':
+    '{count} nota de operación no se puede leer',
+  'agent.notice.trade-note-problems.title.few':
+    '{count} notas de operación no se pueden leer',
+  'agent.notice.trade-note-problems.title.many':
+    '{count} notas de operación no se pueden leer',
+  'agent.notice.trade-note-problems.title.other':
+    '{count} notas de operación no se pueden leer',
+  'agent.notice.trade-note-problems.duplicate':
+    '{field} aparece más de una vez',
+  'agent.notice.trade-note-problems.unreadable': 'Propiedades ilegibles',
+  'agent.notice.trade-note-problems.unreadable-at':
+    'Propiedad no válida en la línea {line}',
+  'agent.notice.trade-note-problems.fix': 'Corregir',
+  'agent.notice.trade-note-problems.fix-all': 'Corregir todo',
+  'agent.notice.trade-note-problems.open': 'Abrir',
+  'agent.notice.trade-note-problems.fix-aria':
+    'Corregir «{note}» conservando el último valor',
+  'agent.notice.trade-note-problems.open-aria': 'Abrir «{note}»',
+  'agent.notice.trade-note-problems.fix-failed':
+    'No se pudo corregir, abre la nota',
+  'filter.modal.review-status.skipped': 'Revisión omitida',
+  'tradelog.batch.skip-review.label': 'Omitir revisión',
+  'tradelog.batch.skip-review.aria':
+    'Omitir la revisión de las operaciones seleccionadas',
+  'tradelog.batch.skipping-review': 'Omitiendo...',
+  'tradelog.batch.mark-unreviewed.label': 'Marcar sin revisar',
+  'tradelog.batch.mark-unreviewed.aria':
+    'Marcar como sin revisar las operaciones omitidas seleccionadas',
+  'tradelog.batch.skip-review-confirm.title.one':
+    '¿Omitir la revisión de {count} operación?',
+  'tradelog.batch.skip-review-confirm.title.few':
+    '¿Omitir la revisión de {count} operaciones?',
+  'tradelog.batch.skip-review-confirm.title.many':
+    '¿Omitir la revisión de {count} operaciones?',
+  'tradelog.batch.skip-review-confirm.title.other':
+    '¿Omitir la revisión de {count} operaciones?',
+  'tradelog.batch.skip-review-confirm.message':
+    'Salen de la lista sin revisar y de los recuentos de revisión. Siguen en el Trade Log, las estadísticas y los paneles.',
+  'notice.undo': 'Deshacer',
+  'notice.skip-review.one': 'Revisión omitida para {count} operación.',
+  'notice.skip-review.few': 'Revisión omitida para {count} operaciones.',
+  'notice.skip-review.many': 'Revisión omitida para {count} operaciones.',
+  'notice.skip-review.other': 'Revisión omitida para {count} operaciones.',
+  'notice.mark-unreviewed.one': '{count} operación marcada sin revisar.',
+  'notice.mark-unreviewed.few': '{count} operaciones marcadas sin revisar.',
+  'notice.mark-unreviewed.many': '{count} operaciones marcadas sin revisar.',
+  'notice.mark-unreviewed.other': '{count} operaciones marcadas sin revisar.',
+  'notice.error.skip-review': 'Error al omitir la revisión.',
+  'notice.error.mark-unreviewed': 'Error al marcar operaciones sin revisar.',
+  'actions.trade.review-skipped.skip': 'Omitir revisión',
+  'actions.trade.review-skipped.unskip': 'Marcar sin revisar (ya no omitida)',
+  'plan-feature.unlimited-trades-accounts': 'Operaciones y cuentas ilimitadas',
+  'plan-feature.analytics': 'Panel de análisis',
+  'plan-feature.trade-sync':
+    'Sincronización automática de operaciones con brókeres compatibles',
+  'plan-feature.trade-import':
+    'Importación de operaciones desde exportaciones y extractos del bróker',
+  'plan-feature.economic-calendar':
+    'Calendario económico con importación semanal de eventos',
+  'plan-feature.multi-account-sync': 'Sincronización de varias cuentas',
+  'plan-feature.mcp-free': '100 llamadas a herramientas MCP al mes',
+  'plan-feature.mcp-pro': '1.000 llamadas a herramientas MCP al mes',
+  'plan-feature.manual-entry': 'Entrada manual de operaciones',
+  'plan-feature.ai-csv-mapping': 'Mapeo de Trade Import con IA',
+  'plan-feature.priority-support': 'Soporte Prioritario',
+  'plan-feature.verified-pnl':
+    'Insignia de P&L verificado y enlaces para compartir',
+  'onboarding.awaiting.first-import.signed-out-body':
+    'Previsualiza tus operaciones sin cuenta. Tu primera importación es gratis y solo inicias sesión al guardarla.',
 };
 
 export default es;

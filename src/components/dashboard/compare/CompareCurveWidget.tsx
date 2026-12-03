@@ -1,5 +1,3 @@
-
-
 import React from 'react';
 import { useDisplayFormatter } from '../../../hooks/useDisplayPolicy';
 import {
@@ -16,12 +14,10 @@ import {
   CompareLegend,
 } from './CompareCharts';
 
-
 export const widgetCurrency = (data: DashboardData): string =>
   (data.metrics.isMultiCurrency
     ? data.metrics.conversionBaseCurrency
     : undefined) ?? data.currency;
-
 
 type CompareCurveUnit = 'money' | 'r' | 'percent';
 
@@ -42,7 +38,6 @@ const timed = <T extends { time?: number }>(
       : [{ x: point.time, y }];
   });
 
-
 export const pnlCurves = (
   a: readonly PnLChartDataPoint[],
   b: readonly PnLChartDataPoint[],
@@ -59,7 +54,6 @@ export const pnlCurves = (
     unit: useR ? 'r' : 'money',
   };
 };
-
 
 export const drawdownCurves = (
   a: DrawdownChartDataPoint[],
@@ -79,7 +73,6 @@ export const drawdownCurves = (
 
 interface CompareCurveWidgetProps {
   curves: CompareCurves;
-  
   measure: 'pnl' | 'drawdown';
   aData: DashboardData;
   aFilters: FilterState;

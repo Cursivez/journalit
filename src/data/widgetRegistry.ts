@@ -120,6 +120,13 @@ export const WIDGET_REGISTRY: WidgetDefinition[] = [
     defaultConfig: { biasFor: 'overall' },
   },
   {
+    type: 'trade-plans',
+    name: t('widget.trade-plans.name'),
+    description: t('widget.trade-plans.description'),
+    category: 'content',
+    availableIn: ['drc', 'weekly'],
+  },
+  {
     type: 'missed-trades',
     name: t('widget.missed-trades.name'),
     description: t('widget.missed-trades.description'),

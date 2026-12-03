@@ -4,9 +4,9 @@ import React, {
   useState,
   useSyncExternalStore,
 } from 'react';
-import { Notice } from 'obsidian';
 import type JournalitPlugin from '../../../main';
 import { t } from '../../../lang/helpers';
+import { Slider } from '../../../components/ui/Slider';
 import { useEventBus } from '../../../hooks/useEventBus';
 import { eventBus } from '../../../services/events/EventBus';
 import { ensureHomeSettings } from '../../homeSettings';
@@ -14,6 +14,7 @@ import {
   readHomeWidgetOpacities,
   normalizeHomeWidgetOpacity,
 } from '../../homeWidgetOpacity';
+import { notifyError } from '../../../utils/notify';
 
 export function HomeWidgetOpacityControl({
   plugin,
@@ -22,7 +23,6 @@ export function HomeWidgetOpacityControl({
   plugin: JournalitPlugin;
   ownerDocument?: Document;
 }) {
-  
   const subscribeToTheme = useCallback(
     (onChange: () => void) => {
       const observer = new MutationObserver(onChange);
@@ -57,31 +57,26 @@ export function HomeWidgetOpacityControl({
   const handleChange = async (nextValue: number) => {
     const opacity = normalizeHomeWidgetOpacity(nextValue);
     ensureHomeSettings(plugin.settings)[key] = opacity;
-    
-    
     eventBus.publish('home:widget-opacity-changed');
     try {
       await plugin.settingsManager.getDebouncedSave()();
     } catch (error) {
       console.error('Failed to save Home widget opacity:', error);
-      new Notice(t('settings.general.home-widget-opacity-save-failed'));
+      notifyError(t('settings.general.home-widget-opacity-save-failed'));
     }
   };
 
   return (
     <div className="journalit-home-widget-opacity-control">
-      <input
+      <Slider
         id={id}
-        type="range"
         min={0}
         max={100}
         step={1}
         value={value}
         aria-label={t('settings.general.home-widget-opacity')}
         aria-valuetext={`${value}%`}
-        onChange={(event) =>
-          void handleChange(event.currentTarget.valueAsNumber)
-        }
+        onChange={(nextValue) => void handleChange(nextValue)}
       />
       <output htmlFor={id}>{value}%</output>
     </div>

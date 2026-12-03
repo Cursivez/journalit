@@ -1,5 +1,6 @@
 import type { App } from 'obsidian';
 
+import { readTradeReviewState } from '../../trade/core/TradeReviewState';
 import type JournalitPlugin from '../../../main';
 import {
   AnalyticsPreparationError,
@@ -11,7 +12,8 @@ import { createFilterExclusions } from '../../../components/shared/filters/filte
 import { createFilterMatchModes } from '../../../components/shared/filters/filterMatchModes';
 import type { TradeService } from '../../trade/TradeService';
 import { normalizeTradeAccountIdentity } from '../../trade/core/TradeAccountIdentity';
-import { normalizeSetupKey } from '../../setup/setupIdentity';
+import { normalizeEntityKey } from '../../noteEntity/entityKey';
+import { createMistakeLabelCanonicalizer } from '../../mistake/mistakeNameMatching';
 import type {
   AnalyticsPreparedDataset,
   AnalyticsService,
@@ -42,7 +44,7 @@ import {
 import type { RecentPeriod } from '../../../components/shared/filters/recentPeriod';
 import { createDateWithoutTime } from '../../../utils/dateUtils';
 import { getEffectivePnL } from '../../../utils/tradeStatusUtils';
-import { classifyPnLWithBreakEvenSettings } from '../../../utils/breakEvenRange';
+import { classifyTradePnL } from '../../../utils/breakEvenRange';
 import {
   getTradingDay,
   getTradingDayString,
@@ -69,18 +71,13 @@ type PreparedDashboardAnalytics = Awaited<
 >;
 
 export interface BehaviorSelectionTrade extends BehaviorTrade {
-  
   path: string;
-  
   conversionIssue: boolean;
 }
 
 export interface BehaviorTradeSelection {
-  
   trades: BehaviorSelectionTrade[];
-  
   excludedOpenTradeCount: number;
-  
   calculationFor(paths: Iterable<string>): AnalyticsCalculationMetadata;
 }
 
@@ -89,6 +86,7 @@ interface AgentAnalyticsReadDependencies {
   plugin: JournalitPlugin;
   tradeService: TradeService;
   getTradeReadService(): Promise<TradeReadService>;
+  listMistakeNames(): Promise<string[]>;
   identityService: IdentityService;
 }
 
@@ -173,8 +171,6 @@ function assertComparisonHasBoundedCurrentRange(
   request: EvaluateTradesRequest
 ): void {
   if (request.filters?.recent !== undefined) {
-    
-    
     if (
       request.filters.date !== undefined ||
       request.comparison?.mode === 'previous_year'
@@ -350,7 +346,7 @@ function normalizedSetups(trade: Trade): Array<{ key: string; label: string }> {
   const byKey = new Map<string, string>();
   for (const raw of trade.setup ?? []) {
     const label = raw.trim();
-    const key = normalizeSetupKey(label);
+    const key = normalizeEntityKey(label);
     if (!key || !label) continue;
     const existing = byKey.get(key);
     if (
@@ -396,16 +392,11 @@ export class AgentAnalyticsReadService {
             records
           );
         }
-        
-        
-        
         if (!records.some((record) => record.tradeType === 'missed')) return;
         const ranges = selectionDateRanges(request, seriesRequest);
         if (ranges.length === 0) {
           throw new UnsupportedAnalyticsSelectionError();
         }
-        
-        
         const missedInWindow = ranges.some((range) =>
           records.some(
             (record) =>
@@ -431,7 +422,6 @@ export class AgentAnalyticsReadService {
     return analytics.evaluateSeries(seriesRequest, prepared.dataset);
   }
 
-  
   private recentPeriodSeriesRequest(
     seriesRequest: AnalyticsSeriesRequest,
     period: RecentPeriod,
@@ -453,7 +443,6 @@ export class AgentAnalyticsReadService {
       const paths = new Set(window.records.map((record) => record.file.path));
       return (trade: Trade) => isSelectedPath(trade, paths);
     };
-    
     const today = getTradingDay(new Date(), plugin);
     const emptyRange = {
       from: createDateWithoutTime(today, true),
@@ -470,10 +459,6 @@ export class AgentAnalyticsReadService {
             },
           }
         : {}),
-      
-      
-      
-      
       ...(period.unit === 'trades' ||
       !current.range ||
       (baseline && !baseline.range)
@@ -482,16 +467,13 @@ export class AgentAnalyticsReadService {
               current: windowMembership(current, period),
               baseline: baseline
                 ? windowMembership(baseline, period)
-                : 
-                  
-                  () => true,
+                : () => true,
             },
           }
         : {}),
     };
   }
 
-  
   public async readBehaviorTrades(
     filters: EvaluateTradesRequest['filters'],
     signal: AbortSignal
@@ -524,10 +506,6 @@ export class AgentAnalyticsReadService {
       }
     }
 
-    
-    
-    
-    
     const issueRows = new Set(
       prepared.dataset.conversionIssueTrades?.sharpeRatioTrades ?? []
     );
@@ -536,6 +514,9 @@ export class AgentAnalyticsReadService {
       ...(prepared.dataset.conversionIssueTrades?.sharpeRatioTrades ?? []),
     ];
     const breakEvenSettings = prepared.context;
+    const canonicalMistakes = createMistakeLabelCanonicalizer(
+      await awaitBoundary(this.dependencies.listMistakeNames(), signal)
+    );
     const trades: BehaviorSelectionTrade[] = [];
     const seen = new Set<string>();
     for (const row of wholeTrades) {
@@ -550,17 +531,16 @@ export class AgentAnalyticsReadService {
       ) {
         continue;
       }
-      
-      
       const exitTime =
         row.exitTime instanceof Date && Number.isFinite(row.exitTime.getTime())
           ? row.exitTime
           : null;
       const pnl = getEffectivePnL(row);
-      const classified = classifyPnLWithBreakEvenSettings(
+      const classified = classifyTradePnL(
         pnl,
         breakEvenSettings,
-        row.breakEvenAccountCurrentBalance
+        row.breakEvenAccountCurrentBalance,
+        row
       );
       const size = Math.abs(row.positionSize);
       trades.push({
@@ -571,24 +551,16 @@ export class AgentAnalyticsReadService {
         tradingDay: getTradingDayString(entryTime, tradingDaySettings),
         entryHour: entryTime.getHours(),
         pnl,
-        
-        
         outcome:
           classified === 'win' || classified === 'loss'
             ? classified
             : 'breakeven',
         ...(Number.isFinite(size) && size > 0 ? { quantity: size } : {}),
         ticker: (row.instrument ?? '').trim().toUpperCase(),
-        mistakes: [
-          ...new Set(
-            (row.mistake ?? []).flatMap((mistake) => {
-              const label = mistake.trim();
-              return label.length > 0 ? [label] : [];
-            })
-          ),
-        ],
+        mistakes: canonicalMistakes(row.mistake ?? []),
         setups: normalizedSetups(row),
         reviewed: row.reviewed === true,
+        reviewSkipped: readTradeReviewState(row) === 'skipped',
         conversionIssue: issueRows.has(row),
       });
     }
@@ -608,7 +580,6 @@ export class AgentAnalyticsReadService {
     };
   }
 
-  
   private async prepareSelection(
     filters: EvaluateTradesRequest['filters'],
     readRequest: Parameters<TradeReadService['read']>[0],

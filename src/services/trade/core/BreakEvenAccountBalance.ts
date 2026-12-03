@@ -1,3 +1,12 @@
+import { isTradeOpenWithContext } from '../../../utils/tradeStatusUtils';
+import { CurrencyCode } from '../../../utils/currencyConfig';
+import { normalizeTradeExecution } from './TradeExecutionNormalization';
+import {
+  readBreakEvenRangeAtClose,
+  resolveBreakEvenRange,
+  type BreakEvenRangeSettings,
+  type BreakEvenRangeAtClose,
+} from '../../../utils/breakEvenRange';
 import {
   normalizeAccountLookupKey,
   normalizeTradeAccountIdentity,
@@ -43,9 +52,16 @@ interface BreakEvenAccountBalanceFields {
 
 interface BreakEvenAccountPageServiceLike {
   getAllEnhancedAccounts(): Promise<BreakEvenAccountBalanceAccountSnapshot[]>;
+  getAllEnhancedAccountsOrThrow?(): Promise<
+    BreakEvenAccountBalanceAccountSnapshot[]
+  >;
 }
 
 interface BreakEvenAccountPluginLike {
+  settings?: {
+    trade?: BreakEvenRangeSettings;
+    general?: { currency?: string };
+  };
   accountPageService?: BreakEvenAccountPageServiceLike | null;
   serviceManager?: {
     getAccountPageService?: () =>
@@ -131,6 +147,15 @@ export const buildBreakEvenAccountBalanceLookup = (
   return lookup;
 };
 
+async function getAccountPageService(
+  plugin: BreakEvenAccountPluginLike | null | undefined
+) {
+  return (
+    plugin?.accountPageService ??
+    (await plugin?.serviceManager?.getAccountPageService?.())
+  );
+}
+
 export const fetchBreakEvenAccountBalanceLookup = async (
   plugin?: BreakEvenAccountPluginLike | null,
   options?: { errorMode?: 'fallback' | 'throw' }
@@ -140,18 +165,9 @@ export const fetchBreakEvenAccountBalanceLookup = async (
   }
 
   try {
-    const accountPageService =
-      plugin.accountPageService ||
-      (plugin.serviceManager?.getAccountPageService
-        ? await Promise.resolve(plugin.serviceManager.getAccountPageService())
-        : null);
-
-    if (!accountPageService) {
-      return new Map();
-    }
-
+    const service = await getAccountPageService(plugin);
     return buildBreakEvenAccountBalanceLookup(
-      await accountPageService.getAllEnhancedAccounts()
+      (await service?.getAllEnhancedAccounts()) ?? []
     );
   } catch (error) {
     if (options?.errorMode === 'throw') {
@@ -224,6 +240,97 @@ export const resolveBreakEvenAccountBalances = (
 
   return resolution;
 };
+
+const batchBalanceLookups = new WeakMap<
+  object,
+  Promise<BreakEvenAccountBalanceLookup>
+>();
+
+async function loadBalancesForClose(
+  plugin: BreakEvenAccountPluginLike | null | undefined
+) {
+  const service = await getAccountPageService(plugin);
+  if (!service?.getAllEnhancedAccountsOrThrow)
+    throw new Error('Account balances are unavailable');
+  return buildBreakEvenAccountBalanceLookup(
+    await service.getAllEnhancedAccountsOrThrow()
+  );
+}
+
+function fetchBalancesForClose(
+  plugin: BreakEvenAccountPluginLike | null | undefined,
+  batch?: object
+) {
+  const cached = batch && batchBalanceLookups.get(batch);
+  if (cached) return cached;
+  const lookup = loadBalancesForClose(plugin);
+  if (batch) {
+    batchBalanceLookups.set(batch, lookup);
+    void lookup.catch(() => batchBalanceLookups.delete(batch));
+  }
+  return lookup;
+}
+
+function wasClosed(trade: Record<string, unknown> | undefined): boolean {
+  if (!trade || trade.type === 'missed-trade' || trade.isMissedTrade === true)
+    return false;
+  const status = trade.tradeStatus;
+  if (status === 'CLOSED') return true;
+  if (status === 'CANCELLED') return false;
+  return !isTradeOpenWithContext({
+    tradeStatus: typeof status === 'string' ? status : undefined,
+    exitTime:
+      typeof trade.exitTime === 'string' || trade.exitTime instanceof Date
+        ? trade.exitTime
+        : undefined,
+    pnl: typeof trade.pnl === 'number' ? trade.pnl : undefined,
+    ...normalizeTradeExecution(trade, { deriveMissingExplicitness: true }),
+  });
+}
+
+export async function resolveBreakEvenRangeForWrite({
+  closesTrade,
+  existing,
+  trade,
+  plugin,
+  batch,
+}: {
+  closesTrade: boolean;
+  existing?: Record<string, unknown>;
+  trade: object & { account?: unknown };
+  plugin: BreakEvenAccountPluginLike | null | undefined;
+  batch?: object;
+}): Promise<BreakEvenRangeAtClose | undefined> {
+  if (
+    !closesTrade ||
+    (existing && readBreakEvenRangeAtClose(existing)) ||
+    wasClosed(existing)
+  ) {
+    return undefined;
+  }
+
+  const settings = { ...plugin?.settings?.trade };
+  const baseCurrency =
+    plugin?.settings?.general?.currency?.trim().toUpperCase() ||
+    CurrencyCode.USD;
+  if (settings.breakEvenThresholdMode !== 'percentage_current_balance') {
+    const range = resolveBreakEvenRange(settings);
+    return range ? { ...range, currency: baseCurrency } : 'unresolved';
+  }
+
+  const lookup = await fetchBalancesForClose(plugin, batch);
+  const {
+    singleBalance,
+    totalBalance,
+    singleBalanceCurrency,
+    totalBalanceCurrency,
+  } = resolveBreakEvenAccountBalances(trade, lookup);
+  const range = resolveBreakEvenRange(settings, totalBalance ?? singleBalance);
+  const currency =
+    (totalBalanceCurrency ?? singleBalanceCurrency)?.trim().toUpperCase() ||
+    baseCurrency;
+  return range ? { ...range, currency } : 'unresolved';
+}
 
 export const getBreakEvenAccountBalanceFields = (
   resolution: BreakEvenAccountBalanceResolution

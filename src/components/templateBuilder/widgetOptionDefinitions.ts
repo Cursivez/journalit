@@ -1,6 +1,6 @@
 
 
-import type { WidgetPlacement } from '../../types/reviewV2';
+import type { ReviewTemplateType, WidgetPlacement } from '../../types/reviewV2';
 import { t } from '../../lang/helpers';
 
 export interface WidgetOptionSelect {
@@ -136,9 +136,20 @@ const groupedPerformanceControls = (
 ];
 
 export function getWidgetOptionControls(
-  widget: WidgetPlacement
+  widget: WidgetPlacement,
+  templateType: ReviewTemplateType
 ): WidgetOptionControl[] {
   switch (widget.type) {
+    case 'mark-reviewed':
+      return templateType === 'drc'
+        ? [
+            toggle(
+              'biasCheck',
+              t('templateEditor.widget.option.bias-check'),
+              false
+            ),
+          ]
+        : [];
     case 'images':
       return [
         {

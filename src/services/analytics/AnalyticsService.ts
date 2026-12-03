@@ -69,7 +69,6 @@ export type DashboardMetricCalculator = (
 
 export interface AnalyticsPreparedDataset {
   metricTrades: Trade[];
-  
   calmarHistoryIncomplete?: boolean;
   sharpeRatioTrades?: Trade[];
   unrealizedPnlTrades?: Trade[];
@@ -80,7 +79,6 @@ export interface AnalyticsPreparedDataset {
     originalTradeCount: number;
     convertedTradeCount: number;
   };
-  
   conversionIssueTrades?: AnalyticsConversionIssueTrades;
   preparedFor: {
     currency: string;
@@ -291,8 +289,6 @@ export class AnalyticsService {
         const issues = dataset.conversionIssueTrades[role];
         if (issues && issues.length > 0) return true;
 
-        
-        
         if (
           issues === undefined &&
           dataset[role]?.some(
@@ -336,8 +332,6 @@ export class AnalyticsService {
     minimumSampleSize: number
   ): AnalyticsMetricValue[] {
     const metrics = this.calculateDashboardMetrics(dataset);
-    
-    
     const projectedMetrics =
       metricIds.includes('net_r') &&
       (dataset.unrealizedPnlTrades?.length ?? 0) > 0

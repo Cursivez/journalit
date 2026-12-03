@@ -1,30 +1,27 @@
-
-
-import { ItemView, Notice } from 'obsidian';
+import { ItemView } from 'obsidian';
 import type JournalitPlugin from '../main';
 import { TradeFormDrawer } from '../components/forms/trade/TradeFormDrawer';
 import { PositionSizeCalculatorModal } from '../components/modals/PositionSizeCalculatorModal';
 import { openQuickTradeImportModal } from '../components/csv/QuickTradeImportModal';
 import { t } from '../lang/helpers';
+import { buildReleaseNotesUrl } from '../data/releasesData';
+import { openExternalUrl } from '../utils/externalLinks';
 import { guidesRequireResolution } from '../guides/GuideRegistry';
 import type { GuideDefinition } from '../guides/types';
 import { openLegacyChallengeOnboardingModal } from '../components/onboarding/legacyChallenge/LegacyChallengeOnboardingModal';
 import { runTradeLogExport } from '../components/tradelog/tradeLogExportAction';
-
+import { notify, notifyError } from '../utils/notify';
 
 export class CommandRegistry {
   constructor(private plugin: JournalitPlugin) {}
 
-  
   public registerAllCommands(): void {
     this.registerAuthCommands();
     this.registerRemainingCommands();
   }
 
-  
   private registerAuthCommands(): void {}
 
-  
   private registerRemainingCommands(): void {
     this.registerTradeCommands();
     this.registerReviewCommands();
@@ -35,7 +32,6 @@ export class CommandRegistry {
     this.registerShareCommands();
   }
 
-  
   private registerShareCommands(): void {
     this.plugin.addCommand({
       id: 'share-note-as-image',
@@ -45,14 +41,11 @@ export class CommandRegistry {
     });
   }
 
-  
   private registerTradeCommands(): void {
-    
     this.plugin.addCommand({
       id: 'add-trade',
       name: t('command.add-trade'),
       callback: async () => {
-        
         const drawer = new TradeFormDrawer({
           app: this.plugin.app,
           plugin: this.plugin,
@@ -61,7 +54,6 @@ export class CommandRegistry {
       },
     });
 
-    
     this.plugin.addCommand({
       id: 'import-trades-csv',
       name: t('command.import-trades-csv'),
@@ -83,7 +75,7 @@ export class CommandRegistry {
       name: t('command.sync-trades-now'),
       callback: async () => {
         if (this.plugin.demoSessionService?.isActive()) {
-          new Notice(t('sample.notice.sync-blocked'));
+          notify(t('sample.notice.sync-blocked'));
           return;
         }
         await this.plugin.ensureTradeSyncCoordinator().syncNow();
@@ -125,9 +117,7 @@ export class CommandRegistry {
     });
   }
 
-  
   private registerReviewCommands(): void {
-    
     this.plugin.addCommand({
       id: 'create-drc',
       name: t('command.create-drc'),
@@ -137,16 +127,11 @@ export class CommandRegistry {
           await drcService.openDRC(new Date());
         } catch (error) {
           console.error('Failed to open DRC:', error);
-          new Notice(
-            t('notice.error.open-drc', {
-              error: error instanceof Error ? error.message : String(error),
-            })
-          );
+          notifyError(t('notice.error.open-drc'), error);
         }
       },
     });
 
-    
     this.plugin.addCommand({
       id: 'create-weekly-review',
       name: t('command.create-weekly-review'),
@@ -157,16 +142,11 @@ export class CommandRegistry {
           await weeklyReviewService.openWeeklyReview(new Date());
         } catch (error) {
           console.error('Failed to open Weekly Review:', error);
-          new Notice(
-            t('notice.error.open-weekly-review', {
-              error: error instanceof Error ? error.message : String(error),
-            })
-          );
+          notifyError(t('notice.error.open-weekly-review'), error);
         }
       },
     });
 
-    
     this.plugin.addCommand({
       id: 'create-monthly-review',
       name: t('command.create-monthly-review'),
@@ -177,16 +157,11 @@ export class CommandRegistry {
           await monthlyReviewService.openMonthlyReview(new Date());
         } catch (error) {
           console.error('Failed to open Monthly Review:', error);
-          new Notice(
-            t('notice.error.open-monthly-review', {
-              error: error instanceof Error ? error.message : String(error),
-            })
-          );
+          notifyError(t('notice.error.open-monthly-review'), error);
         }
       },
     });
 
-    
     this.plugin.addCommand({
       id: 'create-quarterly-review',
       name: t('command.create-quarterly-review'),
@@ -197,16 +172,11 @@ export class CommandRegistry {
           await quarterlyReviewService.openQuarterlyReview(new Date());
         } catch (error) {
           console.error('Failed to open Quarterly Review:', error);
-          new Notice(
-            t('notice.error.open-quarterly-review', {
-              error: error instanceof Error ? error.message : String(error),
-            })
-          );
+          notifyError(t('notice.error.open-quarterly-review'), error);
         }
       },
     });
 
-    
     this.plugin.addCommand({
       id: 'create-yearly-review',
       name: t('command.create-yearly-review'),
@@ -217,39 +187,29 @@ export class CommandRegistry {
           await yearlyReviewService.openYearlyReview(new Date());
         } catch (error) {
           console.error('Failed to open Yearly Review:', error);
-          new Notice(
-            t('notice.error.open-yearly-review', {
-              error: error instanceof Error ? error.message : String(error),
-            })
-          );
+          notifyError(t('notice.error.open-yearly-review'), error);
         }
       },
     });
   }
 
-  
   private registerViewCommands(): void {
-    
     this.plugin.addCommand({
       id: 'open-dashboard',
       name: t('command.open-dashboard'),
       callback: async () => {
-        
         await this.plugin.viewManager.openDashboardView();
       },
     });
 
-    
     this.plugin.addCommand({
       id: 'open-account-dashboard',
       name: t('command.open-account-dashboard'),
       callback: async () => {
-        
         await this.plugin.openAccountDashboard();
       },
     });
 
-    
     this.plugin.addCommand({
       id: 'open-legacy-challenge-onboarding',
       name: t('command.open-legacy-challenge-onboarding'),
@@ -258,17 +218,14 @@ export class CommandRegistry {
       },
     });
 
-    
     this.plugin.addCommand({
       id: 'open-trade-log',
       name: t('command.open-trade-log'),
       callback: async () => {
-        
         await this.plugin.viewManager.openTradeLogView();
       },
     });
 
-    
     this.plugin.addCommand({
       id: 'export-trades',
       name: t('tradelog.export.title'),
@@ -287,7 +244,14 @@ export class CommandRegistry {
       },
     });
 
-    
+    this.plugin.addCommand({
+      id: 'open-mistakes',
+      name: t('command.open-mistakes'),
+      callback: async () => {
+        await this.plugin.viewManager.openMistakesView();
+      },
+    });
+
     this.plugin.addCommand({
       id: 'open-home',
       name: t('command.open-home'),
@@ -312,7 +276,6 @@ export class CommandRegistry {
       },
     });
 
-    
     this.plugin.addCommand({
       id: 'open-navigation-sidebar',
       name: t('command.open-navigation-sidebar'),
@@ -345,7 +308,6 @@ export class CommandRegistry {
       },
     });
 
-    
     this.plugin.addCommand({
       id: 'open-position-size-calculator',
       name: t('command.open-position-size-calculator'),
@@ -359,20 +321,15 @@ export class CommandRegistry {
     });
   }
 
-  
   private registerMaintenanceCommands(): void {
-    
     this.plugin.addCommand({
       id: 'replay-onboarding',
       name: t('command.replay-onboarding'),
       callback: async () => {
-        
-        
         await this.plugin.onboardingManager.showOnboardingModal();
       },
     });
 
-    
     this.plugin.addCommand({
       id: 'replay-current-view-guide',
       name: t('command.replay-current-view-guide'),
@@ -381,7 +338,7 @@ export class CommandRegistry {
         const guideRegistry = this.plugin.guideRegistry;
 
         if (!guideService || !guideRegistry) {
-          new Notice(t('notice.guide.replay-unavailable'));
+          notifyError(t('notice.guide.replay-unavailable'));
           return;
         }
 
@@ -389,7 +346,7 @@ export class CommandRegistry {
         const activeContext = guideService.getActiveLeafContext();
 
         if (!activeLeaf || !activeContext.viewType) {
-          new Notice(t('notice.guide.no-active-view'));
+          notify(t('notice.guide.no-active-view'));
           return;
         }
 
@@ -397,11 +354,6 @@ export class CommandRegistry {
           guideRegistry.getGuidesForView(activeContext.viewType)
         );
 
-        
-        
-        
-        
-        
         let guide: GuideDefinition | null;
         if (viewResolvesGuide) {
           const resolvedGuideId =
@@ -410,7 +362,7 @@ export class CommandRegistry {
             ? guideRegistry.getGuideById(resolvedGuideId)
             : null;
           if (!guide) {
-            new Notice(t('notice.guide.unavailable-in-current-state'));
+            notify(t('notice.guide.unavailable-in-current-state'));
             return;
           }
         } else {
@@ -418,7 +370,7 @@ export class CommandRegistry {
         }
 
         if (!guide || guide.viewType !== activeContext.viewType) {
-          new Notice(
+          notify(
             t('notice.guide.no-guide-for-view', {
               viewType: activeContext.viewType,
             })
@@ -426,7 +378,6 @@ export class CommandRegistry {
           return;
         }
 
-        
         if (guide.replayGuideId) {
           const replayGuide = guideRegistry.getGuideById(guide.replayGuideId);
           if (replayGuide) {
@@ -434,9 +385,6 @@ export class CommandRegistry {
           }
         }
 
-        
-        
-        
         guideService.setResolvedGuideForLeaf(activeLeaf, guide.id);
 
         const result = await guideService.startOrResumeSession({
@@ -448,53 +396,24 @@ export class CommandRegistry {
         });
 
         if (!result.session) {
-          new Notice(t('notice.guide.replay-failed'));
+          notifyError(t('notice.guide.replay-failed'));
           return;
         }
 
-        new Notice(t('notice.guide.replay-started'));
+        notify(t('notice.guide.replay-started'));
       },
     });
 
-    
     this.plugin.addCommand({
       id: 'open-release-notes',
       name: t('command.open-release-notes'),
-      callback: async () => {
-        try {
-          await this.plugin.updateNotificationService?.openReleaseNotes();
-        } catch (error) {
-          console.error('Failed to open release notes:', error);
-          new Notice(
-            t('notice.error.open-release-notes', {
-              error: error instanceof Error ? error.message : String(error),
-            })
-          );
-        }
+      callback: () => {
+        openExternalUrl(buildReleaseNotesUrl());
       },
     });
-
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
   }
 
-  
   private registerTemplateCommands(): void {
-    
     this.plugin.addCommand({
       id: 'open-layout-builder',
       name: t('command.open-layout-builder'),
@@ -503,11 +422,7 @@ export class CommandRegistry {
           await this.plugin.viewManager.openTemplateBuilderView();
         } catch (error) {
           console.error('Failed to open Layout Builder:', error);
-          new Notice(
-            t('notice.error.open-layout-builder', {
-              error: error instanceof Error ? error.message : String(error),
-            })
-          );
+          notifyError(t('notice.error.open-layout-builder'), error);
         }
       },
     });

@@ -1,5 +1,3 @@
-
-
 import React, { useEffect, useRef, useState } from 'react';
 import { Button } from '../../ui/Button';
 import { t } from '../../../lang/helpers';
@@ -29,8 +27,6 @@ export const BrokerStep: React.FC<BrokerStepProps> = ({
   onBack,
 }) => {
   const [requesting, setRequesting] = useState(false);
-  
-  
   const [requestPulse, setRequestPulse] = useState(0);
   const requestPanelRef = useRef<HTMLDivElement | null>(null);
 
@@ -49,7 +45,6 @@ export const BrokerStep: React.FC<BrokerStepProps> = ({
     <div className="feature-selection-step choose-path-step choose-path-step-no-graphic broker-step">
       <div className="feature-content-wrapper">
         <div className="feature-left">
-          <div className="explore-kicker">{t('onboarding.broker.kicker')}</div>
           <div className="step-header explore-header">
             <h2>{t('onboarding.broker.title')}</h2>
             <p className="step-subtitle">{t('onboarding.broker.subtitle')}</p>

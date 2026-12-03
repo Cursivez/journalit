@@ -10,6 +10,7 @@ import type { AnnotationNoteSignature } from './ImageGalleryInternal';
 import { isEmptyPersistedAnnotation } from './ImageGalleryAnnotations';
 import { serializeImageAnnotation } from '../../utils/imageAnnotations';
 import { refreshMetadataWithRecovery } from './ImageGalleryMetadataRefresh';
+import { processFrontmatter } from '../../utils/frontmatterWrite';
 
 const ownedAnnotationWriteCounts = new Map<string, number>();
 const ownedAnnotationWriteQueues = new WeakMap<object, Promise<void>>();
@@ -30,11 +31,9 @@ function hasAnnotationEntry(
   );
 }
 
-
 export function galleryAnnotationNotePath(journalFolder: string): string {
   return normalizePath(`${journalFolder}/Gallery Media Annotations.md`);
 }
-
 
 export function resolveGalleryAnnotationNotePath(
   vault: Vault,
@@ -52,7 +51,6 @@ export function resolveGalleryAnnotationNotePath(
   relocatedAnnotationNotePaths.delete(vault);
   return canonicalPath;
 }
-
 
 export function isOwnedAnnotationWriteActive(path: string): boolean {
   return (ownedAnnotationWriteCounts.get(normalizePath(path)) ?? 0) > 0;
@@ -166,25 +164,22 @@ export class ImageGalleryAnnotationStore {
     const note = await this.ensureNote();
     const normalizedImagePath = normalizeImagePath(imagePath);
     const persistedAnnotation = serializeImageAnnotation(annotation);
-    await this.plugin.app.fileManager.processFrontMatter(
-      note,
-      (frontmatter) => {
-        const record = isRecord(frontmatter) ? frontmatter : {};
-        const currentAnnotations = isRecord(record.imageAnnotations)
-          ? { ...record.imageAnnotations }
-          : {};
-        if (isEmptyPersistedAnnotation(persistedAnnotation)) {
-          delete currentAnnotations[normalizedImagePath];
-        } else {
-          currentAnnotations[normalizedImagePath] = persistedAnnotation;
-        }
-        if (Object.keys(currentAnnotations).length > 0) {
-          record.imageAnnotations = currentAnnotations;
-        } else {
-          delete record.imageAnnotations;
-        }
+    await processFrontmatter(this.plugin.app, note, (frontmatter) => {
+      const record = isRecord(frontmatter) ? frontmatter : {};
+      const currentAnnotations = isRecord(record.imageAnnotations)
+        ? { ...record.imageAnnotations }
+        : {};
+      if (isEmptyPersistedAnnotation(persistedAnnotation)) {
+        delete currentAnnotations[normalizedImagePath];
+      } else {
+        currentAnnotations[normalizedImagePath] = persistedAnnotation;
       }
-    );
+      if (Object.keys(currentAnnotations).length > 0) {
+        record.imageAnnotations = currentAnnotations;
+      } else {
+        delete record.imageAnnotations;
+      }
+    });
     await refreshMetadataWithRecovery(this.plugin.app, note, publishRecovery);
   }
 
@@ -198,30 +193,27 @@ export class ImageGalleryAnnotationStore {
     const note = this.plugin.app.vault.getAbstractFileByPath(notePath);
     if (!(note instanceof TFile)) return;
     let changed = false;
-    await this.plugin.app.fileManager.processFrontMatter(
-      note,
-      (frontmatter) => {
-        const record = isRecord(frontmatter) ? frontmatter : {};
-        if (!isRecord(record.imageAnnotations)) return;
-        const annotations = { ...record.imageAnnotations };
-        const normalizedOldPath = normalizeImagePath(oldPath);
-        const normalizedNewPath = normalizeImagePath(newPath);
-        const oldPrefix = `${normalizedOldPath}/`;
-        for (const annotationPath of Object.keys(annotations)) {
-          const matches = isFolder
-            ? annotationPath === normalizedOldPath ||
-              annotationPath.startsWith(oldPrefix)
-            : annotationPath === normalizedOldPath;
-          if (!matches) continue;
-          const suffix = annotationPath.slice(normalizedOldPath.length);
-          const annotationValue = annotations[annotationPath];
-          delete annotations[annotationPath];
-          annotations[`${normalizedNewPath}${suffix}`] = annotationValue;
-          changed = true;
-        }
-        if (changed) record.imageAnnotations = annotations;
+    await processFrontmatter(this.plugin.app, note, (frontmatter) => {
+      const record = isRecord(frontmatter) ? frontmatter : {};
+      if (!isRecord(record.imageAnnotations)) return;
+      const annotations = { ...record.imageAnnotations };
+      const normalizedOldPath = normalizeImagePath(oldPath);
+      const normalizedNewPath = normalizeImagePath(newPath);
+      const oldPrefix = `${normalizedOldPath}/`;
+      for (const annotationPath of Object.keys(annotations)) {
+        const matches = isFolder
+          ? annotationPath === normalizedOldPath ||
+            annotationPath.startsWith(oldPrefix)
+          : annotationPath === normalizedOldPath;
+        if (!matches) continue;
+        const suffix = annotationPath.slice(normalizedOldPath.length);
+        const annotationValue = annotations[annotationPath];
+        delete annotations[annotationPath];
+        annotations[`${normalizedNewPath}${suffix}`] = annotationValue;
+        changed = true;
       }
-    );
+      if (changed) record.imageAnnotations = annotations;
+    });
     if (changed) {
       await refreshMetadataWithRecovery(this.plugin.app, note, publishRecovery);
     }

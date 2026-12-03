@@ -1,6 +1,5 @@
 import type { AccountTransaction } from '../../../services/account/types';
 
-
 export function isTimedAccountEvent({
   date,
   datePrecision,
@@ -14,7 +13,6 @@ export function isTimedAccountEvent({
   );
 }
 
-
 export function accountEventDateForSave({
   date,
   includeTime,
@@ -26,7 +24,6 @@ export function accountEventDateForSave({
     ? new Date(date)
     : new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
 }
-
 
 export function accountEventDateForEditing({
   date,

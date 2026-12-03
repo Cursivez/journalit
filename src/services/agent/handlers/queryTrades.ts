@@ -1,9 +1,11 @@
+import { planStatusToWire } from '../trades/planWire';
 import {
   AgentResultCacheError,
   type AgentResultCache,
 } from '../AgentResultCache';
 import type { AgentToolHandler } from '../AgentToolRegistry';
 import { setupReadErrorResult } from './setupReadError';
+import { logAgentToolFailure } from './toolFailure';
 import { agentContractManifest } from '../protocol';
 import type { QueryTradesRequest } from '../protocol/generated/query_trades.request.generated';
 import type { QueryTradesResult } from '../protocol/generated/query_trades.result.generated';
@@ -84,6 +86,9 @@ const QUERY_FIELDS: readonly QueryField[] = [
   'rating',
   'market_bias',
   'trade_revision',
+  'plan_trade_id',
+  'plan_status',
+  'plan_date',
 ];
 const TRADE_ID_PATTERN =
   /^trade_[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -249,6 +254,17 @@ function projectTrade(
         
         row.trade_revision = record.tradeRevision ?? 0;
         break;
+      case 'plan_trade_id':
+        row.plan_trade_id = record.planTradeId ?? null;
+        break;
+      case 'plan_status':
+        row.plan_status = record.plan
+          ? planStatusToWire(record.plan.status)
+          : null;
+        break;
+      case 'plan_date':
+        row.plan_date = record.plan?.date ?? null;
+        break;
       default: {
         const exhaustiveField: never = field;
         return exhaustiveField;
@@ -306,6 +322,9 @@ const NULLABLE_FIELDS: ReadonlySet<QueryField> = new Set([
   'commission',
   'r_multiple',
   'rating',
+  'plan_trade_id',
+  'plan_status',
+  'plan_date',
 ]);
 
 const BIAS_ALIGNMENTS: ReadonlySet<unknown> = new Set(TRADE_BIAS_ALIGNMENTS);
@@ -393,6 +412,18 @@ function isCachedFieldValue(field: QueryField, value: unknown): boolean {
       return (
         typeof value === 'number' && Number.isSafeInteger(value) && value >= 0
       );
+    case 'plan_trade_id':
+      return typeof value === 'string' && TRADE_ID_PATTERN.test(value);
+    case 'plan_status':
+      return (
+        value === 'open' ||
+        value === 'taken' ||
+        value === 'missed' ||
+        value === 'not_triggered' ||
+        value === 'cancelled'
+      );
+    case 'plan_date':
+      return typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value);
     default: {
       const exhaustiveField: never = field;
       return exhaustiveField;
@@ -456,7 +487,10 @@ function errorResult(error: unknown): QueryTradesResult {
         return CURSOR_EXPIRED;
     }
   }
-  return setupReadErrorResult(error) ?? INTERNAL_ERROR;
+  const setupError = setupReadErrorResult(error);
+  if (setupError) return setupError;
+  logAgentToolFailure('query_trades', error);
+  return INTERNAL_ERROR;
 }
 
 export function createQueryTradesHandler(

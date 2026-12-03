@@ -1,5 +1,3 @@
-
-
 import React from 'react';
 import { t } from '../../lang/helpers';
 import type JournalitPlugin from '../../main';
@@ -26,7 +24,6 @@ export const MarketBiasConfigEditor: React.FC<MarketBiasConfigEditorProps> = ({
   plugin,
   onConfigChange,
 }) => {
-  
   const instruments = plugin.optionsService.getOptions(OptionType.INSTRUMENT);
   const config = toMarketBiasWidgetConfig(widget.config);
   const tickers = parseMarketBiasTickers(config.tickers);

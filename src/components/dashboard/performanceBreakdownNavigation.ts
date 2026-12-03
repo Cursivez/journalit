@@ -42,6 +42,23 @@ function getTickerInstruments(
   return [...instruments];
 }
 
+export async function openSetupDetailPage(
+  plugin: JournalitPlugin,
+  setupName: string
+): Promise<void> {
+  const setupService = await plugin.serviceManager.getSetupService();
+  const resolution = await setupService.resolveSetupRef(setupName);
+  if (resolution.kind !== 'resolved' || !resolution.setup) return;
+
+  const setup = resolution.setup;
+  await plugin.viewManager.openSetupsView({
+    page: 'detail',
+    setupId: setup.id,
+    setupName: setup.name,
+    setupPath: setup.filePath,
+  });
+}
+
 export async function openDashboardPerformanceBreakdownTarget({
   plugin,
   kind,
@@ -53,20 +70,9 @@ export async function openDashboardPerformanceBreakdownTarget({
 }: OpenPerformanceBreakdownTargetOptions): Promise<void> {
   try {
     switch (kind) {
-      case 'setup': {
-        const setupService = await plugin.serviceManager.getSetupService();
-        const resolution = await setupService.resolveSetupRef(label);
-        if (resolution.kind !== 'resolved' || !resolution.setup) return;
-
-        const setup = resolution.setup;
-        await plugin.viewManager.openSetupsView({
-          page: 'detail',
-          setupId: setup.id,
-          setupName: setup.name,
-          setupPath: setup.filePath,
-        });
+      case 'setup':
+        await openSetupDetailPage(plugin, label);
         return;
-      }
       case 'ticker': {
         const tickers = getTickerInstruments(label, sourceTrades, getGroups);
         if (tickers.length === 0) return;

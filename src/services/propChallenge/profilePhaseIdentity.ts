@@ -13,7 +13,6 @@ function sameIdentity(left: PropFirmProfilePhase, right: PropFirmProfilePhase) {
   );
 }
 
-
 export function matchesSavedProfilePhase(
   config: PropChallengeConfig,
   phase: PropChallengePhase,
@@ -23,7 +22,7 @@ export function matchesSavedProfilePhase(
   const snapshot = phase.profileSnapshot;
   const incoming = selection.challenge.phases[sourcePhaseIndex];
   if (!incoming) return false;
-  if (!snapshot) return true; 
+  if (!snapshot) return true;
   return (
     sameIdentity(snapshot, incoming) &&
     selection.challenge.phases.filter((item) => sameIdentity(snapshot, item))

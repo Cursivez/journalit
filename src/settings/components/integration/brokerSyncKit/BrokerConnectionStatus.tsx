@@ -1,5 +1,3 @@
-
-
 import React from 'react';
 import {
   AlertCircle,
@@ -18,7 +16,6 @@ const TONE_ICONS: Record<BrokerConnectionTone, ObsidianIconComponent> = {
 
 interface BrokerConnectionStatusProps {
   tone: BrokerConnectionTone;
-  
   label: string;
 }
 

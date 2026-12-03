@@ -1,4 +1,3 @@
-
 export const DASHBOARD_STYLES = `
   
   
@@ -48,8 +47,8 @@ export const DASHBOARD_STYLES = `
     background-position: 0 0 !important;
     padding: var(--journalit-dashboard-view-padding, 0 var(--journalit-dashboard-gutter) var(--journalit-dashboard-gutter)) !important;
     overflow-x: hidden !important;
-    overflow-y: var(--journalit-dashboard-overflow-y, auto) !important;
-    scrollbar-gutter: var(--journalit-dashboard-scrollbar-gutter, stable) !important;
+    overflow-y: auto !important;
+    scrollbar-gutter: stable !important;
     
     contain: paint;
     margin-top: 0 !important; 
@@ -57,11 +56,6 @@ export const DASHBOARD_STYLES = `
   
   
   .journalit-dashboard-unified-container {
-    
-    overflow: var(--journalit-dashboard-content-overflow, visible);
-    scrollbar-gutter: var(--journalit-dashboard-content-scrollbar-gutter, auto);
-    
-    contain: var(--journalit-dashboard-content-contain, none);
     display: flex !important;
     flex-direction: column !important;
     gap: 2.5px !important; 
@@ -752,6 +746,7 @@ export const DASHBOARD_STYLES = `
     min-width: 0 !important;
     padding: 2px !important;
     overflow-x: auto;
+    overflow-y: hidden;
     border-radius: var(--journalit-control-radius) !important;
     background: var(--journalit-control-strip) !important;
     scrollbar-width: none;
@@ -1013,6 +1008,7 @@ export const DASHBOARD_STYLES = `
     width: 100% !important;
     flex-wrap: nowrap !important;
     overflow-x: auto !important;
+    overflow-y: hidden;
     
     padding: 2px;
     border: none !important;
@@ -1366,7 +1362,6 @@ export const DASHBOARD_STYLES = `
     height: var(--journalit-dashboard-calendar-height, 100%) !important;
     display: flex !important;
     flex-direction: column !important;
-    overflow: auto !important;
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
   }
@@ -1692,6 +1687,7 @@ export const DASHBOARD_STYLES = `
 
   .journalit-dashboard-recent-trades-table tbody {
     overflow-y: auto;
+    scrollbar-gutter: stable;
     align-content: start;
   }
 
@@ -1886,32 +1882,6 @@ export const DASHBOARD_STYLES = `
   .journalit-calendar-sidebar .journalit-dashboard-calendar {
     height: clamp(260px, 115cqw, 360px) !important;
     max-height: 360px !important;
-  }
-
-  .journalit-dashboard-calendar .journalit-dashboard-calendar-nav-button {
-    appearance: none !important;
-    width: 24px !important;
-    height: 100% !important;
-    min-height: 24px !important;
-    padding: 0 !important;
-    margin: 0 !important;
-    border: 0 !important;
-    border-radius: 999px !important;
-    background: transparent !important;
-    color: var(--text-muted) !important;
-    font-size: 15px !important;
-    font-weight: 700 !important;
-    line-height: 1 !important;
-    box-shadow: none !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-  }
-
-  .journalit-dashboard-calendar .journalit-dashboard-calendar-nav-button:hover {
-    background: transparent !important;
-    color: var(--text-normal) !important;
-    box-shadow: none !important;
   }
 
   .journalit-dashboard-calendar-header {
@@ -2550,9 +2520,6 @@ export const DASHBOARD_STYLES = `
 
 `;
 
-
 export function forceDashboardStyles(): void {
   return;
 }
-
-

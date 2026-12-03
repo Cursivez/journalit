@@ -1,5 +1,3 @@
-
-
 import React, { useMemo, useState } from 'react';
 import { Network, Repeat2 } from '../../shared/icons/ObsidianIcon';
 import { Tooltip } from '../../shared/Tooltip';
@@ -16,16 +14,9 @@ interface CopyingAccount {
   multiplier: number;
 }
 
-
 export function useCopiedByAccounts(accountName: string): CopyingAccount[] {
   const plugin = usePlugin();
-  
-  
-  
   const accountMetadata = plugin?.settings?.account?.accountMetadata;
-  
-  
-  
   const [metadataRevision, setMetadataRevision] = useState(0);
   useEventBus('account:changed', () =>
     setMetadataRevision((revision) => revision + 1)
@@ -51,9 +42,6 @@ export function useCopiedByAccounts(accountName: string): CopyingAccount[] {
       return acc;
     }, []);
 
-    
-    
-    
     return copiers.sort(
       (left, right) =>
         right.multiplier - left.multiplier ||
@@ -70,14 +58,10 @@ export function AccountCopyBadges({
 }: {
   account: AccountData;
   copiedByAccounts: CopyingAccount[];
-  
   leading?: React.ReactNode;
 }) {
   const activeCopyPeriod = getActiveCopyTradingPeriod(account);
   const isBaseAccount = copiedByAccounts.length > 0;
-  
-  
-  
   const { shouldMask } = useDisplayFormatter();
   const sizeMasked = shouldMask('positionSize');
 

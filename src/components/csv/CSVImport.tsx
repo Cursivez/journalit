@@ -21,7 +21,6 @@ import {
   ChevronDown,
   Download,
   FileText,
-  Import,
   MoreHorizontal,
   Settings2,
   Sparkles,
@@ -30,8 +29,7 @@ import {
   Upload,
 } from '../shared/icons/ObsidianIcon';
 import { Accordion } from '../shared/Accordion';
-import { CollapsibleSection } from '../shared/CollapsibleSection';
-import { Notice, Platform } from 'obsidian';
+import { Platform } from 'obsidian';
 import { SubscriptionTierService } from '../../services/backend/SubscriptionTierService';
 import { t } from '../../lang/helpers';
 import JournalitPlugin from '../../main';
@@ -86,6 +84,8 @@ import {
 import {
   resolveBrokerImportAnalyseRecovery,
   resolveBrokerImportRecovery,
+  brokerImportRecoveryContext,
+  type BrokerImportRecoveryContext,
 } from './brokerImportRecovery';
 import { BROKER_GUIDE_URLS } from './brokerGuides';
 import { NativeSourceRecoveryNotice } from './NativeSourceRecoveryNotice';
@@ -137,6 +137,16 @@ import {
   resolveManualImportMode,
 } from '../../services/tradeImport/manualMappingValidation';
 import { Button } from '../ui/Button';
+import {
+  importAfterSignInStep,
+  isSignedOutPreviewAwaitingAccount,
+  tradeImportCommitAccess,
+} from './tradeImportCommitAccess';
+import { Input } from '../core/Input';
+import { TextArea } from '../core/TextArea';
+import Checkbox from '../ui/Checkbox';
+import { IconButton } from '../ui/IconButton';
+import { notify, notifyError } from '../../utils/notify';
 
 interface CSVImportProps {
   plugin: JournalitPlugin;
@@ -191,11 +201,32 @@ function freePreviewStorageLimitMessage(error: unknown): string | null {
   });
 }
 
+function signedOutLimitMessage(error: unknown): string | null {
+  if (
+    !isRecord(error) ||
+    !isRecord(error.context) ||
+    typeof error.context.endpoint !== 'string' ||
+    !error.context.endpoint.startsWith('/api/v1/public/trade-import/')
+  )
+    return null;
+  const responseBody = tradeImportResponseBody(error);
+  if (responseBody?.error === 'rate_limit_exceeded')
+    return t('trade-import.notice.signed-out-rate-limited');
+  if (responseBody?.error !== 'file_too_large') return null;
+  const details = isRecord(responseBody.details) ? responseBody.details : null;
+  const limitBytes =
+    typeof details?.limitBytes === 'number' ? details.limitBytes : 0;
+  return t('trade-import.notice.signed-out-file-too-large', {
+    size: String(Math.round(limitBytes / (1024 * 1024))),
+  });
+}
+
 function isFreePreviewCapacityError(error: unknown): boolean {
   const code = tradeImportResponseBody(error)?.error;
   return (
     code === 'free_preview_rate_limited' ||
-    code === 'free_preview_storage_limit_reached'
+    code === 'free_preview_storage_limit_reached' ||
+    signedOutLimitMessage(error) !== null
   );
 }
 
@@ -204,6 +235,8 @@ function previewErrorMessage(error: unknown): string {
   if (rateLimitMessage) return rateLimitMessage;
   const storageLimitMessage = freePreviewStorageLimitMessage(error);
   if (storageLimitMessage) return storageLimitMessage;
+  const signedOutMessage = signedOutLimitMessage(error);
+  if (signedOutMessage) return signedOutMessage;
   if (error instanceof TradeImportValidationError) return error.message;
   return t('trade-import.notice.preview-failed');
 }
@@ -233,40 +266,6 @@ interface DropdownOption {
   value: string;
   label: string;
 }
-
-const TradeImportSignInGate: React.FC<{ onSignIn: () => void }> = ({
-  onSignIn,
-}) => (
-  <div className="journalit-csv-import journalit-trade-import-gate-view">
-    <div className="journalit-trade-import-gate-card">
-      <div className="journalit-trade-import-gate-brand" aria-hidden="true">
-        <span>{t('trade-import.gate.brand-left')}</span>
-        <div className="journalit-trade-import-gate-icon">
-          <Import size={25} strokeWidth={1.8} />
-        </div>
-        <span>{t('trade-import.gate.brand-right')}</span>
-      </div>
-
-      <div className="journalit-trade-import-gate-copy">
-        <h1>{t('trade-import.gate.sign-in.title')}</h1>
-        <p className="journalit-trade-import-gate-description">
-          {t('trade-import.gate.sign-in')}
-        </p>
-      </div>
-
-      <div className="journalit-trade-import-gate-actions">
-        <Button
-          variant="primary"
-          size="small"
-          className="journalit-trade-import-gate-primary"
-          onClick={onSignIn}
-        >
-          {t('trade-import.gate.sign-in.cta')}
-        </Button>
-      </div>
-    </div>
-  </div>
-);
 
 const PRIVACY_COPY_KEY = 'trade-import.privacy.copy' as const;
 const PRIVACY_URL = 'https://journalit.co/privacy';
@@ -543,6 +542,8 @@ function fieldLabel(field: string): string {
     direction: t('csv.mapper.field.direction'),
     entry_time: t('csv.mapper.field.entry-time'),
     exit_time: t('csv.mapper.field.exit-time'),
+    entry_date: t('csv.mapper.field.entry-date'),
+    exit_date: t('csv.mapper.field.exit-date'),
     entry_price: t('csv.mapper.field.entry-price'),
     exit_price: t('csv.mapper.field.exit-price'),
     quantity: t('csv.mapper.field.quantity'),
@@ -606,14 +607,15 @@ function isMultiColumnMappingField(
 const CORE_TRADE_FIELDS: TradeField[] = [
   'quantity',
   'entry_price',
+  'entry_date',
   'exit_time',
+  'exit_date',
   'exit_price',
   'profit_loss',
   'commission',
   'fees',
   'swap',
 ];
-
 
 function optionalCoreFields(
   requiredFields: readonly TradeField[],
@@ -646,6 +648,8 @@ function fieldHelpText(): Record<string, string> {
     order_id: t('csv.mapper.help.order-id'),
     asset_type: t('csv.mapper.help.asset-types'),
     status: t('csv.mapper.help.status'),
+    entry_date: t('csv.mapper.help.entry-date'),
+    exit_date: t('csv.mapper.help.exit-date'),
   };
 }
 
@@ -688,8 +692,6 @@ function visibleFieldCategories(
     assetType === 'forex' &&
     !requiredFields.includes('contract_size')
   ) {
-    
-    
     categories[t('csv.mapper.category.optional-core')].push('contract_size');
   }
   if (customFields.length > 0) {
@@ -744,17 +746,14 @@ function updateColumnAssignment(
   return next;
 }
 
-
 const TRADE_IMPORT_SYMBOL_EXAMPLE = 'CME_MINI:ES1!';
 
 interface TradeImportPreviewActionProps {
   assetType: AssetType;
   busy: boolean;
   missingRequiredFields: TradeField[];
-  
   pnlFromPricesAccepted?: boolean;
   ready: boolean;
-  
   replacedByRecovery: boolean;
   onPreview: () => void;
 }
@@ -804,7 +803,6 @@ const TradeImportPreviewAction: React.FC<TradeImportPreviewActionProps> = ({
   );
 };
 
-
 const csvImportFavorites = (settings: JournalitPlugin['settings']) => ({
   account: settings.csvFavoriteAccount ?? '',
   broker: settings.csvFavoriteBroker ?? '',
@@ -823,11 +821,9 @@ const onboardingAssetFocusOf = (plugin: JournalitPlugin) =>
   plugin.serviceManager.getInitializedOnboardingService()?.getState().answers
     .assetFocus;
 
-
 const isBrokerDateFormatValid = (broker: string, dateFormat: string) =>
   !isHyperliquidTradeHistory(broker) ||
   isDateFormatAllowedForBroker(broker, dateFormat);
-
 
 const workbookImagesIncludedFor = (
   preview: TradeImportPreviewResponse | null,
@@ -844,7 +840,6 @@ const brokerCapabilitiesFor = (
 
 const DEFAULT_IMPORT_EXTENSIONS = '.csv,.txt,.xlsx,.xls,.html,.htm';
 
-
 function acceptedImportExtensions(
   capabilities: TradeImportCapabilities | null,
   brokerCapabilities: ImportBrokerCapabilities | undefined
@@ -860,7 +855,6 @@ function acceptedImportExtensions(
   );
 }
 
-
 const supportsManualMappingFor = (
   broker: string,
   selectedTemplateId: string,
@@ -873,7 +867,6 @@ const supportsManualMappingFor = (
 
 const manualModesOf = (capabilities: TradeImportCapabilities | null) =>
   capabilities?.manualMapping.modes ?? [];
-
 
 const effectiveManualMode = (
   supportsManualMapping: boolean,
@@ -895,7 +888,6 @@ interface DismissedAnalyseRecovery {
   recommendedSource: string;
 }
 
-
 function undismissedAnalyseRecovery(
   recovery: ReturnType<typeof resolveBrokerImportAnalyseRecovery> | null,
   dismissed: DismissedAnalyseRecovery | null,
@@ -909,7 +901,6 @@ function undismissedAnalyseRecovery(
     dismissed.recommendedSource === recovery.recommendedSource;
   return isDismissed ? null : recovery;
 }
-
 
 function failedRowsOf(
   classified: readonly ClassifiedPreviewTrade[],
@@ -928,7 +919,6 @@ function failedRowsOf(
 
 interface FailedImportRow {
   item: ClassifiedPreviewTrade;
-  
   errorCode?: string;
 }
 
@@ -957,7 +947,6 @@ const templateNameOf = (
   service: LocalTemplateService,
   templateId: string
 ): string | undefined => service.getTemplate(templateId)?.name;
-
 
 const offersAiMapping = (
   supportsManualMapping: boolean,
@@ -992,7 +981,6 @@ function ManualTemplateSection({
   importPanel: React.ComponentProps<typeof TemplateImportPanel> & {
     open: boolean;
   };
-  
   exportPanel: React.ComponentProps<typeof TemplateExportPanel>;
 }) {
   const { offered: aiMappingOffered, ...aiMappingToggle } = aiMapping;
@@ -1009,7 +997,6 @@ function ManualTemplateSection({
     </div>
   );
 }
-
 
 function hyperliquidReadiness(
   broker: string,
@@ -1029,17 +1016,19 @@ function hyperliquidReadiness(
 const canChangeSourceFromRecovery = (
   analyseFailureRecovery: ReturnType<typeof resolveBrokerImportRecovery>,
   preview: TradeImportPreviewResponse | null
-): boolean =>
-  (analyseFailureRecovery ?? resolveBrokerImportRecovery(preview))
-    ?.canChangeSource === true;
-
+): boolean => {
+  const recovery =
+    analyseFailureRecovery ?? resolveBrokerImportRecovery(preview);
+  return (
+    recovery?.canChangeSource === true || recovery?.switchToSource !== undefined
+  );
+};
 
 const completedImportResult = (
   importCompleted: boolean,
   importResult: TradeImportCompletionResult | null
 ): TradeImportCompletionResult | null =>
   importCompleted ? importResult : null;
-
 
 const furthestWizardStep = (
   importCompleted: boolean,
@@ -1049,7 +1038,6 @@ const furthestWizardStep = (
   if (importCompleted || preview) return 3;
   return analyse ? 2 : 1;
 };
-
 
 const needsPnlFromPricesConfirmation = ({
   supportsManualMapping,
@@ -1135,7 +1123,6 @@ function SourceChoiceStep({
   sourcesUnavailable: boolean;
   onOpenTradeSync: () => void;
   onSelect: (sourceId: string) => void;
-  
   changing: boolean;
   onCancel: () => void;
 }) {
@@ -1145,7 +1132,6 @@ function SourceChoiceStep({
         <h3>{t('trade-import.source.title')}</h3>
         <p>{t('trade-import.source.subtitle')}</p>
       </div>
-      
       {syncCard && (
         <TradeImportSyncSuggestion
           {...syncCard}
@@ -1158,7 +1144,6 @@ function SourceChoiceStep({
         sources={sources}
         selectedId={selectedId}
         busy={busy || sourcesUnavailable}
-        
         autoFocusSearch={!Platform.isMobile}
         onSelect={onSelect}
       />
@@ -1230,7 +1215,6 @@ function ChosenSourceHeader({
 const chevronClass = (isOpen: boolean) =>
   `journalit-dropdown-select__chevron${isOpen ? ' is-open' : ''}`;
 
-
 function FavoriteOptionRow({
   label,
   selected,
@@ -1240,7 +1224,6 @@ function FavoriteOptionRow({
 }: {
   label: string;
   selected: boolean;
-  
   favorite: boolean | undefined;
   onSelect: () => void;
   onToggleFavorite?: () => void;
@@ -1424,7 +1407,6 @@ function ImportDestinationField({
   onChange,
 }: {
   labelId: string;
-  
   destination: TradeImportDestination | undefined;
   busy: boolean;
   onChange: (destination: TradeImportDestination) => void;
@@ -1613,7 +1595,6 @@ function TemplateActionsMenu({
   containerRef: React.RefObject<HTMLDivElement | null>;
   menuRef: React.RefObject<HTMLDivElement | null>;
   isOpen: boolean;
-  
   position: PortalMenuPosition | null;
   busy: boolean;
   hasSelection: boolean;
@@ -1627,15 +1608,14 @@ function TemplateActionsMenu({
       ref={containerRef}
       className="journalit-trade-import-template-menu-wrapper"
     >
-      <button
-        type="button"
-        className="journalit-trade-import-template-menu-trigger journalit-icon-button"
+      <IconButton
+        className="journalit-trade-import-template-menu-trigger"
         disabled={busy}
-        aria-label={t('trade-import.label.template-actions')}
+        ariaLabel={t('trade-import.label.template-actions')}
         onClick={onToggle}
       >
         <MoreHorizontal size={16} />
-      </button>
+      </IconButton>
       {isOpen &&
         position &&
         createPortal(
@@ -1678,17 +1658,13 @@ function AiMappingToggle({
   onChange: (enabled: boolean) => void;
 }) {
   return (
-    <label className="journalit-trade-import-ai-toggle">
-      <input
-        type="checkbox"
-        disabled={busy}
-        checked={checked}
-        onChange={(event) => {
-          onChange(event.target.checked);
-        }}
-      />
-      <span>{t('trade-import.label.ai-mapping')}</span>
-    </label>
+    <Checkbox
+      className="journalit-trade-import-ai-toggle"
+      disabled={busy}
+      checked={checked}
+      onChange={onChange}
+      label={t('trade-import.label.ai-mapping')}
+    />
   );
 }
 
@@ -1709,11 +1685,11 @@ function TemplateImportPanel({
     <div className="journalit-trade-import-template-panel">
       <label>
         {t('csv.template-import.label.share-code')}
-        <input
+        <Input
           type="text"
           disabled={busy}
           value={shareCode}
-          onChange={(event) => onChange(event.target.value)}
+          onChange={(nextValue: string) => onChange(nextValue)}
           placeholder={t('csv.template-import.placeholder.share-code')}
         />
       </label>
@@ -1752,7 +1728,7 @@ function TemplateExportPanel({
     <div className="journalit-trade-import-template-panel">
       <label>
         {t('csv.export-template.label.share-code')}
-        <textarea readOnly value={code} />
+        <TextArea readOnly value={code} />
       </label>
       <Button variant="secondary" size="small" onClick={onCopy}>
         {copied
@@ -1772,13 +1748,13 @@ function TradeImportPrivacyNote() {
     >
       <p className="journalit-trade-import-privacy-note">
         {t(PRIVACY_COPY_KEY)}{' '}
-        <button
-          type="button"
+        <Button
+          variant="link"
           className="journalit-trade-import-inline-link"
           onClick={() => openExternalUrl(PRIVACY_URL)}
         >
           {t('button.learn-more')}
-        </button>
+        </Button>
       </p>
     </Accordion>
   );
@@ -1786,12 +1762,10 @@ function TradeImportPrivacyNote() {
 
 type ManualMappingCustomFields = ReturnType<typeof customFieldDefinitions>;
 
-
 const OPTIONS_ONLY_FIELDS: ReadonlySet<string> = new Set([
   'strike_price',
   'option_type',
 ]);
-
 
 function optionsFieldsApply(
   assetType: AssetType,
@@ -1801,7 +1775,6 @@ function optionsFieldsApply(
     assetType === 'options' || Object.values(assignments).includes('asset_type')
   );
 }
-
 
 function mappingOptionsForHeader(
   selectedField: string,
@@ -1823,7 +1796,6 @@ function mappingOptionsForHeader(
     field === selectedField ||
     optionsFieldsApplicable ||
     !OPTIONS_ONLY_FIELDS.has(field);
-  
   const tradeFieldOptions = TRADE_FIELDS.flatMap((field) =>
     (field !== 'status' || !perRowMode) && isOffered(field) && applies(field)
       ? [{ value: field, label: fieldLabel(field) }]
@@ -2056,7 +2028,6 @@ function ManualColumnMapper({
 }: {
   plugin: JournalitPlugin;
   analyse: TradeImportAnalyseResponse;
-  
   columnMappings: Record<string, string[]>;
   requiredMappingFields: readonly TradeField[];
   backendManualMode: TradeImportManualMode;
@@ -2161,11 +2132,11 @@ function ManualColumnMapper({
       <div className="journalit-trade-import-save-template-row">
         <label>
           {t('trade-import.label.save-template')}
-          <input
+          <Input
             type="text"
             disabled={busy}
             value={templateName}
-            onChange={(event) => onTemplateNameChange(event.target.value)}
+            onChange={(nextValue: string) => onTemplateNameChange(nextValue)}
             placeholder={t('trade-import.placeholder.template-name')}
           />
         </label>
@@ -2187,7 +2158,6 @@ type AnalyseSourceRecovery = ReturnType<
   typeof resolveBrokerImportAnalyseRecovery
 >;
 
-
 function AnalyseSourceReview({
   analyse,
   broker,
@@ -2195,6 +2165,7 @@ function AnalyseSourceReview({
   supportsManualMapping,
   analyseRecovery,
   failureRecovery,
+  recoveryContext,
   busy,
   onContinueWithSelectedSource,
   onSwitchSource,
@@ -2207,6 +2178,7 @@ function AnalyseSourceReview({
   supportsManualMapping: boolean;
   analyseRecovery: AnalyseSourceRecovery;
   failureRecovery: AnalyseFailureRecovery;
+  recoveryContext: BrokerImportRecoveryContext;
   busy: boolean;
   onContinueWithSelectedSource: (recommendedSource: string) => void;
   onSwitchSource: (source: string) => void;
@@ -2233,7 +2205,6 @@ function AnalyseSourceReview({
           recovery={analyseRecovery}
           selectedSource={broker}
           selectedSourceLabel={
-            
             broker === 'MANUAL'
               ? t('trade-import.broker.manual')
               : selectedBrokerLabel
@@ -2250,8 +2221,10 @@ function AnalyseSourceReview({
         <TradeImportRecoveryReview
           recovery={failureRecovery}
           diagnostics={analyse.diagnostics}
+          context={recoveryContext}
           busy={busy}
           onChangeSource={onChangeSource}
+          onImportAsSource={onSwitchSource}
           onChooseAnotherFile={onChooseAnotherFile}
         />
       ) : (
@@ -2289,7 +2262,6 @@ function AnalyseReviewControls({
   onCommitHeaderRow: (sheetRow: number) => void;
   onDateFormatChange: (format: string) => void;
 }) {
-  
   if (analyse.sheets.length === 0) return null;
   return (
     <div className="journalit-trade-import-review-controls">
@@ -2352,7 +2324,6 @@ function AnalyseSampleTable({
 }: {
   analyse: TradeImportAnalyseResponse;
 }) {
-  
   if (analyse.headers.length === 0) return null;
   return (
     <div className="csv-preview-table-wrapper journalit-trade-import-sample">
@@ -2403,7 +2374,6 @@ function ImportSymbolField({
   busy,
   onChange,
 }: {
-  
   required: boolean;
   value: string;
   busy: boolean;
@@ -2413,20 +2383,26 @@ function ImportSymbolField({
   return (
     <label className="journalit-trade-import-symbol-field">
       {t('trade-import.label.symbol')}
-      <input
+      <Input
         type="text"
         disabled={busy}
         value={value}
         placeholder={TRADE_IMPORT_SYMBOL_EXAMPLE}
         autoComplete="off"
         spellCheck={false}
-        onChange={(event) => onChange(event.target.value)}
+        onChange={(nextValue: string) => onChange(nextValue)}
       />
       <small>{t('trade-import.symbol.hint')}</small>
     </label>
   );
 }
 
+function isManualMappingVisible(
+  supportsManualMapping: boolean,
+  failureRecovery: AnalyseFailureRecovery
+): boolean {
+  return supportsManualMapping && !failureRecovery?.replacesManualMapping;
+}
 
 function isPreviewReady({
   file,
@@ -2442,7 +2418,6 @@ function isPreviewReady({
   file: File | null;
   capabilities: TradeImportCapabilities | null;
   analyse: TradeImportAnalyseResponse;
-  
   analyseRecovery: AnalyseSourceRecovery;
   failureRecovery: AnalyseFailureRecovery;
   needsAssetTypeConfirmation: boolean;
@@ -2456,7 +2431,6 @@ function isPreviewReady({
   if (isHyperliquid && !hyperliquidPreviewReady) return false;
   return !analyse.requiresSymbol || importSymbol.trim() !== '';
 }
-
 
 function TradeImportPreviewHeader({
   completedResult,
@@ -2507,7 +2481,6 @@ function FailedPreviewRow({
   item: ClassifiedPreviewTrade;
   errorCode?: string;
 }) {
-  
   const rows = item.preview.sourceSheetRows ?? item.preview.sourceRows;
   return (
     <div className="csv-error-group-example">
@@ -2535,6 +2508,7 @@ function TradeImportCompletedResults({
   headingId,
   diagnostics,
   failedRows,
+  canManageImports,
   onManageImports,
 }: {
   plugin: JournalitPlugin;
@@ -2543,9 +2517,9 @@ function TradeImportCompletedResults({
   headingId: string;
   diagnostics: TradeImportPreviewResponse['diagnostics'];
   failedRows: readonly FailedImportRow[];
+  canManageImports: boolean;
   onManageImports: () => void;
 }) {
-  
   const problemsOpen = result.writtenCount === 0;
   return (
     <div className="csv-import-results journalit-trade-import-results">
@@ -2555,17 +2529,16 @@ function TradeImportCompletedResults({
         operationResult={operationResult}
         headingId={headingId}
       />
-      
-      {result.createdOnServer && (
+      {result.createdOnServer && canManageImports && (
         <p className="journalit-trade-import-undo-hint">
           {t('trade-import.completion.wrong-account')}{' '}
-          <button
-            type="button"
+          <Button
+            variant="link"
             className="journalit-trade-import-inline-link"
             onClick={onManageImports}
           >
             {t('trade-import.completion.undo-import')}
-          </button>
+          </Button>
         </p>
       )}
       <TradeImportDiagnostics
@@ -2574,11 +2547,10 @@ function TradeImportCompletedResults({
         className="csv-results-problems"
       />
       {failedRows.length > 0 && (
-        <CollapsibleSection
-          title={t('csv.results.errors-header', {
-            count: String(failedRows.length),
-          })}
-          defaultOpen={problemsOpen}
+        <Accordion
+          title={t('csv.results.errors-title')}
+          badge={failedRows.length}
+          defaultExpanded={problemsOpen}
           className="csv-results-problems"
         >
           <div className="import-results-errors">
@@ -2592,7 +2564,7 @@ function TradeImportCompletedResults({
               ))}
             </div>
           </div>
-        </CollapsibleSection>
+        </Accordion>
       )}
     </div>
   );
@@ -2638,9 +2610,6 @@ export const CSVImport = memo<CSVImportProps>(({ plugin }) => {
   const [selectedAccountName, setSelectedAccountName] = useState(() =>
     initialImportAccount(favorites.account, accounts)
   );
-  
-  
-  
   const [broker, setBroker] = useState(favorites.broker);
   const onboardingAssetFocus = onboardingAssetFocusOf(plugin);
   const [assetType, setAssetType] = useState<AssetType>(() =>
@@ -2650,17 +2619,11 @@ export const CSVImport = memo<CSVImportProps>(({ plugin }) => {
       onboardingAssetFocus
     )
   );
-  
-  
   const [assetTypeConfirmed, setAssetTypeConfirmed] = useState(false);
   const [isChangingSource, setIsChangingSource] = useState(false);
-  
-  
   const [syncOnlySourceId, setSyncOnlySourceId] = useState<string | null>(null);
   const [syncCardRevealRequest, setSyncCardRevealRequest] = useState(0);
   const [selectedDateFormat, setSelectedDateFormat] = useState('');
-  
-  
   const setSource = useCallback((nextBroker: string) => {
     setBroker(nextBroker);
     setSelectedDateFormat((current) =>
@@ -2674,14 +2637,11 @@ export const CSVImport = memo<CSVImportProps>(({ plugin }) => {
   const [favoriteTemplateId, setFavoriteTemplateId] = useState(
     favorites.templateId
   );
-  
   const manualModeTitleId = useId();
   const [manualModeChoice, setManualModeChoice] =
     useState<ManualImportMode | null>(null);
   const [selectedTemplateId, setSelectedTemplateId] = useState('');
   const [templateName, setTemplateName] = useState('');
-  
-  
   const [importSymbol, setImportSymbol] = useState('');
   const [templateShareCode, setTemplateShareCode] = useState('');
   const [templateExportCode, setTemplateExportCode] = useState('');
@@ -2710,7 +2670,6 @@ export const CSVImport = memo<CSVImportProps>(({ plugin }) => {
   const [selectedHeaderRowIndex, setSelectedHeaderRowIndex] = useState<
     number | null
   >(null);
-  
   const [headerRowError, setHeaderRowError] = useState<string | null>(null);
   const isHyperliquid = isHyperliquidTradeHistory(broker);
   const hyperliquidDateFormatValid = isBrokerDateFormatValid(
@@ -2743,7 +2702,6 @@ export const CSVImport = memo<CSVImportProps>(({ plugin }) => {
     showGuidance: boolean;
   } | null>(null);
   const [classified, setClassified] = useState<ClassifiedPreviewTrade[]>([]);
-  
   const [importAnywayChoice, setImportAnywayChoice] = useState<{
     importId: string | null;
     itemIds: ReadonlySet<string>;
@@ -2755,9 +2713,6 @@ export const CSVImport = memo<CSVImportProps>(({ plugin }) => {
         : new Set<string>(),
     [importAnywayChoice, preview]
   );
-  
-  
-  
   const [workbookImagesExcludedFor, setWorkbookImagesExcludedFor] = useState<
     string | null
   >(null);
@@ -2787,6 +2742,7 @@ export const CSVImport = memo<CSVImportProps>(({ plugin }) => {
   const [activeStep, setActiveStep] = useState<TradeImportWizardStep>(1);
   const requestVersionRef = useRef(0);
   const handoffPreviewPendingRef = useRef(false);
+  const handoffAnalysePendingRef = useRef(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const appliedFavoriteBrokerRef = useRef(false);
   const appliedFavoriteTemplateRef = useRef(false);
@@ -2811,9 +2767,16 @@ export const CSVImport = memo<CSVImportProps>(({ plugin }) => {
   const {
     isAuthenticated,
     isFeatureEnabled: canUseTradeImport,
+    freeTradeImportAvailable,
     isChecking: isCheckingEntitlement,
     entitlementStatus,
+    trialEligible,
   } = useBackendProEntitlement(plugin, 'trade import view open', 'tradeImport');
+  const commitAccess = tradeImportCommitAccess(
+    isAuthenticated,
+    canUseTradeImport,
+    freeTradeImportAvailable
+  );
   const [isRefreshingStatus, setIsRefreshingStatus] = useState(false);
   const { isFeatureEnabled: canUseAiMapping } = useBackendProEntitlement(
     plugin,
@@ -2932,7 +2895,6 @@ export const CSVImport = memo<CSVImportProps>(({ plugin }) => {
   }, []);
 
   useEffect(() => {
-    if (!isAuthenticated) return;
     let cancelled = false;
     void loadAccountOptions(plugin).then((loadedAccountOptions) => {
       if (cancelled) return;
@@ -2949,34 +2911,23 @@ export const CSVImport = memo<CSVImportProps>(({ plugin }) => {
     return () => {
       cancelled = true;
     };
-  }, [isAuthenticated, plugin]);
+  }, [plugin]);
 
   useEffect(() => {
-    if (!isAuthenticated) return;
     backendTradeImportService
       .getCapabilities()
       .then((loadedCapabilities) => {
         setCapabilities(loadedCapabilities);
       })
-      .catch(
-        (error) =>
-          new Notice(
-            error instanceof Error
-              ? error.message
-              : t('trade-import.notice.capabilities-failed')
-          )
+      .catch((error) =>
+        notifyError(t('trade-import.notice.capabilities-failed'), error)
       );
   }, [backendTradeImportService, isAuthenticated]);
 
   useEffect(() => {
-    if (!isAuthenticated || !canUseTradeImport) return;
+    if (!isAuthenticated) return;
     void flushTradeProjectionAcks(plugin, backendTradeProjectionService);
-  }, [
-    backendTradeProjectionService,
-    canUseTradeImport,
-    isAuthenticated,
-    plugin,
-  ]);
+  }, [backendTradeProjectionService, isAuthenticated, plugin]);
 
   const brokers = useMemo(
     () =>
@@ -2996,6 +2947,7 @@ export const CSVImport = memo<CSVImportProps>(({ plugin }) => {
       hyperliquidDateFormatValid
     );
   const selectedBrokerLabel = tradeImportSourceLabel(broker, capabilities);
+  const recoveryContext = brokerImportRecoveryContext(broker, capabilities);
   const brokerGuideUrl = BROKER_GUIDE_URLS[broker];
   const sourceOptions = useMemo(
     () =>
@@ -3009,7 +2961,6 @@ export const CSVImport = memo<CSVImportProps>(({ plugin }) => {
   );
   const importFormats = getImportFormatOptions(broker, capabilities);
   const hasSource = broker !== '';
-  
   const showSourceFirstGrid = !hasSource || isChangingSource;
   const syncOnlySource = sourceOptions.find(
     (option) => option.id === syncOnlySourceId
@@ -3046,10 +2997,6 @@ export const CSVImport = memo<CSVImportProps>(({ plugin }) => {
     manualMode,
     supportedManualModes
   );
-  
-  
-  
-  
   const perRowMode = manualMode === 'direct_pnl';
   const displayColumnMappings = useMemo(
     () =>
@@ -3152,12 +3099,11 @@ export const CSVImport = memo<CSVImportProps>(({ plugin }) => {
       handoff.changeSource ? 1 : handoff.preview ? 3 : handoff.analyse ? 2 : 1
     );
     setIsChangingSource(handoff.changeSource === true);
-    
-    
     handoffPreviewPendingRef.current =
       !handoff.changeSource &&
       handoff.previewOnOpen === true &&
       handoff.analyse !== null;
+    handoffAnalysePendingRef.current = handoff.analyseOnOpen === true;
     return true;
   }, [capabilities, setSource]);
 
@@ -3364,7 +3310,9 @@ export const CSVImport = memo<CSVImportProps>(({ plugin }) => {
         return true;
       } catch (error) {
         console.error('[TradeImport] Failed to create custom field:', error);
-        new Notice(t('settings.customization.custom-fields.error.save-failed'));
+        notifyError(
+          t('settings.customization.custom-fields.error.save-failed')
+        );
         return false;
       }
     },
@@ -3374,7 +3322,6 @@ export const CSVImport = memo<CSVImportProps>(({ plugin }) => {
   const handleAiMappingChange = useCallback(
     (checked: boolean) => {
       setAiMappingRequested(checked);
-      
       if (!selectedTemplateId) setColumnMappings({});
       invalidateAnalysis();
     },
@@ -3384,13 +3331,10 @@ export const CSVImport = memo<CSVImportProps>(({ plugin }) => {
   const selectBroker = useCallback(
     (brokerId: string) => {
       applyBrokerSelection(brokerId);
-      
       if (brokerId !== broker) {
         setSelectedSheetName(null);
         setSelectedHeaderRowIndex(null);
       }
-      
-      
       if (brokerId !== 'MANUAL' || !selectedTemplateId) {
         setColumnMappings({});
         setManualModeChoice(null);
@@ -3400,7 +3344,6 @@ export const CSVImport = memo<CSVImportProps>(({ plugin }) => {
     [applyBrokerSelection, broker, invalidateAnalysis, selectedTemplateId]
   );
 
-  
   const [importDestinations, setImportDestinations] = useState(
     () => plugin.settings.csvImportDestinations ?? {}
   );
@@ -3475,7 +3418,7 @@ export const CSVImport = memo<CSVImportProps>(({ plugin }) => {
     const trimmedName = templateName.trim();
     if (!trimmedName) return;
     if (localTemplateService.templateNameExists(trimmedName)) {
-      new Notice(t('trade-import.notice.template-exists'));
+      notify(t('trade-import.notice.template-exists'));
       return;
     }
     await localTemplateService.createTemplate({
@@ -3492,7 +3435,7 @@ export const CSVImport = memo<CSVImportProps>(({ plugin }) => {
     setTemplateName('');
     refreshTemplates((version) => version + 1);
     setTemplateExportCode('');
-    new Notice(t('trade-import.notice.template-saved'));
+    notify(t('trade-import.notice.template-saved'));
   }, [
     assetType,
     applicableColumnMappings,
@@ -3514,11 +3457,11 @@ export const CSVImport = memo<CSVImportProps>(({ plugin }) => {
       setTemplateImportOpen(false);
       setTemplateExportCode('');
       refreshTemplates((version) => version + 1);
-      new Notice(
+      notify(
         t('notice.csv-template-imported', { name: importedTemplate.name })
       );
     } catch {
-      new Notice(t('csv.template-import.error.import-failed'));
+      notifyError(t('csv.template-import.error.import-failed'));
     }
   }, [localTemplateService, templateShareCode]);
 
@@ -3540,13 +3483,9 @@ export const CSVImport = memo<CSVImportProps>(({ plugin }) => {
       setManualModeChoice(null);
       refreshTemplates((version) => version + 1);
       invalidateAnalysis();
-      new Notice(t('notice.csv-template-deleted', { name: template.name }));
+      notify(t('notice.csv-template-deleted', { name: template.name }));
     } catch (error) {
-      new Notice(
-        t('notice.csv-template-delete-failed', {
-          error: error instanceof Error ? error.message : t('common.unknown'),
-        })
-      );
+      notifyError(t('notice.csv-template-delete-failed'), error);
     }
   }, [
     favoriteTemplateId,
@@ -3581,7 +3520,6 @@ export const CSVImport = memo<CSVImportProps>(({ plugin }) => {
       selection?: {
         sheetName: string | null;
         header: { sheetRow: number } | { index: number | null };
-        
         freshMapping?: boolean;
       }
     ) => {
@@ -3611,13 +3549,13 @@ export const CSVImport = memo<CSVImportProps>(({ plugin }) => {
             sheetName: requestSheetName,
             header: requestHeader,
             aiMappingEnabled,
+            signedOut: !isAuthenticated,
           });
         if (requestVersion !== requestVersionRef.current) return;
         if (
           response.headerRowIndex === undefined &&
           'sheetRow' in requestHeader
         ) {
-          
           setHeaderRowError(
             response.diagnostics.find(
               (diagnostic) => diagnostic.code === 'invalid_header_row'
@@ -3630,7 +3568,6 @@ export const CSVImport = memo<CSVImportProps>(({ plugin }) => {
         setSelectedSheetName(
           response.selectedSheet ?? response.suggestedSheet ?? null
         );
-        
         setSelectedHeaderRowIndex(response.headerRowIndex ?? null);
         setColumnMappings((currentMappings) =>
           !sourceSupportsManualMapping ||
@@ -3650,12 +3587,11 @@ export const CSVImport = memo<CSVImportProps>(({ plugin }) => {
         if (requestVersion !== requestVersionRef.current) return;
         const message =
           freePreviewRateLimitMessage(error) ??
+          signedOutLimitMessage(error) ??
           (error instanceof TradeImportValidationError
             ? error.message
             : t('trade-import.notice.analyse-failed'));
-        new Notice(message);
-        
-        
+        notifyError(message);
         if ('sheetRow' in requestHeader) setHeaderRowError(message);
       } finally {
         setBusy(false);
@@ -3665,6 +3601,7 @@ export const CSVImport = memo<CSVImportProps>(({ plugin }) => {
       aiMappingEnabled,
       capabilities,
       file,
+      isAuthenticated,
       selectedHeaderRowIndex,
       selectedSheetName,
       workflowService,
@@ -3707,8 +3644,6 @@ export const CSVImport = memo<CSVImportProps>(({ plugin }) => {
     [analyseFileForSource, applyBrokerSelection]
   );
 
-  
-  
   const selectSourceFormat = useCallback(
     (brokerId: string) => {
       if (file && canChangeRecoverySource) {
@@ -3728,12 +3663,9 @@ export const CSVImport = memo<CSVImportProps>(({ plugin }) => {
       if (option?.syncOnly) {
         selectBroker('');
         setSyncOnlySourceId(sourceId);
-        
         setSyncCardRevealRequest((count) => count + 1);
         return;
       }
-      
-      
       selectSourceFormat(
         importSourceTileId(broker, capabilities) === sourceId
           ? broker
@@ -3763,7 +3695,6 @@ export const CSVImport = memo<CSVImportProps>(({ plugin }) => {
       )
         return;
       if (!capabilities) return;
-      
       const exportTimeZone = resolveHyperliquidExportTimeZone(
         broker,
         selectedBrokerCapabilities?.supportsExportTimeZone === true
@@ -3771,7 +3702,7 @@ export const CSVImport = memo<CSVImportProps>(({ plugin }) => {
       if (exportTimeZone.errorKey || !hyperliquidDateFormatValid) return;
       if (analyse.requiresSymbol && importSymbol.trim() === '') return;
       if (missingRequiredMappingFields.length > 0) {
-        new Notice(t('notice.csv-missing-fields'));
+        notifyError(t('notice.csv-missing-fields'));
         return;
       }
       const requestVersion = requestVersionRef.current;
@@ -3795,6 +3726,7 @@ export const CSVImport = memo<CSVImportProps>(({ plugin }) => {
             manualMappingRequired: supportsManualMapping,
             destination: importDestination,
             symbol: importSymbol,
+            signedOut: !isAuthenticated,
           });
         if (requestVersion !== requestVersionRef.current) return;
         setPreview(response);
@@ -3811,7 +3743,7 @@ export const CSVImport = memo<CSVImportProps>(({ plugin }) => {
         setPreview(null);
         setPreviewOwnerUserId(null);
         setPreviewError(presentation);
-        new Notice(presentation.message);
+        notifyError(presentation.message);
       } finally {
         setBusy(false);
       }
@@ -3826,6 +3758,7 @@ export const CSVImport = memo<CSVImportProps>(({ plugin }) => {
       file,
       importDestination,
       importSymbol,
+      isAuthenticated,
       missingRequiredMappingFields,
       selectedDateFormat,
       hyperliquidDateFormatValid,
@@ -3838,8 +3771,29 @@ export const CSVImport = memo<CSVImportProps>(({ plugin }) => {
     ]
   );
 
+  const accountPreviewRequestedForRef =
+    useRef<TradeImportPreviewResponse | null>(null);
+  useEffect(() => {
+    if (
+      !isSignedOutPreviewAwaitingAccount(
+        isAuthenticated,
+        preview,
+        importCompleted
+      ) ||
+      accountPreviewRequestedForRef.current === preview
+    )
+      return;
+    accountPreviewRequestedForRef.current = preview;
+    void runPreview();
+  }, [importCompleted, isAuthenticated, preview, runPreview]);
+
+  const [importAfterSignIn, setImportAfterSignIn] = useState<{
+    phase: 'pending' | 'importing';
+    file: File;
+  } | null>(null);
   const resetImportFlow = useCallback(() => {
     requestVersionRef.current += 1;
+    setImportAfterSignIn(null);
     setFile(null);
     setAnalyse(null);
     setPreview(null);
@@ -3856,7 +3810,14 @@ export const CSVImport = memo<CSVImportProps>(({ plugin }) => {
   }, []);
 
   const confirmImport = useCallback(async () => {
-    if (!preview || !previewOwnerUserId || !file || importCompleted) return;
+    if (
+      !preview ||
+      !preview.importId ||
+      !previewOwnerUserId ||
+      !file ||
+      importCompleted
+    )
+      return;
     setBusy(true);
     try {
       await workflowService.writePreview({
@@ -3869,7 +3830,7 @@ export const CSVImport = memo<CSVImportProps>(({ plugin }) => {
         brokerLabel: selectedBrokerLabel,
         localWriteTimeoutMs: LOCAL_WRITE_TIMEOUT_MS,
         onComplete: (result) => {
-          new Notice(
+          notify(
             t('trade-import.notice.complete', {
               written: String(result.writtenCount),
               duplicateCount: String(result.duplicateCount),
@@ -3877,7 +3838,7 @@ export const CSVImport = memo<CSVImportProps>(({ plugin }) => {
             })
           );
           if (result.pendingCount > 0) {
-            new Notice(
+            notify(
               t('csv.results.pending-local-writes', {
                 count: String(result.pendingCount),
               })
@@ -3900,10 +3861,16 @@ export const CSVImport = memo<CSVImportProps>(({ plugin }) => {
       });
     } finally {
       setBusy(false);
+      if (!canUseTradeImport) {
+        void new SubscriptionTierService(plugin).refreshTier(
+          'trade import free import used'
+        );
+      }
     }
   }, [
     assetType,
     broker,
+    canUseTradeImport,
     classified,
     file,
     importAnywayItemIds,
@@ -3917,8 +3884,6 @@ export const CSVImport = memo<CSVImportProps>(({ plugin }) => {
     workflowService,
   ]);
 
-  
-  
   const importIntoAccount = useCallback(
     (accountName: string) => {
       if (importCompleted || !accounts.includes(accountName)) return;
@@ -3929,8 +3894,6 @@ export const CSVImport = memo<CSVImportProps>(({ plugin }) => {
     [accounts, importCompleted, invalidatePreview, runPreview]
   );
 
-  
-  
   const chooseDateFormat = useCallback(
     (format: string) => {
       setSelectedDateFormat(format);
@@ -3940,16 +3903,24 @@ export const CSVImport = memo<CSVImportProps>(({ plugin }) => {
     [invalidatePreview, runPreview]
   );
 
-  
-  
   useEffect(() => {
     if (!handoffPreviewPendingRef.current || !file || !analyse) return;
     handoffPreviewPendingRef.current = false;
     void runPreview();
   }, [analyse, file, runPreview]);
 
+  useEffect(() => {
+    if (!handoffAnalysePendingRef.current || !file) return;
+    handoffAnalysePendingRef.current = false;
+    void analyseFileForSource(broker, {
+      sheetName: null,
+      header: { index: null },
+    });
+  }, [analyseFileForSource, broker, file]);
+
   const cancelPreview = useCallback(() => {
     if (!preview || importCompleted) return;
+    setImportAfterSignIn(null);
     setPreview(null);
     setPreviewOwnerUserId(null);
     setPreviewError(null);
@@ -3972,7 +3943,6 @@ export const CSVImport = memo<CSVImportProps>(({ plugin }) => {
               ?.header_row_index ?? null)
           : null
       );
-      
       if (!selectedTemplateId) {
         setColumnMappings({});
         setManualModeChoice(null);
@@ -4024,17 +3994,51 @@ export const CSVImport = memo<CSVImportProps>(({ plugin }) => {
     [busy, handleFileSelected]
   );
 
+  useEffect(() => {
+    if (importAfterSignIn?.phase !== 'pending') return;
+    if (importAfterSignIn.file !== file) {
+      setImportAfterSignIn(null);
+      return;
+    }
+    const step = importAfterSignInStep({
+      busy,
+      checkingEntitlement: isCheckingEntitlement,
+      preview,
+      importCompleted,
+      canCommit: commitAccess.canCommit,
+      classified,
+    });
+    if (step === 'wait') return;
+    if (step === 'stop') {
+      setImportAfterSignIn(null);
+      return;
+    }
+    setImportAfterSignIn({ phase: 'importing', file: importAfterSignIn.file });
+    void confirmImport().finally(() => setImportAfterSignIn(null));
+  }, [
+    busy,
+    classified,
+    commitAccess.canCommit,
+    confirmImport,
+    file,
+    importAfterSignIn,
+    importCompleted,
+    isCheckingEntitlement,
+    preview,
+  ]);
+
   const handleSignIn = useCallback(() => {
     const modal = new DeviceFlowSignInModal(
       plugin.app,
       plugin,
       () => {
+        setImportAfterSignIn(file ? { phase: 'pending', file } : null);
         window.dispatchEvent(new Event('journalit:subscription-changed'));
       },
       () => undefined
     );
     modal.open();
-  }, [plugin]);
+  }, [file, plugin]);
 
   const handleUpgrade = useCallback(() => {
     openExternalUrl(resolveUpgradeUrl('csvImport'));
@@ -4047,9 +4051,8 @@ export const CSVImport = memo<CSVImportProps>(({ plugin }) => {
         'trade import pro gate'
       );
       if (result.entitlements?.features.tradeImport.enabled === true) return;
-      
       if (result.status === 'signed_out') return;
-      new Notice(
+      notify(
         result.status === 'premium'
           ? t('trade-sync.gate.feature-unavailable.description')
           : result.status === 'unverified'
@@ -4061,16 +4064,10 @@ export const CSVImport = memo<CSVImportProps>(({ plugin }) => {
     }
   }, [plugin]);
 
-  if (!isAuthenticated) {
-    return <TradeImportSignInGate onSignIn={handleSignIn} />;
-  }
-
   const maxStep = furthestWizardStep(importCompleted, preview, analyse);
   const completedImport = completedImportResult(importCompleted, importResult);
-  
   const manageImports = () => openImportManagement(plugin);
 
-  
   const needsAssetTypeConfirmation = needsPnlFromPricesConfirmation({
     supportsManualMapping,
     backendManualMode,
@@ -4204,8 +4201,6 @@ export const CSVImport = memo<CSVImportProps>(({ plugin }) => {
                         setSelectedTemplateId('');
                         setColumnMappings({});
                         setManualModeChoice(null);
-                        
-                        
                         setSelectedSheetName(null);
                         setSelectedHeaderRowIndex(null);
                         setTemplateExportCode('');
@@ -4312,6 +4307,7 @@ export const CSVImport = memo<CSVImportProps>(({ plugin }) => {
                 supportsManualMapping={supportsManualMapping}
                 analyseRecovery={analyseRecovery}
                 failureRecovery={analyseFailureRecovery}
+                recoveryContext={recoveryContext}
                 busy={busy}
                 onContinueWithSelectedSource={(recommendedSource) =>
                   setDismissedAnalyseRecovery({
@@ -4332,12 +4328,9 @@ export const CSVImport = memo<CSVImportProps>(({ plugin }) => {
                 dateFormat={selectedDateFormat}
                 dateFormatOptions={importDateFormatOptions(isHyperliquid)}
                 onSelectSheet={(value) => {
-                  
-                  
                   void analyseFileForSource(broker, {
                     sheetName: value || null,
                     header: { index: null },
-                    
                     freshMapping: !selectedTemplateId,
                   });
                 }}
@@ -4346,7 +4339,6 @@ export const CSVImport = memo<CSVImportProps>(({ plugin }) => {
                   void analyseFileForSource(broker, {
                     sheetName: selectedSheetName,
                     header: { sheetRow },
-                    
                     freshMapping: !selectedTemplateId,
                   });
                 }}
@@ -4357,7 +4349,10 @@ export const CSVImport = memo<CSVImportProps>(({ plugin }) => {
               />
               <ExportTimeZoneError errorKey={exportTimeZoneStatus.errorKey} />
               <AnalyseSampleTable analyse={analyse} />
-              {supportsManualMapping && (
+              {isManualMappingVisible(
+                supportsManualMapping,
+                analyseFailureRecovery
+              ) && (
                 <ManualColumnMapper
                   plugin={plugin}
                   analyse={analyse}
@@ -4444,6 +4439,7 @@ export const CSVImport = memo<CSVImportProps>(({ plugin }) => {
                 headingId={tradeImportCompletionHeadingId}
                 diagnostics={preview.diagnostics}
                 failedRows={failedPreviewRows}
+                canManageImports={canUseTradeImport}
                 onManageImports={manageImports}
               />
             ) : (
@@ -4454,7 +4450,11 @@ export const CSVImport = memo<CSVImportProps>(({ plugin }) => {
                 )}
                 breakEven={plugin.settings.trade}
                 busy={busy}
-                canCommit={canUseTradeImport}
+                canCommit={commitAccess.canCommit}
+                freeImportOffer={commitAccess.usesFreeImport}
+                signInRequired={commitAccess.signInRequired}
+                importingAfterSignIn={importAfterSignIn !== null}
+                onSignIn={handleSignIn}
                 classified={classified}
                 dateFormat={plugin.settings.trade.dateFormat}
                 entitlementStatus={entitlementStatus}
@@ -4464,6 +4464,8 @@ export const CSVImport = memo<CSVImportProps>(({ plugin }) => {
                 onCancel={() => void cancelPreview()}
                 onChooseAnotherFile={chooseAnotherFile}
                 onChangeSource={changeIncompatibleSource}
+                onImportAsSource={reanalyseFileForSource}
+                recoveryContext={recoveryContext}
                 onManageImports={manageImports}
                 onConfirm={() => void confirmImport()}
                 localAccountNames={accounts}
@@ -4484,6 +4486,7 @@ export const CSVImport = memo<CSVImportProps>(({ plugin }) => {
                 onRefreshStatus={() => void handleRefreshStatus()}
                 onUpgrade={handleUpgrade}
                 preview={preview}
+                trialEligible={trialEligible}
                 use24HourTime={plugin.settings.trade.use24HourTime === true}
               />
             )}

@@ -1,5 +1,3 @@
-
-
 import { App, normalizePath } from 'obsidian';
 import JournalitPlugin from '../../main';
 import { eventBus } from '../events/EventBus';
@@ -7,14 +5,12 @@ import { Unsubscribe } from '../events/types';
 import { getQuarterForMonth, getQuarterString } from '../../utils/dateUtils';
 import type { JournalSettingsContext } from '../../demo/DemoSettingsScope';
 
-
 const MAX_JOURNAL_PATH_RESULTS = 100_000;
 
 export class FolderPathService {
   private app: App;
   private plugin: JournalitPlugin;
   private _currentPath: string;
-  
   private journalPathResults: { root: string; byPath: Map<string, boolean> } = {
     root: '',
     byPath: new Map(),
@@ -28,7 +24,6 @@ export class FolderPathService {
     this.plugin = plugin;
     this._currentPath = this.getConfiguredPath();
 
-    
     this.unsubscribeSettings = eventBus.subscribe(
       'settings:changed',
       (payload) => {
@@ -37,7 +32,6 @@ export class FolderPathService {
     );
   }
 
-  
   public get journalFolderPath(): string {
     return this._currentPath;
   }
@@ -70,20 +64,16 @@ export class FolderPathService {
     });
   }
 
-  
   private getConfiguredPath(): string {
     const configuredPath = this.plugin.settings.general?.journalFolderPath;
 
-    
     if (!configuredPath || configuredPath.trim() === '') {
       return '!Journalit';
     }
 
-    
     return normalizePath(configuredPath.trim());
   }
 
-  
   public async updatePath(newPath: string): Promise<void> {
     if (this.activeContext === 'sample') {
       throw new Error(
@@ -93,45 +83,28 @@ export class FolderPathService {
 
     const normalizedPath = normalizePath(newPath.trim());
 
-    
     if (!this.isValidPath(normalizedPath)) {
       throw new Error(`Invalid folder path: ${normalizedPath}`);
     }
 
-    
     this.plugin.settings.general!.journalFolderPath = normalizedPath;
     await this.plugin.saveSettings();
 
-    
     this._currentPath = normalizedPath;
 
-    
     this.notifyPathChange(normalizedPath);
 
-    
     eventBus.publish('folder-path:changed', {
       type: 'changed',
       value: normalizedPath,
     });
   }
 
-  
   public getPath(...segments: string[]): string {
     const fullPath = [this._currentPath, ...segments].join('/');
     return normalizePath(fullPath);
   }
 
-  
-  public getDatePath(
-    year: string,
-    month: string,
-    week: string,
-    ...additionalSegments: string[]
-  ): string {
-    return this.getPath(year, month, week, ...additionalSegments);
-  }
-
-  
   public getDatePathWithQuarter(
     year: string,
     quarter: string,
@@ -142,7 +115,6 @@ export class FolderPathService {
     return this.getPath(year, quarter, month, week, ...additionalSegments);
   }
 
-  
   public async getDatePathForQuarter(
     year: string,
     quarterNum: number,
@@ -160,7 +132,6 @@ export class FolderPathService {
     );
   }
 
-  
   public getDatePathForQuarterSync(
     year: string,
     quarterNum: number,
@@ -178,14 +149,12 @@ export class FolderPathService {
     );
   }
 
-  
   public getQuarterlyReviewPathSync(year: number, quarter: number): string {
     const quarterStr = getQuarterString(quarter);
     const filename = `${quarterStr}-Review.md`;
     return this.getPath(year.toString(), quarterStr, filename);
   }
 
-  
   public getMonthlyReviewPathForQuarterSync(
     year: number,
     month: number
@@ -197,7 +166,6 @@ export class FolderPathService {
     return this.getPath(year.toString(), quarterStr, monthStr, filename);
   }
 
-  
   public async getQuarterlyReviewPath(
     year: number,
     quarter: number
@@ -207,16 +175,13 @@ export class FolderPathService {
     return this.getPath(year.toString(), quarterStr, filename);
   }
 
-  
   public getYearlyReviewPath(year: number): string {
     const filename = `${year}-Review.md`;
     return this.getPath(year.toString(), filename);
   }
 
-  
   public isJournalPath(path: string): boolean {
     const journalPath = this._currentPath;
-    
     if (this.journalPathResults.root !== journalPath) {
       this.journalPathResults = { root: journalPath, byPath: new Map() };
     }
@@ -226,7 +191,6 @@ export class FolderPathService {
 
     const normalizedPath = normalizePath(path);
     const isJournal =
-      
       !normalizedPath.includes('-backup-') &&
       (normalizedPath.startsWith(journalPath + '/') ||
         normalizedPath === journalPath);
@@ -235,24 +199,19 @@ export class FolderPathService {
     return isJournal;
   }
 
-  
   public onPathChange(callback: (newPath: string) => void): () => void {
     this._callbacks.add(callback);
 
-    
     return () => {
       this._callbacks.delete(callback);
     };
   }
 
-  
   private isValidPath(path: string): boolean {
-    
     if (!path || path.trim() === '') {
-      return true; 
+      return true;
     }
 
-    
     if (path.includes('..') || /[<>:"|?*]/.test(path)) {
       return false;
     }
@@ -260,7 +219,6 @@ export class FolderPathService {
     return true;
   }
 
-  
   private async onSettingsUpdated(payload?: {
     source?: string;
   }): Promise<void> {
@@ -268,7 +226,6 @@ export class FolderPathService {
       return;
     }
 
-    
     if (payload?.source === 'user-input') {
       return;
     }
@@ -278,7 +235,6 @@ export class FolderPathService {
       this._currentPath = newPath;
       this.notifyPathChange(newPath);
 
-      
       eventBus.publish('folder-path:changed', {
         type: 'changed',
         value: newPath,
@@ -286,7 +242,6 @@ export class FolderPathService {
     }
   }
 
-  
   private notifyPathChange(newPath: string): void {
     this._callbacks.forEach((callback) => {
       try {
@@ -300,7 +255,6 @@ export class FolderPathService {
     });
   }
 
-  
   public async ensureJournalFolderExists(): Promise<void> {
     const folderPath = this._currentPath;
     const folder = this.app.vault.getAbstractFileByPath(folderPath);
@@ -310,17 +264,14 @@ export class FolderPathService {
     }
   }
 
-  
   public getLegacyPath(): string {
     return '!Journalit';
   }
 
-  
   public isLegacyPath(): boolean {
     return this._currentPath === this.getLegacyPath();
   }
 
-  
   public cleanup(): void {
     this.unsubscribeSettings?.();
     this._callbacks.clear();

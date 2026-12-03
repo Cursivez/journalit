@@ -1,4 +1,3 @@
-import { Notice } from 'obsidian';
 import type JournalitPlugin from '../../main';
 import {
   parseUpgradeFeatureContent,
@@ -8,6 +7,7 @@ import { t } from '../../lang/helpers';
 import { DeviceFlowSignInModal } from '../../components/auth/DeviceFlowSignInModal';
 import { BackendSecretStorage } from '../backend/BackendSecretStorage';
 import { SubscriptionTierService } from '../backend/SubscriptionTierService';
+import { notify, notifyError } from '../../utils/notify';
 
 export function parseUpgradeReturnFeature(
   value: unknown
@@ -37,7 +37,7 @@ async function resumeUpgradeFeature(
       return;
     case 'propFirmProfiles':
     case 'genericUpgradeModal':
-      new Notice(t('notice.pro-access-ready'));
+      notify(t('notice.pro-access-ready'));
   }
 }
 
@@ -47,7 +47,7 @@ async function refreshAndResume(
   allowSignIn: boolean
 ): Promise<void> {
   if (typeof navigator !== 'undefined' && navigator.onLine === false) {
-    new Notice(t('premium.gate.offline'));
+    notify(t('premium.gate.offline'));
     return;
   }
 
@@ -59,12 +59,12 @@ async function refreshAndResume(
     if (allowSignIn) {
       openSignInAndResume(plugin, feature);
     } else {
-      new Notice(t('onboarding.activation.error.generic'));
+      notifyError(t('onboarding.activation.error.generic'));
     }
     return;
   }
   if (result.status !== 'premium') {
-    new Notice(t('premium.gate.not-pro-yet'));
+    notify(t('premium.gate.not-pro-yet'));
     return;
   }
 
@@ -80,7 +80,7 @@ async function runRefreshAndResume(
     await refreshAndResume(plugin, feature, allowSignIn);
   } catch (error) {
     console.error('[Journalit] Upgrade return failed:', error);
-    new Notice(t('onboarding.activation.error.generic'));
+    notifyError(t('onboarding.activation.error.generic'));
   }
 }
 

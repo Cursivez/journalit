@@ -1,5 +1,3 @@
-
-
 import React from 'react';
 import { DEFAULT_PRIVACY_MASK } from '../../../constants';
 import { useAccountPageData } from '../context/AccountPageDataContext';
@@ -40,9 +38,7 @@ import {
   HandCoins,
 } from '../../shared/icons/ObsidianIcon';
 
-
 const EMPTY_TRADES_BY_PATH: ReadonlyMap<string, AccountTradeData> = new Map();
-
 
 function transactionLocalDate(transaction: AccountTransaction): Date {
   return accountEventDateForEditing({
@@ -133,13 +129,11 @@ const PayoutNetLine: React.FC<{
   );
 };
 
-
 const LedgerRow: React.FC<{
   transaction: AccountTransaction;
   accountName: string;
   currency: string;
   payoutNumber: number | undefined;
-  
   balanceAfter: number;
   onUpdate: () => void;
 }> = ({
@@ -154,13 +148,8 @@ const LedgerRow: React.FC<{
   const { formatValue, shouldMask } = useDisplayFormatter();
 
   const isMoneyMasked = shouldMask('money');
-  
-  
-  
   const isDeposit =
     transaction.type === TransactionType.DEPOSIT && transaction.amount >= 0;
-  
-  
   const isPayout = payoutNumber !== undefined;
 
   const openTransactionEditor = () => {
@@ -182,8 +171,6 @@ const LedgerRow: React.FC<{
   return (
     <tr
       className="journalit-account-ledger-row"
-      
-      
       onClick={openTransactionEditor}
     >
       <td className="journalit-account-ledger-cell-date">
@@ -228,7 +215,6 @@ const LedgerRow: React.FC<{
     </tr>
   );
 };
-
 
 const PriorPayoutRow: React.FC<{
   payout: PropChallengePriorPayout;
@@ -282,7 +268,6 @@ type LedgerEntry =
   | { kind: 'transaction'; transaction: AccountTransaction; time: number }
   | { kind: 'prior'; payout: PropChallengePriorPayout; time: number };
 
-
 function ledgerEntries(
   sortedTransactions: AccountTransaction[],
   account: AccountData
@@ -299,7 +284,6 @@ function ledgerEntries(
       time: parseLocalDateSafe(payout.date)?.getTime() ?? 0,
     });
   }
-  
   return entries.sort(
     (a, b) =>
       b.time - a.time ||
@@ -308,10 +292,8 @@ function ledgerEntries(
 }
 
 interface Ledger {
-  
   sortedTransactions: AccountTransaction[];
   payoutNumbers: Map<AccountTransaction, number>;
-  
   payouts: AccountTransaction[];
   phaseBalances: ReadonlyMap<AccountTransaction, number> | undefined;
 }
@@ -321,9 +303,6 @@ function buildLedger(
   trades: AccountTradeData[],
   selectedPhaseId: string | null | undefined
 ): Ledger {
-  
-  
-  
   const phaseWindow =
     selectedPhaseId && account.propChallenge
       ? account.propChallenge.phases.find(
@@ -333,8 +312,6 @@ function buildLedger(
   const phaseStart = phaseWindow?.startedAt
     ? new Date(phaseWindow.startedAt).getTime()
     : undefined;
-  
-  
   const ledgerEvaluatedAt = new Date();
   const manualTransactions = (account.transactions || []).filter(
     (transaction) => {
@@ -346,15 +323,7 @@ function buildLedger(
         return false;
       }
       if (!phaseWindow || !account.propChallenge) return true;
-      
-      
-      
       if (phaseStart === undefined) return false;
-      
-      
-      
-      
-      
       return doesPhaseOwnTransaction(
         transaction,
         account.propChallenge.phases,
@@ -365,10 +334,6 @@ function buildLedger(
     }
   );
 
-  
-  
-  
-  
   const phaseBalances =
     phaseWindow && phaseStart !== undefined && account.propChallenge
       ? propChallengePhaseBalancesAfter({
@@ -380,9 +345,6 @@ function buildLedger(
         })
       : undefined;
 
-  
-  
-  
   const datedTransactions: {
     transaction: (typeof manualTransactions)[number];
     index: number;
@@ -401,8 +363,6 @@ function buildLedger(
   );
   const chronological = datedTransactions.map((entry) => entry.transaction);
 
-  
-  
   const payoutNumbers = new Map<AccountTransaction, number>();
   for (const transaction of chronological) {
     if (transaction.type !== TransactionType.WITHDRAWAL) continue;
@@ -419,7 +379,6 @@ function buildLedger(
   const sortedTransactions = [...chronological].reverse();
   return { sortedTransactions, payoutNumbers, payouts, phaseBalances };
 }
-
 
 const movesOut = (transaction: AccountTransaction): boolean =>
   transaction.type === TransactionType.WITHDRAWAL || transaction.amount < 0;
@@ -446,8 +405,6 @@ const LedgerSummary: React.FC<{
       signed: false,
     });
 
-  
-  
   if (
     (readsAsPayouts || sortedTransactions.length === 0) &&
     shouldMask('money')
@@ -519,7 +476,6 @@ const LedgerEmptyState: React.FC<{ readsAsPayouts: boolean }> = ({
   </p>
 );
 
-
 export const DepositsWithdrawalsSection: React.FC = () => {
   const { accountPageData, refreshData, selectedPhaseId } =
     useAccountPageData();
@@ -545,8 +501,6 @@ export const DepositsWithdrawalsSection: React.FC = () => {
     : 0;
   const hasRows = entries.length > 0;
 
-  
-  
   const readsAsPayouts =
     isProp && (payouts.length > 0 || sortedTransactions.length === 0);
 

@@ -27,8 +27,6 @@ function drawToCanvas(
 
 function canvasToPngDataUrl(canvas: HTMLCanvasElement): Promise<string> {
   return new Promise((resolve, reject) => {
-    
-    
     canvas.toBlob((blob) => {
       if (!blob) {
         reject(new Error('Unable to encode media frame'));
@@ -86,7 +84,6 @@ interface PixelSize {
   height: number;
 }
 
-
 function renderedBound(
   element: HTMLElement,
   pixelRatio: number
@@ -97,7 +94,6 @@ function renderedBound(
     height: element.clientHeight * pixelRatio,
   };
 }
-
 
 function mergeBound(
   previous: PixelSize | null | undefined,
@@ -110,7 +106,6 @@ function mergeBound(
     height: Math.max(previous.height, shown.height),
   };
 }
-
 
 function fitWithin(natural: PixelSize, bound: PixelSize | null): PixelSize {
   if (!bound) return natural;
@@ -128,8 +123,6 @@ async function imageUrlToDataUrl(
   url: string,
   bound: PixelSize | null
 ): Promise<string> {
-  
-  
   return withCanvasReadableUrl(url, 'image', async (readableUrl) => {
     const image = await loadDetachedImage(readableUrl);
     const size = fitWithin(
@@ -139,7 +132,6 @@ async function imageUrlToDataUrl(
     return canvasToPngDataUrl(drawToCanvas(image, size.width, size.height));
   });
 }
-
 
 async function showSettledDataUrl(
   image: HTMLImageElement,
@@ -169,12 +161,9 @@ async function resolveImageDataUrl(
 }
 
 function imageSource(image: HTMLImageElement): string | null {
-  
-  
   const url = image.src;
   return url && !url.startsWith('data:') ? url : null;
 }
-
 
 function inlineImages(
   liveImages: HTMLImageElement[],
@@ -250,9 +239,6 @@ async function captureVideoFrame(
   bound: PixelSize | null
 ): Promise<string> {
   
-  
-  
-  
   return withCanvasReadableUrl(
     video.src || video.querySelector('source')?.src || '',
     'video',
@@ -274,7 +260,6 @@ async function replaceVideoWithFrame(
   await showSettledDataUrl(frame, dataUrl);
   cloned.replaceWith(frame);
 }
-
 
 export async function inlineCloneMedia(
   source: HTMLElement,

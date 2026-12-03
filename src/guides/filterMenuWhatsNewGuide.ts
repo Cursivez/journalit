@@ -1,4 +1,3 @@
-
 import { t } from '../lang/helpers';
 import { GuideRegistry } from './GuideRegistry';
 import { TRADE_LOG_VIEW_TYPE } from '../views/TradeLogView';
@@ -19,7 +18,6 @@ import {
   type FilterMenuWhatsNewGuideId,
   TRADE_LOG_WHATS_NEW_FILTER_MENU_GUIDE_ID,
 } from './filterMenuWhatsNewGuideIds';
-
 
 const VIEW_TYPES: Readonly<Record<FilterMenuWhatsNewGuideId, string>> = {
   [TRADE_LOG_WHATS_NEW_FILTER_MENU_GUIDE_ID]: TRADE_LOG_VIEW_TYPE,

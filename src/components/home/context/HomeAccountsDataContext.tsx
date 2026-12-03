@@ -1,5 +1,3 @@
-
-
 import React, {
   createContext,
   ReactNode,
@@ -23,7 +21,6 @@ import {
 
 interface HomeAccountsDataContextValue {
   accounts: AccountData[];
-  
   challengeProgress: ReadonlyMap<string, ChallengeRuleProgress>;
   isLoading: boolean;
   error: string | null;
@@ -36,7 +33,6 @@ const HomeAccountsDataContext =
 interface HomeAccountsDataProviderProps {
   plugin: JournalitPlugin;
   enabled: boolean;
-  
   includeChallengeProgress: boolean;
   selectedTradeTypes: TradeType[];
   children: ReactNode;
@@ -64,8 +60,6 @@ export const HomeAccountsDataProvider: React.FC<
   }));
   const [error, setError] = useState<string | null>(null);
   const isMountedRef = useRef(true);
-  
-  
   const requestSequenceRef = useRef(0);
 
   useEffect(() => {
@@ -76,7 +70,6 @@ export const HomeAccountsDataProvider: React.FC<
   }, []);
 
   const refresh = useCallback(async () => {
-    
     const requestSequence = ++requestSequenceRef.current;
     const isCurrent = () =>
       isMountedRef.current && requestSequence === requestSequenceRef.current;
@@ -104,14 +97,10 @@ export const HomeAccountsDataProvider: React.FC<
       });
       setError(null);
 
-      
-      
       const accountPageService =
         await plugin.serviceManager.getAccountPageService();
       if (!isCurrent()) return;
       const allAccounts = await accountPageService.getAllEnhancedAccounts();
-      
-      
       const tradingDayCutoffTime = plugin.settings.trade?.tradingDayCutoffTime;
       const loadProgress = async (accountName: string) => {
         const data = await accountPageService.getAccountPageData(accountName);
@@ -168,9 +157,6 @@ export const HomeAccountsDataProvider: React.FC<
 
   useEventBus('account:changed', refresh, enabled);
   useEventBus('trade-data:changed', refresh, enabled);
-  
-  
-  
   useEventBus(
     'settings:changed',
     (payload) => {
@@ -214,7 +200,6 @@ const useHomeAccountsData = (): HomeAccountsDataContextValue | null =>
   use(HomeAccountsDataContext);
 
 const EMPTY_HOME_ACCOUNTS: HomeAccountsDataContextValue['accounts'] = [];
-
 
 export const useHomeAccountsState = () => {
   const data = useHomeAccountsData();

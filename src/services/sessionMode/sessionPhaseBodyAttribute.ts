@@ -1,10 +1,7 @@
-
-
 import type JournalitPlugin from '../../main';
 import type { SessionPhaseWatcher } from './SessionPhaseWatcher';
 
 const SESSION_PHASE_ATTRIBUTE = 'data-journalit-session-phase';
-
 
 export function startSessionPhaseBodyAttribute(
   plugin: JournalitPlugin,

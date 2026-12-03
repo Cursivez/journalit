@@ -1,5 +1,3 @@
-
-
 import React, { useState } from 'react';
 import { Search } from '../icons/ObsidianIcon';
 import type { BrokerLogo } from '../../../services/onboarding/brokerLogos.generated';
@@ -9,13 +7,9 @@ export interface BrokerPickerItem {
   id: string;
   label: string;
   logo?: BrokerLogo;
-  
   icon?: React.ReactNode;
-  
   badge?: { icon: React.ReactNode; label: string };
-  
   pinned?: boolean;
-  
   expanded?: boolean;
 }
 
@@ -41,9 +35,6 @@ export const BrokerPicker: React.FC<BrokerPickerProps> = ({
   const [query, setQuery] = useState('');
   const normalizedQuery = query.trim().toLowerCase();
 
-  
-  
-  
   const wordStartMatches: BrokerPickerItem[] = [];
   const midWordMatches: BrokerPickerItem[] = [];
   const pinned: BrokerPickerItem[] = [];
@@ -69,7 +60,6 @@ export const BrokerPicker: React.FC<BrokerPickerProps> = ({
     <div
       className={`journalit-broker-picker${className ? ` ${className}` : ''}`}
     >
-      
       <div className="journalit-broker-picker__search">
         <Search size={16} aria-hidden="true" />
         <input
@@ -78,8 +68,6 @@ export const BrokerPicker: React.FC<BrokerPickerProps> = ({
           placeholder={searchPlaceholder}
           aria-label={searchPlaceholder}
           disabled={disabled}
-          
-          
           autoFocus={autoFocusSearch}
           onChange={(event) => setQuery(event.target.value)}
           onKeyDown={(event) => {

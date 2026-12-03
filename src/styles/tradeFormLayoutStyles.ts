@@ -1,5 +1,3 @@
-
-
 export const TRADE_FORM_LAYOUT_STYLES = `
   .journalit-trade-form-layout-modal {
     display: flex;
@@ -77,7 +75,8 @@ export const TRADE_FORM_LAYOUT_STYLES = `
     display: flex;
     flex-wrap: wrap;
     justify-content: flex-start;
-    gap: 6px;
+    
+    gap: 6px var(--size-4-3);
     margin-top: 6px;
   }
 
@@ -94,8 +93,11 @@ export const TRADE_FORM_LAYOUT_STYLES = `
     line-height: 1.2;
   }
 
-  .journalit-trade-form-layout-editor__risk-field input {
-    margin: 0;
+  
+  .journalit-trade-form-layout-editor__risk-field .jl-checkbox-label,
+  .journalit-trade-form-layout-editor__risk-field .jl-checkbox-text {
+    font-size: inherit;
+    line-height: inherit;
   }
 
   .journalit-trade-form-layout-editor__target-unit {

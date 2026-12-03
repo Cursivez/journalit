@@ -31,16 +31,12 @@ import {
   discoverOwnedMediaFiles,
   type DiscoveredOwnedEntities,
 } from './demoOwnedDiscovery';
+import { processFrontmatter } from '../utils/frontmatterWrite';
 
-type DemoMaterializationStage =
-  | 'materializing'
-  
-  | 'verifying'
-  | 'removing';
+type DemoMaterializationStage = 'materializing' | 'verifying' | 'removing';
 
 export interface DemoMaterializationProgress {
   phase: DemoManifestPhase;
-  
   stage: DemoMaterializationStage;
   completed: number;
   total: number;
@@ -381,9 +377,6 @@ export class DemoMaterializer {
     }
     const owned = [...removalCandidates.values()].reverse();
     const planningCandidates = new Map<string, DemoOwnedEntity>();
-    
-    
-    
     const completedPaths = new Set<string>();
     let stage: DemoMaterializationStage = 'verifying';
     const reportProgress = (paths: Iterable<string>, message: string) => {
@@ -683,21 +676,18 @@ export class DemoMaterializer {
       throw new Error(`Created sample review is missing: ${path}`);
     }
     const authoring = createSampleReviewAuthoring(review, instanceId);
-    await this.plugin.app.fileManager.processFrontMatter(
-      abstractFile,
-      (frontmatter) => {
-        const candidate: unknown = frontmatter;
-        if (!isRecord(candidate)) {
-          throw new Error(
-            `Created sample review has invalid frontmatter: ${path}`
-          );
-        }
-        Object.assign(
-          candidate,
-          materializeSampleReviewFrontmatter(candidate, authoring)
+    await processFrontmatter(this.plugin.app, abstractFile, (frontmatter) => {
+      const candidate: unknown = frontmatter;
+      if (!isRecord(candidate)) {
+        throw new Error(
+          `Created sample review has invalid frontmatter: ${path}`
         );
       }
-    );
+      Object.assign(
+        candidate,
+        materializeSampleReviewFrontmatter(candidate, authoring)
+      );
+    });
     const current = await this.plugin.app.vault.read(abstractFile);
     if (!current.includes('journalit-sample-review-narrative:start')) {
       await this.plugin.app.vault.modify(
@@ -731,8 +721,6 @@ export class DemoMaterializer {
     discoveredMarkdown: DiscoveredOwnedEntities,
     discoveredMedia: DiscoveredOwnedEntities
   ): Promise<boolean> {
-    
-    
     if (entity.kind === 'media') {
       return (
         Boolean(entity.contentHash) ||

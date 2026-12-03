@@ -1,5 +1,3 @@
-
-
 import type { NewsEvent } from '../../weekly/types';
 import {
   applyManualKeyEventFields,
@@ -26,13 +24,11 @@ const CHANGE_ORDER: readonly KeyEventChange[] = [
   'time',
 ];
 
-
 function eventName(value: string, field: string): string {
   const name = value.trim();
   if (name === '') throw new ActionPlanError('invalid_request', field);
   return name;
 }
-
 
 export function newKeyEvent(
   input: NewKeyEvent,
@@ -40,7 +36,6 @@ export function newKeyEvent(
   field: string
 ): NewsEvent {
   if (input.time !== undefined && input.day === undefined) {
-    
     throw new ActionPlanError('invalid_request', field);
   }
   return applyManualKeyEventFields(
@@ -55,7 +50,6 @@ export function newKeyEvent(
   );
 }
 
-
 export function editedKeyEvent(
   event: NewsEvent,
   fields: KeyEventFields,
@@ -63,7 +57,6 @@ export function editedKeyEvent(
 ): { next: NewsEvent; changed: KeyEventChange[] } {
   const holiday = event.eventType === 'holiday';
   if (holiday && fields.time !== undefined) {
-    
     throw new ActionPlanError('unsupported_capability', 'fields.time');
   }
   const day = fields.day === undefined ? event.day : (fields.day ?? undefined);
@@ -85,8 +78,6 @@ export function editedKeyEvent(
     next.impact = keyEventImpactForColor(fields.color);
   }
   if (!holiday && (fields.time !== undefined || day !== event.day)) {
-    
-    
     const timeOfDay =
       fields.time === undefined
         ? timeOfDayInputValue(event.time)

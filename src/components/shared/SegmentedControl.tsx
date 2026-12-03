@@ -1,5 +1,3 @@
-
-
 import React, { useId } from 'react';
 import { useSlidingThumb } from '../../hooks/useSlidingThumb';
 import { cssVars } from '../../styles/inlineStylePolicy';
@@ -7,11 +5,8 @@ import { cssVars } from '../../styles/inlineStylePolicy';
 export interface SegmentOption<T extends string> {
   value: T;
   label: string;
-  
   disabled?: boolean;
-  
   icon?: React.ReactNode;
-  
   iconOnly?: boolean;
 }
 
@@ -21,7 +16,6 @@ interface SegmentedControlProps<T extends string> {
   onChange: (value: T) => void;
   size?: 'small' | 'medium' | 'large';
   fullWidth?: boolean;
-  
   disabled?: boolean;
   className?: string;
   groupRole?: 'group' | 'radiogroup';
@@ -75,8 +69,6 @@ export function SegmentedControl<T extends string>({
     [value, options, size, fullWidth]
   );
   
-  
-  
   const generatedLabelId = useId();
   const hasHiddenLabel = Boolean(ariaLabel) && !ariaLabelledBy;
   const labelledBy =
@@ -88,11 +80,6 @@ export function SegmentedControl<T extends string>({
   ): void => {
     if (groupRole !== 'radiogroup' || disabled) return;
     let nextIndex: number | undefined;
-    
-    
-    
-    
-    
     let step = 1;
     if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
       nextIndex = (optionIndex + 1) % options.length;
@@ -106,8 +93,6 @@ export function SegmentedControl<T extends string>({
       nextIndex = options.length - 1;
     }
     if (nextIndex === undefined) return;
-    
-    
     let guard = 0;
     while (options[nextIndex]?.disabled && guard < options.length) {
       nextIndex = (nextIndex + step + options.length) % options.length;
@@ -123,11 +108,6 @@ export function SegmentedControl<T extends string>({
     radios?.[nextIndex]?.focus();
   };
 
-  
-  
-  
-  
-  
   const selectedIndex = options.findIndex((option) => option.value === value);
   const firstEnabledIndex = options.findIndex((option) => !option.disabled);
   const tabStopIndex =
@@ -172,10 +152,6 @@ export function SegmentedControl<T extends string>({
             key={option.value}
             ref={getOptionRef?.(option.value)}
             onClick={() => {
-              
-              
-              
-              
               if (groupRole === 'radiogroup' && isActive) return;
               onChange(option.value);
             }}

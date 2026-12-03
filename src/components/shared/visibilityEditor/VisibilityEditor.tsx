@@ -1,5 +1,3 @@
-
-
 import React, { useMemo, useState } from 'react';
 import { DndContext, DragEndEvent, closestCenter } from '@dnd-kit/core';
 import {
@@ -54,6 +52,7 @@ interface VisibilityEditorProps {
   canRemoveItem?: (item: VisibilityEditorItem) => boolean;
   groupActiveByCategory?: boolean;
   className?: string;
+  contentClassName?: string;
 }
 
 const canRemoveUnlockedItem = (item: VisibilityEditorItem): boolean =>
@@ -79,6 +78,7 @@ export const VisibilityEditor: React.FC<VisibilityEditorProps> = ({
   canRemoveItem = canRemoveUnlockedItem,
   groupActiveByCategory = false,
   className = '',
+  contentClassName = '',
 }) => {
   const [expandedCategories, setExpandedCategories] = useState<Set<string>>(
     () => new Set(categories.map((category) => category.id))
@@ -135,7 +135,9 @@ export const VisibilityEditor: React.FC<VisibilityEditorProps> = ({
         </div>
       </nav>
 
-      <div className="journalit-visibility-editor__content">
+      <div
+        className={`journalit-visibility-editor__content ${contentClassName}`.trim()}
+      >
         {activeTab === 'active' ? (
           <div className="journalit-visibility-editor__panel">
             <div className="journalit-visibility-editor__description">
@@ -375,8 +377,6 @@ const SortableVisibilityItem: React.FC<SortableVisibilityItemProps> =
     });
     const canReorder = item.reorderable !== false;
 
-    
-    
     return (
       <div
         ref={setNodeRef}

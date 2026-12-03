@@ -1,5 +1,3 @@
-
-
 import React, { useMemo } from 'react';
 import JournalitPlugin from '../../../main';
 import {
@@ -105,7 +103,6 @@ export const TradesDailyWidget: React.FC<TradesDailyWidgetProps> = ({
   preview,
   previewData,
 }) => {
-  
   const {
     analyticsBasisTrades: cachedTrades,
     loading: cacheLoading,
@@ -113,7 +110,6 @@ export const TradesDailyWidget: React.FC<TradesDailyWidgetProps> = ({
     currencyConversion,
   } = useReviewTrades(filePath, plugin);
 
-  
   const trades = asReviewDailyTrades(
     preview && previewData ? previewData.trades : cachedTrades
   );
@@ -121,11 +117,9 @@ export const TradesDailyWidget: React.FC<TradesDailyWidgetProps> = ({
 
   const height = config.height ?? 250;
 
-  
   const applyAccountCountMultiplier = false;
   const defaultRiskAmount = plugin?.settings?.trade?.defaultRiskAmount;
 
-  
   const chartData: DailyPerformanceDataPoint[] = useMemo(() => {
     if (trades.length === 0) return [];
 
@@ -167,7 +161,7 @@ export const TradesDailyWidget: React.FC<TradesDailyWidgetProps> = ({
           continue;
         }
 
-        const dateKey = formatLocalDateString(event.tradingDay); 
+        const dateKey = formatLocalDateString(event.tradingDay);
         const existing = dailyMap.get(dateKey) || {
           pnl: 0,
           tradeIds: new Set<string>(),
@@ -194,13 +188,11 @@ export const TradesDailyWidget: React.FC<TradesDailyWidgetProps> = ({
       }
     }
 
-    
     const sortedKeys = Array.from(dailyMap.keys()).sort();
     const dates = sortedKeys.map(
       (key) => parseLocalDateSafe(key) ?? new Date(key)
     );
 
-    
     const optimizedLabels = formatDatesForChartAxis(dates);
 
     const result: DailyPerformanceDataPoint[] = sortedKeys.map((dateKey, i) => {
@@ -219,7 +211,6 @@ export const TradesDailyWidget: React.FC<TradesDailyWidgetProps> = ({
     return result;
   }, [trades, applyAccountCountMultiplier, defaultRiskAmount, plugin]);
 
-  
   if (noteType === 'drc') {
     return (
       <InvalidContextMessage

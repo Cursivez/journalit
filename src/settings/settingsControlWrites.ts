@@ -1,4 +1,8 @@
-
+import {
+  getDefaultRiskMode,
+  getDefaultRiskPercent,
+  MAX_RISK_PERCENT,
+} from '../services/trade/core/TradeRiskBalance';
 import type JournalitPlugin from '../main';
 import { eventBus } from '../services/events/EventBus';
 import {
@@ -26,7 +30,6 @@ function getDefaultSettingsPath(path: string): unknown {
   return cursor;
 }
 
-
 export function readSettingsPath(
   settings: JournalitSettings,
   path: string
@@ -42,7 +45,6 @@ export function readSettingsPath(
   }
   return cursor;
 }
-
 
 export function getSettingsPath(
   settings: JournalitSettings,
@@ -82,7 +84,6 @@ export function setSettingsPath(
   Reflect.set(cursor, last, value);
 }
 
-
 export function deleteSettingsPath(
   settings: JournalitSettings,
   path: string
@@ -99,7 +100,12 @@ export function deleteSettingsPath(
 }
 
 function normalizeControlValue(path: string, value: unknown): unknown {
-  
+  if (path === 'trade.defaultRiskMode') return getDefaultRiskMode(value);
+  if (path === 'trade.defaultRiskPercent') {
+    return isFiniteNumber(value)
+      ? Math.min(MAX_RISK_PERCENT, Math.max(0, value))
+      : getDefaultRiskPercent(value);
+  }
   if (path === 'trade.breakEvenRangeMin' && isFiniteNumber(value)) {
     return -Math.abs(value);
   }
@@ -112,7 +118,6 @@ function normalizeControlValue(path: string, value: unknown): unknown {
   return value;
 }
 
-
 export function applySettingsControlValue(
   settings: JournalitSettings,
   path: string,
@@ -123,7 +128,6 @@ export function applySettingsControlValue(
       DEFAULT_SETTINGS.trade.tradingDayCutoffEndOfDayMigrationVersion;
   }
   if (path.startsWith(TRADE_FORM_LAYOUT_PREFIX)) {
-    
     settings.trade.tradeFormLayout = {
       ...resolveTradeFormLayoutSettings(settings.trade.tradeFormLayout),
       [path.slice(TRADE_FORM_LAYOUT_PREFIX.length)]: value,
@@ -136,7 +140,6 @@ export function applySettingsControlValue(
     normalizeControlValue(path, structuredClone(value))
   );
 }
-
 
 export async function publishSettingsControlChange(
   plugin: JournalitPlugin,
@@ -161,7 +164,6 @@ export async function publishSettingsControlChange(
   }
 
   if (key === 'general.accentColorSource') {
-    
     eventBus.publish('appearance:accent-source-changed');
     return;
   }
@@ -189,7 +191,6 @@ export async function publishSettingsControlChange(
   }
 
   if (key.startsWith(TRADE_FORM_LAYOUT_PREFIX)) {
-    
     publishOnce('trade', 'trade-form-layout');
     return;
   }
@@ -216,18 +217,19 @@ export async function publishSettingsControlChange(
     ) {
       plugin.updateNotificationService?.handleNotificationSettingChanged();
     }
+    if (key === 'backendIntegration.showAnnouncements') {
+      plugin.announcementService?.handleSettingChanged();
+    }
     publishOnce('backendIntegration', key.slice('backendIntegration.'.length));
     return;
   }
 
   if (key.startsWith('economicCalendar.')) {
-    
     publishOnce('economicCalendar', 'economic-calendar-settings');
     if (
       key === 'economicCalendar.autoImport' &&
       plugin.settings.economicCalendar?.autoImport === true
     ) {
-      
       void plugin.serviceManager
         .getEconomicCalendarService()
         .then((service) => service.autoImportNow())
@@ -242,7 +244,6 @@ export async function publishSettingsControlChange(
   }
 
   if (key.startsWith('sessionMode.')) {
-    
     publishOnce('sessionMode', 'session-mode-settings');
     return;
   }

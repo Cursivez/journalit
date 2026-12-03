@@ -5,7 +5,6 @@ import { ACCOUNT_PAGE_MONTHLY_RETURNS_SECTION_TARGET_ID } from '../../../guides/
 import { MonthlyReturnsSection } from '../../account/monthlyReturns/MonthlyReturnsSection';
 import { accountDetailTradeTypes } from '../../../services/accountPage/accountDetailScope';
 
-
 export const AccountMonthlyReturnsSection: React.FC = () => {
   const { accountPageData } = useAccountPageData();
   const registerTarget = useGuideTarget(

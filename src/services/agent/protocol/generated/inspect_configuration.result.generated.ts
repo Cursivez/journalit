@@ -24,7 +24,7 @@ export type DashboardStatusValues = ("open" | "win" | "loss" | "breakeven" | "ca
 
 export type TradeTypeValues = ("regular" | "missed" | "backtest")[]
 
-export type ReviewStatusValues = ("reviewed" | "unreviewed")[]
+export type ReviewStatusValues = ("reviewed" | "unreviewed" | "skipped")[]
 
 export type RatingValues = ("5" | "4" | "3" | "2" | "1" | "unrated")[]
 
@@ -37,6 +37,8 @@ field_id: string
 operator: ("equals" | "not_equals" | "contains" | "greater_than" | "greater_than_or_equal" | "less_than" | "less_than_or_equal")
 value: (string | number | boolean | string[])
 }[]
+
+export type PlanItems = PlanItem[]
 
 export interface Success {
 status: "ok"
@@ -54,6 +56,8 @@ session_log_tags?: SessionLogTagsProjection
 accounts?: AccountsProjection
 prop_challenges?: PropChallengesProjection
 dashboard_comparisons?: DashboardComparisonsProjection
+mistakes?: MistakesProjection
+verified_shares?: VerifiedSharesProjection
 }
 }
 export interface ResultMeta {
@@ -61,6 +65,17 @@ contract_version: "1.0.0"
 contract_digest: string
 cached: boolean
 row_count?: number
+
+warnings?: AgentWarning[]
+}
+
+export interface AgentWarning {
+code: "unreadable_trade_note"
+path: string
+line?: number
+field?: string
+message: string
+hint: string
 }
 export interface SessionMode {
 revision: string
@@ -338,6 +353,17 @@ grid: LayoutGridMetadata
 widget_catalog: HomeWidgetCatalogEntry[]
 
 configured_widget_instances: ConfiguredWidgetInstance[]
+
+period?: ({
+preset: ("this_week" | "this_month" | "this_quarter" | "this_year" | "all_time")
+} | {
+date: {
+from: string
+to: string
+}
+} | {
+recent: RecentPeriod
+})
 }
 export interface HomeLayoutArtifact {
 name: string
@@ -373,6 +399,11 @@ account_targets?: {
 account_id: string
 target: number
 }[]
+}
+
+export interface RecentPeriod {
+unit: ("sessions" | "trades" | "days")
+count: number
 }
 export interface OptionCatalogs {
 tags: {
@@ -531,11 +562,17 @@ export interface SettingsRiskDisplay {
 revision: string
 default_risk_amount: number
 
+default_risk_mode?: ("fixed" | "percent")
+
+default_risk_percent?: number
+
 display_r_multiples: boolean
 
 hide_dollar_amounts_in_shares: boolean
 
 hide_dollar_amounts_in_r_mode?: boolean
+
+verified_share_marks?: boolean
 mae_mfe_input_mode: ("price" | "dollar")
 mae_mfe_display_unit: ("dollar" | "ticks")
 }
@@ -589,6 +626,18 @@ currencies: ("AUD" | "CAD" | "CHF" | "EUR" | "GBP" | "JPY" | "NZD" | "USD")[]
 impacts: ("none" | "low" | "medium" | "high")[]
 
 include_holidays: boolean
+
+impact_overrides?: SettingsCalendarImpactOverride[]
+}
+
+export interface SettingsCalendarImpactOverride {
+
+source: string
+
+event: string
+
+currency: string
+impact: ("none" | "low" | "medium" | "high")
 }
 
 export interface SettingsSessionSchedule {
@@ -984,6 +1033,196 @@ image_annotation_status?: ImageAnnotationStatusValues
 image_tags?: StringValues
 custom_fields?: CustomFieldClauses
 }
+
+export interface MistakesProjection {
+window_trades?: (25 | 50 | 100)
+
+date_range?: {
+from: string
+to: string
+}
+trades_in_window: number
+total_trades: number
+
+tagged_trades: number
+
+tagged_share: (number | null)
+
+previous_tagged_share: (number | null)
+with_mistake: MistakeSide
+clean: MistakeSide1
+
+summaries: MistakeSummary[]
+omitted_count: number
+
+definitions?: MistakeDefinition[]
+}
+
+export interface MistakeSide {
+
+trades: number
+average_pnl: (number | null)
+}
+
+export interface MistakeSide1 {
+
+trades: number
+average_pnl: (number | null)
+}
+export interface MistakeSummary {
+name: string
+
+status: ("active" | "archived")
+color?: string
+
+count: number
+
+usual: (number | null)
+
+trend: (("up" | "down" | "flat") | null)
+
+pnl: number
+
+trades_since_last: (number | null)
+}
+export interface MistakeDefinition {
+name: string
+
+revision: string
+
+status: ("active" | "archived")
+color?: string
+tags: LabelList
+plan_items: PlanItems
+
+notes: string
+notes_truncated: boolean
+
+linked_notes: ({
+trade_id: string
+} | {
+review: ReviewIdentity
+} | {
+setup_id: string
+} | {
+key: string
+})[]
+record: MistakeRecord
+}
+export interface PlanItem {
+label: string
+done: boolean
+}
+
+export interface MistakeRecord {
+count: number
+usual: (number | null)
+
+trend: (("up" | "down" | "flat") | null)
+with_mistake: MistakeSide2
+
+cost: ({
+kind: "cost"
+
+per_time: number
+
+total: number
+} | {
+kind: ("better" | "even" | "no_clean" | "none")
+})
+
+all_time: number
+last_trading_day: (string | null)
+trades_since_last: (number | null)
+
+median_clean_gap: (number | null)
+
+longest_clean_run: number
+
+times_per_10_trades: number[]
+
+shows_up_with: {
+name: string
+times: number
+}[]
+
+instruments: {
+instrument: (string | null)
+times: number
+pnl: number
+}[]
+instrument_count: number
+
+weekday_standout: ({
+weekday: ("monday" | "tuesday" | "wednesday" | "thursday" | "friday" | "saturday" | "sunday")
+trades: number
+times: number
+} | null)
+
+calendar: {
+weeks: 52
+days_traded: number
+days_with_it: number
+}
+}
+export interface MistakeSide2 {
+
+trades: number
+average_pnl: (number | null)
+}
+
+export interface VerifiedSharesProjection {
+
+links: VerifiedShareLink[]
+
+next_before: (string | null)
+
+public_name?: (string | null)
+}
+
+export interface VerifiedShareLink {
+
+code: string
+
+url: string
+
+kind?: ("trade" | "review")
+
+trade_id?: string
+
+instrument?: string
+
+direction?: string
+
+entry_time?: (string | null)
+
+net_pnl?: (number | null)
+currency?: (string | null)
+
+hide_dollars: boolean
+
+show_username: boolean
+created_at: string
+
+revoked_at: (string | null)
+
+period?: {
+kind: ("day" | "week" | "month" | "quarter" | "year")
+
+start: string
+
+end: string
+time_zone: string
+
+first_day?: string
+
+last_day?: string
+}
+
+verified_trades?: number
+
+total_trades?: number
+}
 export interface Error {
 status: "error"
 code: ("invalid_request" | "permission_denied" | "not_found" | "conflict" | "cursor_expired" | "preview_expired" | "offline" | "timeout" | "cancelled" | "limit_exceeded" | "unsupported_capability" | "plugin_update_required" | "integration_unavailable" | "internal_error")
@@ -993,6 +1232,6 @@ retryable: boolean
 details?: {
 field: string
 
-reason: ("connection_not_usable" | "connection_not_found" | "connection_busy" | "connection_needs_reconnect" | "journalit_offline" | "connection_limit_exceeded" | "connection_action_unsupported" | "connection_unavailable" | "missed_trades_unsupported" | "action_invalid" | "action_target_not_found" | "action_conflict" | "action_limit_exceeded" | "action_unsupported" | "action_not_permitted" | "preview_expired" | "changes_unavailable" | "result_too_large" | "request_contract_violation")
+reason: ("connection_not_usable" | "connection_not_found" | "connection_busy" | "connection_needs_reconnect" | "journalit_offline" | "connection_limit_exceeded" | "connection_action_unsupported" | "connection_unavailable" | "missed_trades_unsupported" | "planned_trades_unsupported" | "action_invalid" | "action_overlaps_batch" | "action_target_not_found" | "action_conflict" | "action_limit_exceeded" | "action_unsupported" | "action_not_permitted" | "trade_has_multiple_setups" | "preview_expired" | "changes_unavailable" | "result_too_large" | "request_contract_violation")
 }[]
 }

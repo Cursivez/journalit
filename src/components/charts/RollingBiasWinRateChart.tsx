@@ -1,5 +1,3 @@
-
-
 import React, { useMemo } from 'react';
 import {
   CartesianGrid,
@@ -38,12 +36,9 @@ interface ChartPoint {
 interface RollingBiasWinRateChartProps {
   points: readonly RollingBiasPoint[];
   period: number;
-  
   xAxis: RollingBiasXAxis;
-  
   periodStartLabel?: string;
 }
-
 
 function spreadTicks(candidates: readonly number[]): number[] {
   if (candidates.length <= MAX_X_TICKS) return [...candidates];
@@ -58,7 +53,6 @@ function dayKey(time: number): string {
   const date = new Date(time);
   return `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
 }
-
 
 function dayStartTicks(points: readonly ChartPoint[]): number[] {
   const ticks: number[] = [];
@@ -95,8 +89,6 @@ export const RollingBiasWinRateChart: React.FC<
   const isMasked = shouldMask('percentage');
 
   const chartData = useMemo<ChartPoint[]>(() => {
-    
-    
     const display = (value: number | null) =>
       isMasked ? MASKED_WIN_RATE : value;
     const firstInPeriod = points.findIndex((point) => !point.beforePeriod);

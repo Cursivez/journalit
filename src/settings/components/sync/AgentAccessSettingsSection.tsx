@@ -40,7 +40,6 @@ interface AgentAccessSettingsSectionProps {
   plugin: JournalitPlugin;
 }
 
-
 const MCP_CONNECTIONS_URL = 'https://journalit.co/dashboard/ai-connections';
 const TOGGLE_ID = 'journalit-mcp-access-toggle';
 const FULL_ACCESS_ID = 'journalit-mcp-access-full-access';
@@ -55,11 +54,9 @@ const RELAY_LOADING_SNAPSHOT: AgentRelaySessionSnapshot = Object.freeze({
   status: 'stopped',
 });
 
-
 function openUpgrade(): void {
   openExternalUrl(resolveUpgradeUrl('mcpAccess'));
 }
-
 
 type RelayProblem = 'connection_lost' | 'update_required';
 
@@ -106,7 +103,6 @@ function relativeDayFormatter(language: string): Intl.RelativeTimeFormat {
   return formatter;
 }
 
-
 function lastUsedLabel(lastSeenAt: string): string {
   const language = getCurrentLanguage();
   const seen = Date.parse(lastSeenAt);
@@ -118,7 +114,6 @@ function lastUsedLabel(lastSeenAt: string): string {
     ? relativeDayFormatter(language).format(-days, 'day')
     : formatDateDisplay(new Date(seen));
 }
-
 
 function vaultLimitMoveDetail(vault: ReplaceableAgentVault): string {
   return vault.lastSeenAt === null
@@ -195,7 +190,6 @@ function statusDetail(snapshot: AgentAccessSessionSnapshot): string {
   }
 }
 
-
 const SettingRow: React.FC<{
   name: React.ReactNode;
   description: React.ReactNode;
@@ -222,7 +216,6 @@ interface UsageFormatters {
 
 const usageFormatters = new Map<string, UsageFormatters>();
 
-
 function usageFormattersFor(language: string): UsageFormatters {
   const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
   const hourCycle = getUserHourCycle();
@@ -231,10 +224,6 @@ function usageFormattersFor(language: string): UsageFormatters {
   if (cached) return cached;
   const formatters: UsageFormatters = {
     count: new Intl.NumberFormat(language),
-    
-    
-    
-    
     time: new Intl.DateTimeFormat(language, {
       hour: 'numeric',
       minute: '2-digit',
@@ -268,7 +257,6 @@ function usageDescription(usage: McpUsage): string {
     date,
   });
 }
-
 
 const UsageRow: React.FC = () => {
   const [state, setState] = useState<UsageState>({ status: 'loading' });
@@ -361,7 +349,6 @@ const UsageRow: React.FC = () => {
 
 type CopyState = 'idle' | 'copied' | 'failed';
 
-
 const CopyButton: React.FC<{ text: string; label: string }> = ({
   text,
   label,
@@ -398,7 +385,6 @@ const CopyButton: React.FC<{ text: string; label: string }> = ({
   );
 };
 
-
 const CopyField: React.FC<{
   value: string;
   label: string;
@@ -412,10 +398,8 @@ const CopyField: React.FC<{
   </div>
 );
 
-
 const AI_APPS = ['claude', 'chatgpt', 'claudeCode', 'opencode'] as const;
 type AiApp = (typeof AI_APPS)[number];
-
 
 const AI_APP_NAMES: Record<AiApp, string> = {
   claude: 'Claude',
@@ -428,11 +412,9 @@ const AI_APP_OPTIONS: SegmentOption<AiApp>[] = AI_APPS.map((value) => ({
   label: AI_APP_NAMES[value],
 }));
 
-
 function mcpServerUrl(): string {
   return ApiClient.buildUrl('/mcp');
 }
-
 
 export const ConnectAiApp: React.FC = () => {
   const [app, setApp] = useState<AiApp>('claude');
@@ -538,7 +520,6 @@ function isAgentAccessEnabled(snapshot: AgentAccessSessionSnapshot): boolean {
     ? snapshot.enabled
     : snapshot.status !== 'disabled';
 }
-
 
 function replaceableVaultOf(
   snapshot: AgentAccessSessionSnapshot
@@ -663,8 +644,6 @@ export const AgentAccessSettingsSection: React.FC<
       (service) => {
         if (active) setRelay(service);
       },
-      
-      
       () => undefined
     );
     return () => {
@@ -729,8 +708,6 @@ export const AgentAccessSettingsSection: React.FC<
     if (session) void runAction(() => session.reconnect());
   }, [runAction, session]);
 
-  
-  
   const handleCheckUpdates = useCallback(() => {
     plugin.openSettingsTabById('community-plugins');
   }, [plugin]);

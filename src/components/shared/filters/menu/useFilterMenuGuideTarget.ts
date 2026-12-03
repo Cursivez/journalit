@@ -4,7 +4,6 @@ import type { PanelPosition } from './filterMenuPosition';
 
 const GUIDE_OPTION_SELECTOR = '[data-filter-menu-guide-option]';
 
-
 export function useFilterMenuGuideTarget({
   guideTour,
   depth,

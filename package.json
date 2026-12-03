@@ -1,14 +1,14 @@
 {
   "name": "journalit",
   "version": "1.10.0",
-  "description": "Trading journal with templates, trade tracking, imports, and reviews for Obsidian.",
+  "description": "Free trading journal with analytics, reviews and prop-firm tracking. Trades are Markdown notes. Pro adds broker imports and sync.",
   "main": "main.js",
   "scripts": {
     "build": "tsc -noEmit -skipLibCheck && node scripts/generate-styles-css.mjs && node esbuild.config.mjs release",
     "lint": "node scripts/generate-styles-css.mjs && eslint src manifest.json --max-warnings 0 --cache --cache-strategy content --cache-location .cache/eslint/",
     "lint:review": "node scripts/generate-styles-css.mjs && node scripts/lint-review-findings.mjs",
     "css:review": "node scripts/generate-styles-css.mjs && node scripts/validate-public-css.mjs",
-    "css:compat": "node scripts/generate-styles-css.mjs && stylelint --config stylelint.obsidian-compat.mjs styles.css",
+    "css:compat": "node scripts/generate-styles-css.mjs && stylelint --config stylelint.obsidian-compat.mjs styles.css 'src/**/*.css'",
     "bundle:review": "node scripts/validate-review-bundle.mjs"
   },
   "keywords": [
@@ -29,6 +29,7 @@
     "@dnd-kit/sortable": "^10.0.0",
     "@dnd-kit/utilities": "^3.2.2",
     "@lezer/markdown": "1.7.2",
+    "fast-deep-equal": "3.1.3",
     "fflate": "^0.8.3",
     "gifenc": "1.0.3",
     "html-to-image": "^1.11.13",
@@ -37,13 +38,17 @@
     "react-dom": "^19.2.7",
     "react-grid-layout": "^2.2.3",
     "react-window": "^2.2.7",
-    "recharts": "^3.8.1"
+    "recharts": "^3.8.1",
+    "uqr": "0.1.3"
   },
   "devDependencies": {
+    "@codemirror/state": "6.5.0",
+    "@codemirror/view": "6.38.6",
     "@eslint-community/eslint-plugin-eslint-comments": "4.7.2",
     "@eslint/js": "^9.39.4",
     "@eslint/json": "^2.0.1",
     "@gfx/zopfli": "^1.0.15",
+    "@interfere/landmines": "0.0.0",
     "@microsoft/eslint-plugin-sdl": "1.1.0",
     "@types/node": "^25.6.0",
     "@types/react": "^19.2.17",
@@ -61,8 +66,10 @@
     "eslint-plugin-obsidianmd": "^0.4.2",
     "eslint-plugin-react-hooks": "^7.1.1",
     "json-schema-to-typescript": "15.0.4",
+    "jsqr": "1.4.0",
     "obsidian": "^1.13.1",
     "oxfmt": "0.72.0",
+    "postcss-selector-parser": "7.1.6",
     "prettier": "^3.8.4",
     "stylelint": "17.14.0",
     "stylelint-no-unsupported-browser-features": "8.1.1",

@@ -59,9 +59,6 @@ const DashboardGuideCoordinator: React.FC<DashboardGuideCoordinatorProps> = ({
   const previousIsEditingRef = useRef(isEditing);
   const isEditingRef = useRef(isEditing);
   const totalTradeCountRef = useRef<number | null>(null);
-  
-  
-  
   const isActiveRef = useRef(isActive);
 
   useEffect(() => {
@@ -180,9 +177,6 @@ const DashboardGuideCoordinator: React.FC<DashboardGuideCoordinatorProps> = ({
     applyResolvedGuide(totalTradeCountRef.current, dashboardData);
   }, [applyResolvedGuide, dashboardData]);
 
-  
-  
-  
   const reapplyResolvedGuide = useEffectEvent(() =>
     applyResolvedGuide(totalTradeCountRef.current, dashboardData)
   );
@@ -238,10 +232,6 @@ const DashboardContentWrapper: React.FC<
 };
 
 
-
-
-
-
 const DashboardBody: React.FC<DashboardBodyProps> = ({
   plugin,
   leaf,
@@ -259,7 +249,6 @@ const DashboardBody: React.FC<DashboardBodyProps> = ({
   isEditing,
   showUnifiedSelector,
 }) => {
-  
   const debouncedFilters = useDebounced(filters, 150);
   const debouncedCompareFilters = useDebounced(
     compareControls.compareFilters,
@@ -307,7 +296,6 @@ const DashboardBody: React.FC<DashboardBodyProps> = ({
         plugin={plugin}
         isActive={isActive}
       >
-        
         <DashboardCompareDataProvider
           app={plugin.app}
           tradeService={plugin.tradeService}
@@ -330,9 +318,6 @@ interface DashboardPageProps {
   isActive: boolean;
   modeToggle: React.ReactNode;
 }
-
-
-
 
 export const DashboardPage = React.memo(function DashboardPage({
   leaf,

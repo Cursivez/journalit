@@ -1,5 +1,3 @@
-
-
 import React, { useState, useMemo, useCallback } from 'react';
 import JournalitPlugin from '../../../main';
 import { calculateEffectiveRMultiple } from '../../../utils/formatting';
@@ -26,7 +24,10 @@ import { TradesPreviewData } from '../../../types/reviewV2';
 import { useReviewTrades } from '../hooks/useReviewData';
 import { useEventBus } from '../../../hooks/useEventBus';
 import { t, type TranslationKey } from '../../../lang/helpers';
-import { classifyPnLWithBreakEvenSettings } from '../../../utils/breakEvenRange';
+import {
+  classifyPnLWithBreakEvenSettings,
+  classifyTradePnL,
+} from '../../../utils/breakEvenRange';
 import { getBreakEvenBalanceForDisplayTrade } from './shared/breakEvenDisplayUtils';
 import { openReviewWidgetFile } from '../reviewWidgetNavigation';
 
@@ -68,10 +69,10 @@ interface BestWorstMonthsWidgetProps {
 }
 
 interface BestWorstMonthsWidgetConfig {
-  showBest?: boolean; 
-  showWorst?: boolean; 
-  showTradeCount?: boolean; 
-  showWinRate?: boolean; 
+  showBest?: boolean;
+  showWorst?: boolean;
+  showTradeCount?: boolean;
+  showWinRate?: boolean;
 }
 
 const DEFAULT_CONFIG: BestWorstMonthsWidgetConfig = {
@@ -82,12 +83,12 @@ const DEFAULT_CONFIG: BestWorstMonthsWidgetConfig = {
 };
 
 interface MonthStats {
-  month: number; 
+  month: number;
   year: number;
   monthStart: Date;
   monthEnd: Date;
   pnl: number;
-  pnlR: number | undefined; 
+  pnlR: number | undefined;
   tradeCount: number;
   wins: number;
   losses: number;
@@ -102,7 +103,6 @@ interface MonthStats {
     currency?: string;
   }>;
 }
-
 
 const MONTH_KEYS = [
   'common.month.january',
@@ -119,13 +119,12 @@ const MONTH_KEYS = [
   'common.month.december',
 ] as const satisfies readonly TranslationKey[];
 
-
 const getMonthBounds = (
   year: number,
   month: number
 ): { start: Date; end: Date } => {
   const start = new Date(year, month, 1, 0, 0, 0, 0);
-  const end = new Date(year, month + 1, 0, 23, 59, 59, 999); 
+  const end = new Date(year, month + 1, 0, 23, 59, 59, 999);
   return { start, end };
 };
 
@@ -138,7 +137,6 @@ export const BestWorstMonthsWidget: React.FC<BestWorstMonthsWidgetProps> =
     ({ filePath, plugin, config = {}, preview = false, previewData }) => {
       const mergedConfig = { ...DEFAULT_CONFIG, ...config };
 
-      
       const {
         trades: cachedTrades,
         loading: cacheLoading,
@@ -146,13 +144,11 @@ export const BestWorstMonthsWidget: React.FC<BestWorstMonthsWidgetProps> =
         currencyConversion,
       } = useReviewTrades(filePath, plugin);
 
-      
       const trades = asReviewBestWorstTrades(
         preview && previewData ? previewData.trades : cachedTrades
       );
       const loading = preview ? false : cacheLoading;
 
-      
       const [, setSettingsVersion] = useState(0);
 
       useEventBus(
@@ -163,7 +159,6 @@ export const BestWorstMonthsWidget: React.FC<BestWorstMonthsWidgetProps> =
         !preview
       );
 
-      
       const currency = resolveReviewCurrency(trades, plugin);
       const { formatValue, shouldMask } = useDisplayFormatter();
       const isPnlMasked = shouldMask('pnl');
@@ -176,7 +171,6 @@ export const BestWorstMonthsWidget: React.FC<BestWorstMonthsWidgetProps> =
         breakEvenRangeMin,
         breakEvenRangeMax,
       } = readReviewTradeSettings(plugin);
-      
       const { bestMonth, worstMonth } = useMemo(() => {
         const closedTrades = asReviewBestWorstTrades(
           trades.flatMap((trade) =>
@@ -190,17 +184,15 @@ export const BestWorstMonthsWidget: React.FC<BestWorstMonthsWidgetProps> =
           return { bestMonth: null, worstMonth: null };
         }
 
-        
         const monthMap = new Map<string, MonthStats>();
 
         closedTrades.forEach((trade) => {
-          
           const tradingDay = getReviewTradeTradingDay(trade, plugin);
           if (!tradingDay) {
             return;
           }
           const year = tradingDay.getFullYear();
-          const month = tradingDay.getMonth(); 
+          const month = tradingDay.getMonth();
           const monthKey = `${year}-${String(month + 1).padStart(2, '0')}`;
           const { start: monthStart, end: monthEnd } = getMonthBounds(
             year,
@@ -224,7 +216,6 @@ export const BestWorstMonthsWidget: React.FC<BestWorstMonthsWidgetProps> =
             trades: [],
           };
 
-          
           const accountCount = getAccountCount(trade);
           const tradePnL = getDisplayPnL(
             getEffectivePnL(trade),
@@ -232,7 +223,6 @@ export const BestWorstMonthsWidget: React.FC<BestWorstMonthsWidgetProps> =
             applyAccountCountMultiplier
           );
 
-          
           const tradeRMultiple = calculateEffectiveRMultiple(
             getEffectivePnL(trade),
             trade.rMultiple,
@@ -267,7 +257,7 @@ export const BestWorstMonthsWidget: React.FC<BestWorstMonthsWidgetProps> =
             existing.breakEvenBalances.add(breakEvenBalanceForDisplay);
           }
 
-          const tradeOutcome = classifyPnLWithBreakEvenSettings(
+          const tradeOutcome = classifyTradePnL(
             tradePnL,
             {
               breakEvenRangeMin,
@@ -275,7 +265,9 @@ export const BestWorstMonthsWidget: React.FC<BestWorstMonthsWidgetProps> =
               breakEvenThresholdMode,
               breakEvenThresholdPercent,
             },
-            breakEvenBalanceForDisplay
+            breakEvenBalanceForDisplay,
+            trade,
+            { pnlAtSnapshotScale: getEffectivePnL(trade) }
           );
 
           if (tradeOutcome === 'win') {
@@ -292,7 +284,6 @@ export const BestWorstMonthsWidget: React.FC<BestWorstMonthsWidgetProps> =
           monthMap.set(monthKey, existing);
         });
 
-        
         monthMap.forEach((monthData) => {
           const decidedTrades = monthData.wins + monthData.losses;
           monthData.winRate =
@@ -301,7 +292,6 @@ export const BestWorstMonthsWidget: React.FC<BestWorstMonthsWidgetProps> =
 
         const months = Array.from(monthMap.values());
 
-        
         const sortedByPnl = [...months].sort((a, b) => b.pnl - a.pnl);
 
         const resolveOutcome = (
@@ -356,8 +346,6 @@ export const BestWorstMonthsWidget: React.FC<BestWorstMonthsWidgetProps> =
         breakEvenRangeMax,
       ]);
 
-      
-
       if (loading) {
         return (
           <BestWorstSkeletonGrid
@@ -370,28 +358,23 @@ export const BestWorstMonthsWidget: React.FC<BestWorstMonthsWidgetProps> =
       }
 
       const openMonthlyReview = async (monthData: MonthStats) => {
-        
         if (preview) return;
 
         try {
-          
           const monthlyPath = plugin.monthlyReviewService?.getMonthlyReviewPath(
             monthData.monthStart
           );
           if (!monthlyPath) return;
 
-          
           const file = plugin.app.vault.getAbstractFileByPath(monthlyPath);
           if (file) {
             await openReviewWidgetFile(plugin, monthlyPath);
           } else if (
             plugin.settings.monthly?.autoCreateMonthlyReviewOnNavigation
           ) {
-            
             await plugin.monthlyReviewService.createMonthlyReview(
               monthData.monthStart
             );
-            
             const newPath = plugin.monthlyReviewService?.getMonthlyReviewPath(
               monthData.monthStart
             );
@@ -431,7 +414,6 @@ export const BestWorstMonthsWidget: React.FC<BestWorstMonthsWidgetProps> =
         return items;
       };
 
-      
       const allowedNoteTypes = ['quarterly-review', 'yearly-review'];
       if (!preview && noteType && !allowedNoteTypes.includes(noteType)) {
         return (

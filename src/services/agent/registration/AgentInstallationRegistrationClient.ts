@@ -29,16 +29,13 @@ export type AgentInstallationRegistrationErrorCode =
   | 'transport_error'
   | 'unauthorized';
 
-
 export interface ReplaceableAgentVault {
   readonly vaultId: string;
   readonly displayName: string;
-  
   readonly lastSeenAt: string | null;
 }
 
 interface AgentInstallationRegistrationOptions {
-  
   replaceVaultId?: string;
 }
 
@@ -263,7 +260,6 @@ function decodeSuccess(
     installationId: value.installationId,
   };
 }
-
 
 function parseReplaceableVault(
   value: unknown

@@ -1,5 +1,3 @@
-
-
 import React, {
   useState,
   useEffect,
@@ -13,7 +11,7 @@ import {
   AlertTriangle,
 } from '../../../components/shared/icons/ObsidianIcon';
 import { showConfirmationModal } from '../../../components/shared/ConfirmationModal';
-import { Notice, FileSystemAdapter, Platform } from 'obsidian';
+import { FileSystemAdapter, Platform } from 'obsidian';
 import JournalitPlugin from '../../../main';
 import ToggleSwitch from '../../../components/ui/ToggleSwitch';
 import { Button } from '../../../components/ui/Button';
@@ -50,6 +48,7 @@ import {
   writeClipboardText,
 } from '../../../utils/clipboard';
 import { JOURNALIT_SETTINGS_RESOURCES } from '../../settingsResources';
+import { notify, notifyError } from '../../../utils/notify';
 
 interface BackendIntegrationTabProps {
   plugin: JournalitPlugin;
@@ -65,7 +64,6 @@ function useBackendIntegrationTabModel(props: BackendIntegrationTabProps) {
     plugin.settings.backendIntegration || DEFAULT_SETTINGS.backendIntegration!;
   const hasAuthToken = BackendSecretStorage.hasAuthToken(plugin);
 
-  
   const [connectionState, setConnectionState] = useState({
     status: 'unknown' as 'connected' | 'disconnected' | 'unknown',
     isSyncing: false,
@@ -117,11 +115,9 @@ function useBackendIntegrationTabModel(props: BackendIntegrationTabProps) {
   const [settingsVersion, setSettingsVersion] = useState(0);
   void settingsVersion;
 
-  
   const [expandedSection, setExpandedSection] = useState<string | null>(null);
   const [integrationReportCopied, setIntegrationReportCopied] = useState(false);
 
-  
   const autoDetectedUserId = useMemo(() => {
     try {
       const vaultName = plugin.app.vault.getName();
@@ -161,7 +157,6 @@ function useBackendIntegrationTabModel(props: BackendIntegrationTabProps) {
     return () => window.clearInterval(syncStateInterval);
   }, [backendService]);
 
-  
   useEffect(() => {
     let mounted = true;
 
@@ -340,7 +335,6 @@ function useBackendIntegrationTabModel(props: BackendIntegrationTabProps) {
         return;
       }
 
-      
       if (connectionState.status === 'disconnected' && !service) {
         return;
       }
@@ -481,7 +475,7 @@ function useBackendIntegrationTabModel(props: BackendIntegrationTabProps) {
             ),
           ],
         }));
-        new Notice(t('backend.accounts.unlink-success'));
+        notify(t('backend.accounts.unlink-success'));
         await loadAccounts(backendService);
       } catch (error) {
         ErrorHandler.handleError(
@@ -518,7 +512,7 @@ function useBackendIntegrationTabModel(props: BackendIntegrationTabProps) {
             (item) => item.accountId !== account.accountId
           ),
         }));
-        new Notice(t('backend.accounts.relink-success'));
+        notify(t('backend.accounts.relink-success'));
         await loadAccounts(backendService);
       } catch (error) {
         ErrorHandler.handleError(
@@ -537,7 +531,7 @@ function useBackendIntegrationTabModel(props: BackendIntegrationTabProps) {
   const handleSyncEnabledToggle = async (newValue: boolean) => {
     await updateSetting('syncEnabled', newValue);
     setSettingsVersion((prev) => prev + 1);
-    new Notice(
+    notify(
       t('notice.auto-sync-toggled', {
         status: newValue
           ? t('notice.auto-sync-enabled')
@@ -586,13 +580,10 @@ function useBackendIntegrationTabModel(props: BackendIntegrationTabProps) {
         setFtpState((prev) => ({ ...prev, hasCredentials: true }));
         setFtpErrorDetails(null);
         if (credentials.source === 'reused') {
-          
-          
-          new Notice(t('notice.ftp-reused'));
+          notify(t('notice.ftp-reused'));
         } else if (credentials.source === 'created') {
-          new Notice(t('notice.ftp-created'));
+          notify(t('notice.ftp-created'));
         }
-        
 
         const event = new CustomEvent('ftp-credentials-created', {
           detail: { credentials },
@@ -625,7 +616,7 @@ function useBackendIntegrationTabModel(props: BackendIntegrationTabProps) {
     if (!backendService) return;
 
     if (!hasAuthToken) {
-      new Notice(t('notice.error.sign-in-vault'));
+      notifyError(t('notice.error.sign-in-vault'));
       return;
     }
 
@@ -662,7 +653,7 @@ function useBackendIntegrationTabModel(props: BackendIntegrationTabProps) {
     if (!backendService) return;
 
     if (!hasAuthToken) {
-      new Notice(t('notice.error.sign-in-sync'));
+      notifyError(t('notice.error.sign-in-sync'));
       return;
     }
 
@@ -1084,7 +1075,7 @@ function BackendAccountsSection({
                 </div>
                 <Button
                   variant="danger"
-                  size="sm"
+                  size="small"
                   className="mt-account-action-button"
                   onClick={() => void handleUnlinkMtAccount(account)}
                 >
@@ -1098,12 +1089,8 @@ function BackendAccountsSection({
 
       <div className="backend-integration__ignored-accounts">
         <Accordion
-          title={`${t('backend.accounts.ignored.title')} · ${t(
-            'backend.accounts.ignored.count',
-            {
-              count: String(accountState.ignoredAccounts.length),
-            }
-          )}`}
+          title={t('backend.accounts.ignored.title')}
+          badge={accountState.ignoredAccounts.length}
         >
           <div className="mt-accounts-list mt-accounts-list--ignored">
             {accountState.ignoredAccounts.length === 0 ? (
@@ -1143,7 +1130,7 @@ function BackendAccountsSection({
                     </div>
                     <Button
                       variant="secondary"
-                      size="sm"
+                      size="small"
                       className="mt-account-action-button"
                       onClick={() => void handleRelinkMtAccount(account)}
                     >
@@ -1157,7 +1144,6 @@ function BackendAccountsSection({
         </Accordion>
       </div>
 
-      
       {accountState.accounts.length > 0 && (
         <div className="backend-integration__account-linking-divider">
           <AccountLinkingManager
@@ -1362,7 +1348,6 @@ function BackendSetupSection({
   | 'handleCreateFTPCredentials'
   | 'setFtpErrorDetails'
 > & { ftpUserId: string }) {
-  
   return (
     <Accordion
       title={t('backend.section.setup.title')}
@@ -1371,7 +1356,6 @@ function BackendSetupSection({
         setExpandedSection(expanded ? 'setup' : null)
       }
     >
-      
       <div className="setting-item">
         <div className="setting-item-info">
           <div className="setting-item-name">{t('backend.register.title')}</div>
@@ -1399,7 +1383,6 @@ function BackendSetupSection({
         </div>
       </div>
 
-      
       {connectionState.status === 'connected' && !ftpState.hasCredentials && (
         <div className="setting-item">
           <div className="setting-item-info">
@@ -1425,7 +1408,6 @@ function BackendSetupSection({
         </div>
       )}
 
-      
       {ftpState.hasCredentials && (
         <div className="setting-item setting-item--full-width">
           <FTPCredentialsSection
@@ -1458,7 +1440,6 @@ function BackendSyncSection({
     settings,
     connectionState
   );
-  
   return (
     <Accordion
       title={t('backend.section.sync.title')}

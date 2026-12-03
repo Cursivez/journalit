@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
-import { App, Notice, TFile } from 'obsidian';
+import { App, TFile } from 'obsidian';
 import type { Root } from 'react-dom/client';
 import type JournalitPlugin from '../../../main';
 import type { PartialTradeFrontmatter } from '../../../types/TradeFrontmatter';
 import { t } from '../../../lang/helpers';
 import type { TradeNoteRenderer } from '../../trade/TradeNoteRenderer';
 import { Button } from '../../ui/Button';
+import Checkbox from '../../ui/Checkbox';
 import { Select } from '../../core/Select';
 import { ShareCard } from '../ShareCard';
 import { ShareComposer } from '../ShareComposer';
@@ -21,6 +22,14 @@ import { loadTradeShareSnapshot } from './loadTradeShareSnapshot';
 import { JournalitModal } from '../../modals/JournalitModal';
 import { SegmentedControl } from '../../shared/SegmentedControl';
 import { TradeMotionCardPanel } from './motionCard/TradeMotionCardPanel';
+import { useTradeVerification } from './motionCard/useMotionCard';
+import { buildMotionCardSource } from './motionCard/motionCardSource';
+import { useDisplayFormatter } from '../../../hooks/useDisplayPolicy';
+import { useTradeMetrics } from '../../trade/hooks';
+import { useVerifiedShareQr } from '../useVerifiedShareLink';
+import { shownPublicName } from '../usePublicName';
+import { VerifiedShareOptions } from '../VerifiedShareOptions';
+import { notifyError } from '../../../utils/notify';
 
 const IMAGE_LAYOUT_OPTION_LABELS = [
   { value: 'current', label: 'template-picker.badge.current' },
@@ -47,6 +56,54 @@ const TradeSharePanel: React.FC<{
   
   const isShown = (section: TradeShareSection) =>
     selected.has(section) && (section !== 'rating' || selected.has('metrics'));
+  const { shouldMask } = useDisplayFormatter();
+  const { metrics } = useTradeMetrics({
+    data,
+    breakEvenRange: plugin.settings.trade,
+    breakEvenAccountCurrentBalance: presentation.breakEvenAccountCurrentBalance,
+  });
+  const verification = useTradeVerification(plugin, data, metrics.pnl);
+  const source = buildMotionCardSource({
+    verification,
+    pnlMode,
+    isClosed: data.tradeStatus === 'CLOSED',
+    masked: shouldMask('pnl'),
+  });
+  const [verifyOptions, setVerifyOptions] = useState(() => ({
+    verifyQr: plugin.settings.display?.verifiedShareMarks ?? true,
+    showUsername: false,
+  }));
+  const verifiedQr = useVerifiedShareQr({
+    plugin,
+    verification,
+    sealed: source?.kind === 'verified' && isShown('header'),
+    eligible:
+      pnlMode === 'currency' &&
+      data.tradeStatus === 'CLOSED' &&
+      !shouldMask('pnl') &&
+      isShown('header'),
+    verifyQr: verifyOptions.verifyQr,
+    showUsername: verifyOptions.showUsername,
+    netProfitLoss: metrics.pnl,
+  });
+  const { canVerify, link: verifiedLink } = verifiedQr;
+  const verifiedOnly =
+    canVerify &&
+    verifyOptions.verifyQr &&
+    verifiedLink.status !== 'refused' &&
+    verifiedLink.status !== 'failed';
+  const verifiedClaim =
+    source?.kind === 'verified' && verifiedLink.status === 'ready'
+      ? {
+          label: source.label,
+          account: source.account,
+          alias: shownPublicName(
+            verifiedQr.publicName,
+            verifyOptions.showUsername
+          ),
+          qr: verifiedLink.modules,
+        }
+      : null;
   return (
     <ShareComposer
       plugin={plugin}
@@ -55,10 +112,12 @@ const TradeSharePanel: React.FC<{
       failedMessage={t('trade.share.failed')}
       allowHideDollarAmounts={pnlMode !== 'currency'}
       hideDollarAmountsHint={t('share.trade.hide-dollar-hint')}
+      exportPending={verifiedQr.pending}
       renderCard={(ref, hideDollarAmounts) => (
         <ShareCard
           ref={ref}
           hideDollarAmounts={hideDollarAmounts}
+          verified={verifiedClaim}
           className="journalit-trade-share-card"
         >
           <div className="journalit-trade-view">
@@ -69,6 +128,7 @@ const TradeSharePanel: React.FC<{
                 imageLayout,
                 accountBalance,
                 hideDollarAmounts,
+                verifiedOnly,
                 presentation,
               })}
             </div>
@@ -78,14 +138,14 @@ const TradeSharePanel: React.FC<{
     >
       <div className="journalit-review-share-picker-actions">
         <Button
-          variant="text"
+          variant="plain"
           size="small"
           onClick={() => setSelected(new Set(sections))}
         >
           {t('share.review.select-all')}
         </Button>
         <Button
-          variant="text"
+          variant="plain"
           size="small"
           onClick={() => setSelected(new Set())}
         >
@@ -97,27 +157,26 @@ const TradeSharePanel: React.FC<{
           {sections.map((section) => {
             const disabled = section === 'rating' && !selected.has('metrics');
             return (
-              <label
+              <Checkbox
                 key={section}
-                className={`journalit-review-share-item-row${disabled ? ' is-disabled' : ''}`}
-              >
-                <input
-                  type="checkbox"
-                  checked={selected.has(section)}
-                  disabled={disabled}
-                  onChange={() =>
-                    setSelected((current) => {
-                      const next = new Set(current);
-                      if (next.has(section)) next.delete(section);
-                      else next.add(section);
-                      return next;
-                    })
-                  }
-                />
-                <span className="journalit-review-share-row-label">
-                  {t(TRADE_SHARE_SECTION_LABELS[section])}
-                </span>
-              </label>
+                className="journalit-review-share-item-row"
+                checked={selected.has(section)}
+                disabled={disabled}
+                onChange={() =>
+                  setSelected((current) => {
+                    const next = new Set(current);
+                    if (next.has(section)) next.delete(section);
+                    else next.add(section);
+                    return next;
+                  })
+                }
+                label={
+                  <span className="journalit-review-share-row-label">
+                    {t(TRADE_SHARE_SECTION_LABELS[section])}
+                  </span>
+                }
+                ariaLabel={t(TRADE_SHARE_SECTION_LABELS[section])}
+              />
             );
           })}
         </div>
@@ -157,6 +216,22 @@ const TradeSharePanel: React.FC<{
             setPnlMode(value);
         }}
       />
+      {canVerify && (
+        <VerifiedShareOptions
+          verifyQr={verifyOptions.verifyQr}
+          showUsername={verifyOptions.showUsername}
+          publicName={verifiedQr.publicName}
+          refused={
+            verifiedLink.status === 'refused' ||
+            verifiedLink.status === 'failed'
+          }
+          disabled={false}
+          hint={t('share.verified.qr-hint-note')}
+          onChange={(changes) =>
+            setVerifyOptions((current) => ({ ...current, ...changes }))
+          }
+        />
+      )}
     </ShareComposer>
   );
 };
@@ -166,9 +241,9 @@ type TradeShareMode = 'note' | 'video-card';
 const TradeShareModes: React.FC<
   React.ComponentProps<typeof TradeSharePanel> & {
     sourcePath: string;
-    wrapVideoCard: (element: React.ReactElement) => React.ReactElement;
+    wrapShareSurface: (element: React.ReactElement) => React.ReactElement;
   }
-> = ({ sourcePath, wrapVideoCard, ...panel }) => {
+> = ({ sourcePath, wrapShareSurface, ...panel }) => {
   const [mode, setMode] = useState<TradeShareMode>('note');
   return (
     <div className="journalit-trade-share-modes">
@@ -183,21 +258,19 @@ const TradeShareModes: React.FC<
           { value: 'video-card', label: t('share.trade.mode-video-card') },
         ]}
       />
-      {mode === 'note' ? (
-        <TradeSharePanel {...panel} />
-      ) : (
-        wrapVideoCard(
-          <TradeMotionCardPanel
-            plugin={panel.plugin}
-            data={panel.data}
-            sourcePath={sourcePath}
-            accountBalance={panel.accountBalance}
-            breakEvenAccountCurrentBalance={
-              panel.presentation.breakEvenAccountCurrentBalance
-            }
-          />
-        )
-      )}
+      {mode === 'note'
+        ? wrapShareSurface(<TradeSharePanel {...panel} />)
+        : wrapShareSurface(
+            <TradeMotionCardPanel
+              plugin={panel.plugin}
+              data={panel.data}
+              sourcePath={sourcePath}
+              accountBalance={panel.accountBalance}
+              breakEvenAccountCurrentBalance={
+                panel.presentation.breakEvenAccountCurrentBalance
+              }
+            />
+          )}
     </div>
   );
 };
@@ -237,14 +310,14 @@ export class TradeShareModal extends JournalitModal {
           sections={this.sections}
           renderer={this.renderer}
           sourcePath={this.file.path}
-          wrapVideoCard={(element) =>
+          wrapShareSurface={(element) =>
             this.renderer.wrapShareElement(snapshot.data, element)
           }
         />
       );
     } catch (error) {
       console.error('[Journalit] Failed to open trade share:', error);
-      new Notice(t('trade.share.failed'));
+      notifyError(t('trade.share.failed'));
       this.close();
     }
   }

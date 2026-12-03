@@ -1,4 +1,4 @@
-import { normalizeSetupKey } from '../services/setup/setupIdentity';
+import { normalizeEntityKey } from '../services/noteEntity/entityKey';
 import { normalizeAccountLookupKey } from '../services/trade/core/TradeAccountIdentity';
 import type { EntityShortcut, JournalitSettings } from '../settings/types';
 
@@ -75,11 +75,11 @@ export function remapSetupEntityShortcuts(
   oldSetupId: string,
   newSetupId: string
 ): EntityShortcutRemap {
-  const oldKey = normalizeSetupKey(oldSetupId);
+  const oldKey = normalizeEntityKey(oldSetupId);
   return applyRemap(settings, (shortcut) => {
     if (
       shortcut.target.kind !== 'setup' ||
-      normalizeSetupKey(shortcut.target.setupId) !== oldKey
+      normalizeEntityKey(shortcut.target.setupId) !== oldKey
     ) {
       return shortcut;
     }

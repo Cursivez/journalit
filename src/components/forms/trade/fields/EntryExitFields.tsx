@@ -1,6 +1,4 @@
-
-
-import React, { useCallback, useContext, useRef, useState } from 'react';
+import React, { useCallback, useContext, useId, useRef, useState } from 'react';
 import { NumberInput } from '../../../core/NumberInput';
 import { FastDateTimeInput } from '../../../core/FastDateTimeInput';
 import { Button } from '../../../ui/Button';
@@ -20,6 +18,7 @@ import {
 } from '../types';
 import {
   isEmptyExitPlaceholder,
+  isEnteredExitPrice,
   resolveFormExitExplicitness,
   resolveFormHasExplicitExitPrice,
 } from '../exitExplicitness';
@@ -49,7 +48,14 @@ import {
 } from '../executionDates';
 import { PnLValue } from '../../../shared/display/DisplayValue';
 import { RMultipleEntryInput } from './RMultipleEntryInput';
+import { SegmentedControl } from '../../../shared/SegmentedControl';
+import {
+  canChooseDirectResultStatus,
+  directResultStatusOf,
+  type DirectResultStatus,
+} from '../directResultStatus';
 import { useDisplayPolicy } from '../../../../hooks/useDisplayPolicy';
+import { IconButton } from '../../../ui/IconButton';
 
 type TransactionFieldValue = number | Date | string | undefined | boolean;
 type IdealExitFieldValue = number | string | undefined;
@@ -114,29 +120,19 @@ const hasCopyableActualExitValues = (exit: ExitTransaction): boolean =>
   exit.size > 0;
 
 interface EntryExitFieldsProps {
-  
   data: Partial<TradeFormData>;
-  
   errors: TradeFormErrors;
-  
   onChange: (field: keyof TradeFormData, value: TradeFormValue) => void;
-  
   inputMode: TradeFormInputMode;
-  
   visibility: EntryExitVisibility;
-  
   pnlCurrency?: string;
 }
 
-
 interface EntryExitVisibility {
-  
   idealExits: boolean;
-  
   unrealizedSnapshot: boolean;
-  
   dividends: boolean;
-  
+  tradeStatus: boolean;
   directPnlToggle: boolean;
 }
 
@@ -163,12 +159,42 @@ function PnLModeToggle({ useDirectPnLInput, onToggle }: PnLModeToggleProps) {
   );
 }
 
+function DirectResultStatusField({
+  data,
+  onChange,
+  inputMode,
+}: {
+  data: Partial<TradeFormData>;
+  onChange: (field: keyof TradeFormData, value: TradeFormValue) => void;
+  inputMode: TradeFormInputMode;
+}) {
+  const labelId = useId();
+  return (
+    <div className="field journalit-direct-result-status-field">
+      <div className="label" id={labelId}>
+        {t('form.field.trade-status')}
+      </div>
+      <SegmentedControl<DirectResultStatus>
+        options={[
+          { value: 'CLOSED', label: t('form.field.trade-status.closed') },
+          { value: 'OPEN', label: t('form.field.trade-status.open') },
+        ]}
+        value={directResultStatusOf(data, inputMode)}
+        onChange={(status) => onChange('tradeStatus', status)}
+        groupRole="radiogroup"
+        ariaLabelledBy={labelId}
+      />
+    </div>
+  );
+}
+
 interface DirectPnLSectionProps {
   data: Partial<TradeFormData>;
   errors: TradeFormErrors;
   onChange: (field: keyof TradeFormData, value: TradeFormValue) => void;
   inputMode: TradeFormInputMode;
   showSeconds: boolean;
+  showStatus: boolean;
 }
 
 function DirectPnLSection({
@@ -177,11 +203,15 @@ function DirectPnLSection({
   onChange,
   inputMode,
   showSeconds,
+  showStatus,
 }: DirectPnLSectionProps) {
   const plugin = usePlugin();
   const { displayRMultiples } = useDisplayPolicy();
   if (!data.useDirectPnLInput) return null;
   const defaultRiskAmount = plugin?.settings.trade.defaultRiskAmount;
+  const canChooseStatus =
+    showStatus && canChooseDirectResultStatus(data, inputMode);
+  const showResult = directResultStatusOf(data, inputMode) === 'CLOSED';
 
   return (
     <div className="journalit-direct-pnl-section">
@@ -198,32 +228,41 @@ function DirectPnLSection({
           />
         </div>
       )}
-      <div className="field journalit-direct-pnl-value-field">
-        {displayRMultiples ? (
-          <RMultipleEntryInput
-            field="directPnL"
-            data={data}
-            label={t('form.field.total-pnl-r')}
-            placeholder={t('form.field.direct-pnl-r-placeholder')}
-            error={errors.directPnL}
-            required={!data.isMissedTrade}
-            currencyCode={data.currency || undefined}
-            defaultRiskAmount={defaultRiskAmount}
-            onChange={onChange}
-          />
-        ) : (
-          <NumberInput
-            label={t('form.field.total-pnl')}
-            value={data.directPnL}
-            onChange={(value) => onChange('directPnL', value)}
-            error={errors.directPnL}
-            allowDecimal={true}
-            precision={2}
-            required={!data.isMissedTrade}
-            placeholder={t('form.field.direct-pnl-placeholder')}
-          />
-        )}
-      </div>
+      {canChooseStatus && (
+        <DirectResultStatusField
+          data={data}
+          onChange={onChange}
+          inputMode={inputMode}
+        />
+      )}
+      {showResult && (
+        <div className="field journalit-direct-pnl-value-field">
+          {displayRMultiples ? (
+            <RMultipleEntryInput
+              field="directPnL"
+              data={data}
+              label={t('form.field.total-pnl-r')}
+              placeholder={t('form.field.direct-pnl-r-placeholder')}
+              error={errors.directPnL}
+              required={!data.isMissedTrade}
+              currencyCode={data.currency || undefined}
+              defaultRiskAmount={defaultRiskAmount}
+              onChange={onChange}
+            />
+          ) : (
+            <NumberInput
+              label={t('form.field.total-pnl')}
+              value={data.directPnL}
+              onChange={(value) => onChange('directPnL', value)}
+              error={errors.directPnL}
+              allowDecimal={true}
+              precision={2}
+              required={!data.isMissedTrade}
+              placeholder={t('form.field.direct-pnl-placeholder')}
+            />
+          )}
+        </div>
+      )}
     </div>
   );
 }
@@ -238,7 +277,6 @@ interface EntriesSectionProps {
   totalEntrySize: number;
   entryRowKeys: string[];
   blankTimeDefaultDate: Date;
-  
   backtestDayLabel?: string;
   onUseToday: () => void;
   getPositionSizeLabel: () => string;
@@ -288,7 +326,7 @@ function EntriesSection({
           <span>
             {t('form.entry-exit.backtest-day', { date: backtestDayLabel })}
           </span>
-          <Button variant="text" size="small" onClick={onUseToday}>
+          <Button variant="plain" size="small" onClick={onUseToday}>
             {t('form.entry-exit.use-today')}
           </Button>
         </div>
@@ -310,14 +348,13 @@ function EntriesSection({
                   )}
                 </label>
                 {(data.entries?.length || 0) > 1 && (
-                  <button
-                    type="button"
-                    className="remove-button-inline journalit-icon-button"
+                  <IconButton
+                    className="remove-button-inline"
                     onClick={() => onRemoveEntry(index)}
-                    aria-label={t('form.entry-exit.remove-entry')}
+                    ariaLabel={t('form.entry-exit.remove-entry')}
                   >
                     ×
-                  </button>
+                  </IconButton>
                 )}
               </div>
               <FastDateTimeInput
@@ -399,7 +436,7 @@ function EntriesSection({
 
       <div className="journalit-entry-exit-actions">
         <Button
-          variant="outline"
+          variant="secondary"
           className="add-button clickable-icon"
           onClick={onAddEntry}
         >
@@ -414,7 +451,6 @@ function EntriesSection({
   );
 }
 
-
 type TradeSettings = NonNullable<
   ReturnType<typeof usePlugin>
 >['settings']['trade'];
@@ -424,7 +460,6 @@ const entryExitSettings = (trade: TradeSettings | undefined) => ({
   showSeconds: trade?.showSeconds ?? false,
   dateFormat: trade?.dateFormat ?? 'DDMMYY',
 });
-
 
 const backtestDayLabelFor = ({
   backtestSessionDay,
@@ -464,7 +499,7 @@ const positionTotals = (
   );
   const resolvedExits = (data.exits || []).map((exit) => ({
     ...exit,
-    hasExplicitPrice: resolveFormExitExplicitness(exit, data.useDirectPnLInput),
+    hasExplicitPrice: resolveFormExitExplicitness(exit),
   }));
   const normalizedExecution = normalizeTradeExecution(
     {
@@ -523,26 +558,20 @@ function useEntryExitFieldsModel({
 }) {
   const plugin = usePlugin();
 
-  
   const { useDollarValue, showSeconds, dateFormat } = entryExitSettings(
     plugin?.settings?.trade
   );
 
-  
   const pricePrecision = getPricePrecision(data.assetType);
   const sizePrecision = getSizePrecision(data.assetType);
   const supportsDividends = shouldShowTradeDividends(data);
-  
-  
   const today = useCalendarToday();
-  
   const blankTimeDefaultDate = backtestSessionDay ?? today;
   const entryRowKeysRef = useRef<string[]>([]);
   const exitRowKeysRef = useRef<string[]>([]);
   const idealExitRowKeysRef = useRef<string[]>([]);
   const dividendRowKeysRef = useRef<string[]>([]);
 
-  
   const handleAddEntry = () => {
     const entries = [
       ...(data.entries || []),
@@ -558,7 +587,6 @@ function useEntryExitFieldsModel({
     ];
     onChange('entries', entries);
 
-    
     updateAggregateFields(entries, data.exits || []);
   };
 
@@ -568,7 +596,6 @@ function useEntryExitFieldsModel({
     entryRowKeysRef.current.splice(index, 1);
     onChange('entries', entries);
 
-    
     updateAggregateFields(entries, data.exits || []);
   };
 
@@ -588,7 +615,6 @@ function useEntryExitFieldsModel({
     ];
     onChange('exits', exits);
 
-    
     updateAggregateFields(data.entries || [], exits);
   };
 
@@ -598,7 +624,6 @@ function useEntryExitFieldsModel({
     exitRowKeysRef.current.splice(index, 1);
     onChange('exits', exits);
 
-    
     updateAggregateFields(data.entries || [], exits);
   };
 
@@ -660,11 +685,8 @@ function useEntryExitFieldsModel({
     onChange('dividends', dividends);
   };
 
-  
-  
   const updateAggregateFields = useCallback(
     (entries: EntryTransaction[], exits: ExitTransaction[]) => {
-      
       if (!entries.length && !exits.length) {
         onChange('entryPrice', undefined);
         onChange('exitPrice', undefined);
@@ -676,10 +698,7 @@ function useEntryExitFieldsModel({
 
       const resolvedExits = exits.map((exit) => ({
         ...exit,
-        hasExplicitPrice: resolveFormExitExplicitness(
-          exit,
-          data.useDirectPnLInput
-        ),
+        hasExplicitPrice: resolveFormExitExplicitness(exit),
       }));
       const normalizedExecution = normalizeTradeExecution(
         {
@@ -696,7 +715,6 @@ function useEntryExitFieldsModel({
         0
       );
 
-      
       if (normalizedExecution.weightedEntryPrice !== null) {
         onChange('entryPrice', normalizedExecution.weightedEntryPrice);
       }
@@ -704,13 +722,10 @@ function useEntryExitFieldsModel({
         onChange('positionSize', totalEntrySize);
       }
 
-      
-      
       if (normalizedExecution.firstEntryTime) {
         onChange('entryTime', normalizedExecution.firstEntryTime);
       }
 
-      
       if (normalizedExecution.weightedExitPrice !== null) {
         onChange('exitPrice', normalizedExecution.weightedExitPrice);
       } else {
@@ -723,15 +738,13 @@ function useEntryExitFieldsModel({
           (exit) => exit.price === 0 && exit.size !== null && exit.size <= 0
         );
 
-      
       if (normalizedExecution.lastExitTime) {
         onChange('exitTime', normalizedExecution.lastExitTime);
       } else if (exits.length === 0 || hasOnlyPlaceholderExits) {
-        
         onChange('exitTime', undefined);
       }
     },
-    [data.useDirectPnLInput, onChange]
+    [onChange]
   );
 
   const commitRows = useCallback(
@@ -743,7 +756,6 @@ function useEntryExitFieldsModel({
     [onChange, updateAggregateFields]
   );
 
-  
   const commitExecutionRows = useCallback(
     (
       edited: ExecutionRows,
@@ -771,7 +783,6 @@ function useEntryExitFieldsModel({
     [blankTimeDefaultDate, commitRows, data]
   );
 
-  
   const backtestDayLabel = backtestDayLabelFor({
     backtestSessionDay,
     today,
@@ -802,7 +813,6 @@ function useEntryExitFieldsModel({
     today,
   ]);
 
-  
   const handleEntryChange = useCallback(
     (
       index: number,
@@ -812,7 +822,6 @@ function useEntryExitFieldsModel({
       const entries = [...(data.entries || [])];
       const value = normalizeTransactionFieldValue(field, rawValue);
 
-      
       if (field === 'size') {
         entries[index] = {
           ...entries[index],
@@ -851,7 +860,6 @@ function useEntryExitFieldsModel({
     [blankTimeDefaultDate, commitExecutionRows, data.entries, data.exits]
   );
 
-  
   const handleExitChange = useCallback(
     (
       index: number,
@@ -861,7 +869,6 @@ function useEntryExitFieldsModel({
       const exits = [...(data.exits || [])];
       const value = normalizeTransactionFieldValue(field, rawValue);
 
-      
       if (field === 'size') {
         exits[index] = {
           ...exits[index],
@@ -890,10 +897,7 @@ function useEntryExitFieldsModel({
         exits[index] = {
           ...exits[index],
           price,
-          hasExplicitPrice: resolveFormExitExplicitness(
-            { price },
-            data.useDirectPnLInput
-          ),
+          hasExplicitPrice: isEnteredExitPrice(price, data.useDirectPnLInput),
         };
       } else {
         exits[index] = {
@@ -960,12 +964,9 @@ function useEntryExitFieldsModel({
     [data.idealExits, onChange]
   );
 
-  
   const handlePnLModeToggle = async (useDirectPnL: boolean) => {
-    
     onChange('useDirectPnLInput', useDirectPnL);
 
-    
     try {
       if (plugin) {
         plugin.settings.trade = {
@@ -976,11 +977,9 @@ function useEntryExitFieldsModel({
       }
     } catch (error) {
       console.error('Error saving PNL input mode preference:', error);
-      
     }
   };
 
-  
   const handleEntryDollarChange = useCallback(
     (index: number, dollarValue: number | undefined) => {
       const entries = [...(data.entries || [])];
@@ -989,12 +988,10 @@ function useEntryExitFieldsModel({
       if (dollarValue && entry?.price && entry.price > 0) {
         const calculatedSize = dollarValue / entry.price;
         const roundedSize = parseFloat(calculatedSize.toFixed(sizePrecision));
-        
         entries[index] = { ...entry, size: roundedSize, notional: dollarValue };
         onChange('entries', entries);
         updateAggregateFields(entries, data.exits || []);
       } else if (entry) {
-        
         entries[index] = { ...entry, size: 0, notional: dollarValue };
         onChange('entries', entries);
         updateAggregateFields(entries, data.exits || []);
@@ -1003,7 +1000,6 @@ function useEntryExitFieldsModel({
     [data.entries, data.exits, sizePrecision, onChange, updateAggregateFields]
   );
 
-  
   const handleExitDollarChange = useCallback(
     (index: number, dollarValue: number | undefined) => {
       const exits = [...(data.exits || [])];
@@ -1012,12 +1008,10 @@ function useEntryExitFieldsModel({
       if (dollarValue && exit?.price && exit.price > 0) {
         const calculatedSize = dollarValue / exit.price;
         const roundedSize = parseFloat(calculatedSize.toFixed(sizePrecision));
-        
         exits[index] = { ...exit, size: roundedSize, notional: dollarValue };
         onChange('exits', exits);
         updateAggregateFields(data.entries || [], exits);
       } else if (exit) {
-        
         exits[index] = { ...exit, size: 0, notional: dollarValue };
         onChange('exits', exits);
         updateAggregateFields(data.entries || [], exits);
@@ -1026,7 +1020,6 @@ function useEntryExitFieldsModel({
     [data.entries, data.exits, sizePrecision, onChange, updateAggregateFields]
   );
 
-  
   const handleEntryPriceChangeWithDollar = useCallback(
     (index: number, price: number | undefined) => {
       if (useDollarValue && price && price > 0) {
@@ -1036,7 +1029,6 @@ function useEntryExitFieldsModel({
           const calculatedSize = dollarValue / price;
           const roundedSize = parseFloat(calculatedSize.toFixed(sizePrecision));
 
-          
           const entries = [...(data.entries || [])];
           entries[index] = {
             ...entries[index],
@@ -1049,7 +1041,6 @@ function useEntryExitFieldsModel({
           return;
         }
       }
-      
       handleEntryChange(index, 'price', price);
     },
     [
@@ -1063,7 +1054,6 @@ function useEntryExitFieldsModel({
     ]
   );
 
-  
   const handleExitPriceChangeWithDollar = useCallback(
     (index: number, price: number | undefined) => {
       if (useDollarValue && price && price > 0) {
@@ -1073,24 +1063,19 @@ function useEntryExitFieldsModel({
           const calculatedSize = dollarValue / price;
           const roundedSize = parseFloat(calculatedSize.toFixed(sizePrecision));
 
-          
           const exits = [...(data.exits || [])];
           exits[index] = {
             ...exits[index],
             price,
             size: roundedSize,
             notional: dollarValue,
-            hasExplicitPrice: resolveFormExitExplicitness(
-              { price },
-              data.useDirectPnLInput
-            ),
+            hasExplicitPrice: isEnteredExitPrice(price, data.useDirectPnLInput),
           };
           onChange('exits', exits);
           updateAggregateFields(data.entries || [], exits);
           return;
         }
       }
-      
       handleExitChange(index, 'price', price);
     },
     [
@@ -1105,7 +1090,6 @@ function useEntryExitFieldsModel({
     ]
   );
 
-  
   const getPositionSizeLabel = (): string => {
     switch (data.assetType) {
       case AssetType.STOCK:
@@ -1124,7 +1108,6 @@ function useEntryExitFieldsModel({
     }
   };
 
-  
   const { totalEntrySize, remainingSize, totalIdealExitSize, totalDividends } =
     positionTotals(data, sizePrecision);
   const rowCounts = transactionRowCounts(data);
@@ -1408,16 +1391,12 @@ function UnrealizedSnapshotSection({
       return;
     }
 
-    
-    
     onChange('unrealizedPriceSnapshot', value);
     onChange('unrealizedPriceSnapshotTime', new Date());
   };
 
   const snapshotTime = data.unrealizedPriceSnapshotTime;
   const hasSnapshotPrice = data.unrealizedPriceSnapshot !== undefined;
-  
-  
   const showTimeEditor =
     isEditingSnapshotTime || (hasSnapshotPrice && !snapshotTime);
 
@@ -1545,7 +1524,6 @@ interface ExitsSectionProps {
   ) => void;
 }
 
-
 function RemainingPositionSummary({
   totalEntrySize,
   remainingSize,
@@ -1565,7 +1543,6 @@ function RemainingPositionSummary({
     </div>
   );
 }
-
 
 const showsUnrealizedSnapshotEditor = (
   data: Partial<TradeFormData>,
@@ -1635,13 +1612,11 @@ function ExitsSection({
         <span className="badge">{exits.length}</span>
       </h4>
 
-      
       {exits.map((exit, index) => (
         <div key={exitRowKeys[index]} className="exit-row">
           <div className="exit-index">{index + 1}</div>
 
           <div className="exit-fields">
-            
             <div
               className="time-field-wrapper"
               data-has-seconds={showSeconds ? 'true' : 'false'}
@@ -1654,14 +1629,13 @@ function ExitsSection({
                   )}
                 </label>
                 {exits.length > 1 && (
-                  <button
-                    type="button"
-                    className="remove-button-inline journalit-icon-button"
+                  <IconButton
+                    className="remove-button-inline"
                     onClick={() => onRemoveExit(index)}
-                    aria-label={t('form.entry-exit.remove-exit')}
+                    ariaLabel={t('form.entry-exit.remove-exit')}
                   >
                     ×
-                  </button>
+                  </IconButton>
                 )}
               </div>
               <FastDateTimeInput
@@ -1743,7 +1717,7 @@ function ExitsSection({
 
       <div className="journalit-entry-exit-actions">
         <Button
-          variant="outline"
+          variant="secondary"
           className="add-button clickable-icon"
           onClick={() => void onAddExit()}
         >
@@ -1835,17 +1809,12 @@ const EntryExitFieldsComponent: React.FC<EntryExitFieldsProps> = ({
 
   const showPriceExecutionFields = inputMode !== 'pnl-risk';
   const hasDividendRows = (data.dividends?.length ?? 0) > 0;
-  
-  
-  
-  
   const showDividendsSection =
     supportsDividends &&
     (hasDividendRows || Boolean(errors.dividends) || visibility.dividends);
 
   return (
     <>
-      
       {showPriceExecutionFields && visibility.directPnlToggle && (
         <PnLModeToggle
           useDirectPnLInput={data.useDirectPnLInput}
@@ -1853,16 +1822,15 @@ const EntryExitFieldsComponent: React.FC<EntryExitFieldsProps> = ({
         />
       )}
 
-      
       <DirectPnLSection
         data={data}
         errors={errors}
         onChange={onChange}
         inputMode={inputMode}
         showSeconds={showSeconds}
+        showStatus={visibility.tradeStatus}
       />
 
-      
       {showPriceExecutionFields && (
         <EntriesSection
           data={data}
@@ -1885,7 +1853,6 @@ const EntryExitFieldsComponent: React.FC<EntryExitFieldsProps> = ({
         />
       )}
 
-      
       {showPriceExecutionFields && (
         <ExitsSection
           data={data}
@@ -1917,7 +1884,6 @@ const EntryExitFieldsComponent: React.FC<EntryExitFieldsProps> = ({
         />
       )}
 
-      
       {showDividendsSection && (
         <div className="dividends-section">
           <h4 className="section-title">
@@ -1937,14 +1903,13 @@ const EntryExitFieldsComponent: React.FC<EntryExitFieldsProps> = ({
                       <span className="required-star">*</span>
                     </div>
                     {(data.dividends?.length || 0) > 0 && (
-                      <button
-                        type="button"
-                        className="remove-button-inline journalit-icon-button"
+                      <IconButton
+                        className="remove-button-inline"
                         onClick={() => handleRemoveDividend(index)}
-                        aria-label={t('form.dividends.remove-dividend')}
+                        ariaLabel={t('form.dividends.remove-dividend')}
                       >
                         ×
-                      </button>
+                      </IconButton>
                     )}
                   </div>
                   <FastDateTimeInput
@@ -1977,7 +1942,7 @@ const EntryExitFieldsComponent: React.FC<EntryExitFieldsProps> = ({
           ))}
 
           <Button
-            variant="outline"
+            variant="secondary"
             className="add-button clickable-icon"
             onClick={() => void handleAddDividend()}
           >
@@ -1990,7 +1955,6 @@ const EntryExitFieldsComponent: React.FC<EntryExitFieldsProps> = ({
         </div>
       )}
 
-      
       {showPriceExecutionFields &&
         !data.useDirectPnLInput &&
         errors.entriesExits && (

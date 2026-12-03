@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useEventBus } from '../../hooks/useEventBus';
-import { Notice } from 'obsidian';
 import type JournalitPlugin from '../../main';
 import type {
   ResolvedUnplannedSessionWindow,
@@ -17,7 +16,7 @@ import {
   startUnplannedSession,
   stopUnplannedSession,
 } from './unplannedSessionUtils';
-
+import { notify, notifyError } from '../../utils/notify';
 
 export function useUnplannedSession(
   plugin: JournalitPlugin,
@@ -25,14 +24,10 @@ export function useUnplannedSession(
   now: Date
 ): {
   session: ResolvedUnplannedSessionWindow | undefined;
-  
   windows: ResolvedUnplannedSessionWindow[];
-  
   ready: boolean;
 } {
   const [drcPath, setDrcPath] = useState<string | null>(null);
-  
-  
   const [pathVersion, setPathVersion] = useState(0);
   useEventBus('settings:changed', () => {
     setPathVersion((current) => current + 1);
@@ -54,11 +49,6 @@ export function useUnplannedSession(
     };
   }, [pathVersion, plugin, tradingDay]);
 
-  
-  
-  
-  
-  
   const sessions = drcPath ? getUnplannedSessionsFromFile(plugin, drcPath) : [];
   const windows = sessions.map((entry) =>
     resolveUnplannedSessionWindow(entry, now, plugin)
@@ -70,7 +60,6 @@ export function useUnplannedSession(
   return { session, windows, ready: drcPath !== null };
 }
 
-
 export function useUnplannedSessionActions(
   plugin: JournalitPlugin,
   getPhaseState: () => SessionModePhaseState
@@ -80,13 +69,13 @@ export function useUnplannedSessionActions(
 } {
   const startUnplanned = useCallback(() => {
     if (!canStartUnplannedSession(getPhaseState())) {
-      new Notice(t('session-mode.unplanned.notice.blocked-live'));
+      notify(t('session-mode.unplanned.notice.blocked-live'));
       return;
     }
     new UnplannedSessionModal(plugin, (reason) => {
       void startUnplannedSession({ plugin, reason })
         .then((result) => {
-          new Notice(
+          notify(
             result.status === 'started'
               ? t('session-mode.unplanned.notice.started')
               : t('session-mode.unplanned.notice.blocked-live')
@@ -94,7 +83,7 @@ export function useUnplannedSessionActions(
         })
         .catch((error: unknown) => {
           console.error('Failed to start unplanned session:', error);
-          new Notice(t('session-mode.unplanned.notice.failed'));
+          notifyError(t('session-mode.unplanned.notice.failed'));
         });
     }).open();
   }, [getPhaseState, plugin]);
@@ -103,7 +92,7 @@ export function useUnplannedSessionActions(
     (session: ResolvedUnplannedSessionWindow) => {
       void stopUnplannedSession({ plugin, session })
         .then((stopped) => {
-          new Notice(
+          notify(
             stopped
               ? t('session-mode.unplanned.notice.stopped')
               : t('session-mode.unplanned.notice.none-running')
@@ -111,7 +100,7 @@ export function useUnplannedSessionActions(
         })
         .catch((error: unknown) => {
           console.error('Failed to stop unplanned session:', error);
-          new Notice(t('session-mode.unplanned.notice.failed'));
+          notifyError(t('session-mode.unplanned.notice.failed'));
         });
     },
     [plugin]

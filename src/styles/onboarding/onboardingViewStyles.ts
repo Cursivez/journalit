@@ -1,5 +1,3 @@
-
-
 export const ONBOARDING_VIEW_STYLES = `
   
   .journalit-onboarding-view-container button,
@@ -346,12 +344,6 @@ export const ONBOARDING_VIEW_STYLES = `
     box-shadow: 0 0 0 1px var(--interactive-accent);
   }
 
-  .journalit-onboarding-view-container .explore-card-description {
-    font-size: 0.85rem;
-    color: var(--text-muted);
-    line-height: 1.5;
-  }
-
   .journalit-onboarding-view-container .checkmark {
     display: none;
     color: white;
@@ -427,15 +419,6 @@ export const ONBOARDING_VIEW_STYLES = `
     display: flex;
     align-items: center;
     justify-content: center;
-  }
-
-  .journalit-onboarding-view-container .explore-kicker {
-    font-size: 0.8rem;
-    font-weight: 650;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--text-accent);
-    margin-bottom: 0.5rem;
   }
 
   .journalit-onboarding-view-container .step-header.explore-header {
@@ -617,6 +600,13 @@ export const ONBOARDING_VIEW_STYLES = `
     padding: 0.7rem 1.5rem;
     min-width: 110px;
     font-size: 0.95rem;
+  }
+
+  .journalit-onboarding-view-container .first-trade-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
   }
 
   .journalit-onboarding-view-container .awaiting-step-actions {
@@ -949,6 +939,7 @@ export const ONBOARDING_VIEW_STYLES = `
   @media (max-height: 800px), (max-width: 1024px) {
     .journalit-onboarding-view-container .journalit-onboarding-container {
       overflow-y: auto;
+      scrollbar-gutter: stable;
       overflow-x: hidden;
     }
 
@@ -1389,30 +1380,6 @@ export const ONBOARDING_VIEW_STYLES = `
     letter-spacing: 0.3em;
     color: var(--text-accent);
     text-align: center;
-  }
-
-  .journalit-onboarding-view-container .copy-button {
-    color: var(--text-on-accent);
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    position: relative;
-  }
-
-  .journalit-onboarding-view-container .copy-button:hover {
-    color: var(--text-on-accent);
-    transform: scale(1.05);
-  }
-
-  .journalit-onboarding-view-container .copy-button:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-    transform: none;
-  }
-
-  .journalit-onboarding-view-container .copy-button.copied:hover {
-    transform: scale(1);
   }
 
   .journalit-onboarding-view-container .activation-primary-action {

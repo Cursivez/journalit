@@ -22,25 +22,17 @@ interface DocumentListener {
 
 let documentListeners: DocumentListener[] = [];
 const claimedTargets = new WeakSet<EventTarget>();
-
 let claimGeneration = 0;
-
 
 export function claimLibraryGlobals(plugin: Plugin): void {
   const generation = ++claimGeneration;
   const { workspace } = plugin.app;
   claimWindow(workspace.containerEl.doc);
   workspace.onLayoutReady(() => {
-    
-    
     if (generation !== claimGeneration) return;
-    
-    
-    
     workspace.iterateAllLeaves((leaf) => {
       claimWindow(leaf.view.containerEl.doc);
     });
-    
     
     const settingsContainer = plugin.app.setting?.containerEl;
     if (settingsContainer) claimReactListeners(settingsContainer);
@@ -52,14 +44,12 @@ export function claimLibraryGlobals(plugin: Plugin): void {
   );
   plugin.registerEvent(
     workspace.on('window-close', (workspaceWindow) => {
-      
       documentListeners = documentListeners.filter(
         ({ doc }) => doc !== workspaceWindow.doc
       );
     })
   );
 }
-
 
 export function createWorkspaceRoot(container: HTMLElement): Root {
   claimWindow(container.ownerDocument);
@@ -73,7 +63,6 @@ function claimWindow(doc: Document): void {
   claimReactListeners(doc.body);
 }
 
-
 function claimReactListeners(portalTarget: HTMLElement): void {
   const doc = portalTarget.ownerDocument;
   const targets = [doc, portalTarget].filter(
@@ -85,7 +74,6 @@ function claimReactListeners(portalTarget: HTMLElement): void {
   const stopObserving = targets.map((target) =>
     observeAddEventListener(doc, target)
   );
-  
   const container = doc.body.createDiv();
   try {
     const root = createRoot(container);

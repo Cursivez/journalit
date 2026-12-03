@@ -1,8 +1,5 @@
-
-
 import React from 'react';
 import { FormSectionProps } from './types';
-
 
 export const FormSection: React.FC<FormSectionProps> = ({
   title: _title,
@@ -11,7 +8,6 @@ export const FormSection: React.FC<FormSectionProps> = ({
 }) => {
   return (
     <div className="formSection">
-      
       <div className="sectionContent">{children}</div>
     </div>
   );

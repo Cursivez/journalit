@@ -1,5 +1,3 @@
-
-
 import React from 'react';
 import { Button } from '../../ui/Button';
 import { t } from '../../../lang/helpers';
@@ -21,9 +19,6 @@ export const FirstTradeStep: React.FC<FirstTradeStepProps> = ({
     <div className="manual-entry-step first-trade-step">
       <div className="manual-entry-content">
         <div className="manual-entry-header">
-          <div className="explore-kicker">
-            {t('onboarding.first-trade.kicker')}
-          </div>
           <h1>{t('onboarding.first-trade.title')}</h1>
           <p>{t('onboarding.first-trade.subtitle')}</p>
         </div>

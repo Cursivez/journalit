@@ -23,7 +23,6 @@ import type {
   TradeProjectionRequestOptions,
 } from './types';
 
-
 export class HyperliquidBrokerSyncClient {
   async submitHyperliquidClientDiagnostics(
     payload: HyperliquidClientDiagnosticPayload
@@ -61,8 +60,6 @@ export class HyperliquidBrokerSyncClient {
       data = response.json;
     } catch {
       
-      
-      
       data = undefined;
     }
     if (response.status < 200 || response.status >= 300) {
@@ -74,7 +71,6 @@ export class HyperliquidBrokerSyncClient {
         true
       );
       const code = tradeSyncApiErrorCode(data);
-      
       const safeCode =
         code && /^[a-z][a-z0-9_]{0,79}$/.test(code) ? code : null;
       throw new ApiError(

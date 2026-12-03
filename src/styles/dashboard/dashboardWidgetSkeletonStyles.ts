@@ -1,5 +1,3 @@
-
-
 export const DASHBOARD_WIDGET_SKELETON_STYLES = `
 .dashboard-widget-skeleton {
   width: 100%;
@@ -53,5 +51,3 @@ export const DASHBOARD_WIDGET_SKELETON_STYLES = `
   }
 }
 `;
-
-

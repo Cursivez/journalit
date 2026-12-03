@@ -2,9 +2,10 @@
 
 import { Plugin } from 'obsidian';
 import { t } from '../../lang/helpers';
-import type {
-  JournalitSettings,
-  TemplatesSettings,
+import {
+  getBuiltInReviewLayoutEdition,
+  type JournalitSettings,
+  type TemplatesSettings,
 } from '../../settings/types';
 import {
   DEFAULT_DEMON_TRACKER_STOP_THRESHOLD,
@@ -50,8 +51,9 @@ export class ReviewTemplateService {
       }
 
       
-      const builtInTemplates =
-        ReviewTemplateService.getBuiltInTemplateSnapshot();
+      const builtInTemplates = ReviewTemplateService.getBuiltInTemplateSnapshot(
+        getBuiltInReviewLayoutEdition(this.plugin.settings)
+      );
 
       
       const savedTemplates = this.plugin.settings.reviewV2.templates || [];
@@ -63,7 +65,9 @@ export class ReviewTemplateService {
       this.templates = [...builtInTemplates, ...userTemplates];
     } catch (error) {
       console.error('Error loading review templates:', error);
-      this.templates = ReviewTemplateService.getBuiltInTemplateSnapshot();
+      this.templates = ReviewTemplateService.getBuiltInTemplateSnapshot(
+        getBuiltInReviewLayoutEdition(this.plugin.settings)
+      );
     }
   }
 
@@ -94,9 +98,9 @@ export class ReviewTemplateService {
     }
   }
 
-  
-  public static getBuiltInTemplateSnapshot(): ReviewTemplate[] {
+  public static getBuiltInTemplateSnapshot(edition: number): ReviewTemplate[] {
     const now = new Date().toISOString();
+    const tradePlans = edition >= 2 ? [{ type: 'trade-plans' }] : [];
 
     return [
       
@@ -104,7 +108,7 @@ export class ReviewTemplateService {
         id: 'builtin-drc-standard',
         name: 'Standard DRC',
         type: 'drc',
-        version: 6,
+        version: edition >= 2 ? 7 : 6,
         createdAt: now,
         updatedAt: now,
         isBuiltIn: true,
@@ -128,6 +132,7 @@ export class ReviewTemplateService {
           },
           { type: 'images', id: 'forecast-images' },
           { type: 'markdown-zone', id: 'forecast-notes' },
+          ...tradePlans,
           
           {
             type: 'markdown-header',
@@ -178,7 +183,7 @@ export class ReviewTemplateService {
         id: 'builtin-weekly-standard',
         name: 'Standard Weekly',
         type: 'weekly',
-        version: 8,
+        version: edition >= 2 ? 9 : 8,
         createdAt: now,
         updatedAt: now,
         isBuiltIn: true,
@@ -196,6 +201,7 @@ export class ReviewTemplateService {
           },
           { type: 'images', id: 'forecast-images' },
           { type: 'markdown-zone', id: 'forecast-notes' },
+          ...tradePlans,
           
           {
             type: 'markdown-header',

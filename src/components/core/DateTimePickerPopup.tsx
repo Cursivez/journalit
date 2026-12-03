@@ -1,4 +1,3 @@
-
 import React, { useLayoutEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { t } from '../../lang/helpers';
@@ -31,7 +30,6 @@ export interface DateTimePickerPopupConfig {
 interface DateTimePickerPopupProps {
   config: DateTimePickerPopupConfig;
   anchor: HTMLElement;
-  
   onDismiss: (restoreFocus: boolean) => void;
   popupRef: React.RefObject<HTMLDivElement | null>;
 }
@@ -61,7 +59,6 @@ const sameDay = (a: Date, b: Date) =>
   a.getMonth() === b.getMonth() &&
   a.getDate() === b.getDate();
 
-
 function calendarDays(view: MonthView, firstDayOfWeek: number): Date[] {
   const first = new Date(view.year, view.month, 1);
   const offset = (first.getDay() - firstDayOfWeek + DAYS_PER_WEEK) % 7;
@@ -83,6 +80,18 @@ const timePartsOf = (date: Date): TimeParts => ({
   second: date.getSeconds(),
 });
 
+function usePopupScrolls(
+  popupRef: React.RefObject<HTMLDivElement | null>,
+  maxHeight: number
+): 'true' | undefined {
+  const [scrolls, setScrolls] = useState(false);
+  useLayoutEffect(() => {
+    const popup = popupRef.current;
+    if (popup) setScrolls(popup.scrollHeight > popup.clientHeight);
+  }, [maxHeight, popupRef]);
+  return scrolls ? 'true' : undefined;
+}
+
 export const DateTimePickerPopup: React.FC<DateTimePickerPopupProps> = ({
   config,
   anchor,
@@ -100,15 +109,12 @@ export const DateTimePickerPopup: React.FC<DateTimePickerPopupProps> = ({
     locale,
   } = config;
   const hasTime = includeTime || timeOnly;
-  
   const [openedAt] = useState(() => {
     const now = new Date();
     now.setSeconds(0, 0);
     return now;
   });
   const [view, setView] = useState<MonthView>(() => monthOf(value ?? openedAt));
-  
-  
   const [editedTime, setEditedTime] = useState<Date | undefined>();
   const anchorRef = useRef(anchor);
   const shownTime = editedTime ?? value;
@@ -122,14 +128,13 @@ export const DateTimePickerPopup: React.FC<DateTimePickerPopupProps> = ({
     maxHeight: MAX_POPUP_HEIGHT,
   });
 
+  const scrolls = usePopupScrolls(popupRef, position.maxHeight);
+
   const focusDay = (key: string) =>
     popupRef.current
       ?.querySelector<HTMLElement>(`[data-day="${key}"]`)
       ?.focus({ preventScroll: true });
 
-  
-  
-  
   useLayoutEffect(() => {
     if (timeOnly) return;
     popupRef.current
@@ -157,7 +162,6 @@ export const DateTimePickerPopup: React.FC<DateTimePickerPopupProps> = ({
       showSeconds ? parts.second : base.getSeconds(),
       0
     );
-    
     if (minDate && next < minDate) next.setTime(minDate.getTime());
     setEditedTime(next);
     if (next.getTime() !== shownTime?.getTime())
@@ -220,8 +224,6 @@ export const DateTimePickerPopup: React.FC<DateTimePickerPopupProps> = ({
   const days = calendarDays(view, firstDayOfWeek);
   const inView = (date: Date) =>
     date.getFullYear() === view.year && date.getMonth() === view.month;
-  
-  
   const preferredStop = [selected, todayDate].find(
     (date): date is Date => date !== undefined && inView(date)
   );
@@ -238,6 +240,7 @@ export const DateTimePickerPopup: React.FC<DateTimePickerPopupProps> = ({
       data-time-only={timeOnly ? 'true' : undefined}
       data-has-seconds={hasTime && showSeconds ? 'true' : undefined}
       data-open-upward={position.openUpward ? 'true' : undefined}
+      data-scrolls={scrolls}
       dir="ltr"
       style={cssVars({
         '--journalit-date-picker-top': `${position.top}px`,
@@ -287,9 +290,6 @@ export const DateTimePickerPopup: React.FC<DateTimePickerPopupProps> = ({
               const disabled = isDayDisabled(date);
               const isSelected = Boolean(selected && sameDay(date, selected));
               const isToday = sameDay(date, todayDate);
-              
-              
-              
               const isActive = isSelected || (!selected && isToday);
               return (
                 <button
@@ -347,7 +347,6 @@ export const DateTimePickerPopup: React.FC<DateTimePickerPopupProps> = ({
   );
 };
 
-
 const YearInput: React.FC<{
   year: number;
   label: string;
@@ -401,8 +400,6 @@ const Stepper: React.FC<{
         type="button"
         tabIndex={-1}
         className="journalit-date-picker__step"
-        
-        
         onMouseDown={(event) => {
           event.preventDefault();
           field.current?.focus();
@@ -487,7 +484,6 @@ const TimeFields: React.FC<TimeFieldsProps> = ({
   );
 };
 
-
 const TimeField: React.FC<{
   className: string;
   label: string;
@@ -508,7 +504,6 @@ const TimeField: React.FC<{
   }, [autoFocus]);
 
   const step = (delta: 1 | -1) => {
-    
     const parsed = draft ? Number.parseInt(draft, 10) : Number.NaN;
     const current = Number.isNaN(parsed)
       ? value

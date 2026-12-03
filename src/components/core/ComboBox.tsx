@@ -3,7 +3,13 @@ import { createPortal } from 'react-dom';
 import { t } from '../../lang/helpers';
 import { shareCaptureExcludeProps } from '../../services/share/brandedCapture';
 import { cssVars } from '../../styles/inlineStylePolicy';
-import { ChevronDown, Plus, Star, X } from '../shared/icons/ObsidianIcon';
+import {
+  BookOpen,
+  ChevronDown,
+  Plus,
+  Star,
+  X,
+} from '../shared/icons/ObsidianIcon';
 import { anchoredMenuPortalRoot } from '../shared/menus/useAnchoredMenuPosition';
 import { useComboBox, type ComboBoxProps } from './combobox/useComboBox';
 import type { ComboBoxItem } from './combobox/comboBoxOptions';
@@ -102,48 +108,98 @@ function ComboBoxOption({
   favorite?: ComboBoxFavorites;
 }) {
   const { listId, activeIndex, highlight, inputRef, select, selected } = model;
-  const isCreate = item.kind === 'create';
-  const isSelected = !isCreate && selected.has(item.value);
+  const kindClass = {
+    option: 'combobox-option',
+    suggestion: 'combobox-option journalit-combobox-suggestion',
+    create: 'combobox-add-option',
+  }[item.kind];
   return (
     <li
       id={`${listId}-${index}`}
       role="option"
       aria-selected={activeIndex === index}
-      className={`${isCreate ? 'combobox-add-option' : 'combobox-option'}${activeIndex === index ? ' highlighted' : ''}`}
+      className={`${kindClass}${activeIndex === index ? ' highlighted' : ''}`}
       onPointerMove={(event) => {
         if (event.pointerType !== 'touch') highlight(item);
       }}
       onMouseDown={preventFocusLoss}
       onClick={(event) => {
         if (event.button !== 0) return;
-        
-        
         inputRef.current?.focus({ preventScroll: true });
         select(item);
       }}
     >
-      {isCreate && (
-        <span className="journalit-combobox-option-icon" aria-hidden="true">
-          <Plus size={14} />
-        </span>
-      )}
-      <span className="journalit-combobox-option-label">
-        {isCreate
-          ? t('combobox.add-option', { value: item.value })
-          : item.label}
-      </span>
-      {!isCreate && favorite && (
-        <FavoriteStar value={item.value} favorite={favorite} />
-      )}
-      {!isCreate && (
-        
-        <span
-          className={`journalit-dropdown-select__check${isSelected ? ' is-checked' : ''}`}
-          aria-hidden="true"
-        >
-          {isSelected ? '✓' : ''}
-        </span>
-      )}
+      <ComboBoxOptionContent
+        item={item}
+        isSelected={selected.has(item.value)}
+        favorite={favorite}
+      />
+    </li>
+  );
+}
+
+function ComboBoxOptionContent({
+  item,
+  isSelected,
+  favorite,
+}: {
+  item: ComboBoxItem;
+  isSelected: boolean;
+  favorite?: ComboBoxFavorites;
+}) {
+  switch (item.kind) {
+    case 'create':
+      return (
+        <>
+          <span className="journalit-combobox-option-icon" aria-hidden="true">
+            <Plus size={14} />
+          </span>
+          <span className="journalit-combobox-option-label">
+            {t('combobox.add-option', { value: item.value })}
+          </span>
+        </>
+      );
+    case 'suggestion':
+      return (
+        <>
+          <span className="journalit-combobox-option-icon" aria-hidden="true">
+            <BookOpen size={14} />
+          </span>
+          <span className="journalit-combobox-option-label">
+            {item.label}
+            {item.description && (
+              <span className="journalit-combobox-option-description">
+                {item.description}
+              </span>
+            )}
+          </span>
+          {item.detail && (
+            <span className="journalit-combobox-option-detail">
+              {item.detail}
+            </span>
+          )}
+        </>
+      );
+    case 'option':
+      return (
+        <>
+          <span className="journalit-combobox-option-label">{item.label}</span>
+          {favorite && <FavoriteStar value={item.value} favorite={favorite} />}
+          <span
+            className={`journalit-dropdown-select__check${isSelected ? ' is-checked' : ''}`}
+            aria-hidden="true"
+          >
+            {isSelected ? '✓' : ''}
+          </span>
+        </>
+      );
+  }
+}
+
+function ComboBoxGroupHeading({ label }: { label: string }) {
+  return (
+    <li role="presentation" className="journalit-combobox-group">
+      {label}
     </li>
   );
 }
@@ -153,13 +209,19 @@ function ComboBoxListbox({
   ariaLabel,
   portalDropdown,
   favorite,
+  optionsHeading,
+  suggestionsHeading,
 }: {
   model: ComboBoxModel;
   ariaLabel: string;
   portalDropdown: boolean;
   favorite?: ComboBoxFavorites;
+  optionsHeading?: string;
+  suggestionsHeading?: string;
 }) {
   const { popupRef, listId, position, items } = model;
+  const firstSuggestion = items.findIndex((item) => item.kind === 'suggestion');
+  const hasOptions = items.some((item) => item.kind === 'option');
   return (
     <ul
       ref={popupRef}
@@ -182,13 +244,29 @@ function ComboBoxListbox({
         </li>
       ) : (
         items.map((item, index) => (
-          <ComboBoxOption
-            key={`${item.kind}:${item.value}`}
-            item={item}
-            index={index}
-            model={model}
-            favorite={favorite}
-          />
+          <React.Fragment key={`${item.kind}:${item.value}`}>
+            {index === 0 &&
+              optionsHeading &&
+              hasOptions &&
+              firstSuggestion >= 0 && (
+                <ComboBoxGroupHeading label={optionsHeading} />
+              )}
+            {index === firstSuggestion && suggestionsHeading && (
+              <ComboBoxGroupHeading label={suggestionsHeading} />
+            )}
+            {item.kind === 'create' && firstSuggestion >= 0 && (
+              <li
+                role="presentation"
+                className="journalit-combobox-separator"
+              />
+            )}
+            <ComboBoxOption
+              item={item}
+              index={index}
+              model={model}
+              favorite={favorite}
+            />
+          </React.Fragment>
         ))
       )}
     </ul>
@@ -250,7 +328,6 @@ function ComboBoxMessage({
   return helperText ? <div id={`${inputId}-help`}>{helperText}</div> : null;
 }
 
-
 const selectionParts = (props: ComboBoxProps) =>
   props.isMulti
     ? {
@@ -304,6 +381,8 @@ export function ComboBox(props: ComboBoxProps) {
       ariaLabel={label || placeholder}
       portalDropdown={portalDropdown}
       favorite={props.favorites}
+      optionsHeading={props.optionsHeading}
+      suggestionsHeading={props.suggestionsHeading}
     />
   ) : null;
 
@@ -343,7 +422,6 @@ export function ComboBox(props: ComboBoxProps) {
           role="combobox"
           className="combobox-input"
           value={inputValue}
-          
           placeholder={props.isMulti && hasSelection ? undefined : placeholder}
           disabled={disabled}
           autoComplete="off"
@@ -373,8 +451,6 @@ export function ComboBox(props: ComboBoxProps) {
         <button
           type="button"
           className="journalit-combobox-chevron"
-          
-          
           tabIndex={-1}
           aria-hidden="true"
           disabled={disabled}

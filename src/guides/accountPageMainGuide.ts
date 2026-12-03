@@ -12,7 +12,6 @@ import {
   ACCOUNT_PAGE_TRANSACTIONS_SECTION_TARGET_ID,
 } from './accountPageGuideIds';
 
-
 export function registerAccountPageMainGuide(
   guideRegistry: GuideRegistry
 ): void {
@@ -46,8 +45,6 @@ export function registerAccountPageMainGuide(
         targetId: ACCOUNT_PAGE_METRICS_SECTION_TARGET_ID,
       },
       {
-        
-        
         id: 'challenge',
         title: t('account-page.guide.main.challenge.title'),
         description: t('account-page.guide.main.challenge.description'),
@@ -56,8 +53,6 @@ export function registerAccountPageMainGuide(
         skipIfTargetMissing: true,
       },
       {
-        
-        
         id: 'risk',
         title: t('account-page.guide.main.risk.title'),
         description: t('account-page.guide.main.risk.description'),

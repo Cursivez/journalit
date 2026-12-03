@@ -4,24 +4,21 @@ import { createRoot, Root } from 'react-dom/client';
 import { Zap, Lightbulb } from '../shared/icons/ObsidianIcon';
 import type JournalitPlugin from '../../main';
 import { t } from '../../lang/helpers';
+import { planFeatureLabel } from '../../lang/planFeatureLabel';
 import { resolveUpgradeUrl } from '../../services/upgrade/upgradeOrigin';
 import type { UpgradeFeature } from '../../constants';
 import { openExternalUrl } from '../../utils/externalLinks';
+import { useHasUsedTrial } from '../../hooks/useHasUsedTrial';
 import { Button } from '../ui/Button';
 import { JournalitModal } from './JournalitModal';
 
 export interface UpgradeModalProps {
   app: App;
   plugin: JournalitPlugin;
-  
   featureName: string;
-  
   feature?: UpgradeFeature;
-  
   message?: string;
-  
   benefits?: readonly string[];
-  
   benefitsTitle?: string;
   onModalClose?: () => void;
 }
@@ -55,34 +52,42 @@ class UpgradeModal extends JournalitModal {
     if (this.root) {
       this.root.unmount();
     }
-    
     if (this.props.onModalClose) {
       this.props.onModalClose();
     }
   }
 }
 
-const DEFAULT_BENEFIT_KEYS = [
-  'upgrade.benefit.csv',
-  'upgrade.benefit.trade-sync',
-  'upgrade.benefit.multi-account',
-  'upgrade.benefit.economic-calendar',
-  'upgrade.benefit.ai-tool-calls',
+const DEFAULT_BENEFITS = [
+  'trade-import',
+  'trade-sync',
+  'multi-account-sync',
+  'economic-calendar',
+  'verified-pnl',
+  'mcp-pro',
 ] as const;
 
 const UpgradeComponent: React.FC<
   UpgradeModalProps & { onClose: () => void }
-> = ({ featureName, feature, message, benefits, benefitsTitle, onClose }) => {
+> = ({
+  plugin,
+  featureName,
+  feature,
+  message,
+  benefits,
+  benefitsTitle,
+  onClose,
+}) => {
+  const hasUsedTrial = useHasUsedTrial(plugin);
   const handleUpgrade = () => {
     openExternalUrl(resolveUpgradeUrl(feature ?? 'genericUpgradeModal'));
     onClose();
   };
 
-  const benefitLines = benefits ?? DEFAULT_BENEFIT_KEYS.map((key) => t(key));
+  const benefitLines = benefits ?? DEFAULT_BENEFITS.map(planFeatureLabel);
 
   return (
     <div className="upgrade-modal-content">
-      
       <div className="upgrade-modal-header">
         <div className="upgrade-modal-icon">
           <Zap size={20} />
@@ -90,12 +95,10 @@ const UpgradeComponent: React.FC<
         <h2 className="upgrade-modal-title">{t('upgrade.title')}</h2>
       </div>
 
-      
       <p className="upgrade-modal-message">
         {message ?? t('upgrade.feature-message', { featureName })}
       </p>
 
-      
       <div className="upgrade-modal-benefits">
         <h3 className="upgrade-modal-benefits-title">
           {benefitsTitle ?? t('upgrade.benefits-title')}
@@ -107,13 +110,13 @@ const UpgradeComponent: React.FC<
         </ul>
       </div>
 
-      
-      <p className="upgrade-modal-trial">
-        <Lightbulb size={16} className="upgrade-modal-trial-icon" />
-        <span>{t('upgrade.trial-notice')}</span>
-      </p>
+      {!hasUsedTrial && (
+        <p className="upgrade-modal-trial">
+          <Lightbulb size={16} className="upgrade-modal-trial-icon" />
+          <span>{t('upgrade.trial-notice')}</span>
+        </p>
+      )}
 
-      
       <div className="upgrade-modal-actions">
         <Button variant="plain" onClick={onClose}>
           {t('button.maybe-later')}

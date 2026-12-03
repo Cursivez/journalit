@@ -43,7 +43,6 @@ const CHANGED_FIELD_ORDER: readonly ChangedField[] = [
 ];
 
 interface SessionLogEntryActionDependencies {
-  
   resolveDayReview(
     review: ReviewIdentity,
     signal: AbortSignal
@@ -69,7 +68,6 @@ function parseTime(value: string, field: string): Date {
   }
   return time;
 }
-
 
 function changedEntry(
   entry: SessionLogEntry,
@@ -102,7 +100,6 @@ function executionError(error: unknown): never {
   }
   throw new ActionExecutionError('write_failed', true);
 }
-
 
 export function createSessionLogEntryActions(
   deps: SessionLogEntryActionDependencies
@@ -144,9 +141,6 @@ export function createSessionLogEntryActions(
           timestamp: parseTime(entry.time, 'entries'),
         };
       });
-      
-      
-      
       await resolvePlannedReview(
         (review, signal) => deps.resolveDayReview(review, signal),
         input.review,
@@ -265,7 +259,6 @@ export function createSessionLogEntryActions(
           } catch (error) {
             return executionError(error);
           }
-          
           if (context.origin !== 'agent') {
             return new ActionExecution(result, { restoreInput: null });
           }

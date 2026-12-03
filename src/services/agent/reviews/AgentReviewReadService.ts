@@ -41,7 +41,6 @@ const MAX_GOAL_CODE_POINTS = 1_000;
 const MAX_CHECKLIST_ITEMS = 100;
 const MAX_CHECKLIST_CODE_POINTS = 500;
 const MAX_KEY_LEVELS = 50;
-
 export const MAX_KEY_LEVEL_GROUPS = 50;
 const MAX_MARKET_BIAS_ENTRIES = 50;
 const MAX_KEY_LEVEL_CODE_POINTS = 40;
@@ -52,11 +51,8 @@ export interface AgentReviewIdentity {
 }
 
 export interface AgentReviewReadRecord extends AgentReviewIdentity {
-  
   readonly file: TFile;
-  
   readonly questionById: ReadonlyMap<string, string>;
-  
   readonly analyticsFrom: Date;
   readonly analyticsTo: Date;
   readonly revision: string;
@@ -69,9 +65,7 @@ export interface AgentReviewReadRecord extends AgentReviewIdentity {
   readonly marketBias: readonly MarketBiasEntry[];
   readonly grades: AgentReviewGrades;
   readonly reviewed: boolean;
-  
   readonly reviewedRecord: Readonly<Record<string, unknown>> | null;
-  
   readonly keyLevelGroupsRecord: unknown;
 }
 
@@ -278,7 +272,6 @@ function analyticsRange(
       noonAnchor.setHours(12, 0, 0, 0);
       const range = getTradingDayRange(noonAnchor, plugin);
       from = range.start;
-      
       to = new Date(range.end.getTime() - 1);
       break;
     }
@@ -331,7 +324,6 @@ function comparePaths(left: TFile, right: TFile): number {
   return left.path < right.path ? -1 : left.path > right.path ? 1 : 0;
 }
 
-
 function enforceLimits(content: AgentReviewContentValue): void {
   const levelLists = [content.keyLevels, ...content.keyLevelGroups].flatMap(
     (levels) => [levels.support, levels.resistance]
@@ -364,7 +356,6 @@ function enforceLimits(content: AgentReviewContentValue): void {
     throw new AgentReviewReadError('limit_exceeded');
   }
 }
-
 
 function reviewIdentityCandidate(
   frontmatter: Readonly<Record<string, unknown>>
@@ -416,7 +407,6 @@ export class AgentReviewReadService {
     return parseIdentity(identity, this.dependencies.plugin).date;
   }
 
-  
   identityForDate(
     period: AgentReviewIdentity['period'],
     value: string
@@ -531,7 +521,6 @@ export class AgentReviewReadService {
     return resolved?.file ?? null;
   }
 
-  
   async identifyFile(
     file: TFile,
     signal: AbortSignal
@@ -552,7 +541,6 @@ export class AgentReviewReadService {
     return resolved?.path === file.path ? candidate : null;
   }
 
-  
   async readDayFrontmatterBetween(
     from: string,
     to: string,

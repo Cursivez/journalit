@@ -1,5 +1,3 @@
-
-
 export type HistoryChoice =
   | 'all_available'
   | 'recent_90_days'

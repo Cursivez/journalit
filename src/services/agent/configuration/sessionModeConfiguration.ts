@@ -111,7 +111,6 @@ function questionById(
   return new Map(questions.map((question) => [question.id, question]));
 }
 
-
 function validateSessionWorkflow(
   value: unknown,
   questions: readonly TradeGateQuestion[]
@@ -528,7 +527,6 @@ function workflowReferencesQuestion(
   );
 }
 
-
 export function findUniqueSessionQuestionIndex(
   questions: readonly unknown[],
   questionId: string
@@ -543,7 +541,6 @@ export function findUniqueSessionQuestionIndex(
   if (match === -1) throw new SessionModeConfigurationError('not_found');
   return match;
 }
-
 
 export function applySessionWorkflowChange(
   settings: SessionModeSettings,
@@ -568,7 +565,6 @@ export function applySessionWorkflowChange(
 
   if (change.kind === 'delete_question') {
     findUniqueSessionQuestionIndex(questions, change.question_id);
-    
     const next = deleteTradeGateQuestionFromLibrary(
       questions,
       workflows,

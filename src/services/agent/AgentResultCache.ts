@@ -135,9 +135,11 @@ function canonicalJson(value: unknown): string {
       }
 
       const fields: string[] = [];
-      const record = current as Record<string, unknown>;
-      for (const key of Object.keys(current).sort()) {
-        fields.push(`${JSON.stringify(key)}:${serialize(record[key])}`);
+      const entries: [string, unknown][] = Object.entries(current).sort(
+        ([a], [b]) => (a < b ? -1 : 1)
+      );
+      for (const [key, field] of entries) {
+        fields.push(`${JSON.stringify(key)}:${serialize(field)}`);
       }
       return `{${fields.join(',')}}`;
     } finally {

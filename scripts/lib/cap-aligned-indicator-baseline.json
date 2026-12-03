@@ -1,0 +1,129 @@
+{
+  "src/components/account/dashboard/AccountCardDetails.tsx": [
+    ["Info.withdrawal-info-icon", 1]
+  ],
+  "src/components/account/dashboard/AccountTypeHeader.tsx": [
+    ["Info.withdrawal-info-icon", 1]
+  ],
+  "src/components/account/dashboard/ChallengeEmptyState.tsx": [
+    ["Trophy.journalit-challenge-empty__icon", 1]
+  ],
+  "src/components/accountPage/components/AccountHeader.tsx": [
+    ["AlertTriangle.account-date-warning__icon", 1]
+  ],
+  "src/components/accountPage/components/accountMerge/AccountMergeLegacyNotice.tsx": [
+    ["GitMerge.account-date-warning__icon", 2]
+  ],
+  "src/components/accountPage/components/accountMerge/AccountMergePhaseRules.tsx": [
+    ["ChevronRight.journalit-prop-prefill-chevron", 1]
+  ],
+  "src/components/accountPage/components/propChallenge/ProfileCorrectionReview.tsx": [
+    ["Icon.account-date-warning__icon", 1]
+  ],
+  "src/components/accountPage/components/propChallenge/PropChallengeProfileNotice.tsx": [
+    ["Info.account-date-warning__icon", 1]
+  ],
+  "src/components/accountPage/components/propChallenge/PropChallengeTransitionNotice.tsx": [
+    ["Icon.account-date-warning__icon", 1]
+  ],
+  "src/components/accountPage/components/propChallenge/PropFirmPrefillTeaser.tsx": [
+    ["ChevronRight.journalit-prop-prefill-chevron", 2]
+  ],
+  "src/components/auth/DeviceFlowSignInModal.tsx": [
+    ["CheckCircle2.success-icon", 1],
+    ["ExternalLink.button-icon-left", 1]
+  ],
+  "src/components/csv/TradeImportCompletionSummary.tsx": [
+    ["Icon.result-icon", 1]
+  ],
+  "src/components/csv/TradeImportProGate.tsx": [
+    ["Lock.journalit-trade-import-pro-banner__icon", 1]
+  ],
+  "src/components/forms/trade/components/ManualTradeImportNudge.tsx": [
+    ["Info.journalit-trade-form-import-nudge__icon", 1]
+  ],
+  "src/components/home/HomePaymentRecovery.tsx": [
+    ["AlertTriangle.journalit-home-payment-notice__icon", 1]
+  ],
+  "src/components/home/QuickLinksRow.tsx": [
+    ["IconComponent.journalit-quick-link-icon", 1],
+    [
+      "IconComponent.journalit-quick-link-icon.journalit-session-indicator-icon",
+      1
+    ]
+  ],
+  "src/components/home/widgets/ChallengeAlertsWidget.tsx": [
+    ["CheckCircle.journalit-home-challenge-alerts__check", 1]
+  ],
+  "src/components/home/widgets/CurrentStreakReview.tsx": [
+    ["AlertCircle.journalit-home-streak__icon", 1]
+  ],
+  "src/components/home/widgets/RecentItemsWidget.tsx": [
+    ["Clock.journalit-home-recent__empty-icon", 1]
+  ],
+  "src/components/image/ImageUploader.tsx": [["ClipboardPaste.paste-icon", 1]],
+  "src/components/imageGallery/ImageGalleryDisplay.tsx": [
+    ["Tag.journalit-image-gallery-card__hover-tags-icon", 1]
+  ],
+  "src/components/modals/PathChangeInstructionModal.tsx": [
+    ["Info.path-change-instruction-alert-icon", 1]
+  ],
+  "src/components/modals/TemplateSwitchWarningModal.tsx": [
+    ["AlertTriangle.template-switch-warning-alert-icon", 1]
+  ],
+  "src/components/modals/UpgradeModal.tsx": [
+    ["Lightbulb.upgrade-modal-trial-icon", 1]
+  ],
+  "src/components/reviewV2/widgets/KeyEventsWidget.tsx": [
+    ["CheckCircle2.key-events-no-news-icon", 1],
+    ["Ghost.key-events-empty-icon", 1]
+  ],
+  "src/components/reviewV2/widgets/TradeTableWidget.tsx": [
+    ["Users.trade-account-icon", 1]
+  ],
+  "src/components/setups/SetupCard.tsx": [
+    ["span.journalit-setup-card__status-dot", 1]
+  ],
+  "src/components/share/reviewShare/ReviewShareModal.tsx": [
+    ["Icon.journalit-review-share-item-icon", 2]
+  ],
+  "src/components/shared/NoteFilePicker.tsx": [
+    ["FileText.journalit-note-file-picker__file-icon", 1]
+  ],
+  "src/components/shared/PaymentRecoveryBanner.tsx": [
+    ["AlertTriangle.journalit-payment-recovery-banner__icon", 1]
+  ],
+  "src/components/shared/RegularBacktestTradeTypeFilter.tsx": [
+    ["ListFilter.journalit-home-filter-icon", 1]
+  ],
+  "src/components/shared/SampleJournalControls.tsx": [
+    ["FlaskConical.journalit-empty-state-action-icon", 1]
+  ],
+  "src/components/shared/widgetDrawer/previewPrimitives.tsx": [
+    ["span.journalit-wpd-chart-legend-dot", 1]
+  ],
+  "src/components/templateBuilder/TemplateEditor.tsx": [
+    ["Info.template-editor-notice__icon", 1]
+  ],
+  "src/components/templateBuilder/WidgetPicker.tsx": [
+    ["ChevronDown.widget-picker-icon", 1],
+    ["Search.widget-picker-search-icon", 1]
+  ],
+  "src/components/tradelog/TradeDetailsRow.tsx": [
+    ["Tag.trade-tags-icon", 1],
+    ["Users.trade-account-icon", 1]
+  ],
+  "src/settings/components/general/GeneralTab.tsx": [
+    ["Folder.journalit-gallery-folders-row__icon", 1]
+  ],
+  "src/settings/components/integration/StatusCards.tsx": [
+    ["RefreshCw.status-card-action-icon", 2]
+  ],
+  "src/settings/components/integration/brokerSyncKit/BrokerConnectionStatus.tsx": [
+    ["Icon.status-icon", 1]
+  ],
+  "src/views/SessionModeView.tsx": [
+    ["ChevronRight.journalit-session-mode-ended-action__chevron", 1],
+    ["Icon.journalit-session-mode-ended-action__icon", 1]
+  ]
+}

@@ -11,7 +11,7 @@ export type DashboardStatusValues = ("open" | "win" | "loss" | "breakeven" | "ca
 
 export type TradeTypeValues = ("regular" | "missed" | "backtest")[]
 
-export type ReviewStatusValues = ("reviewed" | "unreviewed")[]
+export type ReviewStatusValues = ("reviewed" | "unreviewed" | "skipped")[]
 
 export type RatingValues = ("5" | "4" | "3" | "2" | "1" | "unrated")[]
 
@@ -27,9 +27,22 @@ value: (string | number | boolean | string[])
 
 export type StatusValues = ("open" | "partially_closed" | "closed" | "win" | "loss" | "breakeven" | "cancelled")[]
 
+export type TradeNoteTypeValues = ("regular" | "missed" | "backtest" | "planned")[]
+
 export interface NavigateJournalitRequest {
 target: ({
 kind: "home"
+
+period?: ({
+preset: ("this_week" | "this_month" | "this_quarter" | "this_year" | "all_time")
+} | {
+date: {
+from: string
+to: string
+}
+} | {
+recent: RecentPeriod
+})
 } | {
 kind: "dashboard"
 filters?: DashboardFilters
@@ -77,6 +90,11 @@ kind: "account_dashboard"
 } | {
 kind: "setups"
 } | {
+kind: "mistakes"
+} | {
+kind: "mistake"
+name: string
+} | {
 kind: "economic_calendar"
 } | {
 kind: "review_for_date"
@@ -96,6 +114,11 @@ kind: "release_notes"
 kind: "settings"
 section: ("custom_options" | "accounts" | "session_mode" | "analytics_calculation" | "date_time_display" | "display_preferences" | "trading_day" | "risk_display" | "break_even" | "trade_entry" | "review_automation" | "economic_calendar" | "session_schedule")
 })
+}
+
+export interface RecentPeriod {
+unit: ("sessions" | "trades" | "days")
+count: number
 }
 
 export interface DashboardFilters {
@@ -118,11 +141,6 @@ custom_fields?: CustomFieldClauses
 export interface DateRange {
 from?: string
 to?: string
-}
-
-export interface RecentPeriod {
-unit: ("sessions" | "trades" | "days")
-count: number
 }
 
 export interface DashboardComparisonFilters {
@@ -152,7 +170,11 @@ mistakes?: StringValues
 directions?: DirectionValues
 status?: StatusValues
 pnl?: NumberRange
-trade_types?: TradeTypeValues
+trade_types?: TradeNoteTypeValues
+
+plan_statuses?: ("open" | "taken" | "missed" | "not_triggered" | "cancelled")[]
+
+has_plan?: boolean
 review_status?: ReviewStatusValues
 ratings?: RatingValues
 market_bias?: MarketBiasValues

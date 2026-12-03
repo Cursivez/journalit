@@ -227,9 +227,6 @@ export function scaleCopiedTradeExecutionFields<T extends CopyTradeInput>(
     }));
   }
 
-  
-  
-  
   if (Array.isArray(trade.stopLosses)) {
     scaled.stopLosses = trade.stopLosses.map((target: ExecutionRow) =>
       scalePlannedTargetSize(target, multiplier)

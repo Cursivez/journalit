@@ -1,5 +1,3 @@
-
-
 import {
   FTPCredentials,
   FTPProvisionedCredentials,
@@ -29,7 +27,7 @@ export interface MetaTraderSyncResult {
 }
 
 export interface TradeSyncMapping {
-  [tradeId: number]: string; 
+  [tradeId: number]: string;
 }
 
 export interface LossReviewData {
@@ -37,9 +35,7 @@ export interface LossReviewData {
     [sectionId: string]: {
       checkboxes?: { [key: string]: boolean };
       textAreas?: { [key: string]: string };
-      
       label?: string;
-      
       choiceOptionId?: string;
     };
   };
@@ -74,7 +70,6 @@ export interface TradeMetadata {
   dividends?: Array<{ time: string; amount: number }>;
   commission?: number;
   commissionType?: 'fixed' | 'percentage';
-  
   riskAmount?: number;
   fees?: number;
   mtComment?: string;

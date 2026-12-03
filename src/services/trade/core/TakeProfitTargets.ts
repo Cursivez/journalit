@@ -4,7 +4,6 @@ import { parseFiniteNumber } from './StopLossTargets';
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
-
 export function parseTakeProfitTargets(value: unknown): TakeProfitTarget[] {
   if (!Array.isArray(value)) return [];
 

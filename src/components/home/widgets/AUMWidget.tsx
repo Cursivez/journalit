@@ -1,5 +1,3 @@
-
-
 import React, { memo, useMemo, useEffect, useCallback, useState } from 'react';
 import {
   TrendingUp,
@@ -175,21 +173,17 @@ const AUMWidgetComponent: React.FC<AUMWidgetProps> = ({ plugin }) => {
     return () => window.clearInterval(interval);
   }, []);
 
-  
   const openAccountDashboard = useCallback(() => {
     void plugin.viewManager.openAccountDashboardView();
   }, [plugin]);
 
-  
   const aumMetrics = useMemo((): AUMMetrics | null => {
     if (!accounts || accounts.length === 0) {
       return null;
     }
 
-    
     const excludedTypes = plugin.settings.account?.excludedAccountTypes || [];
 
-    
     const includedAccounts = accounts.filter((acc) => {
       const accountType = (acc.accountType || '').toLowerCase();
       const isIncludedType = !excludedTypes.some(
@@ -222,7 +216,6 @@ const AUMWidgetComponent: React.FC<AUMWidgetProps> = ({ plugin }) => {
     currentTradingDayKey,
   ]);
 
-  
   if (isLoading) {
     return <AUMLoadingState />;
   }
@@ -242,7 +235,6 @@ const AUMWidgetComponent: React.FC<AUMWidgetProps> = ({ plugin }) => {
   const isBalanceMasked = shouldMask('balance');
   const isTrendMasked = shouldMask('returnPercent') || shouldMask('pnl');
 
-  
   const formattedAUM = formatValue({
     kind: 'balance',
     value: totalAUM,
@@ -261,7 +253,6 @@ const AUMWidgetComponent: React.FC<AUMWidgetProps> = ({ plugin }) => {
     currencyCode: currency,
   });
 
-  
   const { Icon: TrendIcon, className: trendClass } = aumTrend({
     isTrendMasked,
     isFlat,
@@ -283,7 +274,6 @@ const AUMWidgetComponent: React.FC<AUMWidgetProps> = ({ plugin }) => {
       tabIndex={0}
       className="journalit-aum-widget journalit-home-aum"
     >
-      
       <div className="journalit-home-aum__header">
         <span className="journalit-aum-label journalit-home-widget__eyebrow">
           {t('home.widget.aum.title')}
@@ -293,7 +283,6 @@ const AUMWidgetComponent: React.FC<AUMWidgetProps> = ({ plugin }) => {
         </span>
       </div>
 
-      
       <div className="journalit-home-aum__sparkline">
         <AUMSparkline
           data={sparklineData}
@@ -302,9 +291,7 @@ const AUMWidgetComponent: React.FC<AUMWidgetProps> = ({ plugin }) => {
         />
       </div>
 
-      
       <div className="journalit-home-aum__footer">
-        
         <div className="journalit-home-aum__left">
           <div className="journalit-home-aum__value">{formattedAUM}</div>
           <div className="journalit-home-aum__account-count">
@@ -312,7 +299,6 @@ const AUMWidgetComponent: React.FC<AUMWidgetProps> = ({ plugin }) => {
           </div>
         </div>
 
-        
         <div className="journalit-home-aum__right">
           <div className={`journalit-home-aum__trend ${trendClass}`}>
             <TrendIcon size={14} />

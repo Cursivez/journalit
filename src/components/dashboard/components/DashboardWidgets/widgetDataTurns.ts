@@ -21,7 +21,6 @@ const requestTurn = (start: () => void): Turn => {
   return turn;
 };
 
-
 const releaseTurn = (turn: Turn): void => {
   if (turn === active) {
     startNextTurn();
@@ -31,7 +30,6 @@ const releaseTurn = (turn: Turn): void => {
   if (index !== -1) waiting.splice(index, 1);
 };
 
-
 export function useWidgetDataTurn<T>(latest: T): T {
   const [shown, setShown] = useState(latest);
   useEffect(() => {
@@ -39,9 +37,6 @@ export function useWidgetDataTurn<T>(latest: T): T {
     const turn = requestTurn(() =>
       startTransition(() => setShown(() => latest))
     );
-    
-    
-    
     return () => releaseTurn(turn);
   }, [latest, shown]);
   return shown;

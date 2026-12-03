@@ -26,6 +26,7 @@ import type {
   TradovateConnectionAccount,
   TradovateConnections,
   BrokerSyncJob,
+  TradeVerificationAccount,
   TradeVerificationRecord,
 } from './types';
 
@@ -772,23 +773,43 @@ export function decodeTradeVerificationResponse(
   if (
     record?.schemaVersion !== 'trade-projection-verification-v1' ||
     record.tradeId !== tradeId ||
+    !isPositiveInteger(record.backendTradeVersion) ||
     typeof record.sourceKind !== 'string' ||
-    typeof record.broker !== 'string' ||
-    (record.environment !== null &&
-      record.environment !== 'demo' &&
-      record.environment !== 'live')
+    typeof record.broker !== 'string'
   ) {
     throw new ApiError('Invalid trade verification response', 502);
   }
+  const account = decodeTradeVerificationAccount(record.account);
   const [previewTrade] = previewTradesArray([
     asRecord(record.projectionTrade)?.previewTrade,
   ]);
   return {
+    version: record.backendTradeVersion,
     sourceKind: record.sourceKind,
     broker: record.broker,
-    environment: record.environment,
+    account,
     previewTrade,
   };
+}
+
+function decodeTradeVerificationAccount(
+  value: unknown
+): TradeVerificationAccount | null {
+  if (value === undefined || value === null) return null;
+  const account = asRecord(value);
+  switch (account?.type) {
+    case 'sim':
+    case 'live':
+      return { type: account.type };
+    case 'prop_firm':
+      if (account.propFirm === undefined) {
+        return { type: 'prop_firm', propFirm: null };
+      }
+      if (typeof account.propFirm === 'string' && account.propFirm.trim()) {
+        return { type: 'prop_firm', propFirm: account.propFirm.trim() };
+      }
+  }
+  throw new ApiError('Invalid trade verification response', 502);
 }
 
 export function decodeTradovateSyncJobResponse(
@@ -871,6 +892,7 @@ function normalizeTradovateAccount(
     typeof account.environment !== 'string' ||
     account.environment.trim() === '' ||
     account.environment !== account.environment.trim() ||
+    typeof account.providerAvailable !== 'boolean' ||
     typeof account.syncEnabled !== 'boolean' ||
     (historyMode !== 'all_available' &&
       historyMode !== 'from_date' &&
@@ -924,6 +946,7 @@ function normalizeTradovateAccount(
     environment: account.environment,
     currency:
       typeof account.currency === 'string' ? account.currency : undefined,
+    providerAvailable: account.providerAvailable,
     syncEnabled: account.syncEnabled,
     historyMode,
     historyFrom: historyFrom ?? undefined,
@@ -1301,6 +1324,7 @@ function normalizeRithmicAccount(
   if (
     !account ||
     account.connectionId !== connectionId ||
+    typeof account.providerAvailable !== 'boolean' ||
     typeof account.syncEnabled !== 'boolean'
   ) {
     throw new Error('Invalid Rithmic account status response');
@@ -1317,6 +1341,7 @@ function normalizeRithmicAccount(
       typeof account.displayName === 'string' ? account.displayName : undefined,
     currency:
       typeof account.currency === 'string' ? account.currency : undefined,
+    providerAvailable: account.providerAvailable,
     syncEnabled: account.syncEnabled,
     lastSuccessfulSyncAt:
       nullableProjectionTimestamp(

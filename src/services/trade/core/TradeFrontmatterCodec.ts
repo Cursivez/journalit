@@ -41,7 +41,6 @@ interface BuildTradeFrontmatterOptions {
   customFieldDefinitions?: CustomFieldDefinition[];
   includeClearedCustomFields?: boolean;
   invalidDateFallback?: 'preserve' | 'now';
-  
   noteKind?: TradeNoteKind;
 }
 
@@ -105,7 +104,6 @@ export function formatTradeFrontmatterDate(
 
   return formatLocalDateTime(date);
 }
-
 
 export function applyClearedTradeFields(
   frontmatter: Record<string, unknown>,
@@ -344,8 +342,6 @@ export function buildTradeFrontmatter(
     frontmatterData.riskAmount = data.riskAmount;
   if (data.stopLosses !== undefined) {
     frontmatterData.stopLosses = serializeStopLossTargets(data.stopLosses);
-    
-    
     frontmatterData.stopLoss = undefined;
   }
   if (data.takeProfits !== undefined) {
@@ -397,13 +393,6 @@ export function buildTradeFrontmatter(
     frontmatterData.brokerBaseCurrencyPnlSource =
       data.brokerBaseCurrencyPnlSource;
   }
-  
-  
-  
-  
-  
-  
-  
   if (!areSnapshotKeysClaimedByCustomFields(options.customFieldDefinitions)) {
     if (
       options.tradeStatus === 'CLOSED' ||
@@ -433,7 +422,6 @@ export function buildTradeFrontmatter(
   if (data.accountId) frontmatterData.accountId = data.accountId;
 
   if (data.setup !== undefined) {
-    
     frontmatterData.setup = normalizeTradeSelectionForWrite(
       data.setup,
       'setup'
@@ -587,7 +575,12 @@ export function serializeTradeFrontmatter(
     doubleQuotedScalarKeys: new Set(options.doubleQuotedScalarKeys || []),
   };
 
+  const emittedKeys = new Set<string>();
   for (const [key, value] of Object.entries(frontmatter)) {
+    if (value === undefined || value === null) continue;
+    const propertyName = key.trim().toLowerCase();
+    if (emittedKeys.has(propertyName)) continue;
+    emittedKeys.add(propertyName);
     appendYamlField(lines, key, value, '', serializerOptions);
   }
 

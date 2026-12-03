@@ -21,6 +21,7 @@ interface TradeFormLayoutItemDefinition {
 }
 
 export const TRADE_FORM_DETAILS_ITEM_IDS: TradeFormLayoutItemId[] = [
+  'plan',
   'setup',
   'mistake',
   'tags',
@@ -71,6 +72,12 @@ export function getTradeFormLayoutItemDefinitions(): TradeFormLayoutItemDefiniti
       category: 'basic',
       label: t('form.entry-exit.direct-pnl'),
       description: t('form.layout.item.direct-pnl-toggle-desc'),
+    },
+    {
+      id: 'tradeStatus',
+      category: 'basic',
+      label: t('form.layout.item.trade-status'),
+      description: t('form.layout.item.trade-status-desc'),
     },
     {
       id: 'tradingCosts',
@@ -139,6 +146,12 @@ export function getTradeFormLayoutItemDefinitions(): TradeFormLayoutItemDefiniti
       category: 'basic',
       label: t('form.layout.item.import-shortcut'),
       description: t('form.layout.item.import-shortcut-desc'),
+    },
+    {
+      id: 'plan',
+      category: 'details',
+      label: t('planned-trade.plan'),
+      description: t('planned-trade.plan-field-desc'),
     },
     {
       id: 'setup',
@@ -237,6 +250,10 @@ export function hasPopulatedTradeFormLayoutItem(
       );
     case 'directPnlToggle':
       return data.useDirectPnLInput === true;
+    case 'tradeStatus':
+      return data.tradeStatus === 'OPEN';
+    case 'plan':
+      return hasNonEmptyString(data.planPath);
     case 'assetSpecific':
       return Boolean(
         data.expirationDate ||

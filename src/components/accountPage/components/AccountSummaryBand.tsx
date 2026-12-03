@@ -1,5 +1,3 @@
-
-
 import React from 'react';
 import { useAccountPageData } from '../context/AccountPageDataContext';
 import { useCurrency } from '../../../contexts/CurrencyContext';
@@ -18,7 +16,6 @@ import type { PropChallengeCockpitState } from './propChallenge/usePropChallenge
 import { AccountStatCell, statTone, type MetricTile } from './AccountStatCell';
 import { AccountNetPnLStatCell } from './AccountNetPnLStatCell';
 
-
 export function useSummaryBandTiles(
   enabled: boolean,
   cockpitState: PropChallengeCockpitState | null
@@ -32,16 +29,7 @@ export function useSummaryBandTiles(
   }
 
   const { account } = accountPageData;
-  
-  
-  
   const metrics = getMetrics() ?? accountPageData.metrics;
-  
-  
-  
-  
-  
-  
   const effectiveCurrency = parseCuratedCurrencyCode(
     metrics.conversionBaseCurrency || account.currency || globalCurrency
   );
@@ -50,17 +38,11 @@ export function useSummaryBandTiles(
   const isReturnMasked = shouldMask('returnPercent');
 
   const isProp = account.propChallenge !== undefined;
-  
-  
-  
-  
   const phase = cockpitState?.selectedPhase;
 
   const balance = phase
     ? cockpitState.selectedEvaluation.currentBalance
     : (account.currentBalance ?? 0);
-  
-  
   const growthBase = phase ? phase.startingBalance : account.initialBalance;
   const growthAmount = phase
     ? balance - phase.startingBalance
@@ -68,8 +50,6 @@ export function useSummaryBandTiles(
   const growthPercent = growthBase > 0 ? (growthAmount / growthBase) * 100 : 0;
 
   return [
-    
-    
     <AccountStatCell
       key="balance"
       label={t('account.summary.current-balance')}
@@ -106,9 +86,6 @@ export function useSummaryBandTiles(
       })}
       tone={statTone(metrics.winRate - 50, isPercentageMasked)}
     />,
-    
-    
-    
     isProp ? (
       <AccountStatCell
         key="cash"

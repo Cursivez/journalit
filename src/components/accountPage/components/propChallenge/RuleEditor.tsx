@@ -13,7 +13,7 @@ import {
   ChevronRight,
   Trash2,
 } from '../../../shared/icons/ObsidianIcon';
-import { NoTooltipButton } from '../../../ui/NoTooltipButton';
+import { IconButton } from '../../../ui/IconButton';
 import { numberValue } from './editorOptions';
 import { Tooltip } from '../../../shared/Tooltip';
 import { HelpTooltipContent } from '../../../shared/HelpTooltipContent';
@@ -808,8 +808,6 @@ export function RuleEditor({
           type="button"
           className="journalit-prop-challenge-rule-toggle"
           
-          
-          
           aria-labelledby={`${titleId} ${ordinalId} ${summaryId}`}
           aria-expanded={expanded}
           aria-controls={contentId}
@@ -844,14 +842,15 @@ export function RuleEditor({
             <ChevronRight size={16} aria-hidden="true" />
           )}
         </button>
-        <NoTooltipButton
+        <IconButton
+          tooltip={false}
           className="journalit-prop-challenge-rule-remove"
-          label={`${t('button.remove')}: ${accessibleIdentity}`}
+          ariaLabel={`${t('button.remove')}: ${accessibleIdentity}`}
           onClick={onRemove}
           disabled={disabled}
         >
           <Trash2 size={16} aria-hidden="true" />
-        </NoTooltipButton>
+        </IconButton>
       </div>
       {expanded && (
         <div

@@ -1,5 +1,3 @@
-
-
 import { ApiClient } from '../backend/ApiClient';
 import { ApiError } from '../../types/errors';
 import {
@@ -30,7 +28,6 @@ import type {
   TradeProjectionRequestOptions,
   TradeProjectionResponse,
 } from './types';
-
 
 const PROJECTION_DESTINATIONS = 'live,backtest';
 
@@ -287,7 +284,6 @@ export class TradeProjectionClient {
     }
   }
 
-  
   async getTradeVerification(
     tradeId: string
   ): Promise<TradeVerificationRecord> {

@@ -1,5 +1,3 @@
-
-
 import type { NewsEvent, NewsEventImpact } from './types';
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -66,8 +64,6 @@ export function parseNewsEvents(value: unknown): NewsEvent[] {
       parsed.currency = currency;
     }
 
-    
-    
     if (item.eventType === 'holiday') {
       parsed.eventType = 'holiday';
     }

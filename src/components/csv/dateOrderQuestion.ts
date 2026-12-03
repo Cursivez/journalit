@@ -1,13 +1,9 @@
-
-
 import { getCurrentLanguage } from '../../lang/helpers';
-
 
 export const DATE_ORDER_DIAGNOSTIC_CODES: ReadonlySet<string> = new Set([
   'ambiguous_date_format',
   'mixed_date_format',
 ]);
-
 
 export const DATE_FORMAT_DIAGNOSTIC_CODES: ReadonlySet<string> = new Set([
   ...DATE_ORDER_DIAGNOSTIC_CODES,
@@ -20,7 +16,6 @@ const FORMAT_TOKEN = /yyyy|MM|M|dd|d|HH|mm|ss/g;
 function escapeRegExp(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\/-]/g, '\\$&');
 }
-
 
 function readDateWithFormat(
   value: string,
@@ -54,7 +49,6 @@ function readDateWithFormat(
 }
 
 const longDateFormatters = new Map<string, Intl.DateTimeFormat>();
-
 
 export function describeDateReading(
   value: string,

@@ -10,6 +10,7 @@ export const ANCHORED_MENU_STYLES = `
   max-height: var(--journalit-anchored-menu-max-height);
   padding: 0;
   overflow-y: auto;
+  scrollbar-gutter: stable;
   border: 1px solid var(--background-modifier-border);
   border-radius: 4px;
   background: var(--journalit-control-menu-fill);

@@ -1,5 +1,3 @@
-
-
 import React from 'react';
 import { cssVars } from '../../../styles/inlineStylePolicy';
 
@@ -7,7 +5,6 @@ export type PreviewTone = 'pos' | 'neg' | 'accent' | 'muted' | 'warn';
 
 export const toneClass = (tone: PreviewTone): string =>
   `journalit-wpd-tone--${tone}`;
-
 
 export const Mini: React.FC<{
   children: React.ReactNode;
@@ -17,7 +14,6 @@ export const Mini: React.FC<{
     {children}
   </div>
 );
-
 
 export const Eyebrow: React.FC<{
   children: React.ReactNode;
@@ -34,7 +30,6 @@ export const Eyebrow: React.FC<{
 export const Chevron: React.FC = () => (
   <span className="journalit-wpd-chevron" aria-hidden="true" />
 );
-
 
 export const SegmentedBar: React.FC<{
   segments: number;
@@ -63,17 +58,12 @@ export const ProgressBar: React.FC<{ pct: number; tone: PreviewTone }> = ({
   </div>
 );
 
-
-
-
-
 const PLOT_W = 100;
 const PLOT_H = 60;
 
 type Point = [number, number];
 
 const fmt = (value: number): string => value.toFixed(2);
-
 
 function smoothPath(points: Point[]): string {
   let path = `M${fmt(points[0][0])},${fmt(points[0][1])}`;
@@ -95,7 +85,6 @@ function smoothPath(points: Point[]): string {
 
 const yFor = (value: number, min: number, max: number): number =>
   PLOT_H - ((value - min) / (max - min || 1)) * PLOT_H;
-
 
 export const ChartFrame: React.FC<{
   title: string;
@@ -170,7 +159,6 @@ export const ChartFrame: React.FC<{
   </Mini>
 );
 
-
 export const PlotLine: React.FC<{
   values: number[];
   min: number;
@@ -213,7 +201,6 @@ export const PlotLine: React.FC<{
   );
 };
 
-
 export const PlotBars: React.FC<{
   values: number[];
   min: number;
@@ -223,7 +210,6 @@ export const PlotBars: React.FC<{
 }> = ({ values, min, max, tone, gap = 0.3 }) => {
   const slot = PLOT_W / values.length;
   const zeroY = yFor(Math.max(min, 0), min, max);
-  
   const barPaths = new Map<PreviewTone, string>();
   values.forEach((value, index) => {
     if (value === 0) return;
@@ -286,11 +272,9 @@ export const PlotScatter: React.FC<{
   </g>
 );
 
-
 export const HBarChart: React.FC<{
   title: string;
   control?: string;
-  
   rows: Array<{ category: string; value: number }>;
   xLabels: string[];
 }> = ({ title, control, rows, xLabels }) => {
@@ -329,7 +313,6 @@ export const HBarChart: React.FC<{
     </Mini>
   );
 };
-
 
 export const Radar: React.FC<{ values: number[] }> = ({ values }) => {
   const center = 50;
@@ -385,7 +368,6 @@ const gaugeArc = (to: number): string => {
   const angle = Math.PI * (1 - to);
   return `M10,50 A40,40 0 0 1 ${fmt(50 + Math.cos(angle) * 40)},${fmt(50 - Math.sin(angle) * 40)}`;
 };
-
 
 export const Gauge: React.FC<{ ratio: number; tone: PreviewTone }> = ({
   ratio,

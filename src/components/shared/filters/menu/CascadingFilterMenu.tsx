@@ -1,5 +1,3 @@
-
-
 import React, {
   type Ref,
   type RefObject,
@@ -24,7 +22,6 @@ import {
 export interface FilterMenuTriggerState {
   onClick: () => void;
   isOpen: boolean;
-  
   activeFilterCount: number;
 }
 
@@ -33,30 +30,28 @@ export interface FilterMenuHandle {
   close: () => void;
 }
 
+const NO_ENTRIES: FilterMenuEntry[] = [];
+
 interface CascadingFilterMenuProps {
   app: App;
   entries: FilterMenuEntry[];
+  footerEntries?: FilterMenuEntry[];
   onReset: () => void;
-  
   canReset?: boolean;
   title?: React.ReactNode;
   className?: string;
-  
   onOpenChange?: (isOpen: boolean) => void;
-  
   menuRef?: Ref<FilterMenuHandle>;
-  
   anchorRef?: RefObject<HTMLElement | null>;
-  
   renderTrigger?: (trigger: FilterMenuTriggerState) => React.ReactNode;
   ariaLabelledBy?: string;
-  
   guideTour?: FilterMenuGuideTour | null;
 }
 
 export const CascadingFilterMenu: React.FC<CascadingFilterMenuProps> = ({
   app,
   entries,
+  footerEntries = NO_ENTRIES,
   onReset,
   canReset,
   title,
@@ -69,10 +64,6 @@ export const CascadingFilterMenu: React.FC<CascadingFilterMenuProps> = ({
   anchorRef,
 }) => {
   const triggerRef = useRef<HTMLDivElement>(null);
-  
-  
-  
-  
   const [isOpen, setIsOpen] = useState(false);
   const isGuided = guideTour !== null;
   const activeFilterCount = countAppliedFilters(entries);
@@ -87,8 +78,6 @@ export const CascadingFilterMenu: React.FC<CascadingFilterMenuProps> = ({
 
   const handleClose = useCallback(
     (restoreFocus: boolean) => {
-      
-      
       if (isGuided) return;
       setOpen(false);
       if (restoreFocus) {
@@ -98,8 +87,6 @@ export const CascadingFilterMenu: React.FC<CascadingFilterMenuProps> = ({
     [isGuided, setOpen]
   );
 
-  
-  
   const closeOnLeafChange = useEffectEvent(() => handleClose(false));
   useEffect(() => {
     if (!isOpen) return;
@@ -111,8 +98,6 @@ export const CascadingFilterMenu: React.FC<CascadingFilterMenuProps> = ({
     };
   }, [app, isOpen]);
 
-  
-  
   const wasGuidedRef = useRef(false);
   const syncWithTour = useEffectEvent((guided: boolean) => {
     const wasGuided = wasGuidedRef.current;
@@ -164,6 +149,7 @@ export const CascadingFilterMenu: React.FC<CascadingFilterMenuProps> = ({
       {isOpen && (
         <FilterMenuLayer
           entries={entries}
+          footerEntries={footerEntries}
           title={title ?? t('filter.menu.title')}
           canReset={canReset ?? hasAppliedEntries(entries)}
           onReset={onReset}

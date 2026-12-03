@@ -3,7 +3,7 @@
 import React, { useState, useMemo, useCallback } from 'react';
 import JournalitPlugin from '../../../main';
 import { t } from '../../../lang/helpers';
-import { classifyPnLWithBreakEvenSettings } from '../../../utils/breakEvenRange';
+import { classifyTradePnL } from '../../../utils/breakEvenRange';
 import { cssVars } from '../../../styles/inlineStylePolicy';
 import { SharedSetupPerformanceChart } from '../../charts/SharedSetupPerformanceChart';
 import { calculateEffectiveRMultiple } from '../../../utils/formatting';
@@ -30,6 +30,7 @@ import {
   getTradeTagGroups,
 } from '../../../utils/tradeGrouping';
 import { shareLoadingProps } from '../../../services/share/brandedCapture';
+import { TruncatedText } from './shared/TruncatedText';
 
 type ReviewGroupedTrade = Record<string, unknown> & {
   pnl?: number | null;
@@ -171,7 +172,7 @@ const buildGroupedPerformanceData = (
       existing.pnl += displayPnL || 0;
       existing.tradeCount += 1;
 
-      const outcome = classifyPnLWithBreakEvenSettings(
+      const outcome = classifyTradePnL(
         displayPnL,
         {
           breakEvenRangeMin: options.breakEvenRangeMin,
@@ -182,7 +183,9 @@ const buildGroupedPerformanceData = (
         getBreakEvenBalanceForDisplayTrade(
           trade,
           options.applyAccountCountMultiplier
-        )
+        ),
+        trade,
+        { pnlAtSnapshotScale: getEffectivePnL(trade) }
       );
       if (outcome === 'win') {
         existing.wins += 1;
@@ -281,7 +284,9 @@ const GroupedPerformanceTableHead: React.FC<{ columnHeader: string }> = ({
 }) => (
   <thead>
     <tr>
-      <th className="journalit-reviewv2-table-header-cell">{columnHeader}</th>
+      <th className="journalit-reviewv2-table-header-cell journalit-reviewv2-table-cell--label">
+        {columnHeader}
+      </th>
       <th className="journalit-reviewv2-table-header-cell">
         {t('widget.table.header.trades')}
       </th>
@@ -355,7 +360,7 @@ const GroupedPerformanceSkeleton: React.FC<{
 
       {mergedConfig.showTable && (
         <div className={tableContainerClassName}>
-          <table className="journalit-reviewv2-table">
+          <table className="journalit-reviewv2-table journalit-reviewv2-table--fit">
             <GroupedPerformanceTableHead columnHeader={columnHeader} />
             <tbody>
               {['first', 'second', 'third', 'fourth'].map((key) => (
@@ -398,7 +403,9 @@ const GroupedPerformanceTableRow: React.FC<{
   const isMetricMasked = shouldMask('metric');
   return (
     <tr>
-      <td className="journalit-reviewv2-table-cell">{row.name}</td>
+      <td className="journalit-reviewv2-table-cell journalit-reviewv2-table-cell--label">
+        <TruncatedText value={row.name} twoLines={true} />
+      </td>
       <td className="journalit-reviewv2-table-cell">{row.tradeCount}</td>
       <td
         className={`journalit-reviewv2-table-cell journalit-reviewv2-table-cell--emphasis ${
@@ -528,8 +535,8 @@ export const GroupedPerformanceWidget: React.FC<GroupedPerformanceWidgetProps> =
       ]);
 
       const tableContainerClassName = mergedConfig.showChart
-        ? 'journalit-reviewv2-table-container journalit-reviewv2-table-container--chart'
-        : 'journalit-reviewv2-table-container';
+        ? 'journalit-reviewv2-table-container journalit-reviewv2-table-container--fit journalit-reviewv2-table-container--chart'
+        : 'journalit-reviewv2-table-container journalit-reviewv2-table-container--fit';
 
       if (loading) {
         return (
@@ -593,7 +600,7 @@ export const GroupedPerformanceWidget: React.FC<GroupedPerformanceWidgetProps> =
 
             {mergedConfig.showTable && (
               <div className={tableContainerClassName}>
-                <table className="journalit-reviewv2-table">
+                <table className="journalit-reviewv2-table journalit-reviewv2-table--fit">
                   <GroupedPerformanceTableHead columnHeader={columnHeader} />
                   <tbody>
                     {tableRows.map((row) => (

@@ -1,5 +1,3 @@
-
-
 export const TRADE_GATE_EDITOR_STYLES = `
   
   .journalit-settings .journalit-session-mode-trade-gate-expand__summary {
@@ -153,14 +151,7 @@ export const TRADE_GATE_EDITOR_STYLES = `
     gap: var(--size-2-1);
   }
 
-  .journalit-trade-gate-question-modal__field input,
-  .journalit-trade-gate-question-modal__option-row input,
-  .journalit-trade-gate-question-modal__note textarea,
-  .journalit-trade-gate-question-modal__textarea {
-    width: 100%;
-  }
-
-  .journalit-trade-gate-question-modal__textarea {
+  .journalit-trade-gate-question-modal .journalit-input-field textarea.input.journalit-trade-gate-question-modal__textarea {
     min-height: 56px;
     resize: vertical;
   }
@@ -262,7 +253,7 @@ export const TRADE_GATE_EDITOR_STYLES = `
     align-items: center;
   }
 
-  .journalit-trade-gate-library__toolbar input {
+  .journalit-trade-gate-library__toolbar .journalit-trade-gate-library__search {
     flex: 1 1 auto;
   }
 
@@ -332,23 +323,5 @@ export const TRADE_GATE_EDITOR_STYLES = `
     flex: 0 0 auto;
     gap: var(--size-2-1);
     align-items: center;
-  }
-
-  .journalit-trade-gate-library__row-actions
-    button.journalit-trade-gate-library__icon-button {
-    width: auto;
-    height: auto;
-    min-height: 0;
-    padding: var(--size-2-1);
-    border: 0;
-    background: transparent;
-    box-shadow: none;
-    color: var(--text-muted);
-    cursor: pointer;
-  }
-
-  .journalit-trade-gate-library__row-actions
-    button.journalit-trade-gate-library__icon-button:hover {
-    color: var(--text-normal);
   }
 `;

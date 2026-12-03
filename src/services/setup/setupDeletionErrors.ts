@@ -1,4 +1,3 @@
-
 export class SetupChangedError extends Error {
   constructor() {
     super('Setup changed before deletion. Refresh it before retrying.');
@@ -6,14 +5,12 @@ export class SetupChangedError extends Error {
   }
 }
 
-
 export class SetupInUseError extends Error {
   constructor() {
     super('A note references this setup. Review it before deleting.');
     this.name = 'SetupInUseError';
   }
 }
-
 
 export class SetupDeletionOutcomeError extends AggregateError {
   readonly outcome: 'deleted' | 'unknown';

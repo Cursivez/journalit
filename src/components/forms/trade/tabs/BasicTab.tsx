@@ -30,7 +30,13 @@ export const BasicTab: React.FC<BasicTabProps> = ({
   return (
     <div className="trade-form-basic-tab">
       
-      <TradeTypeSelector data={data} onChange={onChange} />
+      {!(isEditMode && data.isPlannedTrade) && (
+        <TradeTypeSelector
+          data={data}
+          onChange={onChange}
+          allowPlanned={!isEditMode}
+        />
+      )}
 
       
       <AssetFields

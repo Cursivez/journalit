@@ -13,8 +13,7 @@ import {
   PAIR_R_METRIC_KEYS,
   SETUP_PAIR_METRIC_OPTIONS,
 } from './setupOverviewMetrics';
-import type { SetupOutcome } from './setupOverviewScope';
-import { SetupOutcomeScopeControl } from './SetupOverviewOutcome';
+import { countsWinsAndLosses, type SetupOutcome } from './setupOverviewScope';
 import {
   SetupPerformanceEmptyState,
   SetupPerformanceWidgetHeader,
@@ -67,7 +66,6 @@ export const SetupPerformanceChartSection: React.FC<{
   pairMetricKey: SetupPairMetricKey;
   selectedSetupIds: string[] | undefined;
   onMetricKeyChange: (metricKey: SetupOverviewMetricKey) => void;
-  onOutcomeScopeChange: (outcomeScope: SetupOutcomeScope) => void;
   onPairMetricKeyChange: (metricKey: SetupPairMetricKey) => void;
   onSelectedSetupIdsChange: (setupIds: string[] | undefined) => void;
   onSetupSelected: (setupId: string) => void;
@@ -82,7 +80,6 @@ export const SetupPerformanceChartSection: React.FC<{
   pairMetricKey,
   selectedSetupIds,
   onMetricKeyChange,
-  onOutcomeScopeChange,
   onPairMetricKeyChange,
   onSelectedSetupIdsChange,
   onSetupSelected,
@@ -119,7 +116,7 @@ export const SetupPerformanceChartSection: React.FC<{
   
   
   const outcome: SetupOutcome | null =
-    isPairsMode || metricKey === 'timesSeen' || outcomeScope === 'all'
+    isPairsMode || metricKey === 'timesSeen' || outcomeScope.length === 0
       ? null
       : outcomeScope;
   const availableSetupIds = useMemo(
@@ -140,7 +137,7 @@ export const SetupPerformanceChartSection: React.FC<{
   }, [effectiveSelectedSetupIds, viewModels]);
   const { metricOptions, pairMetricOptions } = useSetupPerformanceMetricOptions(
     displayRMultiples,
-    outcome !== null
+    !countsWinsAndLosses(outcome)
   );
   const setups = useMemo(
     () => viewModels.map(({ setup }) => setup),
@@ -150,21 +147,12 @@ export const SetupPerformanceChartSection: React.FC<{
     summary,
     metricKey: shownMetricKey,
     metricLabel,
-    showOutcomeControl,
   }) => (
     <SetupPerformanceWidgetHeader
       currentMetricLabel={metricLabel}
       effectiveSelectedSetupIds={effectiveSelectedSetupIds}
       headerSummary={summary}
       metricKey={shownMetricKey}
-      outcomeControl={
-        showOutcomeControl ? (
-          <SetupOutcomeScopeControl
-            value={outcomeScope}
-            onChange={onOutcomeScopeChange}
-          />
-        ) : null
-      }
       metricMenuOpen={metricMenuOpen}
       metricMenuRef={metricMenuRef}
       metricOptions={metricOptions}
@@ -195,8 +183,6 @@ export const SetupPerformanceChartSection: React.FC<{
       />
     );
   } else if (outcome && shouldMask('percentage')) {
-    
-    
     const { effectiveMetricKey, metric } = resolveOverviewMetric(
       rankedMetricKey,
       displayRMultiples,
@@ -209,7 +195,6 @@ export const SetupPerformanceChartSection: React.FC<{
           summary: null,
           metricKey: effectiveMetricKey,
           metricLabel: t(metric.labelKey),
-          showOutcomeControl: true,
         })}
         <SetupPerformanceEmptyState reason="outcomePrivacy" />
       </>
@@ -253,7 +238,7 @@ SetupPerformanceChartSection.displayName = 'SetupPerformanceChartSection';
 
 function useSetupPerformanceMetricOptions(
   displayRMultiples: boolean,
-  isCountingOneOutcome: boolean
+  excludesAllOutcomesOnlyMetrics: boolean
 ): {
   metricOptions: Array<DropdownMenuOption<SetupOverviewMetricKey>>;
   pairMetricOptions: Array<DropdownMenuOption<SetupPairMetricKey>>;
@@ -267,7 +252,7 @@ function useSetupPerformanceMetricOptions(
         continue;
       }
       if (
-        isCountingOneOutcome &&
+        excludesAllOutcomesOnlyMetrics &&
         ALL_OUTCOMES_ONLY_METRIC_KEYS.has(option.key)
       ) {
         continue;
@@ -279,7 +264,7 @@ function useSetupPerformanceMetricOptions(
       label: t('setups.view.metric.times-seen'),
     });
     return options;
-  }, [displayRMultiples, isCountingOneOutcome]);
+  }, [displayRMultiples, excludesAllOutcomesOnlyMetrics]);
   const pairMetricOptions = useMemo<
     Array<DropdownMenuOption<SetupPairMetricKey>>
   >(() => {

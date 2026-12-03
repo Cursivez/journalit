@@ -1,4 +1,1 @@
-
-
-export { SetupsBadge } from './SetupsBadge';
-export { MistakesBadge } from './MistakesBadge';
+export { CountBadge, ItemsCountBadge } from './CountBadge';

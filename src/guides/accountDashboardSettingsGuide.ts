@@ -10,7 +10,6 @@ import {
   ACCOUNT_DASHBOARD_SETTINGS_TYPES_TARGET_ID,
 } from './accountDashboardGuideIds';
 
-
 export function registerAccountDashboardSettingsGuide(
   guideRegistry: GuideRegistry
 ): void {

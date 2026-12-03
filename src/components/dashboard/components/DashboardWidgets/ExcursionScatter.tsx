@@ -143,7 +143,6 @@ const EXCURSION_COPY = {
 
 type ExcursionScatterProps = BaseWidgetProps & { excursion: ExcursionSide };
 
-
 const ExcursionScatterComponent: React.FC<ExcursionScatterProps> = ({
   excursion,
   ...props
@@ -192,8 +191,6 @@ const ExcursionScatterComponent: React.FC<ExcursionScatterProps> = ({
                 <CurrencyConversionInfo
                   metadata={buildCurrencyConversionMetadata({
                     ...data.metrics,
-                    
-                    
                     conversionBaseCurrency: currency,
                   })}
                 />
@@ -251,7 +248,6 @@ const ExcursionScatterComponent: React.FC<ExcursionScatterProps> = ({
           }),
           { xMax: 0, yMin: 0, yMax: 0 }
         );
-        
         const xAxis = generateNiceAxis(0, extent.xMax === 0 ? 1 : extent.xMax);
         const yAxis = generateNiceAxis(extent.yMin, extent.yMax);
         const handlePointClick = (
@@ -368,7 +364,9 @@ const ExcursionScatterComponent: React.FC<ExcursionScatterProps> = ({
                                   '--legend-color': entry.color,
                                 })}
                               />
-                              <span>{entry.value}</span>
+                              <span className="journalit-cap-label">
+                                {entry.value}
+                              </span>
                             </div>
                           ))}
                         </div>
@@ -380,8 +378,6 @@ const ExcursionScatterComponent: React.FC<ExcursionScatterProps> = ({
                         stroke: 'var(--text-muted)',
                         strokeOpacity: 0.5,
                         strokeWidth: 1,
-                        
-                        
                         shapeRendering: 'crispEdges',
                       }}
                     >
@@ -440,6 +436,5 @@ const ExcursionScatterComponent: React.FC<ExcursionScatterProps> = ({
     </BaseWidget>
   );
 };
-
 
 export const ExcursionScatter = React.memo(ExcursionScatterComponent);

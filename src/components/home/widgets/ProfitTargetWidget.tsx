@@ -1,5 +1,3 @@
-
-
 import React, { memo, useMemo, useCallback } from 'react';
 import { TrendingUp } from '../../shared/icons/ObsidianIcon';
 import JournalitPlugin from '../../../main';
@@ -57,18 +55,12 @@ const ProfitTargetWidgetComponent: React.FC<ProfitTargetWidgetProps> = ({
     [plugin]
   );
 
-  
-  
   const profitTargetItems = useMemo(() => {
     const accountInfos: AccountProgressListItem<ProfitTargetStatus>[] = [];
     for (const acc of accounts) {
       const accountName = acc.accountName || acc.name || 'Unknown';
-      
-      
       if (acc.accountType?.toLowerCase() === 'archived') continue;
       if (acc.propChallenge) {
-        
-        
         const target = challengeProgress?.get(acc.name)?.profitTarget;
         if (!target) continue;
         accountInfos.push({

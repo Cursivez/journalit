@@ -1,5 +1,3 @@
-
-
 export type RecentPeriodUnit = 'sessions' | 'trades' | 'days';
 
 export interface RecentPeriod {
@@ -17,7 +15,6 @@ export const RECENT_PERIOD_MAX_COUNT = 1000;
 
 const isRecentPeriodUnit = (value: unknown): value is RecentPeriodUnit =>
   value === 'sessions' || value === 'trades' || value === 'days';
-
 
 export const normalizeRecentPeriod = (
   value: unknown
@@ -48,27 +45,17 @@ export const areRecentPeriodsEqual = (
     first.count === second.count);
 
 export interface RecentPeriodAccess<T> {
-  
   dayOf: (item: T) => Date | null;
-  
   firstDayOf: (item: T) => Date | null;
-  
   isClosed: (item: T) => boolean;
-  
   timeOf: (item: T) => number;
-  
   keyOf: (item: T) => string;
 }
 
-
 export interface RecentPeriodWindow {
-  
   start: Date | null;
-  
   end: Date | null;
-  
   keys?: ReadonlySet<string>;
-  
   empty: boolean;
 }
 
@@ -128,8 +115,6 @@ export function resolveRecentPeriodWindow<T>(
     };
   }
 
-  
-  
   const latestByKey = new Map<string, number>();
   for (const item of items) {
     if (!access.isClosed(item) || !access.dayOf(item)) continue;
@@ -160,7 +145,6 @@ export function resolveRecentPeriodWindow<T>(
   };
 }
 
-
 export function isInRecentPeriodWindow<T>(
   item: T,
   window: RecentPeriodWindow,
@@ -171,7 +155,6 @@ export function isInRecentPeriodWindow<T>(
   const day = access.dayOf(item);
   return day !== null && isDayInRecentPeriodWindow(day, window);
 }
-
 
 export function isDayInRecentPeriodWindow(
   day: Date,

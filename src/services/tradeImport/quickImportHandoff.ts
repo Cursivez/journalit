@@ -24,10 +24,9 @@ interface QuickImportTradeImportHandoff {
   preview: TradeImportPreviewResponse | null;
   previewOwnerUserId: string | null;
   classified: ClassifiedPreviewTrade[];
-  
   previewOnOpen?: boolean;
-  
   changeSource?: boolean;
+  analyseOnOpen?: boolean;
 }
 
 let pendingQuickImportHandoff: QuickImportTradeImportHandoff | null = null;

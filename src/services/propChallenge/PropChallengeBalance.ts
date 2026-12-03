@@ -63,7 +63,6 @@ export function applyLiveBalanceToCurrentPhase(
   };
 }
 
-
 export function getAccountBalanceAdjustment(
   metadata:
     | Pick<AccountMetadata, 'propChallenge' | 'liveBalanceAdjustment'>
@@ -84,7 +83,6 @@ export function getAccountBalanceAdjustment(
     : metadata?.liveBalanceAdjustment;
 }
 
-
 export function liveBalanceAdjustmentAnchor(
   lastUpdated: AccountMetadata['lastUpdated'],
   phase: PropChallengePhase,
@@ -104,7 +102,6 @@ export function liveBalanceAdjustmentAnchor(
   );
   return new Date(timestamp).toISOString();
 }
-
 
 export function migratePropChallengeLiveBalances(
   accounts: Record<string, AccountMetadata>
@@ -130,8 +127,6 @@ export function migratePropChallengeLiveBalances(
     )
       continue;
     if (amount !== undefined) {
-      
-      
       const recordedAt = liveBalanceAdjustmentAnchor(
         metadata.lastUpdated,
         first,

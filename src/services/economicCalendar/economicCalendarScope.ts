@@ -1,5 +1,3 @@
-
-
 import {
   DEFAULT_ECONOMIC_CALENDAR_SETTINGS,
   ECONOMIC_CALENDAR_IMPACTS,
@@ -8,7 +6,6 @@ import {
 } from '../../settings/types';
 import type { NewsEventImpact } from '../weekly/types';
 import type { EconomicCalendarEventType } from './types';
-
 
 export const ECONOMIC_CALENDAR_CURRENCIES = [
   'AUD',
@@ -20,7 +17,6 @@ export const ECONOMIC_CALENDAR_CURRENCIES = [
   'NZD',
   'USD',
 ] as const;
-
 
 type EconomicCalendarCurrency = (typeof ECONOMIC_CALENDAR_CURRENCIES)[number];
 
@@ -67,11 +63,8 @@ export function normalizeEconomicCalendarViewFilters(
 }
 
 export interface EconomicCalendarSyncScope {
-  
   currencies: readonly string[];
-  
   impacts: readonly NewsEventImpact[];
-  
   includeHolidays: boolean;
 }
 
@@ -85,7 +78,6 @@ export function resolveEconomicCalendarSyncScope(
     includeHolidays: resolved.includeHolidays,
   };
 }
-
 
 export function isEventInSyncScope(
   event: {

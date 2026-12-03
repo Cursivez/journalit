@@ -1,7 +1,6 @@
 
 const ANCHOR_FRAMES = 3;
 
-
 export function keepReviewItemHeaderInPlaceOnCollapse(
   currentItem: HTMLElement | null
 ): void {
@@ -22,8 +21,6 @@ export function keepReviewItemHeaderInPlaceOnCollapse(
   );
 
   scrollContainer.classList.add('journalit-review-scroll-anchor-disabled');
-  
-  
   const view = scrollContainer.win;
 
   let remainingFrames = ANCHOR_FRAMES;
@@ -57,6 +54,5 @@ function findReviewScrollContainer(item: HTMLElement): HTMLElement | null {
   const scrollContainer = item.closest(
     '.cm-scroller, .markdown-preview-view, .markdown-reading-view'
   );
-  
   return scrollContainer?.instanceOf(HTMLElement) ? scrollContainer : null;
 }

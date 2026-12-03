@@ -1,8 +1,8 @@
-import { Notice } from 'obsidian';
 import type JournalitPlugin from '../../main';
 import { t } from '../../lang/helpers';
 import { JournalitModal } from '../modals/JournalitModal';
-
+import { createDomButton, createDomTextInput } from '../ui/domControls';
+import { notify } from '../../utils/notify';
 
 export class UnplannedSessionModal extends JournalitModal {
   private readonly onSubmit: (reason: string) => void;
@@ -29,32 +29,28 @@ export class UnplannedSessionModal extends JournalitModal {
       text: t('session-mode.unplanned.modal.reason-label'),
       attr: { for: inputId },
     });
-    const input = contentEl.createEl('input', {
-      type: 'text',
-      cls: 'journalit-unplanned-session-modal__input',
-      attr: {
-        id: inputId,
-        placeholder: t('session-mode.unplanned.modal.reason-placeholder'),
-        maxlength: '200',
-      },
+    const input = createDomTextInput(contentEl, {
+      id: inputId,
+      containerCls: 'journalit-unplanned-session-modal__field',
+      placeholder: t('session-mode.unplanned.modal.reason-placeholder'),
+      attr: { maxlength: '200' },
     });
 
     const buttonRow = contentEl.createDiv({ cls: 'journalit-modal-actions' });
-    const cancelButton = buttonRow.createEl('button', {
-      type: 'button',
+    createDomButton(buttonRow, {
       text: t('button.cancel'),
-      cls: 'journalit-button journalit-button--secondary',
+      onClick: () => this.close(),
     });
-    const startButton = buttonRow.createEl('button', {
-      type: 'button',
+    createDomButton(buttonRow, {
       text: t('session-mode.unplanned.start'),
-      cls: 'journalit-button journalit-button--primary',
+      variant: 'primary',
+      onClick: () => submit(),
     });
 
     const submit = () => {
       const reason = input.value.trim();
       if (reason.length === 0) {
-        new Notice(t('session-mode.unplanned.modal.reason-required'));
+        notify(t('session-mode.unplanned.modal.reason-required'));
         input.focus();
         return;
       }
@@ -62,8 +58,6 @@ export class UnplannedSessionModal extends JournalitModal {
       this.close();
     };
 
-    startButton.addEventListener('click', submit);
-    cancelButton.addEventListener('click', () => this.close());
     input.addEventListener('keydown', (event) => {
       if (event.isComposing) return;
       if (event.key === 'Enter') {

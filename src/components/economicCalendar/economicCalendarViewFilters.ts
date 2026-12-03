@@ -1,5 +1,3 @@
-
-
 import type JournalitPlugin from '../../main';
 import {
   ECONOMIC_CALENDAR_IMPACTS,
@@ -18,7 +16,6 @@ export interface EconomicCalendarFilterState {
   currencies: ReadonlySet<string>;
   impacts: ReadonlySet<NewsEventImpact>;
 }
-
 
 export function resolveEconomicCalendarViewFilters(
   settings: EconomicCalendarSettings | undefined,
@@ -49,7 +46,6 @@ export function resolveEconomicCalendarViewFilters(
     ),
   };
 }
-
 
 export async function saveEconomicCalendarViewFilters(
   plugin: JournalitPlugin,

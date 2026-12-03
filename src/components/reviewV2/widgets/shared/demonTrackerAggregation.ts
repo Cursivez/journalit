@@ -1,5 +1,3 @@
-
-
 import type { PartialTradeFrontmatter } from '../../../../types/TradeFrontmatter';
 import type {
   DemonTrackerStopThreshold,
@@ -38,9 +36,7 @@ interface AggregateDemonTrackerInput {
   trackingMethod: DemonTrackerTrackingMethod;
   plugin?: PluginWithTradeSettings;
   mistakesFilter?: string[] | null;
-  
   excludedMistakes?: string[];
-  
   mistakesMatchMode?: FilterMatchMode;
 }
 
@@ -217,8 +213,6 @@ export function aggregateDemonTrackerData({
       const mistakes = Array.isArray(rawMistakes)
         ? normalizeMistakeList(rawMistakes)
         : [];
-      
-      
       if (
         mistakesMatchMode !== 'any' &&
         !matchesSelectedValues(

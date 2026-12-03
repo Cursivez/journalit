@@ -1,6 +1,4 @@
-
-
-import { App, Notice } from 'obsidian';
+import { App } from 'obsidian';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { createRoot, Root } from 'react-dom/client';
 import { Button } from '../ui/Button';
@@ -20,8 +18,9 @@ import { t } from '../../lang/helpers';
 import { openExternalUrl } from '../../utils/externalLinks';
 import { createDefaultBackendIntegrationSettings } from '../../settings/types';
 import { writeClipboardText } from '../../utils/clipboard';
-import { mergeClassNames } from '../../utils/classNames';
 import { JournalitModal } from '../modals/JournalitModal';
+import { IconButton } from '../ui/IconButton';
+import { notify, notifyError } from '../../utils/notify';
 
 interface DeviceFlowSignInModalProps {
   plugin: JournalitPlugin;
@@ -129,7 +128,6 @@ function useDeviceFlowSignInModel({
               setLastErrorDetails(null);
               setFlowStage('save');
 
-              
               try {
                 const { persisted } = await service.storeActivationResult(
                   result.data
@@ -141,15 +139,13 @@ function useDeviceFlowSignInModel({
 
                 if (!persisted) {
                   const message = t('onboarding.activation.error.save');
-                  new Notice(message, 7000);
+                  notifyError(message);
                 }
 
                 setStatus('success');
-                
                 window.dispatchEvent(
                   new CustomEvent('journalit:subscription-changed')
                 );
-                
                 if (successTimerRef.current) {
                   window.clearTimeout(successTimerRef.current);
                 }
@@ -166,7 +162,7 @@ function useDeviceFlowSignInModel({
                 }
 
                 const message = t('onboarding.activation.error.generic');
-                new Notice(message, 7000);
+                notifyError(message);
                 setStatus('error');
                 setErrorMessage(message);
                 setLastErrorDetails(buildErrorDetails('save', message));
@@ -229,7 +225,7 @@ function useDeviceFlowSignInModel({
           const context =
             error instanceof DeviceFlowError ? error.context : undefined;
 
-          new Notice(message, 7000);
+          notifyError(message);
           setRetryIntervalSeconds(null);
           setStatus('error');
           setErrorMessage(message);
@@ -237,7 +233,6 @@ function useDeviceFlowSignInModel({
         }
       };
 
-      
       void poll();
     },
     [buildErrorDetails, onSuccess]
@@ -250,7 +245,6 @@ function useDeviceFlowSignInModel({
     setLastErrorDetails(null);
 
     try {
-      
       if (!plugin.settings.backendIntegration) {
         plugin.settings.backendIntegration =
           createDefaultBackendIntegrationSettings();
@@ -261,7 +255,6 @@ function useDeviceFlowSignInModel({
         plugin.settings.backendIntegration
       );
 
-      
       const flowData = await deviceFlowService.initiateDeviceFlow();
 
       if (!isMountedRef.current) {
@@ -272,7 +265,6 @@ function useDeviceFlowSignInModel({
       setVerificationUri(flowData.verification_uri);
       setStatus('waiting');
 
-      
       startPolling(deviceFlowService, flowData);
     } catch (error) {
       console.error('Failed to initialize device flow:', error);
@@ -285,14 +277,13 @@ function useDeviceFlowSignInModel({
       const context =
         error instanceof DeviceFlowError ? error.context : undefined;
 
-      new Notice(message, 7000);
+      notifyError(message);
       setStatus('error');
       setErrorMessage(message);
       setLastErrorDetails(buildErrorDetails('init', message, context));
     }
   }, [buildErrorDetails, plugin, startPolling]);
 
-  
   useEffect(() => {
     isMountedRef.current = true;
     void initializeDeviceFlow();
@@ -300,23 +291,18 @@ function useDeviceFlowSignInModel({
     return () => {
       isMountedRef.current = false;
 
-      
       if (pollTimerRef.current) {
         window.clearTimeout(pollTimerRef.current);
       }
-      
       if (copyTimerRef.current) {
         window.clearTimeout(copyTimerRef.current);
       }
-      
       if (successTimerRef.current) {
         window.clearTimeout(successTimerRef.current);
       }
-      
       if (copyUrlTimerRef.current) {
         window.clearTimeout(copyUrlTimerRef.current);
       }
-      
       if (reportCopyTimerRef.current) {
         window.clearTimeout(reportCopyTimerRef.current);
       }
@@ -409,7 +395,7 @@ function useDeviceFlowSignInModel({
         }
       }, 2000);
     } catch {
-      new Notice(t('library.error.copy-failed'));
+      notifyError(t('library.error.copy-failed'));
     }
   }, [buildActivationReport]);
 
@@ -417,7 +403,6 @@ function useDeviceFlowSignInModel({
     try {
       await writeClipboardText(deviceCode);
       setCopySuccess(true);
-      
       if (copyTimerRef.current) {
         window.clearTimeout(copyTimerRef.current);
       }
@@ -426,7 +411,7 @@ function useDeviceFlowSignInModel({
         2000
       );
     } catch {
-      new Notice(t('onboarding.activation.notice.copy-code-failed'));
+      notifyError(t('onboarding.activation.notice.copy-code-failed'));
     }
   };
 
@@ -451,14 +436,14 @@ function useDeviceFlowSignInModel({
         error
       );
       setCopyUrlSuccess(false);
-      new Notice(t('library.error.copy-failed'));
+      notifyError(t('library.error.copy-failed'));
     }
   };
 
   const showActivationUrlFallback = (url: string) => {
-    new Notice(
+    notify(
       t('onboarding.activation.notice.popup-blocked-manual', { url }),
-      7000
+      'long'
     );
     void handleCopyActivationUrl(url);
   };
@@ -518,6 +503,13 @@ function DeviceFlowWaiting({ model }: { model: DeviceFlowSignInModel }) {
     return null;
   }
 
+  const copyCodeLabel = copySuccess
+    ? t('onboarding.activation.button.copied')
+    : t('onboarding.activation.button.copy');
+  const copyLinkLabel = copyUrlSuccess
+    ? t('onboarding.activation.button.copied')
+    : t('onboarding.activation.button.copy-link');
+
   return (
     <div className="activation-content">
       <div className="activation-left">
@@ -527,25 +519,16 @@ function DeviceFlowWaiting({ model }: { model: DeviceFlowSignInModel }) {
           </div>
           <div className="device-code-box">
             <div className="device-code">{deviceCode || '----'}</div>
-            <Tooltip
-              content={
-                copySuccess
-                  ? t('onboarding.activation.button.copied')
-                  : t('onboarding.activation.button.copy')
-              }
-              preferredPosition="top"
-            >
-              <button
-                className={mergeClassNames(
-                  'journalit-native-button',
-                  `journalit-icon-button copy-button ${copySuccess ? 'copied' : ''}`
-                )}
+            <Tooltip content={copyCodeLabel} preferredPosition="top">
+              <IconButton
+                ariaLabel={copyCodeLabel}
+                tooltip={false}
+                className="journalit-native-button copy-button"
                 onClick={() => void handleCopyCode()}
                 disabled={!deviceCode}
-                type="button"
               >
                 {copySuccess ? <CheckCircle2 size={18} /> : <Copy size={18} />}
-              </button>
+              </IconButton>
             </Tooltip>
           </div>
         </div>
@@ -581,6 +564,7 @@ function DeviceFlowWaiting({ model }: { model: DeviceFlowSignInModel }) {
           <Button
             variant="primary"
             size="large"
+            wrapLabel
             onClick={() => void handleOpenBrowser()}
             disabled={!deviceCode || status === 'success'}
           >
@@ -600,37 +584,28 @@ function DeviceFlowWaiting({ model }: { model: DeviceFlowSignInModel }) {
             >
               {activationUrlFallback}
             </button>
-            <Tooltip
-              content={
-                copyUrlSuccess
-                  ? t('onboarding.activation.button.copied')
-                  : t('onboarding.activation.button.copy-link')
-              }
-              preferredPosition="top"
-            >
-              <button
-                className={mergeClassNames(
-                  'journalit-native-button',
-                  `journalit-icon-button copy-button onboarding-link-fallback-copy ${copyUrlSuccess ? 'copied' : ''}`
-                )}
+            <Tooltip content={copyLinkLabel} preferredPosition="top">
+              <IconButton
+                ariaLabel={copyLinkLabel}
+                tooltip={false}
+                className="journalit-native-button copy-button onboarding-link-fallback-copy"
                 onClick={() =>
                   void handleCopyActivationUrl(activationUrlFallback)
                 }
-                type="button"
               >
                 {copyUrlSuccess ? (
                   <CheckCircle2 size={18} />
                 ) : (
                   <Copy size={18} />
                 )}
-              </button>
+              </IconButton>
             </Tooltip>
           </div>
         )}
 
         {status === 'waiting' && (
           <div className="activation-waiting">
-            <LoadingSpinner size="small" />
+            <LoadingSpinner size="small" message="" />
             <div className="waiting-text">
               <p>{t('onboarding.activation.waiting.title')}</p>
               <span className="status-hint">
@@ -725,7 +700,6 @@ const DeviceFlowSignInContentBase: React.FC<DeviceFlowSignInModalProps> = ({
 
 const DeviceFlowSignInContent = React.memo(DeviceFlowSignInContentBase);
 
-
 export class DeviceFlowSignInModal extends JournalitModal {
   private plugin: JournalitPlugin;
   private onSuccess: () => void;
@@ -747,6 +721,7 @@ export class DeviceFlowSignInModal extends JournalitModal {
     onCancel: () => void
   ) {
     super(app);
+    this.modalEl.addClass('journalit-modal');
     this.plugin = plugin;
     this.onSuccess = onSuccess;
     this.onCancel = onCancel;
@@ -758,18 +733,11 @@ export class DeviceFlowSignInModal extends JournalitModal {
     const { contentEl } = this;
     contentEl.empty();
     contentEl.addClass('device-activation-modal-container');
-    
     contentEl.addClass('journalit-onboarding-view-container');
 
-    
-
-    
-
-    
     const rootDiv = contentEl.createDiv();
     this.root = createRoot(rootDiv);
 
-    
     this.root.render(
       <DeviceFlowSignInContent
         plugin={this.plugin}
@@ -780,7 +748,6 @@ export class DeviceFlowSignInModal extends JournalitModal {
   }
 
   onClose() {
-    
     if (this.root) {
       this.root.unmount();
       this.root = null;

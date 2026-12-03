@@ -1,5 +1,3 @@
-
-
 import { getWidgetNameByPlacement } from '../../../data/widgetRegistry';
 import { t } from '../../../lang/helpers';
 import { hasMediaFileExtension } from '../../../utils/imageMediaUtils';
@@ -26,12 +24,9 @@ const FRONTMATTER = /^---\r?\n[\s\S]*?\r?\n---(?:\r?\n|$)/;
 const WIDGET_FENCE = /^```journalit-([\w-]+)\s*$/;
 const FENCE = /^(```|~~~)/;
 const HEADING = /^(#{1,6})\s+(.*?)\s*#*\s*$/;
-
 const WIKI_EMBED = /^\s*!\[\[([^\]|#]+)(?:[|#][^\]]*)?\]\]\s*$/;
 const MARKDOWN_EMBED = /^\s*!\[[^\]]*\]\(<?([^)\s>]+)>?(?:\s+"[^"]*")?\)\s*$/;
-
 const REMOTE_OR_INLINE = /^(https?:|data:)/i;
-
 
 function mediaEmbedTarget(line: string): string | null {
   const target =
@@ -46,17 +41,14 @@ function decodePathPart(part: string): string {
   try {
     return decodeURIComponent(part);
   } catch {
-    
     return part;
   }
 }
-
 
 function mediaName(target: string, parts: number): string {
   const segments = target.split(/[?#]/)[0].split('/').filter(Boolean);
   return segments.slice(-parts).map(decodePathPart).join('/') || target;
 }
-
 
 const DEFAULT_SHARED_WIDGETS = new Set([
   'header',
@@ -120,8 +112,6 @@ export function splitReviewNoteBlocks(content: string): ReviewNoteBlock[] {
       continue;
     }
 
-    
-    
     if (FENCE.test(line)) {
       const fence = line.slice(0, 3);
       pending.push(line);
@@ -133,8 +123,6 @@ export function splitReviewNoteBlocks(content: string): ReviewNoteBlock[] {
       continue;
     }
 
-    
-    
     const media = mediaEmbedTarget(line);
     if (media) {
       flush();
@@ -157,8 +145,6 @@ export function splitReviewNoteBlocks(content: string): ReviewNoteBlock[] {
   }
   flush();
 
-  
-  
   const nameCounts = new Map<string, number>();
   for (const block of blocks) {
     if (block.kind === 'media') {
@@ -178,7 +164,6 @@ export function splitReviewNoteBlocks(content: string): ReviewNoteBlock[] {
 export function reviewNoteBlockLabel(block: ReviewNoteBlock): string {
   switch (block.kind) {
     case 'widget':
-      
       return block.widgetType === 'header'
         ? t('widget.header.name')
         : getWidgetNameByPlacement(block.widgetType, block.config);
@@ -201,13 +186,11 @@ export function isSharedByDefault(block: ReviewNoteBlock): boolean {
   );
 }
 
-
 export interface ReviewNoteSection {
   id: string;
   heading: Extract<ReviewNoteBlock, { kind: 'heading' }> | null;
   items: ReviewNoteBlock[];
 }
-
 
 export function groupReviewNoteSections(
   blocks: ReviewNoteBlock[]
@@ -226,9 +209,6 @@ export function groupReviewNoteSections(
   for (const block of blocks) {
     if (block.kind === 'heading' && block.level === topLevel) {
       if (current.heading || current.items.length > 0) sections.push(current);
-      
-      
-      
       const [headingLine, ...rest] = block.markdown.split('\n');
       const text = rest.join('\n').trim();
       current = {
@@ -246,7 +226,6 @@ export function groupReviewNoteSections(
   return sections;
 }
 
-
 export function selectedReviewNoteBlocks(
   sections: ReviewNoteSection[],
   selected: ReadonlySet<string>
@@ -262,7 +241,6 @@ export function selectedReviewNoteBlocks(
       : items;
   });
 }
-
 
 export function reviewNoteSectionItemIds(section: ReviewNoteSection): string[] {
   return section.items.length > 0 || !section.heading

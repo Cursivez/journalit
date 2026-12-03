@@ -11,7 +11,6 @@ type FieldChanges = FieldUpdateInput['fields'];
 type ChangedField =
   ActionSummary<'custom_field.update'>['changed_fields'][number];
 
-
 export async function restoringFieldUpdate(
   previous: CustomFieldDefinition,
   updated: CustomFieldDefinition,
@@ -42,7 +41,6 @@ export async function restoringFieldUpdate(
           fields.validation = validation;
           break;
         }
-        
         case 'placeholder':
           fields.placeholder = previous.placeholder ?? null;
           break;
@@ -64,8 +62,6 @@ export async function restoringFieldUpdate(
       ? { field_id: previous.id, expected_revision: revision, fields }
       : null;
   } catch (error) {
-    
-    
     if (error instanceof ActionPlanError) return null;
     console.warn('[Journalit] Could not capture a custom field change:', error);
     return null;

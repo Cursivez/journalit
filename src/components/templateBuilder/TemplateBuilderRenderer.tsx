@@ -1,5 +1,3 @@
-
-
 import React, {
   useState,
   useMemo,
@@ -20,7 +18,14 @@ import { isLayoutBuilderInsertWidgetWhatsNewEligible } from '../../guides/layout
 import { useCanHover } from './WidgetInsertSlot';
 import { WorkspaceLeaf, ItemView } from 'obsidian';
 import { usePlugin } from '../../hooks/usePlugin';
-import { BuilderSidebar, Selection } from './BuilderSidebar';
+import {
+  BuilderSidebar,
+  type BuilderSidebarProps,
+  type Selection,
+  useBuilderSidebarModel,
+} from './BuilderSidebar';
+import { LayoutPicker } from './LayoutPicker';
+import { useElementBreakpoint } from '../../hooks/useResizeObserver';
 import { TemplateEditor } from './TemplateEditor';
 import { TradeTemplateEditor } from './TradeTemplateEditor';
 import { LibraryTab } from './tabs/LibraryTab';
@@ -33,21 +38,61 @@ import type { TemplateBuilderExternalSelection } from '../../views/TemplateBuild
 interface TemplateBuilderProps {
   leaf: WorkspaceLeaf;
   view: ItemView;
-  
   externalSelection?: TemplateBuilderExternalSelection | null;
 }
+
+const NARROW_LAYOUT_BUILDER_WIDTH = 641;
+
+interface TemplateBuilderShellProps {
+  sidebarProps: BuilderSidebarProps;
+  isNarrow: boolean;
+  shellRef: (element: HTMLDivElement | null) => void;
+  renderContent: (emptyStatePicker: React.ReactNode) => React.ReactNode;
+}
+
+const TemplateBuilderShell: React.FC<TemplateBuilderShellProps> = ({
+  sidebarProps,
+  isNarrow,
+  shellRef,
+  renderContent,
+}) => {
+  const model = useBuilderSidebarModel(sidebarProps);
+
+  return (
+    <div className="template-builder-shell" ref={shellRef}>
+      {!isNarrow && <BuilderSidebar model={model} />}
+
+      <div className="template-builder-main">
+        {isNarrow && sidebarProps.selection && (
+          <div className="template-builder-picker-bar">
+            <LayoutPicker model={model} ownsGuideTargets />
+          </div>
+        )}
+        <div className="template-builder-main-content">
+          {renderContent(
+            <LayoutPicker
+              model={model}
+              ownsGuideTargets={isNarrow}
+              className="template-builder-layout-picker--empty"
+            />
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};
 
 const TemplateBuilderRenderer: React.FC<TemplateBuilderProps> = ({
   externalSelection = null,
 }: TemplateBuilderProps) => {
-  
   const plugin = usePlugin();
   const [selection, setSelection] = useState<Selection | null>(null);
   const [refreshKey, setRefreshKey] = useState(0);
+  const [shellElement, setShellElement] = useState<HTMLDivElement | null>(null);
+  const shellRef = useMemo(() => ({ current: shellElement }), [shellElement]);
+  const isNarrow =
+    useElementBreakpoint(shellRef, [NARROW_LAYOUT_BUILDER_WIDTH]) === 1;
 
-  
-  
-  
   const [isLayoutEditable, setIsLayoutEditable] = useState(false);
   const canHover = useCanHover();
   const isInsertWidgetWhatsNewEligible =
@@ -69,27 +114,22 @@ const TemplateBuilderRenderer: React.FC<TemplateBuilderProps> = ({
     baseGuideId: LAYOUT_BUILDER_MAIN_GUIDE_ID,
     contextualGuides,
   });
-  
   const templateService = useMemo(() => {
     if (!plugin) return null;
     return new ReviewTemplateService(plugin);
   }, [plugin]);
 
-  
   const tradeTemplateService = useMemo(() => {
     if (!plugin) return null;
     return new TradeTemplateService(plugin);
   }, [plugin]);
 
-  
   const isDirtyRef = useRef(false);
 
-  
   const handleDirtyStateChange = useCallback((isDirty: boolean) => {
     isDirtyRef.current = isDirty;
   }, []);
 
-  
   const isSameSelection = useCallback(
     (a: Selection | null, b: Selection | null): boolean => {
       if (a === null && b === null) return true;
@@ -101,19 +141,12 @@ const TemplateBuilderRenderer: React.FC<TemplateBuilderProps> = ({
     []
   );
 
-  
-  
-  
   const handleSelectionChange = useCallback(
     async (newSelection: Selection | null): Promise<boolean> => {
-      
       if (isSameSelection(selection, newSelection)) {
         return true;
       }
 
-      
-      
-      
       if (selection && isDirtyRef.current && plugin) {
         const shouldDiscard = await showUnsavedChangesModal(plugin.app);
         if (shouldDiscard) {
@@ -129,9 +162,6 @@ const TemplateBuilderRenderer: React.FC<TemplateBuilderProps> = ({
     [selection, plugin, isSameSelection]
   );
 
-  
-  
-  
   const appliedExternalRequestRef = useRef<number | null>(null);
   useEffect(() => {
     if (externalSelection === null) return;
@@ -142,7 +172,6 @@ const TemplateBuilderRenderer: React.FC<TemplateBuilderProps> = ({
     void handleSelectionChange(externalSelection.selection);
   }, [externalSelection, handleSelectionChange]);
 
-  
   const handleTemplatesChange = useCallback(() => {
     if (templateService) {
       templateService.reload();
@@ -150,14 +179,9 @@ const TemplateBuilderRenderer: React.FC<TemplateBuilderProps> = ({
     if (tradeTemplateService) {
       tradeTemplateService.reload();
     }
-    
     setRefreshKey((k) => k + 1);
   }, [templateService, tradeTemplateService]);
 
-  
-  
-  
-  
   const currentGuideStepId = useGuideCurrentStepId();
   const guideCreatedLayoutRef = useRef<{
     created: Selection;
@@ -194,15 +218,12 @@ const TemplateBuilderRenderer: React.FC<TemplateBuilderProps> = ({
         setSelection(made.source);
         return;
       }
-      
-      
       await handleSelectionChange(made.source);
     },
     [handleSelectionChange, handleTemplatesChange, templateService]
   );
   useGuideBackHandler(handleGuideBack);
 
-  
   if (!plugin || !templateService || !tradeTemplateService) {
     return (
       <div className="template-builder-loading">
@@ -211,8 +232,18 @@ const TemplateBuilderRenderer: React.FC<TemplateBuilderProps> = ({
     );
   }
 
-  
-  const getContent = () => {
+  const sidebarProps: BuilderSidebarProps = {
+    plugin,
+    templateService,
+    tradeTemplateService,
+    selection,
+    onSelectionChange: handleSelectionChange,
+    onTemplatesChange: () => void handleTemplatesChange(),
+    refreshKey,
+    onLayoutCreated: handleLayoutCreated,
+  };
+
+  const getContent = (emptyStatePicker: React.ReactNode) => {
     if (!selection) {
       return (
         <div className="template-builder-empty">
@@ -233,8 +264,9 @@ const TemplateBuilderRenderer: React.FC<TemplateBuilderProps> = ({
             {t('template.builder.select-template')}
           </div>
           <div className="template-builder-empty-subtitle">
-            {t('template.builder.create-from-sidebar')}
+            {t('template.builder.empty-subtitle')}
           </div>
+          {emptyStatePicker}
         </div>
       );
     }
@@ -247,6 +279,7 @@ const TemplateBuilderRenderer: React.FC<TemplateBuilderProps> = ({
           templateId={selection.id}
           onTemplateChange={handleTemplatesChange}
           onDirtyStateChange={handleDirtyStateChange}
+          openInEditor={selection.openInEditor === true}
         />
       );
     }
@@ -294,27 +327,13 @@ const TemplateBuilderRenderer: React.FC<TemplateBuilderProps> = ({
   };
 
   return (
-    <div className="template-builder-shell">
-      
-      <BuilderSidebar
-        plugin={plugin}
-        templateService={templateService}
-        tradeTemplateService={tradeTemplateService}
-        selection={selection}
-        onSelectionChange={handleSelectionChange}
-        onTemplatesChange={() => void handleTemplatesChange()}
-        refreshKey={refreshKey}
-        onLayoutCreated={handleLayoutCreated}
-      />
-
-      
-      <div className="template-builder-main">
-        
-        <div className="template-builder-main-content">{getContent()}</div>
-      </div>
-    </div>
+    <TemplateBuilderShell
+      sidebarProps={sidebarProps}
+      isNarrow={isNarrow}
+      shellRef={setShellElement}
+      renderContent={getContent}
+    />
   );
 };
-
 
 export default React.memo(TemplateBuilderRenderer);

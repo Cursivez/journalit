@@ -1,33 +1,20 @@
-
-
 import React, { useEffect, useRef } from 'react';
 
 export interface RadioOption<T = string> {
-  
   value: T;
-  
   label: string;
-  
   description?: string;
-  
   badge?: string;
-  
   icon?: React.ReactNode;
 }
 
 interface RadioOptionGroupProps<T = string> {
-  
   options: RadioOption<T>[];
-  
   selectedValue?: T;
-  
   onSelect: (value: T) => void;
-  
   className?: string;
-  
   variant?: 'default' | 'goal';
 }
-
 
 export const RadioOptionGroup = <T extends string = string>({
   options,

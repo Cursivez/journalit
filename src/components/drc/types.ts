@@ -1,12 +1,8 @@
-
-
 import type { StopLossTarget } from '../../services/trade/core/StopLossTargets';
-
 interface ForecastTimeframeSection {
   notes: string;
   images?: string[];
 }
-
 
 interface ForecastData {
   daily: ForecastTimeframeSection;
@@ -17,7 +13,6 @@ interface ForecastData {
   bias: string;
   levels?: string;
   keyLevels?: KeyLevels;
-  
   [key: string]:
     | ForecastTimeframeSection
     | Record<string, ForecastTimeframeSection>
@@ -26,12 +21,10 @@ interface ForecastData {
     | undefined;
 }
 
-
 export interface KeyLevel {
   price: string;
   importance: 'High' | 'Medium' | 'Low' | null;
 }
-
 
 export interface KeyLevels {
   support: KeyLevel[];
@@ -40,43 +33,33 @@ export interface KeyLevels {
 
 export interface DRCFrontmatter {
   type: 'drc';
-  date: string; 
+  date: string;
 
-  
-  preTradeChecklist: Record<string, boolean>; 
-  
+  preTradeChecklist: Record<string, boolean>;
   forecast?: ForecastData;
 
   youtubeLink?: string;
 
-  
-  dailyGoalStatus?: Record<string, boolean>; 
+  dailyGoalStatus?: Record<string, boolean>;
 
-  
-  mentalGrade: string; 
-  technicalGrade: string; 
+  mentalGrade: string;
+  technicalGrade: string;
 
-  
-  tradeRatings: Record<string, string>; 
+  tradeRatings: Record<string, string>;
 
-  
-  reviewQuestions: Record<string, string>; 
+  reviewQuestions: Record<string, string>;
 
-  
   dailyGoals: string[];
 
-  
   sessionMistakes?: string[];
 
-  
   endOfDayReview?: {
     images?: string[];
-    timestamp?: string; 
-    reviewed?: boolean; 
-    reviewedAt?: string; 
+    timestamp?: string;
+    reviewed?: boolean;
+    reviewedAt?: string;
   };
 }
-
 
 export interface Trade {
   id: string;
@@ -89,61 +72,49 @@ export interface Trade {
   entryTime: Date;
   exitTime?: Date;
 
-  
   path?: string;
-  ticker?: string; 
-  side?: string; 
-  setup?: string[] | string; 
-  tags?: string[]; 
-  images?: string[]; 
-  assetType?: string; 
-  optionType?: string; 
-  account?: string | string[]; 
+  ticker?: string;
+  side?: string;
+  setup?: string[] | string;
+  tags?: string[];
+  images?: string[];
+  assetType?: string;
+  optionType?: string;
+  account?: string | string[];
 
-  tradeStatus?: string; 
-  useDirectPnLInput?: boolean; 
+  tradeStatus?: string;
+  useDirectPnLInput?: boolean;
   exits?: Array<{
     time?: Date | string | null;
     price?: number | null;
     size?: number | null;
-  }>; 
+  }>;
   entries?: Array<{
     time?: Date | string | null;
     price?: number | null;
     size?: number | null;
-  }>; 
+  }>;
 
-  
   _originalPnlWasNull?: boolean;
 
-  
   backendTradeId?: number;
 
-  
   isMissedTrade?: boolean;
 
-  
   isBacktestTrade?: boolean;
 
-  
   commission?: number;
 
-  
   swap?: number;
 
-  
   fees?: number;
 
-  
   stopLosses?: StopLossTarget[];
 
-  
   riskAmount?: number;
 
-  
   rMultiple?: number;
 
-  
   breakEvenAccountCurrentBalanceTotal?: number;
 }
 

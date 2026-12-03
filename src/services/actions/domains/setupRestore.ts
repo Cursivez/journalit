@@ -10,7 +10,6 @@ type SetupUpdateInput = ActionInput<'setup.update'>;
 type UpdateFields = SetupUpdateInput['fields'];
 type ChangedField = ActionSummary<'setup.update'>['changed_fields'][number];
 
-
 async function previousFields(
   previous: Setup,
   changed: readonly ChangedField[],
@@ -25,7 +24,6 @@ async function previousFields(
       case 'status':
         fields.status = previous.status;
         break;
-      
       case 'direction':
         fields.direction = previous.direction ?? null;
         break;
@@ -48,7 +46,6 @@ async function previousFields(
         fields.playbook = previous.playbookMarkdown;
         break;
       case 'rules':
-        
         fields.rule_groups = previous.ruleGroups.map((group) => ({
           id: group.id,
           name: group.name,
@@ -70,7 +67,6 @@ async function previousFields(
   }
   return fields;
 }
-
 
 export async function restoringSetupUpdate(
   capture: {
@@ -100,8 +96,6 @@ export async function restoringSetupUpdate(
         }
       : null;
   } catch (error) {
-    
-    
     if (!(error instanceof ActionPlanError) && !signal.aborted) {
       console.warn('[Journalit] Could not capture a setup change:', error);
     }

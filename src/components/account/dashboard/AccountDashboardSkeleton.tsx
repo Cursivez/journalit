@@ -1,5 +1,3 @@
-
-
 import React, { memo, useLayoutEffect } from 'react';
 import { SkeletonText } from '../../shared/SkeletonText';
 import { SkeletonCircle } from '../../shared/SkeletonCircle';
@@ -21,7 +19,6 @@ export const AccountDashboardSkeleton = memo(() => {
       <span className="journalit-skeleton-screenreader-status">
         {t('common.loading')}
       </span>
-      
       <div className="account-dashboard-skeleton-header">
         <div className="account-dashboard-skeleton-header-copy">
           <SkeletonText width="200px" height="28px" />
@@ -33,12 +30,10 @@ export const AccountDashboardSkeleton = memo(() => {
         </div>
       </div>
 
-      
       <div className="account-dashboard-skeleton-aum">
         <DashboardWidgetSkeleton type="chart" announceLoading={false} />
       </div>
 
-      
       <div className="account-dashboard-skeleton-metrics">
         {Array.from({ length: 4 }).map((_, idx) => (
           <div key={idx} className="skeleton-metric-card">
@@ -48,12 +43,10 @@ export const AccountDashboardSkeleton = memo(() => {
         ))}
       </div>
 
-      
       <div className="account-dashboard-skeleton-weights">
         <DashboardWidgetSkeleton type="chart" announceLoading={false} />
       </div>
 
-      
       <div className="account-dashboard-skeleton-sections">
         <SkeletonText width="120px" height="18px" />
         <div className="skeleton-account-cards">

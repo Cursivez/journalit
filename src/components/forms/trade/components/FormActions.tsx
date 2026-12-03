@@ -16,6 +16,7 @@ interface FormActionsProps {
   hasEntryTime: boolean;
   disabledReason?: string;
   footerSummary?: React.ReactNode;
+  subject?: 'trade' | 'plan';
 }
 
 export const FormActions: React.FC<FormActionsProps> = ({
@@ -28,9 +29,15 @@ export const FormActions: React.FC<FormActionsProps> = ({
   hasEntryTime,
   disabledReason,
   footerSummary,
+  subject = 'trade',
 }) => {
   
   const getSubmitButtonText = () => {
+    if (subject === 'plan') {
+      return isEditMode
+        ? t('planned-trade.button.update')
+        : t('planned-trade.button.add');
+    }
     if (isEditMode) {
       return t('button.update-trade');
     } else if (hasEntryTime) {

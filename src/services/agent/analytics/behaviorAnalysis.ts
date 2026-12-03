@@ -1,26 +1,19 @@
-
-
 export type BehaviorOutcomeKind = 'win' | 'loss' | 'breakeven';
 
 export interface BehaviorTrade {
-  
   key: string;
   entryTime: Date;
-  
   exitTime: Date | null;
-  
   tradingDay: string;
-  
   entryHour: number;
   pnl: number;
   outcome: BehaviorOutcomeKind;
-  
   quantity?: number;
   ticker: string;
-  
   mistakes: readonly string[];
   setups: ReadonlyArray<{ key: string; label: string }>;
   reviewed: boolean;
+  reviewSkipped: boolean;
 }
 
 interface BehaviorOutcome {
@@ -60,7 +53,6 @@ const MAX_MISTAKE_ROWS = 100;
 
 const compareText = (left: string, right: string): number =>
   left < right ? -1 : left > right ? 1 : 0;
-
 
 function summarizeOutcomes(trades: readonly BehaviorTrade[]): BehaviorOutcome {
   let wins = 0;
@@ -116,7 +108,6 @@ interface MistakeTally {
   trades: BehaviorTrade[];
 }
 
-
 function tallyMistakes(trades: readonly BehaviorTrade[]): MistakeTally[] {
   const byMistake = new Map<string, BehaviorTrade[]>();
   for (const trade of trades) {
@@ -146,19 +137,18 @@ export function computeMistakeCost(
     .slice(0, MAX_MISTAKE_ROWS);
   return {
     clean: summarizeOutcomes(clean),
-    clean_unreviewed_count: clean.filter((trade) => !trade.reviewed).length,
+    clean_unreviewed_count: clean.filter(
+      (trade) => !trade.reviewed && !trade.reviewSkipped
+    ).length,
     with_mistakes: summarizeOutcomes(withMistakes),
     mistakes,
   };
 }
 
 export interface PrecedingLossContext {
-  
   precedingLosses: number;
-  
   minutesSincePreviousExit: number | null;
 }
-
 
 export function computePrecedingLosses(
   trades: readonly BehaviorTrade[]
@@ -196,7 +186,6 @@ export function computePrecedingLosses(
   }
   return result;
 }
-
 
 export function computeSizeRatios(
   trades: readonly BehaviorTrade[]
@@ -250,7 +239,6 @@ export function computeTilt(trades: readonly BehaviorTrade[]): TiltRow[] {
     };
   });
 }
-
 
 function computeTradeNumbers(
   trades: readonly BehaviorTrade[]
@@ -332,7 +320,6 @@ export interface TiltSignal {
   baseline_win_rate: number | null;
 }
 
-
 export function computeTiltSignal(
   trades: readonly BehaviorTrade[],
   afterLosses: number
@@ -366,7 +353,6 @@ export interface EdgePick<Key> {
   best: EdgeGroup<Key> | null;
   worst: EdgeGroup<Key> | null;
 }
-
 
 export function pickEdge<Key>(
   groups: ReadonlyMap<Key, readonly BehaviorTrade[]>,

@@ -1,5 +1,3 @@
-
-
 import React, { useId } from 'react';
 import { useMenuDisclosure } from '../../../../hooks/useMenuDisclosure';
 import { t } from '../../../../lang/helpers';
@@ -14,7 +12,6 @@ import {
   type PropChallengeManualAction,
   type PropChallengeMenuAction,
 } from './PropChallengeActionsMenu';
-
 
 export const PhaseSelector: React.FC<{
   challenge: PropChallengeConfig;
@@ -108,7 +105,6 @@ export const PropChallengePhaseNav: React.FC<{
     | PropChallengePhaseEvaluationStatus;
   actions: readonly PropChallengeMenuAction[];
   onAction: (action: PropChallengeManualAction) => void;
-  
   upsell?: React.ReactNode;
 }> = ({
   challenge,
@@ -147,7 +143,6 @@ export const PropChallengePhaseNav: React.FC<{
             })}
           </span>
         ) : null}
-        
         {upsell}
         <PropChallengeActionsMenu actions={actions} onSelect={onAction} />
       </div>

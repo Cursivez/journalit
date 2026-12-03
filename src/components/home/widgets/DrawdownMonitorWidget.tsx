@@ -1,5 +1,3 @@
-
-
 import React, { memo, useMemo, useCallback } from 'react';
 import { Shield } from '../../shared/icons/ObsidianIcon';
 import JournalitPlugin from '../../../main';
@@ -19,17 +17,14 @@ interface DrawdownMonitorWidgetProps {
 
 type DrawdownStatus = 'safe' | 'caution' | 'warning';
 
-
-const WARNING_THRESHOLD = 50; 
-const CAUTION_THRESHOLD = 30; 
-
+const WARNING_THRESHOLD = 50;
+const CAUTION_THRESHOLD = 30;
 
 function getDrawdownStatus(percent: number): DrawdownStatus {
   if (percent >= WARNING_THRESHOLD) return 'warning';
   if (percent >= CAUTION_THRESHOLD) return 'caution';
   return 'safe';
 }
-
 
 function getStatusColor(status: DrawdownStatus): string {
   switch (status) {
@@ -42,9 +37,6 @@ function getStatusColor(status: DrawdownStatus): string {
   }
 }
 
-
-
-
 const DrawdownMonitorWidgetComponent: React.FC<DrawdownMonitorWidgetProps> = ({
   plugin,
   instanceId = 'drawdownMonitor',
@@ -54,7 +46,6 @@ const DrawdownMonitorWidgetComponent: React.FC<DrawdownMonitorWidgetProps> = ({
   const { accounts, challengeProgress, isLoading, error } =
     useHomeAccountsState();
 
-  
   const handleAccountClick = useCallback(
     (accountName: string) => {
       void plugin.viewManager.openAccountPageView(accountName);
@@ -62,17 +53,11 @@ const DrawdownMonitorWidgetComponent: React.FC<DrawdownMonitorWidgetProps> = ({
     [plugin]
   );
 
-  
-  
   const drawdownItems = useMemo(() => {
     const accountInfos: AccountProgressListItem<DrawdownStatus>[] = [];
     for (const acc of accounts) {
       const accountName = acc.accountName || acc.name || 'Unknown';
-      
-      
       if (acc.accountType?.toLowerCase() === 'archived') continue;
-      
-      
       let drawdown: { percent: number; remaining: number } | undefined;
       if (acc.propChallenge) {
         drawdown = challengeProgress?.get(acc.name)?.drawdown;
@@ -80,7 +65,6 @@ const DrawdownMonitorWidgetComponent: React.FC<DrawdownMonitorWidgetProps> = ({
         acc.drawdownType !== DrawdownType.NONE &&
         acc.drawdownAmount > 0
       ) {
-        
         const percent = calculateDrawdownPercent(acc);
         drawdown = {
           percent,
@@ -93,8 +77,7 @@ const DrawdownMonitorWidgetComponent: React.FC<DrawdownMonitorWidgetProps> = ({
       if (!drawdown) continue;
       accountInfos.push({
         name: accountName,
-        accountName, 
-        
+        accountName,
         ...(acc.propChallenge ? { currencyCode: acc.currency } : {}),
         percent: drawdown.percent,
         remaining: drawdown.remaining,

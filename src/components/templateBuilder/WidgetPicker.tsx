@@ -1,5 +1,3 @@
-
-
 import React, {
   useState,
   useEffect,
@@ -12,6 +10,7 @@ import React, {
 import { createPortal } from 'react-dom';
 import { ChevronDown, Check, Search, X } from '../shared/icons/ObsidianIcon';
 import { t } from '../../lang/helpers';
+import { Input } from '../core/Input';
 import { cssVars } from '../../styles/inlineStylePolicy';
 import type { ReviewTemplateType } from '../../types/reviewV2';
 import {
@@ -33,6 +32,7 @@ import {
   LAYOUT_BUILDER_WIDGET_SELECTED_ACTION_ID,
 } from '../../guides/layoutBuilderGuideIds';
 import { OPEN_FULLSCREEN_PORTAL_SELECTORS } from '../image/fullscreenPortalPresence';
+import { IconButton } from '../ui/IconButton';
 
 const COMPETING_ESCAPE_SURFACE_SELECTOR = [
   ...OPEN_FULLSCREEN_PORTAL_SELECTORS,
@@ -49,17 +49,12 @@ const COMPETING_ESCAPE_SURFACE_SELECTOR = [
 ].join(', ');
 
 interface WidgetPickerProps {
-  
   value: string;
-  
   valueConfig?: Record<string, unknown>;
   templateType: ReviewTemplateType;
-  
   onChange: (widget: WidgetDefinition) => void;
   placeholder?: string;
-  
   autoOpen?: boolean;
-  
   onCancel?: () => void;
 }
 
@@ -77,7 +72,6 @@ const widgetMatchesQuery = (
 const flattenGroupedWidgets = (
   grouped: ReturnType<typeof getWidgetsByCategory>
 ): WidgetDefinition[] => Array.from(grouped.values()).flat();
-
 
 const getInitialFocusedIndexFor = (
   candidateWidgets: WidgetDefinition[],
@@ -104,8 +98,6 @@ export const WidgetPicker: React.FC<WidgetPickerProps> = React.memo(
     autoOpen = false,
     onCancel,
   }) => {
-    
-    
     const [isOpen, setIsOpen] = useState(autoOpen);
     const [searchQuery, setSearchQuery] = useState('');
     const [dropdownPosition, setDropdownPosition] = useState({
@@ -132,7 +124,6 @@ export const WidgetPicker: React.FC<WidgetPickerProps> = React.memo(
     const searchLabelId = `${listboxId}-search-label`;
     const listboxLabelId = `${listboxId}-label`;
 
-    
     const widgets = useMemo(
       () => getWidgetsForTemplate(templateType),
       [templateType]
@@ -162,20 +153,17 @@ export const WidgetPicker: React.FC<WidgetPickerProps> = React.memo(
       );
     }, [allGroupedWidgets, searchQuery, widgets]);
 
-    
     const flatWidgets = useMemo(
       () => flattenGroupedWidgets(groupedWidgets),
       [groupedWidgets]
     );
 
-    
     const isWidgetSelected = useCallback(
       (widget: WidgetDefinition): boolean =>
         widgetMatchesPlacement(widget, value, valueConfig),
       [value, valueConfig]
     );
 
-    
     const selectedWidget = useMemo(() => {
       return widgets.find((widget) => isWidgetSelected(widget));
     }, [isWidgetSelected, widgets]);
@@ -223,7 +211,6 @@ export const WidgetPicker: React.FC<WidgetPickerProps> = React.memo(
       }
     }, [isOpen]);
 
-    
     useEffect(() => {
       if (isOpen && focusedIndex >= 0 && itemRefs.current[focusedIndex]) {
         itemRefs.current[focusedIndex]?.scrollIntoView({
@@ -281,7 +268,6 @@ export const WidgetPicker: React.FC<WidgetPickerProps> = React.memo(
       };
     }, [isOpen, updateDropdownPosition]);
 
-    
     const onDocumentMouseDown = useEffectEvent((event: MouseEvent) => {
       const target = event.target;
       if (
@@ -381,7 +367,6 @@ export const WidgetPicker: React.FC<WidgetPickerProps> = React.memo(
       handleGlobalKeyDownRef.current = handleGlobalKeyDown;
     }, [handleGlobalKeyDown]);
 
-    
     useEffect(() => {
       if (!isOpen) return;
 
@@ -405,8 +390,7 @@ export const WidgetPicker: React.FC<WidgetPickerProps> = React.memo(
     );
 
     const handleSearchChange = useCallback(
-      (event: React.ChangeEvent<HTMLInputElement>) => {
-        const nextQuery = event.target.value;
+      (nextQuery: string) => {
         const normalizedQuery = nextQuery.trim().toLocaleLowerCase();
         setSearchQuery(nextQuery);
         setFocusedIndex(
@@ -477,7 +461,6 @@ export const WidgetPicker: React.FC<WidgetPickerProps> = React.memo(
       selectedWidget?.name || (value ? getWidgetName(value) : placeholder);
     const triggerClasses = `widget-picker-trigger${!value ? ' widget-picker-trigger--placeholder' : ''}`;
 
-    
     let flatIndex = 0;
 
     return (
@@ -499,9 +482,11 @@ export const WidgetPicker: React.FC<WidgetPickerProps> = React.memo(
               className="widget-picker-search-icon"
               aria-hidden="true"
             />
-            <input
+            <Input
               ref={searchInputRef}
               type="search"
+              size="sm"
+              containerClassName="widget-picker-search-field"
               className="widget-picker-search-input"
               placeholder={t('widget.picker.search-placeholder')}
               aria-labelledby={searchLabelId}
@@ -518,17 +503,15 @@ export const WidgetPicker: React.FC<WidgetPickerProps> = React.memo(
               onChange={handleSearchChange}
             />
             {searchQuery && (
-              <button
+              <IconButton
+                ariaLabel={t('widget.picker.clear-search')}
+                tooltip={false}
                 ref={clearButtonRef}
-                type="button"
-                className="journalit-widget-picker-search-clear widget-picker-search-clear journalit-icon-button"
+                className="journalit-widget-picker-search-clear widget-picker-search-clear"
                 onClick={handleClearSearch}
               >
                 <X size={13} aria-hidden="true" />
-                <span className="journalit-widget-picker-sr-only">
-                  {t('widget.picker.clear-search')}
-                </span>
-              </button>
+              </IconButton>
             )}
           </div>
         ) : (
@@ -595,7 +578,6 @@ export const WidgetPicker: React.FC<WidgetPickerProps> = React.memo(
                             const currentIndex = flatIndex++;
                             const isFocused = currentIndex === focusedIndex;
                             const isSelected = isWidgetSelected(widget);
-                            
                             const widgetKey = widget.defaultConfig
                               ? `${widget.type}-${JSON.stringify(widget.defaultConfig)}`
                               : widget.type;

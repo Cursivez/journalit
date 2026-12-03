@@ -1,5 +1,3 @@
-
-
 import React, { memo, useLayoutEffect } from 'react';
 import { SkeletonBox } from '../../../shared/SkeletonBox';
 import { ChartSkeleton } from '../../../shared/ChartSkeleton';
@@ -48,13 +46,11 @@ const DashboardWidgetSkeletonBody: React.FC<{
     case 'table':
       return (
         <div className="dashboard-widget-skeleton-table">
-          
           <div className="skeleton-table-header">
             {['first', 'second', 'third', 'fourth'].map((key) => (
               <SkeletonBox key={key} width="60px" height="14px" />
             ))}
           </div>
-          
           {['first', 'second', 'third', 'fourth', 'fifth'].map((rowKey) => (
             <div key={rowKey} className="skeleton-table-row">
               {['first', 'second', 'third', 'fourth'].map((cellKey) => (
@@ -69,7 +65,6 @@ const DashboardWidgetSkeletonBody: React.FC<{
       return (
         <div className="dashboard-widget-skeleton-calendar">
           <div className="skeleton-calendar-grid">
-            
             {Array.from({ length: 35 }).map((_, idx) => (
               <SkeletonBox
                 key={idx}

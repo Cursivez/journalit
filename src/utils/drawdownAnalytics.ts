@@ -266,7 +266,6 @@ export const isNonAccountFilterActive = (
   );
 };
 
-
 const addTradeAccountLookupKeys = (
   trade: DrawdownCapitalBasisResolvableTrade,
   keys: Set<string>
@@ -299,7 +298,6 @@ type DrawdownCapitalAccountMetadataByKey = Map<
   string,
   { canonicalKey: string; metadata: DrawdownCapitalBasisAccountMetadata }
 >;
-
 
 const collectDrawdownCapitalAccounts = (
   trades: DrawdownCapitalBasisResolvableTrade[],
@@ -360,7 +358,6 @@ const collectDrawdownCapitalAccounts = (
 
   return accountKeys.size > 0 ? { accountKeys, metadataByLookupKey } : null;
 };
-
 
 export const drawdownCapitalBasisNeedsComputedCapital = (
   trades: DrawdownCapitalBasisResolvableTrade[],
@@ -896,7 +893,6 @@ const buildSummary = <TTrade extends DrawdownAnalyzableTrade>(
   };
 };
 
-
 function getRealizedTradeTimestamp(
   trade: DrawdownAnalyzableTrade
 ): Date | null {
@@ -987,9 +983,6 @@ export const analyzeDrawdown = <TTrade extends DrawdownAnalyzableTrade>(
   let peakCumulativeRealizedPnl = 0;
   let peakBasisValue = getBasisValue(capitalBasis, 0);
   let cumulativeR = 0;
-  
-  
-  
   let peakCumulativeR = 0;
   let maxDrawdownAmount = 0;
   let maxDrawdownPercent: number | null = null;

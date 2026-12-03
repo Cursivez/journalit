@@ -1,4 +1,5 @@
 import type { AgentEntityIdentityService } from '../../agent/identity/AgentEntityIdentityService';
+import type { WireReviewAnswers } from './tradeReviewAnswerPlan';
 import type { TradeData } from '../../trade/TradeService';
 import { normalizeOptionKey } from '../../../utils/stringNormalization';
 import { replaceUserOwnedTradeNotes } from '../../trade/core/TradeNoteDocumentCodec';
@@ -31,12 +32,9 @@ import {
 } from './tradeUpdateChanges';
 import { exchangeKey } from './tradeDetailFields';
 
-
-
 type WireCustomFieldChange = NonNullable<
   TradeUpdateInput['custom_fields']
 >[number];
-
 
 function isWireCustomFieldValue(
   value: unknown
@@ -49,7 +47,6 @@ function isWireCustomFieldValue(
   );
 }
 
-
 function unsetAsNull(value: unknown): unknown {
   return value === undefined ||
     value === null ||
@@ -59,7 +56,6 @@ function unsetAsNull(value: unknown): unknown {
     ? null
     : value;
 }
-
 
 function setCustomFields(data: TradeData): string {
   const values = data.customFields ?? {};
@@ -71,11 +67,9 @@ function setCustomFields(data: TradeData): string {
   );
 }
 
-
 function labelSet(labels: readonly string[] | undefined): string {
   return JSON.stringify([...(labels ?? [])].sort());
 }
-
 
 const RESTORED_FIELDS = [
   'setup',
@@ -116,7 +110,6 @@ const RESTORED_FIELDS = [
   'exitReason',
 ] as const satisfies readonly (keyof TradeData)[];
 
-
 function sameRestorableFields(left: TradeData, right: TradeData): boolean {
   return (
     RESTORED_FIELDS.every(
@@ -143,12 +136,12 @@ function lowerCase(label: string): string {
   return label.toLowerCase();
 }
 
+const MAX_REVIEW_ANSWER = 10_000;
 
 interface NotesCapture {
   readonly previous: string;
   readonly written: string;
 }
-
 
 function restoresJournal(
   journal: JournalChanges,
@@ -159,14 +152,17 @@ function restoresJournal(
   const thesis =
     journal.thesis !== undefined ? journal.thesis : thesisValue(written);
   const reviewed = journal.reviewed ?? written.reviewed === true;
-  
   const reviewedAt =
     journal.reviewed === false ? null : unsetAsNull(written.reviewedAt);
   const rating =
     journal.rating !== undefined ? journal.rating : ratingValue(written);
+  const reviewSkipped = reviewed
+    ? false
+    : (journal.review_skipped ?? written.reviewSkipped === true);
   if (
     thesis !== thesisValue(previous) ||
     reviewed !== (previous.reviewed === true) ||
+    reviewSkipped !== (previous.reviewSkipped === true) ||
     reviewedAt !== unsetAsNull(previous.reviewedAt) ||
     rating !== ratingValue(previous)
   ) {
@@ -183,7 +179,6 @@ interface TradeRestoreDependencies {
     AgentEntityIdentityService,
     'getOrCreateAccountId' | 'getOrCreateSetupIds'
   >;
-  
   resolveChanges(input: TradeUpdateInput): TradeChanges;
   resolveEntities(
     changes: TradeChanges,
@@ -192,7 +187,6 @@ interface TradeRestoreDependencies {
   context: TradeChangeContext;
 }
 
-
 export async function captureRestore(
   deps: TradeRestoreDependencies,
   capture: {
@@ -200,8 +194,8 @@ export async function captureRestore(
     requested: TradeChanges;
     previous: TradeData;
     written: TradeData;
-    
     notes?: NotesCapture;
+    reviewAnswers?: WireReviewAnswers;
     signal: AbortSignal;
   }
 ): Promise<TradeUpdateInput | null> {
@@ -214,7 +208,8 @@ export async function captureRestore(
       requested,
       previous,
       written,
-      notes
+      notes,
+      capture.reviewAnswers
     );
     if (!input) return null;
     const changes = deps.resolveChanges(input);
@@ -229,7 +224,6 @@ export async function captureRestore(
       ? input
       : null;
   } catch (error) {
-    
     if (!(error instanceof ActionPlanError) && !signal.aborted) {
       console.warn('[Journalit] Could not capture a trade change:', error);
     }
@@ -237,14 +231,14 @@ export async function captureRestore(
   }
 }
 
-
 async function restoringInput(
   deps: TradeRestoreDependencies,
   tradeId: string,
   requested: TradeChanges,
   previous: TradeData,
   written: TradeData,
-  notes: NotesCapture | undefined
+  notes: NotesCapture | undefined,
+  reviewAnswers: WireReviewAnswers | undefined
 ): Promise<TradeUpdateInput | null> {
   const set: FieldChanges = {};
   const { journal } = requested;
@@ -260,9 +254,14 @@ async function restoringInput(
     journal.reviewed !== undefined &&
     (previous.reviewed === true) !== (written.reviewed === true)
   ) {
-    
     if (previous.reviewed === true) return null;
     set.reviewed = false;
+  }
+  if (
+    (journal.reviewed !== undefined || journal.review_skipped !== undefined) &&
+    (previous.reviewSkipped === true) !== (written.reviewSkipped === true)
+  ) {
+    set.review_skipped = previous.reviewSkipped === true;
   }
   if (
     journal.rating !== undefined &&
@@ -328,8 +327,6 @@ async function restoringInput(
     set.risk_amount === undefined &&
     previous.riskAmount === undefined
   ) {
-    
-    
     set.risk_amount = null;
   }
   const input: TradeUpdateInput = { trade_id: tradeId };
@@ -367,15 +364,23 @@ async function restoringInput(
     ) {
       continue;
     }
-    
-    
     if (!isWireCustomFieldValue(before)) return null;
     customFields.push({ field_id: field.id, value: before });
   }
   if (customFields.length > 0) input.custom_fields = customFields;
+  if (requested.reviewAnswers !== undefined) {
+    if (
+      !reviewAnswers ||
+      reviewAnswers.answers.some(
+        ({ answer }) => textLength(answer) > MAX_REVIEW_ANSWER
+      )
+    ) {
+      return null;
+    }
+    input.review_answers = structuredClone(reviewAnswers);
+  }
   return Object.keys(input).length > 1 ? input : null;
 }
-
 
 async function previousFieldValue(
   deps: TradeRestoreDependencies,
@@ -394,6 +399,13 @@ async function previousFieldValue(
           names[0]
         ) ?? undefined
       );
+    }
+    case 'setup_ids': {
+      const names = [...new Set(previous.setup ?? [])];
+      if (names.length === 0) return [];
+      const ids = await deps.entityIdentityService.getOrCreateSetupIds(names);
+      const list = names.flatMap((name) => ids.get(name) ?? []);
+      return list.length === names.length ? list : undefined;
     }
     case 'account_id': {
       const names = previous.clearAccountAssignment
@@ -430,7 +442,6 @@ async function previousFieldValue(
       return typeof reason === 'string' ? reason : null;
     }
     case 'commission_type':
-      
       return previous.commissionType;
     case 'rebate':
       return number(previous.rebate);
@@ -468,12 +479,10 @@ async function previousFieldValue(
       const price = previous.unrealizedPriceSnapshot;
       if (price === undefined) return null;
       const time = previous.unrealizedPriceSnapshotTime;
-      
       return Number.isFinite(price) && time && !Number.isNaN(time.getTime())
         ? { price, time: time.toISOString() }
         : undefined;
     }
-    
     case 'direct_pnl':
     case 'instrument':
     case 'asset_type':
@@ -485,7 +494,6 @@ async function previousFieldValue(
       return undefined;
   }
 }
-
 
 function wireIdealExits(
   previous: TradeData
@@ -509,7 +517,6 @@ function wireIdealExits(
   }
   return wire;
 }
-
 
 function wireDividends(
   previous: TradeData

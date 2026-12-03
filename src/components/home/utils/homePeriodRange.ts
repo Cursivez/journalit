@@ -1,4 +1,4 @@
-import type { HomePeriodSelection } from '../../../settings/homePeriod';
+import type { HomeDatePeriodSelection } from '../../../settings/homePeriod';
 import {
   createDateWithoutTime,
   getWeekStartDate,
@@ -6,9 +6,8 @@ import {
   type WeekStartDaySetting,
 } from '../../../utils/dateUtils';
 
-
 export function getHomePeriodRange(
-  selection: HomePeriodSelection,
+  selection: HomeDatePeriodSelection,
   today: Date,
   weekStartDay: WeekStartDaySetting
 ): [Date | null, Date | null] {

@@ -16,7 +16,6 @@ interface SidebarNavItemProps {
   item: SidebarNavItemType;
   isEditing: boolean;
   isBusy?: boolean;
-  
   sessionPhase?: SessionIndicatorPhase;
   onRemove: (id: string) => void;
   onClick: (action: QuickLinkAction) => void | Promise<void>;

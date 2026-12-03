@@ -1,17 +1,12 @@
 import { resolveTradePositionSide } from './TradeDirection';
 import type { TradeDirectionInput } from './TradeDirection';
 
-
 export interface StopLossTarget {
-  
   clientId?: string;
   price?: number;
-  
   closePercent?: number;
-  
   size?: number;
 }
-
 
 interface PersistedStopLossTarget {
   price: number;
@@ -19,24 +14,17 @@ interface PersistedStopLossTarget {
   size?: number;
 }
 
-
 export interface StopLossLeg {
   price: number;
   size: number;
 }
 
 export type StopLossCoverage =
-  
   | { status: 'none' }
-  
   | { status: 'ambiguous' }
-  
   | { status: 'no-position-size' }
-  
   | { status: 'partial'; coveredSize: number; positionSize: number }
-  
   | { status: 'over'; coveredSize: number; positionSize: number }
-  
   | { status: 'complete'; legs: StopLossLeg[]; positionSize: number };
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -44,7 +32,6 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 
 const isFiniteNumber = (value: unknown): value is number =>
   typeof value === 'number' && Number.isFinite(value);
-
 
 export const parseFiniteNumber = (value: unknown): number | undefined => {
   if (isFiniteNumber(value)) return value;
@@ -55,20 +42,16 @@ export const parseFiniteNumber = (value: unknown): number | undefined => {
   return undefined;
 };
 
-
 export const hasStopLossAmount = (target: StopLossTarget): boolean =>
   isFiniteNumber(target.closePercent) || isFiniteNumber(target.size);
-
 
 export const isPricedStopLoss = (
   target: StopLossTarget
 ): target is StopLossTarget & { price: number } => isFiniteNumber(target.price);
 
-
 export const hasPricedStopLoss = (
   targets: readonly StopLossTarget[] | undefined
 ): boolean => (targets ?? []).some(isPricedStopLoss);
-
 
 export function parseStopLossTargets(value: unknown): StopLossTarget[] {
   if (!Array.isArray(value)) return [];
@@ -97,7 +80,6 @@ export function parseStopLossTargets(value: unknown): StopLossTarget[] {
   });
 }
 
-
 export function serializeStopLossTargets(
   targets: readonly StopLossTarget[] | undefined
 ): PersistedStopLossTarget[] | undefined {
@@ -117,10 +99,8 @@ export function serializeStopLossTargets(
   return serialized.length > 0 ? serialized : undefined;
 }
 
-
 const sizeTolerance = (positionSize: number): number =>
   1e-9 * Math.max(1, Math.abs(positionSize));
-
 
 export const resolveExplicitStopSize = (
   target: StopLossTarget,
@@ -132,7 +112,6 @@ export const resolveExplicitStopSize = (
   }
   return 0;
 };
-
 
 export function resolveStopLossCoverage(
   targets: readonly StopLossTarget[] | undefined,
@@ -186,7 +165,6 @@ export function resolveStopLossCoverage(
   };
 }
 
-
 export function resolveEffectiveStopPrice(
   legs: readonly StopLossLeg[]
 ): number | undefined {
@@ -196,7 +174,6 @@ export function resolveEffectiveStopPrice(
     legs.reduce((total, leg) => total + leg.price * leg.size, 0) / totalSize
   );
 }
-
 
 export function calculateStopLossPriceDistance(
   legs: readonly StopLossLeg[],

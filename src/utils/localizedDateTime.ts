@@ -2,8 +2,6 @@ import { getCurrentLanguage } from '../lang/helpers';
 import { formatDateDisplay } from './dateUtils';
 import { getUserHourCycle } from './timeFormat';
 
-
-
 const timeFormatters = new Map<string, Intl.DateTimeFormat>();
 const monthFormatters = new Map<string, Intl.DateTimeFormat>();
 const reviewDateFormatters = new Map<string, Intl.DateTimeFormat>();
@@ -42,7 +40,6 @@ export function formatLocalizedDateTime(
   const date = value instanceof Date ? value : new Date(value);
   return `${formatDateDisplay(date)} ${formatLocalizedTime(date, timeStyle)}`;
 }
-
 
 export function formatLocalizedMonthDay(value: Date): string {
   const locale = getCurrentLanguage();

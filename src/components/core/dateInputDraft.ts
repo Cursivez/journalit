@@ -19,7 +19,6 @@ export const DATE_SEGMENT_LENGTHS: Record<DateSegment, number> = {
   year: 4,
 };
 
-
 export function normalizeDateDigits(value: string): string {
   return value.replace(/[٠-٩۰-۹०-९௦-௯０-９]/gu, (digit) => {
     const point = digit.codePointAt(0)!;
@@ -42,7 +41,6 @@ export function dateToDraft(date: Date | null): DateDraft {
         : String(year).padStart(4, '0'),
   };
 }
-
 
 export function padDateDraft(draft: DateDraft): DateDraft {
   return {
@@ -97,7 +95,6 @@ export function resolveDateDraft(draft: DateDraft): DateDraftResult {
     date: createDateWithoutTime(new Date(year, month - 1, day), true),
   };
 }
-
 
 export function parseDatePaste(text: string, format: string): DateDraft | null {
   const value = normalizeDateDigits(text.trim());

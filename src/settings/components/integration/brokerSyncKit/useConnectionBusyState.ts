@@ -1,11 +1,8 @@
-
-
 import { useCallback, useMemo, useState } from 'react';
 
 interface ConnectionBusyState {
   busyConnections: Record<string, true>;
   markConnectionBusy: (connectionId: string, busy: boolean) => void;
-  
   setBusyConnections: (busyConnections: Record<string, true>) => void;
 }
 

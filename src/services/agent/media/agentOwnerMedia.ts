@@ -8,27 +8,22 @@ import {
   type AgentMediaType,
 } from './agentMediaIdentity';
 
-
 const MAX_AGENT_MEDIA_BYTES = 52_428_800;
 const EXTERNAL_MEDIA_PATTERN = /^[a-z][a-z0-9+.-]*:/i;
 const MAX_IMAGE_TAGS = 50;
 const MAX_IMAGE_TAG_CHARS = 100;
 const MAX_IMAGE_NOTES_CHARS = 5_000;
 
-
 export interface AgentMediaOwner {
   readonly file: TFile;
   readonly sources: readonly string[];
 }
 
-
 export interface AgentMediaFile {
   readonly file: TFile;
   readonly mediaType: AgentMediaType;
-  
   readonly path: string | undefined;
 }
-
 
 const AGENT_MEDIA_PATH_PATTERN = /^[^/\\:][^:\\]*$/u;
 const MAX_AGENT_MEDIA_PATH_CHARS = 1_024;
@@ -40,13 +35,10 @@ function agentMediaPath(path: string): string | undefined {
     : undefined;
 }
 
-
 export interface AgentOwnerMedia extends AgentMediaFile {
   readonly mediaId: string;
-  
   readonly source: string;
 }
-
 
 export function resolveAgentMedia(
   source: string,
@@ -62,7 +54,6 @@ export function resolveAgentMedia(
   }
   return { file, mediaType, path: agentMediaPath(file.path) };
 }
-
 
 export async function listAgentOwnerMedia(input: {
   owner: AgentMediaOwner;
@@ -84,7 +75,6 @@ export async function listAgentOwnerMedia(input: {
     seen.add(mediaPath);
     listed.push({ media, source });
   }
-  
   return Promise.all(
     listed.map(async ({ media, source }) => ({
       ...media,
@@ -93,7 +83,6 @@ export async function listAgentOwnerMedia(input: {
     }))
   );
 }
-
 
 export function reviewImageSources(
   content: string,
@@ -107,7 +96,6 @@ export function reviewImageSources(
 function truncateCodePoints(value: string, maximum: number): string {
   return Array.from(value).slice(0, maximum).join('');
 }
-
 
 export function agentImageAnnotationFields(annotation: ImageAnnotation): {
   tags?: string[];

@@ -58,7 +58,6 @@ function movableRule(
   return { rule, payoutPolicy: state.payoutPolicy };
 }
 
-
 export function movePhaseProfitableDaysToPayoutPolicy(
   state: PolicyState,
   profileRef?: ProfileProvenance
@@ -84,7 +83,6 @@ function moveCandidate(
     },
   };
 }
-
 
 export function migratePropChallengePayoutRequirements(
   config: PropChallengeConfig,
@@ -149,8 +147,6 @@ export function migratePropChallengePayoutRequirements(
           ...moveCandidate(revision, candidate),
         };
       });
-      
-      
       for (let index = 1; index < history.length; index++) {
         if (
           history[index].transition?.basis === 'preserve' &&
@@ -174,8 +170,6 @@ function migrateTemplatePhase(
   phase: PropFirmProfilePhase
 ): PropFirmProfilePhase {
   if (phase.stage === 'evaluation') return phase;
-  
-  
   const state = {
     rules: phase.rules.map((rule, index) => ({
       ...rule,
@@ -193,7 +187,6 @@ function migrateTemplatePhase(
     rules: moved.rules.map(({ id: _id, enabled: _enabled, ...rule }) => rule),
   };
 }
-
 
 export function migratePersonalProfilePayoutRequirements(
   profiles: PersonalPropFirmProfile[],

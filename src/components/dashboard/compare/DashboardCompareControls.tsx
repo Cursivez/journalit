@@ -1,11 +1,8 @@
-
-
 import React, { createContext, use } from 'react';
 import type { FilterState } from '../dashboardTypes';
 import type { DashboardComparisonFilters } from './dashboardComparison';
 
 export interface DashboardCompareControlsValue {
-  
   compareFilters: FilterState | null;
   onCompareFilterChange: (filters: FilterState) => void;
   startComparison: (comparison?: {
@@ -26,7 +23,6 @@ export const DashboardCompareControlsProvider: React.FC<{
     {children}
   </DashboardCompareControlsContext.Provider>
 );
-
 
 export const useDashboardCompareControls =
   (): DashboardCompareControlsValue | null =>

@@ -15,7 +15,6 @@ import {
   SESSION_MODE_TRADE_GATE_TARGET_ID,
 } from './sessionModeGuideIds';
 
-
 export function registerSessionModeGuides(guideRegistry: GuideRegistry): void {
   guideRegistry.registerGuide({
     id: SESSION_MODE_EMPTY_GUIDE_ID,

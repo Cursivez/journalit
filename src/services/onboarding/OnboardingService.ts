@@ -1,5 +1,3 @@
-
-
 import { Component } from 'obsidian';
 import type JournalitPlugin from '../../main';
 import { hasOnboardingBeenShown } from '../../utils/homeVisitState';
@@ -90,7 +88,6 @@ function parsePersonalisationRecord(
   return baseline && applied ? { baseline, applied } : undefined;
 }
 
-
 export function migrateOnboardingData(
   persisted: unknown,
   context: { onboardingEverShown: boolean }
@@ -119,13 +116,11 @@ export function migrateOnboardingData(
       : undefined;
     data.skippedAt = readTimestamp(record.skippedAt);
     if (data.status !== 'in-progress') {
-      
       data.pendingCompletion = null;
     }
     return data;
   }
 
-  
   const completed = record.completed === true;
   const skipped = record.skipped === true;
   if (completed) {
@@ -155,16 +150,13 @@ export class OnboardingService extends Component {
     await this.loadData();
   }
 
-  
   readonly getState = (): Readonly<OnboardingData> => this.data;
 
-  
   readonly subscribe = (listener: () => void): (() => void) => {
     this.listeners.add(listener);
     return () => this.listeners.delete(listener);
   };
 
-  
   shouldLaunchAtStartup(): boolean {
     if (this.data.status === 'in-progress') return true;
     return (
@@ -177,18 +169,15 @@ export class OnboardingService extends Component {
     return this.data.status === 'in-progress';
   }
 
-  
   async restart(): Promise<void> {
     await this.update({
       ...createDefaultOnboardingData(),
-      
       personalisation: this.data.personalisation,
       status: 'in-progress',
       startedAt: Date.now(),
     });
   }
 
-  
   async advance(
     step: OnboardingStepId,
     answers?: Partial<OnboardingAnswers>
@@ -203,7 +192,6 @@ export class OnboardingService extends Component {
     });
   }
 
-  
   async awaitCompletion(pending: OnboardingPendingCompletion): Promise<void> {
     await this.update({
       ...this.data,
@@ -214,7 +202,6 @@ export class OnboardingService extends Component {
     });
   }
 
-  
   async awaitSampleJournal(
     origin: 'data-source' | 'first-trade'
   ): Promise<void> {
@@ -222,8 +209,6 @@ export class OnboardingService extends Component {
       ...this.data,
       status: 'in-progress',
       step: 'preparing-sample',
-      
-      
       answers:
         origin === 'data-source'
           ? { ...this.data.answers, dataSource: 'sample' }
@@ -233,7 +218,6 @@ export class OnboardingService extends Component {
     });
   }
 
-  
   async enterSampleExploring(): Promise<void> {
     await this.update({
       ...this.data,
@@ -251,7 +235,6 @@ export class OnboardingService extends Component {
     );
   }
 
-  
   async resumeAfterSample(): Promise<void> {
     const fromFreshPath = this.data.answers.dataSource === 'fresh';
     const answers: OnboardingAnswers = { ...this.data.answers };
@@ -267,7 +250,6 @@ export class OnboardingService extends Component {
     });
   }
 
-  
   async leaveSampleJourney(): Promise<void> {
     if (this.data.pendingCompletion !== 'sample-journal') return;
     await this.update({
@@ -281,7 +263,6 @@ export class OnboardingService extends Component {
     });
   }
 
-  
   async setPersonalisationRecord(
     record: OnboardingPersonalisationRecord
   ): Promise<void> {
@@ -331,17 +312,13 @@ export class OnboardingService extends Component {
 
   private async saveData(data: OnboardingData): Promise<void> {
     this.saveQueue = this.saveQueue
-      .catch(() => {
-        // intentional
-      })
+      .catch(() => {})
       .then(() => this.saveDataInternal(data));
     await this.saveQueue;
   }
 
   private async saveDataInternal(data: OnboardingData): Promise<void> {
     try {
-      
-      
       if (this.plugin.settingsManager?.updateRealLocalMetaSection) {
         await this.plugin.settingsManager.updateRealLocalMetaSection(
           ONBOARDING_DATA_KEY,

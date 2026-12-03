@@ -332,7 +332,6 @@ const positiveInteger = (value: unknown): number | undefined =>
 const unknownArray = (value: unknown): unknown[] =>
   Array.isArray(value) ? value : [];
 
-
 const sheetRowList = (value: unknown): number[] | undefined => {
   if (!Array.isArray(value) || value.length === 0) return undefined;
   const rows = value.map(positiveInteger);
@@ -380,6 +379,11 @@ const diagnosticsArray = (value: unknown): TradeImportDiagnostic[] =>
         missingColumns: Array.isArray(record.missingColumns)
           ? stringArray(record.missingColumns)
           : undefined,
+        suggestedBroker:
+          typeof record.suggestedBroker === 'string' &&
+          record.suggestedBroker !== ''
+            ? record.suggestedBroker
+            : undefined,
       },
     ];
   });
@@ -546,8 +550,6 @@ const previewTradesArray = (value: unknown): TradeImportPreviewTrade[] =>
         tags: stringArray(record.tags),
         images: stringArray(record.images),
         embeddedImages: embeddedImagesArray(record.embeddedImages),
-        
-        
         setup: stringArray(record.setupIds),
         mistake: stringArray(record.mistake),
         customFields: asRecord(record.customFields) ?? {},
@@ -1276,6 +1278,27 @@ async function postMultipart(
   return result.responseBody;
 }
 
+async function postSignedOutMultipart(
+  path: string,
+  file: File,
+  request: unknown
+): Promise<unknown> {
+  const result = await sendMultipart(path, file, request, null);
+  if (result.status < 200 || result.status >= 300) {
+    throw new ApiError(
+      `Trade Import request failed (${result.status})`,
+      result.status,
+      {
+        operation: `Trade Import ${path}`,
+        endpoint: path,
+        statusCode: result.status,
+        responseBody: result.responseBody,
+      }
+    );
+  }
+  return result.responseBody;
+}
+
 export class BackendTradeImportService {
   async getCapabilities(): Promise<TradeImportCapabilities> {
     const { response, requestAuthToken } = await requestWithAuthRetry(
@@ -1312,6 +1335,28 @@ export class BackendTradeImportService {
     return postMultipart('/api/v1/trade-import/preview', file, request).then(
       parseTradeImportPreviewResponse
     );
+  }
+
+  analyseSignedOut(
+    file: File,
+    request: TradeImportAnalyseRequest
+  ): Promise<TradeImportAnalyseResponse> {
+    return postSignedOutMultipart(
+      '/api/v1/public/trade-import/analyse',
+      file,
+      request
+    ).then(parseTradeImportAnalyseResponse);
+  }
+
+  previewSignedOut(
+    file: File,
+    request: TradeImportPreviewRequest
+  ): Promise<TradeImportPreviewResponse> {
+    return postSignedOutMultipart(
+      '/api/v1/public/trade-import/preview',
+      file,
+      request
+    ).then(parseTradeImportPreviewResponse);
   }
 
   async commit(

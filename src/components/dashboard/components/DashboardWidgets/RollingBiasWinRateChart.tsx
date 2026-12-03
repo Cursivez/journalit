@@ -1,6 +1,4 @@
-
-
-import React, { useState } from 'react';
+import React from 'react';
 import { BaseWidget, type BaseWidgetProps } from './BaseWidget';
 import { RollingBiasWinRateChart as SharedRollingBiasWinRateChart } from '../../../charts/RollingBiasWinRateChart';
 import { usePlugin } from '../../../../hooks/usePlugin';
@@ -18,12 +16,30 @@ import {
   toRollingBiasTrades,
 } from '../../../../services/marketBias/rollingBiasTrades';
 import { DropdownSelect } from '../../../shared/DropdownSelect';
+import { DEFAULT_ROLLING_TRADE_PERIOD } from '../../../../settings/dashboardRollingWindows';
+import type { DashboardSettings } from '../../../../settings/types';
+import { useSavedDashboardChoice } from './useSavedDashboardChoice';
+
+const readPeriod = (
+  dashboard: DashboardSettings
+): RollingBiasPeriod | undefined => dashboard.rollingBiasWinRatePeriod;
+const writePeriod = (
+  dashboard: DashboardSettings,
+  period: RollingBiasPeriod
+): void => {
+  dashboard.rollingBiasWinRatePeriod = period;
+};
 
 export const RollingBiasWinRateChart = React.memo<BaseWidgetProps>(
   ({ dateFormat }) => {
     const plugin = usePlugin();
     const resolveBias = useTradeMarketBiasResolver();
-    const [period, setPeriod] = useState<RollingBiasPeriod>(20);
+    const [period, setPeriod] = useSavedDashboardChoice<RollingBiasPeriod>(
+      readPeriod,
+      writePeriod,
+      DEFAULT_ROLLING_TRADE_PERIOD,
+      'rolling win rate by bias period'
+    );
 
     return (
       <BaseWidget dateFormat={dateFormat} skeletonType="line-chart">

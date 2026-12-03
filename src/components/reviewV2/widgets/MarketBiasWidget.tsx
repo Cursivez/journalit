@@ -1,7 +1,6 @@
 
 
 import React, { useState } from 'react';
-import { Notice } from 'obsidian';
 import type JournalitPlugin from '../../../main';
 import { t } from '../../../lang/helpers';
 import { Tooltip } from '../../shared/Tooltip';
@@ -27,6 +26,7 @@ import {
   type MarketBiasEntry,
   type MarketBiasWidgetConfig,
 } from '../../../services/reviews/marketBias';
+import { notifyError } from '../../../utils/notify';
 
 type MarketBiasPeriod = 'day' | 'week';
 
@@ -247,7 +247,7 @@ const MarketBiasWidgetBody: React.FC<
       }
     } catch (error) {
       console.error('[MarketBiasWidget] Failed to save market bias:', error);
-      new Notice(t('widget.market-bias.save-failed'));
+      notifyError(t('widget.market-bias.save-failed'));
     } finally {
       setPending((current) => current.filter((item) => item !== choice));
     }

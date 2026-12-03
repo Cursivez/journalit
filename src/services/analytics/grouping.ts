@@ -101,7 +101,6 @@ export const getAnalyticsGroupKeys = (
       return tradingDay
         ? [{ kind: 'weekday', value: WEEKDAYS[tradingDay.getDay()] }]
         : [];
-    
     case 'rating':
       return trade.tradeRating === undefined
         ? []
@@ -111,7 +110,6 @@ export const getAnalyticsGroupKeys = (
               value: `${getTradeRatingBucket(trade.tradeRating)}`,
             },
           ];
-    
     case 'market_bias':
       return resolvers.marketBias
         ? [{ kind: 'market_bias', value: resolvers.marketBias(trade) }]

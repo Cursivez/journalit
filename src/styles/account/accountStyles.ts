@@ -1,5 +1,3 @@
-
-
 export const ACCOUNT_STYLES = `
 
 .journalit-account-note {
@@ -264,6 +262,7 @@ export const ACCOUNT_STYLES = `
   min-height: 0;
   height: 100%;
   overflow-y: auto;
+  scrollbar-gutter: stable;
   overflow-x: hidden;
   padding: 8px 20px 20px 20px;
   --account-dashboard-content-gutter: 20px;
@@ -285,6 +284,7 @@ export const ACCOUNT_STYLES = `
 .virtualized-account-list {
   height: var(--journalit-account-list-height, 400px);
   overflow-y: auto;
+  scrollbar-gutter: stable;
   position: relative;
 }
 
@@ -314,13 +314,6 @@ export const ACCOUNT_STYLES = `
 
 .journalit-account-dashboard .dashboard-actions .account-dashboard-trade-type-filter {
   width: auto;
-}
-
-
-.account-dashboard-settings-modal-container {
-  max-width: 700px;
-  margin: 0 auto;
-  padding: 0 12px;
 }
 
 
@@ -464,24 +457,14 @@ export const ACCOUNT_STYLES = `
 .account-dashboard-settings-form {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 0;
 }
 
 .account-dashboard-settings-form .setting-item {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 16px;
-  padding-left: 20px;
-  background-color: var(--background-secondary);
-  border: 1px solid var(--background-modifier-border);
-  border-radius: 6px;
-  margin: 0;
   box-sizing: border-box;
-}
-
-.account-dashboard-settings-form .setting-item:last-child {
-  border-bottom: 1px solid var(--background-modifier-border);
 }
 
 .account-dashboard-settings-form .setting-item-info {
@@ -649,12 +632,6 @@ export const ACCOUNT_STYLES = `
   white-space: nowrap;
 }
 
-.toggle-label input[type="checkbox"] {
-  margin: 0;
-  cursor: pointer;
-  transform: scale(0.9);
-}
-
 
 .account-type-order-container {
   width: 100%;
@@ -704,45 +681,8 @@ export const ACCOUNT_STYLES = `
   cursor: not-allowed;
 }
 
-.settings-modal-buttons {
-  display: flex;
-  gap: 8px;
-  justify-content: flex-end;
-  margin-top: 16px;
-  padding-top: 16px;
-  border-top: 1px solid var(--background-modifier-border);
-}
-
-.settings-modal-buttons .save-settings-button {
-  min-width: 90px;
-}
-
-.settings-modal-buttons .cancel-button {
-  min-width: 60px;
-}
-
-.account-dashboard-settings-modal-container
-  .settings-modal-buttons
-  .journalit-button:not(:disabled) {
-  cursor: pointer;
-}
-
-.account-dashboard-settings-modal-container
-  .settings-modal-buttons
-  .journalit-button:disabled {
-  cursor: not-allowed;
-}
-
 
 @media (max-width: 600px) {
-  .account-dashboard-settings-modal-container {
-    padding: 0 8px;
-  }
-  
-  .account-dashboard-settings-form .setting-item {
-    padding: 12px;
-  }
-  
   .account-type-setting-row {
     flex-direction: column;
     align-items: stretch;
@@ -770,16 +710,6 @@ export const ACCOUNT_STYLES = `
     justify-content: flex-start;
   }
   
-  .settings-modal-buttons {
-    flex-direction: column;
-    gap: 8px;
-  }
-  
-  .settings-modal-buttons .save-settings-button,
-  .settings-modal-buttons .cancel-button {
-    min-width: auto;
-    width: 100%;
-  }
 }
 
 .journalit-account-dashboard .journalit-account-dashboard-empty-state {

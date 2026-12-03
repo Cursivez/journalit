@@ -1,7 +1,4 @@
-
-
 import React, { useEffect, useRef, useState } from 'react';
-import { Notice } from 'obsidian';
 import {
   ArrowUp,
   ArrowDown,
@@ -15,15 +12,16 @@ import { Button } from '../../../components/ui/Button';
 import JournalitPlugin from '../../../main';
 import { eventBus } from '../../../services/events/EventBus';
 import { t } from '../../../lang/helpers';
+import { notify } from '../../../utils/notify';
 
 interface ItemManagerProps {
   plugin: JournalitPlugin;
   items: string[];
   defaultItems: string[];
-  settingsPath: string; 
+  settingsPath: string;
   placeholder: string;
   onItemsChange?: (items: string[]) => void;
-  settingsEventComponent?: string; 
+  settingsEventComponent?: string;
 }
 
 function getDuplicateAwareItemKeys(items: string[]): string[] {
@@ -63,14 +61,12 @@ function useItemManagerModel({
     }
   }, [editingIndex, items.length]);
 
-  
   const updateNestedSettings = (path: string, value: unknown) => {
     const parts = path.split('.');
     const settings = { ...plugin.settings };
 
     let current: object = settings;
 
-    
     for (let i = 0; i < parts.length - 1; i++) {
       const key = parts[i];
       const next: unknown = Reflect.get(current, key);
@@ -84,21 +80,17 @@ function useItemManagerModel({
       current = next;
     }
 
-    
     Reflect.set(current, parts[parts.length - 1], value);
 
     return settings;
   };
 
-  
   const saveSettingsAndNotify = async (updatedItems: string[]) => {
-    
     const newSettings = updateNestedSettings(settingsPath, updatedItems);
     plugin.settings = newSettings;
 
     await plugin.saveSettings();
 
-    
     if (settingsEventComponent) {
       eventBus.publish('settings:changed', {
         component: settingsEventComponent,
@@ -109,7 +101,6 @@ function useItemManagerModel({
       });
     }
 
-    
     if (onItemsChange) {
       onItemsChange(updatedItems);
     }
@@ -136,7 +127,6 @@ function useItemManagerModel({
     setEditingValue('');
   };
 
-  
   const addItem = async () => {
     const trimmedValue = newItem.trim();
     if (!trimmedValue) return;
@@ -148,7 +138,6 @@ function useItemManagerModel({
     });
   };
 
-  
   const startEditing = (index: number) => {
     if (isSaving) {
       return;
@@ -158,7 +147,6 @@ function useItemManagerModel({
     setEditingValue(items[index] ?? '');
   };
 
-  
   const saveEditedItem = async () => {
     if (editingIndex === null) return;
 
@@ -179,7 +167,6 @@ function useItemManagerModel({
     });
   };
 
-  
   const removeItem = async (index: number) => {
     await runWithSaveLock(async () => {
       const updatedItems = [...items];
@@ -211,7 +198,6 @@ function useItemManagerModel({
     });
   };
 
-  
   const moveItem = async (index: number, direction: 'up' | 'down') => {
     await runWithSaveLock(async () => {
       const targetIndex = direction === 'up' ? index - 1 : index + 1;
@@ -245,12 +231,11 @@ function useItemManagerModel({
     });
   };
 
-  
   const resetToDefaults = async () => {
     await runWithSaveLock(async () => {
       await saveSettingsAndNotify([...defaultItems]);
       clearEditState();
-      new Notice(t('notice.reset-items'));
+      notify(t('notice.reset-items'));
     });
   };
 
@@ -346,7 +331,7 @@ export const ItemManager: React.FC<ItemManagerProps> = (props) => {
                   <>
                     <Button
                       onClick={() => void saveEditedItem()}
-                      size="sm"
+                      size="small"
                       disabled={isSaving}
                       className="item-manager-icon-button"
                       aria-label={t('button.save')}
@@ -356,7 +341,7 @@ export const ItemManager: React.FC<ItemManagerProps> = (props) => {
                     <Button
                       onClick={clearEditState}
                       variant="secondary"
-                      size="sm"
+                      size="small"
                       disabled={isSaving}
                       className="item-manager-icon-button"
                       aria-label={t('button.cancel')}
@@ -369,7 +354,7 @@ export const ItemManager: React.FC<ItemManagerProps> = (props) => {
                     <Button
                       onClick={() => void moveItem(index, 'up')}
                       disabled={isSaving || index === 0}
-                      size="sm"
+                      size="small"
                       className="item-manager-move-button"
                       aria-label={t('button.move-up')}
                     >
@@ -378,7 +363,7 @@ export const ItemManager: React.FC<ItemManagerProps> = (props) => {
                     <Button
                       onClick={() => void moveItem(index, 'down')}
                       disabled={isSaving || index === items.length - 1}
-                      size="sm"
+                      size="small"
                       className="item-manager-move-button"
                       aria-label={t('button.move-down')}
                     >
@@ -386,7 +371,7 @@ export const ItemManager: React.FC<ItemManagerProps> = (props) => {
                     </Button>
                     <Button
                       onClick={() => startEditing(index)}
-                      size="sm"
+                      size="small"
                       disabled={isSaving}
                       className="item-manager-icon-button"
                       aria-label={t('button.edit')}
@@ -395,7 +380,7 @@ export const ItemManager: React.FC<ItemManagerProps> = (props) => {
                     </Button>
                     <Button
                       onClick={() => void removeItem(index)}
-                      size="sm"
+                      size="small"
                       disabled={isSaving}
                       className="item-manager-icon-button"
                       aria-label={t('button.remove')}

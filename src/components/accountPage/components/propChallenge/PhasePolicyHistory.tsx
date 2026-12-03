@@ -1,11 +1,9 @@
-
-
 import React from 'react';
 import { t } from '../../../../lang/helpers';
 import { formatLocalizedDateTime } from '../../../../utils/localizedDateTime';
 import { useHourCycle } from '../../../../hooks/useHourCycle';
 import type { PropChallengePhase } from '../../../../services/propChallenge/types';
-import { CollapsibleSection } from '../../../shared/CollapsibleSection';
+import { Accordion } from '../../../shared/Accordion';
 import { PhaseEditor } from './PhaseEditor';
 
 interface Props {
@@ -22,18 +20,16 @@ export const PhasePolicyHistory: React.FC<Props> = ({
   useHourCycle();
   if (!phase.policyHistory) return null;
   return (
-    <CollapsibleSection
-      className="journalit-profile-history"
-      title={t('account.profiles.history')}
-      defaultOpen={false}
-    >
+    <section className="journalit-profile-history">
+      <strong className="journalit-profile-history__title">
+        {t('account.profiles.history')}
+      </strong>
+      <p>{t('account.profiles.history-help')}</p>
       <div className="journalit-profile-history__entries">
-        <p>{t('account.profiles.history-help')}</p>
         {phase.policyHistory.map((revision) => (
-          <CollapsibleSection
+          <Accordion
             key={revision.effectiveAt}
             title={formatLocalizedDateTime(revision.effectiveAt, 'medium')}
-            defaultOpen={false}
             className="journalit-profile-history__entry"
           >
             <div className="journalit-profile-history__entries">
@@ -55,9 +51,9 @@ export const PhasePolicyHistory: React.FC<Props> = ({
                 onChange={() => {}}
               />
             </div>
-          </CollapsibleSection>
+          </Accordion>
         ))}
       </div>
-    </CollapsibleSection>
+    </section>
   );
 };

@@ -1,5 +1,3 @@
-
-
 import type { App } from 'obsidian';
 import { showActionConfirmationModal } from '../../../../components/shared/ConfirmationModal';
 import { t } from '../../../../lang/helpers';
@@ -116,7 +114,6 @@ export function isNoOpTradeProjectionSyncResult(
     !result.partial
   );
 }
-
 
 function deliverableOutstandingCount(
   account: TradeProjectionAccountInventoryItem

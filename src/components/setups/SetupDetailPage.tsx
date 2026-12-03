@@ -1,18 +1,14 @@
-import React, {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
-import { Component, MarkdownRenderer, TFile } from 'obsidian';
+import React, { useCallback, useMemo, useState } from 'react';
+import type { Component } from 'obsidian';
 
-import { IconButton } from '../ui/IconButton';
 import type JournalitPlugin from '../../main';
 import type { Setup } from '../../services/setup/types';
-import { replaceSetupLinkedNotePath } from '../../services/setup/linkedNotePaths';
+import {
+  prioritizeSetupLinkedNote,
+  replaceSetupLinkedNotePath,
+} from '../../services/setup/linkedNotePaths';
 import { getSetupHistoryDateRange } from '../../services/setup/setupHistoryRange';
-import { t } from '../../lang/helpers';
+import { t, tPlural } from '../../lang/helpers';
 import { useDisplayFormatter } from '../../hooks/useDisplayPolicy';
 import { useGuideAction, useGuideTarget } from '../../guides/GuideRuntimeLayer';
 import {
@@ -28,18 +24,19 @@ import { openImageGalleryWithFilters } from '../../utils/openImageGalleryWithFil
 import { FullscreenImageViewer } from '../image/FullscreenImageViewer';
 import { FullscreenPortal } from '../image/FullscreenPortal';
 import { MediaPreview } from '../image/MediaPreview';
-import { EmbeddedMarkdownNote } from '../shared/EmbeddedMarkdownNote';
-import { registerRenderedMarkdownLinks } from '../shared/renderedMarkdownLinks';
+import { EntityDetailHeader } from '../shared/entity/EntityDetailHeader';
 import {
-  CheckCircle2,
-  Edit,
-  ExternalLink,
-  FolderOpen,
-  Image,
-  MoveLeft,
-  Plus,
-  ScanSearch,
-} from '../shared/icons/ObsidianIcon';
+  EntityLinkedNotesSection,
+  EntityNotebookPanel,
+} from '../shared/entity/EntityNotebook';
+import {
+  EntityCountRail,
+  EntityHealthBar,
+} from '../shared/entity/EntityHealthBar';
+import { EntityIconButton } from '../shared/entity/EntityIconButton';
+import { Button } from '../ui/Button';
+import { EntityNeedsAttentionPanel } from '../shared/entity/EntityNeedsAttentionPanel';
+import { Edit, Image, ScanSearch } from '../shared/icons/ObsidianIcon';
 import { SetupStatusBadge } from './SetupStatusBadge';
 import { SetupTagSummary } from './SetupTags';
 import { SetupRulesPanel } from './SetupRulesPanel';
@@ -55,14 +52,8 @@ import {
   getSetupBriefHealthItems,
   getSetupBriefProfileRows,
   getSetupTradeLogFilterLabels,
-  openSetupLinkedNote,
-  openSetupLinkedNotePath,
-  openSetupLinkedNotesModal,
-  openSetupPlaybookNoteModal,
-  triggerSetupLinkedNoteHover,
 } from './setupsViewModel';
 import { formatSetupTradeCount } from './SetupTradeCount';
-import { Button } from '../ui/Button';
 
 export const SetupDetailPage: React.FC<{
   hoverParent: Component;
@@ -104,69 +95,49 @@ export const SetupDetailPage: React.FC<{
   };
 
   return (
-    <div className="journalit-setups-view">
-      <header
-        className="journalit-setups-detail-header"
-        ref={registerDetailHeaderTarget}
-      >
-        <div className="journalit-setups-detail-header__back">
-          <Button
-            variant="plain"
-            size="small"
-            className="journalit-setups-detail-back-button"
-            onClick={handleBack}
-            ref={registerBackButtonTarget}
-          >
-            <MoveLeft size={15} strokeWidth={2} aria-hidden="true" />
-            <span className="journalit-setups-detail-back-button-label">
-              {t('setups.view.detail.back')}
-            </span>
-          </Button>
-        </div>
-        <div className="journalit-setups-detail-header__identity">
-          <h1 className="journalit-setups-view__title">{setup.name}</h1>
-          <div className="journalit-setups-badges">
-            <SetupStatusBadge status={setup.status} />
-          </div>
-        </div>
-        <div className="journalit-setups-detail-header__actions">
-          <div
-            className="journalit-setups-detail-header__action-buttons"
-            ref={registerDetailActionsTarget}
-          >
-            <IconButton
-              ariaLabel={t('setups.view.detail.action.view-trades')}
-              variant="toolbar"
-              onClick={handleViewTrades}
-            >
-              <ScanSearch size={16} />
-            </IconButton>
-            <IconButton
-              ariaLabel={t('setups.view.detail.action.gallery')}
-              variant="toolbar"
-              onClick={handleViewGallery}
-            >
-              <Image size={16} />
-            </IconButton>
-            <IconButton
-              ariaLabel={t('setups.view.detail.action.edit')}
-              variant="toolbar"
-              onClick={() => onEditSetup(setup)}
-            >
-              <Edit size={16} />
-            </IconButton>
-          </div>
-        </div>
-      </header>
+    <div className="journalit-entity-view journalit-setups-view">
+      <div className="journalit-entity-page journalit-setups-detail">
+        <EntityDetailHeader
+          title={setup.name}
+          backLabel={t('setups.view.detail.back')}
+          onBack={handleBack}
+          badges={<SetupStatusBadge status={setup.status} />}
+          headerRef={registerDetailHeaderTarget}
+          backButtonRef={registerBackButtonTarget}
+          actionsRef={registerDetailActionsTarget}
+          actions={
+            <>
+              <EntityIconButton
+                ariaLabel={t('setups.view.detail.action.view-trades')}
+                onClick={handleViewTrades}
+              >
+                <ScanSearch size={16} />
+              </EntityIconButton>
+              <EntityIconButton
+                ariaLabel={t('setups.view.detail.action.gallery')}
+                onClick={handleViewGallery}
+              >
+                <Image size={16} />
+              </EntityIconButton>
+              <EntityIconButton
+                ariaLabel={t('setups.view.detail.action.edit')}
+                onClick={() => onEditSetup(setup)}
+              >
+                <Edit size={16} />
+              </EntityIconButton>
+            </>
+          }
+        />
 
-      <SetupDetailScaffold
-        hoverParent={hoverParent}
-        plugin={plugin}
-        viewModel={viewModel}
-        linkedTrades={linkedTrades}
-        onEditSetup={onEditSetup}
-        onViewGallery={handleViewGallery}
-      />
+        <SetupDetailScaffold
+          hoverParent={hoverParent}
+          plugin={plugin}
+          viewModel={viewModel}
+          linkedTrades={linkedTrades}
+          onEditSetup={onEditSetup}
+          onViewGallery={handleViewGallery}
+        />
+      </div>
     </div>
   );
 };
@@ -212,75 +183,29 @@ const SetupDetailScaffold: React.FC<{
   onViewGallery,
 }) => {
   return (
-    <div className="journalit-setups-detail-scaffold">
-      <SetupDetailPerformanceSection
-        plugin={plugin}
-        viewModel={viewModel}
-        linkedTrades={linkedTrades}
-      />
-
-      <SetupBriefPanel
-        hoverParent={hoverParent}
-        plugin={plugin}
-        viewModel={viewModel}
-        linkedTrades={linkedTrades}
-        onEditSetup={onEditSetup}
-        onViewGallery={onViewGallery}
-      />
-
-      <SetupPlaybookPanel plugin={plugin} setup={viewModel.setup} />
-
-      <SetupRulesPanel plugin={plugin} setup={viewModel.setup} />
-    </div>
-  );
-};
-
-SetupDetailScaffold.displayName = 'SetupDetailScaffold';
-
-const SetupInlinePlaybook: React.FC<{
-  plugin: JournalitPlugin;
-  setup: Setup;
-}> = ({ plugin, setup }) => {
-  const containerRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const container = containerRef.current;
-    if (!container) return;
-
-    const component = new Component();
-    component.load();
-    container.replaceChildren();
-    registerRenderedMarkdownLinks({
-      app: plugin.app,
-      component,
-      container,
-      sourcePath: setup.filePath ?? '',
-    });
-    void MarkdownRenderer.render(
-      plugin.app,
-      setup.playbookMarkdown,
-      container,
-      setup.filePath ?? '',
-      component
-    ).catch((error: unknown) => {
-      console.error('Failed to render setup playbook markdown:', error);
-    });
-
-    return () => {
-      component.unload();
-      container.replaceChildren();
-    };
-  }, [plugin.app, setup.filePath, setup.playbookMarkdown]);
-
-  return (
-    <div
-      ref={containerRef}
-      className="journalit-setups-playbook-note-embed journalit-setups-playbook-note-embed__content markdown-rendered"
+    <SetupDetailPerformanceSection
+      plugin={plugin}
+      viewModel={viewModel}
+      linkedTrades={linkedTrades}
+      main={<SetupPlaybookPanel plugin={plugin} setup={viewModel.setup} />}
+      aside={
+        <>
+          <SetupRulesPanel plugin={plugin} setup={viewModel.setup} />
+          <SetupBriefPanel
+            hoverParent={hoverParent}
+            plugin={plugin}
+            viewModel={viewModel}
+            linkedTrades={linkedTrades}
+            onEditSetup={onEditSetup}
+            onViewGallery={onViewGallery}
+          />
+        </>
+      }
     />
   );
 };
 
-SetupInlinePlaybook.displayName = 'SetupInlinePlaybook';
+SetupDetailScaffold.displayName = 'SetupDetailScaffold';
 
 const SetupPlaybookPanel: React.FC<{
   plugin: JournalitPlugin;
@@ -289,123 +214,43 @@ const SetupPlaybookPanel: React.FC<{
   const registerDetailPlaybookTarget = useGuideTarget(
     SETUPS_DETAIL_PLAYBOOK_TARGET_ID
   );
-  const [selectedPlaybookNotePath, setSelectedPlaybookNotePath] = useState(
-    setup.linkedNotes[0] ?? ''
-  );
-  const [playbookNoteHasContent, setPlaybookNoteHasContent] = useState(false);
-  useEffect(() => {
-    setSelectedPlaybookNotePath(setup.linkedNotes[0] ?? '');
-    setPlaybookNoteHasContent(false);
-  }, [setup.id, setup.linkedNotes]);
-  const [fullscreenPlaybookMediaPath, setFullscreenPlaybookMediaPath] =
-    useState<string | null>(null);
-
-  const handleLinkPlaybookNote = useCallback(() => {
-    openSetupPlaybookNoteModal(plugin, setup, setSelectedPlaybookNotePath);
-  }, [plugin, setup]);
-  const handleOpenPlaybookNote = useCallback(() => {
-    if (!selectedPlaybookNotePath) return;
-    void openSetupLinkedNotePath(
-      plugin,
-      selectedPlaybookNotePath,
-      setup.filePath ?? ''
-    );
-  }, [plugin, selectedPlaybookNotePath, setup.filePath]);
-  const handlePlaybookNoteRename = useCallback(
-    async (renamedFile: TFile, oldPath: string) => {
-      const linkedNotes = replaceSetupLinkedNotePath(
-        setup.linkedNotes,
-        oldPath,
-        renamedFile.path
-      );
-      setSelectedPlaybookNotePath(renamedFile.path);
+  const handleLinkNote = useCallback(
+    async (filePath: string) => {
       const setupService = await plugin.serviceManager.getSetupService();
-      await setupService.updateSetup(setup.id, { linkedNotes });
+      await setupService.updateSetup(setup.id, {
+        linkedNotes: prioritizeSetupLinkedNote(setup.linkedNotes, filePath),
+      });
+    },
+    [plugin, setup.id, setup.linkedNotes]
+  );
+  const handleLinkedNoteRenamed = useCallback(
+    async (newPath: string, oldPath: string) => {
+      const setupService = await plugin.serviceManager.getSetupService();
+      await setupService.updateSetup(setup.id, {
+        linkedNotes: replaceSetupLinkedNotePath(
+          setup.linkedNotes,
+          oldPath,
+          newPath
+        ),
+      });
     },
     [plugin, setup.id, setup.linkedNotes]
   );
 
   return (
-    <>
-      <section
-        className="journalit-setups-detail-scaffold__panel journalit-setups-detail-scaffold__playbook journalit-setups-playbook-notebook"
-        ref={registerDetailPlaybookTarget}
-      >
-        <header className="journalit-setups-playbook-notebook__header">
-          <h2>{t('setups.view.detail.playbook')}</h2>
-          <div className="journalit-setups-playbook-notebook__actions">
-            {selectedPlaybookNotePath && playbookNoteHasContent ? (
-              <button
-                type="button"
-                className="journalit-setups-icon-button journalit-setups-detail-action-icon journalit-icon-button"
-                onClick={handleOpenPlaybookNote}
-                aria-label={t('home.widget.embedded-note.open-note')}
-              >
-                <ExternalLink size={15} />
-              </button>
-            ) : null}
-            <button
-              type="button"
-              className="journalit-setups-icon-button journalit-setups-detail-action-icon journalit-icon-button"
-              onClick={handleLinkPlaybookNote}
-              aria-label={
-                selectedPlaybookNotePath
-                  ? t('setups.view.detail.change-playbook-note')
-                  : t('setups.view.detail.link-playbook-note')
-              }
-            >
-              {selectedPlaybookNotePath ? (
-                <FolderOpen size={15} />
-              ) : (
-                <Plus size={15} />
-              )}
-            </button>
-          </div>
-        </header>
-
-        {!selectedPlaybookNotePath && setup.playbookMarkdown.trim() ? (
-          <SetupInlinePlaybook plugin={plugin} setup={setup} />
-        ) : !selectedPlaybookNotePath ? (
-          <p className="journalit-setups-playbook-notebook__empty">
-            {t('setups.view.detail.no-playbook-note')}
-          </p>
-        ) : (
-          <EmbeddedMarkdownNote
-            key={selectedPlaybookNotePath}
-            plugin={plugin}
-            filePath={selectedPlaybookNotePath}
-            sourcePath={setup.filePath ?? ''}
-            className="journalit-setups-playbook-note-embed"
-            contentClassName="journalit-setups-playbook-note-embed__content"
-            emptyMessage={t('setups.view.detail.empty-playbook-note')}
-            onOpenMedia={setFullscreenPlaybookMediaPath}
-            onContentStateChange={setPlaybookNoteHasContent}
-            onFileRename={handlePlaybookNoteRename}
-          />
-        )}
-      </section>
-
-      {fullscreenPlaybookMediaPath ? (
-        <FullscreenPortal
-          isOpen={Boolean(fullscreenPlaybookMediaPath)}
-          onClose={() => setFullscreenPlaybookMediaPath(null)}
-          className="journalit-setup-fullscreen-portal"
-        >
-          <FullscreenImageViewer
-            imagePath={fullscreenPlaybookMediaPath}
-            onClose={() => setFullscreenPlaybookMediaPath(null)}
-            useResolveMediaPath
-            sourcePath={fullscreenPlaybookMediaPath}
-            navigationContext={{
-              images: [fullscreenPlaybookMediaPath],
-              currentIndex: 0,
-              onNavigate: () => undefined,
-              sourcePath: fullscreenPlaybookMediaPath,
-            }}
-          />
-        </FullscreenPortal>
-      ) : null}
-    </>
+    <EntityNotebookPanel
+      plugin={plugin}
+      title={t('setups.view.detail.playbook')}
+      entityId={setup.id}
+      linkedNotes={setup.linkedNotes}
+      inlineMarkdown={setup.playbookMarkdown}
+      sourcePath={setup.filePath ?? ''}
+      emptyMessage={t('setups.view.detail.no-playbook-note')}
+      emptyNoteMessage={t('setups.view.detail.empty-playbook-note')}
+      onLinkNote={handleLinkNote}
+      onLinkedNoteRenamed={handleLinkedNoteRenamed}
+      sectionRef={registerDetailPlaybookTarget}
+    />
   );
 };
 
@@ -447,23 +292,24 @@ const SetupBriefPanel: React.FC<{
     setup,
     plugin.settings.sessionMode.sessionWindows
   );
-  const hasHiddenNotes = setup.linkedNotes.length > 3;
-  const notesPreview = setup.linkedNotes.slice(0, hasHiddenNotes ? 2 : 3);
-  const hiddenNotes = setup.linkedNotes.slice(2);
   const screenshotPreview = screenshots.slice(0, 3);
   const countItems = [
     splitCountLabel(
-      t('setups.view.detail.brief.count.rules', {
+      tPlural('setups.view.detail.brief.count.rules', setup.rules.length, {
         count: String(setup.rules.length),
       })
     ),
     splitCountLabel(
-      t('setups.view.detail.brief.count.notes', {
-        count: String(setup.linkedNotes.length),
-      })
+      tPlural(
+        'setups.view.detail.brief.count.notes',
+        setup.linkedNotes.length,
+        {
+          count: String(setup.linkedNotes.length),
+        }
+      )
     ),
     splitCountLabel(
-      t('setups.view.detail.brief.count.images', {
+      tPlural('setups.view.detail.brief.count.images', screenshots.length, {
         count: String(screenshots.length),
       })
     ),
@@ -479,39 +325,18 @@ const SetupBriefPanel: React.FC<{
   return (
     <>
       <aside
-        className="journalit-setups-detail-scaffold__evidence journalit-setups-detail-scaffold__panel journalit-setups-brief"
+        className="journalit-entity-page__section journalit-entity-brief"
         ref={registerDetailContextTarget}
       >
-        <section className="journalit-setups-brief__section">
-          <div className="journalit-setups-brief__section-header">
+        <section className="journalit-entity-brief__section">
+          <div className="journalit-entity-brief__section-header">
             <h2>{t('setups.view.detail.brief.health')}</h2>
-            <span className="journalit-setups-brief__health-value">
+            <span className="journalit-entity-brief__health-value">
               {healthPercent}%
             </span>
           </div>
-          <div
-            className="journalit-setups-brief__health-bar"
-            aria-hidden="true"
-          >
-            {healthItems.map((item) => (
-              <span
-                className={
-                  item.complete
-                    ? 'journalit-setups-brief__health-segment journalit-setups-brief__health-segment--complete'
-                    : 'journalit-setups-brief__health-segment'
-                }
-                key={item.key}
-              />
-            ))}
-          </div>
-          <div className="journalit-setups-brief__count-rail">
-            {countItems.map((item) => (
-              <span key={`${item.value}-${item.label}`}>
-                <strong>{item.value}</strong>
-                {item.label ? <span>{item.label}</span> : null}
-              </span>
-            ))}
-          </div>
+          <EntityHealthBar segments={healthItems} />
+          <EntityCountRail items={countItems} />
         </section>
 
         <SetupNeedsAttentionPanel
@@ -520,9 +345,9 @@ const SetupBriefPanel: React.FC<{
         />
 
         {profileRows.length > 0 || setup.tags.length > 0 ? (
-          <section className="journalit-setups-brief__section">
+          <section className="journalit-entity-brief__section">
             <h2>{t('setups.view.detail.brief.profile')}</h2>
-            <dl className="journalit-setups-brief__profile-list">
+            <dl className="journalit-entity-brief__profile-list">
               {profileRows.map((row) => (
                 <div key={row.label}>
                   <dt>{row.label}</dt>
@@ -541,130 +366,43 @@ const SetupBriefPanel: React.FC<{
           </section>
         ) : null}
 
-        <section className="journalit-setups-brief__section">
-          <div className="journalit-setups-brief__section-header">
-            <h2>
-              {t('setups.view.detail.brief.linked-notes', {
-                count: String(setup.linkedNotes.length),
-              })}
-            </h2>
-            <button
-              type="button"
-              aria-label={t('setups.view.detail.brief.linked-notes-add')}
-              className="journalit-setups-icon-button journalit-setups-brief__section-action journalit-icon-button"
-              onClick={() => onEditSetup(setup)}
-            >
-              <Plus size={14} strokeWidth={2.1} aria-hidden="true" />
-            </button>
-          </div>
-          {notesPreview.length === 0 ? (
-            <p className="journalit-setups-muted">
-              {t('setups.view.detail.no-linked-notes')}
-            </p>
-          ) : (
-            <ul className="journalit-setups-brief__notes-list">
-              {notesPreview.map((note) => (
-                <li key={note}>
-                  <a
-                    className="journalit-setups-brief__note-link"
-                    data-href={note}
-                    href={note}
-                    onClick={(event) =>
-                      void openSetupLinkedNote(
-                        plugin,
-                        event,
-                        note,
-                        setup.filePath ?? ''
-                      )
-                    }
-                    onMouseOver={(event) =>
-                      triggerSetupLinkedNoteHover({
-                        plugin,
-                        event: event.nativeEvent,
-                        hoverParent,
-                        targetEl: event.currentTarget,
-                        linktext: note,
-                        sourcePath: setup.filePath ?? '',
-                      })
-                    }
-                    onFocus={(event) =>
-                      triggerSetupLinkedNoteHover({
-                        plugin,
-                        event: new MouseEvent('mouseover'),
-                        hoverParent,
-                        targetEl: event.currentTarget,
-                        linktext: note,
-                        sourcePath: setup.filePath ?? '',
-                      })
-                    }
-                  >
-                    {note}
-                  </a>
-                </li>
-              ))}
-              {hasHiddenNotes ? (
-                <li>
-                  <button
-                    type="button"
-                    className="journalit-native-button journalit-native-button--unstyled journalit-setups-brief__more-note"
-                    onClick={() =>
-                      openSetupLinkedNotesModal(
-                        plugin,
-                        setup.name,
-                        setup.filePath ?? '',
-                        setup.linkedNotes
-                      )
-                    }
-                    onKeyDown={(event) => {
-                      if (event.key !== 'Enter' && event.key !== ' ') return;
-                      event.preventDefault();
-                      openSetupLinkedNotesModal(
-                        plugin,
-                        setup.name,
-                        setup.filePath ?? '',
-                        setup.linkedNotes
-                      );
-                    }}
-                  >
-                    {t('setups.view.detail.brief.more', {
-                      count: String(hiddenNotes.length),
-                    })}
-                  </button>
-                </li>
-              ) : null}
-            </ul>
-          )}
-        </section>
+        <EntityLinkedNotesSection
+          plugin={plugin}
+          hoverParent={hoverParent}
+          sourcePath={setup.filePath ?? ''}
+          linkedNotes={setup.linkedNotes}
+          onEdit={() => onEditSetup(setup)}
+        />
 
-        <section className="journalit-setups-brief__section journalit-setups-brief__screenshots-section">
-          <div className="journalit-setups-brief__section-header">
+        <section className="journalit-entity-brief__section journalit-entity-brief__screenshots-section">
+          <div className="journalit-entity-brief__section-header">
             <h2>
               {t('setups.view.detail.brief.screenshots', {
                 count: String(screenshots.length),
               })}
             </h2>
             {screenshots.length > screenshotPreview.length ? (
-              <button
-                type="button"
-                className="journalit-setups-brief__view-all"
+              <Button
+                variant="link"
+                className="journalit-entity-brief__view-all"
                 onClick={onViewGallery}
               >
                 {t('setups.view.detail.brief.view-all')}
-              </button>
+              </Button>
             ) : null}
           </div>
           {screenshotPreview.length === 0 ? (
-            <p className="journalit-setups-muted">
+            <p className="journalit-entity-muted">
               {t('setups.view.detail.brief.no-screenshots')}
             </p>
           ) : (
-            <div className="journalit-setups-brief__screenshot-grid">
+            <div className="journalit-entity-brief__screenshot-grid">
               {screenshotPreview.map((screenshot, index) => (
                 <button
                   aria-label={t('setups.view.detail.brief.screenshot-open', {
                     index: String(index + 1),
                   })}
-                  className="journalit-setups-brief__screenshot-button"
+                  className="journalit-entity-brief__screenshot-button"
                   key={screenshot.key}
                   onClick={() => setFullscreenScreenshotIndex(index)}
                 >
@@ -674,7 +412,7 @@ const SetupBriefPanel: React.FC<{
                       index: String(index + 1),
                     })}
                     displayPath={screenshot.imagePath}
-                    imageClassName="journalit-setups-brief__screenshot"
+                    imageClassName="journalit-entity-brief__screenshot"
                     path={screenshot.imagePath}
                     sourcePath={screenshot.sourcePath}
                     useResolveMediaPath
@@ -722,7 +460,6 @@ const SetupNeedsAttentionPanel: React.FC<{
   linkedTrades: SetupLinkedTrade[];
 }> = ({ viewModel, linkedTrades }) => {
   const { shouldMask } = useDisplayFormatter();
-  const [isExpanded, setIsExpanded] = useState(false);
   const screenshotCount = getRecentSetupScreenshots(linkedTrades).length;
   const isPerformanceMasked = shouldMask('pnl') || shouldMask('metric');
   const items = useMemo(
@@ -735,73 +472,24 @@ const SetupNeedsAttentionPanel: React.FC<{
       ),
     [isPerformanceMasked, linkedTrades, screenshotCount, viewModel]
   );
-  const visibleAttentionLimit = 2;
-  const hiddenItemCount = Math.max(0, items.length - visibleAttentionLimit);
-  const visibleItems = isExpanded
-    ? items
-    : items.slice(0, visibleAttentionLimit);
-
-  useEffect(() => {
-    setIsExpanded(false);
-  }, [viewModel.setup.id]);
 
   if (items.length === 0) return null;
 
   return (
-    <section className="journalit-setups-brief__attention journalit-setups-needs-attention">
-      <header className="journalit-setups-needs-attention__header">
-        <h2>{t('setups.view.detail.attention.title')}</h2>
-        {items.length > 0 ? (
-          <span className="journalit-setups-needs-attention__count">
-            {t('setups.view.detail.attention.count', {
-              count: String(items.length),
-            })}
-          </span>
-        ) : null}
-      </header>
-
-      {visibleItems.length === 0 ? (
-        <div className="journalit-setups-needs-attention__empty">
-          <CheckCircle2 size={16} strokeWidth={2.1} aria-hidden="true" />
-          <span>{t('setups.view.detail.attention.empty')}</span>
-        </div>
-      ) : (
-        <ul className="journalit-setups-needs-attention__list">
-          {visibleItems.map((item) => {
-            const Icon = item.icon;
-            return (
-              <li
-                className={`journalit-setups-needs-attention__item journalit-setups-needs-attention__item--${item.severity}`}
-                key={item.key}
-              >
-                <span className="journalit-setups-needs-attention__icon">
-                  <Icon size={15} strokeWidth={2.1} aria-hidden="true" />
-                </span>
-                <span className="journalit-setups-needs-attention__content">
-                  <strong>{item.title}</strong>
-                  <span>{item.detail}</span>
-                </span>
-              </li>
-            );
-          })}
-          {hiddenItemCount > 0 ? (
-            <li className="journalit-setups-needs-attention__more-row">
-              <button
-                type="button"
-                className="journalit-setups-needs-attention__more-button"
-                onClick={() => setIsExpanded((expanded) => !expanded)}
-              >
-                {isExpanded
-                  ? t('setups.view.detail.attention.show-less')
-                  : t('setups.view.detail.attention.show-more', {
-                      count: String(hiddenItemCount),
-                    })}
-              </button>
-            </li>
-          ) : null}
-        </ul>
-      )}
-    </section>
+    <EntityNeedsAttentionPanel
+      key={viewModel.setup.id}
+      className="journalit-entity-brief__attention"
+      items={items}
+      title={t('setups.view.detail.attention.title')}
+      countLabel={tPlural('setups.view.detail.attention.count', items.length)}
+      emptyLabel={t('setups.view.detail.attention.empty')}
+      showLessLabel={t('setups.view.detail.attention.show-less')}
+      getShowMoreLabel={(hiddenCount) =>
+        t('setups.view.detail.attention.show-more', {
+          count: String(hiddenCount),
+        })
+      }
+    />
   );
 };
 

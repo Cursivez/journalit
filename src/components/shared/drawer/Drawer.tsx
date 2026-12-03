@@ -1,4 +1,6 @@
 import React, {
+  createContext,
+  useContext,
   useEffectEvent,
   useId,
   useLayoutEffect,
@@ -13,11 +15,15 @@ import { hasOpenFullscreenPortal } from '../../image/fullscreenPortalPresence';
 import { ModalEscapeProvider } from '../disclosureEscape';
 import { X } from '../icons/ObsidianIcon';
 import { t } from '../../../lang/helpers';
+import { SUSPEND_VIEW_GUIDES_PROPS } from '../../../guides/suspendViewGuides';
+
+const DrawerFooterSlotContext = createContext<HTMLElement | null | undefined>(
+  undefined
+);
 
 interface DrawerProps {
   title: string;
   subtitle?: string;
-  
   headerStart?: React.ReactNode;
   children: React.ReactNode;
   onClose: () => void;
@@ -26,12 +32,16 @@ interface DrawerProps {
   initialFocusRef?: React.RefObject<HTMLElement | null>;
   panelRef?: React.Ref<HTMLDivElement>;
   overlayClassName?: string;
+  panelClassName?: string;
+  size?: 'default' | 'narrow';
+  backdrop?: 'dim' | 'clear';
+  closing?: boolean;
+  suspendViewGuides?: boolean;
   allowWorkspaceShortcuts?: boolean;
 }
 
 const FOCUSABLE =
   'button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), a[href], [tabindex]:not([tabindex="-1"])';
-
 
 export function Drawer({
   title,
@@ -44,8 +54,14 @@ export function Drawer({
   initialFocusRef,
   panelRef,
   overlayClassName = '',
+  panelClassName = '',
+  size = 'default',
+  backdrop = 'dim',
+  closing = false,
+  suspendViewGuides = false,
   allowWorkspaceShortcuts = false,
 }: DrawerProps) {
+  const [footerSlot, setFooterSlot] = useState<HTMLDivElement | null>(null);
   const [doc] = useState(() => ownerDocument ?? window.activeDocument);
   const app = getPluginInstance()?.app;
   const [scope] = useState(
@@ -74,8 +90,6 @@ export function Drawer({
       )[0] !== overlay;
     const handleEscape = (event: KeyboardEvent) => {
       if (event.isComposing || foregroundSurface()) return;
-      
-      
       if (
         event
           .composedPath()
@@ -153,24 +167,41 @@ export function Drawer({
           <X size={18} />
         </button>
       </div>
-      {children}
+      <DrawerFooterSlotContext.Provider value={footerSlot}>
+        {children}
+      </DrawerFooterSlotContext.Provider>
+      <div ref={setFooterSlot} className="journalit-drawer-footer" />
     </div>
   );
 
   return createPortal(
     <div
       ref={overlayRef}
-      className={`journalit-drawer-overlay ${overlayClassName}`}
+      className={[
+        'journalit-drawer-overlay',
+        backdrop === 'clear' && 'journalit-drawer-overlay--clear',
+        closing && 'is-closing',
+        overlayClassName,
+      ]
+        .filter(Boolean)
+        .join(' ')}
       tabIndex={-1}
       role="presentation"
       {...{ [ESCAPE_DELEGATE_ATTRIBUTE]: 'true' }}
+      {...(suspendViewGuides ? SUSPEND_VIEW_GUIDES_PROPS : {})}
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
     >
       <div
         ref={panelRef}
-        className="journalit-drawer-panel"
+        className={[
+          'journalit-drawer-panel',
+          size === 'narrow' && 'journalit-drawer-panel--narrow',
+          panelClassName,
+        ]
+          .filter(Boolean)
+          .join(' ')}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
@@ -186,4 +217,32 @@ export function Drawer({
     </div>,
     doc.body
   );
+}
+
+export function DrawerBody({
+  children,
+  className = '',
+  scroll = 'body',
+}: {
+  children: React.ReactNode;
+  className?: string;
+  scroll?: 'body' | 'nested';
+}) {
+  const scrollClass =
+    scroll === 'nested' ? 'journalit-drawer-body--nested-scroll' : '';
+  return (
+    <div
+      className={['journalit-drawer-body', scrollClass, className]
+        .filter(Boolean)
+        .join(' ')}
+    >
+      {children}
+    </div>
+  );
+}
+
+export function DrawerFooter({ children }: { children: React.ReactNode }) {
+  const slot = useContext(DrawerFooterSlotContext);
+  if (slot === undefined) return children;
+  return slot ? createPortal(children, slot) : null;
 }

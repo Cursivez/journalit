@@ -1,5 +1,3 @@
-
-
 import type {
   LocalCSVTemplate,
   ManualImportMode,
@@ -9,9 +7,7 @@ import { generateUUID } from '../../utils/uuid';
 import { encodeBase64Utf8 } from '../../utils/base64';
 import { normalizeTemplate } from './templateMappingUtils';
 
-
 function decodeBase64Utf8(base64: string): string {
-  
   const binaryString = atob(base64);
   const bytes = new Uint8Array(binaryString.length);
   for (let i = 0; i < binaryString.length; i++) {
@@ -21,36 +17,26 @@ function decodeBase64Utf8(base64: string): string {
 }
 
 interface TemplateExportPayloadBase {
-  
   name: string;
 
-  
   broker_type: string;
 
-  
   asset_type: 'stock' | 'options' | 'futures' | 'forex' | 'crypto';
 
-  
   date_format?: string;
 
-  
   delimiter?: string;
 
-  
   header_row_index?: number;
 
-  
   has_headers: boolean;
 
-  
   manual_mode?: ManualImportMode;
 }
-
 
 interface TemplateExportPayloadV1 extends TemplateExportPayloadBase {
   column_mappings: Record<string, string>;
 }
-
 
 interface TemplateExportPayloadV2 extends TemplateExportPayloadBase {
   mapping_version: 2;
@@ -160,8 +146,7 @@ function parseTemplateExportPayloadV2(
   };
 }
 
-
-const MAX_SHARE_CODE_LENGTH = 10000; 
+const MAX_SHARE_CODE_LENGTH = 10000;
 
 const VALID_ASSET_TYPES = ['stock', 'options', 'futures', 'forex', 'crypto'];
 
@@ -286,7 +271,6 @@ function createTemplateFromPayload(
   return normalized;
 }
 
-
 export function encodeTemplate(template: LocalCSVTemplate): string {
   const normalizedTemplate = normalizeTemplate(template).template;
 
@@ -309,7 +293,6 @@ export function encodeTemplate(template: LocalCSVTemplate): string {
 
   return `JTT-v2-${base64}`;
 }
-
 
 export function decodeTemplate(code: string): LocalCSVTemplate {
   const { version, payload } = parsePayload(code);

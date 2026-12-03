@@ -12,6 +12,10 @@ interface NormalizedBreakEvenRange {
   max: number;
 }
 
+export type BreakEvenRangeAtClose =
+  | (NormalizedBreakEvenRange & { currency: string })
+  | 'unresolved';
+
 type PnLOutcome = 'win' | 'loss' | 'breakeven';
 export type PnLOutcomeWithUnknown = PnLOutcome | 'unknown';
 
@@ -19,7 +23,6 @@ export interface GroupedBreakEvenAccountBalance {
   accountKeys: readonly string[];
   balance: number | undefined;
 }
-
 
 export const normalizeBreakEvenRange = (
   settings?: BreakEvenRangeSettings
@@ -39,7 +42,7 @@ export const normalizeBreakEvenThresholdPercent = (
 ): number =>
   Number.isFinite(configuredPercent) ? Math.max(0, configuredPercent ?? 0) : 0;
 
-const getBreakEvenRangeForClassification = (
+export const resolveBreakEvenRange = (
   settings: BreakEvenRangeSettings | undefined,
   accountCurrentBalance?: number
 ): NormalizedBreakEvenRange | null => {
@@ -62,12 +65,10 @@ const getBreakEvenRangeForClassification = (
   );
 
   const threshold = (Math.abs(accountCurrentBalance) * safePercent) / 100;
-  return {
-    min: -threshold,
-    max: threshold,
-  };
+  return Number.isFinite(threshold)
+    ? { min: threshold === 0 ? 0 : -threshold, max: threshold }
+    : null;
 };
-
 
 export const classifyPnLByBreakEvenRange = (
   pnl: number,
@@ -80,16 +81,12 @@ export const classifyPnLByBreakEvenRange = (
   return 'breakeven';
 };
 
-
 export const classifyPnLWithBreakEvenSettings = (
   pnl: number,
   settings?: BreakEvenRangeSettings,
   accountCurrentBalance?: number
 ): PnLOutcomeWithUnknown => {
-  const range = getBreakEvenRangeForClassification(
-    settings,
-    accountCurrentBalance
-  );
+  const range = resolveBreakEvenRange(settings, accountCurrentBalance);
 
   if (!range) {
     return 'unknown';
@@ -100,6 +97,52 @@ export const classifyPnLWithBreakEvenSettings = (
   return 'breakeven';
 };
 
+export function readBreakEvenRangeAtClose(
+  trade: object
+): BreakEvenRangeAtClose | undefined {
+  const value = 'breakEvenRangeAtClose' in trade && trade.breakEvenRangeAtClose;
+  if (value === 'unresolved') return value;
+  if (
+    !value ||
+    typeof value !== 'object' ||
+    !('min' in value) ||
+    !('max' in value) ||
+    !('currency' in value)
+  ) {
+    return undefined;
+  }
+  const { min, max, currency } = value;
+  if (
+    typeof min === 'number' &&
+    typeof max === 'number' &&
+    Number.isFinite(min) &&
+    Number.isFinite(max) &&
+    min <= max &&
+    typeof currency === 'string' &&
+    /^[A-Z]{3}$/.test(currency)
+  ) {
+    return { min, max, currency };
+  }
+  return undefined;
+}
+
+export function classifyTradePnL(
+  pnl: number,
+  settings: BreakEvenRangeSettings | undefined,
+  accountCurrentBalance: number | undefined,
+  trade: object,
+  {
+    pnlAtSnapshotScale = pnl,
+    pnlCurrency,
+  }: { pnlAtSnapshotScale?: number; pnlCurrency?: string } = {}
+): PnLOutcomeWithUnknown {
+  const locked = readBreakEvenRangeAtClose(trade);
+  if (locked === 'unresolved') return 'unknown';
+  return locked &&
+    (pnlCurrency === undefined || locked.currency === pnlCurrency)
+    ? classifyPnLByBreakEvenRange(pnlAtSnapshotScale, locked)
+    : classifyPnLWithBreakEvenSettings(pnl, settings, accountCurrentBalance);
+}
 
 export const classifyGroupedPnLWithBreakEvenSettings = ({
   pnl,
@@ -185,7 +228,6 @@ export const classifyGroupedPnLWithBreakEvenSettings = ({
   );
   return classifyPnLWithBreakEvenSettings(pnl, settings, totalBalance);
 };
-
 
 export const calculateWinRateExcludingBreakeven = (
   wins: number,

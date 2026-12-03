@@ -7,6 +7,8 @@ import {
   shouldShowTradeDividends,
 } from './types';
 import { isTradeOpenWithContext } from '../../../utils/tradeStatusUtils';
+import { isOpenDirectResultTrade } from './directResultStatus';
+import type { TradeFormInputMode } from '../../../settings/types';
 import {
   validateCustomFieldValue,
   CustomFieldDefinition,
@@ -15,6 +17,7 @@ import {
 import { CustomFieldsService } from '../../../services/CustomFieldsService';
 import { isValidDate, safeGetTime } from '../../../utils/dateUtils';
 import { t } from '../../../lang/helpers';
+import { findPlanLevelSideErrors } from '../../../services/plannedTrade/plannedTradeModel';
 import {
   hasUnconvertibleRMultipleEntry,
   isRMultipleEntryStopUnpriced,
@@ -22,6 +25,7 @@ import {
 import { normalizeTradeExecution } from '../../../services/trade/core/TradeExecutionNormalization';
 import { isUnrealizedSnapshotExecutionValid } from '../../../utils/unrealizedPnl';
 import {
+  hasBlankExitPrice,
   isEmptyExitPlaceholder,
   resolveFormExitExplicitness,
 } from './exitExplicitness';
@@ -198,10 +202,206 @@ export const resolveTakeProfitClosePercent = (
   return 0;
 };
 
+function applyTakeProfitErrors(
+  data: Partial<TradeFormData>,
+  errors: TradeFormErrors
+): void {
+  if (!data.takeProfits?.length) return;
+  const takeProfitErrors = data.takeProfits.map((target) => {
+    const targetErrors: {
+      price?: string;
+      closePercent?: string;
+      size?: string;
+    } = {};
+    const hasPrice = target.price !== undefined && target.price !== null;
+    const hasClosePercent =
+      target.closePercent !== undefined && target.closePercent !== null;
+    const hasSize = target.size !== undefined && target.size !== null;
+
+    if (hasPrice) {
+      if (typeof target.price !== 'number') {
+        targetErrors.price = t('trade.validation.take-profit-price-number');
+      } else if (!Number.isFinite(target.price)) {
+        targetErrors.price = t(
+          'trade.validation.take-profit-price-valid-number'
+        );
+      }
+    } else if (hasClosePercent || hasSize) {
+      targetErrors.price = t('trade.validation.take-profit-price-required');
+    }
+
+    if (hasClosePercent) {
+      if (typeof target.closePercent !== 'number') {
+        targetErrors.closePercent = t(
+          'trade.validation.take-profit-close-percent-number'
+        );
+      } else if (!Number.isFinite(target.closePercent)) {
+        targetErrors.closePercent = t(
+          'trade.validation.take-profit-close-percent-valid-number'
+        );
+      } else if (target.closePercent <= 0 || target.closePercent > 100) {
+        targetErrors.closePercent = t(
+          'trade.validation.take-profit-close-percent-range'
+        );
+      }
+    }
+
+    if (hasSize) {
+      if (typeof target.size !== 'number' || !Number.isFinite(target.size)) {
+        targetErrors.size = t('trade.validation.take-profit-size-number');
+      } else if (target.size <= 0) {
+        targetErrors.size = t('trade.validation.take-profit-size-positive');
+      }
+    }
+
+    return targetErrors;
+  });
+  
+  
+  const hasRowAmountError = takeProfitErrors.some(
+    (targetErrors) => targetErrors.closePercent || targetErrors.size
+  );
+  if (!hasRowAmountError) {
+    const totalClosePercent = data.takeProfits.reduce(
+      (total, target) => total + (target.closePercent || 0),
+      0
+    );
+
+    if (totalClosePercent > 100) {
+      errors.takeProfitsTotal = t(
+        'trade.validation.take-profit-total-close-percent-range'
+      );
+    }
+
+    const totalPositionSize =
+      typeof data.positionSize === 'number' &&
+      Number.isFinite(data.positionSize) &&
+      data.positionSize > 0
+        ? data.positionSize
+        : undefined;
+    const hasSizeTarget = data.takeProfits.some(
+      (target) =>
+        typeof target.size === 'number' && Number.isFinite(target.size)
+    );
+
+    
+    
+    
+    
+    if (hasSizeTarget && totalPositionSize !== undefined) {
+      const totalCloseSize = data.takeProfits.reduce(
+        (total, target) =>
+          total + resolveTakeProfitCloseSize(target, totalPositionSize),
+        0
+      );
+
+      if (totalCloseSize - totalPositionSize > TAKE_PROFIT_SIZE_TOLERANCE) {
+        errors.takeProfitsTotal = t(
+          'trade.validation.take-profit-total-size-range'
+        );
+      }
+    }
+  }
+
+  if (
+    takeProfitErrors.some(
+      (targetErrors) =>
+        targetErrors.price || targetErrors.closePercent || targetErrors.size
+    )
+  ) {
+    errors.takeProfits = takeProfitErrors;
+  }
+}
+
+function validatePlannedTradeForm(
+  data: Partial<TradeFormData>
+): TradeFormErrors {
+  const errors: TradeFormErrors = {};
+  if (!data.planDate || !/^\d{4}-\d{2}-\d{2}$/.test(data.planDate)) {
+    errors.planDate = t('planned-trade.validation.date-required');
+  }
+  if (!data.direction) {
+    errors.direction = t('trade.validation.direction-required');
+  }
+  if (!data.assetType) {
+    errors.assetType = t('trade.validation.asset-type-required');
+  }
+  if (!data.instrument) {
+    errors.instrument = t('trade.validation.ticker-required');
+  } else if (!/^[A-Z0-9.]+$/i.test(data.instrument)) {
+    errors.instrument = t('trade.validation.ticker-invalid');
+  }
+  const hasSize =
+    typeof data.positionSize === 'number' && data.positionSize > 0;
+  const usesSizeAmounts = [
+    ...(data.stopLosses ?? []),
+    ...(data.takeProfits ?? []),
+  ].some((level) => typeof level.size === 'number');
+  if (usesSizeAmounts && !hasSize) {
+    errors.positionSize = t('planned-trade.validation.size-needed');
+  }
+  const stopLossErrors = validateStopLosses(data);
+  if (stopLossErrors) errors.stopLosses = stopLossErrors;
+  const stopLossTotalError = stopLossErrors?.some(
+    (row) => row.closePercent || row.size
+  )
+    ? undefined
+    : validateStopLossTotal(data);
+  if (stopLossTotalError) errors.stopLossesTotal = stopLossTotalError;
+  applyTakeProfitErrors(data, errors);
+  applyPlanLevelSideErrors(data, errors);
+  return errors;
+}
+
+function applyPlanLevelSideErrors(
+  data: Partial<TradeFormData>,
+  errors: TradeFormErrors
+): void {
+  const side = data.direction?.toLowerCase();
+  if (side !== 'long' && side !== 'short') return;
+  const direction = side === 'short' ? 'Short' : 'Long';
+  const entryPrice =
+    typeof data.entryPrice === 'number' && data.entryPrice > 0
+      ? data.entryPrice
+      : undefined;
+  const stopLosses = data.stopLosses ?? [];
+  const takeProfits = data.takeProfits ?? [];
+  const wrong = findPlanLevelSideErrors({
+    direction,
+    entryPrice,
+    stopLosses,
+    takeProfits,
+  });
+  const long = direction === 'Long';
+  for (const index of wrong.stopLosses) {
+    const rows = (errors.stopLosses ??= stopLosses.map(
+      (): StopLossRowErrors => ({})
+    ));
+    rows[index].price ??= t(
+      long
+        ? 'planned-trade.validation.stop-below-entry'
+        : 'planned-trade.validation.stop-above-entry'
+    );
+  }
+  for (const index of wrong.takeProfits) {
+    const rows = (errors.takeProfits ??= takeProfits.map(
+      (): NonNullable<TradeFormErrors['takeProfits']>[number] => ({})
+    ));
+    rows[index].price ??= t(
+      long
+        ? 'planned-trade.validation.target-above-entry'
+        : 'planned-trade.validation.target-below-entry'
+    );
+  }
+}
+
 
 export const validateTradeForm = (
-  data: Partial<TradeFormData>
+  data: Partial<TradeFormData>,
+  inputMode?: TradeFormInputMode
 ): TradeFormErrors => {
+  if (data.isPlannedTrade === true) return validatePlannedTradeForm(data);
+
   const errors: TradeFormErrors = {};
 
   
@@ -250,6 +450,15 @@ export const validateTradeForm = (
     if (!hasValidExitPrice && !hasValidExits) {
       errors.form = t('validation.missed-trade-requires-exit');
       return errors; 
+    }
+
+    const exits = data.exits ?? [];
+    if (exits.some(hasBlankExitPrice)) {
+      errors.exits = exits.map((exit) =>
+        hasBlankExitPrice(exit)
+          ? { price: t('trade.validation.exit-price-required') }
+          : {}
+      );
     }
   }
 
@@ -353,7 +562,11 @@ export const validateTradeForm = (
             hasExitErrors = true;
           }
 
-          if (exit.price === undefined || exit.price === null) {
+          if (
+            exit.price === undefined ||
+            exit.price === null ||
+            hasBlankExitPrice(exit)
+          ) {
             exitErrors.price = t('trade.validation.exit-price-required');
             hasExitErrors = true;
           }
@@ -419,7 +632,7 @@ export const validateTradeForm = (
     
     const completeExits = data.exits.filter(
       (exit) =>
-        resolveFormExitExplicitness(exit, data.useDirectPnLInput) &&
+        resolveFormExitExplicitness(exit) &&
         exit.size !== undefined &&
         exit.size !== null &&
         exit.size !== 0
@@ -475,7 +688,9 @@ export const validateTradeForm = (
   }
 
   
-  if (isDirectPnLMode && !isMissedTrade && !isCancelledTrade) {
+  const requiresDirectResult =
+    isDirectPnLMode && !isOpenDirectResultTrade(data, inputMode);
+  if (requiresDirectResult && !isMissedTrade && !isCancelledTrade) {
     if (data.directPnL === undefined || data.directPnL === null) {
       errors.directPnL = t('trade.validation.direct-pnl-required');
     }
@@ -486,7 +701,10 @@ export const validateTradeForm = (
   const rEntryError = isRMultipleEntryStopUnpriced(data)
     ? t('form.r-entry.stop-unpriced')
     : t('trade.validation.r-entry-needs-risk');
-  if (isDirectPnLMode && hasUnconvertibleRMultipleEntry(data, 'directPnL')) {
+  if (
+    requiresDirectResult &&
+    hasUnconvertibleRMultipleEntry(data, 'directPnL')
+  ) {
     errors.directPnL = rEntryError;
   }
   if (hasUnconvertibleRMultipleEntry(data, 'mae')) {
@@ -818,111 +1036,8 @@ export const validateTradeForm = (
     }
   }
 
-  if (!isMissedTrade && !isBacktestTrade && data.takeProfits?.length) {
-    const takeProfitErrors = data.takeProfits.map((target) => {
-      const targetErrors: {
-        price?: string;
-        closePercent?: string;
-        size?: string;
-      } = {};
-      const hasPrice = target.price !== undefined && target.price !== null;
-      const hasClosePercent =
-        target.closePercent !== undefined && target.closePercent !== null;
-      const hasSize = target.size !== undefined && target.size !== null;
-
-      if (hasPrice) {
-        if (typeof target.price !== 'number') {
-          targetErrors.price = t('trade.validation.take-profit-price-number');
-        } else if (!Number.isFinite(target.price)) {
-          targetErrors.price = t(
-            'trade.validation.take-profit-price-valid-number'
-          );
-        }
-      } else if (hasClosePercent || hasSize) {
-        targetErrors.price = t('trade.validation.take-profit-price-required');
-      }
-
-      if (hasClosePercent) {
-        if (typeof target.closePercent !== 'number') {
-          targetErrors.closePercent = t(
-            'trade.validation.take-profit-close-percent-number'
-          );
-        } else if (!Number.isFinite(target.closePercent)) {
-          targetErrors.closePercent = t(
-            'trade.validation.take-profit-close-percent-valid-number'
-          );
-        } else if (target.closePercent <= 0 || target.closePercent > 100) {
-          targetErrors.closePercent = t(
-            'trade.validation.take-profit-close-percent-range'
-          );
-        }
-      }
-
-      if (hasSize) {
-        if (typeof target.size !== 'number' || !Number.isFinite(target.size)) {
-          targetErrors.size = t('trade.validation.take-profit-size-number');
-        } else if (target.size <= 0) {
-          targetErrors.size = t('trade.validation.take-profit-size-positive');
-        }
-      }
-
-      return targetErrors;
-    });
-    
-    
-    const hasRowAmountError = takeProfitErrors.some(
-      (targetErrors) => targetErrors.closePercent || targetErrors.size
-    );
-    if (!hasRowAmountError) {
-      const totalClosePercent = data.takeProfits.reduce(
-        (total, target) => total + (target.closePercent || 0),
-        0
-      );
-
-      if (totalClosePercent > 100) {
-        errors.takeProfitsTotal = t(
-          'trade.validation.take-profit-total-close-percent-range'
-        );
-      }
-
-      const totalPositionSize =
-        typeof data.positionSize === 'number' &&
-        Number.isFinite(data.positionSize) &&
-        data.positionSize > 0
-          ? data.positionSize
-          : undefined;
-      const hasSizeTarget = data.takeProfits.some(
-        (target) =>
-          typeof target.size === 'number' && Number.isFinite(target.size)
-      );
-
-      
-      
-      
-      
-      if (hasSizeTarget && totalPositionSize !== undefined) {
-        const totalCloseSize = data.takeProfits.reduce(
-          (total, target) =>
-            total + resolveTakeProfitCloseSize(target, totalPositionSize),
-          0
-        );
-
-        if (totalCloseSize - totalPositionSize > TAKE_PROFIT_SIZE_TOLERANCE) {
-          errors.takeProfitsTotal = t(
-            'trade.validation.take-profit-total-size-range'
-          );
-        }
-      }
-    }
-
-    if (
-      takeProfitErrors.some(
-        (targetErrors) =>
-          targetErrors.price || targetErrors.closePercent || targetErrors.size
-      )
-    ) {
-      errors.takeProfits = takeProfitErrors;
-    }
+  if (!isMissedTrade && !isBacktestTrade) {
+    applyTakeProfitErrors(data, errors);
   }
 
   return errors;

@@ -1,5 +1,3 @@
-
-
 import type {
   NewsEvent,
   NewsEventImpact,
@@ -11,9 +9,7 @@ import {
   type KeyEventColor,
 } from '../../../utils/keyEvents';
 
-
 export const KEY_EVENT_CURRENCIES = ECONOMIC_CALENDAR_CURRENCIES;
-
 
 export interface ManualKeyEventDraft {
   currency: string;
@@ -42,7 +38,6 @@ export function keyEventImpactForColor(
   return COLOR_IMPACTS[getKeyEventColor(color)];
 }
 
-
 export function timeOfDayInputValue(isoTimestamp: string | undefined): string {
   if (typeof isoTimestamp !== 'string' || isoTimestamp.length === 0) return '';
   const date = new Date(isoTimestamp);
@@ -51,7 +46,6 @@ export function timeOfDayInputValue(isoTimestamp: string | undefined): string {
   const minutes = String(date.getMinutes()).padStart(2, '0');
   return `${hours}:${minutes}`;
 }
-
 
 export function resolveManualKeyEventDate(options: {
   day: string | undefined;
@@ -73,7 +67,6 @@ function utcDateKey(value: string | undefined): string | undefined {
   return date.toISOString().slice(0, 10);
 }
 
-
 export function demoteChangedImportedIdentity(
   original: NewsEvent,
   updated: NewsEvent
@@ -87,7 +80,6 @@ export function demoteChangedImportedIdentity(
     delete updated.seriesId;
   }
 }
-
 
 export function buildManualKeyEventTime(
   timeOfDay: string,
@@ -106,7 +98,6 @@ export function buildManualKeyEventTime(
   stamped.setHours(hours, minutes, 0, 0);
   return stamped.toISOString();
 }
-
 
 export function applyManualKeyEventFields(
   event: NewsEvent,
@@ -134,16 +125,11 @@ export function applyManualKeyEventFields(
     } else {
       delete next.time;
     }
-    
-    
-    
-    
     demoteChangedImportedIdentity(event, next);
   }
 
   return next;
 }
-
 
 export function hasKeyEventReadings(event: NewsEvent): boolean {
   if (event.eventType === 'holiday') return false;

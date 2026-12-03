@@ -1,15 +1,9 @@
-
-
 import { Trade } from '../components/dashboard/utils/dataUtils';
 import { getEffectivePnL, isPnlContributingTrade } from './tradeStatusUtils';
 import { t } from '../lang/helpers';
 import { calculateWinRateExcludingBreakeven } from './breakEvenRange';
 import { calculateEffectiveRMultiple } from './formatting';
 import { analyzeDrawdown } from './drawdownAnalytics';
-
-
-
-
 
 export interface AxisScores {
   profitability: number;
@@ -80,10 +74,6 @@ interface ScoreLabel {
   color: string;
 }
 
-
-
-
-
 export const AXIS_WEIGHTS = {
   profitability: 0.2,
   riskManagement: 0.25,
@@ -92,11 +82,6 @@ export const AXIS_WEIGHTS = {
   returnConsistency: 0.1,
   experience: 0.15,
 } as const;
-
-
-
-
-
 
 function scoreProfitFactor(profitFactor: number): number {
   if (!isFinite(profitFactor) || profitFactor < 0) return 0;
@@ -122,17 +107,15 @@ function scoreProfitFactor(profitFactor: number): number {
   return 95 + Math.min(5, ((profitFactor - 3.0) / 2.0) * 5);
 }
 
-
 function scoreExpectancy(
   expectancy: number,
   isRBased: boolean = false
 ): number {
   if (!isFinite(expectancy)) return 0;
 
-  
   if (isRBased) {
     if (expectancy < 0) {
-      return Math.max(0, 30 + expectancy * 10); 
+      return Math.max(0, 30 + expectancy * 10);
     }
     if (expectancy < 0.25) {
       return 30 + (expectancy / 0.25) * 20;
@@ -146,17 +129,14 @@ function scoreExpectancy(
     return 85 + Math.min(15, ((expectancy - 1.0) / 1.0) * 15);
   }
 
-  
   if (expectancy < 0) {
-    return Math.max(0, 30); 
+    return Math.max(0, 30);
   }
   if (expectancy === 0) {
-    return 40; 
+    return 40;
   }
-  
   return Math.min(100, 50 + Math.log10(1 + expectancy) * 20);
 }
-
 
 function scoreMaxDrawdownR(maxDrawdownR: number): number {
   if (!isFinite(maxDrawdownR) || maxDrawdownR <= 0) return 100;
@@ -179,7 +159,6 @@ function scoreMaxDrawdownR(maxDrawdownR: number): number {
   return 95 + Math.min(5, 1 - maxDrawdownR);
 }
 
-
 function scoreRecoveryFactor(recoveryFactor: number): number {
   if (!isFinite(recoveryFactor) || recoveryFactor < 0) return 0;
 
@@ -197,7 +176,6 @@ function scoreRecoveryFactor(recoveryFactor: number): number {
   }
   return 90 + Math.min(10, ((recoveryFactor - 5.0) / 5.0) * 10);
 }
-
 
 function scoreWinRate(winRate: number): number {
   if (!isFinite(winRate) || winRate < 0) return 0;
@@ -219,7 +197,6 @@ function scoreWinRate(winRate: number): number {
   }
   return 95 + Math.min(5, ((winRate - 0.7) / 0.3) * 5);
 }
-
 
 function scoreWinLossRatio(ratio: number): number {
   if (!isFinite(ratio) || ratio < 0) return 0;
@@ -245,9 +222,8 @@ function scoreWinLossRatio(ratio: number): number {
   return 95 + Math.min(5, ((ratio - 3.0) / 2.0) * 5);
 }
 
-
 function scoreReturnStability(cv: number): number {
-  if (!isFinite(cv) || cv < 0) return 50; 
+  if (!isFinite(cv) || cv < 0) return 50;
 
   if (cv > 3.0) {
     return Math.max(0, 30 - (cv - 3.0) * 10);
@@ -267,12 +243,11 @@ function scoreReturnStability(cv: number): number {
   return 90 + Math.min(10, ((0.5 - cv) / 0.5) * 10);
 }
 
-
 function scoreStreakStability(
   maxLosingStreak: number,
   avgStreak: number
 ): number {
-  if (avgStreak <= 0 || maxLosingStreak <= 0) return 70; 
+  if (avgStreak <= 0 || maxLosingStreak <= 0) return 70;
 
   const ratio = maxLosingStreak / avgStreak;
 
@@ -284,9 +259,8 @@ function scoreStreakStability(
   return 95;
 }
 
-
 function scoreReturnConsistencyCV(cv: number): number {
-  if (!isFinite(cv) || cv < 0) return 50; 
+  if (!isFinite(cv) || cv < 0) return 50;
 
   if (cv > 1.5) {
     return Math.max(20, 30 - (cv - 1.5) * 10);
@@ -303,7 +277,6 @@ function scoreReturnConsistencyCV(cv: number): number {
   return 80 + Math.min(20, ((0.5 - cv) / 0.5) * 20);
 }
 
-
 function scoreExperience(
   activeWeeks: number,
   totalWeeks: number
@@ -314,25 +287,20 @@ function scoreExperience(
 
   const consistencyRatio = totalWeeks > 0 ? activeWeeks / totalWeeks : 0;
 
-  
   let baseScore: number;
   let phase: 'developing' | 'established';
 
   if (activeWeeks < 12) {
-    
     baseScore = 40 + ((activeWeeks - 4) / 8) * 30;
     phase = 'developing';
   } else if (activeWeeks < 24) {
-    
     baseScore = 70 + ((activeWeeks - 12) / 12) * 22;
     phase = 'established';
   } else {
-    
     baseScore = 92 + Math.min(8, ((activeWeeks - 24) / 24) * 8);
     phase = 'established';
   }
 
-  
   let consistencyMultiplier = 1.0;
   if (consistencyRatio < 0.5) {
     consistencyMultiplier = 0.7;
@@ -345,11 +313,6 @@ function scoreExperience(
     phase,
   };
 }
-
-
-
-
-
 
 function calculateCV(values: number[]): number {
   if (values.length < 2) return 0;
@@ -364,7 +327,6 @@ function calculateCV(values: number[]): number {
   return Math.abs(stdDev / mean);
 }
 
-
 function calculateStreakStats(trades: Trade[]): {
   maxLosingStreak: number;
   avgStreak: number;
@@ -376,7 +338,6 @@ function calculateStreakStats(trades: Trade[]): {
   let maxLosingStreak = 0;
   const streaks: number[] = [];
 
-  
   const sortedTrades = [...trades].sort(
     (a, b) => new Date(a.entryTime).getTime() - new Date(b.entryTime).getTime()
   );
@@ -399,7 +360,6 @@ function calculateStreakStats(trades: Trade[]): {
     }
   }
 
-  
   if (currentStreak > 0) {
     streaks.push(currentStreak);
     if (currentType === 'loss') {
@@ -415,27 +375,22 @@ function calculateStreakStats(trades: Trade[]): {
   return { maxLosingStreak, avgStreak };
 }
 
-
 function calculateTradingWeeks(trades: Trade[]): {
   activeWeeks: number;
   totalWeeks: number;
 } {
   if (trades.length === 0) return { activeWeeks: 0, totalWeeks: 0 };
 
-  
   const entryTimes = trades.map((t) => new Date(t.entryTime).getTime());
   const minTime = Math.min(...entryTimes);
   const maxTime = Math.max(...entryTimes);
 
-  
   const msPerWeek = 7 * 24 * 60 * 60 * 1000;
   const totalWeeks = Math.max(1, Math.ceil((maxTime - minTime) / msPerWeek));
 
-  
   const weekSet = new Set<string>();
   for (const trade of trades) {
     const date = new Date(trade.entryTime);
-    
     const thursday = new Date(date);
     thursday.setDate(date.getDate() + 4 - (date.getDay() || 7));
     const yearStart = new Date(thursday.getFullYear(), 0, 1);
@@ -491,25 +446,17 @@ function calculateTradingScoreEffectiveRMultiple(
   );
 }
 
-
-
-
-
-
 export function calculateTradingScore(trades: Trade[]): TradingScoreResult {
   const closedTrades = trades.filter((t) => isPnlContributingTrade(t));
 
   const tradeCount = closedTrades.length;
 
-  
   const { activeWeeks, totalWeeks } = calculateTradingWeeks(closedTrades);
   const consistencyRatio = totalWeeks > 0 ? activeWeeks / totalWeeks : 0;
 
-  
   const experienceResult = scoreExperience(activeWeeks, totalWeeks);
   const phase = experienceResult.phase;
 
-  
   if (tradeCount < 5 || activeWeeks < 4) {
     return {
       compositeScore: 0,
@@ -533,18 +480,15 @@ export function calculateTradingScore(trades: Trade[]): TradingScoreResult {
     };
   }
 
-  
   const winners = closedTrades.filter((t) => getEffectivePnL(t) > 0);
   const losers = closedTrades.filter((t) => getEffectivePnL(t) < 0);
 
-  
   const totalPnL = closedTrades.reduce((sum, t) => sum + getEffectivePnL(t), 0);
   const grossProfit = winners.reduce((sum, t) => sum + getEffectivePnL(t), 0);
   const grossLoss = Math.abs(
     losers.reduce((sum, t) => sum + getEffectivePnL(t), 0)
   );
 
-  
   const profitFactor =
     grossLoss > 0 ? grossProfit / grossLoss : grossProfit > 0 ? 999 : 0;
   const winRate = calculateWinRateExcludingBreakeven(
@@ -555,15 +499,13 @@ export function calculateTradingScore(trades: Trade[]): TradingScoreResult {
   const avgLoss = losers.length > 0 ? grossLoss / losers.length : 0;
   const avgWinLossRatio = avgLoss > 0 ? avgWin / avgLoss : avgWin > 0 ? 999 : 0;
 
-  
   const expectancy = tradeCount > 0 ? totalPnL / tradeCount : 0;
 
-  
   const tradesWithR = closedTrades.flatMap((trade) => {
     const effectiveR = calculateTradingScoreEffectiveRMultiple(trade);
     return effectiveR === undefined ? [] : [{ trade, effectiveR }];
   });
-  const hasRData = tradesWithR.length > tradeCount * 0.5; 
+  const hasRData = tradesWithR.length > tradeCount * 0.5;
   const hasCompleteRData = tradesWithR.length === tradeCount;
   let expectancyR = 0;
   let totalR: number | null = null;
@@ -572,9 +514,6 @@ export function calculateTradingScore(trades: Trade[]): TradingScoreResult {
     expectancyR = totalR / tradesWithR.length;
   }
 
-  
-  
-  
   const drawdownTrades: TradingScoreDrawdownTrade[] = closedTrades.map(
     (trade) => {
       const pnl = getEffectivePnL(trade);
@@ -597,7 +536,6 @@ export function calculateTradingScore(trades: Trade[]): TradingScoreResult {
     ? drawdownAnalytics.summary.maxDrawdownR
     : null;
 
-  
   const amountRecoveryFactor =
     maxDrawdown > 0 ? totalPnL / maxDrawdown : totalPnL > 0 ? 999 : 0;
   const recoveryFactorR =
@@ -610,24 +548,16 @@ export function calculateTradingScore(trades: Trade[]): TradingScoreResult {
       : null;
   const recoveryFactor = recoveryFactorR ?? amountRecoveryFactor;
 
-  
   const pnls = closedTrades.map((t) => getEffectivePnL(t));
   const returnStabilityCV = calculateCV(pnls);
 
-  
   const streakStats = calculateStreakStats(closedTrades);
 
-  
   const winnerPnLs = winners.map((t) => getEffectivePnL(t));
   const loserPnLs = losers.map((t) => Math.abs(getEffectivePnL(t)));
   const rPlusCV = winnerPnLs.length >= 3 ? calculateCV(winnerPnLs) : 1.0;
   const rMinusCV = loserPnLs.length >= 3 ? calculateCV(loserPnLs) : 1.0;
 
-  
-  
-  
-
-  
   const profitFactorScore = scoreProfitFactor(profitFactor);
   const expectancyScore = scoreExpectancy(
     hasRData ? expectancyR : expectancy,
@@ -635,7 +565,6 @@ export function calculateTradingScore(trades: Trade[]): TradingScoreResult {
   );
   const profitabilityScore = profitFactorScore * 0.6 + expectancyScore * 0.4;
 
-  
   const maxDrawdownScore =
     maxDrawdownR != null
       ? scoreMaxDrawdownR(maxDrawdownR)
@@ -644,18 +573,14 @@ export function calculateTradingScore(trades: Trade[]): TradingScoreResult {
   const riskManagementScore =
     maxDrawdownScore * 0.5 + recoveryFactorScore * 0.5;
 
-  
-  
   const winRateScore = scoreWinRate(winRate);
   const winLossRatioScore = scoreWinLossRatio(avgWinLossRatio);
   let executionScore = winRateScore * 0.4 + winLossRatioScore * 0.6;
 
-  
   if (winRate < 0.4 && expectancy > 0 && avgWinLossRatio > 2) {
     executionScore = Math.min(100, executionScore + 10);
   }
 
-  
   const returnStabilityScore = scoreReturnStability(returnStabilityCV);
   const streakStabilityScore = scoreStreakStability(
     streakStats.maxLosingStreak,
@@ -664,17 +589,11 @@ export function calculateTradingScore(trades: Trade[]): TradingScoreResult {
   const consistencyScore =
     returnStabilityScore * 0.6 + streakStabilityScore * 0.4;
 
-  
   const rPlusScore = scoreReturnConsistencyCV(rPlusCV);
   const rMinusScore = scoreReturnConsistencyCV(rMinusCV);
   const returnConsistencyScore = rPlusScore * 0.5 + rMinusScore * 0.5;
 
-  
   const experienceScore = experienceResult.score;
-
-  
-  
-  
 
   const axisScores: AxisScores = {
     profitability: Math.round(profitabilityScore),
@@ -693,10 +612,6 @@ export function calculateTradingScore(trades: Trade[]): TradingScoreResult {
       axisScores.returnConsistency * AXIS_WEIGHTS.returnConsistency +
       axisScores.experience * AXIS_WEIGHTS.experience
   );
-
-  
-  
-  
 
   const breakdown: AxisBreakdown = {
     profitability: {
@@ -752,7 +667,6 @@ export function calculateTradingScore(trades: Trade[]): TradingScoreResult {
   };
 }
 
-
 function createEmptyBreakdown(
   activeWeeks: number,
   totalWeeks: number,
@@ -800,11 +714,6 @@ function createEmptyBreakdown(
     },
   };
 }
-
-
-
-
-
 
 export function getScoreLabel(score: number): ScoreLabel {
   if (score < 30) {

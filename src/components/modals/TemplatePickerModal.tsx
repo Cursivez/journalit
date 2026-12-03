@@ -1,5 +1,3 @@
-
-
 import { App } from 'obsidian';
 import React, { useState, useCallback, useEffect, useRef } from 'react';
 import { createRoot, Root } from 'react-dom/client';
@@ -46,7 +44,6 @@ const TemplatePickerContent: React.FC<
     [onSelect, onModalClose]
   );
 
-  
   useEffect(() => {
     if (templates.length > 0 && itemRefs.current[focusedIndex]) {
       itemRefs.current[focusedIndex]?.scrollIntoView({
@@ -56,7 +53,6 @@ const TemplatePickerContent: React.FC<
     }
   }, [focusedIndex, templates.length]);
 
-  
   const handleListKeyDown = useCallback(
     (e: React.KeyboardEvent) => {
       if (templates.length === 0) return;
@@ -85,7 +81,6 @@ const TemplatePickerContent: React.FC<
     [templates, focusedIndex, handleSelect, onModalClose]
   );
 
-  
   useEffect(() => {
     listRef.current?.focus();
   }, []);
@@ -193,12 +188,8 @@ class TemplatePickerModal extends JournalitModal {
     contentEl.empty();
     contentEl.addClass('journalit-template-picker-modal');
 
-    
-
-    
     const container = contentEl.createDiv({ cls: 'template-picker-container' });
 
-    
     this.root = createRoot(container);
     this.root.render(
       <TemplatePickerContent
@@ -216,7 +207,6 @@ class TemplatePickerModal extends JournalitModal {
     this.props.onClose();
   }
 }
-
 
 export function openTemplatePickerModal(
   app: App,

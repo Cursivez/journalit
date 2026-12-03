@@ -232,27 +232,11 @@ const acceptedUnsafeTypeAssertionFindings = new Map([
     },
   ],
   [
-    'src/services/agent/AgentPermissions.ts',
-    {
-      count: 2,
-      reason:
-        'AgentPermissions narrows the generic tool request after an exhaustive tool-name switch so the apply_changes and integration scope resolvers receive their correlated request variants.',
-    },
-  ],
-  [
     'src/services/actions/history/actionInverses.ts',
     {
       count: 1,
       reason:
         'An undo call is built only after its action and exact inputs match the inverse allowlist, whose entries are existing removal actions with those inputs.',
-    },
-  ],
-  [
-    'src/services/agent/configuration/propChallengeConfiguration.ts',
-    {
-      count: 1,
-      reason:
-        'The prop challenge projection presents each stored rule in the contract shape and then checks every projected challenge against the generated result schema, leaving out any that do not fit.',
     },
   ],
   [
@@ -266,9 +250,9 @@ const acceptedUnsafeTypeAssertionFindings = new Map([
   [
     'src/services/actions/domains/configurationActions.ts',
     {
-      count: 9,
+      count: 2,
       reason:
-        "Configuration actions map each contract-validated action input onto its planner's change union (the action id fixes the change kind) and present the planner's summary as the action summary and result; TypeScript cannot correlate the generic action id with those variants, and the handler and backend validate them against the contract.",
+        "configurationAction takes each planner's summary type as a separate type parameter from the action id, and the settings, layout, review template and session workflow planners declare their own summary interfaces rather than ActionSummary<Id>, so TypeScript cannot tie the summary to the action's contract summary and result; the handler and backend validate it against the contract.",
     },
   ],
   [
@@ -293,38 +277,6 @@ const acceptedUnsafeTypeAssertionFindings = new Map([
       count: 2,
       reason:
         "ActionBatchService builds each preview summary entry and applied outcome from the plan its own action's definition produced; TypeScript cannot correlate the action id with its summary and result variants, and the handler validates the complete result against the generated contract.",
-    },
-  ],
-  [
-    'src/services/agent/AgentResultCache.ts',
-    {
-      count: 1,
-      reason:
-        'AgentResultCache validates plain-object identity and prototype constraints before indexing the object during deterministic serialization.',
-    },
-  ],
-  [
-    'src/services/agent/protocol/AgentContractRegistry.ts',
-    {
-      count: 4,
-      reason:
-        'AgentContractRegistry assertions follow generated schema validators that establish the correlated request, result, envelope, and relay-message contracts at the protocol boundary.',
-    },
-  ],
-  [
-    'src/services/agent/protocol/agentSchemaModel.ts',
-    {
-      count: 1,
-      reason:
-        "Ajv's runtime/equal declaration types its default export as the fast-deep-equal module namespace, which is not callable; the runtime value is fast-deep-equal's comparison function, the one Ajv itself uses for const, enum and uniqueItems.",
-    },
-  ],
-  [
-    'src/services/agent/trades/AgentTradeReadService.ts',
-    {
-      count: 1,
-      reason:
-        'AgentTradeReadService constructs the read-record contract by attaching its required non-enumerable file and media properties before returning it.',
     },
   ],
 ]);

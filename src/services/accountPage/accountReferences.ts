@@ -3,7 +3,6 @@ import type { AccountReferenceChange } from '../accountMerge/types';
 import { repointFavoriteAccounts } from '../account/favoriteAccounts';
 import { normalizeAccountLookupKey } from '../trade/core/TradeAccountIdentity';
 
-
 export function repointAccountReferences(
   settings: JournalitSettings,
   oldName: string,
@@ -48,9 +47,6 @@ export function repointAccountReferences(
     }
   }
 
-  
-  
-  
   const lookupKeyChanged = oldLookupKey !== newLookupKey;
   const copyTradeAdjustments = lookupKeyChanged
     ? settings.copyTradeAdjustments
@@ -121,8 +117,6 @@ export function repointAccountReferences(
           }
 
           if (destinationKey !== undefined) {
-            
-            
             nextAccountTargets[destinationKey] += target;
             delete nextAccountTargets[accountName];
             changed = true;
@@ -134,9 +128,6 @@ export function repointAccountReferences(
         }
       }
 
-      
-      
-      
       const remappedTargetAccounts = goalConfig.accountTargetAccounts?.map(
         (accountName) => {
           if (normalizeAccountLookupKey(accountName) !== oldLookupKey) {
@@ -210,7 +201,6 @@ export function repointAccountReferences(
   return changes;
 }
 
-
 export function repointHomeAccountProgressReferences(
   settings: JournalitSettings,
   oldName: string,
@@ -221,8 +211,6 @@ export function repointHomeAccountProgressReferences(
   if (!accountProgress || oldName === newName) return changes;
   const oldLookupKey = normalizeAccountLookupKey(oldName);
   for (const [widgetId, config] of Object.entries(accountProgress)) {
-    
-    
     if (!Array.isArray(config?.accounts)) continue;
     if (
       !config.accounts.some(

@@ -55,7 +55,7 @@ const TRADE_TYPE_RULES: Record<FilterMenuContext, TradeTypeRules> = {
     (tradeTypes) => normalizeReviewFilters({ tradeTypes }).tradeTypes
   ),
   tradelog: tradeTypeRules(
-    ['regular', 'missed', 'backtest'],
+    ['regular', 'missed', 'backtest', 'planned'],
     () => createTradeLogFilters().tradeTypes,
     normalizeTradeLogTradeTypes
   ),
@@ -78,6 +78,8 @@ export function resetMenuFilters(
     reviewStatus: [],
     ratings: [],
     marketBias: [],
+    planLinks: [],
+    planStatuses: [],
     directions: [],
     sessionLogTags: [],
     customFieldFilters: {},

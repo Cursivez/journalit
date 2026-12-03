@@ -1,5 +1,3 @@
-
-
 import type JournalitPlugin from '../../main';
 import { ApiClient } from './ApiClient';
 import { paymentRecoveryStore } from './paymentRecoveryBanner';
@@ -62,7 +60,6 @@ function getVaultNamespace(plugin: JournalitPlugin): string {
   return hashNamespace(backend.secretStorageNamespace);
 }
 
-
 function readProvisionedRefreshToken(plugin: JournalitPlugin): string | null {
   const value: unknown = plugin.settings.backendIntegration?.refreshToken;
   return typeof value === 'string' ? normalizeSecretStorageValue(value) : null;
@@ -92,8 +89,6 @@ export class BackendSecretStorage {
   }
 
   static getRefreshToken(plugin: JournalitPlugin): string | null {
-    
-    
     return (
       getSecret(plugin, getSecretId(plugin, REFRESH_TOKEN_SECRET_NAME)) ??
       readProvisionedRefreshToken(plugin)
@@ -170,8 +165,6 @@ export class BackendSecretStorage {
       return false;
     }
 
-    
-    
     setSecret(
       plugin,
       getSecretId(plugin, REFRESH_TOKEN_SECRET_NAME),
@@ -193,7 +186,6 @@ export class BackendSecretStorage {
   }
 
   static clearAuthToken(plugin: JournalitPlugin): void {
-    
     paymentRecoveryStore.clear(plugin);
     let clearError: unknown;
     try {
@@ -253,7 +245,6 @@ export class BackendSecretStorage {
     }
   }
 
-  
   static async migrateLegacySettings(
     plugin: JournalitPlugin,
     options: { overwriteExistingSecrets?: boolean } = {}
@@ -285,9 +276,6 @@ export class BackendSecretStorage {
       }
     }
 
-    
-    
-    
     const provisionedRefreshToken = readProvisionedRefreshToken(plugin);
     if (backend.refreshToken !== undefined && !provisionedRefreshToken) {
       backend.refreshToken = undefined;

@@ -13,17 +13,14 @@ import type {
   TradeUpdateOptions,
 } from './core/TradeCommandService';
 import type { TradeData, TradeService } from './TradeService';
-
+import { processFrontmatter } from '../../utils/frontmatterWrite';
 
 export type TradeNoteType = 'regular' | 'missed' | 'backtest';
 
-
 interface ExpectedTradeRevision {
   readonly tradeRevision: number;
-  
   readonly contentRevision?: string;
 }
-
 
 export class TradeNoteConflictError extends Error {
   constructor() {
@@ -57,28 +54,20 @@ interface TradeNoteWriterDependencies {
       | 'generateBacktestTradePath'
     >
   >;
-  
   plugin?: unknown;
 }
 
 interface TradeNoteCreateOptions {
-  
   open?: boolean;
   commitEventBatch?: TradeCommitEventBatch;
 }
 
 interface TradeNoteUpdateRequest {
-  
   path: string;
-  
   previous: Readonly<Record<string, unknown>>;
-  
   next: TradeData;
-  
   sourceType: TradeNoteType;
-  
   type: TradeNoteType;
-  
   expected?: ExpectedTradeRevision;
   source?: string;
   commitEventBatch?: TradeCommitEventBatch;
@@ -86,10 +75,8 @@ interface TradeNoteUpdateRequest {
 
 interface TradeNoteUpdateReceipt {
   readonly path: string;
-  
   readonly revision: number;
 }
-
 
 function tradeTypeFlags(type: TradeNoteType): {
   isMissedTrade: boolean;
@@ -101,16 +88,13 @@ function tradeTypeFlags(type: TradeNoteType): {
   };
 }
 
-
 function asFormData(data: TradeData): TradeFormData {
   return data as unknown as TradeFormData;
 }
 
-
 export class TradeNoteWriter {
   constructor(private readonly deps: TradeNoteWriterDependencies) {}
 
-  
   async create(
     type: TradeNoteType,
     data: TradeData,
@@ -151,7 +135,6 @@ export class TradeNoteWriter {
     );
   }
 
-  
   async update(
     request: TradeNoteUpdateRequest
   ): Promise<TradeNoteUpdateReceipt> {
@@ -162,10 +145,6 @@ export class TradeNoteWriter {
 
     let receipt: TradeNoteUpdateReceipt;
     if (targetType === 'regular') {
-      
-      
-      
-      
       const options: TradeUpdateOptions = {};
       if (expected) {
         options.expectedTradeRevision = expected.tradeRevision;
@@ -188,9 +167,6 @@ export class TradeNoteWriter {
       );
       receipt = { path: committed.path, revision: committed.revision };
     } else {
-      
-      
-      
       receipt = await this.deps.tradeService.runSerializedNoteWrite(
         request.path,
         async () => {
@@ -213,7 +189,6 @@ export class TradeNoteWriter {
     return receipt;
   }
 
-  
   async delete(
     path: string,
     type: TradeNoteType,
@@ -228,7 +203,6 @@ export class TradeNoteWriter {
     publishTypeRemoval(type, path);
   }
 
-  
   private async carryForRegular(
     path: string,
     previous: Readonly<Record<string, unknown>>,
@@ -245,7 +219,6 @@ export class TradeNoteWriter {
     };
   }
 
-  
   private async writeTyped(
     type: Exclude<TradeNoteType, 'regular'>,
     next: TradeData,
@@ -288,7 +261,6 @@ export class TradeNoteWriter {
     }
   }
 
-  
   private async relocate(
     path: string,
     previous: Readonly<Record<string, unknown>>,
@@ -331,7 +303,6 @@ export class TradeNoteWriter {
     return nextPath;
   }
 
-  
   private async carryIdentity(
     path: string,
     previous: Readonly<Record<string, unknown>>,
@@ -343,7 +314,8 @@ export class TradeNoteWriter {
     if (!toMissed && !fromMissed) return;
     const file = this.deps.app.vault.getAbstractFileByPath(path);
     if (!(file instanceof TFile)) throw new Error('Trade note not found.');
-    await this.deps.app.fileManager.processFrontMatter(
+    await processFrontmatter(
+      this.deps.app,
       file,
       (frontmatter: Record<string, unknown>) => {
         if (toMissed) {
@@ -357,12 +329,9 @@ export class TradeNoteWriter {
         delete frontmatter[MISSED_TRADE_AGENT_ID_KEY];
       }
     );
-    
-    
     await forceMetadataCacheRefresh(this.deps.app, file, 500);
   }
 }
-
 
 function publishTypeRemoval(type: TradeNoteType, path: string): void {
   const timestamp = Date.now();

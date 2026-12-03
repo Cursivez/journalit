@@ -1,5 +1,3 @@
-
-
 import type {
   GoalConfig,
   GoalDirection,
@@ -35,7 +33,6 @@ const GOAL_DIRECTIONS = {
   at_least: 'atLeast',
   at_most: 'atMost',
 } as const satisfies Record<Direction, GoalDirection>;
-
 
 const METRICS = new Map<string, Metric>(
   Object.entries({
@@ -73,9 +70,7 @@ const isTarget = (value: unknown): value is number =>
   value >= 0 &&
   value <= MAX_TARGET;
 
-
 export const goalTypeOf = (metric: Metric): GoalType => GOAL_TYPES[metric];
-
 
 export function projectHomeGoal(
   value: unknown,
@@ -121,7 +116,6 @@ export function projectHomeGoal(
       if (!isTarget(target) || target === 0) continue;
       if (metric === 'win_rate' && target > 100) return undefined;
       const accountId = accountIdFor(account);
-      
       if (accountId === undefined) continue;
       if (seen.has(accountId)) return undefined;
       seen.add(accountId);
@@ -138,7 +132,6 @@ export function projectHomeGoal(
   }
   return goal;
 }
-
 
 export function goalConfigFromHomeGoal(
   goal: HomeGoal,

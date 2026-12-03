@@ -1,5 +1,3 @@
-
-
 import React, { useEffect, useState, useCallback } from 'react';
 import {
   getActiveLayout,
@@ -16,12 +14,10 @@ interface BottomSectionProps {
   isEditing: boolean;
 }
 
-
 export const BottomSection: React.FC<BottomSectionProps> = ({ isEditing }) => {
   const plugin = usePlugin();
   const [activeWidgets, setActiveWidgets] = useState<string[]>([]);
 
-  
   const handleWidgetsChanged = useCallback(
     (payload: { activeWidgets: string[] }) => {
       setActiveWidgets(normalizeDashboardWidgetIds(payload.activeWidgets));
@@ -29,16 +25,13 @@ export const BottomSection: React.FC<BottomSectionProps> = ({ isEditing }) => {
     []
   );
 
-  
   useEventBus('widgets:changed', handleWidgetsChanged);
 
-  
   useEffect(() => {
     const initializeLayout = () => {
       try {
         if (plugin) {
           const activeLayout = getActiveLayout(plugin);
-          
           const widgetIds = normalizeDashboardWidgetIds(
             activeLayout.bottomSection.lg.map((item) => item.i)
           );
@@ -46,7 +39,6 @@ export const BottomSection: React.FC<BottomSectionProps> = ({ isEditing }) => {
         }
       } catch (error) {
         console.error('Error initializing layout in BottomSection:', error);
-        
         const defaultWidgets = [
           'pnlChart',
           'performanceCalendar',
@@ -56,11 +48,9 @@ export const BottomSection: React.FC<BottomSectionProps> = ({ isEditing }) => {
       }
     };
 
-    
     initializeLayout();
   }, [plugin]);
 
-  
   const handleSettingsUpdated = useCallback(() => {
     if (plugin) {
       const layout = getActiveLayout(plugin);
@@ -71,17 +61,13 @@ export const BottomSection: React.FC<BottomSectionProps> = ({ isEditing }) => {
     }
   }, [plugin]);
 
-  
   useEventBus('settings:changed', handleSettingsUpdated);
 
-  
   const handleRemoveWidget = (widgetId: string) => {
     if (plugin) {
       try {
-        
         const currentLayout = getActiveLayout(plugin);
 
-        
         const newLayout: DashboardLayout = {
           ...currentLayout,
           bottomSection: {
@@ -103,15 +89,11 @@ export const BottomSection: React.FC<BottomSectionProps> = ({ isEditing }) => {
           },
         };
 
-        
         void saveLayout(plugin, newLayout);
 
-        
         const newWidgets = activeWidgets.filter((id) => id !== widgetId);
         setActiveWidgets(newWidgets);
 
-        
-        
         eventBus.publish('widgets:changed', { activeWidgets: newWidgets });
       } catch (error) {
         console.error('Error removing widget in BottomSection:', error);

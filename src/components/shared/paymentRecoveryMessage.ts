@@ -2,11 +2,9 @@ import { t } from '../../lang/helpers';
 import { formatLocalizedDateTime } from '../../utils/localizedDateTime';
 import type { PaymentRecoveryBanner } from '../../services/backend/paymentRecoveryBanner';
 
-
 export function paymentRecoveryMessage(banner: PaymentRecoveryBanner): string {
   switch (banner.kind) {
     case 'grace':
-      
       return t('payment-recovery.grace', {
         date: formatLocalizedDateTime(banner.deadline),
       });

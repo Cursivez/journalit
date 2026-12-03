@@ -1,7 +1,5 @@
-
-
 import React, { useEffect, useRef, useState, useCallback } from 'react';
-import { Notice, setTooltip } from 'obsidian';
+import { setTooltip } from 'obsidian';
 import JournalitPlugin from '../../../main';
 import { Button } from '../../../components/ui/Button';
 import { DeviceFlowSignInModal } from '../../../components/auth/DeviceFlowSignInModal';
@@ -15,6 +13,10 @@ import {
   formatSupportErrorDetails,
 } from '../../../utils/supportReport';
 import { t } from '../../../lang/helpers';
+import {
+  planFeatureLabel,
+  type PlanFeatureId,
+} from '../../../lang/planFeatureLabel';
 import { openExternalUrl } from '../../../utils/externalLinks';
 import { writeClipboardText } from '../../../utils/clipboard';
 import { JOURNALIT_SETTINGS_RESOURCES } from '../../settingsResources';
@@ -26,6 +28,7 @@ import {
   ExternalLink,
   Lock,
 } from '../../../components/shared/icons/ObsidianIcon';
+import { notify, notifyError } from '../../../utils/notify';
 
 const MANAGE_SUBSCRIPTION_URL = 'https://journalit.co/dashboard';
 
@@ -54,7 +57,6 @@ function planKind(tierName: string): PlanKind {
       return 'unknown';
   }
 }
-
 
 function planLabel(tierName: string): string {
   switch (planKind(tierName)) {
@@ -139,8 +141,6 @@ function useAuthTabModel({ plugin }: AuthTabProps) {
     };
   }, []);
 
-  
-  
   useEffect(() => {
     if (!isAuthenticated) {
       return;
@@ -203,7 +203,7 @@ function useAuthTabModel({ plugin }: AuthTabProps) {
         }));
       }, 2000);
     } catch {
-      new Notice(t('library.error.copy-failed'));
+      notifyError(t('library.error.copy-failed'));
     }
   }, [buildSignOutReport]);
 
@@ -216,11 +216,9 @@ function useAuthTabModel({ plugin }: AuthTabProps) {
       plugin.app,
       plugin,
       () => {
-        new Notice(t('notice.login-success'));
+        notify(t('notice.login-success'));
       },
-      () => {
-        // intentional
-      }
+      () => {}
     );
     modal.open();
   };
@@ -230,8 +228,6 @@ function useAuthTabModel({ plugin }: AuthTabProps) {
       try {
         await new TokenManager(plugin).revokeRefreshSession();
       } catch (error) {
-        
-        
         console.warn('[AuthTab] Backend session revocation failed:', error);
       }
 
@@ -245,7 +241,7 @@ function useAuthTabModel({ plugin }: AuthTabProps) {
       }
       window.dispatchEvent(new CustomEvent('journalit:subscription-changed'));
 
-      new Notice(t('notice.logout-success'));
+      notify(t('notice.logout-success'));
       setAuthState((current) => ({
         ...current,
         signOutError: null,
@@ -254,7 +250,7 @@ function useAuthTabModel({ plugin }: AuthTabProps) {
       }));
     } catch (error) {
       console.error('[AuthTab] Sign-out failed:', error);
-      new Notice(t('notice.error.sign-out'));
+      notifyError(t('notice.error.sign-out'));
 
       const message =
         error instanceof Error ? error.message : t('common.error');
@@ -287,42 +283,37 @@ function useAuthTabModel({ plugin }: AuthTabProps) {
   };
 }
 
-
-const PRO_FEATURE_KEYS = [
-  'settings.auth.feature.csv-import',
-  'settings.auth.feature.ai-mapping',
-  'settings.auth.feature.trade-sync',
-  'settings.auth.feature.economic-calendar',
-  'settings.auth.feature.ai-tool-calls-pro',
+const PRO_FEATURES = [
+  'trade-import',
+  'ai-csv-mapping',
+  'trade-sync',
+  'economic-calendar',
+  'verified-pnl',
+  'mcp-pro',
 ] as const;
 
-const FREE_FEATURE_KEYS = [
-  'settings.auth.feature.basic-tracking',
-  'settings.auth.feature.manual-entry',
-  'settings.auth.feature.analytics-reviews',
-  'settings.auth.feature.ai-tool-calls-free',
+const FREE_FEATURES = [
+  'unlimited-trades-accounts',
+  'manual-entry',
+  'analytics',
+  'mcp-free',
 ] as const;
 
-type ProFeatureKey = (typeof PRO_FEATURE_KEYS)[number];
+type ProFeatureId = (typeof PRO_FEATURES)[number];
 
-type FeatureKey =
-  | ProFeatureKey
-  | (typeof FREE_FEATURE_KEYS)[number]
-  | 'settings.auth.feature.priority-support';
-
-
-const PRO_FEATURE_UPGRADE: Record<ProFeatureKey, UpgradeFeature> = {
-  'settings.auth.feature.csv-import': 'csvImport',
-  'settings.auth.feature.ai-mapping': 'csvImport',
-  'settings.auth.feature.trade-sync': 'metatraderSync',
-  'settings.auth.feature.economic-calendar': 'economicCalendar',
-  'settings.auth.feature.ai-tool-calls-pro': 'genericUpgradeModal',
+const PRO_FEATURE_UPGRADE: Record<ProFeatureId, UpgradeFeature> = {
+  'trade-import': 'csvImport',
+  'ai-csv-mapping': 'csvImport',
+  'trade-sync': 'metatraderSync',
+  'economic-calendar': 'economicCalendar',
+  'verified-pnl': 'genericUpgradeModal',
+  'mcp-pro': 'genericUpgradeModal',
 };
 
 interface PlanSummary {
   title: string;
-  included: readonly FeatureKey[];
-  locked: readonly ProFeatureKey[];
+  included: readonly PlanFeatureId[];
+  locked: readonly ProFeatureId[];
 }
 
 function planSummary(tierName: string): PlanSummary {
@@ -330,27 +321,23 @@ function planSummary(tierName: string): PlanSummary {
     case 'pro':
       return {
         title: t('settings.auth.plan-includes-pro'),
-        included: PRO_FEATURE_KEYS,
+        included: PRO_FEATURES,
         locked: [],
       };
     case 'enterprise':
       return {
         title: t('settings.auth.plan-includes-enterprise'),
-        
-        
         included: [
-          ...PRO_FEATURE_KEYS.filter(
-            (key) => key !== 'settings.auth.feature.ai-tool-calls-pro'
-          ),
-          'settings.auth.feature.priority-support',
+          ...PRO_FEATURES.filter((key) => key !== 'mcp-pro'),
+          'priority-support',
         ],
         locked: [],
       };
     case 'free':
       return {
         title: t('settings.auth.plan-includes-free'),
-        included: FREE_FEATURE_KEYS,
-        locked: PRO_FEATURE_KEYS,
+        included: FREE_FEATURES,
+        locked: PRO_FEATURES,
       };
     case 'unknown':
       return { title: t('settings.auth.your-plan'), included: [], locked: [] };
@@ -362,13 +349,16 @@ const AccountPlan: React.FC<{ plugin: JournalitPlugin; tier: string }> = ({
   tier,
 }) => {
   const { title, included, locked } = planSummary(tier);
-  const openUpgrade = (feature: ProFeatureKey | null) =>
+  const openUpgrade = (feature: ProFeatureId | null) =>
     openUpgradeModal({
       app: plugin.app,
       plugin,
-      featureName: feature ? t(feature) : 'Pro',
+      featureName: feature ? planFeatureLabel(feature) : 'Pro',
       feature: feature ? PRO_FEATURE_UPGRADE[feature] : 'genericUpgradeModal',
-      message: feature ? undefined : t('upgrade.plan-message'),
+      message:
+        !feature || feature === 'mcp-pro' || feature === 'verified-pnl'
+          ? t('upgrade.plan-message')
+          : undefined,
     });
 
   return (
@@ -400,7 +390,7 @@ const AccountPlan: React.FC<{ plugin: JournalitPlugin; tier: string }> = ({
           {included.map((key) => (
             <li key={key} className="journalit-account-card__feature">
               <Check size={14} />
-              {t(key)}
+              {planFeatureLabel(key)}
             </li>
           ))}
           {locked.map((key) => (
@@ -411,10 +401,11 @@ const AccountPlan: React.FC<{ plugin: JournalitPlugin; tier: string }> = ({
               <Button
                 variant="plain"
                 size="small"
+                wrapLabel
                 onClick={() => openUpgrade(key)}
               >
                 <Lock size={14} />
-                {t(key)}
+                {planFeatureLabel(key)}
               </Button>
             </li>
           ))}
@@ -423,7 +414,6 @@ const AccountPlan: React.FC<{ plugin: JournalitPlugin; tier: string }> = ({
     </div>
   );
 };
-
 
 const showEmailIfTruncated = (event: React.MouseEvent<HTMLElement>) => {
   const el = event.currentTarget;
@@ -480,7 +470,9 @@ const AuthTabComponent: React.FC<AuthTabProps> = ({ plugin }) => {
               </span>
               <span className="journalit-account-card__status">
                 <span className="journalit-account-card__dot" aria-hidden />
-                {t('settings.auth.status-signed-in')}
+                <span className="journalit-cap-label">
+                  {t('settings.auth.status-signed-in')}
+                </span>
               </span>
             </>
           ) : (

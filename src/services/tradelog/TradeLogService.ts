@@ -44,6 +44,7 @@ import {
   ReviewStatusFilter,
   DirectionFilter,
   SELECTABLE_TRADE_TYPES_COUNT,
+  type PlanLinkFilter,
   type RecentPeriodScope,
   type TradeLogFilters,
 } from './types';
@@ -70,18 +71,25 @@ import type { TradeCommittedPayload, Unsubscribe } from '../events/types';
 import { aggregatePnLByCurrency } from '../../utils/currencyAggregation';
 import {
   calculateWinRateExcludingBreakeven,
-  classifyPnLWithBreakEvenSettings,
+  classifyTradePnL,
 } from '../../utils/breakEvenRange';
 import type { PartialTradeFrontmatter } from '../../types/TradeFrontmatter';
 import type JournalitPlugin from '../../main';
 import { normalizePath } from 'obsidian';
 import {
   filterTradesByMarketBias,
+  NO_TRADE_MARKET_BIAS,
   type TradeBiasAlignment,
   type TradeMarketBias,
   type TradeMarketBiasResolver,
 } from '../marketBias/tradeMarketBias';
 import { loadTradeMarketBiasResolver } from '../marketBias/loadTradeMarketBiasResolver';
+import { TRADE_PLAN_LINK_KEY } from '../plannedTrade/PlannedTradeService';
+import {
+  type PlannedTrade,
+  type PlanStatus,
+} from '../plannedTrade/plannedTradeModel';
+
 import { parseTradeRating, type RatingFilter } from '../../utils/tradeRating';
 import { t } from '../../lang/helpers';
 import {
@@ -200,6 +208,47 @@ function createMissedTradeLogData(
   };
 }
 
+function createPlannedTradeLogRow(plan: PlannedTrade): TradeLogData {
+  const [year, month, day] = plan.date.split('-').map(Number);
+  return {
+    entryTime: new Date(year, month - 1, day, 12),
+    filePath: plan.path,
+    path: plan.path,
+    plannedTrade: plan,
+    instrument: plan.instrument,
+    assetType: plan.assetType,
+    direction: plan.direction,
+    account: plan.account,
+    setup: plan.setup,
+    tags: plan.tags,
+    images: plan.images,
+    entryPrice: plan.entryPrice,
+    positionSize: plan.positionSize,
+    stopLosses: plan.stopLosses,
+    takeProfits: plan.takeProfits,
+    currency: plan.currency,
+  };
+}
+
+function withoutPlannedRows<T extends { plannedTrade?: PlannedTrade }>(
+  rows: T[]
+): T[] {
+  return rows.some((row) => row.plannedTrade)
+    ? rows.filter((row) => !row.plannedTrade)
+    : rows;
+}
+
+function planInDateRange(
+  row: TradeLogData,
+  start: Date | null,
+  end: Date | null
+): boolean {
+  const plan = row.plannedTrade;
+  if (!plan) return false;
+  const day = createTradingDayFromString(plan.date);
+  return !(end && day > end) && !(start && day < start);
+}
+
 type TradeLogData = PartialTradeFrontmatter &
   Pick<TradeLogTrade, '_analyticsEventContext'> &
   Record<string, unknown> & {
@@ -226,6 +275,7 @@ type TradeLogData = PartialTradeFrontmatter &
     performanceIndicator?: 'best' | 'worst';
     
     marketBias?: TradeMarketBias;
+    plannedTrade?: PlannedTrade;
     
     isCopiedTrade?: boolean;
     copiedFromAccount?: string;
@@ -273,6 +323,8 @@ interface HierarchicalQueryParams {
   ratings?: RatingFilter[];
   marketBias?: TradeBiasAlignment[];
   recentPeriod?: RecentPeriod;
+  planLinks?: PlanLinkFilter[];
+  planStatuses?: PlanStatus[];
 }
 
 function normalizeCustomFieldFilterValue(value: unknown): string | null {
@@ -410,6 +462,10 @@ export class TradeLogService {
         bumpQueryRevisionAndClearCache
       ),
       eventBus.subscribe('market-bias:changed', bumpQueryRevisionAndClearCache),
+      eventBus.subscribe(
+        'planned-trade-data:changed',
+        bumpQueryRevisionAndClearCache
+      ),
       eventBus.subscribe('folder-path:changed', bumpQueryRevisionAndClearCache),
       eventBus.subscribe('account:changed', bumpTradeRevisionAndClearCache)
     );
@@ -838,6 +894,8 @@ export class TradeLogService {
         query.ratings,
         query.marketBias,
         query.recentPeriod,
+        query.planLinks,
+        query.planStatuses,
         retryCount + 1
       );
     }
@@ -872,6 +930,8 @@ export class TradeLogService {
     ratings?: RatingFilter[],
     marketBias?: TradeBiasAlignment[],
     recentPeriod?: RecentPeriod,
+    planLinks?: PlanLinkFilter[],
+    planStatuses?: PlanStatus[],
     retryCount: number = 0
   ): Promise<TimeNode[]> {
     
@@ -914,6 +974,8 @@ export class TradeLogService {
       ratings,
       marketBias,
       recentPeriod,
+      planLinks,
+      planStatuses,
     };
 
     const requestRevisionToken = this.tradeCommitRevisionToken;
@@ -927,7 +989,7 @@ export class TradeLogService {
             .map((scope) => `${scope.account}\0${scope.phaseId}`)
             .sort()
             .join(',');
-    const cacheKey = `v${this.CACHE_VERSION}-${resultMode}-r${requestRevisionToken}-copy${includeCopyAccountsInAllAccounts}-${viewLevel}-${startDate?.toISOString()}-${endDate?.toISOString()}-${analyticsDateBasis ?? 'calendar-entry'}-${normalizeFilterArray(tradeTypes)}-${normalizeFilterArray(statuses)}-${normalizeFilterArray(reviewStatus)}-${normalizeFilterArray(ratings)}-${normalizeFilterArray(directions)}-${normalizeFilterArray(sessionLogTags)}-${normalizeFilterArray(accounts)}-${normalizeFilterArray(tickers)}-${normalizeFilterArray(setups)}-${normalizeFilterArray(tags)}-${normalizeFilterArray(mistakes)}-${normalizeCustomFieldFilters(customFieldFilters)}-${normalizeFilterArray(operationFilePaths)}-${accountPhaseCacheKey}-${getFilterExclusionsCacheKey(exclusions)}-${getFilterMatchModesCacheKey(matchModes)}-${normalizeFilterArray(marketBias)}-${recentPeriod ? `${recentPeriod.unit}${recentPeriod.count}-${getAnalyticsDateBasis(this.plugin.settings)}` : 'ALL'}`;
+    const cacheKey = `v${this.CACHE_VERSION}-${resultMode}-r${requestRevisionToken}-copy${includeCopyAccountsInAllAccounts}-${viewLevel}-${startDate?.toISOString()}-${endDate?.toISOString()}-${analyticsDateBasis ?? 'calendar-entry'}-${normalizeFilterArray(tradeTypes)}-${normalizeFilterArray(statuses)}-${normalizeFilterArray(reviewStatus)}-${normalizeFilterArray(ratings)}-${normalizeFilterArray(directions)}-${normalizeFilterArray(sessionLogTags)}-${normalizeFilterArray(accounts)}-${normalizeFilterArray(tickers)}-${normalizeFilterArray(setups)}-${normalizeFilterArray(tags)}-${normalizeFilterArray(mistakes)}-${normalizeCustomFieldFilters(customFieldFilters)}-${normalizeFilterArray(operationFilePaths)}-${accountPhaseCacheKey}-${getFilterExclusionsCacheKey(exclusions)}-${getFilterMatchModesCacheKey(matchModes)}-${normalizeFilterArray(marketBias)}-${normalizeFilterArray(planLinks)}-${normalizeFilterArray(planStatuses)}-${recentPeriod ? `${recentPeriod.unit}${recentPeriod.count}-${getAnalyticsDateBasis(this.plugin.settings)}` : 'ALL'}`;
     const now = Date.now();
 
     
@@ -979,6 +1041,21 @@ export class TradeLogService {
       exclusions,
       matchModes,
     });
+    filteredTrades = await this.filterByPlanLinks(filteredTrades, planLinks);
+    let planRows =
+      tradeTypes?.includes('planned') && !operationFilePaths?.length
+        ? await this.loadPlannedTradeRows({
+            accounts: accounts || [],
+            accountPhases: accountPhases || [],
+            tickers: tickers || [],
+            setups: setups || [],
+            tags: tags || [],
+            directions: directions || [],
+            exclusions,
+            matchModes,
+            planStatuses: planStatuses || [],
+          })
+        : [];
     const resolveBias = await this.loadMarketBiasResolver();
     let recentWindow: RecentPeriodWindow | undefined;
     
@@ -1000,6 +1077,19 @@ export class TradeLogService {
       const recent = this.resolveRecentPeriod(filteredTrades, recentPeriod);
       filteredTrades = recent.trades;
       recentWindow = recent.window;
+      const window = recent.window;
+      planRows = window.empty
+        ? []
+        : planRows.filter((row) =>
+            planInDateRange(
+              row,
+              window.start,
+              window.end ??
+                createTradingDayFromString(
+                  getTradingDayString(new Date(), this.plugin)
+                )
+            )
+          );
     } else if (startDate || endDate || analyticsDateBasis === 'exit') {
       filteredTrades = this.filterTradesByDateRange(
         filteredTrades,
@@ -1007,6 +1097,12 @@ export class TradeLogService {
         endDate,
         analyticsDateBasis
       );
+      planRows = planRows.filter((row) =>
+        planInDateRange(row, startDate ?? null, endDate ?? null)
+      );
+    }
+    if (planRows.length > 0) {
+      filteredTrades = [...filteredTrades, ...planRows];
     }
 
     
@@ -1083,9 +1179,9 @@ export class TradeLogService {
         result = [];
     }
 
-    
-    if (result.length < 50) {
-      this.markBestWorstPerformers(result);
+    const rankedGroups = result.filter((node) => node.metrics.tradeCount > 0);
+    if (rankedGroups.length < 50) {
+      this.markBestWorstPerformers(rankedGroups);
     }
 
     if (matchingDays && resultMode === 'view') {
@@ -1128,10 +1224,7 @@ export class TradeLogService {
     if (resultMode === 'trades') return result;
 
     
-    const rootMetrics =
-      enrichedTrades.length > 500
-        ? this.calculateMetricsLightweight(enrichedTrades)
-        : this.calculateMetrics(enrichedTrades);
+    const rootMetrics = this.calculateGroupMetrics(enrichedTrades);
 
     
     
@@ -1309,7 +1402,8 @@ export class TradeLogService {
       if (isNaN(date.getTime())) {
         return []; 
       }
-      const tradingDayString = this.getTradingDayStringMemoized(date);
+      const tradingDayString =
+        trade.plannedTrade?.date ?? this.getTradingDayStringMemoized(date);
       const tradingDayDate = createTradingDayFromString(tradingDayString);
       const year = tradingDayDate.getFullYear();
       const month = tradingDayDate.getMonth();
@@ -1322,7 +1416,9 @@ export class TradeLogService {
       return [
         {
           ...trade,
-          marketBias: resolveBias(trade),
+          marketBias: trade.plannedTrade
+            ? NO_TRADE_MARKET_BIAS
+            : resolveBias(trade),
           _dateComponents: {
             date,
             year,
@@ -1443,7 +1539,8 @@ export class TradeLogService {
   }
 
   
-  private calculateMetricsLightweight(trades: TradeLogData[]): TradeLogMetrics {
+  private calculateMetricsLightweight(rows: TradeLogData[]): TradeLogMetrics {
+    const trades = withoutPlannedRows(rows);
     if (trades.length === 0) {
       return { totalPnL: 0, winRate: 0, tradeCount: 0 };
     }
@@ -1534,8 +1631,16 @@ export class TradeLogService {
     };
   }
 
+  private calculateGroupMetrics(rows: TradeLogData[]): TradeLogMetrics {
+    const trades = withoutPlannedRows(rows);
+    return trades.length > 500
+      ? this.calculateMetricsLightweight(trades)
+      : this.calculateMetrics(trades);
+  }
+
   
-  private calculateMetrics(trades: TradeLogData[]): TradeLogMetrics {
+  private calculateMetrics(rows: TradeLogData[]): TradeLogMetrics {
+    const trades = withoutPlannedRows(rows);
     if (trades.length === 0) {
       return {
         totalPnL: 0,
@@ -1710,10 +1815,11 @@ export class TradeLogService {
       trade.breakEvenAccountCurrentBalanceTotal ??
       trade.breakEvenAccountCurrentBalance;
 
-    const outcome = classifyPnLWithBreakEvenSettings(
+    const outcome = classifyTradePnL(
       effectivePnL,
       this.plugin.settings.trade,
-      breakEvenBalance
+      breakEvenBalance,
+      trade
     );
 
     return outcome === 'unknown' ? 'breakeven' : outcome;
@@ -1750,6 +1856,7 @@ export class TradeLogService {
         matchModes: filters.matchModes,
       }
     );
+    trades = await this.filterByPlanLinks(trades, filters.planLinks);
     trades = this.filterByMarketBias(
       trades,
       filters.marketBias,
@@ -1993,6 +2100,9 @@ export class TradeLogService {
 
     const missedTradeAccountNames = await this.getMissedTradeAccountNames();
     missedTradeAccountNames.forEach(addAccount);
+
+    const plans = await this.plugin.serviceManager.getPlannedTradeService();
+    for (const plan of plans.getPlans()) plan.account.forEach(addAccount);
 
     
     
@@ -2339,6 +2449,7 @@ export class TradeLogService {
 
     
     const tradeNodes: TimeNode[] = sortedTrades.map((trade) => {
+      if (trade.plannedTrade) return this.buildPlannedRowNode(trade);
       const formattedDate = formatDateDisplay(trade._dateComponents.date);
       const tradeStatus = this.getTradeStatus(trade);
       const isOpenTrade =
@@ -2372,6 +2483,18 @@ export class TradeLogService {
     return tradeNodes;
   }
 
+  private buildPlannedRowNode(trade: EnrichedTradeData): TimeNode {
+    return {
+      type: 'trade',
+      id: trade.plannedTrade?.path ?? trade.filePath ?? '',
+      label: `${trade.instrument || 'Unknown'} - ${trade._dateComponents.dayKey}`,
+      metrics: { totalPnL: 0, winRate: 0, tradeCount: 0 },
+      trade,
+      expanded: false,
+      dataLoaded: true,
+    };
+  }
+
   
   private async buildTradeNodesLightweight(
     sortedTrades: EnrichedTradeData[]
@@ -2383,6 +2506,7 @@ export class TradeLogService {
       const batch = sortedTrades.slice(i, i + batchSize);
 
       const batchNodes = batch.map((trade) => {
+        if (trade.plannedTrade) return this.buildPlannedRowNode(trade);
         const tradeStatus = this.getTradeStatus(trade);
         const isOpenTrade =
           tradeStatus === 'open' || tradeStatus === 'partially_closed';
@@ -2449,10 +2573,7 @@ export class TradeLogService {
         type: 'year',
         id: year.toString(),
         label: year.toString(),
-        metrics:
-          yearTrades.length > 500
-            ? this.calculateMetricsLightweight(yearTrades)
-            : this.calculateMetrics(yearTrades),
+        metrics: this.calculateGroupMetrics(yearTrades),
         expanded: false,
         dataLoaded: false,
       });
@@ -2491,10 +2612,7 @@ export class TradeLogService {
         type: 'quarter',
         id: quarterId,
         label: `Q${q} ${year}`,
-        metrics:
-          quarterTrades.length > 500
-            ? this.calculateMetricsLightweight(quarterTrades)
-            : this.calculateMetrics(quarterTrades),
+        metrics: this.calculateGroupMetrics(quarterTrades),
         expanded: false,
         dataLoaded: false,
       });
@@ -2531,10 +2649,7 @@ export class TradeLogService {
         type: 'month',
         id: monthId,
         label: `${this.getMonthAbbreviation(parseInt(month) - 1)} ${year}`,
-        metrics:
-          monthTrades.length > 500
-            ? this.calculateMetricsLightweight(monthTrades)
-            : this.calculateMetrics(monthTrades),
+        metrics: this.calculateGroupMetrics(monthTrades),
         expanded: false,
         dataLoaded: false,
       });
@@ -2575,10 +2690,7 @@ export class TradeLogService {
         type: 'week',
         id: weekId,
         label: `${formatDateDisplay(weekStart, this.plugin.settings.trade.dateFormat)} – ${formatDateDisplay(weekEnd, this.plugin.settings.trade.dateFormat)}`,
-        metrics:
-          weekTrades.length > 500
-            ? this.calculateMetricsLightweight(weekTrades)
-            : this.calculateMetrics(weekTrades),
+        metrics: this.calculateGroupMetrics(weekTrades),
         expanded: false,
         dataLoaded: false,
         anchorDate: weekStartString,
@@ -2620,10 +2732,7 @@ export class TradeLogService {
           createTradingDayFromString(dayId),
           this.plugin.settings.trade.dateFormat
         ),
-        metrics:
-          dayTrades.length > 500
-            ? this.calculateMetricsLightweight(dayTrades)
-            : this.calculateMetrics(dayTrades),
+        metrics: this.calculateGroupMetrics(dayTrades),
         sessionLogTagIds: this.getSessionLogTagIdsForDay(
           dayId,
           sessionLogTagIdsByDay
@@ -2661,6 +2770,72 @@ export class TradeLogService {
     return loadTradeMarketBiasResolver(this.plugin);
   }
 
+  private async loadPlannedTradeRows(
+    filters: Pick<
+      UnifiedFilters,
+      | 'accounts'
+      | 'accountPhases'
+      | 'tickers'
+      | 'setups'
+      | 'tags'
+      | 'directions'
+      | 'exclusions'
+      | 'matchModes'
+    > & { planStatuses: PlanStatus[] }
+  ): Promise<TradeLogData[]> {
+    const plans = await this.plugin.serviceManager.getPlannedTradeService();
+    const statuses = new Set(filters.planStatuses);
+    const rows = plans
+      .getPlans()
+      .flatMap((plan) =>
+        statuses.size === 0 || statuses.has(plan.status)
+          ? [createPlannedTradeLogRow(plan)]
+          : []
+      );
+    return this.applySharedTradeFilters(rows, {
+      accounts: filters.accounts,
+      accountPhases: filters.accountPhases,
+      tickers: filters.tickers,
+      setups: filters.setups,
+      tags: filters.tags,
+      directions: filters.directions,
+      mistakes: [],
+      tradeTypes: [],
+      statuses: [],
+      reviewStatus: [],
+      ratings: [],
+      marketBias: [],
+      customFieldFilters: {},
+      exclusions: {
+        ...filters.exclusions,
+        mistakes: [],
+        customFieldFilters: {},
+      },
+      matchModes: filters.matchModes,
+    });
+  }
+
+  private async filterByPlanLinks(
+    trades: TradeLogData[],
+    planLinks: readonly PlanLinkFilter[] | undefined
+  ): Promise<TradeLogData[]> {
+    if (!planLinks || planLinks.length !== 1) return trades;
+    const linked = planLinks[0] === 'linked';
+    if (!trades.some((trade) => trade[TRADE_PLAN_LINK_KEY] !== undefined)) {
+      return linked ? [] : trades;
+    }
+    const plans = await this.plugin.serviceManager.getPlannedTradeService();
+    return trades.filter((trade) => {
+      const link = trade[TRADE_PLAN_LINK_KEY];
+      const path = trade.filePath ?? trade.path;
+      const hasPlan =
+        link !== undefined &&
+        typeof path === 'string' &&
+        plans.resolvePlanLink(link, path) !== null;
+      return hasPlan === linked;
+    });
+  }
+
   private async loadSessionLogTagIdsByDay(): Promise<
     ReadonlyMap<string, ReadonlySet<string>>
   > {
@@ -2670,13 +2845,12 @@ export class TradeLogService {
 
   
   private shouldLoadMissedTrades(tradeTypes?: TradeType[]): boolean {
-    if (
-      !tradeTypes ||
-      tradeTypes.length === 0 ||
-      tradeTypes.length === SELECTABLE_TRADE_TYPES_COUNT
-    )
-      return true;
-    return tradeTypes.includes('missed');
+    if (!tradeTypes || tradeTypes.length === 0) return true;
+    return (
+      tradeTypes.includes('missed') ||
+      tradeTypes.filter((type) => type !== 'planned').length ===
+        SELECTABLE_TRADE_TYPES_COUNT
+    );
   }
 
   

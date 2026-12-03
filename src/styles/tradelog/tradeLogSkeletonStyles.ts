@@ -1,5 +1,3 @@
-
-
 export const TRADE_LOG_SKELETON_STYLES = `
 .trade-log-skeleton {
   width: 100%;

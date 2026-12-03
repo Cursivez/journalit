@@ -1,9 +1,6 @@
-
-
 import { useCallback, useMemo, useRef } from 'react';
 
 interface MappingUpdateQueue {
-  
   enqueue(
     canonicalAccountId: string,
     update: () => Promise<void>

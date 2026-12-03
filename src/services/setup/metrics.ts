@@ -1,5 +1,3 @@
-
-
 import {
   Setup,
   SetupMetrics,
@@ -48,8 +46,8 @@ interface Trade extends Record<string, unknown>, SetupTradeBalanceFields {
   entryPrice: number;
   positionSize: number;
   setup: string[];
-  entryTime: string; 
-  exitTime: string; 
+  entryTime: string;
+  exitTime: string;
   pnl?: number | null;
   tradeStatus?: string;
   direction?: string;
@@ -99,10 +97,8 @@ function isInScope(
   outcome: SetupTradeOutcome,
   scope: SetupOutcomeScope
 ): boolean {
-  if (scope === 'all') return true;
-  return scope === 'wins' ? outcome === 'win' : outcome === 'loss';
+  return scope.length === 0 || scope.includes(outcome);
 }
-
 
 interface TradeResult {
   pnl: number;
@@ -118,18 +114,15 @@ function pnlsWithOutcome(
   );
 }
 
-
 export class SetupMetricsCalculator {
-  
   public calculateMetricsForSetupsFromTradeData(
     setups: readonly Setup[],
     tradeData: Array<Record<string, unknown>>,
     classifyOutcome: SetupTradeOutcomeClassifier,
-    scope: SetupOutcomeScope = 'all',
+    scope: SetupOutcomeScope = [],
     tradeTypes: ReadonlySet<SetupTradeType> = LIVE_SETUP_TRADE_TYPES
   ): SetupMetricsResult {
     const trades: Trade[] = [];
-    
     const results: TradeResult[] = [];
     const tradeIndexesByToken = new Map<string, number[]>();
     for (const value of tradeData) {
@@ -167,7 +160,6 @@ export class SetupMetricsCalculator {
           matchingIndexes.add(index);
         }
       }
-      
       const setupIndexes = Array.from(matchingIndexes).sort((a, b) => a - b);
       const metrics = this.calculateMetricsForTrades(
         setupIndexes.map((index) => trades[index]),
@@ -232,7 +224,6 @@ export class SetupMetricsCalculator {
       .replace(/[^\p{L}\p{N}]+/gu, '');
   }
 
-  
   private calculateStreaks(results: TradeResult[]): {
     maxWin: number;
     maxLoss: number;
@@ -261,11 +252,9 @@ export class SetupMetricsCalculator {
     };
   }
 
-  
   private getEmptyMetrics(): SetupMetrics {
     const now = new Date();
     return {
-      
       totalTrades: 0,
       shareOfTrades: 0,
       winRate: 0,
@@ -276,7 +265,6 @@ export class SetupMetricsCalculator {
       loseStreak: 0,
       currentStreak: 0,
 
-      
       expectedValue: 0,
       riskRewardRatio: 0,
       profitFactor: 0,
@@ -285,14 +273,12 @@ export class SetupMetricsCalculator {
       worstTrade: 0,
       averageVolume: 0,
 
-      
       lastTradeDate: now.toISOString(),
       tradingFrequency: 0,
       inactivityStreak: 0,
     };
   }
 
-  
   private calculateAdvancedMetrics(
     trades: Trade[],
     results: number[],
@@ -301,7 +287,6 @@ export class SetupMetricsCalculator {
   ): Partial<SetupMetrics> {
     if (!trades.length) return {};
 
-    
     const durations = trades.flatMap((trade) => {
       const exit = new Date(trade.exitTime);
       const entry = new Date(trade.entryTime);
@@ -315,7 +300,6 @@ export class SetupMetricsCalculator {
       losingTrades.reduce((sum, pnl) => sum + pnl, 0)
     );
 
-    
     const tradeDates = trades.flatMap((trade) => {
       const date = new Date(trade.exitTime);
       return Number.isFinite(date.getTime()) ? [date] : [];
@@ -351,12 +335,11 @@ export class SetupMetricsCalculator {
       (now.getTime() - lastTradeDate.getTime()) / (1000 * 60 * 60 * 24)
     );
 
-    
     const earliestDate = new Date(
       Math.min(...tradeDates.map((d) => d.getTime()))
     );
     const monthsSinceFirst =
-      (now.getTime() - earliestDate.getTime()) / (1000 * 60 * 60 * 24 * 30.44); 
+      (now.getTime() - earliestDate.getTime()) / (1000 * 60 * 60 * 24 * 30.44);
 
     return {
       ...fallbackMetrics,

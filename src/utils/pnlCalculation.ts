@@ -1,5 +1,3 @@
-
-
 import {
   getEffectivePnL,
   hasRealizedStoredPnL,
@@ -16,7 +14,6 @@ import {
 import { calculateTradeDirectionPriceDiff } from '../services/trade/core/TradeDirection';
 import { hasUnknownCanonicalPnL } from '../services/trade/core/CanonicalProjectionFields';
 
-
 function applyRebateCredit(pnl: number, rebate: number | undefined): number {
   if (rebate !== undefined && rebate > 0) {
     return pnl + rebate;
@@ -30,7 +27,6 @@ export function applyFinancialAdjustments(
 ): number {
   let adjustedPnL = pnl;
 
-  
   if (data.commission !== undefined) {
     const actualCommission = calculateActualCommission(data);
     if (data.commission < 0) {
@@ -54,7 +50,6 @@ export function applyFinancialAdjustments(
 
   return applyRebateCredit(adjustedPnL, data.rebate);
 }
-
 
 export const calculateTotalDividends = (data: {
   dividends?: Array<{ amount?: number | null }>;
@@ -112,7 +107,6 @@ export const deriveRawDirectPnLFromStoredCombinedPnL = (
   return rawDirectPnL;
 };
 
-
 export const calculateActualCommission = (
   data: Partial<TradeFormData>
 ): number => {
@@ -120,8 +114,6 @@ export const calculateActualCommission = (
   const commissionType = data.commissionType || 'fixed';
 
   if (commissionType === 'percentage') {
-    
-    
     const normalizedExecution = normalizeTradeExecutionForCalculation(data);
     const entriesValue = normalizedExecution.entries.reduce((sum, entry) => {
       if (
@@ -149,16 +141,14 @@ export const calculateActualCommission = (
       data.useDirectPnLInput &&
       data.directPnL !== undefined
     ) {
-      
       tradeValue = Math.abs(data.directPnL);
     }
 
     return (tradeValue * commission) / 100;
   }
 
-  return commission; 
+  return commission;
 };
-
 
 const calculatePnLSingle = (
   data: Partial<TradeFormData>,
@@ -182,7 +172,6 @@ const calculatePnLSingle = (
 
   return applyFinancialAdjustments(pnl, data);
 };
-
 
 const normalizeTradeExecutionForCalculation = (
   data: Partial<TradeFormData>
@@ -301,7 +290,6 @@ type StoredOrCalculatedPnLInput = Partial<TradeFormData> & {
   authoritativePnl?: number | null;
 };
 
-
 export const getStoredOrCalculatedPnL = (
   data: StoredOrCalculatedPnLInput,
   options: { authoritativePnlUnknown?: boolean } = {}
@@ -321,7 +309,6 @@ export const getStoredOrCalculatedPnL = (
 
   return calculatePnL(data);
 };
-
 
 export const resolveRealizedOrTerminalPnL = (
   data: StoredOrCalculatedPnLInput,

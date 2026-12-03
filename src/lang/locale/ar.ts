@@ -15,7 +15,7 @@ const ar: Lang = {
     'القيم غير مخفية، حتى في وضع الخصوصية. الربح والخسارة مبلغ نقدي وليس R؛ الصور مسارات فقط.',
   'tradelog.export.mobile': 'على الهاتف، يُحفظ الملف في المجلد الرئيسي للخزنة.',
   'tradelog.export.saved': 'تم حفظ التصدير في الخزنة: {filename}',
-  'tradelog.export.failed': 'تعذر تصدير الصفقات. يرجى المحاولة مرة أخرى.',
+  'tradelog.export.failed': 'تعذر تصدير الصفقات.',
   'tradelog.export.empty':
     'لا توجد صفقات مطابقة أو أعمدة بيانات ظاهرة لتصديرها.',
   'tradelog.export.guide':
@@ -34,6 +34,11 @@ const ar: Lang = {
   'trade-import.recovery.bybit-header.message':
     'العناوين المحددة لا تطابق سجل تداول Bybit. تحقق من صف العناوين أو صدّر صفقات بأسعار وكميات التنفيذ، وليس أسعار الأوامر فقط. لربط صيغة أخرى، اختر {manualSource} صراحةً.',
   'update.installed.title': 'ما الجديد',
+  'settings.general.announcements': 'إظهار الإعلانات',
+  'settings.general.announcements-desc':
+    'أخبار متفرقة من Journalit، مثل العروض والميزات الجديدة، في بطاقة صغيرة. عند الإيقاف، لا ينزّل Journalit أي إعلانات.',
+  'announcements.card.aria-label': 'إعلان Journalit',
+  'announcements.card.hide': 'إخفاء هذا الإعلان',
   'settings.general.available-update-notifications': 'عرض تذكيرات التحديث',
   'settings.general.available-update-notifications-desc':
     'التحقق من الإصدارات الجديدة يوميًا وعرض تذكير. عطّل هذا الخيار لعرض أبرز التغييرات بعد التحديث فقط.',
@@ -88,7 +93,8 @@ const ar: Lang = {
   'share.motion.verified': 'موثّق',
   'share.motion.self-reported': 'مُبلَّغ ذاتيًا',
   'share.motion.imported': 'مستورد من ملف',
-  'share.motion.demo': 'تجريبي',
+  'share.motion.sim': 'محاكاة',
+  'share.motion.prop-firm': 'شركة تمويل',
   'share.motion.live': 'حقيقي',
   'share.motion.length': 'المدة',
   'share.motion.length-auto': 'مثل الخلفية',
@@ -126,6 +132,90 @@ const ar: Lang = {
     'إخفاء المبالغ بالدولار في الصور المشتركة',
   'settings.general.hide-dollar-amounts-in-shares-desc':
     'عند تفعيل مضاعفات R، تستبعد لقطات الصفقات وبطاقات المراجعة المخاطرة والرسوم والعمولات وMAE/MFE بالدولار.',
+  'settings.general.verified-share-marks': 'توثيق الصفقات المشاركة',
+  'settings.general.verified-share-marks-desc':
+    'يضيف رمز QR إلى صور الصفقات المتزامنة من الوسيط. يفتح صفحة على journalit.co يمكن لأي شخص فيها مطابقة الصفقة مع سجل الوسيط. يتطلب Journalit Pro.',
+  'settings.general.public-alias': 'اسم مستعار عام',
+  'settings.general.public-alias-desc':
+    'الاسم بعد @ على الصفقات والقوالب التي تشاركها.',
+  'settings.general.public-alias-hint': 'من 3 إلى 30 حرفًا: حروف وأرقام و _ و .',
+  'settings.general.public-alias-signed-out': 'سجّل الدخول لتعيين اسم مستعار.',
+  'settings.general.verified-links': 'الروابط الموثقة',
+  'settings.general.verified-links-desc':
+    'روابط صورك المشاركة. ألغِ رابطًا لسحبه.',
+  'settings.general.verified-links-empty': 'لا توجد روابط موثقة بعد.',
+  'settings.general.verified-links-error': 'تعذر تحميل روابطك الموثقة.',
+  'settings.general.verified-links-signed-out':
+    'سجّل الدخول لعرض روابطك الموثقة.',
+  'settings.general.verified-links-retry': 'إعادة المحاولة',
+  'settings.general.verified-links-open': 'فتح',
+  'settings.general.verified-links-revoke': 'إلغاء',
+  'settings.general.verified-links-confirm': 'تأكيد',
+  'settings.general.verified-links-revoked': 'مُلغى',
+  'settings.general.verified-links-more': 'عرض الأقدم',
+  'settings.general.verified-links-amount-hidden': 'المبلغ مخفي',
+  'settings.general.verified-links-revoke-failed':
+    'تعذر إلغاء الرابط. حاول مرة أخرى.',
+  'share.verified.qr': 'رمز QR للتحقق',
+  'share.verified.qr-hint':
+    'يفتح صفحة على journalit.co تعرض هذه الصفقة من سجل الوسيط.',
+  'share.verified.qr-hint-note':
+    'يفتح صفحة على journalit.co تعرض هذه الصفقة من سجل الوسيط. تُحذف القيم التي لا يستطيع سجل الوسيط تأكيدها، مثل R والمخاطرة والتكاليف والحساب.',
+  'share.verified.qr-unavailable':
+    'تعذر على Journalit تأكيد هذه القيم الآن، لذا لا تحتوي الصورة على رمز QR.',
+  'share.verified.show-alias': 'إظهار اسمي المستعار',
+  'share.verified.alias-loading': 'جارٍ التحقق من اسمك المستعار',
+  'share.verified.alias-unavailable':
+    'تعذّر التحقق من اسمك المستعار. حاول مرة أخرى عند الاتصال بالإنترنت.',
+  'share.verified.alias-missing':
+    'أضف اسمًا مستعارًا لإظهار من شارك هذا. لا يُعرض بريدك الإلكتروني أبدًا.',
+  'share.verified.alias-shown': 'يُعرض بوصفه {alias}',
+  'share.verified.alias-set': 'تعيين الاسم المستعار',
+  'share.verified.alias-change': 'تغيير الاسم المستعار',
+  'share.verified.alias-save': 'حفظ الاسم المستعار',
+  'share.verified.alias-error-length': 'استخدم من 3 إلى 30 حرفًا.',
+  'share.verified.alias-error-characters':
+    'استخدم حروفًا لاتينية وأرقامًا وشرطات سفلية ونقاطًا. لا يمكن أن تكون النقطة في البداية أو النهاية أو بجوار نقطة أخرى.',
+  'share.verified.alias-error-reserved':
+    'هذا الاسم المستعار محجوز. اختر اسمًا لا يذكر Journalit أو التحقق أو فريق العمل.',
+  'share.verified.alias-error-taken':
+    'يستخدم شخص آخر هذا الاسم المستعار أو اسمًا قريبًا جدًا منه.',
+  'share.verified.alias-error-failed': 'تعذّر حفظ اسمك المستعار. حاول مرة أخرى.',
+  'share.verified.review.partial': 'تم التحقق من {verified} من {total}',
+  'share.verified.review.firms.one': '{count} شركة تمويل',
+  'share.verified.review.firms.few': '{count} شركات تمويل',
+  'share.verified.review.firms.many': '{count} شركات تمويل',
+  'share.verified.review.firms.other': '{count} شركات تمويل',
+  'share.verified.review.accounts.one': '{count} حساب',
+  'share.verified.review.accounts.few': '{count} حسابات',
+  'share.verified.review.accounts.many': '{count} حسابات',
+  'share.verified.review.accounts.other': '{count} حسابات',
+  'share.verified.review.trades.one': '{count} صفقة',
+  'share.verified.review.trades.few': '{count} صفقات',
+  'share.verified.review.trades.many': '{count} صفقات',
+  'share.verified.review.trades.other': '{count} صفقات',
+  'share.verified.review.account-unnamed': 'حساب الوسيط',
+  'share.verified.review.qr-hint':
+    'يفتح صفحة على journalit.co تحصي صفقات هذه الفترة المزامنة مع الوسيط من سجلّه. لا يتم التحقق من ملاحظات المراجعة وأدواتها.',
+  'share.verified.review.qr-none':
+    'لا توجد صفقات مزامنة مع الوسيط في هذه الفترة، لذلك لا تحتوي الصورة على رمز QR.',
+  'share.verified.review.qr-not-started':
+    'لم تبدأ هذه الفترة بعد، لذلك لا توجد صفقات للتحقق منها ولا تحتوي الصورة على رمز QR.',
+  'share.verified.review.qr-invalid-period':
+    'تعذّر على Journalit التحقق من تواريخ هذه المراجعة، لذلك لا تحتوي الصورة على رمز QR.',
+  'share.verified.review.qr-differs':
+    'سجل الوسيط لهذه الفترة لا يطابق الصفقات في هذه الخزنة، لذلك لا تحتوي الصورة على رمز QR.',
+  'share.verified.review.qr-missing-trades':
+    'تستبعد هذه المراجعة {trades} من سجل الوسيط لهذه الفترة، لذلك لا تحتوي الصورة على رمز QR.',
+  'share.verified.review.qr-extra-trades':
+    'سجل الوسيط لهذه الفترة لا يتضمن {trades} محسوبة في هذه المراجعة، لذلك لا تحتوي الصورة على رمز QR.',
+  'settings.general.verified-links-review-day': 'مراجعة يومية',
+  'settings.general.verified-links-review-week': 'مراجعة أسبوعية',
+  'settings.general.verified-links-review-month': 'مراجعة شهرية',
+  'settings.general.verified-links-review-quarter': 'مراجعة ربع سنوية',
+  'settings.general.verified-links-review-year': 'مراجعة سنوية',
+  'settings.general.verified-links-review-trades':
+    'تم التحقق من {verified} من {total} صفقة',
   'share.review.hide-dollar-amounts': 'إخفاء المبالغ بالدولار',
   'share.review.hide-dollar-amounts-hint':
     'يستبعد المخاطرة والرسوم والقيم الأخرى بالدولار.',
@@ -439,7 +529,7 @@ const ar: Lang = {
     'لا يوجد دليل مسجّل لهذا العرض بعد ({viewType}).',
   'notice.guide.unavailable-in-current-state':
     'لا يتوفر دليل هذا العرض في حالته الحالية.',
-  'notice.guide.replay-failed': 'تعذّر بدء الدليل. حاول مجددًا.',
+  'notice.guide.replay-failed': 'تعذّر بدء الدليل.',
   'notice.guide.replay-started': 'أُعيد تشغيل دليل هذا العرض.',
   'template.switch-title': 'تبديل التخطيط',
   'template.switch-review-title': 'تبديل تخطيط {type}',
@@ -451,8 +541,10 @@ const ar: Lang = {
   'template.review-type.review': 'مراجعة',
   'template.builder.select-template': 'اختر تخطيطا للتحرير',
   'template.builder.loading': 'جارٍ تحميل منشئ التخطيط...',
-  'template.builder.create-from-sidebar':
-    'أو أنشئ واحدة جديدة من الشريط الجانبي',
+  'template.builder.empty-subtitle':
+    'اختر تخطيطًا أدناه، أو أنشئ تخطيطًا جديدًا من القائمة المجاورة له.',
+  'builder.picker.placeholder': 'اختر تخطيطًا',
+  'builder.picker.actions': 'إجراءات التخطيط',
   'template.builder.snippet-coming-soon': 'محرر المقتطفات قادم قريبا',
   'template.preview.empty': 'لا توجد أدوات في هذا التخطيط',
   'template.preview.summary': 'تخطيط {type} - عدد الأدوات: {count}',
@@ -464,6 +556,7 @@ const ar: Lang = {
   'template.preview.widget.game-performance-desc':
     'توزيع الدرجات الذهنية/التقنية',
   'template.preview.widget.unknown-desc': 'نوع الأداة غير المعروف',
+  'template.preview.widget.unpicked-desc': 'اختر أداة لعرضها هنا',
   'template.section.forecast': 'التوقعات',
   'template.section.performance': 'الأداء',
   'template.section.review': 'مراجعة',
@@ -504,15 +597,14 @@ const ar: Lang = {
   'template-builder.modal.delete.warning': 'لا يمكن التراجع عن هذا الفعل.',
   'template-builder.modal.delete.cancel': 'إلغاء',
   'template-builder.modal.delete.confirm': 'حذف',
-  'tradelog.settings.modal.unsaved-changes.body1':
-    'لديك تغييرات غير محفوظة في إعدادات العمود.',
+  'tradelog.settings.modal.unsaved-changes.body1': 'لديك تغييرات غير محفوظة.',
   'tradelog.settings.modal.unsaved-changes.body2':
     'هل تريد بالتأكيد الإغلاق دون حفظ؟',
   'notice.trade-updated': 'حُدّث {type}: {path}',
   'notice.trade-created': 'أُنشئ {type}: {path}',
   'notice.new-trade-created': 'تم إنشاء صفقة جديدة: {instrument} {direction}',
-  'notice.error.trade-update-failed': 'فشل في تحديث {type}: {error}',
-  'notice.error.trade-create-failed': 'فشل في إنشاء {type}: {error}',
+  'notice.error.trade-update-failed': 'فشل في تحديث {type}.',
+  'notice.error.trade-create-failed': 'فشل في إنشاء {type}.',
   'form.section.trade-details': 'تفاصيل الصفقة',
   'form.section.trading-costs': 'تكاليف التداول',
   'form.section.risk-management': 'إدارة المخاطر',
@@ -528,15 +620,15 @@ const ar: Lang = {
   'form.tab.advanced': 'متقدم',
   'form.import-shortcut.open': 'استيراد الصفقات',
   'form.manual-import-nudge.title.one':
-    'نصيحة: عدد الصفقات التي أضفتها يدويًا: {count}',
+    'عدد الصفقات التي أدخلتها يدويًا: {count}',
   'form.manual-import-nudge.title.few':
-    'نصيحة: عدد الصفقات التي أضفتها يدويًا: {count}',
+    'عدد الصفقات التي أدخلتها يدويًا: {count}',
   'form.manual-import-nudge.title.many':
-    'نصيحة: عدد الصفقات التي أضفتها يدويًا: {count}',
+    'عدد الصفقات التي أدخلتها يدويًا: {count}',
   'form.manual-import-nudge.title.other':
-    'نصيحة: عدد الصفقات التي أضفتها يدويًا: {count}',
+    'عدد الصفقات التي أدخلتها يدويًا: {count}',
   'form.manual-import-nudge.body':
-    'يمكن لاستيراد الصفقات جلب سجلّك من الوسيط أو جدول البيانات دفعة واحدة، بدلًا من إدخال كل صفقة على حدة.',
+    'استوردها من وسيطك أو من جدول بيانات بدلًا من ذلك. عاين صفقاتك مجانًا قبل أن تقرر.',
   'form.manual-import-nudge.cta': 'معاينة صفقاتي',
   'form.manual-import-nudge.dismiss': 'ليس الآن',
   'form.layout.customize': 'تخصيص النموذج',
@@ -581,6 +673,9 @@ const ar: Lang = {
     'حقل سوق التنفيذ لصفقات الأسهم والعملات الرقمية.',
   'form.layout.item.direct-pnl-toggle-desc':
     'أدخل إجمالي الربح والخسارة لصفقة واحدة بدلًا من أسعار الخروج.',
+  'form.layout.item.trade-status': 'حالة مفتوحة/مغلقة',
+  'form.layout.item.trade-status-desc':
+    'ضع علامة على صفقة مُدخلة بالنتيجة على أنها لا تزال مفتوحة. عند الإخفاء، تُحفظ الصفقات كمغلقة.',
   'form.layout.manual-fx-rate': 'تجاوز سعر الصرف',
   'form.layout.take-profit-unit': 'وحدة كمية الإغلاق عند جني الأرباح',
   'form.layout.take-profit-unit-percent': 'نسبة الإغلاق',
@@ -618,11 +713,27 @@ const ar: Lang = {
   'form.field.target-price': 'السعر المستهدف',
   'form.field.close-percent': 'نسبة الإغلاق',
   'form.field.close-size': 'حجم الإغلاق',
+  'form.risk.unit': 'وحدة مبلغ المخاطرة',
+  'form.risk.amount-percent': 'مبلغ المخاطرة (نسبة مئوية)',
+  'form.risk.based-on': 'أساس المخاطرة',
+  'form.risk.choose-account-balance': 'اختر رصيد حساب',
+  'form.risk.choose-balance': 'اختر رصيدًا واحدًا لحساب المخاطرة.',
+  'form.risk.select-account': 'اختر حسابًا لحساب المخاطرة.',
+  'form.risk.loading-balances': 'جارٍ تحميل أرصدة الحسابات…',
+  'form.risk.balance-unavailable':
+    'لا يوجد رصيد موجب في هذا الحساب لحساب المخاطرة.',
+  'form.risk.currency-mismatch': 'استخدم رصيد حساب بعملة الصفقة.',
+  'form.risk.invalid-amount': 'أدخل نسبة تعطي مبلغ مخاطرة صالحًا.',
+  'form.risk.one-risk-amount': 'مبلغ مخاطرة واحد للصفقة.',
+  'form.risk.account-balance': 'رصيد الحساب: {balance}',
   'form.field.risk-amount': 'مبلغ المخاطرة',
   'form.field.profit-loss': 'الربح والخسارة',
   'form.field.total-pnl': 'ربح وخسارة الصفقة',
   'form.field.total-pnl-r': 'ربح وخسارة الصفقة (R)',
   'form.field.direct-pnl-r-placeholder': 'مثل 2 أو -1',
+  'form.field.trade-status': 'الحالة',
+  'form.field.trade-status.closed': 'مغلقة',
+  'form.field.trade-status.open': 'مفتوحة',
   'form.field.mae-placeholder-r': 'أقصى تراجع بوحدة R',
   'form.field.mfe-placeholder-r': 'أقصى ربح بوحدة R',
   'form.r-entry.one-r': '1R يعادل {amount}',
@@ -993,7 +1104,7 @@ const ar: Lang = {
   'notice.reset-items': 'إعادة ضبط العناصر إلى الإعدادات الافتراضية',
   'notice.custom-fields-imported': 'تم استيراد حقول {count} المخصصة بنجاح',
   'notice.csv-template-deleted': 'حُذف القالب «{name}»',
-  'notice.csv-template-delete-failed': 'تعذّر حذف القالب: {error}',
+  'notice.csv-template-delete-failed': 'تعذّر حذف القالب.',
   'notice.csv-template-imported': 'استُورد القالب «{name}» بنجاح',
   'notice.csv-missing-fields': 'اربط جميع الحقول المطلوبة قبل إنشاء المعاينة.',
   'notice.setups-added': 'أُضيفت أنماط تداول إلى {count} صفقة',
@@ -1017,50 +1128,42 @@ const ar: Lang = {
     'عدد الصفقات التي وُضعت عليها علامة المراجعة: {count}',
   'notice.error.open-journalit':
     'فشل فتح Journalit. يرجى محاولة إعادة تحميل Obsidian.',
-  'notice.error.open-drc': 'فشل في فتح DRC: {error}',
-  'notice.error.open-trade-log': 'فشل فتح سجل الصفقات: {error}',
-  'notice.error.open-csv-import': 'فشل في فتح استيراد الصفقات: {error}',
-  'notice.error.open-account-dashboard': 'فشل في فتح الحسابات: {error}',
-  'notice.error.open-trade-form-edit':
-    'فشل فتح نموذج التداول في وضع التعديل: {error}',
-  'notice.error.open-weekly-review': 'فشل في فتح المراجعة الأسبوعية: {error}',
-  'notice.error.open-monthly-review': 'فشل في فتح المراجعة الشهرية: {error}',
-  'notice.error.open-quarterly-review':
-    'فشل في فتح المراجعة ربع السنوية: {error}',
-  'notice.error.open-yearly-review': 'فشل في فتح المراجعة السنوية: {error}',
-  'notice.error.open-onboarding':
-    'فشل فتح تدفق الانضمام. تحقق من وحدة التحكم للحصول على التفاصيل.',
-  'notice.error.open-release-notes': 'فشل في فتح ملاحظات الإصدار: {error}',
-  'notice.error.open-layout-builder': 'تعذّر فتح منشئ التخطيط: {error}',
-  'notice.error.switch-template': 'فشل في تغيير التخطيط: {error}',
-  'notice.error.switch-template-generic': 'فشل في تغيير التخطيط',
+  'notice.error.open-drc': 'فشل في فتح DRC.',
+  'notice.error.open-trade-log': 'فشل فتح سجل الصفقات.',
+  'notice.error.open-csv-import': 'فشل في فتح استيراد الصفقات.',
+  'notice.error.open-account-dashboard': 'فشل في فتح الحسابات.',
+  'notice.error.open-trade-form-edit': 'فشل فتح نموذج التداول في وضع التعديل.',
+  'notice.error.open-weekly-review': 'فشل في فتح المراجعة الأسبوعية.',
+  'notice.error.open-monthly-review': 'فشل في فتح المراجعة الشهرية.',
+  'notice.error.open-quarterly-review': 'فشل في فتح المراجعة ربع السنوية.',
+  'notice.error.open-yearly-review': 'فشل في فتح المراجعة السنوية.',
+  'notice.error.open-onboarding': 'فشل فتح تدفق الانضمام.',
+  'notice.error.open-layout-builder': 'تعذّر فتح منشئ التخطيط.',
+  'notice.error.switch-template': 'فشل في تغيير التخطيط.',
   'notice.error.no-template-support': 'هذا النوع من الملاحظات لا يدعم التخطيطات.',
   'notice.error.no-templates': 'لا توجد تخطيطات متاحة لنوع الملاحظة هذا.',
   'notice.error.asset-type-required': 'نوع الأصل مطلوب عند إضافة أداة',
   'notice.error.column-required': 'يجب إبقاء عمود واحد ظاهرًا على الأقل',
-  'notice.error.save-settings': 'خطأ أثناء حفظ الإعدادات: {error}',
+  'notice.error.save-settings': 'خطأ أثناء حفظ الإعدادات.',
   'notice.error.sign-in-vault': 'يرجى تسجيل الدخول لتسجيل مخزنك.',
   'notice.error.sign-in-sync': 'يرجى تسجيل الدخول لاستخدام المزامنة التلقائية.',
   'notice.error.restore-auth':
     'تعذّرت استعادة المصادقة. سجّل الدخول مجددًا من الإعدادات ← المصادقة.',
-  'notice.error.export-settings':
-    'فشل في تصدير الإعدادات. تحقق من وحدة التحكم للتفاصيل.',
-  'notice.error.import-settings': 'فشل في استيراد الإعدادات: {error}',
-  'notice.error.reset-settings':
-    'فشل في إعادة ضبط الإعدادات. تحقق من وحدة التحكم للتفاصيل.',
+  'notice.error.export-settings': 'فشل في تصدير الإعدادات.',
+  'notice.error.import-settings': 'فشل في استيراد الإعدادات.',
+  'notice.error.reset-settings': 'فشل في إعادة ضبط الإعدادات.',
   'notice.error.cannot-change-folder-during-sync':
     'لا يمكن تغيير مسار المجلد أثناء تنفيذ المزامنة. يرجى الانتظار حتى تكتمل المزامنة.',
   'notice.error.file-not-found': 'لم يُعثر على الملف: {path}',
-  'notice.error.mark-reviewed':
-    'خطأ أثناء وضع علامة المراجعة على الصفقات: {error}',
-  'notice.error.add-setups': 'خطأ في إضافة أنماط التداول: {error}',
-  'notice.error.add-tags': 'خطأ في إضافة الوسوم: {error}',
-  'notice.error.add-mistakes': 'خطأ في إضافة الأخطاء: {error}',
-  'notice.error.delete-trades': 'خطأ في حذف الصفقات: {error}',
-  'notice.error.duplicate-trades': 'خطأ في تكرار الصفقات: {error}',
+  'notice.error.mark-reviewed': 'خطأ أثناء وضع علامة المراجعة على الصفقات.',
+  'notice.error.add-setups': 'خطأ في إضافة أنماط التداول.',
+  'notice.error.add-tags': 'خطأ في إضافة الوسوم.',
+  'notice.error.add-mistakes': 'خطأ في إضافة الأخطاء.',
+  'notice.error.delete-trades': 'خطأ في حذف الصفقات.',
+  'notice.error.duplicate-trades': 'خطأ في تكرار الصفقات.',
   'notice.error.cannot-delete-builtin': 'لا يمكن حذف التخطيطات المدمجة',
   'notice.error.duplicate-to-customize': 'كرّر هذا التخطيط لتخصيصه',
-  'notice.error.sign-out': 'فشل تسجيل الخروج. يرجى المحاولة مرة أخرى.',
+  'notice.error.sign-out': 'فشل تسجيل الخروج.',
   'notice.error.open-upgrade-modal':
     'طُلبت ميزة مدفوعة، لكن تعذّر تحميل نافذة الترقية.',
   'notice.plugin-updated': 'تم تحديث Journalit إلى الإصدار v{version}!',
@@ -1305,14 +1408,13 @@ const ar: Lang = {
   'tradelog.batch.deleting': 'جارٍ الحذف...',
   'tradelog.batch.clear.aria': 'مسح التحديد',
   'tradelog.batch.clear.label': 'مسح',
-  'tradelog.settings.active-columns': 'الأعمدة النشطة',
-  'tradelog.settings.available-columns': 'الأعمدة المتاحة',
-  'tradelog.settings.active-desc':
-    'اسحب لإعادة ترتيب الأعمدة. انقر على X للإزالة.',
-  'tradelog.settings.available-desc': 'انقر على عمود لإضافته إلى جدولك.',
+  'tradelog.settings.tab-active': 'النشطة',
+  'tradelog.settings.tab-hidden': 'المخفية',
+  'tradelog.settings.active-desc': 'اسحب لإعادة الترتيب. انقر على العين للإخفاء.',
+  'tradelog.settings.available-desc': 'انقر على عنصر لإظهاره في جدولك.',
   'tradelog.settings.no-active':
-    'لا توجد أعمدة نشطة. أضف أعمدة من تبويب «المتاحة».',
-  'tradelog.settings.all-active': 'جميع الأعمدة نشطة.',
+    'لا يوجد شيء نشط. أظهر بعضها من تبويب «المخفية».',
+  'tradelog.settings.all-active': 'لا يوجد شيء مخفي.',
   'tradelog.settings.expanded-view': 'العرض الموسّع',
   'tradelog.settings.expanded-view-desc':
     'عرض الوسوم وأنماط التداول والأخطاء في شارات',
@@ -1705,6 +1807,20 @@ const ar: Lang = {
   'home.widget.profit-target-widget.description':
     'تتبع تقدم أهداف الأرباح عبر الحسابات',
   'home.widget.eval-roi.name': 'عائد الاستثمار في التقييم',
+  'home.widget.mistakes-clean.name': 'صفقات نظيفة',
+  'home.widget.mistakes-clean.description':
+    'نسبة آخر 25 صفقة بلا أخطاء، وأكثر خطأ تكرارًا لديك',
+  'home.widget.mistakes-clean.title': 'صفقات نظيفة',
+  'home.widget.mistakes-clean.window': 'آخر {count} صفقة',
+  'home.widget.mistakes-clean.clean': 'نظيفة',
+  'home.widget.mistakes-clean.change': '{change}%',
+  'home.widget.mistakes-clean.most-frequent': 'الخطأ الأكثر تكرارًا:',
+  'home.widget.mistakes-clean.strip-label':
+    '{clean} من آخر {total} صفقة بلا أخطاء، من الأقدم',
+  'home.widget.mistakes-clean.empty-trades': 'لا توجد صفقات بعد',
+  'home.widget.mistakes-clean.empty-mistakes':
+    'ضع وسوم الأخطاء على صفقاتك لتتبع الصفقات النظيفة',
+  'home.widget.mistakes-clean.unable-to-load': 'تعذّر تحميل الأخطاء',
   'home.widget.challenge-alerts.name': 'تنبيهات التحدي',
   'home.widget.challenge-alerts.description':
     'حسابات شركات التداول المموّل التي فشلت أو نجحت أو يمكن طلب دفعة أرباح منها',
@@ -1746,7 +1862,7 @@ const ar: Lang = {
   'account.header.notice.date-updated':
     'تم تحديث تاريخ إنشاء الحساب إلى {date}',
   'account.header.notice.update-failed-log': 'فشل تحديث تاريخ إنشاء الحساب:',
-  'account.header.notice.update-failed': 'فشل في تحديث التاريخ: {error}',
+  'account.header.notice.update-failed': 'فشل في تحديث التاريخ.',
   'ribbon.open-journalit': 'افتح Journalit',
   'view.dashboard': 'لوحة المعلومات',
   'view.trade-log': 'سجل الصفقات',
@@ -1786,7 +1902,11 @@ const ar: Lang = {
   'view.economic-calendar.retry': 'إعادة المحاولة',
   'view.economic-calendar.select-all': 'اختر الجميع',
   'view.economic-calendar.select-aria': 'اختر {event}',
-  'view.economic-calendar.impact-aria': 'التأثير: {impact}',
+  'view.economic-calendar.impact-change-aria': 'تأثير {impact}. انقر للتغيير.',
+  'view.economic-calendar.impact-changed-aria':
+    'تأثير {impact}، حددته أنت (التقويم: {calendarImpact}). انقر للتغيير.',
+  'view.economic-calendar.impact-calendar-default': 'افتراضي التقويم',
+  'view.economic-calendar.impact-save-failed': 'تعذر حفظ التأثير.',
   'view.economic-calendar.all-day': 'طوال اليوم',
   'view.economic-calendar.holiday-aria': 'العطلة',
   'view.economic-calendar.forecast': 'التوقعات',
@@ -1802,6 +1922,9 @@ const ar: Lang = {
     'لا تؤثر هذه المرشحات إلا في هذا التقويم',
   'economicCalendar.guide.main.filters.description':
     'تحد مرشحات العملة والتأثير من الأحداث التي تراها وتحددها هنا، ولا تغيّر قواعد الاستيراد التلقائي.',
+  'economicCalendar.guide.impact.title': 'حدد التأثير بنفسك',
+  'economicCalendar.guide.impact.description':
+    'انقر على نقطة التأثير لأي حدث لتغييرها. يتذكر Journalit ذلك لكل الإصدارات القادمة لهذا الحدث.',
   'economicCalendar.guide.main.settings.title':
     'تكوين الاستيراد التلقائي في الإعدادات',
   'economicCalendar.guide.main.settings.description':
@@ -1837,6 +1960,13 @@ const ar: Lang = {
   'settings.economic-calendar.include-holidays': 'تضمين العطلات',
   'settings.economic-calendar.include-holidays-desc':
     'استورد العطلات المصرفية ومحاضر البنوك المركزية كإدخالات ليوم كامل.',
+  'settings.economic-calendar.impact-overrides': 'مستويات التأثير الخاصة بك',
+  'settings.economic-calendar.impact-overrides-desc':
+    'الأحداث التي غيرت تأثيرها في التقويم. أعد تعيين أي منها لاستخدام تأثير التقويم مجددًا.',
+  'settings.economic-calendar.impact-overrides-reset-all': 'إعادة تعيين الكل',
+  'settings.economic-calendar.impact-overrides-reset': 'إعادة تعيين',
+  'settings.economic-calendar.impact-overrides-reset-aria':
+    'إعادة تعيين تأثير {event}',
   'settings.economic-calendar.open-view': 'افتح التقويم الاقتصادي',
   'settings.economic-calendar.open-view-desc':
     'راجع أحداث هذا الأسبوع واستوردها يدويًا.',
@@ -1851,7 +1981,6 @@ const ar: Lang = {
     'لم يتناسب المحتوى التالي مع التخطيط الجديد.',
   'template.transformation.orphaned-content.desc2':
     'راجعه وادمجه أعلاه، أو احذفه إن لم تعد بحاجة إليه.',
-  'template.editor.loading': 'جارٍ تحميل التخطيط...',
   'template.editor.built-in': 'مدمج',
   'template.editor.unsaved-changes': 'تغييرات غير محفوظة',
   'template.editor.built-in-notice':
@@ -1930,9 +2059,11 @@ const ar: Lang = {
   'csv.export-template.button.copied': 'تم النسخ!',
   'csv.export-template.button.copy': 'نسخ إلى الحافظة',
   'csv.mapper.field.symbol': 'الرمز',
-  'csv.mapper.field.direction': 'الاتجاه (شراء/بيع)',
+  'csv.mapper.field.direction': 'الاتجاه (شراء/بيع، Call/Put)',
   'csv.mapper.field.entry-time': 'وقت الدخول',
   'csv.mapper.field.exit-time': 'وقت الخروج',
+  'csv.mapper.field.entry-date': 'تاريخ الدخول',
+  'csv.mapper.field.exit-date': 'تاريخ الخروج',
   'csv.mapper.field.entry-price': 'سعر الدخول',
   'csv.mapper.field.exit-price': 'سعر الخروج',
   'csv.mapper.field.quantity': 'الكمية',
@@ -1948,6 +2079,10 @@ const ar: Lang = {
   'csv.mapper.help.asset-types':
     'أسهم، عقود خيارات، عقود آجلة، فوركس، عملات رقمية',
   'csv.mapper.help.status': 'حالة الصفقة: OPEN أو CLOSED',
+  'csv.mapper.help.entry-date':
+    'عمود التاريخ عندما يكون الوقت في عمود منفصل؛ عيّن ذلك العمود كوقت الدخول',
+  'csv.mapper.help.exit-date':
+    'تاريخ الخروج عندما يكون منفصلاً عن وقت الخروج؛ إذا لم يُعيَّن يُستخدم تاريخ الدخول',
   'csv.mapper.category.required': 'الحقول المطلوبة',
   'csv.mapper.category.optional-core': 'الحقول الأساسية الاختيارية',
   'csv.mapper.category.identifiers': 'المعرفات',
@@ -1966,6 +2101,10 @@ const ar: Lang = {
   'image.uploader.paste-title': 'لصق الوسائط من الحافظة (Ctrl+V)',
   'image.uploader.pasting': 'ألصق...',
   'image.uploader.paste': 'لصق',
+  'image.uploader.drop-or': 'أفلت صورة أو',
+  'image.uploader.drop-release': 'أفلت للإضافة',
+  'image.uploader.upload': 'رفع',
+  'image.uploader.paste-link': 'ألصق رابط صورة أو رسم بياني',
   'image.uploader.url-placeholder': 'الصق رابط الوسائط أو مسار الملف...',
   'image.uploader.url-input-aria': 'إدخال رابط الوسائط',
   'image.uploader.file-upload-aria': 'رفع الملف',
@@ -2202,6 +2341,11 @@ const ar: Lang = {
   'settings.reviews.template-builder-desc':
     'أنشئ تخطيطاتك وعدّلها وأدرها بصريًا. يتيح لك عرض منشئ التخطيط سحب الأقسام وإفلاتها، وضبط الخيارات، ومعاينة التخطيط مباشرةً.',
   'settings.reviews.open-builder': 'افتح منشئ التخطيط',
+  'settings.reviews.open-location': 'فتح ملاحظات المراجعة في',
+  'settings.reviews.open-location-desc':
+    'تُبقي اللوحة على اليمين عرضك الحالي ظاهرًا بجانب المراجعة.',
+  'settings.reviews.open-location.tab': 'علامة تبويب جديدة',
+  'settings.reviews.open-location.right-pane': 'لوحة على اليمين',
   'settings.general.review-links-new-tab':
     'فتح روابط أداة المراجعة في تبويبات جديدة',
   'settings.general.review-links-new-tab-desc':
@@ -2279,23 +2423,22 @@ const ar: Lang = {
   'account.settings.notice.type-exists': 'نوع الحساب «{name}» موجود بالفعل',
   'account.settings.notice.reserved-name': '«{name}» اسم محجوز لنوع حساب',
   'account.settings.notice.type-added': 'أُضيف نوع الحساب «{name}» بنجاح',
-  'account.settings.notice.add-error': 'خطأ أثناء إضافة نوع الحساب: {error}',
+  'account.settings.notice.add-error': 'خطأ أثناء إضافة نوع الحساب.',
   'account.settings.notice.cannot-delete-archived':
     'لا يمكن حذف نوع الحساب «مؤرشف»، لأنه محجوز لأرشفة الحسابات',
   'account.settings.notice.analyze-error': 'خطأ أثناء تحليل استخدام نوع الحساب',
   'account.settings.notice.cannot-delete-has-accounts':
     'لا يمكن حذف «{name}» لارتباط {count} حساب به. ستتوفر ميزة الترحيل قريبًا.',
   'account.settings.notice.saved': 'حُفظت إعدادات لوحة معلومات الحسابات بنجاح',
-  'account.settings.notice.save-error': 'خطأ في حفظ الإعدادات: {error}',
+  'account.settings.notice.save-error': 'خطأ في حفظ الإعدادات.',
   'account.settings.notice.migration-target-required':
     'يرجى اختيار نوع الحساب المستهدف لإعادة التعيين',
-  'account.settings.notice.migration-failed': 'فشل الترحيل: {error}',
+  'account.settings.notice.migration-failed': 'فشل الترحيل.',
   'account.settings.notice.type-deleted': 'حُذف نوع الحساب «{name}» بنجاح',
   'account.settings.notice.type-deleted-with-cleanup':
     'حُذف نوع الحساب «{name}» بنجاح (العناصر المنظفة: {actions})',
-  'account.settings.notice.migration-error': 'خطأ أثناء الترحيل: {error}',
-  'account.settings.notice.delete-error': 'خطأ أثناء حذف نوع الحساب: {error}',
-  'account.settings.notice.operation-failed': 'فشلت عملية {operation}: {error}',
+  'account.settings.notice.migration-error': 'خطأ أثناء الترحيل.',
+  'account.settings.notice.delete-error': 'خطأ أثناء حذف نوع الحساب.',
   'account.settings.notice.migration-no-targets':
     'لا يمكن ترحيل الحسابات لعدم توفر نوع حساب آخر. أنشئ نوع حساب جديدًا أولًا.',
   'account.settings.notice.type-deleted-migrated':
@@ -2399,8 +2542,6 @@ const ar: Lang = {
     'ميزة المزامنة هذه غير مفعّلة لحسابك في Pro. حدّث حالة الحساب أو تواصل مع الدعم إذا استمرت المشكلة.',
   'trade-sync.trial.title': 'أتمتة دفتر تداولك',
   'trade-sync.trial.description': 'وفّر حتى 7 ساعات أسبوعيًا مع Journalit Pro.',
-  'trade-sync.trial.benefit.sync': 'مزامنة الصفقات التلقائية',
-  'trade-sync.trial.benefit.import': 'استورد الصفقات من أي مكان',
   'trade-sync.trial.cta': 'ابدأ تجربة مجانية لمدة 14 يوما',
   'trade-sync.trial.existing-subscriber': 'مشترك بالفعل؟ سجّل الدخول',
   'trade-sync.trial.eligibility': 'التجربة المجانية متاحة للمشتركين الجدد فقط.',
@@ -2451,7 +2592,7 @@ const ar: Lang = {
     'اكتملت المزامنة: تمت معالجة {total} صفقة ({newFiles} جديدة، {updated} محدّثة) عبر {accounts} حساب',
   'backend.notice.sync-complete-no-trades':
     'اكتملت المزامنة؛ لم يُعثر على صفقات جديدة',
-  'backend.notice.sync-failed': 'فشلت المزامنة: {error}',
+  'backend.notice.sync-failed': 'فشلت المزامنة.',
   'backend.accounts.linked': 'حسابات MT المرتبطة',
   'backend.accounts.linked-desc':
     'MetaTrader الحسابات التي تم اكتشافها من خلال التقارير المتزامنة',
@@ -2475,7 +2616,6 @@ const ar: Lang = {
   'backend.accounts.relink': 'إعادة الربط',
   'backend.accounts.relink-success': 'تمت إعادة ربط حساب MetaTrader',
   'backend.accounts.ignored.title': 'الحسابات غير المرتبطة',
-  'backend.accounts.ignored.count': '{count} مخفية',
   'backend.accounts.ignored.empty': 'لا توجد حسابات غير مرتبطة.',
   'backend.accounts.ignored-at': 'غير مرتبط',
   'backend.cards.connection.title': 'الاتصال',
@@ -2491,18 +2631,6 @@ const ar: Lang = {
   'backend.section.setup.title': 'الإعداد والتكوين',
   'backend.section.sync.title': 'إعدادات المزامنة',
   'backend.section.accounts.title': 'إدارة الحسابات',
-  'settings.auth.feature.csv-import': 'استيراد الصفقات',
-  'settings.auth.feature.ai-mapping': 'ربط أعمدة CSV بالذكاء الاصطناعي',
-  'settings.auth.feature.trade-sync': 'مزامنة الصفقات',
-  'settings.auth.feature.economic-calendar': 'التقويم الاقتصادي',
-  'settings.auth.feature.basic-tracking': 'التتبع الأساسي للصفقات',
-  'settings.auth.feature.manual-entry': 'إدخال الصفقات يدويًا',
-  'settings.auth.feature.analytics-reviews': 'التحليلات والمراجعات',
-  'settings.auth.feature.ai-tool-calls-free':
-    '100 استدعاء لأدوات الذكاء الاصطناعي شهريًا',
-  'settings.auth.feature.ai-tool-calls-pro':
-    'مزيد من استدعاءات أدوات الذكاء الاصطناعي',
-  'settings.auth.feature.priority-support': 'الدعم ذو الأولوية',
   'backend.sync.just-now': 'الآن',
   'backend.sync.minutes-ago': 'منذ {count} دقيقة',
   'backend.sync.hours-ago': 'منذ {count} ساعة',
@@ -2530,7 +2658,7 @@ const ar: Lang = {
   'csv.results.skipped.other':
     'الصفقات المكررة التي تم تخطيها (موجودة في المخزن): {count}',
   'csv.results.broker': 'وسيط: {broker}',
-  'csv.results.errors-header': 'انقر لرؤية الأخطاء ({count})',
+  'csv.results.errors-title': 'الأخطاء',
   'csv.results.discord-note':
     'اختياري: إذا احتجت إلى مساعدة، انقر «نسخ التقرير» والصقه في Discord.',
   'csv.errors.copy-report': 'نسخ التقرير',
@@ -2560,13 +2688,6 @@ const ar: Lang = {
   'upgrade.feature-message':
     'ميزة {featureName} متاحة ضمن Pro. رقِّ حسابك لفتح الميزات والأتمتة المتقدمة.',
   'upgrade.benefits-title': 'تشمل ميزات Pro:',
-  'upgrade.benefit.csv': 'استيراد CSV مع تعيين الأعمدة بمساعدة الذكاء الاصطناعي',
-  'upgrade.benefit.economic-calendar':
-    'التقويم الاقتصادي مع استيراد الأحداث الأسبوعية التلقائية',
-  'upgrade.benefit.trade-sync': 'مزامنة الصفقات للوسطاء المدعومين',
-  'upgrade.benefit.multi-account': 'دعم الحسابات المتعددة',
-  'upgrade.benefit.ai-tool-calls':
-    'مزيد من استدعاءات أدوات الذكاء الاصطناعي شهريًا لتطبيقات الذكاء الاصطناعي المتصلة',
   'upgrade.prop-profiles.message-firms':
     'يحتفظ Journalit بقواعد {count} من شركات التداول المموّل جاهزةً لملء بيانات التحدي مسبقًا.',
   'upgrade.prop-profiles.message-firm':
@@ -2611,8 +2732,7 @@ const ar: Lang = {
     'حساب MT هذا مرتبط بالفعل بحساب Obsidian المحدد',
   'settings.account-linking.error.service-manager': 'مدير الخدمات غير متاح',
   'settings.account-linking.error.backend-service': 'خدمة الخادم غير متاحة',
-  'settings.account-linking.error.relink-failed':
-    'تعذّر إعادة ربط الحساب: {error}',
+  'settings.account-linking.error.relink-failed': 'تعذّر إعادة ربط الحساب.',
   'account.type.demo': 'تجريبي',
   'account.type.evaluation': 'تقييم',
   'account.type.funded': 'مموّل',
@@ -2713,10 +2833,6 @@ const ar: Lang = {
   'account-dashboard.guide.empty.create.title': 'أنشئ حسابك الأول هنا',
   'account-dashboard.guide.empty.create.description':
     'انقر على هذا الزر لإنشاء أول حساب تريد Journalit تتبعه.',
-  'account-dashboard.guide.empty.after-create.title':
-    'بعد الحفظ، يفتح Journalit صفحة الحساب',
-  'account-dashboard.guide.empty.after-create.description':
-    'أدخل بيانات الحساب الأساسية واحفظها. سيتابع الدليل التالي من صفحة ذلك الحساب تحديدًا.',
   'account-dashboard.guide.main.intro.title': 'هذه حساباتك',
   'account-dashboard.guide.main.intro.description':
     'استخدم هذه الصفحة لمقارنة جميع حساباتك في مكان واحد. تبقى تحديات شركات التداول المموّل ضمن مجموعات الحسابات نفسها، مع عرض تقدّم المرحلة والقواعد مباشرة على كل بطاقة.',
@@ -2934,8 +3050,7 @@ const ar: Lang = {
     'اسم اختياري يظهر في رسالة الترحيب في عرض Journalit، مثل «صباح الخير، أليكس»',
   'settings.general.display-name-placeholder': 'أضف اسم عرض جديد...',
   'settings.general.display-name-aria': 'اسم العرض لرسالة الترحيب',
-  'settings.general.display-name-save-failed':
-    'تعذّر حفظ اسم العرض. حاول مجددًا.',
+  'settings.general.display-name-save-failed': 'تعذّر حفظ اسم العرض.',
   'settings.general.privacy-mode': 'وضع الخصوصية',
   'settings.general.privacy-mode-desc':
     'إخفاء قيم التداول والحسابات والأسعار والأداء الحساسة في واجهة المستخدم دون تغيير البيانات المحفوظة.',
@@ -2959,8 +3074,7 @@ const ar: Lang = {
   'settings.general.home-widget-opacity': 'عتامة الأداة',
   'settings.general.home-widget-opacity-desc':
     'خلفيات الأدوات عند استخدام صورة: 0٪ شفافة، و100٪ معتمة. ينطبق ذلك على السمة الحالية؛ وتُحفظ قيم الوضعين الفاتح والداكن بشكل منفصل.',
-  'settings.general.home-widget-opacity-save-failed':
-    'تعذّر حفظ شفافية الأداة. حاول مرة أخرى.',
+  'settings.general.home-widget-opacity-save-failed': 'تعذّر حفظ شفافية الأداة.',
   'settings.general.home-background-desc': 'تظهر خلف أدوات الصفحة الرئيسية.',
   'settings.general.home-background-dashboard': 'عرض الخلفية في لوحة المعلومات',
   'settings.general.home-background-dashboard-desc':
@@ -2990,15 +3104,14 @@ const ar: Lang = {
     'تتطابق جميع مسارات الصور بالفعل مع موقع المجلد الحالي',
   'settings.general.folder-updated':
     'تم تحديث مسار مجلد الدفتر. سيتم إنشاء الصفقات الجديدة في: {path}',
-  'settings.general.folder-update-failed': 'تعذّر تحديث المسار: {error}',
+  'settings.general.folder-update-failed': 'تعذّر تحديث المسار.',
   'settings.general.update-image-paths-success':
     'حُدّثت مسارات الصور بنجاح في {count} صفقة',
   'settings.general.update-image-paths-no-update':
     'لا توجد مسارات صور تحتاج إلى تحديث',
   'settings.general.update-image-paths-errors':
-    'حُدّثت {updated} صفقة مع وقوع {failed} خطأ. راجع وحدة التحكم للتفاصيل.',
-  'settings.general.update-image-paths-failed':
-    'تعذّر تحديث مسارات الصور. راجع وحدة التحكم للتفاصيل.',
+    'حُدّثت {updated} صفقة مع وقوع {failed} خطأ.',
+  'settings.general.update-image-paths-failed': 'تعذّر تحديث مسارات الصور.',
   'settings.general.auto-open-trades': 'فتح ملاحظات الصفقات الجديدة تلقائيًا',
   'settings.general.auto-open-trades-desc':
     'افتح ملاحظات الصفقات تلقائيًا في تبويب جديد بعد إنشائها.',
@@ -3088,7 +3201,7 @@ const ar: Lang = {
     'الوقت الذي يحدد نهاية يوم التداول. تُجمع الصفقات المنفذة بعده مع اليوم التالي. (بتنسيق 24 ساعة، مثل 23:30 بدلًا من 11:30 PM)',
   'settings.general.break-even-threshold-mode': 'نوع عتبة التعادل',
   'settings.general.break-even-threshold-mode-desc':
-    'اختر تحديد نقطة التعادل بنطاق ثابت للربح والخسارة أو بنسبة من الرصيد الحالي لحساب كل صفقة.',
+    'تحتفظ الصفقات التي تُغلق من الآن فصاعدًا بهذا النطاق. وتظل الصفقات المغلقة سابقًا دون نطاق محفوظ تستخدم هذه الإعدادات.',
   'settings.general.break-even-mode-fixed': 'نطاق مبلغ ثابت',
   'settings.general.break-even-mode-percent': 'نسبة من الرصيد الحالي للحساب',
   'settings.general.break-even-percent': 'نسبة التعادل',
@@ -3100,8 +3213,19 @@ const ar: Lang = {
   'settings.general.break-even-min-aria': 'الحد الأدنى لنطاق نقطة التعادل',
   'settings.general.break-even-max-aria': 'الحد الأقصى لنطاق نقطة التعادل',
   'settings.general.default-risk': 'مبلغ المخاطرة الافتراضي',
-  'settings.general.default-risk-desc':
-    'مبلغ المخاطرة الافتراضي (بعملة الحساب) المستخدم لحساب مضاعف المخاطرة (R). اتركه فارغًا ليتطلب إدخاله يدويًا لكل صفقة.',
+  'settings.general.default-risk-desc': 'مبلغ ثابت بعملة الحساب.',
+  'settings.general.default-risk-percent-desc':
+    'نسبة من رصيد الحساب. عند استخدام عدة حسابات، اختر رصيدًا في الصفقة.',
+  'settings.general.default-risk-percent': 'المخاطرة الافتراضية (نسبة مئوية)',
+  'settings.general.default-risk-rule': 'قاعدة المخاطرة الافتراضية',
+  'settings.general.default-risk-rule-desc':
+    'تنطبق على الصفقات الجديدة. يُثبّت مبلغ المخاطرة عند الحفظ.',
+  'settings.general.default-risk-fixed': 'مبلغ ثابت',
+  'settings.general.default-risk-percent-option': 'نسبة من الرصيد',
+  'settings.general.default-risk-account-preview': 'معاينة الحساب',
+  'settings.general.default-risk-account-preview-desc':
+    'لن يُحفظ الحساب الذي تعاينه.',
+  'settings.general.default-risk-choose-account': 'اختر حسابًا',
   'settings.general.display-r-multiples': 'عرض مضاعفات R',
   'settings.general.display-r-multiples-desc':
     'اعرض قيم مضاعف المخاطرة (R) بدلًا من المبالغ النقدية في الإضافة',
@@ -3405,8 +3529,7 @@ const ar: Lang = {
     'تعذّر حفظ الحقل: {error}',
   'settings.customization.custom-fields.error.duplicate-key':
     'يوجد حقل آخر بمفتاح الخصائص (frontmatter) هذا',
-  'settings.customization.custom-fields.error.save-failed':
-    'تعذّر حفظ الحقل. حاول مجددًا.',
+  'settings.customization.custom-fields.error.save-failed': 'تعذّر حفظ الحقل.',
   'settings.customization.custom-fields.notice.import-summary':
     'استُورد {validCount} حقلًا صالحًا من أصل {totalCount}',
   'settings.customization.custom-fields.delete.confirm-message':
@@ -3511,9 +3634,9 @@ const ar: Lang = {
   'settings.customization.custom-fields.saved-options.description':
     'إدارة الخيارات التي أنشأها المستخدمون للحقول المخصصة',
   'settings.customization.custom-fields.saved-options.delete-error':
-    'تعذّر حذف الخيار. يرجى المحاولة مرة أخرى.',
+    'تعذّر حذف الخيار.',
   'settings.customization.custom-fields.saved-options.clear-error':
-    'تعذّر مسح الخيارات. حاول مجددًا.',
+    'تعذّر مسح الخيارات.',
   'settings.customization.custom-fields.option.delete-confirm':
     'هل تريد بالتأكيد حذف الخيار «{optionName}»؟',
   'settings.customization.custom-fields.option.clear-confirm':
@@ -3543,7 +3666,7 @@ const ar: Lang = {
   'settings.customization.review-fields.field-summary':
     'النوع: {type} • المراجعات: {reviews}',
   'settings.customization.review-fields.error.save-failed':
-    'تعذّر حفظ حقل المراجعة. حاول مجددًا.',
+    'تعذّر حفظ حقل المراجعة.',
   'settings.customization.review-fields.delete.confirm-message':
     'هل تريد بالتأكيد حذف حقل المراجعة المخصص «{fieldLabel}»؟',
   'settings.customization.review-fields.reset.confirm-message':
@@ -3666,10 +3789,8 @@ const ar: Lang = {
   'onboarding.activation.waiting.title': 'بانتظار تسجيل الدخول...',
   'onboarding.activation.waiting.hint': 'يستغرق ذلك عادةً أقل من دقيقة',
   'onboarding.activation.success.title': 'تسجيل الدخول اكتمل!',
-  'onboarding.notice.complete-failed':
-    'تعذّر حفظ اكتمال الإعداد الأولي. حاول مرة أخرى لاحقًا.',
+  'onboarding.notice.complete-failed': 'تعذّر حفظ اكتمال الإعداد الأولي.',
   'onboarding.notice.completed': 'أصبح دفتر تداولك جاهزًا. اكتمل الإعداد الأولي.',
-  'onboarding.familiarity.kicker': 'سؤال سريع',
   'onboarding.familiarity.title': 'هل استخدمت Obsidian من قبل؟',
   'onboarding.familiarity.subtitle':
     'يعمل Journalit داخل Obsidian. إذا كان Obsidian جديدًا عليك، فسنعرض لك ما تحتاج إليه فقط.',
@@ -3678,7 +3799,6 @@ const ar: Lang = {
   'onboarding.familiarity.option.no.label': 'لا، أنا مستخدم جديد لـ Obsidian',
   'onboarding.familiarity.option.no.description':
     'شاشة موجزة واحدة دون جولة إرشادية.',
-  'onboarding.orientation.kicker': 'مستخدم جديد لـ Obsidian',
   'onboarding.orientation.title': 'أربعة أشياء يجب معرفتها',
   'onboarding.orientation.subtitle':
     'هذا كل ما تحتاج إلى معرفته لاستخدام Journalit.',
@@ -3700,10 +3820,9 @@ const ar: Lang = {
   'onboarding.orientation.privacy.body':
     'الملاحظات ولقطات الشاشة والمراجعات ملفات خاصة بك. ولا تمر عبر خوادم Journalit إلا الصفقات التي تستوردها أو تزامنها.',
   'onboarding.orientation.continue': 'فهمت',
-  'onboarding.data-source.kicker': 'صفقاتك',
   'onboarding.data-source.title': 'أين توجد صفقاتك الآن؟',
   'onboarding.data-source.subtitle':
-    'سجل تداولك جزء من ميزتك. انقله معك لتصبح إحصاءاتك ذات معنى منذ اليوم الأول، بدلًا من الانتظار أشهرًا حتى تتراكم صفقات جديدة.',
+    'انقل سجلك لتصبح إحصاءاتك ذات معنى منذ اليوم الأول.',
   'onboarding.data-source.option.broker.label': 'على وسيطي أو منصتي',
   'onboarding.data-source.option.broker.description':
     'قم بتوصيله، أو استورد ما يصدره.',
@@ -3717,7 +3836,6 @@ const ar: Lang = {
     'ليس لدي صفقات بعد، أريد استكشاف عينة',
   'onboarding.data-source.option.sample.description':
     'تصفّح دفتر تداول جاهزًا قبل إضافة صفقاتك.',
-  'onboarding.broker.kicker': 'وسيطك',
   'onboarding.broker.title': 'أي وسيط أو منصة؟',
   'onboarding.awaiting.sign-in.action': 'سجل الدخول للمتابعة',
   'onboarding.awaiting.sign-in.body':
@@ -3736,7 +3854,6 @@ const ar: Lang = {
   'onboarding.broker.loading': 'جارٍ التحقق من الوسطاء المدعومين...',
   'onboarding.broker.offline':
     'لم أتمكن من تحميل القائمة كاملة. لا يزال بإمكانك الاتصال بوسيط مدعوم أو استيراد ملف.',
-  'onboarding.personalise.kicker': 'إعداد دفتر التداول الخاص بك',
   'onboarding.personalise.title': 'بعض الخيارات السريعة',
   'onboarding.personalise.subtitle': 'نخصّص Journalit بناءً على إجاباتك.',
   'onboarding.personalise.style.question': 'كيف تتداول؟',
@@ -3756,7 +3873,6 @@ const ar: Lang = {
   'onboarding.personalise.asset.crypto': 'العملات الرقمية',
   'onboarding.personalise.asset.options': 'عقود الخيارات',
   'onboarding.personalise.asset.mixed': 'مزيج',
-  'onboarding.first-trade.kicker': 'اقتربنا',
   'onboarding.first-trade.title': 'أضف أول صفقة لك',
   'onboarding.first-trade.subtitle':
     'دفتر تداولك جاهز. سجّل صفقة ليبدأ Journalit العمل ببياناتها.',
@@ -3773,7 +3889,6 @@ const ar: Lang = {
   'onboarding.preparing-sample.failed.body':
     'يمكنك المحاولة مرة أخرى، أو اختيار طريقة أخرى للبدء.',
   'onboarding.preparing-sample.retry': 'المحاولة مجددًا',
-  'onboarding.sample-exploring.kicker': 'دفتر تداول تجريبي',
   'onboarding.sample-exploring.title': 'أنت تستكشف دفتر التداول التجريبي',
   'onboarding.sample-exploring.body':
     'خذ وقتك في الاستكشاف. عند الخروج من العينة، ستعود إلى هنا لتخصيص دفتر تداولك وإضافة صفقتك الأولى.',
@@ -3782,7 +3897,6 @@ const ar: Lang = {
     'تعذّرت استعادة دفتر التداول التجريبي',
   'onboarding.sample-exploring.failed.body':
     'اخرج من العينة لإزالة ما تبقى منها، ثم تابع إعداد دفتر تداولك.',
-  'onboarding.awaiting.kicker': 'بانتظار صفقاتك الأولى',
   'onboarding.awaiting.first-sync.title': 'أكمل الاتصال بوسيطك',
   'onboarding.awaiting.first-sync.body':
     'أكمل الربط في الإعدادات > مزامنة الصفقات. عند مزامنة صفقاتك الأولى، تُغلق شاشة الإعداد تلقائيًا.',
@@ -3798,10 +3912,8 @@ const ar: Lang = {
   'onboarding.awaiting.change-route': 'اختر طريقة مختلفة',
   'onboarding.notice.personalise-failed':
     'تعذّر تطبيق اختيارات الإعداد. يمكنك تعديلها لاحقًا من الإعدادات.',
-  'onboarding.notice.trade-sync-open-failed':
-    'تعذّر فتح مزامنة الصفقات. حاول مرة أخرى.',
-  'onboarding.notice.skip-failed':
-    'تعذّر حفظ تخطي الإعداد الأولي. حاول مرة أخرى لاحقًا.',
+  'onboarding.notice.trade-sync-open-failed': 'تعذّر فتح مزامنة الصفقات.',
+  'onboarding.notice.skip-failed': 'تعذّر حفظ تخطي الإعداد الأولي.',
   'widget.goals.title.daily': 'الأهداف اليومية',
   'widget.goals.title.weekly': 'الأهداف الأسبوعية',
   'widget.goals.title.monthly': 'الأهداف الشهرية',
@@ -3907,6 +4019,12 @@ const ar: Lang = {
   'widget.review-context-fields.source-empty':
     'لم تُعبّأ قيم موروثة في المراجعة الأصلية بعد.',
   'widget.review-context-fields.input-placeholder': 'إضافة {field}',
+  'widget.review-context-fields.expand-all': 'توسيع كل الأطر الزمنية',
+  'widget.review-context-fields.collapse-all': 'طي الأطر الزمنية',
+  'widget.review-context-fields.show-all': 'عرض الكل ({count})',
+  'widget.review-context-fields.show-less': 'عرض أقل',
+  'widget.review-context-fields.show-source': 'إظهار {source}',
+  'widget.review-context-fields.hide-source': 'إخفاء {source}',
   'widget.review.title': 'مراجعة الأداء',
   'widget.review.mental-game': 'الأداء الذهني',
   'widget.review.technical-game': 'التقييم الفني للتداول',
@@ -3933,8 +4051,25 @@ const ar: Lang = {
   'widget.market-bias.neutral': 'محايد',
   'widget.market-bias.short': 'بيع',
   'widget.market-bias.row-aria': 'الاتجاه لـ {row}',
-  'widget.market-bias.save-failed': 'تعذر حفظ اتجاهك. حاول مرة أخرى.',
+  'widget.market-bias.save-failed': 'تعذر حفظ اتجاهك.',
   'widget.market-bias.invalid-context':
+    'هذه الأداة متوفرة فقط في DRC والمراجعات الأسبوعية',
+  'widget.trade-plans.name': 'خطط التداول',
+  'widget.trade-plans.description':
+    'خطط للصفقات التي تريد تنفيذها في ذلك اليوم أو الأسبوع، وحدد نتيجة كل خطة',
+  'widget.trade-plans.title.day': 'خطط التداول',
+  'widget.trade-plans.title.week': 'خطط التداول لهذا الأسبوع',
+  'widget.trade-plans.add': 'إضافة خطة',
+  'widget.trade-plans.link-trade': 'ربط صفقة',
+  'widget.trade-plans.empty.day': 'لا توجد خطط لهذا اليوم',
+  'widget.trade-plans.empty.week': 'لا توجد خطط لهذا الأسبوع',
+  'widget.trade-plans.more-setups': '{count} أخرى: {setups}',
+  'widget.trade-plans.planned-on': 'خُطط في {day}',
+  'widget.trade-plans.level.entry': 'الدخول {price}',
+  'widget.trade-plans.level.stop': 'الوقف {price}',
+  'widget.trade-plans.level.target': 'الهدف {price}',
+  'widget.trade-plans.open-plan': 'فتح الخطة {name}',
+  'widget.trade-plans.invalid-context':
     'هذه الأداة متوفرة فقط في DRC والمراجعات الأسبوعية',
   'templateEditor.widget.market-bias.bias-for': 'الاتجاه لـ',
   'templateEditor.widget.market-bias.bias-for.overall': 'اتجاه عام واحد',
@@ -3993,8 +4128,7 @@ const ar: Lang = {
   'widget.images.empty': 'لا توجد وسائط',
   'widget.images.placeholder': 'الصق رابط الوسائط أو مسار الملف...',
   'widget.images.placeholder-add-more': 'أضف المزيد من الوسائط...',
-  'widget.images.notice-remove-failed':
-    'تعذّرت إزالة الوسائط من هذه الملاحظة. يُرجى المحاولة مرة أخرى.',
+  'widget.images.notice-remove-failed': 'تعذّرت إزالة الوسائط من هذه الملاحظة.',
   'widget.mark-reviewed.name': 'وضع علامة «تمت المراجعة»',
   'widget.mark-reviewed.description':
     'شريط لوضع علامة اكتمال على المراجعة مع تسجيل الوقت',
@@ -4240,6 +4374,18 @@ const ar: Lang = {
   'widget.trade-review.image-alt-prefix': 'صورة مراجعة الصفقة',
   'widget.trade-review.no-image': 'لا توجد صورة للصفقة',
   'widget.trade-review.placeholder.default': 'اكتب أفكارك...',
+  'widget.trade-review.step-count': 'السؤال {current} من {total}',
+  'widget.trade-review.step-follow-up': 'سؤال متابعة',
+  'widget.trade-review.previous-question': 'السؤال السابق',
+  'widget.trade-review.next-question': 'السؤال التالي',
+  'widget.trade-review.done-answering': 'إنهاء الأسئلة',
+  'widget.trade-review.edit-answer': 'تعديل الإجابة: {question}',
+  'widget.trade-review.no-answer': 'لا توجد إجابة',
+  'widget.trade-review.summary': 'الملخص',
+  'widget.trade-review.finish': 'إنهاء',
+  'widget.trade-review.back-to-summary': 'العودة إلى الملخص',
+  'widget.trade-review.not-answered-count': 'بلا إجابة: {count}',
+  'widget.trade-review.all-answered': 'تمت الإجابة على الكل',
   'widget.trade-review.open-trade-note': 'افتح ملاحظة الصفقة',
   'widget.trade-review.field.entry': 'الدخول',
   'widget.trade-review.field.exit': 'الخروج',
@@ -4494,7 +4640,7 @@ const ar: Lang = {
   'account.add-event.error.invalid-date': 'صيغة التاريخ غير صالحة',
   'account.add-event.error.future-date':
     'تاريخ المعاملة لا يمكن أن يكون في المستقبل',
-  'account.add-event.error.failed': 'خطأ في إضافة معاملة: {error}',
+  'account.add-event.error.failed': 'خطأ في إضافة معاملة.',
   'account.add-event.confirm.title': 'تأكيد المعاملة',
   'account.add-event.confirm.message':
     'هل تريد إضافة {type} بمبلغ {amount} إلى الحساب "{account}" بتاريخ {date}؟',
@@ -4529,8 +4675,8 @@ const ar: Lang = {
   'account.edit-event.button.deleting': 'جارٍ الحذف...',
   'account.edit-event.success.update': 'تم تحديث {type} بنجاح',
   'account.edit-event.success.delete': 'تم حذف {type} بنجاح',
-  'account.edit-event.error.update': 'خطأ في تحديث المعاملة: {error}',
-  'account.edit-event.error.delete': 'خطأ في حذف المعاملة: {error}',
+  'account.edit-event.error.update': 'خطأ في تحديث المعاملة.',
+  'account.edit-event.error.delete': 'خطأ في حذف المعاملة.',
   'account.edit-event.delete-confirm.title': 'حذف {type}',
   'account.edit-event.delete-confirm.message':
     'هل أنت متأكد أنك تريد حذف {type} بمبلغ {amount} بتاريخ {date}؟',
@@ -5159,9 +5305,9 @@ const ar: Lang = {
   'account.edit.error.invalid-live-balance': 'الرصيد الفعلي غير صالح',
   'account.edit.error.drawdown-required': 'يجب أن يكون مبلغ التراجع أكبر من 0',
   'account.edit.error.future-date': 'تاريخ الإنشاء لا يمكن أن يكون في المستقبل',
-  'account.edit.error.update-failed': 'خطأ في تحديث الحساب: {error}',
+  'account.edit.error.update-failed': 'خطأ في تحديث الحساب.',
   'account.edit.error.service-unavailable': 'خدمة الحساب غير متوفرة',
-  'account.edit.error.delete-failed': 'خطأ في حذف الحساب: {error}',
+  'account.edit.error.delete-failed': 'خطأ في حذف الحساب.',
   'account.edit.success.updated': 'حُدّث الحساب «{name}» بنجاح',
   'account.edit.success.updated-with-references':
     'تغيّر اسم الحساب من «{oldName}» إلى «{newName}»، وحُدّثت جميع مراجع الملاحظات',
@@ -5183,6 +5329,7 @@ const ar: Lang = {
   'templateEditor.built-in-notice':
     'لا يمكن تعديل التخطيطات المدمجة. كرّر هذا التخطيط أو أنشئ تخطيطًا جديدًا لتخصيصه.',
   'templateEditor.unsaved-changes': 'تغييرات غير محفوظة',
+  'templateEditor.split.resize': 'تغيير حجم المحرر والمعاينة',
   'templateEditor.field.template-name': 'اسم التخطيط',
   'templateEditor.field.widgets': 'الأدوات ({count})',
   'templateEditor.button.add-widget': '+ إضافة أداة',
@@ -5198,8 +5345,8 @@ const ar: Lang = {
   'templateEditor.widget.show-rating-column': 'عمود التقييم',
   'image.uploader.too-many-files':
     'يمكنك إضافة {count} ملفات إضافية كحد أقصى في المرة الواحدة.',
-  'template.transformation.changed-in-editor':
-    'لحماية التعديلات غير المحفوظة، انتقل بهذه الملاحظة إلى وضع القراءة في كل جزء، ثم حاول مجدداً.',
+  'template.transformation.editor-busy':
+    'كانت هذه الملاحظة لا تزال قيد التحرير، لذلك لم يتم تغيير التخطيط. حاول مرة أخرى.',
   'templateEditor.widget.option.max-images': 'الحد الأقصى للصور',
   'templateEditor.widget.option.no-limit': 'بلا حد',
   'templateEditor.widget.option.layout': 'التخطيط',
@@ -5655,7 +5802,6 @@ const ar: Lang = {
   'calendar.month.october': 'أكتوبر',
   'calendar.month.november': 'نوفمبر',
   'calendar.month.december': 'ديسمبر',
-  'shared.collapsible.active-filters': '{count} المرشحات النشطة',
   'filter.modal.no-setup': 'لا يوجد نمط تداول',
   'filter.modal.no-tags': 'لا توجد وسوم',
   'filter.modal.no-mistakes': 'لا أخطاء',
@@ -5823,6 +5969,21 @@ const ar: Lang = {
   'widget.key-levels.importance.medium': 'متوسطة',
   'widget.key-levels.importance.low': 'منخفض',
   'widget.key-levels.no-group': 'بدون مجموعة',
+  'widget.key-levels.groups.add': 'مجموعة',
+  'widget.key-levels.groups.new': 'مجموعة جديدة',
+  'widget.key-levels.groups.name': 'اسم المجموعة',
+  'widget.key-levels.groups.options': 'خيارات {name}',
+  'widget.key-levels.groups.rename': 'إعادة تسمية',
+  'widget.key-levels.groups.move-left': 'نقل لليسار',
+  'widget.key-levels.groups.move-right': 'نقل لليمين',
+  'widget.key-levels.groups.delete': 'حذف المجموعة',
+  'widget.key-levels.groups.delete-title': 'حذف «{name}»؟',
+  'widget.key-levels.groups.delete-message':
+    'سيتم حذف مستوياتها في هذه الملاحظة ({count}).',
+  'widget.key-levels.groups.all': 'الكل {count}',
+  'widget.key-levels.groups.name-taken': 'توجد مجموعة باسم «{name}» بالفعل.',
+  'widget.key-levels.groups.changed':
+    'تغيرت أداة المستويات الرئيسية هذه في الملاحظة. حاول مرة أخرى.',
   'manual-drawdown.notice.deleted': 'تم حذف اللقطة',
   'manual-drawdown.notice.updated': 'تم تحديث اللقطة',
   'manual-drawdown.notice.added': 'لقطة أضيفت',
@@ -5916,6 +6077,35 @@ const ar: Lang = {
     'أسوأ خسارة مفتوحة مقابل الربح والخسارة النهائيين لكل صفقة',
   'widget.maeScatter.empty':
     'لا توجد صفقات مغلقة ذات قيمة MAE صالحة بهذه الوحدة.',
+  'widget.mfeBars.name': 'MFE تُرك على الطاولة',
+  'widget.mfeBars.description':
+    'ما نسبة أفضل ربح مفتوح لكل صفقة تم الاحتفاظ بها',
+  'widget.mfeBars.empty': 'لا توجد صفقات كافية بقيمة MFE بعد',
+  'widget.idealExitBars.name': 'الخروج المثالي الذي تُرك على الطاولة',
+  'widget.idealExitBars.description':
+    'ما نسبة الخروج المثالي لكل صفقة تم الاحتفاظ بها',
+  'widget.idealExitBars.empty': 'لا توجد صفقات كافية بخروج مثالي بعد',
+  'widget.leftOnTable.realized': 'المحقق',
+  'widget.leftOnTable.left': 'تُرك على الطاولة',
+  'widget.leftOnTable.reference.mfe': 'MFE {amount}',
+  'widget.leftOnTable.reference.ideal': 'الخروج المثالي {amount}',
+  'widget.leftOnTable.loss.mfe': 'كانت رابحة، أُغلقت بخسارة',
+  'widget.leftOnTable.loss.ideal': 'الخروج المثالي كان رابحًا، أُغلقت بخسارة',
+  'widget.leftOnTable.beat': 'تجاوزته بمقدار {amount}',
+  'widget.leftOnTable.kept': 'تم الاحتفاظ بـ {percent}، وتُرك {amount}',
+  'widget.setupExitBars.name': 'المتروك على الطاولة حسب النمط',
+  'widget.setupExitBars.description': 'ما تركه كل نمط، وعدد مرات خروجك مبكرًا.',
+  'widget.setupExitBars.empty': 'يلزم {count} صفقات لها نمط وقيمة MFE',
+  'widget.setupExits.left': 'تُرك على الطاولة {amount}',
+  'widget.setupExits.mfe': 'MFE',
+  'widget.setupExits.ideal': 'الخروج المثالي',
+  'widget.setupExits.shown': '{shown} من {total} أنماط',
+  'widget.setupExits.trades': 'الصفقات: {count}',
+  'widget.setupExits.ideal-coverage': 'خروج مثالي في {count} من {total} صفقات',
+  'widget.setupExits.early': 'خروج مبكر {percent} ({early} من {total})',
+  'widget.setupExits.no-ideal': 'لا توجد بيانات خروج مثالي',
+  'widget.setupExits.no-mfe': 'لا توجد بيانات MFE',
+  'widget.setupExits.kept': 'حصلت على {percent} من MFE',
   'widget.weekdayPerformance.name': 'أداء أيام الأسبوع',
   'widget.weekdayPerformance.description':
     'الأرباح والخسائر لكل يوم من أيام الأسبوع',
@@ -5975,6 +6165,11 @@ const ar: Lang = {
   'combobox.placeholder.creatable': 'اختر أو اكتب لإضافة جديد...',
   'combobox.aria.remove-item': 'إزالة {item}',
   'combobox.add-option': 'أضف "{value}"',
+  'trade-form.instrument.your-symbols': 'رموزك',
+  'trade-form.instrument.library': 'مكتبة Journalit',
+  'trade-form.instrument.tick-value': '{value} لكل تيك',
+  'trade-form.instrument.pip-size': 'النقطة {value}',
+  'trade-form.instrument.cfd-broker-size': 'حجم العقد من وسيطك',
   'error.render-component': 'خطأ في عرض {component}: {error}',
   'error.session-expired':
     'انتهت صلاحية جلستك. يرجى تسجيل الدخول مرة أخرى في إعدادات الإضافات.',
@@ -6009,8 +6204,7 @@ const ar: Lang = {
     'اسم الحقل هذا يتعارض مع حقل موجود. يرجى اختيار اسم مختلف.',
   'error.settings.invalid-field-name':
     'اسم الحقل غير صالح. يمكن أن تحتوي أسماء الحقول فقط على الحروف والأرقام والخطوط السفلية.',
-  'error.settings.save-failed':
-    'تعذّر حفظ تغييراتك. تحقّق من الإعدادات وحاول مجددًا.',
+  'error.settings.save-failed': 'تعذّر حفظ تغييراتك.',
   'error.settings.load-failed':
     'تعذّر تحميل إعدادات الحقول المخصصة. قد لا تظهر حقولك المخصصة بصورة صحيحة.',
   'error.settings.import-failed':
@@ -6034,8 +6228,7 @@ const ar: Lang = {
     'لا توجد خيارات لإعادة ضبطها. الفئة فارغة بالفعل.',
   'error.options.reset-failed':
     'لا يمكن إعادة ضبط الخيارات. يرجى المحاولة مرة أخرى.',
-  'error.options.save-failed':
-    'تعذّر حفظ تغييرات الخيارات. تحقّق من إعداداتك وحاول مجددًا.',
+  'error.options.save-failed': 'تعذّر حفظ تغييرات الخيارات.',
   'error.options.generic':
     'حدث خطأ أثناء إدارة الخيارات. يرجى المحاولة مرة أخرى.',
   'error.clipboard.permission-denied':
@@ -6064,14 +6257,6 @@ const ar: Lang = {
   'modal.template-switch.cannot-undo':
     'لا يمكن التراجع عن هذا (لكن يمكنك العودة إليه).',
   'modal.template-switch.button.switch': 'تبديل التخطيط',
-  'release-notes.title': 'ملاحظات الإصدار',
-  'release-notes.loading-plugin': 'جارٍ تحميل الإضافة...',
-  'release-notes.no-content': 'لم يتم العثور على ملاحظات إصدار',
-  'release-notes.current-version': 'الحالي: v{version}',
-  'release-notes.version': 'النسخة {version}',
-  'release-notes.link.docs': 'وثائق',
-  'release-notes.link.discord': 'ديسكورد',
-  'release-notes.link.github': 'GitHub',
   'skeleton.tradelog.loading': 'جارٍ تحميل بيانات الصفقات',
   'skeleton.dashboard-widget.loading': 'تحميل بيانات الأداة',
   'skeleton.account-page.loading': 'تحميل صفحة الحساب',
@@ -6115,16 +6300,14 @@ const ar: Lang = {
   'navigation.items.nav-session-mode': 'وضع الجلسة',
   'navigation.items.nav-economic-calendar': 'التقويم الاقتصادي',
   'navigation.items.nav-position-size': 'حاسبة حجم المركز',
-  'notice.error.open-navigation-sidebar':
-    'فشل في فتح شريط التنقل الجانبي. يرجى المحاولة مرة أخرى.',
+  'notice.error.open-navigation-sidebar': 'فشل في فتح شريط التنقل الجانبي.',
   'navigation.setting.open': 'افتح الشريط الجانبي للتنقل',
   'navigation.setting.open.desc':
     'أظهره الآن ووسّع شريط Obsidian الجانبي إذا كان مطويًا.',
   'navigation.setting.open.button': 'افتح الشريط الجانبي',
   'calendar.setting.open': 'افتح التقويم',
   'calendar.setting.open.button': 'افتح التقويم',
-  'notice.error.open-calendar-sidebar':
-    'فشل في فتح التقويم. يرجى المحاولة مرة أخرى.',
+  'notice.error.open-calendar-sidebar': 'فشل في فتح التقويم.',
   'navigation.setting.tab-behavior': 'سلوك تبويب التنقل',
   'navigation.setting.tab-behavior.desc':
     'طريقة فتح العروض والمراجعات من الأشرطة الجانبية في Journalit',
@@ -6197,19 +6380,9 @@ const ar: Lang = {
     'إخفاء القيم الفارغة',
   'templateEditor.widget.session-log.hide-empty-outside':
     'إخفاء سجل الجلسة الخارجية عندما يكون فارغا',
-  'templateEditor.widget.key-levels.groups': 'المجموعات',
-  'templateEditor.widget.key-levels.add-group': 'إضافة مجموعة',
-  'templateEditor.widget.key-levels.group-placeholder': 'اسم المجموعة، مثل NQ',
-  'templateEditor.widget.key-levels.group-name': 'اسم المجموعة',
-  'templateEditor.widget.key-levels.remove-group': 'إزالة المجموعة',
   'templateEditor.widget.key-levels.inherited': 'المستويات الأسبوعية والشهرية',
   'templateEditor.widget.key-levels.inherited-show': 'إظهار',
   'templateEditor.widget.key-levels.inherited-hide': 'إخفاء',
-  'templateEditor.widget.key-levels.inherits-from': 'يرث من',
-  'templateEditor.widget.key-levels.inherits-weekly': 'أسبوعي: {groups}',
-  'templateEditor.widget.key-levels.inherits-monthly': 'شهري: {groups}',
-  'templateEditor.widget.key-levels.no-widget':
-    'لا توجد أداة المستويات الرئيسية',
   'templateEditor.widget.trade-review.more-context': 'مزيد من السياق',
   'templateEditor.widget.trade-review.notes-sections': 'أقسام الملاحظات',
   'templateEditor.widget.trade-review.notes-all': 'كل الملاحظات',
@@ -6331,12 +6504,8 @@ const ar: Lang = {
     'تحقق من أن كل الحقول المطلوبة مرتبطة، وأن تنسيق التاريخ المحدد يطابق ملفك، وأن الأعمدة الرقمية تحتوي على قيم تداول صالحة.',
   'trade-import.notice.complete':
     'اكتمل استيراد الصفقات: أُضيفت أو حُدّثت {written}، وتكررت {duplicateCount}، وتعذّر استيراد {failedCount}.',
-  'trade-import.gate.brand-left': 'استيراد',
-  'trade-import.gate.brand-right': 'الصفقات',
-  'trade-import.gate.sign-in.title': 'عاين سجل تداولك مجانًا',
-  'trade-import.gate.sign-in':
-    'سجل الدخول أو أنشئ حساب Journalit مجاني لتحليل ملفك. Pro مطلوب فقط عند استيراد الصفقات.',
-  'trade-import.gate.sign-in.cta': 'سجل الدخول للمعاينة مجانا',
+  'trade-import.free-offer.first-import': 'أول استيراد لك مجاني',
+  'trade-import.free-offer.no-card': 'لا حاجة لبطاقة',
   'trade-import.step.select': 'رفع',
   'trade-import.step.privacy': 'ملاحظة الخصوصية',
   'trade-import.step.analyse': 'مراجعة',
@@ -6482,10 +6651,15 @@ const ar: Lang = {
     'يبدو أن هذا الملف تقرير أداء من Tradovate. يستورد Journalit تقرير Orders كي يعيد بناء عمليات التنفيذ بدقة. في Tradovate، انتقل إلى Reports > Orders ونزّل ملف CSV.',
   'trade-import.preview.tradovate-performance.guide':
     'عرض دليل التصدير من Tradovate',
+  'trade-import.preview.ninjatrader-fills.title': 'تصدير NinjaTrader غير صحيح',
+  'trade-import.preview.ninjatrader-fills.message':
+    'يبدو أن هذا تصدير Fills من NinjaTrader. صدّر تبويب Orders بدلاً منه، أو اربط مزامنة Tradovate إذا كان حسابك مرتبطاً بـ Tradovate.',
+  'trade-import.preview.ninjatrader-fills.guide':
+    'عرض دليل التصدير من NinjaTrader',
   'trade-import.preview.metatrader-statement.title':
     'بيان MetaTrader غير مدعوم',
   'trade-import.preview.metatrader-statement.message':
-    'يستورد Journalit تقرير سجل الحساب الأصلي من MetaTrader. اضبط لغة MetaTrader على الإنجليزية، وافتح Account History / History، واختر Save as Report، ثم ارفع ملف .html أو .htm الأصلي دون تعديله أو تحويله.',
+    'على الكمبيوتر، انقر بزر الماوس الأيمن على القائمة في Account History ‏(MT4) أو Toolbox > History ‏(MT5). اختر Save as Report ‏(MT4) أو Report ‏(MT5). ارفع الملف الأصلي بصيغة .html أو .htm (أو .xlsx في MT5) دون تعديله أو تحويله. إذا رُفض الملف، غيّر لغة MetaTrader إلى الإنجليزية وصدّر التقرير مرة أخرى.',
   'trade-import.preview.metatrader-statement.guide':
     'عرض دليل التصدير من MetaTrader',
   'trade-import.preview.tradingview-export.title': 'تصدير TradingView غير صحيح',
@@ -6520,7 +6694,16 @@ const ar: Lang = {
   'trade-import.pro-gate.subtitle':
     'فعّل PRO لإضافة الصفقات إلى مخزنك كملاحظات صفقات.',
   'trade-import.pro-gate.cta': 'تفعيل PRO',
-  'trade-import.preview.diagnostics': 'تفاصيل المراجعة ({count})',
+  'trade-import.trial-gate.title.one':
+    'استورد هذه الصفقة مع تجربة مجانية لمدة 14 يوما',
+  'trade-import.trial-gate.title.few':
+    'استورد هذه الصفقات ({count}) مع تجربة مجانية لمدة 14 يوما',
+  'trade-import.trial-gate.title.many':
+    'استورد هذه الصفقات ({count}) مع تجربة مجانية لمدة 14 يوما',
+  'trade-import.trial-gate.title.other':
+    'استورد هذه الصفقات ({count}) مع تجربة مجانية لمدة 14 يوما',
+  'trade-import.trial-gate.cta': 'ابدأ تجربة مجانية لمدة 14 يوما',
+  'trade-import.preview.diagnostics': 'تفاصيل المراجعة',
   'trade-import.preview.affected-rows': 'الصفوف المتأثرة: {count}',
   'trade-import.table.status': 'الحالة',
   'trade-import.table.symbol': 'الرمز',
@@ -6558,7 +6741,7 @@ const ar: Lang = {
   'trade-import.server-deletion.blocked-broker-history':
     'هذا الحساب يحتفظ بسجل مزامنة الوسيط ولا يمكن حذفه هنا. احذف الاستيراد الفردي بدلا من ذلك.',
   'trade-import.server-deletion.failed':
-    'لم يكن بالإمكان الحذف من خادم Journalit. يرجى المحاولة مرة أخرى.',
+    'لم يكن بالإمكان الحذف من خادم Journalit.',
   'trade-import.server-deletion.notice':
     'ملاحظات الصفقات المنقولة إلى سلة المهملات بعد الحذف من الخادم: {count}',
   'trade-import.server-deletion.account.title': 'حذف حساب الخادم؟',
@@ -6598,6 +6781,22 @@ const ar: Lang = {
   'trade-import.action.activate-pro.few': 'فعّل PRO لاستيراد الصفقات ({count})',
   'trade-import.action.activate-pro.many': 'فعّل PRO لاستيراد الصفقات ({count})',
   'trade-import.action.activate-pro.other': 'فعّل PRO لاستيراد الصفقات ({count})',
+  'trade-import.action.importing-count.one': 'جارٍ استيراد الصفقات ({count})…',
+  'trade-import.action.importing-count.few': 'جارٍ استيراد الصفقات ({count})…',
+  'trade-import.action.importing-count.many': 'جارٍ استيراد الصفقات ({count})…',
+  'trade-import.action.importing-count.other': 'جارٍ استيراد الصفقات ({count})…',
+  'trade-import.action.sign-in-to-import.one':
+    'سجّل الدخول لاستيراد الصفقات ({count})',
+  'trade-import.action.sign-in-to-import.few':
+    'سجّل الدخول لاستيراد الصفقات ({count})',
+  'trade-import.action.sign-in-to-import.many':
+    'سجّل الدخول لاستيراد الصفقات ({count})',
+  'trade-import.action.sign-in-to-import.other':
+    'سجّل الدخول لاستيراد الصفقات ({count})',
+  'trade-import.notice.signed-out-rate-limited':
+    'تم بلوغ حد المعاينات لهذه الساعة. سجّل الدخول لمتابعة الاستيراد.',
+  'trade-import.notice.signed-out-file-too-large':
+    'الملفات الأكبر من {size} ميغابايت تحتاج إلى حساب. سجّل الدخول لمعاينة هذا الملف.',
   'trade-import.action.cancel-preview': 'إلغاء المعاينة',
   'trade-import.broker.manual': 'الربط اليدوي',
   'trade-import.source.title': 'من أين تأتي هذه الصفقات؟',
@@ -6611,6 +6810,13 @@ const ar: Lang = {
   'trade-import.source.native.hint': 'يُقرأ تنسيق الملف تلقائيًا، ولا يلزم الربط.',
   'trade-import.source.guide': 'كيفية التصدير',
   'trade-import.source.change': 'تغيير',
+  'trade-import.recovery.wrong-source.title': 'لا يبدو هذا ملف {source}',
+  'trade-import.recovery.wrong-source.suggested-message':
+    'يبدو أنه تصدير من {source}.',
+  'trade-import.recovery.wrong-source.suggested-action': 'استيراد كـ {source}',
+  'trade-import.recovery.wrong-source.manual-message':
+    'جرّب استيراده كجدول بيانات خاص بك وطابق الأعمدة.',
+  'trade-import.recovery.wrong-source.manual-action': 'استيراد كجدول خاص',
   'trade-import.recovery.rithmic-order-history.title':
     'تنسيق Rithmic غير مدعوم',
   'trade-import.recovery.rithmic-order-history.message':
@@ -6757,6 +6963,15 @@ const ar: Lang = {
   'setups.guide.empty.create-setup.title': 'ابدأ بإنشاء نمط تداول جديد',
   'setups.guide.empty.create-setup.description':
     'أنشئ نمط تداول واحدًا أولًا. بعد إنشائه، يتابع هذا الدليل الشرح المعتاد لأنماط التداول.',
+  'setups.guide.switcher.title': 'أنماط التداول والأخطاء',
+  'setups.guide.switcher.description':
+    'بدّل هنا بين أنماط التداول والأخطاء. تعرض الأخطاء العادات التي تكلفك المال.',
+  'setups.guide.whats-new.mistakes.switcher.title': 'جديد: الأخطاء',
+  'setups.guide.whats-new.mistakes.switcher.description':
+    'استخدم هذا المبدّل للانتقال بين أنماط التداول والأخطاء. أصبح للأخطاء صفحتها الخاصة.',
+  'setups.guide.whats-new.mistakes.page.title': 'ما الذي تعرضه الأخطاء',
+  'setups.guide.whats-new.mistakes.page.description':
+    'ترتب الأخطاء ما تضع وسمه على صفقاتك حسب تكلفته، ولكل خطأ صفحة فيها خطة للتعافي. يمكنك أيضًا فتحها من الشريط الجانبي.',
   'setups.guide.intro.title': 'مرحبًا بك في أنماط التداول',
   'setups.guide.intro.description':
     'يجمع هذا العرض أدلة الاستراتيجية والصفقات والملاحظات ولقطات الشاشة والقواعد المرتبطة بأنماط التداول في مكان واحد.',
@@ -6848,25 +7063,16 @@ const ar: Lang = {
   'setups.view.metric.trade-count': 'عدد الصفقات',
   'setups.view.metric.share-of-trades': 'حصة الصفقات',
   'setups.view.metric.share-of-trades-value': '{share} من الصفقات',
-  'setups.view.overview.outcome.aria': 'الصفقات المحتسبة',
-  'setups.view.overview.outcome.all': 'الكل',
-  'setups.view.overview.outcome.wins': 'الرابحة',
-  'setups.view.overview.outcome.losses': 'الخاسرة',
-  'setups.view.overview.outcome.count.wins': 'الصفقات الرابحة: {count}',
-  'setups.view.overview.outcome.count.losses': 'الصفقات الخاسرة: {count}',
   'setups.view.overview.outcome.largest': 'الأكبر',
-  'setups.view.overview.outcome.metric.wins': '{metric} · الصفقات الرابحة',
-  'setups.view.overview.outcome.metric.losses': '{metric} · الصفقات الخاسرة',
-  'setups.view.overview.outcome.share.wins': '{share} من الصفقات الرابحة',
-  'setups.view.overview.outcome.share.losses': '{share} من الصفقات الخاسرة',
-  'setups.view.overview.outcome.empty.wins':
-    'لا توجد صفقات رابحة بأنماط التداول هذه',
-  'setups.view.overview.outcome.empty.losses':
-    'لا توجد صفقات خاسرة بأنماط التداول هذه',
+  'setups.view.overview.outcome.count': '{statuses}: {count}',
+  'setups.view.overview.outcome.metric': '{metric} · {statuses}',
+  'setups.view.overview.outcome.share': '{share} من الصفقات المحتسبة',
+  'setups.view.overview.outcome.empty':
+    'لا توجد صفقات بهذه الإعدادات تطابق مرشح الحالة',
   'setups.view.overview.outcome.empty-submessage':
-    'بدّل إلى الكل لرؤية كل صفقة.',
+    'امسح مرشح الحالة لرؤية كل صفقة.',
   'setups.view.overview.outcome.privacy-submessage':
-    'أوقف وضع الخصوصية لاحتساب الصفقات الرابحة أو الخاسرة.',
+    'أوقف وضع الخصوصية لتصفية الرسم البياني حسب الحالة.',
   'setups.view.metric.times-seen': 'مرات الظهور',
   'setups.view.times-seen.taken': 'المنفذة',
   'setups.view.times-seen.missed': 'الفائتة',
@@ -6888,6 +7094,7 @@ const ar: Lang = {
   'setups.view.metric.win-rate': 'نسبة الصفقات الرابحة',
   'setups.view.metric.profit-factor': 'معامل الربحية',
   'setups.view.metric.last-traded': 'آخر تداول',
+  'setups.view.metric.not-in-range': 'لا صفقات في هذا النطاق',
   'setups.view.metric.expected-value': 'القيمة المتوقعة',
   'setups.view.status.active': 'نشط',
   'setups.view.status.testing': 'قيد الاختبار',
@@ -6987,9 +7194,6 @@ const ar: Lang = {
   'setups.view.detail.brief.health': 'صحة نمط التداول',
   'setups.view.detail.brief.profile': 'بيانات نمط التداول',
   'setups.view.detail.brief.linked-notes': 'ملاحظات مرتبطة ({count})',
-  'setups.view.detail.brief.linked-notes-modal.title': 'ملاحظات مرتبطة',
-  'setups.view.detail.brief.linked-notes-modal.subtitle':
-    'الملاحظات المرتبطة بـ {name}.',
   'setups.view.detail.brief.screenshots': 'لقطات الشاشة ({count})',
   'setups.view.detail.brief.view-all': 'عرض الكل',
   'setups.view.detail.brief.no-screenshots':
@@ -7003,9 +7207,18 @@ const ar: Lang = {
   'setups.view.detail.brief.health.notes': 'ملاحظات',
   'setups.view.detail.brief.health.screenshots': 'لقطات الشاشة',
   'setups.view.detail.brief.health.trades': 'الصفقات',
-  'setups.view.detail.brief.count.rules': 'عدد القواعد: {count}',
-  'setups.view.detail.brief.count.notes': 'عدد الملاحظات: {count}',
-  'setups.view.detail.brief.count.images': 'عدد الصور: {count}',
+  'setups.view.detail.brief.count.rules.one': '{count} قاعدة',
+  'setups.view.detail.brief.count.rules.few': '{count} قواعد',
+  'setups.view.detail.brief.count.rules.many': '{count} قاعدة',
+  'setups.view.detail.brief.count.rules.other': '{count} قاعدة',
+  'setups.view.detail.brief.count.notes.one': '{count} ملاحظة',
+  'setups.view.detail.brief.count.notes.few': '{count} ملاحظات',
+  'setups.view.detail.brief.count.notes.many': '{count} ملاحظة',
+  'setups.view.detail.brief.count.notes.other': '{count} ملاحظة',
+  'setups.view.detail.brief.count.images.one': '{count} صورة',
+  'setups.view.detail.brief.count.images.few': '{count} صور',
+  'setups.view.detail.brief.count.images.many': '{count} صورة',
+  'setups.view.detail.brief.count.images.other': '{count} صورة',
   'setups.view.detail.brief.more': '+{count} أكثر',
   'setups.view.detail.brief.profile.direction': 'الاتجاه',
   'setups.view.detail.brief.profile.sessions': 'الجلسات',
@@ -7015,7 +7228,10 @@ const ar: Lang = {
   'setups.view.detail.brief.direction.short': 'بيع',
   'setups.view.detail.brief.direction.both': 'كلاهما',
   'setups.view.detail.attention.title': 'يحتاج إلى اهتمام',
-  'setups.view.detail.attention.count': '{count} عناصر',
+  'setups.view.detail.attention.count.one': '{count} عناصر',
+  'setups.view.detail.attention.count.few': '{count} عناصر',
+  'setups.view.detail.attention.count.many': '{count} عناصر',
+  'setups.view.detail.attention.count.other': '{count} عناصر',
   'setups.view.detail.attention.empty': 'لم تُكتشف مشكلات في نمط التداول.',
   'setups.view.detail.attention.show-more': '+{count} أكثر',
   'setups.view.detail.attention.show-less': 'عرض أقل',
@@ -7074,6 +7290,24 @@ const ar: Lang = {
   'trade-sync.tradovate.pending-projections': '{count} عملية إسقاط معلّقة',
   'trade-sync.tradovate.pending-acks': '{count} إقرار محلي معلّق',
   'trade-sync.source.rithmic': 'Rithmic',
+  'trade-sync.sync-stopped.title': 'توقفت المزامنة',
+  'trade-sync.sync-stopped.reconnect': 'إعادة الاتصال',
+  'trade-sync.sync-stopped.until-reconnect':
+    'لن تتم مزامنة الصفقات الجديدة من {connection} حتى تعيد الاتصال.',
+  'trade-sync.sync-stopped.not-listed':
+    'لم يعد هذا الحساب يظهر لدى {broker}. إذا كنت لا تزال تستخدمه، فأعد الاتصال.',
+  'trade-sync.sync-stopped.tradovate.renewal-exhausted':
+    'توقفت Tradovate عن السماح لـ Journalit بتجديد تسجيل الدخول.',
+  'trade-sync.sync-stopped.tradovate.signed-out':
+    'سجّلت Tradovate خروج Journalit من حسابك.',
+  'trade-sync.sync-stopped.ctrader.approve-again':
+    'يحتاج cTrader إلى موافقتك مجددًا على وصول Journalit.',
+  'trade-sync.sync-stopped.rithmic.agreements':
+    'يحتاج Rithmic إلى قبولك لاتفاقياته. سجّل الدخول إلى R|Trader مرة واحدة واقبلها.',
+  'trade-sync.sync-stopped.rithmic.invalid-credentials':
+    'رفض Rithmic اسم المستخدم أو كلمة المرور المحفوظة.',
+  'trade-sync.sync-stopped.rithmic.log-in-again':
+    'يحتاج Rithmic إلى تسجيل دخولك مجددًا.',
   'trade-sync.source.rithmic.description':
     'زامن صفقات Rithmic في السحابة ثم اعرضها في هذا المخزن.',
   'trade-sync.rithmic.plugin-sync-description':
@@ -7133,6 +7367,8 @@ const ar: Lang = {
     'مزامنة Rithmic معطّلة لهذا الاتصال. أدِرها على Journalit.co.',
   'trade-sync.rithmic.error.sync-failed':
     'فشلت مزامنة Rithmic. راجع الاتصال على Journalit.co وحاول مجددًا.',
+  'trade-sync.rithmic.error.history-no-data':
+    'لم يُرجع Rithmic أي صفقات سابقة لهذا الاتصال، لذلك لم يُستورد أي شيء أقدم. سيطلبها Journalit مجددًا في المزامنة التالية.',
   'trade-sync.broker.mapping-unsaved-hint': 'يتم حفظ التعيين عند المزامنة.',
   'trade-sync.broker.sync-all-blocked.unsaved-changes':
     'توجد تغييرات غير محفوظة على الحساب. زامِن ذلك الاتصال لحفظها.',
@@ -7210,8 +7446,7 @@ const ar: Lang = {
   'session-mode.unplanned.notice.blocked-live': 'توجد جلسة مباشرة بالفعل.',
   'session-mode.unplanned.notice.none-running':
     'لا توجد جلسة غير مخطط لها قيد التشغيل.',
-  'session-mode.unplanned.notice.failed':
-    'تعذّر تحديث الجلسة غير المخطط لها. راجع وحدة التحكم للتفاصيل.',
+  'session-mode.unplanned.notice.failed': 'تعذّر تحديث الجلسة غير المخطط لها.',
   'session-mode.ended.stat.trades': 'الصفقات',
   'session-mode.ended.stat.notes': 'ملاحظات',
   'session-mode.ended.stat.gate-checks': 'فحوصات البوابات',
@@ -7589,7 +7824,7 @@ const ar: Lang = {
   'settings.gallery-folders.add': 'إضافة',
   'settings.gallery-folders.remove-aria': 'إزالة مجلد المعرض {path}',
   'settings.gallery-folders.not-a-folder': 'اختر مجلدًا بدلًا من ملف وسائط.',
-  'settings.gallery-folders.save-failed': 'تعذّر حفظ مجلدات المعرض. حاول مجددًا.',
+  'settings.gallery-folders.save-failed': 'تعذّر حفظ مجلدات المعرض.',
   'tradelog.guide.gallery-grouping.title': 'تجميع الوسائط حسب ملاحظة التداول',
   'tradelog.guide.gallery-grouping.description':
     '«مجمّعة» يُبقي وسائط كل صفقة أو مراجعة أو مجلد مُهيأ معًا. «فردية» تعرض كل عنصر وسائط كبطاقة مستقلة.',
@@ -8126,7 +8361,7 @@ const ar: Lang = {
   'sample.notice.removed': 'أُزيل دفتر التداول التجريبي.',
   'sample.notice.removed-preserved':
     'أُزيل دفتر التداول التجريبي. حُفظ {count} من الملفات التي لم تثبت تبعيتها للعينة.',
-  'sample.notice.error': 'فشل عملية الدفتر النموذجي: {error}',
+  'sample.notice.error': 'فشل عملية الدفتر النموذجي.',
   'command.open-sample-journal': 'افتح نموذج سجل التداول',
   'command.exit-sample-journal': 'الخروج من دفتر التداول التجريبي',
   'command.reset-sample-journal': 'إعادة ضبط دفتر التداول التجريبي',
@@ -8214,6 +8449,9 @@ const ar: Lang = {
   'actions.value.cleared': 'تم المسح',
   'actions.trade.set.account_id': 'الحساب: {value}',
   'actions.trade.set.setup_id': 'الإعداد: {value}',
+  'actions.trade.set.setup_ids': 'الإعدادات: {value}',
+  'actions.trade.review-answer.set': 'إجابة مراجعة الصفقة: {question}',
+  'actions.trade.review-answer.clear': 'مسح إجابة مراجعة الصفقة: {question}',
   'actions.trade.set.stop_loss': 'وقف الخسارة: {value}',
   'actions.trade.thesis.set': 'تحديث الأطروحة',
   'actions.trade.thesis.clear': 'إزالة الأطروحة',
@@ -8300,6 +8538,14 @@ const ar: Lang = {
   'actions.setup.field.playbook': 'دليل التداول',
   'actions.setup.field.rules': 'القواعد',
   'actions.setup.field.linked_notes': 'الملاحظات المرتبطة',
+  'actions.mistake.target': 'الخطأ {name}',
+  'actions.mistake.update': 'تحديث: {fields}',
+  'actions.mistake.field.status': 'الحالة',
+  'actions.mistake.field.color': 'اللون',
+  'actions.mistake.field.tags': 'الوسوم',
+  'actions.mistake.field.plan_items': 'خطة التعافي',
+  'actions.mistake.field.notes': 'الملاحظات',
+  'actions.mistake.field.linked_notes': 'الملاحظات المرتبطة',
   'actions.trade.set.direction': 'الاتجاه: {value}',
   'actions.trade.set.direct_pnl': 'الربح/الخسارة المباشرة: {value}',
   'actions.trade.set.commission': 'العمولة: {value}',
@@ -8345,6 +8591,7 @@ const ar: Lang = {
   'actions.trade.create.new-instrument': 'إضافة {instrument} إلى الأدوات',
   'actions.trade.set-type': 'تغيير النوع: من {source} إلى {target}',
   'actions.trade.delete': 'نقل ملاحظة الصفقة إلى سلة المهملات',
+  'actions.trade.repair-property': 'إصلاح الخاصية: {name}',
   'actions.trade.custom-fields': 'الحقول المخصصة: {labels}',
   'actions.custom-field.create': 'إنشاء الحقل {label} ({type})',
   'actions.custom-field.field.label': 'التسمية',
@@ -8359,6 +8606,7 @@ const ar: Lang = {
   'actions.dashboard-comparison.field.name': 'الاسم',
   'actions.dashboard-comparison.field.a': 'الفلتر A',
   'actions.dashboard-comparison.field.b': 'الفلتر B',
+  'actions.verified-share.revoke': 'سحب صفحة التحقق العامة من الجميع',
   'actions.dashboard-comparison.delete': 'إزالة من قائمة فلاتر لوحة المعلومات',
   'actions.session-log-tag.create': 'إنشاء الوسم {short} {label}',
   'actions.session-log-tag.field.label': 'الاسم',
@@ -8491,6 +8739,7 @@ const ar: Lang = {
   'agent-action.title.trade.update': 'تحديث الصفقة',
   'agent-action.title.trade.set_type': 'تغيير نوع الصفقة',
   'agent-action.title.trade.delete': 'حذف الصفقة',
+  'agent-action.title.trade.repair_properties': 'إصلاح خصائص ملاحظة الصفقة',
   'agent-action.title.review.create': 'إنشاء مراجعة',
   'agent-action.title.review.update': 'تحديث المراجعة',
   'agent-action.title.review.add_session_log_entries':
@@ -8523,6 +8772,7 @@ const ar: Lang = {
   'agent-action.title.mistake.rename': 'إعادة تسمية الخطأ',
   'agent-action.title.mistake.merge': 'دمج الأخطاء',
   'agent-action.title.mistake.delete': 'حذف الخطأ',
+  'agent-action.title.mistake.update': 'تحديث صفحة الخطأ',
   'agent-action.title.account_type.create': 'إنشاء أنواع حسابات',
   'agent-action.title.account_type.rename': 'إعادة تسمية نوع الحساب',
   'agent-action.title.account_type.move': 'نقل نوع الحساب',
@@ -8583,6 +8833,7 @@ const ar: Lang = {
   'agent-action.title.dashboard_comparison.create': 'حفظ مقارنة لوحة المعلومات',
   'agent-action.title.dashboard_comparison.update':
     'تحديث مقارنة لوحة المعلومات',
+  'agent-action.title.verified_share.revoke': 'إلغاء الرابط الموثق',
   'agent-action.title.dashboard_comparison.delete': 'حذف مقارنة لوحة المعلومات',
   'agent-action.title.session_log_tag.create': 'إنشاء وسم لسجل الجلسة',
   'agent-action.title.session_log_tag.update': 'تحديث وسم سجل الجلسة',
@@ -8614,7 +8865,12 @@ const ar: Lang = {
   'agent-approval.hide': 'إخفاء الآن',
   'agent-approval.details': 'التفاصيل',
   'agent-approval.hide-details': 'إخفاء التفاصيل',
-  'agent-approval.approved': 'تمت الموافقة. اطلب من الوكيل المتابعة.',
+  'agent-approval.applying': 'تمت الموافقة. جارٍ التطبيق…',
+  'agent-approval.applied': 'تمت الموافقة والتطبيق.',
+  'agent-approval.partially-applied':
+    'تمت الموافقة، لكن تعذّر إجراء بعض التغييرات. يمكن للوكيل معرفة أيها.',
+  'agent-approval.failed':
+    'تمت الموافقة، لكن تعذّر إجراء التغييرات. يمكن للوكيل معرفة السبب.',
   'agent-approval.denied': 'تم الرفض. لن يُجري الوكيل هذه التغييرات.',
   'agent-approval.expired':
     'انتهت صلاحية هذا الطلب. اطلب من الوكيل المحاولة مرة أخرى.',
@@ -8759,6 +9015,19 @@ const ar: Lang = {
   'dashboard.rolling_bias.with_bias': 'مع الاتجاه',
   'dashboard.rolling_bias.against_bias': 'عكس الاتجاه',
   'dashboard.rolling_bias.before_period_legend': 'متقطع: صفقات سابقة',
+  'widget.biasPnl.name': 'الربح والخسارة مع الاتجاه وضده',
+  'widget.biasPnl.description':
+    'إجمالي الربح والخسارة للصفقات مع اتجاهك وللصفقات ضده',
+  'dashboard.bias_pnl.tooltip.trades': 'الصفقات: {count} · المتوسط {average}',
+  'dashboard.bias_pnl.empty':
+    'لا توجد صفقات باتجاه شراء أو بيع بعد. حدد اتجاهك في أداة الاتجاه اليومي في مراجعتك اليومية.',
+  'widget.bias-check.question': 'هل تحقق اتجاهك؟',
+  'widget.bias-check.outcome.played-out': 'تحقق',
+  'widget.bias-check.outcome.mixed': 'جزئي',
+  'widget.bias-check.outcome.not-played-out': 'لا',
+  'widget.bias-check.row-aria': 'نتيجة الاتجاه لـ {row}',
+  'widget.bias-check.save-failed': 'تعذر حفظ إجابتك. حاول مرة أخرى.',
+  'templateEditor.widget.option.bias-check': 'اسأل إن تحقق الاتجاه',
   'widget.rolling-bias-win-rate.name': 'معدل الفوز المتحرك حسب الاتجاه',
   'widget.rolling-bias-win-rate.description':
     'معدل الفوز المتحرك للصفقات المتوافقة مع اتجاهك في السوق والمعاكسة له',
@@ -8788,6 +9057,399 @@ const ar: Lang = {
   'tradelog.bias.filter.neutral': 'اتجاه محايد',
   'tradelog.bias.filter.none': 'بلا اتجاه',
   'filter.menu.market-bias': 'الاتجاه',
+  'form.trade-type.planned': 'صفقة مخططة',
+  'form.trade-type.planned-desc':
+    'صفقة تخطط لتنفيذها. بدون خروج أو أرباح وخسائر، ولا تُحسب في إحصاءاتك',
+  'planned-trade.badge': 'خطة',
+  'planned-trade.form.section': 'تفاصيل الخطة',
+  'planned-trade.form.planned-on': 'تاريخ التخطيط',
+  'planned-trade.form.entry': 'الدخول المخطط',
+  'planned-trade.form.entry-placeholder': 'سعر الدخول',
+  'planned-trade.form.size': 'الحجم المخطط',
+  'planned-trade.form.size-placeholder': 'اختياري',
+  'planned-trade.form.trigger-placeholder':
+    'ما الذي يجب أن يحدث لتنفيذ هذه الصفقة؟',
+  'planned-trade.trigger': 'المحفّز',
+  'planned-trade.metric.entry': 'الدخول',
+  'planned-trade.metric.size': 'الحجم {size}',
+  'planned-trade.metric.stop': 'الإيقاف',
+  'planned-trade.metric.targets': 'الأهداف',
+  'planned-trade.metric.r': 'R المخطط',
+  'planned-trade.metric.r-subtitle': 'حتى الأهداف',
+  'planned-trade.metric.reward': 'العائد',
+  'planned-trade.metric.risking': 'بمخاطرة {amount}',
+  'planned-trade.no-outcome': 'لا توجد نتيجة بعد',
+  'planned-trade.reopen': 'إعادة الفتح',
+  'planned-trade.pick-in-trade-log': 'اختر الصفقة في سجل الصفقات',
+  'planned-trade.unlink-trade': 'إلغاء ربط {trade}',
+  'planned-trade.pick.banner': 'اختر صفقة {plan}. حدد صفها لربطها.',
+  'planned-trade.pick.back': 'العودة إلى الخطة',
+  'planned-trade.pick.back-to-review': 'العودة إلى المراجعة',
+  'planned-trade.pick.empty': 'لا توجد صفقة مطابقة بعد',
+  'planned-trade.pick.empty-hint':
+    'تُعرض فقط الصفقات غير المرتبطة التي لها رمز هذه الخطة واتجاهها منذ تاريخها. أضف الصفقة أدناه وستُربط بهذه الخطة.',
+  'planned-trade.pick.add-trade': 'إضافة صفقة',
+  'planned-trade.pick.show-all-unlinked': 'عرض كل الصفقات غير المرتبطة',
+  'planned-trade.pick.link-failed': 'تعذر ربط الصفقة.',
+  'planned-trade.pick.plan-missing': 'حُذفت الخطة، لذلك لم تُربط الصفقة.',
+  'planned-trade.pick.empty-all-hint':
+    'ليس لديك صفقات غير مرتبطة. أضف الصفقة أدناه وسيتم ربطها بهذه الخطة.',
+  'planned-trade.pick.already-linked':
+    '{trade} مرتبطة بالفعل بخطة أخرى. افتح تلك الخطة وأزل الرابط من شريط الخطة أولاً.',
+  'planned-trade.notice.linked': 'تم ربط {trade} بالخطة',
+  'planned-trade.linked.missed': 'صفقة فائتة',
+  'planned-trade.status.open': 'مفتوحة',
+  'planned-trade.status.taken': 'نُفذت',
+  'planned-trade.status.missed': 'فائتة',
+  'planned-trade.status.not-triggered': 'لم تتفعل',
+  'planned-trade.status.cancelled': 'ملغاة',
+  'planned-trade.status.not-triggered-short': 'لم تتفعل',
+  'tradelog.planned-pnl': 'العائد المخطط',
+  'planned-trade.notice.created': 'تم إنشاء الخطة',
+  'planned-trade.notice.updated': 'تم تحديث الخطة',
+  'planned-trade.notice.updated-unlinked':
+    'تم تحديث الخطة، لكن {count} صفقة مرتبطة لا تزال تشير إلى الملاحظة القديمة. أعد ربطها من الصفقة.',
+  'planned-trade.notice.outcome-failed': 'تعذّر تعيين النتيجة.',
+  'planned-trade.validation.date-required':
+    'اختر اليوم الذي كُتبت فيه هذه الخطة',
+  'planned-trade.validation.size-needed':
+    'أدخل حجمًا مخططًا لإغلاق الإيقافات أو الأهداف حسب الحجم',
+  'planned-trade.validation.stop-below-entry':
+    'ضع وقف الخسارة أسفل الدخول المخطط في صفقة الشراء',
+  'planned-trade.validation.stop-above-entry':
+    'ضع وقف الخسارة أعلى الدخول المخطط في صفقة البيع',
+  'planned-trade.validation.target-above-entry':
+    'ضع الهدف أعلى الدخول المخطط في صفقة الشراء',
+  'planned-trade.validation.target-below-entry':
+    'ضع الهدف أسفل الدخول المخطط في صفقة البيع',
+  'planned-trade.button.add': 'إضافة خطة',
+  'planned-trade.button.update': 'تحديث الخطة',
+  'tradelog.type.planned': 'مخططة',
+  'filter.plan.linked': 'مرتبطة بخطة',
+  'filter.menu.plan-outcome': 'نتيجة الخطة',
+  'planned-trade.plan': 'الخطة',
+  'planned-trade.plan-field-desc': 'يربط الصفقة بالصفقة المخططة التي تنفذها.',
+  'planned-trade.no-plan': 'بدون خطة',
+  'planned-trade.deleted-plan-option': '{name} (محذوفة)',
+  'planned-trade.notice.link-failed': 'تم الحفظ، لكن تعذّر ربط الخطة.',
+  'planned-trade.vs.title': 'الخطة مقابل التنفيذ',
+  'planned-trade.vs.desc': 'خطة مرتبطة بجانب ما فعلته الصفقة.',
+  'planned-trade.vs.actual': 'الفعلي',
+  'planned-trade.vs.difference': 'الفرق',
+  'planned-trade.vs.plan-charts': 'مخططات الخطة · {count}',
+  'planned-trade.vs.plan-chart-alt': 'مخطط الخطة {n}',
+  'planned-trade.vs.charts': 'الرسوم البيانية',
+  'planned-trade.vs.more-charts': 'عرض {count} رسوم بيانية أخرى للخطة',
+  'planned-trade.vs.plan-deleted':
+    'حُذفت الخطة المرتبطة، لذا لم تعد مخططاتها ومقارنة الخطة تظهر هنا.',
+  'planned-trade.vs.remove-link': 'إزالة الرابط',
+  'planned-trade.notice.unlink-failed': 'تعذّرت إزالة رابط الخطة.',
+  'planned-trade.vs.as-planned': 'كما هو مخطط',
+  'planned-trade.vs.different': 'مختلف',
+  'planned-trade.vs.target': 'الهدف',
+  'planned-trade.vs.target-n': 'الهدف {n}',
+  'planned-trade.vs.size': 'الحجم',
+  'planned-trade.vs.result': 'النتيجة',
+  'planned-trade.vs.above-plan': '{amount} فوق الخطة',
+  'planned-trade.vs.below-plan': '{amount} دون الخطة',
+  'agent-action.title.trade.create_plan': 'إنشاء صفقة مخططة',
+  'agent-action.title.trade.set_plan_outcome': 'تعيين نتيجة الصفقة المخططة',
+  'agent-action.title.trade.update-plan': 'تحديث الصفقة المخططة',
+  'agent-action.title.trade.delete-plan': 'حذف الصفقة المخططة',
+  'actions.trade.create-plan': 'تخطيط {direction} {instrument} بتاريخ {date}',
+  'actions.trade.plan-outcome': 'النتيجة: {outcome}',
+  'actions.trade.delete-plan': 'نقل ملاحظة الخطة إلى سلة المهملات',
+  'actions.trade.set.plan_date': 'تاريخ الخطة: {value}',
+  'actions.trade.set.trigger': 'المحفّز: {value}',
+  'actions.trade.set.planned_entry': 'الدخول المخطط: {value}',
+  'actions.trade.set.planned_size': 'الحجم المخطط: {value}',
+  'actions.trade.set.plan_trade_id': 'الخطة: {value}',
+  'navigation.items.nav-mistakes': 'الأخطاء',
+  'home.quick-links.mistakes': 'الأخطاء',
+  'command.open-mistakes': 'افتح الأخطاء',
+  'mistakes.view.title': 'الأخطاء',
+  'mistakes.guide.intro.title': 'مرحبًا بك في الأخطاء',
+  'mistakes.guide.intro.description':
+    'الخطأ هو ما تضع وسمه على صفقة، مثل تحريك وقف الخسارة. تعرض هذه الصفحة كم يكلفك كل خطأ وهل يتراجع.',
+  'mistakes.guide.switcher.title': 'أنماط التداول والأخطاء',
+  'mistakes.guide.switcher.description':
+    'بدّل هنا بين أنماط التداول والأخطاء. كلاهما يُفتح في هذا التبويب.',
+  'mistakes.guide.create.title': 'أنشئ أول خطأ',
+  'mistakes.guide.create.description':
+    'أضف خطأً ثم ضع وسمه على الصفقات التي حدث فيها. تمتلئ هذه الصفحة من تلك الصفقات.',
+  'mistakes.guide.filter.title': 'اختر الصفقات',
+  'mistakes.guide.filter.description':
+    'اعرض كل صفقاتك، أو آخر 25 أو 50 أو 100 صفقة فقط، أو نطاقًا زمنيًا، وصفِّ حسب وسم الخطأ أو الاتجاه أو نمط التداول.',
+  'mistakes.guide.tiles.title': 'الملخص',
+  'mistakes.guide.tiles.description':
+    'ما حققته الصفقات التي فيها خطأ، وكم مرة تقع في خطأ، وأي الأخطاء تتكرر.',
+  'mistakes.guide.chart.title': 'كم تكلفك الأخطاء',
+  'mistakes.guide.chart.description':
+    'أرباحك وخسائرك مقابل الصفقات نفسها دون التي فيها خطأ. الفجوة بين الخطين هي التكلفة.',
+  'mistakes.guide.cost-list.title': 'أخطاؤك حسب التكلفة',
+  'mistakes.guide.cost-list.description':
+    'كل خطأ مرتب حسب ما كلفته صفقاته. افتح أحدها لترى صفحته، مع خطة التعافي ومتى يحدث.',
+  'mistakes.view.open-as-markdown': 'افتح كملف Markdown',
+  'mistakes.view.open-as-mistake': 'افتح كخطأ في Journalit',
+  'mistakes.view.loading': 'جارٍ تحميل الأخطاء…',
+  'mistakes.view.error.title': 'تعذّر تحميل الأخطاء',
+  'mistakes.view.error.load-failed': 'فشل تحميل بيانات الأخطاء.',
+  'mistakes.view.error.not-found': 'هذا الخطأ لم يعد موجودًا.',
+  'mistakes.view.action.retry': 'إعادة المحاولة',
+  'entity.switcher.aria': 'التبديل بين أنماط التداول والأخطاء',
+  'mistakes.view.window.aria': 'نافذة التحليل',
+  'mistakes.view.filter.aria': 'تصفية الأخطاء',
+  'mistakes.view.overview.window.one': 'آخر {count} صفقة',
+  'mistakes.view.overview.window.few': 'آخر {count} صفقة',
+  'mistakes.view.overview.window.many': 'آخر {count} صفقة',
+  'mistakes.view.overview.window.other': 'آخر {count} صفقة',
+  'mistakes.view.overview.window.all': 'منذ البداية',
+  'mistakes.view.detail.chart.in-range.one': 'في {count} صفقة في النطاق',
+  'mistakes.view.detail.chart.in-range.few': 'في {count} صفقة في النطاق',
+  'mistakes.view.detail.chart.in-range.many': 'في {count} صفقة في النطاق',
+  'mistakes.view.detail.chart.in-range.other': 'في {count} صفقة في النطاق',
+  'mistakes.view.overview.tile.pnl': 'الربح والخسارة في صفقات الأخطاء',
+  'mistakes.view.overview.tile.leaks': 'تسريبات متكررة',
+  'mistakes.view.overview.tile.average': 'متوسط صفقة الخطأ',
+  'mistakes.view.overview.tile.share': 'صفقات مع خطأ',
+  'mistakes.view.overview.chart.title': 'كم تكلفك الأخطاء',
+  'mistakes.view.overview.chart.subtitle':
+    'ربحك وخسارتك مقارنة بالصفقات نفسها دون التي فيها خطأ',
+  'mistakes.view.overview.chart.actual': 'ربحك وخسارتك',
+  'mistakes.view.overview.chart.clean': 'دون صفقات الأخطاء',
+  'mistakes.view.overview.chart.gap.lost': 'خسارة بسبب الأخطاء',
+  'mistakes.view.overview.chart.gap.made': 'ربح من صفقات الأخطاء',
+  'mistakes.view.overview.chart.tooltip.trade': 'الصفقة {index} · {date}',
+  'mistakes.view.overview.chart.tooltip.this-trade':
+    'هذه الصفقة: {mistakes} ({pnl})',
+  'mistakes.view.overview.list.empty': 'لا توجد أخطاء نشطة.',
+  'mistakes.view.overview.list.show-all': 'عرض الكل ({count})',
+  'mistakes.view.overview.list.show-fewer': 'عرض أقل',
+  'mistakes.view.overview.list.unseen': '{count} لم تظهر مؤخرًا',
+  'mistakes.view.overview.list.archived': '{count} مؤرشفة',
+  'mistakes.view.overview.column.mistake': 'الخطأ',
+  'mistakes.view.overview.column.repeats': 'التكرارات',
+  'mistakes.view.overview.column.repeats-span': 'آخر {count} صفقة · لكل {size}',
+  'mistakes.view.overview.column.repeats-span-all':
+    'كل الصفقات الـ{count} · لكل {size}',
+  'mistakes.view.overview.column.times': 'المرات',
+  'mistakes.view.overview.column.pnl': 'الربح والخسارة',
+  'mistakes.view.overview.column.seen': 'آخر ظهور',
+  'mistakes.view.overview.repeats.sr':
+    'عدد المرات لكل {size} صفقات، الأقدم أولًا: {values}',
+  'mistakes.view.overview.repeats.tip.one': 'مرة واحدة في {size} صفقات',
+  'mistakes.view.overview.repeats.tip.other': '{count} مرات في {size} صفقات',
+  'mistakes.view.overview.repeats.tip.latest': 'أحدث الصفقات',
+  'mistakes.view.overview.repeats.tip.ago': 'قبل {from}–{to} صفقة',
+  'mistakes.view.overview.repeats.tip.average': 'المتوسط {count}',
+  'mistakes.view.overview.times.more': 'أكثر من المعتاد',
+  'mistakes.view.overview.times.less': 'أقل من المعتاد',
+  'mistakes.view.overview.usual.about': 'عادةً حوالي {count}',
+  'mistakes.view.overview.usual.under-one': 'عادةً أقل من مرة',
+  'mistakes.view.overview.usual.zero': 'عادةً لا شيء',
+  'mistakes.view.overview.usual.unknown': 'لا يوجد معدل معتاد بعد',
+  'mistakes.view.overview.seen.never': 'أبدًا',
+  'mistakes.view.overview.seen.latest': 'آخر صفقة',
+  'mistakes.view.action.new': 'خطأ جديد',
+  'mistakes.view.empty.title': 'لا توجد أخطاء بعد',
+  'mistakes.view.empty.detail':
+    'أضف خطأً عند تسجيل صفقة أو مراجعتها، أو أنشئ واحدًا هنا لبدء خطة تعافٍ.',
+  'mistakes.view.empty.open-trade-log': 'افتح سجل الصفقات',
+  'mistakes.view.overview.filtered-empty.title':
+    'لا توجد صفقات تطابق هذه الفلاتر',
+  'mistakes.view.overview.filtered-empty.detail':
+    'غيّر الفلاتر أو أعد ضبطها لترى تكلفة أخطائك.',
+  'mistakes.view.status.active': 'نشط',
+  'mistakes.view.status.archived': 'مؤرشف',
+  'mistakes.view.plan.title': 'خطة التعافي',
+  'mistakes.view.plan.progress': 'اكتمل {done} من {total}',
+  'mistakes.view.plan.edit': 'تعديل الخطة',
+  'mistakes.view.plan.empty.title': 'لا توجد خطة تعافٍ بعد',
+  'mistakes.view.plan.example.pause': 'خذ استراحة عندما يحدث ذلك',
+  'mistakes.view.plan.example.check': 'راجع الدخول التالي وفق قواعدك',
+  'mistakes.view.plan.example.note': 'دوّن ما الذي تسبب فيه',
+  'mistakes.view.plan.empty.action': 'اكتب الخطة',
+  'mistakes.view.plan.hint': 'التزام واحد في كل سطر. تُحذف الأسطر الفارغة.',
+  'mistakes.view.plan.placeholder': 'مثال: 3 صفقات كحد أقصى في الجلسة',
+  'mistakes.view.plan.add': 'إضافة بند',
+  'mistakes.view.plan.remove': 'إزالة البند',
+  'mistakes.view.plan.error.save': 'تعذّر حفظ خطة التعافي.',
+  'mistakes.view.detail.back': 'العودة',
+  'mistakes.view.detail.action.view-trades': 'عرض الصفقات التي بها هذا الخطأ',
+  'mistakes.view.detail.action.edit': 'تعديل الخطأ',
+  'mistakes.view.detail.calendar.legend.clean': 'نظيفة',
+  'mistakes.view.detail.calendar.legend.none': 'لا صفقات',
+  'mistakes.view.detail.calendar.range.half': 'آخر 6 أشهر',
+  'mistakes.view.detail.calendar.range.quarter': 'آخر 3 أشهر',
+  'mistakes.view.detail.calendar.range.weeks': 'آخر {count} أسابيع',
+  'mistakes.view.detail.calendar.range.year': 'آخر 12 شهرًا',
+  'mistakes.view.detail.calendar.summary': 'في {hit} من {traded} يوم تداول',
+  'mistakes.view.detail.calendar.tip.clean.one': 'صفقة واحدة، دون هذا الخطأ',
+  'mistakes.view.detail.calendar.tip.clean.other':
+    '{trades} صفقات، دون هذا الخطأ',
+  'mistakes.view.detail.calendar.tip.hit':
+    '{times} من {trades} صفقات فيها هذا الخطأ',
+  'mistakes.view.detail.calendar.tip.none': 'لا صفقات',
+  'mistakes.view.detail.calendar.title': 'في تقويمك',
+  'mistakes.view.detail.calendar.weekday':
+    'الأكثر يوم {weekday}: {times} من {trades} صفقات',
+  'mistakes.view.detail.calendar.weekday.mon': 'الاثنين',
+  'mistakes.view.detail.calendar.weekday.tue': 'الثلاثاء',
+  'mistakes.view.detail.calendar.weekday.wed': 'الأربعاء',
+  'mistakes.view.detail.calendar.weekday.thu': 'الخميس',
+  'mistakes.view.detail.calendar.weekday.fri': 'الجمعة',
+  'mistakes.view.detail.calendar.weekday.sat': 'السبت',
+  'mistakes.view.detail.calendar.weekday.sun': 'الأحد',
+  'mistakes.view.detail.calendar.weekday.none': 'لا يبرز أي يوم من الأسبوع',
+  'mistakes.view.detail.chart.repeats': 'المرات لكل 10 صفقات',
+  'mistakes.view.detail.chart.empty.title': 'لا توجد صفقات كافية بعد',
+  'mistakes.view.detail.chart.empty.detail':
+    'يبدأ الرسم البياني عند {needed} صفقة. لديك {count}.',
+  'mistakes.view.detail.chart.in-window.one': 'في آخر {count} صفقة لك',
+  'mistakes.view.detail.chart.in-window.few': 'في آخر {count} صفقة لك',
+  'mistakes.view.detail.chart.in-window.many': 'في آخر {count} صفقة لك',
+  'mistakes.view.detail.chart.in-window.other': 'في آخر {count} صفقة لك',
+  'mistakes.view.detail.chart.in-all.one': 'في كل صفقاتك الـ{count}',
+  'mistakes.view.detail.chart.in-all.few': 'في كل صفقاتك الـ{count}',
+  'mistakes.view.detail.chart.in-all.many': 'في كل صفقاتك الـ{count}',
+  'mistakes.view.detail.chart.in-all.other': 'في كل صفقاتك الـ{count}',
+  'mistakes.view.detail.chart.latest': 'الأحدث',
+  'mistakes.view.detail.chart.average': 'المتوسط',
+  'mistakes.view.detail.chart.average-per-block': 'المتوسط {count}',
+  'mistakes.view.detail.never.title': 'لم يُوسم على أي صفقة بعد',
+  'mistakes.view.detail.never.detail':
+    'ضع وسم {name} على صفقة وسيظهر سجله هنا.',
+  'mistakes.view.detail.never.detail-trades':
+    'لا توجد أي صفقة من صفقاتك الـ {count} فيها هذا الخطأ. ضع وسم {name} على صفقة وسيظهر سجله هنا.',
+  'mistakes.view.detail.stat.clean': 'نظيفة',
+  'mistakes.view.detail.stat.cost': 'التكلفة',
+  'mistakes.view.detail.stat.each-time': 'تكلفة كل مرة',
+  'mistakes.view.detail.stat.since': 'منذ آخر مرة',
+  'mistakes.view.detail.stat.since.value': '{count} نظيفة',
+  'mistakes.view.detail.stat.with': 'مع {name}',
+  'mistakes.view.detail.times.one': 'مرة واحدة',
+  'mistakes.view.detail.times.other': '{count} مرات',
+  'mistakes.view.detail.together.title': 'يظهر مع',
+  'mistakes.view.detail.together.alone': 'دائمًا بمفرده.',
+  'mistakes.view.detail.trend.up': 'يحدث أكثر',
+  'mistakes.view.detail.trend.down': 'يحدث أقل',
+  'mistakes.view.detail.trend.flat': 'كالمعتاد',
+  'mistakes.view.detail.usual.about': 'عادةً نحو {count}',
+  'mistakes.view.detail.usual.after': 'يظهر المعتاد بعد {count} صفقة',
+  'mistakes.view.detail.usual.none': 'عادةً ولا مرة',
+  'mistakes.view.detail.usual.range': 'عادةً {low}–{high}',
+  'mistakes.view.detail.usual.under-one': 'عادةً أقل من مرة',
+  'mistakes.view.detail.action.gallery': 'عرض لقطات الشاشة التي بها هذا الخطأ',
+  'mistakes.view.ago.trades.zero': 'في آخر صفقة',
+  'mistakes.view.ago.trades.one': 'قبل صفقة واحدة',
+  'mistakes.view.ago.trades.other': 'قبل {count} صفقة',
+  'mistakes.view.ago.days.zero': 'في آخر يوم تداول',
+  'mistakes.view.ago.days.one': 'قبل يوم تداول واحد',
+  'mistakes.view.ago.days.other': 'قبل {count} يوم تداول',
+  'mistakes.create.title': 'إنشاء خطأ',
+  'mistakes.edit.title': 'تعديل الخطأ',
+  'mistakes.create.field.name': 'الاسم',
+  'mistakes.create.placeholder.name': 'الإفراط في التداول',
+  'mistakes.create.field.status': 'الحالة',
+  'mistakes.create.field.color': 'اللون',
+  'mistakes.create.field.tags': 'الوسوم',
+  'mistakes.create.placeholder.tags': 'الانضباط، المشاعر',
+  'mistakes.create.field.linked-notes': 'الملاحظات المرتبطة',
+  'mistakes.create.field.linked-notes-desc':
+    'أرفق ملاحظات تصف هذا الخطأ أو كيفية تعاملك معه.',
+  'mistakes.create.linked-notes.add': '+ ربط ملاحظة',
+  'mistakes.create.linked-notes.remove': 'إزالة الملاحظة المرتبطة',
+  'mistakes.create.linked-notes.picker-title': 'اختر ملاحظة',
+  'mistakes.create.linked-notes.no-notes': 'لم يتم العثور على ملاحظات Markdown.',
+  'mistakes.create.button.create': 'إنشاء خطأ',
+  'mistakes.create.success': 'تم إنشاء الخطأ "{name}"',
+  'mistakes.create.error.name-required': 'اسم الخطأ مطلوب',
+  'mistakes.create.error.save': 'تعذّر حفظ الخطأ.',
+  'mistakes.create.error.tag-save-failed':
+    'تعذّر حفظ الوسم في قائمة الوسوم العامة.',
+  'mistakes.edit.button.save': 'حفظ التغييرات',
+  'mistakes.edit.success': 'تم تحديث الخطأ "{name}"',
+  'mistakes.edit.delete.button': 'حذف الخطأ',
+  'mistakes.edit.delete.title': 'حذف الخطأ',
+  'mistakes.edit.delete.message':
+    'هل تريد حذف "{name}"؟ ستُزال التسمية من صفقاتك ومراجعاتك اليومية. لا يمكن التراجع عن ذلك.',
+  'mistakes.edit.delete.confirm': 'حذف',
+  'mistakes.edit.delete.success': 'تم حذف الخطأ "{name}"',
+  'mistakes.edit.delete.error': 'تعذّر حذف الخطأ.',
+  'agent.notice.unreadable-trade-note-at':
+    'تتخطى أدوات الذكاء الاصطناعي في Journalit ملاحظة الصفقة "{note}": خصائصها ليست YAML صالحًا في السطر {line} ({field}). أصلح هذا السطر لإعادة تضمين الصفقة. أو اطلب من وكيل الذكاء الاصطناعي إصلاحها.',
+  'agent.notice.unreadable-trade-note':
+    'تتخطى أدوات الذكاء الاصطناعي في Journalit ملاحظة الصفقة "{note}": خصائصها ليست YAML صالحًا. أصلحها لإعادة تضمين الصفقة. أو اطلب من وكيل الذكاء الاصطناعي إصلاحها.',
+  'agent.notice.duplicate-trade-property':
+    'تتخطى أدوات الذكاء الاصطناعي في Journalit ملاحظة الصفقة "{note}": الخاصية "{field}" مكررة (السطر {line}). احتفظ بالقيمة الأخيرة لإصلاحها، أو احذف السطر الزائد بنفسك.',
+  'agent.notice.trade-note-problems.title.one':
+    'تعذّرت قراءة {count} ملاحظة صفقة',
+  'agent.notice.trade-note-problems.title.few':
+    'تعذّرت قراءة {count} ملاحظات صفقات',
+  'agent.notice.trade-note-problems.title.many':
+    'تعذّرت قراءة {count} ملاحظات صفقات',
+  'agent.notice.trade-note-problems.title.other':
+    'تعذّرت قراءة {count} ملاحظات صفقات',
+  'agent.notice.trade-note-problems.duplicate': '{field} مكرر',
+  'agent.notice.trade-note-problems.unreadable': 'تعذّرت قراءة الخصائص',
+  'agent.notice.trade-note-problems.unreadable-at':
+    'خاصية غير صالحة في السطر {line}',
+  'agent.notice.trade-note-problems.fix': 'إصلاح',
+  'agent.notice.trade-note-problems.fix-all': 'إصلاح الكل',
+  'agent.notice.trade-note-problems.open': 'فتح',
+  'agent.notice.trade-note-problems.fix-aria':
+    'إصلاح "{note}" بالاحتفاظ بالقيمة الأخيرة',
+  'agent.notice.trade-note-problems.open-aria': 'فتح "{note}"',
+  'agent.notice.trade-note-problems.fix-failed': 'تعذّر الإصلاح، افتح الملاحظة',
+  'filter.modal.review-status.skipped': 'تم تخطي المراجعة',
+  'tradelog.batch.skip-review.label': 'تخطي المراجعة',
+  'tradelog.batch.skip-review.aria': 'تخطي مراجعة الصفقات المحددة',
+  'tradelog.batch.skipping-review': 'جارٍ التخطي...',
+  'tradelog.batch.mark-unreviewed.label': 'وضع علامة «غير مراجع»',
+  'tradelog.batch.mark-unreviewed.aria':
+    'وضع علامة «غير مراجع» على الصفقات المتخطاة المحددة',
+  'tradelog.batch.skip-review-confirm.title.one':
+    'تخطي مراجعة الصفقات ({count})؟',
+  'tradelog.batch.skip-review-confirm.title.few':
+    'تخطي مراجعة الصفقات ({count})؟',
+  'tradelog.batch.skip-review-confirm.title.many':
+    'تخطي مراجعة الصفقات ({count})؟',
+  'tradelog.batch.skip-review-confirm.title.other':
+    'تخطي مراجعة الصفقات ({count})؟',
+  'tradelog.batch.skip-review-confirm.message':
+    'ستخرج من قائمة غير المراجعة ومن أعداد المراجعة، وتبقى في سجل الصفقات والإحصاءات ولوحات المعلومات.',
+  'notice.undo': 'تراجع',
+  'notice.skip-review.one': 'عدد الصفقات التي تم تخطي مراجعتها: {count}',
+  'notice.skip-review.few': 'عدد الصفقات التي تم تخطي مراجعتها: {count}',
+  'notice.skip-review.many': 'عدد الصفقات التي تم تخطي مراجعتها: {count}',
+  'notice.skip-review.other': 'عدد الصفقات التي تم تخطي مراجعتها: {count}',
+  'notice.mark-unreviewed.one':
+    'عدد الصفقات التي وُضعت عليها علامة «غير مراجع»: {count}',
+  'notice.mark-unreviewed.few':
+    'عدد الصفقات التي وُضعت عليها علامة «غير مراجع»: {count}',
+  'notice.mark-unreviewed.many':
+    'عدد الصفقات التي وُضعت عليها علامة «غير مراجع»: {count}',
+  'notice.mark-unreviewed.other':
+    'عدد الصفقات التي وُضعت عليها علامة «غير مراجع»: {count}',
+  'notice.error.skip-review': 'خطأ في تخطي المراجعة.',
+  'notice.error.mark-unreviewed': 'خطأ في وضع علامة «غير مراجع».',
+  'actions.trade.review-skipped.skip': 'تخطي المراجعة',
+  'actions.trade.review-skipped.unskip': 'وضع علامة «غير مراجع» (لم تعد متخطاة)',
+  'plan-feature.unlimited-trades-accounts': 'صفقات وحسابات غير محدودة',
+  'plan-feature.analytics': 'لوحة التحليلات',
+  'plan-feature.trade-sync': 'مزامنة تلقائية للصفقات لدى الوسطاء المدعومين',
+  'plan-feature.trade-import': 'استيراد الصفقات من ملفات الوسيط وكشوف الحساب',
+  'plan-feature.economic-calendar':
+    'التقويم الاقتصادي مع استيراد الأحداث أسبوعيًا',
+  'plan-feature.multi-account-sync': 'دعم مزامنة حسابات متعددة',
+  'plan-feature.mcp-free': '100 استدعاء لأدوات MCP شهريًا',
+  'plan-feature.mcp-pro': '1,000 استدعاء لأدوات MCP شهريًا',
+  'plan-feature.manual-entry': 'إدخال الصفقات يدويًا',
+  'plan-feature.ai-csv-mapping': 'ربط أعمدة CSV بالذكاء الاصطناعي',
+  'plan-feature.priority-support': 'الدعم ذو الأولوية',
+  'plan-feature.verified-pnl': 'شارة الأرباح والخسائر الموثّقة وروابط المشاركة',
+  'onboarding.awaiting.first-import.signed-out-body':
+    'عاين صفقاتك دون حساب. استيرادك الأول مجاني، ولا تسجّل الدخول إلا عند حفظه.',
 };
 
 export default ar;

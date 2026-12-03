@@ -1,5 +1,5 @@
-import { Notice } from 'obsidian';
 import { t } from '../../lang/helpers';
+import { notify, notifyError } from '../../utils/notify';
 import type JournalitPlugin from '../../main';
 import { BackendSecretStorage } from '../backend/BackendSecretStorage';
 import {
@@ -67,7 +67,6 @@ type TradeSyncSourceOutcome =
       source: TradeSyncSourceId;
       status: 'partial';
       importedCount: number;
-      
       providerOnly: boolean;
     }
   | {
@@ -123,7 +122,8 @@ interface TradeSyncCoordinatorDependencies {
   refreshEntitlements(): Promise<SubscriptionTierRefreshResult>;
   hasAuthToken(): boolean;
   isOnline(): boolean;
-  notify(message: string, timeout?: number): void;
+  notify(message: string): void;
+  notifyError(message: string): void;
   recordResult(result: TradeOperationResult): TradeOperationResult | null;
   requestUpgrade(featureName: string): void;
 }
@@ -228,8 +228,11 @@ function createDefaultDependencies(
     },
     hasAuthToken: () => Boolean(BackendSecretStorage.getAuthToken(plugin)),
     isOnline: () => navigator.onLine,
-    notify: (message, timeout) => {
-      new Notice(message, timeout);
+    notify: (message) => {
+      notify(message);
+    },
+    notifyError: (message) => {
+      notifyError(message);
     },
     recordResult: (result) =>
       plugin.ensureTradeOperationResultService().record(result),
@@ -356,7 +359,7 @@ export class TradeSyncCoordinator {
         outcomes: [],
         importedCount: 0,
       };
-      this.notify(t('notice.error.sign-in-sync'));
+      this.notifyError(t('notice.error.sign-in-sync'));
       return result;
     }
 
@@ -393,7 +396,7 @@ export class TradeSyncCoordinator {
         outcomes: [],
         importedCount: 0,
       };
-      this.notify(t('notice.error.sign-in-sync'));
+      this.notifyError(t('notice.error.sign-in-sync'));
       return result;
     }
     const initiatingOwnerUserId = getTradeProjectionOwnerId(this.plugin);
@@ -406,7 +409,7 @@ export class TradeSyncCoordinator {
       this.notify(t('trade-sync.quick.not-ready'));
       return result;
     }
-    this.notify(t('trade-sync.quick.started'), 2500);
+    this.notify(t('trade-sync.quick.started'));
     const hasConfiguredBroker = [
       tradovateStatus,
       rithmicStatus,
@@ -592,8 +595,6 @@ export class TradeSyncCoordinator {
             result: {
               ...combinedProjectionResult,
               partial: status === 'partial' || combinedProjectionResult.partial,
-              
-              
               providerPartial:
                 resultOutcomes.every(
                   (outcome) =>
@@ -612,7 +613,7 @@ export class TradeSyncCoordinator {
     };
 
     if (status === 'failed') {
-      this.notify(
+      this.notifyError(
         t('trade-sync.quick.failed', { sources: String(attemptedCount) })
       );
     }
@@ -659,7 +660,6 @@ export class TradeSyncCoordinator {
       }
       const syncResult = await backendService.forceSyncImmediate({
         showUserFeedback: false,
-        
         recordOperationResult: false,
       });
       if (!syncResult || syncResult.ownerUserId !== initiatingOwnerUserId) {
@@ -696,9 +696,6 @@ export class TradeSyncCoordinator {
             }
           );
         case 'cancelled':
-          
-          
-          
           return importedTrades.length > 0 || failedTradeWriteCount > 0
             ? {
                 source: 'metatrader',
@@ -773,8 +770,6 @@ export class TradeSyncCoordinator {
             result,
             projectionAlreadyCounted ? 0 : result.projection.writtenCount
           );
-          
-          
           return discovery.partial &&
             (outcome.status === 'succeeded' || outcome.status === 'partial')
             ? {
@@ -928,12 +923,13 @@ export class TradeSyncCoordinator {
     for (const listener of this.listeners) listener();
   }
 
-  private notify(message: string, timeout?: number): void {
+  private notify(message: string): void {
     if (this.destroyed) return;
-    if (timeout === undefined) {
-      this.dependencies.notify(message);
-      return;
-    }
-    this.dependencies.notify(message, timeout);
+    this.dependencies.notify(message);
+  }
+
+  private notifyError(message: string): void {
+    if (this.destroyed) return;
+    this.dependencies.notifyError(message);
   }
 }

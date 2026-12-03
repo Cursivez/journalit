@@ -1,6 +1,3 @@
-
-
-
 export const folderBrowserCSS = `
 
 
@@ -64,6 +61,7 @@ export const folderBrowserCSS = `
   border-radius: 0 0 4px 4px;
   max-height: 200px;
   overflow-y: auto;
+  scrollbar-gutter: stable;
   margin: 0;
   padding: 0;
   list-style: none;

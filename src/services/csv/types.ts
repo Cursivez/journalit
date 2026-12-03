@@ -1,25 +1,20 @@
-
-
-
-
 const DATE_FORMAT_VALUES = [
-  '', 
-  'MM/dd/yyyy', 
-  'MM/dd/yyyy HH:mm:ss', 
-  'M/d/yyyy', 
-  'M/d/yyyy HH:mm:ss', 
-  'yyyy-MM-dd HH:mm:ss', 
-  'yyyy-MM-dd', 
-  'dd/MM/yyyy', 
-  'dd/MM/yyyy HH:mm:ss', 
-  'dd-MM-yyyy', 
-  'dd-MM-yyyy HH:mm:ss', 
-  'dd.MM.yyyy', 
-  'yyyy.MM.dd', 
+  '',
+  'MM/dd/yyyy',
+  'MM/dd/yyyy HH:mm:ss',
+  'M/d/yyyy',
+  'M/d/yyyy HH:mm:ss',
+  'yyyy-MM-dd HH:mm:ss',
+  'yyyy-MM-dd',
+  'dd/MM/yyyy',
+  'dd/MM/yyyy HH:mm:ss',
+  'dd-MM-yyyy',
+  'dd-MM-yyyy HH:mm:ss',
+  'dd.MM.yyyy',
+  'yyyy.MM.dd',
 ] as const;
 
 import { t, type TranslationKey } from '../../lang/helpers';
-
 
 const DATE_FORMAT_KEYS: Record<
   (typeof DATE_FORMAT_VALUES)[number],
@@ -40,7 +35,6 @@ const DATE_FORMAT_KEYS: Record<
   'yyyy.MM.dd': 'csv.date-format.ymd-dot',
 };
 
-
 export function getDateFormatOptions(): Array<{
   value: string;
   label: string;
@@ -51,13 +45,13 @@ export function getDateFormatOptions(): Array<{
   }));
 }
 
-
 export const TRADE_FIELDS = [
-  
   'symbol',
   'direction',
   'entry_time',
+  'entry_date',
   'exit_time',
+  'exit_date',
   'entry_price',
   'exit_price',
   'quantity',
@@ -71,78 +65,56 @@ export const TRADE_FIELDS = [
   'images',
   'setup_ids',
   'mistake',
-  
-  'asset_type', 
-  
-  'strike_price', 
-  'expiration_date', 
-  'option_type', 
-  
-  'contract_size', 
-  
-  'order_id', 
-  'account_id', 
-  'status', 
+  'asset_type',
+  'strike_price',
+  'expiration_date',
+  'option_type',
+  'contract_size',
+  'order_id',
+  'account_id',
+  'status',
 ] as const;
 
 export type TradeField = (typeof TRADE_FIELDS)[number];
 
 export type ManualImportMode = 'price_based' | 'direct_pnl';
 
-
 type LegacyColumnMappings = Record<string, string>;
 
-
 export type MultiColumnMappings = Record<string, string[]>;
-
 
 export type CSVColumnMappings =
   | LegacyColumnMappings
   | MultiColumnMappings
   | Record<string, string | string[]>;
 
-
 export interface LocalCSVTemplate {
-  
   id: string;
 
-  
   name: string;
 
-  
   broker_type: string;
 
-  
   asset_type: 'stock' | 'options' | 'futures' | 'forex' | 'crypto';
 
-  
   column_mappings: CSVColumnMappings;
 
-  
   mapping_version?: 1 | 2;
 
-  
   manual_mode?: ManualImportMode;
 
-  
   date_format?: string;
 
-  
   header_row_index?: number;
 
-  
   delimiter?: string;
 
-  
   has_headers: boolean;
 
-  
   created_at: string;
 
-  
   last_used?: string;
 
-  
   usage_count: number;
 }
 

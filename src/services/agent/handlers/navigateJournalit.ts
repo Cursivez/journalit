@@ -1,6 +1,7 @@
 import { generateUUID } from '../../../utils/uuid';
 import type { AgentToolHandler } from '../AgentToolRegistry';
 import { setupReadErrorResult } from './setupReadError';
+import { logAgentToolFailure } from './toolFailure';
 import {
   AgentNavigationError,
   type AgentNavigationService,
@@ -73,7 +74,10 @@ function errorResult(error: unknown): NavigateJournalitResult {
   ) {
     return INVALID_REQUEST;
   }
-  return setupReadErrorResult(error) ?? INTERNAL_ERROR;
+  const setupError = setupReadErrorResult(error);
+  if (setupError) return setupError;
+  logAgentToolFailure('navigate_journalit', error);
+  return INTERNAL_ERROR;
 }
 
 export function createNavigateJournalitHandler(

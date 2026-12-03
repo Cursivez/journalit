@@ -1,5 +1,3 @@
-
-
 import { useMemo, useState } from 'react';
 import type { NewsEvent } from '../../../services/weekly/types';
 import {
@@ -17,15 +15,11 @@ interface PickerGroup {
 }
 
 interface KeyEventDayPickerState<G extends PickerGroup> {
-  
   tiles: KeyEventsDayPickerTile[] | null;
-  
   selectedDay: string | null;
   visibleGroups: G[];
   showAllDays: boolean;
-  
   select: (day: string) => void;
-  
   reveal: (day: string) => void;
   toggleShowAllDays: () => void;
 }
@@ -66,14 +60,11 @@ export function useKeyEventDayPicker<G extends PickerGroup>(
     };
   }, [currentDateTime, groups, weekStartDate]);
 
-  
-  
   const activeDay =
     pickedDay !== null && groups.some((group) => group.day === pickedDay)
       ? pickedDay
       : (picker?.defaultDay ?? null);
 
-  
   const visibleGroups =
     picker === null || showAllDays
       ? groups

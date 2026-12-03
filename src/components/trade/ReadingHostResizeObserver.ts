@@ -1,4 +1,3 @@
-
 export class ReadingHostResizeObserver {
   private observers = new Map<Element, ResizeObserver>();
   private heights = new WeakMap<Element, number>();
@@ -6,7 +5,6 @@ export class ReadingHostResizeObserver {
   private timeout: number | null = null;
 
   observe(host: HTMLElement, onResize: () => void): void {
-    
     
     for (const [target, observer] of this.observers) {
       if (target.isConnected) continue;
@@ -23,12 +21,9 @@ export class ReadingHostResizeObserver {
           observer.disconnect();
           this.observers.delete(target);
           this.heights.delete(target);
-          
-          
           this.pending.add(onResize);
           continue;
         }
-        
         if (contentRect.height === 0) {
           this.heights.delete(target);
           this.pending.delete(onResize);

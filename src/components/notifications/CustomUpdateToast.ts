@@ -1,7 +1,5 @@
-
-
-import { setIcon } from 'obsidian';
 import { t } from '../../lang/helpers';
+import { createDomButton, createDomIconButton } from '../ui/domControls';
 import {
   mountBottomLeftNotification,
   removeBottomLeftNotification,
@@ -66,32 +64,11 @@ export const UPDATE_TOAST_STYLES = `
   text-overflow: ellipsis;
 }
 
-.journalit-update-toast-close {
+.journalit-update-toast button.journalit-update-toast-close {
   position: absolute;
-  top: 10px;
-  right: 10px;
-  background: var(--background-primary);
-  border: 1px solid var(--background-modifier-border);
-  border-radius: 50%;
-  color: var(--text-muted);
-  cursor: pointer;
-  font-size: 14px;
-  font-weight: 300;
-  font-family: system-ui, -apple-system, sans-serif;
-  line-height: 1;
-  padding: 0;
-  padding-bottom: 1px;
-  width: 20px;
-  height: 20px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  top: 6px;
+  right: 6px;
   z-index: 10;
-}
-
-.journalit-update-toast-close:hover {
-  color: var(--text-normal);
-  background: var(--background-secondary);
 }
 
 .journalit-update-toast-button-container {
@@ -102,35 +79,6 @@ export const UPDATE_TOAST_STYLES = `
   display: flex;
   justify-content: flex-end;
   align-items: center;
-}
-
-.journalit-update-toast-button {
-  background: var(--interactive-accent);
-  color: var(--text-on-accent);
-  border: none;
-  border-radius: 6px;
-  padding: 6px 12px;
-  font-size: 12px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: background 0.2s ease;
-  letter-spacing: 0.01em;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.journalit-update-toast-button:hover {
-  background: var(--interactive-accent-hover);
-  color: var(--text-on-accent);
-}
-
-.journalit-update-toast-button-icon {
-  width: 14px;
-  height: 14px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
 }
 
 @media (max-width: 768px) {
@@ -157,7 +105,6 @@ interface ToastOptions {
   title: string;
   description?: string;
   primaryAction: ToastAction;
-  
   onDismiss?: () => void | Promise<void>;
 }
 
@@ -167,9 +114,7 @@ export class CustomUpdateToast {
   private hideTimeoutId: number | null = null;
   private onDismissCallback: (() => void | Promise<void>) | null = null;
 
-  constructor() {
-    // intentional
-  }
+  constructor() {}
 
   private createContainer(): void {
     this.containerEl = mountBottomLeftNotification('journalit-update-toast');
@@ -185,24 +130,20 @@ export class CustomUpdateToast {
       this.containerEl = null;
     }
 
-    
     this.onDismissCallback = options.onDismiss || null;
 
-    
     if (!this.containerEl) {
       this.createContainer();
     }
 
     this.containerEl!.empty();
-    
-    const closeBtn = this.containerEl!.createEl('button', {
+    createDomIconButton(this.containerEl!, {
+      icon: 'x',
+      ariaLabel: t('button.close'),
       cls: 'journalit-update-toast-close',
-      text: '×',
-      attr: { 'aria-label': t('button.close') },
+      onClick: () => this.hide(),
     });
-    closeBtn.addEventListener('click', () => this.hide());
 
-    
     this.containerEl!.createEl('h3', {
       cls: 'journalit-update-toast-title',
       text: options.title,
@@ -215,29 +156,21 @@ export class CustomUpdateToast {
       });
     }
 
-    
     const buttonContainer = this.containerEl!.createDiv({
       cls: 'journalit-update-toast-button-container',
     });
 
-    
-    const button = buttonContainer.createEl('button', {
-      cls: 'journalit-update-toast-button',
+    createDomButton(buttonContainer, {
+      text: options.primaryAction.label,
+      icon: options.primaryAction.icon,
+      variant: 'primary',
+      size: 'small',
+      onClick: () => {
+        options.primaryAction.onClick();
+        this.hide(options.primaryAction.persistDismissalAfterClick !== false);
+      },
     });
 
-    
-    const iconSpan = button.createSpan({
-      cls: 'journalit-update-toast-button-icon',
-    });
-    setIcon(iconSpan, options.primaryAction.icon);
-    button.appendText(options.primaryAction.label);
-
-    button.addEventListener('click', () => {
-      options.primaryAction.onClick();
-      this.hide(options.primaryAction.persistDismissalAfterClick !== false);
-    });
-
-    
     const container = this.containerEl;
     window.requestAnimationFrame(() => {
       if (this.containerEl === container && container?.isConnected) {
@@ -253,7 +186,6 @@ export class CustomUpdateToast {
 
     this.dismissed = true;
 
-    
     if (persistDismissal && this.onDismissCallback) {
       try {
         const result = this.onDismissCallback();
@@ -268,15 +200,12 @@ export class CustomUpdateToast {
     }
     this.onDismissCallback = null;
 
-    
     this.containerEl.classList.remove('journalit-update-toast--visible');
 
-    
     if (this.hideTimeoutId !== null) {
       window.clearTimeout(this.hideTimeoutId);
     }
 
-    
     this.hideTimeoutId = window.setTimeout(() => {
       if (this.containerEl) {
         removeBottomLeftNotification(this.containerEl);
@@ -286,15 +215,12 @@ export class CustomUpdateToast {
     }, 300);
   }
 
-  
   cleanup(): void {
-    
     if (this.hideTimeoutId !== null) {
       window.clearTimeout(this.hideTimeoutId);
       this.hideTimeoutId = null;
     }
 
-    
     if (this.containerEl) {
       removeBottomLeftNotification(this.containerEl);
       this.containerEl = null;

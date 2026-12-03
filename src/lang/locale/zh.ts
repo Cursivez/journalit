@@ -14,7 +14,7 @@ const zh: Lang = {
     '即使开启隐私模式，数值也不会隐藏。盈亏为金额而非 R 值；图片仅包含路径。',
   'tradelog.export.mobile': '在移动设备上，文件保存在仓库根目录。',
   'tradelog.export.saved': '已将导出文件保存到仓库：{filename}',
-  'tradelog.export.failed': '无法导出交易，请重试。',
+  'tradelog.export.failed': '无法导出交易。',
   'tradelog.export.empty': '没有可导出的匹配交易或可见数据列。',
   'tradelog.export.guide':
     '使用“导出”可按可见列及其顺序，将全部匹配交易保存为 CSV、JSON 或 Markdown。即使开启隐私模式，文件也包含未隐藏的数据。',
@@ -30,6 +30,11 @@ const zh: Lang = {
   'trade-import.recovery.bybit-header.message':
     '所选表头与 Bybit 成交历史不匹配。请检查表头行，或导出包含成交价格和数量的交易记录，而非只有委托价格的记录。如需映射其他格式，请明确选择 {manualSource}。',
   'update.installed.title': '新增内容',
+  'settings.general.announcements': '显示公告',
+  'settings.general.announcements-desc':
+    '偶尔以小卡片显示 Journalit 的消息，例如促销和新功能。关闭后，Journalit 不会下载公告。',
+  'announcements.card.aria-label': 'Journalit 公告',
+  'announcements.card.hide': '隐藏此公告',
   'settings.general.available-update-notifications': '显示更新提醒',
   'settings.general.available-update-notifications-desc':
     '每天检查新版本并显示更新提醒。关闭后仅在更新完成后显示版本亮点。',
@@ -63,18 +68,9 @@ const zh: Lang = {
   'account.prop-challenge.rule.comparison': '比较',
   'templateEditor.widget.session-log.hide-empty-outside':
     '会话之外的日志为空时隐藏',
-  'templateEditor.widget.key-levels.groups': '分组',
-  'templateEditor.widget.key-levels.add-group': '添加分组',
-  'templateEditor.widget.key-levels.group-placeholder': '分组名称，例如 NQ',
-  'templateEditor.widget.key-levels.group-name': '分组名称',
-  'templateEditor.widget.key-levels.remove-group': '删除分组',
   'templateEditor.widget.key-levels.inherited': '周度和月度价位',
   'templateEditor.widget.key-levels.inherited-show': '显示',
   'templateEditor.widget.key-levels.inherited-hide': '隐藏',
-  'templateEditor.widget.key-levels.inherits-from': '继承自',
-  'templateEditor.widget.key-levels.inherits-weekly': '周度：{groups}',
-  'templateEditor.widget.key-levels.inherits-monthly': '月度：{groups}',
-  'templateEditor.widget.key-levels.no-widget': '没有关键价位组件',
   'account.profiles.correction-title': '目录勘误',
   'account.profiles.correction-source': '规则来源',
   'account.profiles.correction-period': '受影响的历史',
@@ -165,6 +161,34 @@ const zh: Lang = {
   'widget.maeScatter.name': 'MAE 与已实现盈亏',
   'widget.maeScatter.description': '每笔交易最大浮亏与最终 P&L 对比',
   'widget.maeScatter.empty': '没有具备此单位有效 MAE 的已平仓交易。',
+  'widget.mfeBars.name': '未兑现的 MFE',
+  'widget.mfeBars.description': '每笔交易最佳浮盈保留了多少',
+  'widget.mfeBars.empty': '带 MFE 的交易还不够多',
+  'widget.idealExitBars.name': '未兑现的理想出场',
+  'widget.idealExitBars.description': '每笔交易的理想出场保留了多少',
+  'widget.idealExitBars.empty': '带理想出场的交易还不够多',
+  'widget.leftOnTable.realized': '已实现',
+  'widget.leftOnTable.left': '未兑现',
+  'widget.leftOnTable.reference.mfe': 'MFE {amount}',
+  'widget.leftOnTable.reference.ideal': '理想出场 {amount}',
+  'widget.leftOnTable.loss.mfe': '曾盈利，亏损平仓',
+  'widget.leftOnTable.loss.ideal': '理想出场本可盈利，亏损平仓',
+  'widget.leftOnTable.beat': '超出 {amount}',
+  'widget.leftOnTable.kept': '保留 {percent}，错失 {amount}',
+  'widget.setupExitBars.name': '各策略未兑现利润',
+  'widget.setupExitBars.description':
+    '各策略的未兑现利润，以及过早出场的频率。',
+  'widget.setupExitBars.empty': '需要 {count} 笔带策略且有 MFE 的交易',
+  'widget.setupExits.left': '未兑现 {amount}',
+  'widget.setupExits.mfe': 'MFE',
+  'widget.setupExits.ideal': '理想出场',
+  'widget.setupExits.shown': '显示 {shown}/{total} 个策略',
+  'widget.setupExits.trades': '交易数：{count}',
+  'widget.setupExits.ideal-coverage': '{total} 笔交易中 {count} 笔有理想出场',
+  'widget.setupExits.early': '过早出场 {percent}（{early}/{total}）',
+  'widget.setupExits.no-ideal': '无理想出场数据',
+  'widget.setupExits.no-mfe': '无 MFE 数据',
+  'widget.setupExits.kept': '获得了 MFE 的 {percent}',
 
   'trade-sync.tradovate.status.connecting': '正在连接',
   'trade-sync.tradovate.status.setup-required': '需要设置账户',
@@ -411,7 +435,10 @@ const zh: Lang = {
   
   'template.builder.select-template': '选择要编辑的布局',
   'template.builder.loading': '正在加载布局构建器...',
-  'template.builder.create-from-sidebar': '或从侧边栏创建一个新布局',
+  'template.builder.empty-subtitle':
+    '在下方选择一个布局，或从旁边的菜单新建一个。',
+  'builder.picker.placeholder': '选择布局',
+  'builder.picker.actions': '布局操作',
   'template.builder.snippet-coming-soon': '片段编辑器即将推出',
 
   'template.preview.empty': '此布局中没有组件',
@@ -422,6 +449,7 @@ const zh: Lang = {
     'Markdown 区域({id})- 在此书写',
   'template.preview.widget.game-performance-desc': '心理/技术评分分布',
   'template.preview.widget.unknown-desc': '未知组件类型',
+  'template.preview.widget.unpicked-desc': '选择一个组件即可在此查看',
 
   
   'template.section.forecast': '预测',
@@ -487,12 +515,12 @@ const zh: Lang = {
   
   
   'form.import-shortcut.open': '打开交易导入',
-  'form.manual-import-nudge.title.one': '提示：你已手动添加 {count} 笔交易',
-  'form.manual-import-nudge.title.few': '提示：你已手动添加 {count} 笔交易',
-  'form.manual-import-nudge.title.many': '提示：你已手动添加 {count} 笔交易',
-  'form.manual-import-nudge.title.other': '提示：你已手动添加 {count} 笔交易',
+  'form.manual-import-nudge.title.one': '你已手动输入 {count} 笔交易',
+  'form.manual-import-nudge.title.few': '你已手动输入 {count} 笔交易',
+  'form.manual-import-nudge.title.many': '你已手动输入 {count} 笔交易',
+  'form.manual-import-nudge.title.other': '你已手动输入 {count} 笔交易',
   'form.manual-import-nudge.body':
-    '交易导入可以批量导入你的券商或表格历史记录，无需逐笔录入。',
+    '改为从券商或表格导入。决定之前，可免费预览你的交易。',
   'form.manual-import-nudge.cta': '预览我的交易',
   'form.manual-import-nudge.dismiss': '暂不',
   'form.layout.customize': '自定义表单',
@@ -537,6 +565,9 @@ const zh: Lang = {
   'form.layout.item.exchange-desc': '股票和加密货币交易的交易所字段。',
   'form.layout.item.direct-pnl-toggle-desc':
     '将单笔交易切换为直接输入总盈亏，而不是填写出场价格。',
+  'form.layout.item.trade-status': '持仓/平仓状态',
+  'form.layout.item.trade-status-desc':
+    '将按结果录入的交易标记为仍在持仓。隐藏时，交易保存为已平仓。',
   'form.layout.manual-fx-rate': '覆盖汇率',
   'form.layout.result-r': 'R 结果',
   'form.layout.mae-mfe-entry': 'MAE / MFE 录入方式',
@@ -577,11 +608,26 @@ const zh: Lang = {
   'trade.validation.take-profit-size-positive': '止盈数量必须大于 0。',
   'trade.validation.take-profit-total-size-range':
     '止盈数量总和不能超过仓位大小。',
+  'form.risk.unit': '风险金额单位',
+  'form.risk.amount-percent': '风险金额（百分比）',
+  'form.risk.based-on': '风险计算依据',
+  'form.risk.choose-account-balance': '选择账户余额',
+  'form.risk.choose-balance': '请选择一个余额来计算风险。',
+  'form.risk.select-account': '请选择账户来计算风险。',
+  'form.risk.loading-balances': '正在加载账户余额…',
+  'form.risk.balance-unavailable': '此账户没有可用于计算风险的正余额。',
+  'form.risk.currency-mismatch': '请使用与交易币种相同的账户余额。',
+  'form.risk.invalid-amount': '请输入能得出有效风险金额的百分比。',
+  'form.risk.one-risk-amount': '每笔交易仅使用一个风险金额。',
+  'form.risk.account-balance': '账户余额：{balance}',
   'form.field.risk-amount': '风险金额',
   'form.field.profit-loss': '盈亏',
   'form.field.total-pnl': '交易盈亏',
   'form.field.total-pnl-r': '交易盈亏 (R)',
   'form.field.direct-pnl-r-placeholder': '例如 2 或 -1',
+  'form.field.trade-status': '状态',
+  'form.field.trade-status.closed': '已平仓',
+  'form.field.trade-status.open': '持仓中',
   'form.field.mae-placeholder-r': '最大回撤 (R)',
   'form.field.mfe-placeholder-r': '最大盈利 (R)',
   'form.r-entry.one-r': '1R 相当于 {amount}',
@@ -926,46 +972,45 @@ const zh: Lang = {
   
   
   'notice.error.open-journalit': '无法打开Journalit。请尝试重新加载Obsidian。',
-  'notice.error.open-drc': '无法打开DRC:{error}',
-  'notice.error.open-trade-log': '无法打开交易日志：{error}',
-  'notice.error.open-csv-import': '无法打开 Trade Import：{error}',
-  'notice.error.open-weekly-review': '无法打开周度回顾:{error}',
-  'notice.error.open-monthly-review': '无法打开月度回顾:{error}',
-  'notice.error.open-quarterly-review': '无法打开季度回顾:{error}',
-  'notice.error.open-yearly-review': '无法打开年度回顾:{error}',
+  'notice.error.open-drc': '无法打开DRC。',
+  'notice.error.open-trade-log': '无法打开交易日志。',
+  'notice.error.open-csv-import': '无法打开 Trade Import。',
+  'notice.error.open-weekly-review': '无法打开周度回顾。',
+  'notice.error.open-monthly-review': '无法打开月度回顾。',
+  'notice.error.open-quarterly-review': '无法打开季度回顾。',
+  'notice.error.open-yearly-review': '无法打开年度回顾。',
 
-  'notice.error.open-release-notes': '无法打开更新日志:{error}',
   'notice.guide.replay-unavailable': '指南系统尚未就绪，请稍后重试。',
   'notice.guide.no-active-view':
     '请先打开支持的 Journalit 视图，再运行此命令。',
   'notice.guide.no-guide-for-view': '当前视图尚未注册指南（{viewType}）。',
   'notice.guide.unavailable-in-current-state':
     '当前视图的指南在此状态下不可用。',
-  'notice.guide.replay-failed': '无法启动该指南，请重试。',
+  'notice.guide.replay-failed': '无法启动该指南。',
   'notice.guide.replay-started': '已为当前视图重新启动指南。',
-  'notice.error.open-layout-builder': '无法打开布局编辑器：{error}',
-  'notice.error.switch-template': '切换布局失败：{error}',
+  'notice.error.open-layout-builder': '无法打开布局编辑器。',
+  'notice.error.switch-template': '切换布局失败。',
   'notice.error.no-template-support': '此笔记类型不支持布局。',
   'notice.error.no-templates': '此笔记类型没有可用布局。',
   'notice.error.asset-type-required': '添加交易品种时需要选择资产类型',
   'notice.error.column-required': '至少需要保留一个可见列',
-  'notice.error.save-settings': '保存设置时出错:{error}',
+  'notice.error.save-settings': '保存设置时出错。',
   'notice.error.sign-in-vault': '请登录以注册你的保管库。',
   'notice.error.sign-in-sync': '请登录以使用自动同步功能。',
   'notice.error.restore-auth': '无法恢复认证。请在 设置 → 认证 重新登录。',
-  'notice.error.export-settings': '导出设置失败。请查看控制台了解详情。',
-  'notice.error.import-settings': '导入设置失败:{error}',
-  'notice.error.reset-settings': '重置设置失败。请查看控制台了解详情。',
+  'notice.error.export-settings': '导出设置失败。',
+  'notice.error.import-settings': '导入设置失败。',
+  'notice.error.reset-settings': '重置设置失败。',
 
-  'notice.error.mark-reviewed': '标记交易为已审阅时出错:{error}',
-  'notice.error.add-setups': '添加策略时出错:{error}',
-  'notice.error.add-tags': '添加标签出错：{error}',
-  'notice.error.add-mistakes': '添加失误时出错:{error}',
-  'notice.error.duplicate-trades': '复制交易时出错:{error}',
-  'notice.error.delete-trades': '删除交易时出错:{error}',
+  'notice.error.mark-reviewed': '标记交易为已审阅时出错。',
+  'notice.error.add-setups': '添加策略时出错。',
+  'notice.error.add-tags': '添加标签出错。',
+  'notice.error.add-mistakes': '添加失误时出错。',
+  'notice.error.duplicate-trades': '复制交易时出错。',
+  'notice.error.delete-trades': '删除交易时出错。',
   'notice.error.cannot-delete-builtin': '无法删除内置布局',
   'notice.error.duplicate-to-customize': '请复制此布局以进行自定义',
-  'notice.error.sign-out': '无法退出登录。请再试一次。',
+  'notice.error.sign-out': '无法退出登录。',
   'notice.error.open-upgrade-modal': '请求了高级功能,但升级对话框无法加载。',
 
   
@@ -1218,15 +1263,14 @@ const zh: Lang = {
   
   
   
-  'tradelog.settings.modal.unsaved-changes.body1':
-    '你在列设置中有未保存的更改。',
+  'tradelog.settings.modal.unsaved-changes.body1': '你有未保存的更改。',
   'tradelog.settings.modal.unsaved-changes.body2': '确定要关闭而不保存吗?',
-  'tradelog.settings.active-columns': '已激活列',
-  'tradelog.settings.available-columns': '可用列',
-  'tradelog.settings.active-desc': '拖拽可重新排序。点击 X 可移除。',
-  'tradelog.settings.available-desc': '点击列可添加到表格。',
-  'tradelog.settings.no-active': '暂无激活列。请从可用标签页添加列。',
-  'tradelog.settings.all-active': '所有列均已激活。',
+  'tradelog.settings.tab-active': '已启用',
+  'tradelog.settings.tab-hidden': '已隐藏',
+  'tradelog.settings.active-desc': '拖拽可重新排序。点击眼睛图标可隐藏。',
+  'tradelog.settings.available-desc': '点击即可在表格中显示。',
+  'tradelog.settings.no-active': '暂无启用项。请从已隐藏标签页中显示。',
+  'tradelog.settings.all-active': '没有隐藏项。',
   'tradelog.settings.expanded-view': '展开视图',
   'tradelog.settings.expanded-view-desc': '将标签、策略和失误显示为标签样式',
   'tradelog.settings.expanded-view-aria': '切换展开视图模式',
@@ -1591,7 +1635,6 @@ const zh: Lang = {
   
   
   
-  'shared.collapsible.active-filters': '已激活 {count} 个筛选',
   'shared.filter.disabled-preview': '预览中已禁用筛选',
   'shared.filter.open': '打开筛选',
   'shared.filter.active-count': '已激活 {count} 个筛选',
@@ -1628,7 +1671,11 @@ const zh: Lang = {
   'view.economic-calendar.retry': '重试',
   'view.economic-calendar.select-all': '全选',
   'view.economic-calendar.select-aria': '选择 {event}',
-  'view.economic-calendar.impact-aria': '影响：{impact}',
+  'view.economic-calendar.impact-change-aria': '{impact}影响。点击更改。',
+  'view.economic-calendar.impact-changed-aria':
+    '{impact}影响，由你设置（日历：{calendarImpact}）。点击更改。',
+  'view.economic-calendar.impact-calendar-default': '日历默认',
+  'view.economic-calendar.impact-save-failed': '无法保存影响级别。',
   'view.economic-calendar.all-day': '全天',
   'view.economic-calendar.holiday-aria': '假期',
   'view.economic-calendar.forecast': '预测',
@@ -1643,6 +1690,9 @@ const zh: Lang = {
   'economicCalendar.guide.main.filters.title': '这些筛选条件只影响当前日历',
   'economicCalendar.guide.main.filters.description':
     '货币和影响级别筛选只会缩小这里显示和可选的事件范围，不会更改自动导入规则。',
+  'economicCalendar.guide.impact.title': '设置你自己的影响级别',
+  'economicCalendar.guide.impact.description':
+    '点击事件的影响圆点即可更改。Journalit 会在该事件今后的每次发布中记住它。',
   'economicCalendar.guide.main.settings.title': '在设置中配置自动导入',
   'economicCalendar.guide.main.settings.description':
     '使用此按钮选择货币、影响级别和假期，然后启用自动导入。Journalit 会将本周事件同步到每周复盘并刷新已导入的数据，同时不会重新添加你主动删除的事件。',
@@ -1674,6 +1724,13 @@ const zh: Lang = {
   'settings.economic-calendar.include-holidays': '包含假期',
   'settings.economic-calendar.include-holidays-desc':
     '将银行假期和央行会议纪要作为全天条目导入。',
+  'settings.economic-calendar.impact-overrides': '你的影响级别',
+  'settings.economic-calendar.impact-overrides-desc':
+    '你在日历中更改过影响级别的事件。重置后将重新使用日历的影响级别。',
+  'settings.economic-calendar.impact-overrides-reset-all': '全部重置',
+  'settings.economic-calendar.impact-overrides-reset': '重置',
+  'settings.economic-calendar.impact-overrides-reset-aria':
+    '重置 {event} 的影响级别',
   'settings.economic-calendar.open-view': '打开财经日历',
   'settings.economic-calendar.open-view-desc': '查看本周并手动导入事件。',
   'settings.economic-calendar.pro-required': '财经日历需要 PRO 订阅。',
@@ -1837,6 +1894,7 @@ const zh: Lang = {
   'templateEditor.built-in-notice':
     '内置布局无法编辑。请复制此布局或新建一个布局进行自定义。',
   'templateEditor.unsaved-changes': '未保存的更改',
+  'templateEditor.split.resize': '调整编辑器和预览的大小',
   'templateEditor.field.template-name': '布局名称',
   'templateEditor.field.widgets': '组件({count})',
   'templateEditor.button.add-widget': '+ 添加组件',
@@ -1851,8 +1909,8 @@ const zh: Lang = {
   'templateEditor.widget.page-size': '页面大小:',
   'templateEditor.widget.show-rating-column': '显示评分列',
   'image.uploader.too-many-files': '一次最多再添加 {count} 个文件。',
-  'template.transformation.changed-in-editor':
-    '为保护未保存的编辑，请在所有窗格中将此笔记切换到阅读视图，然后重试。',
+  'template.transformation.editor-busy':
+    '此笔记仍在编辑中，因此未更改布局。请重试。',
   'templateEditor.widget.option.max-images': '最多图片数',
   'templateEditor.widget.option.no-limit': '不限',
   'templateEditor.widget.option.layout': '布局',
@@ -2012,7 +2070,6 @@ const zh: Lang = {
     '请在上方检查并整合,或在不需要时删除。',
 
   
-  'template.editor.loading': '正在加载布局...',
   'template.editor.built-in': '内置',
   'template.editor.unsaved-changes': '未保存的更改',
 
@@ -2075,12 +2132,12 @@ const zh: Lang = {
   'notice.trade-updated': '{type}已更新:{path}',
   'notice.trade-created': '{type}已创建:{path}',
   'notice.new-trade-created': '新交易已创建:{instrument} {direction}',
-  'notice.error.trade-update-failed': '更新{type}失败:{error}',
-  'notice.error.trade-create-failed': '创建{type}失败:{error}',
+  'notice.error.trade-update-failed': '更新{type}失败。',
+  'notice.error.trade-create-failed': '创建{type}失败。',
   'notice.template-applied': '已应用布局:{name}',
 
   'notice.csv-template-deleted': '模板"{name}"已删除',
-  'notice.csv-template-delete-failed': '删除模板失败:{error}',
+  'notice.csv-template-delete-failed': '删除模板失败。',
   'notice.csv-template-imported': '模板"{name}"导入成功',
   'notice.csv-missing-fields': '生成预览前，请映射所有必填字段。',
   'notice.trades-duplicated.one': '已复制{count}笔交易',
@@ -2096,10 +2153,9 @@ const zh: Lang = {
   'notice.mark-reviewed.many': '已将{count}笔交易标记为已复盘',
   'notice.mark-reviewed.other': '已将{count}笔交易标记为已复盘',
 
-  'notice.error.open-account-dashboard': '打开账户失败：{error}',
-  'notice.error.open-trade-form-edit': '打开交易表单编辑模式失败:{error}',
-  'notice.error.open-onboarding': '打开新手引导失败。请检查控制台了解详情。',
-  'notice.error.switch-template-generic': '切换布局失败',
+  'notice.error.open-account-dashboard': '打开账户失败。',
+  'notice.error.open-trade-form-edit': '打开交易表单编辑模式失败。',
+  'notice.error.open-onboarding': '打开新手引导失败。',
 
   'notice.error.cannot-change-folder-during-sync':
     '同步进行中无法更改文件夹路径。请等待同步完成。',
@@ -2145,7 +2201,7 @@ const zh: Lang = {
     '此字段名与现有字段冲突。请选择其他名称。',
   'error.settings.invalid-field-name':
     '字段名无效。字段名只能包含字母、数字和下划线。',
-  'error.settings.save-failed': '无法保存你的更改。请检查你的设置后重试。',
+  'error.settings.save-failed': '无法保存你的更改。',
   'error.settings.load-failed':
     '无法加载自定义字段设置。你的自定义字段可能无法正确显示。',
   'error.settings.import-failed': '无法导入字段设置。请检查文件格式后重试。',
@@ -2161,7 +2217,7 @@ const zh: Lang = {
   'error.options.remove-failed': '无法移除选项。请重试。',
   'error.options.no-options-reset': '无选项可重置。该类别已为空。',
   'error.options.reset-failed': '无法重置选项。请重试。',
-  'error.options.save-failed': '无法保存选项更改。请检查你的设置后重试。',
+  'error.options.save-failed': '无法保存选项更改。',
   'error.options.generic': '管理选项时出错。请重试。',
   'error.clipboard.permission-denied':
     '剪贴板访问被拒绝。请在浏览器中允许剪贴板权限以使用粘贴功能。',
@@ -2272,23 +2328,22 @@ const zh: Lang = {
   'account.settings.notice.type-exists': '账户类型"{name}"已存在',
   'account.settings.notice.reserved-name': '"{name}"是保留的账户类型名称',
   'account.settings.notice.type-added': '账户类型"{name}"添加成功',
-  'account.settings.notice.add-error': '添加账户类型时出错:{error}',
+  'account.settings.notice.add-error': '添加账户类型时出错。',
   'account.settings.notice.cannot-delete-archived':
     '无法删除"已归档"账户类型 - 该类型用于归档账户',
   'account.settings.notice.analyze-error': '分析账户类型使用情况时出错',
   'account.settings.notice.cannot-delete-has-accounts':
     '无法删除"{name}" - 该类型有{count}个关联账户。迁移功能即将推出。',
   'account.settings.notice.saved': '账户仪表盘设置保存成功',
-  'account.settings.notice.save-error': '保存设置时出错:{error}',
+  'account.settings.notice.save-error': '保存设置时出错。',
   'account.settings.notice.migration-target-required':
     '请选择目标账户类型进行重新分配',
-  'account.settings.notice.migration-failed': '迁移失败:{error}',
+  'account.settings.notice.migration-failed': '迁移失败。',
   'account.settings.notice.type-deleted': '账户类型"{name}"删除成功',
   'account.settings.notice.type-deleted-with-cleanup':
     '账户类型"{name}"删除成功(已清理:{actions})',
-  'account.settings.notice.migration-error': '迁移过程中出错:{error}',
-  'account.settings.notice.delete-error': '删除账户类型时出错:{error}',
-  'account.settings.notice.operation-failed': '{operation}失败:{error}',
+  'account.settings.notice.migration-error': '迁移过程中出错。',
+  'account.settings.notice.delete-error': '删除账户类型时出错。',
   'account.settings.notice.migration-no-targets':
     '无法迁移账户 - 没有其他可用的账户类型。请先创建新的账户类型。',
   'account.settings.notice.type-deleted-migrated':
@@ -2584,9 +2639,9 @@ const zh: Lang = {
   'account.edit.error.invalid-live-balance': '实时余额无效',
   'account.edit.error.drawdown-required': '回撤金额必须大于0',
   'account.edit.error.future-date': '创建日期不能是未来日期',
-  'account.edit.error.update-failed': '更新账户失败:{error}',
+  'account.edit.error.update-failed': '更新账户失败。',
   'account.edit.error.service-unavailable': '账户服务不可用',
-  'account.edit.error.delete-failed': '删除账户失败:{error}',
+  'account.edit.error.delete-failed': '删除账户失败。',
   'account.edit.success.updated': '账户"{name}"更新成功',
   'account.edit.success.updated-with-references':
     '账户已从"{oldName}"更新为"{newName}",所有笔记引用已同步更新',
@@ -2617,7 +2672,7 @@ const zh: Lang = {
   'account.add-event.error.date-required': '日期为必填项',
   'account.add-event.error.invalid-date': '日期格式无效',
   'account.add-event.error.future-date': '交易记录日期不能是未来日期',
-  'account.add-event.error.failed': '添加交易记录时出错:{error}',
+  'account.add-event.error.failed': '添加交易记录时出错。',
   'account.add-event.confirm.title': '确认交易记录',
   'account.add-event.confirm.message':
     '确定要在{date}向账户"{account}"添加{type} {amount}吗?',
@@ -2640,8 +2695,8 @@ const zh: Lang = {
   'account.edit-event.button.deleting': '删除中...',
   'account.edit-event.success.update': '{type}更新成功',
   'account.edit-event.success.delete': '{type}删除成功',
-  'account.edit-event.error.update': '更新交易记录时出错:{error}',
-  'account.edit-event.error.delete': '删除交易记录时出错:{error}',
+  'account.edit-event.error.update': '更新交易记录时出错。',
+  'account.edit-event.error.delete': '删除交易记录时出错。',
   'account.edit-event.delete-confirm.title': '删除{type}',
   'account.edit-event.delete-confirm.message':
     '确定要删除{date}的这笔{type}({amount})吗?',
@@ -2682,7 +2737,7 @@ const zh: Lang = {
   'account.header.warning.fix-date': '修复日期',
   'account.header.notice.date-updated': '账户创建日期已更新为{date}',
   'account.header.notice.update-failed-log': '更新账户创建日期失败:',
-  'account.header.notice.update-failed': '更新日期失败:{error}',
+  'account.header.notice.update-failed': '更新日期失败。',
 
   
   'account.link-modal.title': '检测到新交易账户',
@@ -2867,10 +2922,6 @@ const zh: Lang = {
   'account-dashboard.guide.empty.create.title': '在这里创建你的第一个账户',
   'account-dashboard.guide.empty.create.description':
     '点击此按钮，创建你希望 Journalit 跟踪的第一个账户。',
-  'account-dashboard.guide.empty.after-create.title':
-    '保存后，Journalit 会打开账户页面',
-  'account-dashboard.guide.empty.after-create.description':
-    '填写账户基本信息并保存。下一个引导会在该账户的账户页面继续。',
   'account-dashboard.guide.main.intro.title': '这些是你的账户',
   'account-dashboard.guide.main.intro.description':
     '在这里集中比较所有账户。自营挑战仍在同一账户分组中，每张卡片上直接显示其阶段和规则进度。',
@@ -3016,7 +3067,8 @@ const zh: Lang = {
   'share.motion.verified': '已验证',
   'share.motion.self-reported': '自行申报',
   'share.motion.imported': '从文件导入',
-  'share.motion.demo': '模拟',
+  'share.motion.sim': '模拟',
+  'share.motion.prop-firm': '自营交易公司',
   'share.motion.live': '实盘',
   'share.motion.length': '时长',
   'share.motion.length-auto': '与背景一致',
@@ -3053,6 +3105,85 @@ const zh: Lang = {
   'settings.general.hide-dollar-amounts-in-shares': '在分享图片中隐藏美元金额',
   'settings.general.hide-dollar-amounts-in-shares-desc':
     '开启 R 倍数时，交易截图和复盘卡片会省略以美元计的风险、费用、佣金和 MAE/MFE。',
+  'settings.general.verified-share-marks': '验证分享的交易',
+  'settings.general.verified-share-marks-desc':
+    '在经纪商同步交易的图片上添加二维码。扫码会打开 journalit.co 上的页面，任何人都可以将该交易与经纪商记录核对。需要 Journalit Pro。',
+  'settings.general.public-alias': '公开别名',
+  'settings.general.public-alias-desc': '你分享的交易和模板上的 @ 名称。',
+  'settings.general.public-alias-hint': '3–30 个字符：字母、数字、_ 和 .',
+  'settings.general.public-alias-signed-out': '登录后即可设置别名。',
+  'settings.general.verified-links': '已验证链接',
+  'settings.general.verified-links-desc':
+    '你分享的图片中的链接。撤销即可撤回。',
+  'settings.general.verified-links-empty': '还没有已验证链接。',
+  'settings.general.verified-links-error': '无法加载你的已验证链接。',
+  'settings.general.verified-links-signed-out': '登录后查看你的已验证链接。',
+  'settings.general.verified-links-retry': '重试',
+  'settings.general.verified-links-open': '打开',
+  'settings.general.verified-links-revoke': '撤销',
+  'settings.general.verified-links-confirm': '确认',
+  'settings.general.verified-links-revoked': '已撤销',
+  'settings.general.verified-links-more': '显示更早的',
+  'settings.general.verified-links-amount-hidden': '金额已隐藏',
+  'settings.general.verified-links-revoke-failed': '无法撤销该链接，请重试。',
+  'share.verified.qr': '验证二维码',
+  'share.verified.qr-hint':
+    '打开 journalit.co 上的页面，按经纪商记录显示这笔交易。',
+  'share.verified.qr-hint-note':
+    '打开 journalit.co 上按经纪商记录显示此交易的页面。经纪商记录无法确认的数值（如 R、风险、费用和账户）将不显示。',
+  'share.verified.qr-unavailable':
+    'Journalit 暂时无法确认这些数值，因此图片不含二维码。',
+  'share.verified.show-alias': '显示我的别名',
+  'share.verified.alias-loading': '正在检查你的别名',
+  'share.verified.alias-unavailable': '无法检查你的别名。请在联网后重试。',
+  'share.verified.alias-missing':
+    '添加别名即可显示分享者。你的邮箱永远不会显示。',
+  'share.verified.alias-shown': '显示为 {alias}',
+  'share.verified.alias-set': '设置别名',
+  'share.verified.alias-change': '更改别名',
+  'share.verified.alias-save': '保存别名',
+  'share.verified.alias-error-length': '请使用 3 到 30 个字符。',
+  'share.verified.alias-error-characters':
+    '请使用英文字母、数字、下划线和点。点不能位于开头或结尾，也不能与另一个点相邻。',
+  'share.verified.alias-error-reserved':
+    '该别名已被保留。请选择不涉及 Journalit、验证或工作人员的别名。',
+  'share.verified.alias-error-taken': '已有人使用该别名或与其过于相似的别名。',
+  'share.verified.alias-error-failed': '无法保存你的别名。请重试。',
+  'share.verified.review.partial': '已验证 {verified}/{total}',
+  'share.verified.review.firms.one': '{count} 家自营公司',
+  'share.verified.review.firms.few': '{count} 家自营公司',
+  'share.verified.review.firms.many': '{count} 家自营公司',
+  'share.verified.review.firms.other': '{count} 家自营公司',
+  'share.verified.review.accounts.one': '{count} 个账户',
+  'share.verified.review.accounts.few': '{count} 个账户',
+  'share.verified.review.accounts.many': '{count} 个账户',
+  'share.verified.review.accounts.other': '{count} 个账户',
+  'share.verified.review.trades.one': '{count} 笔交易',
+  'share.verified.review.trades.few': '{count} 笔交易',
+  'share.verified.review.trades.many': '{count} 笔交易',
+  'share.verified.review.trades.other': '{count} 笔交易',
+  'share.verified.review.account-unnamed': '经纪商账户',
+  'share.verified.review.qr-hint':
+    '打开 journalit.co 上的页面，按经纪商记录统计本期与经纪商同步的交易。复盘的笔记和组件不经过验证。',
+  'share.verified.review.qr-none':
+    '本期没有经纪商同步交易，因此图片不带二维码。',
+  'share.verified.review.qr-not-started':
+    '本期尚未开始，没有可验证的交易，因此图片不带二维码。',
+  'share.verified.review.qr-invalid-period':
+    'Journalit 无法核对此复盘的日期，因此图片不带二维码。',
+  'share.verified.review.qr-differs':
+    '此期间的经纪商记录与此库中的交易不一致，因此图片不带二维码。',
+  'share.verified.review.qr-missing-trades':
+    '此复盘遗漏了此期间经纪商记录中的 {trades}，因此图片不带二维码。',
+  'share.verified.review.qr-extra-trades':
+    '此期间的经纪商记录不包含此复盘中计入的 {trades}，因此图片不带二维码。',
+  'settings.general.verified-links-review-day': '每日复盘',
+  'settings.general.verified-links-review-week': '每周复盘',
+  'settings.general.verified-links-review-month': '每月复盘',
+  'settings.general.verified-links-review-quarter': '季度复盘',
+  'settings.general.verified-links-review-year': '年度复盘',
+  'settings.general.verified-links-review-trades':
+    '已验证 {verified}/{total} 笔交易',
   'share.review.hide-dollar-amounts': '隐藏美元金额',
   'share.review.hide-dollar-amounts-hint': '省略风险、费用和其他美元数值。',
   'share.review.hide-dollar-amounts-needs-r':
@@ -3322,6 +3453,20 @@ const zh: Lang = {
   'home.widget.profit-target-widget.name': '盈利目标',
   'home.widget.profit-target-widget.description': '跟踪各账户的盈利目标进度',
   'home.widget.eval-roi.name': '考核 ROI',
+  'home.widget.mistakes-clean.name': '无失误交易',
+  'home.widget.mistakes-clean.description':
+    '最近 25 笔交易中无失误的占比，以及你最常见的失误',
+  'home.widget.mistakes-clean.title': '无失误交易',
+  'home.widget.mistakes-clean.window': '最近 {count} 笔交易',
+  'home.widget.mistakes-clean.clean': '无失误',
+  'home.widget.mistakes-clean.change': '{change}%',
+  'home.widget.mistakes-clean.most-frequent': '最常见失误：',
+  'home.widget.mistakes-clean.strip-label':
+    '最近 {total} 笔交易中 {clean} 笔无失误，从最早到最新',
+  'home.widget.mistakes-clean.empty-trades': '暂无交易',
+  'home.widget.mistakes-clean.empty-mistakes':
+    '在交易上标记失误即可跟踪无失误交易',
+  'home.widget.mistakes-clean.unable-to-load': '无法加载失误',
   'home.widget.challenge-alerts.name': '挑战提醒',
   'home.widget.challenge-alerts.description':
     '已失败、已通过或可出金的自营账户',
@@ -3717,6 +3862,12 @@ const zh: Lang = {
     '此上级复盘存在，但不是有效的复盘笔记。',
   'widget.review-context-fields.source-empty': '此上级复盘尚未填写可继承的值。',
   'widget.review-context-fields.input-placeholder': '添加{field}',
+  'widget.review-context-fields.expand-all': '展开所有周期',
+  'widget.review-context-fields.collapse-all': '收起周期',
+  'widget.review-context-fields.show-all': '显示全部 {count} 个',
+  'widget.review-context-fields.show-less': '收起',
+  'widget.review-context-fields.show-source': '显示{source}',
+  'widget.review-context-fields.hide-source': '隐藏{source}',
 
   'widget.review.title': '表现复盘',
   'widget.review.mental-game': '心态',
@@ -3750,8 +3901,24 @@ const zh: Lang = {
   'widget.market-bias.neutral': '中性',
   'widget.market-bias.short': '做空',
   'widget.market-bias.row-aria': '{row} 的偏向',
-  'widget.market-bias.save-failed': '无法保存你的偏向。请重试。',
+  'widget.market-bias.save-failed': '无法保存你的偏向。',
   'widget.market-bias.invalid-context': '此小组件仅可用于 DRC 和每周复盘',
+  'widget.trade-plans.name': '交易计划',
+  'widget.trade-plans.description':
+    '计划当天或当周想做的交易，并为每个计划标记结果',
+  'widget.trade-plans.title.day': '交易计划',
+  'widget.trade-plans.title.week': '本周交易计划',
+  'widget.trade-plans.add': '添加计划',
+  'widget.trade-plans.link-trade': '关联交易',
+  'widget.trade-plans.empty.day': '这一天没有计划',
+  'widget.trade-plans.empty.week': '这一周没有计划',
+  'widget.trade-plans.more-setups': '另外 {count} 个：{setups}',
+  'widget.trade-plans.planned-on': '计划于 {day}',
+  'widget.trade-plans.level.entry': '入场 {price}',
+  'widget.trade-plans.level.stop': '止损 {price}',
+  'widget.trade-plans.level.target': '目标 {price}',
+  'widget.trade-plans.open-plan': '打开计划 {name}',
+  'widget.trade-plans.invalid-context': '此小组件仅可用于 DRC 和每周复盘',
   'templateEditor.widget.market-bias.bias-for': '偏向对象',
   'templateEditor.widget.market-bias.bias-for.overall': '一个总体偏向',
   'templateEditor.widget.market-bias.bias-for.tickers': '每个代码',
@@ -3811,7 +3978,7 @@ const zh: Lang = {
   'widget.images.empty': '暂无媒体',
   'widget.images.placeholder': '粘贴媒体 URL 或文件路径...',
   'widget.images.placeholder-add-more': '添加更多媒体...',
-  'widget.images.notice-remove-failed': '无法从此笔记中移除媒体。请重试。',
+  'widget.images.notice-remove-failed': '无法从此笔记中移除媒体。',
 
   
   'widget.mark-reviewed.name': '标记已复盘',
@@ -4046,6 +4213,18 @@ const zh: Lang = {
     '管理是否符合你的计划？',
   'widget.trade-review.image-alt-prefix': '交易复盘图片',
   'widget.trade-review.placeholder.default': '写下你的想法...',
+  'widget.trade-review.step-count': '第 {current} 题，共 {total} 题',
+  'widget.trade-review.step-follow-up': '追问',
+  'widget.trade-review.previous-question': '上一题',
+  'widget.trade-review.next-question': '下一题',
+  'widget.trade-review.done-answering': '完成问题',
+  'widget.trade-review.edit-answer': '编辑回答：{question}',
+  'widget.trade-review.no-answer': '未回答',
+  'widget.trade-review.summary': '总结',
+  'widget.trade-review.finish': '完成',
+  'widget.trade-review.back-to-summary': '返回总结',
+  'widget.trade-review.not-answered-count': '未回答：{count}',
+  'widget.trade-review.all-answered': '全部已回答',
 
   'widget.trade-review.field.entry': '入场',
   'widget.trade-review.field.exit': '出场',
@@ -4273,6 +4452,20 @@ const zh: Lang = {
   'widget.key-levels.importance.medium': '中',
   'widget.key-levels.importance.low': '低',
   'widget.key-levels.no-group': '无分组',
+  'widget.key-levels.groups.add': '分组',
+  'widget.key-levels.groups.new': '新建分组',
+  'widget.key-levels.groups.name': '分组名称',
+  'widget.key-levels.groups.options': '{name} 的选项',
+  'widget.key-levels.groups.rename': '重命名',
+  'widget.key-levels.groups.move-left': '左移',
+  'widget.key-levels.groups.move-right': '右移',
+  'widget.key-levels.groups.delete': '删除分组',
+  'widget.key-levels.groups.delete-title': '删除“{name}”？',
+  'widget.key-levels.groups.delete-message':
+    '该分组在此笔记中的价位（{count}）将被删除。',
+  'widget.key-levels.groups.all': '全部 {count}',
+  'widget.key-levels.groups.name-taken': '已存在名为“{name}”的分组。',
+  'widget.key-levels.groups.changed': '此关键价位组件在笔记中已更改。请重试。',
 
   
   'metric.expectancyGap.name': '期望值差距',
@@ -4361,9 +4554,11 @@ const zh: Lang = {
   'csv.mapper.available-fields.title': '可用交易字段',
   'csv.mapper.available-fields.desc': '按类别组织,包含特定资产字段的说明',
   'csv.mapper.field.symbol': '代码',
-  'csv.mapper.field.direction': '方向(做多/做空)',
+  'csv.mapper.field.direction': '方向(做多/做空、Call/Put)',
   'csv.mapper.field.entry-time': '开仓时间',
   'csv.mapper.field.exit-time': '平仓时间',
+  'csv.mapper.field.entry-date': '入场日期',
+  'csv.mapper.field.exit-date': '出场日期',
   'csv.mapper.field.entry-price': '开仓价格',
   'csv.mapper.field.exit-price': '平仓价格',
   'csv.mapper.field.quantity': '数量',
@@ -4377,6 +4572,10 @@ const zh: Lang = {
   'csv.mapper.help.order-id': '用于汇总部分成交',
   'csv.mapper.help.asset-types': '股票、期权、期货、外汇、加密货币',
   'csv.mapper.help.status': '交易状态:持仓中或已平仓',
+  'csv.mapper.help.entry-date':
+    '当时间位于单独的列时使用的日期列；请将该列映射为入场时间',
+  'csv.mapper.help.exit-date':
+    '出场日期与出场时间分开时使用；未映射时使用入场日期',
   'csv.mapper.category.required': '必填字段',
   'csv.mapper.category.optional-core': '可选核心字段',
   'csv.mapper.category.identifiers': '标识符',
@@ -4435,7 +4634,7 @@ const zh: Lang = {
 
   'csv.results.broker': '券商:{broker}',
 
-  'csv.results.errors-header': '点击查看错误 ({count})',
+  'csv.results.errors-title': '错误',
   'csv.results.discord-note':
     '可选：如需帮助，点击“复制报告”并粘贴到 Discord。',
 
@@ -4469,8 +4668,6 @@ const zh: Lang = {
     '此同步功能未为你的 Pro 账户启用。如果问题仍然存在，请刷新状态或联系支持团队。',
   'trade-sync.trial.title': '自动管理你的交易日志',
   'trade-sync.trial.description': '使用 Journalit Pro，每周最多节省 7 小时。',
-  'trade-sync.trial.benefit.sync': '自动同步交易',
-  'trade-sync.trial.benefit.import': '随时随地导入交易',
   'trade-sync.trial.cta': '开始 14 天免费试用',
   'trade-sync.trial.existing-subscriber': '已经订阅？登录',
   'trade-sync.trial.eligibility': '免费试用仅限新订阅者。',
@@ -4535,7 +4732,7 @@ const zh: Lang = {
   'backend.notice.sync-complete':
     '同步完成:处理 {total} 笔交易(新增 {newFiles},更新 {updated}),共 {accounts} 个账户',
   'backend.notice.sync-complete-no-trades': '同步完成 - 未发现新交易',
-  'backend.notice.sync-failed': '同步失败:{error}',
+  'backend.notice.sync-failed': '同步失败。',
 
   
 
@@ -4561,7 +4758,6 @@ const zh: Lang = {
   'backend.accounts.relink': '重新关联',
   'backend.accounts.relink-success': 'MetaTrader 账户已重新关联',
   'backend.accounts.ignored.title': '已取消关联的账户',
-  'backend.accounts.ignored.count': '已隐藏 {count} 个',
   'backend.accounts.ignored.empty': '没有已取消关联的账户。',
   'backend.accounts.ignored-at': '取消关联时间',
 
@@ -4583,17 +4779,6 @@ const zh: Lang = {
   'backend.section.accounts.title': '账户管理',
 
   
-  'settings.auth.feature.csv-import': 'Trade Import',
-  'settings.auth.feature.ai-mapping': 'AI Trade Import 映射',
-  'settings.auth.feature.trade-sync': '交易同步',
-  'settings.auth.feature.economic-calendar': '财经日历',
-  'settings.auth.feature.basic-tracking': '基础交易追踪',
-
-  'settings.auth.feature.manual-entry': '手动录入交易',
-  'settings.auth.feature.analytics-reviews': '分析与复盘',
-  'settings.auth.feature.ai-tool-calls-free': '每月 100 次 AI 工具调用',
-  'settings.auth.feature.ai-tool-calls-pro': '更多 AI 工具调用',
-  'settings.auth.feature.priority-support': '优先支持',
 
   
   'backend.sync.just-now': '刚刚',
@@ -4734,7 +4919,7 @@ const zh: Lang = {
   'settings.account-linking.error.already-linked': '这些账户已经关联',
   'settings.account-linking.error.service-manager': '服务管理器不可用',
   'settings.account-linking.error.backend-service': '后端服务不可用',
-  'settings.account-linking.error.relink-failed': '账户重新关联失败:{error}',
+  'settings.account-linking.error.relink-failed': '账户重新关联失败。',
 
   
   
@@ -4790,7 +4975,7 @@ const zh: Lang = {
   'settings.general.home-widget-opacity-desc':
     '使用背景图片时的小组件背景：0% 为完全透明，100% 为完全不透明。应用于当前主题；浅色和深色主题的数值分别保存。',
   'settings.general.home-widget-opacity-save-failed':
-    '无法保存小组件不透明度，请重试。',
+    '无法保存小组件不透明度。',
   'settings.general.home-background': '主页背景图片',
   'settings.general.home-background-desc':
     '使用仓库中的图片，或从电脑选择图片并复制到仓库。',
@@ -4818,13 +5003,12 @@ const zh: Lang = {
   'settings.general.update-image-paths-match':
     '所有图片路径已与当前文件夹位置匹配',
   'settings.general.folder-updated': '日志文件夹已更新为"{path}"',
-  'settings.general.folder-update-failed': '更新路径失败:{error}',
+  'settings.general.folder-update-failed': '更新路径失败。',
   'settings.general.update-image-paths-success': '已更新 {count} 个图片路径',
   'settings.general.update-image-paths-no-update': '无需更新图片路径',
   'settings.general.update-image-paths-errors':
     '已更新 {updated} 个路径,{failed} 个错误',
-  'settings.general.update-image-paths-failed':
-    '更新图片路径失败。详情请查看控制台。',
+  'settings.general.update-image-paths-failed': '更新图片路径失败。',
   'settings.general.auto-open-trades': '自动打开新建交易',
   'settings.general.auto-open-trades-desc': '自动打开新创建的交易笔记',
   'settings.general.trade-form': '交易表单',
@@ -4905,7 +5089,7 @@ const zh: Lang = {
   'settings.general.cutoff-time-desc': '新交易日开始的时间(用于隔夜交易时段)',
   'settings.general.break-even-threshold-mode': '保本阈值类型',
   'settings.general.break-even-threshold-mode-desc':
-    '选择保本是由固定盈亏区间决定，还是由每笔交易所属账户当前余额的百分比决定。',
+    '今后平仓的交易会保留此范围。已平仓且未保存范围的交易仍使用这些设置。',
   'settings.general.break-even-mode-fixed': '固定金额区间',
   'settings.general.break-even-mode-percent': '当前账户余额的百分比',
   'settings.general.break-even-percent': '保本百分比',
@@ -4916,7 +5100,19 @@ const zh: Lang = {
   'settings.general.break-even-min-aria': '盈亏平衡范围最小值',
   'settings.general.break-even-max-aria': '盈亏平衡范围最大值',
   'settings.general.default-risk': '默认风险金额',
-  'settings.general.default-risk-desc': '新交易的预填风险金额',
+  'settings.general.default-risk-desc': '以账户币种表示的固定金额。',
+  'settings.general.default-risk-percent-desc':
+    '账户余额的百分比。若交易关联多个账户，请在交易中选择一个余额。',
+  'settings.general.default-risk-percent': '默认风险（百分比）',
+  'settings.general.default-risk-rule': '默认风险规则',
+  'settings.general.default-risk-rule-desc':
+    '适用于新交易。保存时锁定风险金额。',
+  'settings.general.default-risk-fixed': '固定金额',
+  'settings.general.default-risk-percent-option': '余额百分比',
+  'settings.general.default-risk-account-preview': '账户预览',
+  'settings.general.default-risk-account-preview-desc':
+    '用于预览的账户不会保存。',
+  'settings.general.default-risk-choose-account': '选择账户',
   'settings.general.display-r-multiples': '显示R倍数',
   'settings.general.display-r-multiples-desc':
     '将盈亏显示为R倍数(基于初始风险)',
@@ -4964,6 +5160,11 @@ const zh: Lang = {
   'settings.reviews.template-builder': '布局构建器',
   'settings.reviews.template-builder-desc': '创建和自定义笔记布局',
   'settings.reviews.open-builder': '打开布局构建器',
+  'settings.reviews.open-location': '复盘笔记打开位置',
+  'settings.reviews.open-location-desc':
+    '右侧窗格会让当前视图保持在复盘旁边可见。',
+  'settings.reviews.open-location.tab': '新标签页',
+  'settings.reviews.open-location.right-pane': '右侧窗格',
   'settings.general.review-links-new-tab': '在新标签页中打开复盘小组件链接',
   'settings.general.review-links-new-tab-desc':
     '关闭后，链接会替换当前标签页。',
@@ -5258,8 +5459,7 @@ const zh: Lang = {
     '无法保存字段:{error}',
   'settings.customization.custom-fields.error.duplicate-key':
     '已存在使用此前置元数据键的字段',
-  'settings.customization.custom-fields.error.save-failed':
-    '保存字段失败，请重试。',
+  'settings.customization.custom-fields.error.save-failed': '保存字段失败。',
   'settings.customization.custom-fields.notice.import-summary':
     '已导入{totalCount}个字段,其中{validCount}个有效',
   'settings.customization.custom-fields.delete.confirm-message':
@@ -5393,11 +5593,6 @@ const zh: Lang = {
   'upgrade.feature-message':
     '{featureName} 是专业版功能。升级以解锁高级自动化和功能。',
   'upgrade.benefits-title': '专业版功能包括:',
-  'upgrade.benefit.csv': '带 AI 列映射的 Trade Import',
-  'upgrade.benefit.economic-calendar': '自动导入每周事件的经济日历',
-  'upgrade.benefit.trade-sync': '受支持经纪商的 Trade Sync',
-  'upgrade.benefit.multi-account': '多账户支持',
-  'upgrade.benefit.ai-tool-calls': '已连接的 AI 应用每月可进行更多 AI 工具调用',
   'upgrade.prop-profiles.message-firms':
     'Journalit 已备好 {count} 家自营交易公司的规则，可直接预填到你的挑战中。',
   'upgrade.prop-profiles.message-firm':
@@ -5468,6 +5663,10 @@ const zh: Lang = {
   'image.uploader.paste-title': '从剪贴板粘贴媒体(Ctrl+V)',
   'image.uploader.pasting': '粘贴中...',
   'image.uploader.paste': '粘贴',
+  'image.uploader.drop-or': '拖入图片或',
+  'image.uploader.drop-release': '松开以添加',
+  'image.uploader.upload': '上传',
+  'image.uploader.paste-link': '粘贴图片或图表链接',
   'image.uploader.url-placeholder': '粘贴媒体 URL 或文件路径...',
   'image.uploader.url-input-aria': '媒体URL输入框',
   'image.uploader.file-upload-aria': '从文件上传',
@@ -5589,23 +5788,15 @@ const zh: Lang = {
   'combobox.placeholder.creatable': '选择或输入以添加新项...',
   'combobox.aria.remove-item': '移除 {item}',
   'combobox.add-option': '添加"{value}"',
+  'trade-form.instrument.your-symbols': '你的品种',
+  'trade-form.instrument.library': 'Journalit 合约库',
+  'trade-form.instrument.tick-value': '每跳 {value}',
+  'trade-form.instrument.pip-size': '点 {value}',
+  'trade-form.instrument.cfd-broker-size': '合约大小以您的经纪商为准',
 
   
   
   
-
-  
-  
-  
-  'release-notes.title': '更新日志',
-  'release-notes.loading-plugin': '正在加载插件...',
-
-  'release-notes.no-content': '未找到更新日志',
-  'release-notes.current-version': '当前:v{version}',
-  'release-notes.version': '版本 {version}',
-  'release-notes.link.docs': '文档',
-  'release-notes.link.discord': 'Discord',
-  'release-notes.link.github': 'GitHub',
 
   
   
@@ -5679,9 +5870,8 @@ const zh: Lang = {
   'onboarding.activation.waiting.hint': '通常不到一分钟',
   'onboarding.activation.success.title': '登录完成!',
 
-  'onboarding.notice.complete-failed': '无法保存新手引导完成状态。请稍后再试。',
+  'onboarding.notice.complete-failed': '无法保存新手引导完成状态。',
   'onboarding.notice.completed': '你的日志已设置完成。新手引导已完成。',
-  'onboarding.familiarity.kicker': '快速提问',
   'onboarding.familiarity.title': '你以前用过 Obsidian 吗？',
   'onboarding.familiarity.subtitle':
     'Journalit 运行在 Obsidian 内。如果你是新手，我们只展示必要的内容。',
@@ -5690,7 +5880,6 @@ const zh: Lang = {
   'onboarding.familiarity.option.no.label': '没有，我是 Obsidian 新手',
   'onboarding.familiarity.option.no.description':
     '仅一个简短页面，无引导游览。',
-  'onboarding.orientation.kicker': 'Obsidian 新手',
   'onboarding.orientation.title': '需要了解的四件事',
   'onboarding.orientation.subtitle': '了解这些就足以使用 Journalit。',
   'onboarding.orientation.inside.title': 'Journalit 运行在 Obsidian 内',
@@ -5710,10 +5899,9 @@ const zh: Lang = {
   'onboarding.orientation.privacy.body':
     '笔记、截图和复盘都是你自己的文件。只有你导入或同步的交易会经过 Journalit 的服务器。',
   'onboarding.orientation.continue': '明白了',
-  'onboarding.data-source.kicker': '你的交易',
   'onboarding.data-source.title': '你的交易现在在哪里？',
   'onboarding.data-source.subtitle':
-    '你的历史记录是你优势的一部分。带上它，统计数据从第一天起就有意义，而不必等待数月积累新交易。',
+    '带上你的历史记录，统计数据从第一天起就有意义。',
   'onboarding.data-source.option.broker.label': '在我的券商或平台上',
   'onboarding.data-source.option.broker.description':
     '连接它，或导入其导出文件。',
@@ -5725,7 +5913,6 @@ const zh: Lang = {
   'onboarding.data-source.option.sample.label': '还没有，先看看示例',
   'onboarding.data-source.option.sample.description':
     '在添加自己的交易之前，先浏览一个现成的日志。',
-  'onboarding.broker.kicker': '你的券商',
   'onboarding.broker.title': '哪家券商或平台？',
   'onboarding.awaiting.sign-in.action': '登录以继续',
   'onboarding.awaiting.sign-in.body':
@@ -5744,7 +5931,6 @@ const zh: Lang = {
   'onboarding.broker.loading': '正在检查支持的券商...',
   'onboarding.broker.offline':
     '无法加载完整列表。你仍可连接受支持的券商或导入文件。',
-  'onboarding.personalise.kicker': '设置你的日志',
   'onboarding.personalise.title': '几个快速选择',
   'onboarding.personalise.subtitle': '我们会根据你的回答个性化 Journalit。',
   'onboarding.personalise.style.question': '你如何交易？',
@@ -5763,7 +5949,6 @@ const zh: Lang = {
   'onboarding.personalise.asset.crypto': '加密货币',
   'onboarding.personalise.asset.options': '期权',
   'onboarding.personalise.asset.mixed': '混合',
-  'onboarding.first-trade.kicker': '即将完成',
   'onboarding.first-trade.title': '添加你的第一笔交易',
   'onboarding.first-trade.subtitle':
     '你的日志已就绪。记录一笔交易，Journalit 就会开始工作。',
@@ -5777,7 +5962,6 @@ const zh: Lang = {
   'onboarding.preparing-sample.failed.title': '无法创建示例日志',
   'onboarding.preparing-sample.failed.body': '可以重试，或选择其他方式开始。',
   'onboarding.preparing-sample.retry': '重试',
-  'onboarding.sample-exploring.kicker': '示例日志',
   'onboarding.sample-exploring.title': '你正在浏览示例日志',
   'onboarding.sample-exploring.body':
     '慢慢来。退出示例后，我们会从这里继续：个性化你自己的日志并添加第一笔交易。',
@@ -5785,7 +5969,6 @@ const zh: Lang = {
   'onboarding.sample-exploring.failed.title': '无法恢复示例日志',
   'onboarding.sample-exploring.failed.body':
     '退出示例以清除残留内容，然后继续设置你自己的日志。',
-  'onboarding.awaiting.kicker': '等待你的第一批交易',
   'onboarding.awaiting.first-sync.title': '完成券商连接',
   'onboarding.awaiting.first-sync.body':
     '请在设置 > Trade Sync 中完成连接。第一批交易同步后，此设置页面会自动关闭。',
@@ -5801,8 +5984,8 @@ const zh: Lang = {
   'onboarding.awaiting.change-route': '选择其他方式',
   'onboarding.notice.personalise-failed':
     '无法应用你的设置选择。你可以稍后在设置中调整。',
-  'onboarding.notice.trade-sync-open-failed': '无法打开 Trade Sync。请重试。',
-  'onboarding.notice.skip-failed': '无法保存跳过新手引导。请稍后再试。',
+  'onboarding.notice.trade-sync-open-failed': '无法打开 Trade Sync。',
+  'onboarding.notice.skip-failed': '无法保存跳过新手引导。',
 
   
 
@@ -5846,14 +6029,14 @@ const zh: Lang = {
   'navigation.items.nav-session-mode': '会话模式',
   'navigation.items.nav-economic-calendar': '财经日历',
   'navigation.items.nav-position-size': '仓位大小计算器',
-  'notice.error.open-navigation-sidebar': '无法打开导航侧栏。请重试。',
+  'notice.error.open-navigation-sidebar': '无法打开导航侧栏。',
   'navigation.setting.open': '打开导航侧栏',
   'navigation.setting.open.desc':
     '立即显示；如果 Obsidian 侧栏已折叠，则将其展开。',
   'navigation.setting.open.button': '打开侧栏',
   'calendar.setting.open': '打开日历',
   'calendar.setting.open.button': '打开日历',
-  'notice.error.open-calendar-sidebar': '无法打开日历。请重试。',
+  'notice.error.open-calendar-sidebar': '无法打开日历。',
   'navigation.setting.tab-behavior': '导航标签页行为',
   'navigation.setting.tab-behavior.desc':
     '在 Journalit 侧栏中点击时如何打开视图和复盘',
@@ -6032,7 +6215,7 @@ const zh: Lang = {
   'settings.customization.review-fields.field-summary':
     '类型：{type} • 复盘：{reviews}',
   'settings.customization.review-fields.error.save-failed':
-    '无法保存复盘字段。请重试。',
+    '无法保存复盘字段。',
   'settings.customization.review-fields.delete.confirm-message':
     '确定要删除自定义复盘字段“{fieldLabel}”吗？',
   'settings.customization.review-fields.reset.confirm-message':
@@ -6184,12 +6367,8 @@ const zh: Lang = {
     '请检查所有必填字段是否已映射，所选日期格式是否与文件匹配，并且数字列是否包含有效的交易数值。',
   'trade-import.notice.complete':
     'Trade Import 完成：已写入或更新 {written} 笔，重复 {duplicateCount} 笔，失败 {failedCount} 笔',
-  'trade-import.gate.brand-left': '交易',
-  'trade-import.gate.brand-right': '导入',
-  'trade-import.gate.sign-in.title': '免费预览你的交易历史',
-  'trade-import.gate.sign-in':
-    '登录或创建免费的 Journalit 账户即可分析文件。只有导入交易时才需要 Pro。',
-  'trade-import.gate.sign-in.cta': '登录并免费预览',
+  'trade-import.free-offer.first-import': '首次导入免费',
+  'trade-import.free-offer.no-card': '无需银行卡',
 
   'trade-import.step.select': '上传',
   'trade-import.step.privacy': '2. Privacy acknowledgement',
@@ -6328,10 +6507,14 @@ const zh: Lang = {
   'trade-import.preview.tradovate-performance.message':
     '这似乎是 Tradovate 的 Performance 导出。Journalit 需要导入 Orders 报告，才能准确重建你的成交记录。请在 Tradovate 中前往 Reports > Orders 并下载 CSV。',
   'trade-import.preview.tradovate-performance.guide': '查看 Tradovate 导出指南',
+  'trade-import.preview.ninjatrader-fills.title': 'NinjaTrader 导出不正确',
+  'trade-import.preview.ninjatrader-fills.message':
+    '这看起来是 NinjaTrader 的 Fills 导出文件。请改为导出 Orders 标签页，或者在您的账户已关联 Tradovate 时连接 Tradovate 同步。',
+  'trade-import.preview.ninjatrader-fills.guide': '查看 NinjaTrader 导出指南',
   'trade-import.preview.metatrader-statement.title':
     '不支持的 MetaTrader 对账单',
   'trade-import.preview.metatrader-statement.message':
-    'Journalit 会导入原始的 MetaTrader 账户历史报告。请将 MetaTrader 设置为英文，打开 Account History / History，选择 Save as Report，然后上传未经编辑或转换的原始 .html 或 .htm 文件。',
+    '在电脑上，右键单击 Account History（MT4）或 Toolbox > History（MT5）中的列表。选择 Save as Report（MT4）或 Report（MT5）。上传未经编辑或转换的原始 .html 或 .htm 文件（MT5 也可上传 .xlsx 文件）。如果文件被拒绝，请将 MetaTrader 的语言切换为英语，然后重新导出报告。',
   'trade-import.preview.metatrader-statement.guide': '查看 MetaTrader 导出指南',
   'trade-import.preview.tradingview-export.title': 'TradingView 导出文件不正确',
   'trade-import.preview.tradingview-export.message':
@@ -6364,7 +6547,15 @@ const zh: Lang = {
   'trade-import.pro-gate.subtitle':
     '激活 PRO 即可将它们作为交易笔记写入你的仓库。',
   'trade-import.pro-gate.cta': '激活 PRO',
-  'trade-import.preview.diagnostics': '查看详情（{count}）',
+  'trade-import.trial-gate.title.one': '使用 14 天免费试用导入这笔交易',
+  'trade-import.trial-gate.title.few':
+    '使用 14 天免费试用导入这 {count} 笔交易',
+  'trade-import.trial-gate.title.many':
+    '使用 14 天免费试用导入这 {count} 笔交易',
+  'trade-import.trial-gate.title.other':
+    '使用 14 天免费试用导入这 {count} 笔交易',
+  'trade-import.trial-gate.cta': '开始 14 天免费试用',
+  'trade-import.preview.diagnostics': '查看详情',
   'trade-import.preview.affected-rows': '受影响的行：{count}',
   'trade-import.table.status': '状态',
   'trade-import.table.symbol': '代码',
@@ -6399,8 +6590,7 @@ const zh: Lang = {
     '此账户由券商连接同步。请断开券商连接以删除其数据。',
   'trade-import.server-deletion.blocked-broker-history':
     '此账户包含券商同步历史，无法在此删除。请改为逐个删除导入。',
-  'trade-import.server-deletion.failed':
-    '无法从 Journalit 服务器删除，请重试。',
+  'trade-import.server-deletion.failed': '无法从 Journalit 服务器删除。',
   'trade-import.server-deletion.notice':
     '服务器删除后移至回收站的交易笔记：{count}',
   'trade-import.server-deletion.account.title': '删除服务器账户？',
@@ -6439,6 +6629,18 @@ const zh: Lang = {
   'trade-import.action.activate-pro.few': '激活 PRO 以导入 {count} 笔交易',
   'trade-import.action.activate-pro.many': '激活 PRO 以导入 {count} 笔交易',
   'trade-import.action.activate-pro.other': '激活 PRO 以导入 {count} 笔交易',
+  'trade-import.action.importing-count.one': '正在导入 {count} 笔交易…',
+  'trade-import.action.importing-count.few': '正在导入 {count} 笔交易…',
+  'trade-import.action.importing-count.many': '正在导入 {count} 笔交易…',
+  'trade-import.action.importing-count.other': '正在导入 {count} 笔交易…',
+  'trade-import.action.sign-in-to-import.one': '登录以导入 {count} 笔交易',
+  'trade-import.action.sign-in-to-import.few': '登录以导入 {count} 笔交易',
+  'trade-import.action.sign-in-to-import.many': '登录以导入 {count} 笔交易',
+  'trade-import.action.sign-in-to-import.other': '登录以导入 {count} 笔交易',
+  'trade-import.notice.signed-out-rate-limited':
+    '本小时的预览次数已用完。登录后即可继续导入。',
+  'trade-import.notice.signed-out-file-too-large':
+    '超过 {size} MB 的文件需要账户。登录后即可预览此文件。',
   'trade-import.action.cancel-preview': '取消预览',
   'trade-import.broker.manual': '手动映射',
   'trade-import.source.title': '这些交易来自哪里？',
@@ -6452,6 +6654,13 @@ const zh: Lang = {
   'trade-import.source.native.hint': '文件格式会自动识别，无需映射。',
   'trade-import.source.guide': '如何导出',
   'trade-import.source.change': '更改',
+  'trade-import.recovery.wrong-source.title': '这看起来不是 {source} 文件',
+  'trade-import.recovery.wrong-source.suggested-message':
+    '它看起来是 {source} 导出文件。',
+  'trade-import.recovery.wrong-source.suggested-action': '作为 {source} 导入',
+  'trade-import.recovery.wrong-source.manual-message':
+    '请尝试将其作为您自己的表格导入并映射各列。',
+  'trade-import.recovery.wrong-source.manual-action': '作为自有表格导入',
   'trade-import.recovery.rithmic-order-history.title': '不支持的 Rithmic 格式',
   'trade-import.recovery.rithmic-order-history.message':
     '上传 Rithmic 订单历史导出文件，或选择生成此文件的平台。',
@@ -6544,6 +6753,15 @@ const zh: Lang = {
   'setups.guide.empty.create-setup.description':
     '先创建一个策略。创建后，本指南会继续正常的策略流程。',
 
+  'setups.guide.switcher.title': 'Setups 与错误',
+  'setups.guide.switcher.description':
+    '在这里切换 Setups 和错误。错误页面显示哪些习惯让你亏钱。',
+  'setups.guide.whats-new.mistakes.switcher.title': '新功能：错误',
+  'setups.guide.whats-new.mistakes.switcher.description':
+    '使用这个切换器在 Setups 和错误之间切换。错误现在有自己的页面。',
+  'setups.guide.whats-new.mistakes.page.title': '错误页面显示什么',
+  'setups.guide.whats-new.mistakes.page.description':
+    '错误页面按代价排列你在交易上标记的错误，每个错误都有一个带改进计划的页面。你也可以从侧边栏打开它。',
   'setups.guide.intro.title': '欢迎使用 Setups',
   'setups.guide.intro.description':
     '此视图把策略剧本、关联交易、笔记、截图和规则集中在一个地方。',
@@ -6705,17 +6923,28 @@ const zh: Lang = {
   'setups.view.detail.execution-gap.empty':
     '记录此策略的错过交易或回测交易，以分析执行差距。',
   'setups.view.detail.brief.linked-notes': '{count}',
-  'setups.view.detail.brief.linked-notes-modal.subtitle': '{name}',
   'setups.view.detail.brief.screenshots': '{count}',
   'setups.view.detail.brief.no-screenshots': '尚未关联截图。',
   'setups.view.detail.brief.screenshot-alt': '{index}',
   'setups.view.detail.brief.screenshot-open': '{index}',
-  'setups.view.detail.brief.count.rules': '{count}',
-  'setups.view.detail.brief.count.notes': '{count}',
-  'setups.view.detail.brief.count.images': '{count}',
+  'setups.view.detail.brief.count.rules.one': '{count} 条规则',
+  'setups.view.detail.brief.count.rules.few': '{count} 条规则',
+  'setups.view.detail.brief.count.rules.many': '{count} 条规则',
+  'setups.view.detail.brief.count.rules.other': '{count} 条规则',
+  'setups.view.detail.brief.count.notes.one': '{count} 条笔记',
+  'setups.view.detail.brief.count.notes.few': '{count} 条笔记',
+  'setups.view.detail.brief.count.notes.many': '{count} 条笔记',
+  'setups.view.detail.brief.count.notes.other': '{count} 条笔记',
+  'setups.view.detail.brief.count.images.one': '{count} 张图片',
+  'setups.view.detail.brief.count.images.few': '{count} 张图片',
+  'setups.view.detail.brief.count.images.many': '{count} 张图片',
+  'setups.view.detail.brief.count.images.other': '{count} 张图片',
   'setups.view.detail.brief.more': '{count}',
   'setups.view.detail.attention.title': '需要关注',
-  'setups.view.detail.attention.count': '{count} 项',
+  'setups.view.detail.attention.count.one': '{count} 项',
+  'setups.view.detail.attention.count.few': '{count} 项',
+  'setups.view.detail.attention.count.many': '{count} 项',
+  'setups.view.detail.attention.count.other': '{count} 项',
   'setups.view.detail.attention.empty': '未发现策略问题。',
   'setups.view.detail.attention.show-more': '+{count} 项',
   'setups.view.detail.attention.show-less': '收起',
@@ -6765,6 +6994,23 @@ const zh: Lang = {
   'trade-sync.tradovate.pending-projections': '{count} 个待写入',
   'trade-sync.tradovate.pending-acks': '{count} 个本地 ACK 待处理',
   'trade-sync.source.rithmic': 'Rithmic',
+  'trade-sync.sync-stopped.title': '同步已停止',
+  'trade-sync.sync-stopped.reconnect': '重新连接',
+  'trade-sync.sync-stopped.until-reconnect':
+    '在你重新连接之前，{connection} 的新交易不会同步。',
+  'trade-sync.sync-stopped.not-listed':
+    '此账户已不再显示在 {broker} 中。如果你仍在使用它，请重新连接。',
+  'trade-sync.sync-stopped.tradovate.renewal-exhausted':
+    'Tradovate 已不再允许 Journalit 续期登录。',
+  'trade-sync.sync-stopped.tradovate.signed-out':
+    'Tradovate 已将 Journalit 从你的账户中登出。',
+  'trade-sync.sync-stopped.ctrader.approve-again':
+    'cTrader 需要你再次批准 Journalit 的访问权限。',
+  'trade-sync.sync-stopped.rithmic.agreements':
+    'Rithmic 需要你接受其协议。请登录一次 R|Trader 并接受协议。',
+  'trade-sync.sync-stopped.rithmic.invalid-credentials':
+    'Rithmic 拒绝了你保存的用户名或密码。',
+  'trade-sync.sync-stopped.rithmic.log-in-again': 'Rithmic 需要你重新登录。',
   'trade-sync.source.rithmic.description':
     '在云端同步 Rithmic 交易，并投射到此仓库。',
   'trade-sync.rithmic.plugin-sync-description':
@@ -6822,6 +7068,8 @@ const zh: Lang = {
     '此连接的 Rithmic 同步已停用。请在 Journalit.co 管理。',
   'trade-sync.rithmic.error.sync-failed':
     'Rithmic 同步失败。请在 Journalit.co 检查连接后重试。',
+  'trade-sync.rithmic.error.history-no-data':
+    'Rithmic 未返回此连接的任何历史交易，因此未导入更早的数据。Journalit 会在下次同步时再次请求。',
   'trade-sync.rithmic.error.stream-attention':
     '持久 Rithmic 连接需要处理。请刷新状态，然后重新对账。',
   'trade-sync.broker.mapping-unsaved-hint': '映射将在同步时保存。',
@@ -6947,8 +7195,7 @@ const zh: Lang = {
   'session-mode.unplanned.notice.blocked-live': '已有一个交易时段正在进行。',
   'session-mode.unplanned.notice.none-running':
     '当前没有进行中的计划外交易时段。',
-  'session-mode.unplanned.notice.failed':
-    '无法更新计划外交易时段。请查看控制台了解详情。',
+  'session-mode.unplanned.notice.failed': '无法更新计划外交易时段。',
   'session-mode.ended.stat.trades': '交易',
   'session-mode.ended.stat.notes': '笔记',
   'session-mode.ended.stat.gate-checks': 'Gate 检查',
@@ -7278,7 +7525,6 @@ const zh: Lang = {
   'setups.view.detail.brief.health.screenshots': '截图',
   'setups.view.detail.brief.health.trades': '交易',
 
-  'setups.view.detail.brief.linked-notes-modal.title': '关联笔记',
   'setups.view.detail.brief.profile': '概况',
   'setups.view.detail.brief.profile.direction': '方向',
   'setups.view.detail.brief.profile.sessions': '交易时段',
@@ -7307,29 +7553,22 @@ const zh: Lang = {
   'setups.view.metric.expected-value': '期望值',
 
   'setups.view.metric.last-traded': '最近交易',
+  'setups.view.metric.not-in-range': '此范围内没有交易',
   'setups.view.metric.net-pnl': '总盈亏',
   'setups.view.metric.profit-factor': '利润因子',
   'setups.view.metric.total-pnl': '总盈亏',
   'setups.view.metric.trade-count': '交易次数',
   'setups.view.metric.share-of-trades': '交易占比',
   'setups.view.metric.share-of-trades-value': '占交易的 {share}',
-  'setups.view.overview.outcome.aria': '统计的交易',
-  'setups.view.overview.outcome.all': '全部',
-  'setups.view.overview.outcome.wins': '盈利',
-  'setups.view.overview.outcome.losses': '亏损',
-  'setups.view.overview.outcome.count.wins': '盈利交易：{count}',
-  'setups.view.overview.outcome.count.losses': '亏损交易：{count}',
   'setups.view.overview.outcome.largest': '最大',
-  'setups.view.overview.outcome.metric.wins': '{metric} · 盈利交易',
-  'setups.view.overview.outcome.metric.losses': '{metric} · 亏损交易',
-  'setups.view.overview.outcome.share.wins': '占盈利交易的 {share}',
-  'setups.view.overview.outcome.share.losses': '占亏损交易的 {share}',
-  'setups.view.overview.outcome.empty.wins': '这些策略没有盈利交易',
-  'setups.view.overview.outcome.empty.losses': '这些策略没有亏损交易',
+  'setups.view.overview.outcome.count': '{statuses}：{count}',
+  'setups.view.overview.outcome.metric': '{metric} · {statuses}',
+  'setups.view.overview.outcome.share': '占计入交易的 {share}',
+  'setups.view.overview.outcome.empty': '没有符合状态筛选的这些设置交易',
   'setups.view.overview.outcome.empty-submessage':
-    '切换到“全部”以查看每笔交易。',
+    '清除状态筛选以查看每笔交易。',
   'setups.view.overview.outcome.privacy-submessage':
-    '关闭隐私模式以统计盈利或亏损交易。',
+    '关闭隐私模式以按状态筛选图表。',
   'setups.view.metric.times-seen': '出现次数',
   'setups.view.times-seen.taken': '已执行',
   'setups.view.times-seen.missed': '错过',
@@ -7445,7 +7684,7 @@ const zh: Lang = {
   'settings.gallery-folders.add': '添加',
   'settings.gallery-folders.remove-aria': '移除图库文件夹 {path}',
   'settings.gallery-folders.not-a-folder': '请选择文件夹，而不是媒体文件。',
-  'settings.gallery-folders.save-failed': '无法保存图库文件夹。请重试。',
+  'settings.gallery-folders.save-failed': '无法保存图库文件夹。',
   'tradelog.guide.gallery-grouping.title': '按日志条目分组媒体',
   'tradelog.guide.gallery-grouping.description':
     '分组会将每笔交易、每篇复盘或每个已配置文件夹放在一起。单独会将每个媒体项显示为独立卡片。',
@@ -8399,7 +8638,7 @@ const zh: Lang = {
   'sample.notice.removed': '示例日志已移除。',
   'sample.notice.removed-preserved':
     '示例日志已移除。已保留 {count} 个无法证明所有权的文件。',
-  'sample.notice.error': '示例日志操作失败：{error}',
+  'sample.notice.error': '示例日志操作失败。',
   'command.open-sample-journal': '打开示例日志',
   'command.exit-sample-journal': '退出示例日志',
   'command.reset-sample-journal': '重置示例日志',
@@ -8485,10 +8724,12 @@ const zh: Lang = {
     '已记录出金后重置天数、每日利润、周期利润及一致性。保留整个阶段累计达标天数；预览不重置进度。',
   
   
-  
   'actions.value.cleared': '已清除',
   'actions.trade.set.account_id': '账户：{value}',
   'actions.trade.set.setup_id': '交易设置：{value}',
+  'actions.trade.set.setup_ids': '交易设置：{value}',
+  'actions.trade.review-answer.set': '交易复盘回答：{question}',
+  'actions.trade.review-answer.clear': '清除交易复盘回答：{question}',
   'actions.trade.set.stop_loss': '止损：{value}',
   'actions.trade.thesis.set': '更新交易论点',
   'actions.trade.thesis.clear': '移除交易论点',
@@ -8574,6 +8815,14 @@ const zh: Lang = {
   'actions.setup.field.playbook': '交易手册',
   'actions.setup.field.rules': '规则',
   'actions.setup.field.linked_notes': '链接笔记',
+  'actions.mistake.target': '错误 {name}',
+  'actions.mistake.update': '更新：{fields}',
+  'actions.mistake.field.status': '状态',
+  'actions.mistake.field.color': '颜色',
+  'actions.mistake.field.tags': '标签',
+  'actions.mistake.field.plan_items': '改进计划',
+  'actions.mistake.field.notes': '笔记',
+  'actions.mistake.field.linked_notes': '链接笔记',
   'actions.trade.set.direction': '方向：{value}',
   'actions.trade.set.direct_pnl': '直接盈亏：{value}',
   'actions.trade.set.commission': '佣金：{value}',
@@ -8618,6 +8867,7 @@ const zh: Lang = {
   'actions.trade.create.new-instrument': '将 {instrument} 添加到品种',
   'actions.trade.set-type': '更改类型：{source} 改为 {target}',
   'actions.trade.delete': '将交易笔记移到回收站',
+  'actions.trade.repair-property': '修复属性：{name}',
   'actions.trade.custom-fields': '自定义字段：{labels}',
   'actions.custom-field.create': '创建字段 {label}（{type}）',
   'actions.custom-field.field.label': '名称',
@@ -8632,6 +8882,7 @@ const zh: Lang = {
   'actions.dashboard-comparison.field.name': '名称',
   'actions.dashboard-comparison.field.a': '筛选 A',
   'actions.dashboard-comparison.field.b': '筛选 B',
+  'actions.verified-share.revoke': '对所有人撤回公开验证页面',
   'actions.dashboard-comparison.delete': '从仪表盘筛选菜单中移除',
   'actions.session-log-tag.create': '创建标签 {short} {label}',
   'actions.session-log-tag.field.label': '名称',
@@ -8745,6 +8996,7 @@ const zh: Lang = {
   'agent-action.title.trade.update': '更新交易',
   'agent-action.title.trade.set_type': '更改交易类型',
   'agent-action.title.trade.delete': '删除交易',
+  'agent-action.title.trade.repair_properties': '修复交易笔记属性',
   'agent-action.title.review.create': '创建复盘',
   'agent-action.title.review.update': '更新复盘',
   'agent-action.title.review.add_session_log_entries': '添加交易时段日志条目',
@@ -8772,6 +9024,7 @@ const zh: Lang = {
   'agent-action.title.mistake.rename': '重命名错误',
   'agent-action.title.mistake.merge': '合并错误',
   'agent-action.title.mistake.delete': '删除错误',
+  'agent-action.title.mistake.update': '更新错误页面',
   'agent-action.title.account_type.create': '创建账户类型',
   'agent-action.title.account_type.rename': '重命名账户类型',
   'agent-action.title.account_type.move': '移动账户类型',
@@ -8824,6 +9077,7 @@ const zh: Lang = {
   'agent-action.title.custom_field.reorder': '调整自定义字段顺序',
   'agent-action.title.dashboard_comparison.create': '保存仪表盘比较',
   'agent-action.title.dashboard_comparison.update': '更新仪表盘比较',
+  'agent-action.title.verified_share.revoke': '撤销已验证链接',
   'agent-action.title.dashboard_comparison.delete': '删除仪表盘比较',
   'agent-action.title.session_log_tag.create': '创建交易时段日志标签',
   'agent-action.title.session_log_tag.update': '更新交易时段日志标签',
@@ -8854,7 +9108,11 @@ const zh: Lang = {
   'agent-approval.hide': '暂时隐藏',
   'agent-approval.details': '详情',
   'agent-approval.hide-details': '隐藏详情',
-  'agent-approval.approved': '已批准。请让智能体继续。',
+  'agent-approval.applying': '已批准。正在应用…',
+  'agent-approval.applied': '已批准并应用。',
+  'agent-approval.partially-applied':
+    '已批准，但部分更改未能完成。智能体可以看到是哪些。',
+  'agent-approval.failed': '已批准，但更改未能完成。智能体可以看到原因。',
   'agent-approval.denied': '已拒绝。智能体不会进行这些更改。',
   'agent-approval.expired': '该请求已过期。请让智能体重试。',
   'agent-activity.title': 'AI 智能体活动',
@@ -8992,6 +9250,18 @@ const zh: Lang = {
   'dashboard.rolling_bias.with_bias': '顺偏向',
   'dashboard.rolling_bias.against_bias': '逆偏向',
   'dashboard.rolling_bias.before_period_legend': '虚线：之前的交易',
+  'widget.biasPnl.name': '顺势与逆势盈亏',
+  'widget.biasPnl.description': '顺着你的偏向和逆着偏向的交易的总盈亏',
+  'dashboard.bias_pnl.tooltip.trades': '交易：{count} · 平均 {average}',
+  'dashboard.bias_pnl.empty':
+    '还没有带多头或空头偏向的交易。请在每日复盘的每日偏向组件中设置偏向。',
+  'widget.bias-check.question': '你的偏向应验了吗？',
+  'widget.bias-check.outcome.played-out': '应验',
+  'widget.bias-check.outcome.mixed': '部分',
+  'widget.bias-check.outcome.not-played-out': '否',
+  'widget.bias-check.row-aria': '{row} 的偏向结果',
+  'widget.bias-check.save-failed': '无法保存你的回答。请重试。',
+  'templateEditor.widget.option.bias-check': '询问偏向是否应验',
   'widget.rolling-bias-win-rate.name': '按偏向的滚动胜率',
   'widget.rolling-bias-win-rate.description':
     '顺着和逆着你的市场偏向所做交易的滚动胜率',
@@ -9020,6 +9290,374 @@ const zh: Lang = {
   'tradelog.bias.filter.neutral': '中性偏向',
   'tradelog.bias.filter.none': '无偏向',
   'filter.menu.market-bias': '偏向',
+  'form.trade-type.planned': '计划交易',
+  'form.trade-type.planned-desc':
+    '你计划进行的交易。没有出场或盈亏，也不计入统计',
+  'planned-trade.badge': '计划',
+  'planned-trade.form.section': '计划详情',
+  'planned-trade.form.planned-on': '计划日期',
+  'planned-trade.form.entry': '计划入场',
+  'planned-trade.form.entry-placeholder': '入场价格',
+  'planned-trade.form.size': '计划仓位',
+  'planned-trade.form.size-placeholder': '可选',
+  'planned-trade.form.trigger-placeholder': '需要发生什么才进行这笔交易？',
+  'planned-trade.trigger': '触发条件',
+  'planned-trade.metric.entry': '入场',
+  'planned-trade.metric.size': '仓位 {size}',
+  'planned-trade.metric.stop': '止损',
+  'planned-trade.metric.targets': '目标',
+  'planned-trade.metric.r': '计划 R',
+  'planned-trade.metric.r-subtitle': '到目标',
+  'planned-trade.metric.reward': '回报',
+  'planned-trade.metric.risking': '风险 {amount}',
+  'planned-trade.no-outcome': '暂无结果',
+  'planned-trade.reopen': '重新打开',
+  'planned-trade.pick-in-trade-log': '在交易日志中选择交易',
+  'planned-trade.unlink-trade': '取消关联 {trade}',
+  'planned-trade.pick.banner': '为 {plan} 选择交易。选择其所在行即可关联。',
+  'planned-trade.pick.back': '返回计划',
+  'planned-trade.pick.back-to-review': '返回复盘',
+  'planned-trade.pick.empty': '暂无匹配的交易',
+  'planned-trade.pick.empty-hint':
+    '仅显示自计划日期起、与此计划品种和方向相同的未关联交易。在下方添加交易后，它会关联到此计划。',
+  'planned-trade.pick.add-trade': '添加交易',
+  'planned-trade.pick.show-all-unlinked': '显示所有未关联交易',
+  'planned-trade.pick.link-failed': '无法关联交易。',
+  'planned-trade.pick.plan-missing': '计划已被删除，因此未关联交易。',
+  'planned-trade.pick.empty-all-hint':
+    '你没有未关联的交易。在下方添加交易，它会关联到此计划。',
+  'planned-trade.pick.already-linked':
+    '{trade} 已关联到另一个计划。请先打开该计划，并在其计划栏中移除关联。',
+  'planned-trade.notice.linked': '已将 {trade} 关联到计划',
+  'planned-trade.linked.missed': '错过的交易',
+  'planned-trade.status.open': '未结',
+  'planned-trade.status.taken': '已执行',
+  'planned-trade.status.missed': '已错过',
+  'planned-trade.status.not-triggered': '未触发',
+  'planned-trade.status.cancelled': '已取消',
+  'planned-trade.status.not-triggered-short': '未触发',
+  'tradelog.planned-pnl': '计划回报',
+  'planned-trade.notice.created': '计划已创建',
+  'planned-trade.notice.updated': '计划已更新',
+  'planned-trade.notice.updated-unlinked':
+    '计划已更新，但仍有 {count} 笔关联交易链接到旧笔记。请在交易中重新关联。',
+  'planned-trade.notice.outcome-failed': '无法设置结果。',
+  'planned-trade.validation.date-required': '选择编写此计划的日期',
+  'planned-trade.validation.size-needed':
+    '请输入计划仓位，才能按仓位平掉止损或目标',
+  'planned-trade.validation.stop-below-entry': '做多时，止损应低于计划入场价',
+  'planned-trade.validation.stop-above-entry': '做空时，止损应高于计划入场价',
+  'planned-trade.validation.target-above-entry': '做多时，目标应高于计划入场价',
+  'planned-trade.validation.target-below-entry': '做空时，目标应低于计划入场价',
+  'planned-trade.button.add': '添加计划',
+  'planned-trade.button.update': '更新计划',
+  'tradelog.type.planned': '计划',
+  'filter.plan.linked': '已关联计划',
+  'filter.menu.plan-outcome': '计划结果',
+  'planned-trade.plan': '计划',
+  'planned-trade.plan-field-desc': '将交易关联到它所执行的计划交易。',
+  'planned-trade.no-plan': '无计划',
+  'planned-trade.deleted-plan-option': '{name}（已删除）',
+  'planned-trade.notice.link-failed': '已保存，但无法关联计划。',
+  'planned-trade.vs.title': '计划与执行',
+  'planned-trade.vs.desc': '关联的计划与交易的实际执行对照。',
+  'planned-trade.vs.actual': '实际',
+  'planned-trade.vs.difference': '差异',
+  'planned-trade.vs.plan-charts': '计划图表 · {count}',
+  'planned-trade.vs.plan-chart-alt': '计划图表 {n}',
+  'planned-trade.vs.charts': '图表',
+  'planned-trade.vs.more-charts': '再显示 {count} 张计划图表',
+  'planned-trade.vs.plan-deleted':
+    '关联的计划已删除，因此这里不再显示它的图表和计划对比。',
+  'planned-trade.vs.remove-link': '移除关联',
+  'planned-trade.notice.unlink-failed': '无法移除计划关联。',
+  'planned-trade.vs.as-planned': '符合计划',
+  'planned-trade.vs.different': '不同',
+  'planned-trade.vs.target': '目标',
+  'planned-trade.vs.target-n': '目标 {n}',
+  'planned-trade.vs.size': '仓位',
+  'planned-trade.vs.result': '结果',
+  'planned-trade.vs.above-plan': '高于计划 {amount}',
+  'planned-trade.vs.below-plan': '低于计划 {amount}',
+  'agent-action.title.trade.create_plan': '创建计划交易',
+  'agent-action.title.trade.set_plan_outcome': '设置计划交易结果',
+  'agent-action.title.trade.update-plan': '更新计划交易',
+  'agent-action.title.trade.delete-plan': '删除计划交易',
+  'actions.trade.create-plan': '计划 {date} {direction} {instrument}',
+  'actions.trade.plan-outcome': '结果：{outcome}',
+  'actions.trade.delete-plan': '将计划笔记移到回收站',
+  'actions.trade.set.plan_date': '计划日期：{value}',
+  'actions.trade.set.trigger': '触发条件：{value}',
+  'actions.trade.set.planned_entry': '计划入场：{value}',
+  'actions.trade.set.planned_size': '计划仓位：{value}',
+  'actions.trade.set.plan_trade_id': '计划：{value}',
+  'navigation.items.nav-mistakes': '错误',
+  'home.quick-links.mistakes': '错误',
+  'command.open-mistakes': '打开错误',
+  'mistakes.view.title': '错误',
+  'mistakes.guide.intro.title': '欢迎使用错误',
+  'mistakes.guide.intro.description':
+    '错误是你在交易上标记的问题，比如移动止损。此页面显示每个错误让你损失多少，以及它是否在减少。',
+  'mistakes.guide.switcher.title': 'Setups 与错误',
+  'mistakes.guide.switcher.description':
+    '在这里切换 Setups 和错误，两者都在此标签页中打开。',
+  'mistakes.guide.create.title': '记录你的第一个错误',
+  'mistakes.guide.create.description':
+    '添加一个错误，然后在出现它的交易上标记它。此页面会根据这些交易填充。',
+  'mistakes.guide.filter.title': '选择交易',
+  'mistakes.guide.filter.description':
+    '查看全部交易、仅最近 25、50 或 100 笔交易，或选择日期范围，并按错误标签、方向或交易策略筛选。',
+  'mistakes.guide.tiles.title': '概要',
+  'mistakes.guide.tiles.description':
+    '带错误的交易盈亏如何、你犯错的频率，以及哪些错误反复出现。',
+  'mistakes.guide.chart.title': '错误让你损失了多少',
+  'mistakes.guide.chart.description':
+    '你的盈亏与去掉带错误交易后的同一组交易对比，两条线之间的差距就是代价。',
+  'mistakes.guide.cost-list.title': '按代价排列的错误',
+  'mistakes.guide.cost-list.description':
+    '每个错误按其交易造成的损失排序。打开一个即可查看它的页面，包括改进计划和发生时间。',
+  'mistakes.view.open-as-markdown': '以 Markdown 打开',
+  'mistakes.view.open-as-mistake': '以 Journalit 错误打开',
+  'mistakes.view.loading': '正在加载错误…',
+  'mistakes.view.error.title': '无法加载错误',
+  'mistakes.view.error.load-failed': '加载错误数据失败。',
+  'mistakes.view.error.not-found': '该错误已不存在。',
+  'mistakes.view.action.retry': '重试',
+  'entity.switcher.aria': '在设置与错误之间切换',
+  'mistakes.view.action.new': '新建错误',
+  'mistakes.view.empty.title': '还没有错误',
+  'mistakes.view.empty.detail':
+    '在记录或复盘交易时添加错误，或在此创建一个以开始改进计划。',
+  'mistakes.view.empty.open-trade-log': '打开交易日志',
+  'mistakes.view.overview.filtered-empty.title': '没有符合这些筛选条件的交易',
+  'mistakes.view.overview.filtered-empty.detail':
+    '更改或重置筛选条件，查看你的错误造成了多少损失。',
+  'mistakes.view.status.active': '进行中',
+  'mistakes.view.status.archived': '已归档',
+  'mistakes.view.plan.title': '改进计划',
+  'mistakes.view.plan.progress': '已完成 {done}/{total}',
+  'mistakes.view.plan.edit': '编辑计划',
+  'mistakes.view.plan.empty.title': '还没有改进计划',
+  'mistakes.view.plan.example.pause': '出现时先暂停一下',
+  'mistakes.view.plan.example.check': '用你的规则检查下一次入场',
+  'mistakes.view.plan.example.note': '写下是什么引发了它',
+  'mistakes.view.plan.empty.action': '撰写计划',
+  'mistakes.view.plan.hint': '每行一个承诺。空行会被忽略。',
+  'mistakes.view.plan.placeholder': '例如：每个交易时段最多 3 笔',
+  'mistakes.view.plan.add': '添加条目',
+  'mistakes.view.plan.remove': '删除条目',
+  'mistakes.view.plan.error.save': '无法保存改进计划。',
+  'mistakes.view.detail.back': '返回',
+  'mistakes.view.detail.action.view-trades': '查看含此错误的交易',
+  'mistakes.view.detail.action.edit': '编辑错误',
+  'mistakes.view.ago.trades.zero': '最近一笔交易',
+  'mistakes.view.ago.trades.one': '1 笔交易前',
+  'mistakes.view.ago.trades.other': '{count} 笔交易前',
+  'mistakes.view.ago.days.zero': '最近一个交易日',
+  'mistakes.view.ago.days.one': '1 个交易日前',
+  'mistakes.view.ago.days.other': '{count} 个交易日前',
+  'mistakes.create.title': '创建错误',
+  'mistakes.edit.title': '编辑错误',
+  'mistakes.create.field.name': '名称',
+  'mistakes.create.placeholder.name': '过度交易',
+  'mistakes.create.field.status': '状态',
+  'mistakes.create.field.color': '颜色',
+  'mistakes.create.field.tags': '标签',
+  'mistakes.create.placeholder.tags': '纪律、情绪',
+  'mistakes.create.field.linked-notes': '关联笔记',
+  'mistakes.create.field.linked-notes-desc': '附加描述此错误或应对方法的笔记。',
+  'mistakes.create.linked-notes.add': '+ 关联笔记',
+  'mistakes.create.linked-notes.remove': '移除关联笔记',
+  'mistakes.create.linked-notes.picker-title': '选择一篇笔记',
+  'mistakes.create.linked-notes.no-notes': '未找到 Markdown 笔记。',
+  'mistakes.create.button.create': '创建错误',
+  'mistakes.create.success': '已创建错误“{name}”',
+  'mistakes.create.error.name-required': '请输入错误名称',
+  'mistakes.create.error.save': '无法保存错误。',
+  'mistakes.create.error.tag-save-failed': '无法将标签保存到全局标签列表。',
+  'mistakes.edit.button.save': '保存更改',
+  'mistakes.edit.success': '已更新错误“{name}”',
+  'mistakes.edit.delete.button': '删除错误',
+  'mistakes.edit.delete.title': '删除错误',
+  'mistakes.edit.delete.message':
+    '删除“{name}”？该标签将从你的交易和每日复盘中移除。此操作无法撤销。',
+  'mistakes.edit.delete.confirm': '删除',
+  'mistakes.edit.delete.success': '已删除错误“{name}”',
+  'mistakes.edit.delete.error': '无法删除错误。',
+  'mistakes.view.detail.calendar.legend.clean': '无错误',
+  'mistakes.view.detail.calendar.legend.none': '无交易',
+  'mistakes.view.detail.calendar.range.half': '最近 6 个月',
+  'mistakes.view.detail.calendar.range.quarter': '最近 3 个月',
+  'mistakes.view.detail.calendar.range.weeks': '最近 {count} 周',
+  'mistakes.view.detail.calendar.range.year': '最近 12 个月',
+  'mistakes.view.detail.calendar.summary': '{traded} 个交易日中有 {hit} 天',
+  'mistakes.view.detail.calendar.tip.clean.one': '1 笔交易，均无此错误',
+  'mistakes.view.detail.calendar.tip.clean.other':
+    '{trades} 笔交易，均无此错误',
+  'mistakes.view.detail.calendar.tip.hit': '{trades} 笔交易中有 {times} 笔',
+  'mistakes.view.detail.calendar.tip.none': '无交易',
+  'mistakes.view.detail.calendar.title': '日历分布',
+  'mistakes.view.detail.calendar.weekday':
+    '最常出现在{weekday}：{trades} 笔中有 {times} 笔',
+  'mistakes.view.detail.calendar.weekday.mon': '周一',
+  'mistakes.view.detail.calendar.weekday.tue': '周二',
+  'mistakes.view.detail.calendar.weekday.wed': '周三',
+  'mistakes.view.detail.calendar.weekday.thu': '周四',
+  'mistakes.view.detail.calendar.weekday.fri': '周五',
+  'mistakes.view.detail.calendar.weekday.sat': '周六',
+  'mistakes.view.detail.calendar.weekday.sun': '周日',
+  'mistakes.view.detail.calendar.weekday.none': '没有特别突出的星期',
+  'mistakes.view.detail.chart.repeats': '每 10 笔交易出现次数',
+  'mistakes.view.detail.chart.empty.title': '交易还不够多',
+  'mistakes.view.detail.chart.empty.detail':
+    '图表从 {needed} 笔交易开始显示。你现在有 {count} 笔。',
+  'mistakes.view.detail.chart.in-window.one': '在最近 {count} 笔交易中',
+  'mistakes.view.detail.chart.in-window.few': '在最近 {count} 笔交易中',
+  'mistakes.view.detail.chart.in-window.many': '在最近 {count} 笔交易中',
+  'mistakes.view.detail.chart.in-window.other': '在最近 {count} 笔交易中',
+  'mistakes.view.detail.chart.in-all.one': '在你全部 {count} 笔交易中',
+  'mistakes.view.detail.chart.in-all.few': '在你全部 {count} 笔交易中',
+  'mistakes.view.detail.chart.in-all.many': '在你全部 {count} 笔交易中',
+  'mistakes.view.detail.chart.in-all.other': '在你全部 {count} 笔交易中',
+  'mistakes.view.detail.chart.latest': '最新',
+  'mistakes.view.detail.chart.average': '平均',
+  'mistakes.view.detail.chart.average-per-block': '平均 {count}',
+  'mistakes.view.detail.never.title': '还没有标记到任何交易',
+  'mistakes.view.detail.never.detail':
+    '给一笔交易标记“{name}”，这里就会显示它的记录。',
+  'mistakes.view.detail.never.detail-trades':
+    '你的 {count} 笔交易都没有此错误。给一笔交易标记“{name}”，这里就会显示它的记录。',
+  'mistakes.view.detail.stat.clean': '无错误',
+  'mistakes.view.detail.stat.cost': '代价',
+  'mistakes.view.detail.stat.each-time': '每次代价',
+  'mistakes.view.detail.stat.since': '距上次',
+  'mistakes.view.detail.stat.since.value': '{count} 笔无此错误',
+  'mistakes.view.detail.stat.with': '有“{name}”',
+  'mistakes.view.detail.times.one': '1 次',
+  'mistakes.view.detail.times.other': '{count} 次',
+  'mistakes.view.detail.together.title': '常与之同时出现',
+  'mistakes.view.detail.together.alone': '总是单独出现。',
+  'mistakes.view.detail.trend.up': '出现变多',
+  'mistakes.view.detail.trend.down': '出现变少',
+  'mistakes.view.detail.trend.flat': '与平时相当',
+  'mistakes.view.detail.usual.about': '平时约 {count} 次',
+  'mistakes.view.detail.usual.after': '{count} 笔交易后才有平时水平',
+  'mistakes.view.detail.usual.none': '平时 0 次',
+  'mistakes.view.detail.usual.range': '平时 {low}–{high} 次',
+  'mistakes.view.detail.usual.under-one': '平时不到一次',
+  'mistakes.view.detail.action.gallery': '查看含此错误的截图',
+  'mistakes.view.window.aria': '分析窗口',
+  'mistakes.view.filter.aria': '筛选错误',
+  'mistakes.view.overview.window.one': '最近 {count} 笔交易',
+  'mistakes.view.overview.window.few': '最近 {count} 笔交易',
+  'mistakes.view.overview.window.many': '最近 {count} 笔交易',
+  'mistakes.view.overview.window.other': '最近 {count} 笔交易',
+  'mistakes.view.overview.window.all': '全部时间',
+  'mistakes.view.detail.chart.in-range.one': '在范围内 {count} 笔交易中',
+  'mistakes.view.detail.chart.in-range.few': '在范围内 {count} 笔交易中',
+  'mistakes.view.detail.chart.in-range.many': '在范围内 {count} 笔交易中',
+  'mistakes.view.detail.chart.in-range.other': '在范围内 {count} 笔交易中',
+  'mistakes.view.overview.tile.pnl': '有错交易盈亏',
+  'mistakes.view.overview.tile.leaks': '反复出现的漏洞',
+  'mistakes.view.overview.tile.average': '有错交易平均',
+  'mistakes.view.overview.tile.share': '有错交易',
+  'mistakes.view.overview.chart.title': '错误让你损失了多少',
+  'mistakes.view.overview.chart.subtitle':
+    '你的盈亏与去掉有错交易后的同一批交易对比',
+  'mistakes.view.overview.chart.actual': '你的盈亏',
+  'mistakes.view.overview.chart.clean': '去掉有错交易',
+  'mistakes.view.overview.chart.gap.lost': '因错误亏损',
+  'mistakes.view.overview.chart.gap.made': '错误交易盈利',
+  'mistakes.view.overview.chart.tooltip.trade': '第 {index} 笔交易 · {date}',
+  'mistakes.view.overview.chart.tooltip.this-trade':
+    '本笔交易：{mistakes}（{pnl}）',
+  'mistakes.view.overview.list.empty': '没有进行中的错误。',
+  'mistakes.view.overview.list.show-all': '显示全部 {count} 个',
+  'mistakes.view.overview.list.show-fewer': '收起',
+  'mistakes.view.overview.list.unseen': '{count} 个近期未出现',
+  'mistakes.view.overview.list.archived': '{count} 个已归档',
+  'mistakes.view.overview.column.mistake': '错误',
+  'mistakes.view.overview.column.repeats': '重复',
+  'mistakes.view.overview.column.repeats-span':
+    '最近 {count} 笔交易 · 每 {size} 笔',
+  'mistakes.view.overview.column.repeats-span-all':
+    '全部 {count} 笔交易 · 每 {size} 笔',
+  'mistakes.view.overview.column.times': '次数',
+  'mistakes.view.overview.column.pnl': '盈亏',
+  'mistakes.view.overview.column.seen': '上次出现',
+  'mistakes.view.overview.repeats.sr':
+    '每 {size} 笔交易的次数，从早到晚：{values}',
+  'mistakes.view.overview.repeats.tip.one': '{size} 笔交易中 1 次',
+  'mistakes.view.overview.repeats.tip.other': '{size} 笔交易中 {count} 次',
+  'mistakes.view.overview.repeats.tip.latest': '最近的交易',
+  'mistakes.view.overview.repeats.tip.ago': '{from}–{to} 笔交易前',
+  'mistakes.view.overview.repeats.tip.average': '平均 {count}',
+  'mistakes.view.overview.times.more': '比平时多',
+  'mistakes.view.overview.times.less': '比平时少',
+  'mistakes.view.overview.usual.about': '平时约 {count} 次',
+  'mistakes.view.overview.usual.under-one': '平时不到 1 次',
+  'mistakes.view.overview.usual.zero': '平时没有',
+  'mistakes.view.overview.usual.unknown': '尚无常规水平',
+  'mistakes.view.overview.seen.never': '从未',
+  'mistakes.view.overview.seen.latest': '上一笔交易',
+  'agent.notice.unreadable-trade-note-at':
+    'Journalit AI 工具已跳过交易笔记“{note}”：其属性在第 {line} 行（{field}）不是有效的 YAML。修正该行即可重新包含此交易。也可以让你的 AI 代理修复它。',
+  'agent.notice.unreadable-trade-note':
+    'Journalit AI 工具已跳过交易笔记“{note}”：其属性不是有效的 YAML。修正后即可重新包含此交易。也可以让你的 AI 代理修复它。',
+  'agent.notice.duplicate-trade-property':
+    'Journalit AI 工具已跳过交易笔记“{note}”：其属性“{field}”出现了多次（第 {line} 行）。保留最后一个值即可修复，也可以自行删除多余的行。',
+  'agent.notice.trade-note-problems.title.one': '{count} 条交易笔记无法读取',
+  'agent.notice.trade-note-problems.title.few': '{count} 条交易笔记无法读取',
+  'agent.notice.trade-note-problems.title.many': '{count} 条交易笔记无法读取',
+  'agent.notice.trade-note-problems.title.other': '{count} 条交易笔记无法读取',
+  'agent.notice.trade-note-problems.duplicate': '{field} 重复',
+  'agent.notice.trade-note-problems.unreadable': '属性无法读取',
+  'agent.notice.trade-note-problems.unreadable-at': '第 {line} 行属性无效',
+  'agent.notice.trade-note-problems.fix': '修复',
+  'agent.notice.trade-note-problems.fix-all': '全部修复',
+  'agent.notice.trade-note-problems.open': '打开',
+  'agent.notice.trade-note-problems.fix-aria': '修复“{note}”，保留最后一个值',
+  'agent.notice.trade-note-problems.open-aria': '打开“{note}”',
+  'agent.notice.trade-note-problems.fix-failed': '修复失败，请打开笔记',
+  'filter.modal.review-status.skipped': '已跳过复盘',
+  'tradelog.batch.skip-review.label': '跳过复盘',
+  'tradelog.batch.skip-review.aria': '跳过所选交易的复盘',
+  'tradelog.batch.skipping-review': '跳过中...',
+  'tradelog.batch.mark-unreviewed.label': '标记为未复盘',
+  'tradelog.batch.mark-unreviewed.aria': '将所选已跳过的交易标记为未复盘',
+  'tradelog.batch.skip-review-confirm.title.one': '跳过{count}笔交易的复盘？',
+  'tradelog.batch.skip-review-confirm.title.few': '跳过{count}笔交易的复盘？',
+  'tradelog.batch.skip-review-confirm.title.many': '跳过{count}笔交易的复盘？',
+  'tradelog.batch.skip-review-confirm.title.other': '跳过{count}笔交易的复盘？',
+  'tradelog.batch.skip-review-confirm.message':
+    '它们将离开未复盘列表和复盘计数，但仍保留在交易日志、统计和仪表板中。',
+  'notice.undo': '撤销',
+  'notice.skip-review.one': '已跳过{count}笔交易的复盘。',
+  'notice.skip-review.few': '已跳过{count}笔交易的复盘。',
+  'notice.skip-review.many': '已跳过{count}笔交易的复盘。',
+  'notice.skip-review.other': '已跳过{count}笔交易的复盘。',
+  'notice.mark-unreviewed.one': '已将{count}笔交易标记为未复盘。',
+  'notice.mark-unreviewed.few': '已将{count}笔交易标记为未复盘。',
+  'notice.mark-unreviewed.many': '已将{count}笔交易标记为未复盘。',
+  'notice.mark-unreviewed.other': '已将{count}笔交易标记为未复盘。',
+  'notice.error.skip-review': '跳过复盘时出错。',
+  'notice.error.mark-unreviewed': '标记为未复盘时出错。',
+  'actions.trade.review-skipped.skip': '跳过复盘',
+  'actions.trade.review-skipped.unskip': '标记为未复盘（不再跳过）',
+  'plan-feature.unlimited-trades-accounts': '无限交易和账户',
+  'plan-feature.analytics': '分析仪表板',
+  'plan-feature.trade-sync': '自动同步受支持经纪商的交易',
+  'plan-feature.trade-import': '从经纪商导出文件和对账单导入交易',
+  'plan-feature.economic-calendar': '每周导入事件的经济日历',
+  'plan-feature.multi-account-sync': '支持多账户同步',
+  'plan-feature.mcp-free': '每月 100 次 MCP 工具调用',
+  'plan-feature.mcp-pro': '每月 1,000 次 MCP 工具调用',
+  'plan-feature.manual-entry': '手动录入交易',
+  'plan-feature.ai-csv-mapping': 'AI Trade Import 映射',
+  'plan-feature.priority-support': '优先支持',
+  'plan-feature.verified-pnl': '已验证盈亏徽章和分享链接',
+  'onboarding.awaiting.first-import.signed-out-body':
+    '无需账户即可预览你的交易。首次导入免费，只有保存时才需要登录。',
 };
 
 export default zh;

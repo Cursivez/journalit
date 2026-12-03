@@ -1,10 +1,10 @@
 # Privacy Policy - Journalit
 
-**Last Updated**: 2026-10-01
+**Last Updated**: 2026-11-24
 
 ## Overview
 
-Journalit is designed with privacy as a core principle. Your trading data stays in your Obsidian vault. Update notifications use public release metadata by default, while account, import, synchronization, and exchange-rate features remain optional as described below.
+Journalit is designed with privacy as a core principle. Your trading data stays in your Obsidian vault. Update notifications and announcements use public files by default, while account, import, synchronization, and exchange-rate features remain optional as described below.
 
 ---
 
@@ -79,6 +79,27 @@ When update notifications are enabled, Journalit checks its public GitHub `manif
 **Control:**
 
 - Disable **Show Update Notifications** in Journalit notification settings to stop the check
+
+### Announcements
+
+When announcements are enabled (the default), Journalit downloads a public file, `https://journalit.co/plugin/announcements.json`, at most once every 6 hours, and shows its current announcement, if any, as a small card in the bottom-left corner. Which announcement shows is decided on your device from the file's dates and your sign-in state and plan, which never leave the device. Each announcement shows at most once: once it has been visible on screen for a few seconds, or you close it or click its button, its id is remembered in the plugin settings (`data.json`) and it does not show again, including on other devices that sync plugin settings.
+
+**What is transmitted:**
+
+- A plain HTTPS GET for that public file, with no Journalit headers, tokens or query parameters
+- As with any direct HTTPS connection, journalit.co (served through Cloudflare) receives standard connection information such as the requesting IP address
+
+**What is NOT transmitted:**
+
+- Vault content or file names
+- Trading or account data
+- Journalit authentication tokens, email addresses, user IDs or plan
+- Device or vault identifiers, or the plugin version
+- Whether you saw, closed or clicked an announcement
+
+**Control:**
+
+- Disable **Show announcements** in Journalit notification settings. While off, the file is not requested
 
 ### Authentication (Required for Sync Features)
 

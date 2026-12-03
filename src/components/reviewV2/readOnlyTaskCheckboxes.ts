@@ -1,7 +1,6 @@
 import type React from 'react';
 
 
-
 const isNativeTaskCheckbox = (event: UIEvent): boolean => {
   const node = event.targetNode;
   return (
@@ -15,7 +14,6 @@ export const preventMutation = (event: React.SyntheticEvent): void => {
   event.preventDefault();
   event.stopPropagation();
 };
-
 
 export const readOnlyTaskCheckboxProps = {
   onClickCapture: (event: React.MouseEvent) => {

@@ -7,7 +7,6 @@ import {
 import { Scope } from 'obsidian';
 import { getPluginInstance } from '../../../utils/pluginContext';
 
-
 export function usePopupDismiss({
   isOpen,
   rootRef,
@@ -36,8 +35,6 @@ export function usePopupDismiss({
     const app = getPluginInstance()?.app;
     if (!app) return;
     
-    
-    
     const scope = new Scope(
       rootRef.current?.closest('.modal-container, .journalit-drawer-overlay')
         ? undefined
@@ -63,8 +60,6 @@ export function usePopupDismiss({
       }
     };
     const onWindowBlur = () => dismiss();
-    
-    
     doc.addEventListener('pointerdown', onOutsideInteraction, true);
     doc.addEventListener('focusin', onOutsideInteraction);
     ownerWindow.addEventListener('blur', onWindowBlur);

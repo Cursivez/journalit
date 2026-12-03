@@ -1,5 +1,3 @@
-
-
 import React from 'react';
 import { BaseWidget, BaseWidgetProps } from './BaseWidget';
 import {
@@ -16,7 +14,7 @@ import { usePlugin } from '../../../../hooks/usePlugin';
 import { useDisplayFormatter } from '../../../../hooks/useDisplayPolicy';
 import { calculateEffectiveRMultiple } from '../../../../utils/formatting';
 import {
-  classifyPnLWithBreakEvenSettings,
+  classifyTradePnL,
   normalizeBreakEvenRange,
 } from '../../../../utils/breakEvenRange';
 import {
@@ -432,10 +430,11 @@ export const WeekdayPerformanceChart = React.memo<BaseWidgetProps>(
                 bucket.netPnL += pnl;
                 bucket.trades += 1;
 
-                const outcome = classifyPnLWithBreakEvenSettings(
+                const outcome = classifyTradePnL(
                   pnl,
                   breakEvenSettings,
-                  trade.breakEvenAccountCurrentBalance
+                  trade.breakEvenAccountCurrentBalance,
+                  trade
                 );
                 if (outcome === 'win') {
                   bucket.wins += 1;
@@ -543,7 +542,6 @@ export const WeekdayPerformanceChart = React.memo<BaseWidgetProps>(
 
           if (compare) {
             const b = buildWeekdayData(compare.data);
-            
             const compareInR = useRMultiples && b.useRMultiples;
             const valueOf = (item: WeekdayPerformanceDataPoint | undefined) =>
               !item || item.trades === 0

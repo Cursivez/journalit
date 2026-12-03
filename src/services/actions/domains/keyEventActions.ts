@@ -40,23 +40,18 @@ type KeyEventActionId =
 type ReviewIdentity = ActionInput<'review.add_key_events'>['review'];
 type UpdateInput = ActionInput<'review.update_key_event'>;
 
-
 interface KeyEventActionDependencies {
-  
   resolveWeekReview(
     review: ReviewIdentity,
     signal: AbortSignal
   ): Promise<TFile | null>;
-  
   weekReviewPath(weekStart: Date): string;
   readKeyEvents(weekStart: Date): WeeklyKeyEventsWriteState;
-  
   updateKeyEvents(
     weekStart: Date,
     update: (current: WeeklyKeyEventsWriteState) => WeeklyKeyEventsWriteState
   ): Promise<unknown>;
 }
-
 
 function oneOf<Value extends string>(
   allowed: readonly Value[],
@@ -66,7 +61,6 @@ function oneOf<Value extends string>(
 }
 const MAX_NOTES = 2000;
 const MAX_NAME = 200;
-
 
 class KeyEventConflictError extends Error {}
 
@@ -89,7 +83,6 @@ function executionError(error: unknown): never {
   throw new ActionExecutionError('write_failed', true);
 }
 
-
 function expectAt(
   current: WeeklyKeyEventsWriteState,
   key: string,
@@ -105,7 +98,6 @@ function expectAt(
   }
   return index;
 }
-
 
 function restoringKeyEventUpdate(
   review: ReviewIdentity,
@@ -164,7 +156,6 @@ function restoringKeyEventUpdate(
     const restored = editedKeyEvent(written, fields, weekStart).next;
     if (keyEventSnapshot(restored) !== keyEventSnapshot(previous)) return null;
   } catch (error) {
-    
     if (error instanceof ActionPlanError) return null;
     console.warn('[Journalit] Could not capture a key event change:', error);
     return null;
@@ -175,7 +166,6 @@ function restoringKeyEventUpdate(
     fields,
   };
 }
-
 
 export function createKeyEventActions(
   deps: KeyEventActionDependencies
@@ -188,13 +178,11 @@ export function createKeyEventActions(
     const file = await deps.resolveWeekReview(review, signal);
     throwIfAborted(signal);
     if (!file) throw new ActionPlanError('not_found', 'review');
-    
     if (deps.weekReviewPath(weekStart) !== file.path) {
       throw new ActionPlanError('conflict', 'review');
     }
     return file;
   };
-  
   const requireWritable = async (
     review: ReviewIdentity,
     weekStart: Date,
@@ -225,13 +213,10 @@ export function createKeyEventActions(
       const events = input.events.map((event) =>
         newKeyEvent(event, weekStart, 'events')
       );
-      
       const stored = deps.readKeyEvents(weekStart).keyEvents.length;
       if (stored + events.length > MAX_AGENT_KEY_EVENTS) {
         throw new ActionPlanError('limit_exceeded', 'events');
       }
-      
-      
       const file = await resolvePlannedReview(
         (review, signal) => deps.resolveWeekReview(review, signal),
         input.review,
@@ -257,7 +242,6 @@ export function createKeyEventActions(
           let keys: string[] = [];
           try {
             await deps.updateKeyEvents(weekStart, (current) => {
-              
               if (
                 current.keyEvents.length + events.length >
                 MAX_AGENT_KEY_EVENTS
@@ -356,7 +340,6 @@ export function createKeyEventActions(
       const { signal } = context;
       throwIfAborted(signal);
       const weekStart = requireWeek(input.review);
-      
       const locate =
         context.origin === 'ui' && isKeyEventContentKey(input.key)
           ? locateKeyEventByContent
@@ -386,8 +369,6 @@ export function createKeyEventActions(
           try {
             await deps.updateKeyEvents(weekStart, (current) => {
               const index = expectAt(current, input.key, event, locate);
-              
-              
               return {
                 keyEvents: current.keyEvents.filter(
                   (_candidate, position) => position !== index

@@ -1,5 +1,3 @@
-
-
 import React from 'react';
 import { Users } from '../../../../components/shared/icons/ObsidianIcon';
 import { t } from '../../../../lang/helpers';
@@ -7,13 +5,9 @@ import type { LocalAccountOption } from './types';
 import { DropdownSelect } from '../../../../components/shared/DropdownSelect';
 
 interface BrokerAccountCardProps {
-  
   className?: string;
-  
   title: string;
-  
   headerTrailing?: React.ReactNode;
-  
   contentClassName?: string;
   children: React.ReactNode;
 }
@@ -60,7 +54,6 @@ interface BrokerLocalAccountSelectProps {
 export const BrokerLocalAccountSelect: React.FC<
   BrokerLocalAccountSelectProps
 > = ({ id, value, disabled, localAccounts, onChange }) => (
-  
   <DropdownSelect
     id={id}
     ariaLabel={t('trade-sync.import.account.local-account')}

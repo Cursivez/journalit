@@ -1,5 +1,3 @@
-
-
 import { AGENT_SCOPES, type AgentScope } from '../AgentPermissions';
 import { AgentRuntimeService } from '../AgentRuntimeService';
 import type { AgentToolRegistry } from '../AgentToolRegistry';

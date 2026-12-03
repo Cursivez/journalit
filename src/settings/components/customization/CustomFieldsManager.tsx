@@ -1,5 +1,3 @@
-
-
 import React, {
   useState,
   useEffect,
@@ -8,7 +6,6 @@ import React, {
   useRef,
   startTransition,
 } from 'react';
-import { Notice } from 'obsidian';
 import { Edit } from '../../../components/shared/icons/ObsidianIcon';
 import { showConfirmationModal } from '../../../components/shared/ConfirmationModal';
 import { ReorderControls } from '../../../components/shared/ReorderControls';
@@ -33,6 +30,7 @@ import { openConvertFieldToRatingModal } from './ConvertFieldToRatingModal';
 import { canConvertFieldToRating } from '../../../services/customFieldConversion/ratingConversion';
 import { t, tPlural } from '../../../lang/helpers';
 import { cssVars } from '../../../styles/inlineStylePolicy';
+import { notifyError } from '../../../utils/notify';
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -140,8 +138,8 @@ const FieldAccordion: React.FC<FieldAccordionProps> = ({
         </div>
         <div className="setting-item-control">
           <Button
-            variant="outline"
-            size="sm"
+            variant="secondary"
+            size="small"
             onClick={() => onClearAll(field.id, field.label)}
             className="custom-fields-danger-outline"
           >
@@ -171,8 +169,8 @@ const FieldAccordion: React.FC<FieldAccordionProps> = ({
               </div>
               <div className="setting-item-control">
                 <Button
-                  variant="outline"
-                  size="sm"
+                  variant="secondary"
+                  size="small"
                   onClick={() => onDeleteOption(field.id, option)}
                   className="custom-fields-option-button"
                 >
@@ -198,27 +196,22 @@ function useCustomFieldsManagerModel(props: CustomFieldsManagerProps) {
   const [isAddingNew, setIsAddingNew] = useState(false);
   const [, setForceUpdate] = useState(0);
 
-  
   const remeasureTimeoutRef = useRef<number | null>(null);
 
-  
   const debouncedRemeasure = useCallback(() => {
     if (!remeasureContent) return;
 
-    
     if (remeasureTimeoutRef.current) {
       window.clearTimeout(remeasureTimeoutRef.current);
     }
 
-    
     remeasureTimeoutRef.current = window.setTimeout(() => {
       window.requestAnimationFrame(() => {
         remeasureContent();
       });
-    }, 16); 
+    }, 16);
   }, [remeasureContent]);
 
-  
   useEffect(() => {
     return () => {
       if (remeasureTimeoutRef.current) {
@@ -234,11 +227,9 @@ function useCustomFieldsManagerModel(props: CustomFieldsManagerProps) {
     }
   }, [customFieldsService, status]);
 
-  
   useEffect(() => {
     loadFields();
 
-    
     const app = plugin.app;
     const handleCustomFieldsChanged = (payload: unknown) => {
       if (!payload || typeof payload !== 'object') return;
@@ -255,14 +246,13 @@ function useCustomFieldsManagerModel(props: CustomFieldsManagerProps) {
       handleCustomFieldsChanged
     );
 
-    
     return () => {
       app.workspace.off(
         'journalit-custom-fields-changed',
         handleCustomFieldsChanged
       );
     };
-  }, [loadFields, plugin.app]); 
+  }, [loadFields, plugin.app]);
 
   const handleAddField = () => {
     onRequestExpansion?.();
@@ -275,14 +265,12 @@ function useCustomFieldsManagerModel(props: CustomFieldsManagerProps) {
     );
     setEditingField(newField);
     setIsAddingNew(true);
-    
   };
 
   const handleEditField = (field: CustomFieldDefinition) => {
     onRequestExpansion?.();
     setEditingField({ ...field });
     setIsAddingNew(false);
-    
   };
 
   const generateUniqueKeyForField = useCallback(
@@ -336,7 +324,7 @@ function useCustomFieldsManagerModel(props: CustomFieldsManagerProps) {
           ? null
           : validateLabelForField(field.label, field.id);
       if (labelValidation) {
-        new Notice(
+        notifyError(
           t('settings.customization.custom-fields.error.cannot-save', {
             error: labelValidation,
           })
@@ -344,13 +332,12 @@ function useCustomFieldsManagerModel(props: CustomFieldsManagerProps) {
         return;
       }
 
-      
       const keyValidation =
         existingField?.fieldKey === field.fieldKey
           ? null
           : validateFieldKey(field.fieldKey);
       if (keyValidation) {
-        new Notice(
+        notifyError(
           t('settings.customization.custom-fields.error.cannot-save', {
             error: keyValidation,
           })
@@ -358,7 +345,6 @@ function useCustomFieldsManagerModel(props: CustomFieldsManagerProps) {
         return;
       }
 
-      
       const existingKeys = fields.reduce<string[]>((acc, f) => {
         if (f.id !== field.id) {
           acc.push(f.fieldKey || labelToFieldKey(f.label));
@@ -367,7 +353,7 @@ function useCustomFieldsManagerModel(props: CustomFieldsManagerProps) {
       }, []);
 
       if (existingKeys.includes(field.fieldKey)) {
-        new Notice(
+        notifyError(
           t('settings.customization.custom-fields.error.cannot-save', {
             error: t(
               'settings.customization.custom-fields.error.duplicate-key'
@@ -378,12 +364,10 @@ function useCustomFieldsManagerModel(props: CustomFieldsManagerProps) {
       }
 
       try {
-        
         if (!field.fieldKey) {
           field.fieldKey = generateUniqueFieldKey(field.label, existingKeys);
         }
 
-        
         startTransition(() => {
           setEditingField(null);
           setIsAddingNew(false);
@@ -396,11 +380,12 @@ function useCustomFieldsManagerModel(props: CustomFieldsManagerProps) {
         }
         loadFields();
 
-        
         debouncedRemeasure();
       } catch (error) {
         console.error('Failed to save field:', error);
-        new Notice(t('settings.customization.custom-fields.error.save-failed'));
+        notifyError(
+          t('settings.customization.custom-fields.error.save-failed')
+        );
       }
     },
     [
@@ -415,12 +400,10 @@ function useCustomFieldsManagerModel(props: CustomFieldsManagerProps) {
   );
 
   const handleCancelEdit = useCallback(() => {
-    
     startTransition(() => {
       setEditingField(null);
       setIsAddingNew(false);
     });
-    
   }, []);
 
   const handleDeleteField = useCallback(
@@ -430,7 +413,6 @@ function useCustomFieldsManagerModel(props: CustomFieldsManagerProps) {
         return;
       }
 
-      
       const fieldToDelete =
         editingField?.id === fieldId
           ? editingField
@@ -457,7 +439,6 @@ function useCustomFieldsManagerModel(props: CustomFieldsManagerProps) {
       if (!confirmed) return;
 
       try {
-        
         startTransition(() => {
           setEditingField(null);
           setIsAddingNew(false);
@@ -466,7 +447,6 @@ function useCustomFieldsManagerModel(props: CustomFieldsManagerProps) {
         await customFieldsService.removeField(fieldId);
         loadFields();
 
-        
         debouncedRemeasure();
       } catch (error) {
         console.error('Failed to delete field:', error);
@@ -506,7 +486,6 @@ function useCustomFieldsManagerModel(props: CustomFieldsManagerProps) {
     if (!confirmed) return;
 
     try {
-      
       startTransition(() => {
         setEditingField(null);
         setIsAddingNew(false);
@@ -515,7 +494,6 @@ function useCustomFieldsManagerModel(props: CustomFieldsManagerProps) {
       await customFieldsService.resetFields();
       loadFields();
 
-      
       debouncedRemeasure();
     } catch (error) {
       console.error('Failed to reset fields:', error);
@@ -590,7 +568,6 @@ export const CustomFieldsManager: React.FC<CustomFieldsManagerProps> = (
     validateLabelForField,
     customFieldsService,
   } = useCustomFieldsManagerModel(props);
-  
   const savedEditingField =
     editingField && !isAddingNew
       ? fields.find((field) => field.id === editingField.id)
@@ -602,7 +579,6 @@ export const CustomFieldsManager: React.FC<CustomFieldsManagerProps> = (
         {t('settings.customization.custom-fields.description')}
       </div>
 
-      
       {fields.length > 0 && (
         <div className="custom-fields-list-panel">
           <FieldsListHeader
@@ -644,8 +620,8 @@ export const CustomFieldsManager: React.FC<CustomFieldsManagerProps> = (
                       buttonClassName="custom-fields-reorder-button"
                     />
                     <Button
-                      variant="outline"
-                      size="sm"
+                      variant="secondary"
+                      size="small"
                       onClick={() => handleEditField(field)}
                       aria-label={`${t('validation.edit')}: ${field.label}`}
                       className="custom-fields-edit-button"
@@ -660,7 +636,6 @@ export const CustomFieldsManager: React.FC<CustomFieldsManagerProps> = (
         </div>
       )}
 
-      
       {editingField && (
         <div className="custom-fields-editor-panel">
           <div className="custom-fields-editor-panel-header">
@@ -700,20 +675,17 @@ export const CustomFieldsManager: React.FC<CustomFieldsManagerProps> = (
         </div>
       )}
 
-      
       {!editingField && (
         <SavedCustomOptionsSection
           customFieldsService={customFieldsService}
           fields={fields}
           onOptionsChanged={() => {
-            
             setForceUpdate((prev) => prev + 1);
           }}
           plugin={plugin}
         />
       )}
 
-      
       {!editingField && (
         <div className="custom-fields-danger-zone">
           <div>
@@ -751,7 +723,6 @@ export const CustomFieldsManager: React.FC<CustomFieldsManagerProps> = (
   );
 };
 
-
 interface SavedCustomOptionsSectionProps {
   customFieldsService: CustomFieldsService | null;
   fields: CustomFieldDefinition[];
@@ -765,7 +736,6 @@ const SavedCustomOptionsSection: React.FC<SavedCustomOptionsSectionProps> = ({
   onOptionsChanged,
   plugin,
 }) => {
-  
   const fieldsWithSavedOptions = useMemo(() => {
     if (!customFieldsService) return [];
     return fields.filter(
@@ -797,7 +767,7 @@ const SavedCustomOptionsSection: React.FC<SavedCustomOptionsSectionProps> = ({
         onOptionsChanged();
       } catch (error) {
         console.error('Failed to delete option:', error);
-        new Notice(
+        notifyError(
           t('settings.customization.custom-fields.saved-options.delete-error')
         );
       }
@@ -833,7 +803,7 @@ const SavedCustomOptionsSection: React.FC<SavedCustomOptionsSectionProps> = ({
         onOptionsChanged();
       } catch (error) {
         console.error('Failed to clear all options:', error);
-        new Notice(
+        notifyError(
           t('settings.customization.custom-fields.saved-options.clear-error')
         );
       }
@@ -842,7 +812,7 @@ const SavedCustomOptionsSection: React.FC<SavedCustomOptionsSectionProps> = ({
   );
 
   if (!customFieldsService || fieldsWithSavedOptions.length === 0) {
-    return null; 
+    return null;
   }
 
   return (

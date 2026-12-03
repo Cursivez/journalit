@@ -1,5 +1,3 @@
-
-
 import React, { useId, useState } from 'react';
 import { t } from '../../lang/helpers';
 import { Button } from '../ui/Button';
@@ -11,6 +9,7 @@ import {
   type ColumnCustomFieldType,
   type NewCustomFieldLabelError,
 } from './customFieldFromColumn';
+import { Input } from '../core/Input';
 
 export interface NewColumnCustomField {
   label: string;
@@ -25,7 +24,6 @@ const TYPE_OPTIONS: ReadonlyArray<[ColumnCustomFieldType, () => string]> = [
     () => t('trade-import.custom-field.type.dropdown'),
   ],
 ];
-
 
 function labelErrorMessage(
   error: Exclude<NewCustomFieldLabelError, 'empty'>
@@ -75,15 +73,15 @@ export const CreateCustomFieldFromColumn: React.FC<{
           htmlFor={nameId}
         >
           <span>{t('trade-import.custom-field.name')}</span>
-          <input
+          <Input
+            variant="modal"
             id={nameId}
             type="text"
             value={label}
             disabled={disabled}
             aria-invalid={labelError !== null}
-            onChange={(event) => setLabel(event.target.value)}
+            onChange={(nextValue: string) => setLabel(nextValue)}
             onKeyDown={(event) => {
-              
               if (event.key === 'Enter') void create();
             }}
           />

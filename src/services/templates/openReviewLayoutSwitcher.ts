@@ -1,7 +1,8 @@
-import { Notice, TFile } from 'obsidian';
+import { TFile } from 'obsidian';
 import type JournalitPlugin from '../../main';
 import { t } from '../../lang/helpers';
 import type { ReviewTemplate } from '../../types/reviewV2';
+import { notify, notifyError } from '../../utils/notify';
 
 interface ReviewLayoutContext {
   templateType: ReviewTemplate['type'];
@@ -64,7 +65,7 @@ export async function openReviewLayoutSwitcher(
   try {
     const file = plugin.app.vault.getAbstractFileByPath(filePath);
     if (!(file instanceof TFile)) {
-      new Notice(t('notice.error.file-not-found', { path: filePath }));
+      notifyError(t('notice.error.file-not-found', { path: filePath }));
       return;
     }
 
@@ -82,7 +83,7 @@ export async function openReviewLayoutSwitcher(
     );
 
     if (!context) {
-      new Notice(t('notice.error.no-template-support'));
+      notifyError(t('notice.error.no-template-support'));
       return;
     }
 
@@ -94,7 +95,7 @@ export async function openReviewLayoutSwitcher(
     const templateService = new ReviewTemplateService(plugin);
     const templates = templateService.getTemplates(context.templateType);
     if (templates.length === 0) {
-      new Notice(t('notice.error.no-templates'));
+      notifyError(t('notice.error.no-templates'));
       return;
     }
 
@@ -117,25 +118,17 @@ export async function openReviewLayoutSwitcher(
           );
 
           if (success) {
-            new Notice(t('notice.template-switched', { name: template.name }));
+            notify(t('notice.template-switched', { name: template.name }));
           }
         } catch (error) {
           console.error('Failed to switch review layout:', error);
-          new Notice(
-            t('notice.error.switch-template', {
-              error: error instanceof Error ? error.message : String(error),
-            })
-          );
+          notifyError(t('notice.error.switch-template'), error);
         }
       },
       context.defaultTemplateId
     );
   } catch (error) {
     console.error('Failed to open review layout switcher:', error);
-    new Notice(
-      t('notice.error.switch-template', {
-        error: error instanceof Error ? error.message : String(error),
-      })
-    );
+    notifyError(t('notice.error.switch-template'), error);
   }
 }

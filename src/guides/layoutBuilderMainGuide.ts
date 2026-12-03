@@ -17,7 +17,6 @@ import {
   LAYOUT_BUILDER_WIDGET_SELECTED_ACTION_ID,
 } from './layoutBuilderGuideIds';
 
-
 export function registerLayoutBuilderMainGuide(
   guideRegistry: GuideRegistry
 ): void {

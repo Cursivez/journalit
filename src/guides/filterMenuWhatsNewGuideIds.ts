@@ -7,7 +7,6 @@ import {
   DASHBOARD_MAIN_GUIDE_ID,
 } from './dashboardGuideIds';
 
-
 export const TRADE_LOG_WHATS_NEW_FILTER_MENU_GUIDE_ID =
   'tradelog.whatsNew.filterMenu';
 export const DASHBOARD_WHATS_NEW_FILTER_MENU_GUIDE_ID =
@@ -25,7 +24,6 @@ export const FILTER_MENU_PHASES_TARGET_ID = 'filter-menu.phases';
 
 export const FILTER_MENU_OPENED_ACTION_ID = 'filter-menu.opened';
 
-
 export const FILTER_MENU_PHASED_ACCOUNTS_CONTEXT_KEY =
   'filter-menu.has-phased-accounts';
 
@@ -36,11 +34,9 @@ export type FilterMenuWhatsNewGuideId =
 interface FilterMenuWhatsNewView {
   whatsNewGuideId: FilterMenuWhatsNewGuideId;
   mainGuideId: string;
-  
   mainGuideTeachesSince: number;
   filterButtonTargetId: string;
 }
-
 
 export const FILTER_MENU_WHATS_NEW_VIEWS: readonly FilterMenuWhatsNewView[] = [
   {

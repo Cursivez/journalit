@@ -8,11 +8,9 @@ interface ReviewIdentity {
   readonly period_start: string;
 }
 
-
 export function reviewIdentityKey(review: ReviewIdentity): string {
   return `review:${review.period}:${review.period_start}`;
 }
-
 
 export async function resolvePlannedReview<Review extends ReviewIdentity>(
   resolve: (review: Review, signal: AbortSignal) => Promise<TFile | null>,

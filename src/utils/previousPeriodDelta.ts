@@ -6,7 +6,6 @@ export interface StatDelta {
     | 'widget.stats.vs-prev'
     | 'dashboard.metrics.past-30d'
     | 'dashboard.compare.a-vs-b';
-  
   rComparisonUnavailable?: boolean;
 }
 
