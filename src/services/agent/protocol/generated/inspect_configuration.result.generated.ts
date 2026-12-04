@@ -1077,11 +1077,15 @@ color?: string
 
 count: number
 
+session_count?: number
+
+missed_count?: number
+
 usual: (number | null)
 
 trend: (("up" | "down" | "flat") | null)
 
-pnl: number
+pnl: (number | null)
 
 trades_since_last: (number | null)
 }
@@ -1115,7 +1119,13 @@ done: boolean
 }
 
 export interface MistakeRecord {
+
 count: number
+
+session_count?: number
+
+missed_count?: number
+
 usual: (number | null)
 
 trend: (("up" | "down" | "flat") | null)
@@ -1132,7 +1142,9 @@ kind: ("better" | "even" | "no_clean" | "none")
 })
 
 all_time: number
+
 last_trading_day: (string | null)
+
 trades_since_last: (number | null)
 
 median_clean_gap: (number | null)
@@ -1161,10 +1173,13 @@ times: number
 
 calendar: {
 weeks: 52
+
 days_traded: number
+
 days_with_it: number
 }
 }
+
 export interface MistakeSide2 {
 
 trades: number

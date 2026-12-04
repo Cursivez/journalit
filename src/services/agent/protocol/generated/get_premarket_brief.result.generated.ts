@@ -10,13 +10,20 @@ calculation_context: CalculationContext
 last_review: (null | LastReview)
 
 goals: Goal[]
+
 recent_mistakes: {
 window_trading_days: number
 
 items: {
 mistake: string
+
 trade_count: number
-net_pnl: number
+
+missed_count?: number
+
+session_count?: number
+
+net_pnl: (number | null)
 }[]
 }
 tilt_signal: (null | {

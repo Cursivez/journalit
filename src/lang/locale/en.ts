@@ -2525,6 +2525,8 @@ const en = {
     'Sign in to use Trade Sync, Trade Import, the Economic Calendar, and MCP.',
   'settings.auth.plan-includes-pro': 'Included in Pro',
   'settings.auth.plan-includes-free': 'Included in Free',
+  'settings.auth.first-trade-import':
+    '{tradeImport} · First import free, then Pro',
   'settings.auth.plan-includes-enterprise': 'Included in Enterprise',
 
   'settings.auth.manage-subscription': 'Manage subscription',
@@ -6212,7 +6214,7 @@ const en = {
   'templateEditor.widget.demon-tracker.tracking-method.trade-occurrences':
     'Trade occurrences',
   'templateEditor.widget.demon-tracker.tracking-method.trade-occurrences-desc':
-    'Every trade tagged with the mistake counts.',
+    'Every trade tagged with the mistake counts, plus each day it is logged only in the daily review.',
   'templateEditor.widget.demon-tracker.tracking-method.trading-days':
     'Trading days',
   'templateEditor.widget.demon-tracker.tracking-method.trading-days-desc':
@@ -7745,6 +7747,14 @@ const en = {
     'Journalit expects the TradingView Paper Trading Order History / History CSV. Do not use Account History, chart data, strategy exports, or other TradingView CSV files.',
   'trade-import.preview.tradingview-export.guide':
     'View TradingView export guide',
+  'trade-import.preview.tradingview-open-orders.title':
+    'Wrong TradingView export: Orders',
+  'trade-import.preview.tradingview-open-orders.message':
+    "This is TradingView's Orders export. It only lists working orders that haven't filled, so it has no trades to import. In the Paper Trading panel, open Export data..., choose Order History, and upload that file.",
+  'trade-import.preview.tradingview-balance-history.title':
+    'Wrong TradingView export: Balance History',
+  'trade-import.preview.tradingview-balance-history.message':
+    "This is TradingView's Balance History export. It lists balance changes, not orders, so Journalit can't rebuild your trades from it. In the Paper Trading panel, open Export data..., choose Order History, and upload that file.",
   'trade-import.source-recovery.title':
     'This file looks like an export from {source}',
   'trade-import.source-recovery.message':
@@ -8193,6 +8203,7 @@ const en = {
   'mistakes.view.overview.repeats.tip.average': 'Average {count}',
   'mistakes.view.overview.times.more': 'More than usual',
   'mistakes.view.overview.times.less': 'Less than usual',
+  'mistakes.view.overview.times.missed': '{count} missed',
   'mistakes.view.overview.usual.about': 'Usually about {count}',
   'mistakes.view.overview.usual.under-one': 'Usually less than once',
   'mistakes.view.overview.usual.zero': 'Usually none',
@@ -8239,6 +8250,10 @@ const en = {
     '{trades} trades, none with it',
   'mistakes.view.detail.calendar.tip.hit': '{times} of {trades} trades had it',
   'mistakes.view.detail.calendar.tip.none': 'No trades',
+  'mistakes.view.detail.calendar.tip.missed.one': '1 missed trade had it',
+  'mistakes.view.detail.calendar.tip.missed.other':
+    '{count} missed trades had it',
+  'mistakes.view.detail.calendar.tip.review': 'Logged in your daily review',
   'mistakes.view.detail.calendar.title': 'On your calendar',
   'mistakes.view.detail.calendar.weekday':
     'Most often on {weekday}: {times} of {trades} trades',

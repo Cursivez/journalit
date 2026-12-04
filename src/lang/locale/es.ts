@@ -3227,6 +3227,8 @@ const es: Lang = {
     'Inicia sesión para usar Trade Sync, Trade Import, el Economic Calendar y MCP.',
   'settings.auth.plan-includes-pro': 'Incluido en Pro',
   'settings.auth.plan-includes-free': 'Incluido en Free',
+  'settings.auth.first-trade-import':
+    '{tradeImport} · Primera importación gratis; después, se requiere Pro',
   'settings.auth.plan-includes-enterprise': 'Incluido en Enterprise',
 
   'settings.auth.manage-subscription': 'Gestionar Suscripción',
@@ -6281,7 +6283,7 @@ const es: Lang = {
   'templateEditor.widget.demon-tracker.tracking-method.trade-occurrences':
     'Ocurrencias en operaciones',
   'templateEditor.widget.demon-tracker.tracking-method.trade-occurrences-desc':
-    'Cuenta cada operación etiquetada con el error.',
+    'Cuenta cada operación etiquetada con el error, más cada día en que solo se registra en la revisión diaria.',
   'templateEditor.widget.demon-tracker.tracking-method.trading-days':
     'Días de trading',
   'templateEditor.widget.demon-tracker.tracking-method.trading-days-desc':
@@ -7523,6 +7525,14 @@ const es: Lang = {
     'Journalit espera el CSV Order History / History de TradingView Paper Trading. No uses Account History, datos de gráficos, exportaciones de estrategias ni otros archivos CSV de TradingView.',
   'trade-import.preview.tradingview-export.guide':
     'Ver guía de exportación de TradingView',
+  'trade-import.preview.tradingview-open-orders.title':
+    'Exportación de TradingView incorrecta: Orders',
+  'trade-import.preview.tradingview-open-orders.message':
+    'Esta es la exportación Orders de TradingView. Solo incluye órdenes pendientes que no se han ejecutado, así que no tiene operaciones para importar. En el panel de Paper Trading, abre Export data..., elige Order History y sube ese archivo.',
+  'trade-import.preview.tradingview-balance-history.title':
+    'Exportación de TradingView incorrecta: Balance History',
+  'trade-import.preview.tradingview-balance-history.message':
+    'Esta es la exportación Balance History de TradingView. Contiene cambios de saldo, no órdenes, así que Journalit no puede reconstruir tus operaciones con ella. En el panel de Paper Trading, abre Export data..., elige Order History y sube ese archivo.',
   'trade-import.source-recovery.title':
     'Este archivo parece una exportación de {source}',
   'trade-import.source-recovery.message':
@@ -10840,6 +10850,11 @@ const es: Lang = {
   'mistakes.view.detail.calendar.tip.hit':
     '{times} de {trades} operaciones lo tuvieron',
   'mistakes.view.detail.calendar.tip.none': 'Sin operaciones',
+  'mistakes.view.detail.calendar.tip.missed.one': '1 operación perdida lo tuvo',
+  'mistakes.view.detail.calendar.tip.missed.other':
+    '{count} operaciones perdidas lo tuvieron',
+  'mistakes.view.detail.calendar.tip.review':
+    'Registrado en tu revisión diaria',
   'mistakes.view.detail.calendar.title': 'En tu calendario',
   'mistakes.view.detail.calendar.weekday':
     'Más a menudo los {weekday}: {times} de {trades} operaciones',
@@ -10947,6 +10962,7 @@ const es: Lang = {
   'mistakes.view.overview.repeats.tip.average': 'Promedio {count}',
   'mistakes.view.overview.times.more': 'Más de lo habitual',
   'mistakes.view.overview.times.less': 'Menos de lo habitual',
+  'mistakes.view.overview.times.missed': '{count} perdidas',
   'mistakes.view.overview.usual.about': 'Normalmente unas {count}',
   'mistakes.view.overview.usual.under-one': 'Normalmente menos de una vez',
   'mistakes.view.overview.usual.zero': 'Normalmente ninguna',

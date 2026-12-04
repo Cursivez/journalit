@@ -223,6 +223,7 @@ export interface EventMap {
   'review:changed': ReviewChangedPayload;
   
   'drc:session-log-index-invalidated': void;
+  'drc:session-mistakes-invalidated': void;
   
   'drc:reviewed-index-invalidated': void;
   

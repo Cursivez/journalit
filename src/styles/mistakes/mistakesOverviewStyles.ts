@@ -158,6 +158,10 @@ export const MISTAKES_OVERVIEW_STYLES = `
 
 .journalit-mistakes-cost-cell--times {
   grid-area: times;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
 }
 
 .journalit-mistakes-cost-cell--pnl {

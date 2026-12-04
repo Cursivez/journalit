@@ -2220,6 +2220,8 @@ const ta: Lang = {
     'Trade Sync, Trade Import, Economic Calendar மற்றும் MCP ஐப் பயன்படுத்த உள்நுழையவும்.',
   'settings.auth.plan-includes-pro': 'Pro இல் உள்ளவை',
   'settings.auth.plan-includes-free': 'Free இல் உள்ளவை',
+  'settings.auth.first-trade-import':
+    '{tradeImport} · முதல் இறக்குமதி இலவசம், அதன் பிறகு Pro தேவை',
   'settings.auth.plan-includes-enterprise': 'Enterprise இல் உள்ளவை',
 
   'settings.auth.manage-subscription': 'சந்தாவை நிர்வகிக்கவும்',
@@ -4934,7 +4936,7 @@ const ta: Lang = {
   'templateEditor.widget.demon-tracker.tracking-method.trade-occurrences':
     'டிரேட் நிகழ்வுகள்',
   'templateEditor.widget.demon-tracker.tracking-method.trade-occurrences-desc':
-    'பிழையுடன் குறிக்கப்பட்ட ஒவ்வொரு டிரேடும் கணக்கிடப்படுகிறது.',
+    'பிழையுடன் குறிக்கப்பட்ட ஒவ்வொரு டிரேடும், தினசரி மதிப்பாய்வில் மட்டும் பதிவான ஒவ்வொரு நாளும் கணக்கிடப்படும்.',
   'templateEditor.widget.demon-tracker.tracking-method.trading-days':
     'டிரேட் நாட்கள்',
   'templateEditor.widget.demon-tracker.tracking-method.trading-days-desc':
@@ -6192,6 +6194,14 @@ const ta: Lang = {
     'Journalit-க்கு TradingView Paper Trading-இன் Order History / History CSV தேவை. Account History, விளக்கப்படத் தரவு, உத்தி ஏற்றுமதிகள் அல்லது பிற TradingView CSV கோப்புகளைப் பயன்படுத்த வேண்டாம்.',
   'trade-import.preview.tradingview-export.guide':
     'TradingView ஏற்றுமதி வழிகாட்டியைப் பார்க்கவும்',
+  'trade-import.preview.tradingview-open-orders.title':
+    'தவறான TradingView ஏற்றுமதி: Orders',
+  'trade-import.preview.tradingview-open-orders.message':
+    'இது TradingView-இன் Orders ஏற்றுமதி. இதில் நிறைவேறாத நிலுவை ஆர்டர்கள் மட்டுமே உள்ளன, எனவே இறக்குமதி செய்ய வர்த்தகங்கள் இல்லை. Paper Trading பலகத்தில் Export data... ஐத் திறந்து Order History ஐத் தேர்ந்தெடுத்து அந்தக் கோப்பைப் பதிவேற்றவும்.',
+  'trade-import.preview.tradingview-balance-history.title':
+    'தவறான TradingView ஏற்றுமதி: Balance History',
+  'trade-import.preview.tradingview-balance-history.message':
+    'இது TradingView-இன் Balance History ஏற்றுமதி. இதில் இருப்பு மாற்றங்கள் உள்ளன, ஆர்டர்கள் அல்ல, எனவே Journalit இதிலிருந்து உங்கள் வர்த்தகங்களை மீட்டமைக்க முடியாது. Paper Trading பலகத்தில் Export data... ஐத் திறந்து Order History ஐத் தேர்ந்தெடுத்து அந்தக் கோப்பைப் பதிவேற்றவும்.',
   'trade-import.source-recovery.title': 'இந்தக் கோப்பு {source} ஏற்றுமதி போல உள்ளது',
   'trade-import.source-recovery.message':
     'Journalit இந்தக் கோப்பை {selected} க்கு பதிலாக நேரடியாக {source} மூலம் இறக்குமதி செய்ய முடியும்.',
@@ -9761,6 +9771,11 @@ const ta: Lang = {
   'mistakes.view.detail.calendar.tip.hit':
     '{trades} டிரேடுகளில் {times} இல் இருந்தது',
   'mistakes.view.detail.calendar.tip.none': 'டிரேடுகள் இல்லை',
+  'mistakes.view.detail.calendar.tip.missed.one': 'தவறவிட்ட 1 டிரேடில் இருந்தது',
+  'mistakes.view.detail.calendar.tip.missed.other':
+    'தவறவிட்ட {count} டிரேடுகளில் இருந்தது',
+  'mistakes.view.detail.calendar.tip.review':
+    'உங்கள் தினசரி மதிப்பாய்வில் பதிவு செய்யப்பட்டது',
   'mistakes.view.detail.calendar.title': 'உங்கள் நாட்காட்டியில்',
   'mistakes.view.detail.calendar.weekday':
     'அதிகமாக {weekday}: {trades} டிரேடுகளில் {times}',
@@ -9860,6 +9875,7 @@ const ta: Lang = {
   'mistakes.view.overview.repeats.tip.average': 'சராசரி {count}',
   'mistakes.view.overview.times.more': 'வழக்கத்தை விட அதிகம்',
   'mistakes.view.overview.times.less': 'வழக்கத்தை விட குறைவு',
+  'mistakes.view.overview.times.missed': '{count} தவறவிட்டவை',
   'mistakes.view.overview.usual.about': 'வழக்கமாக சுமார் {count}',
   'mistakes.view.overview.usual.under-one': 'வழக்கமாக 1 முறைக்கும் குறைவு',
   'mistakes.view.overview.usual.zero': 'வழக்கமாக இல்லை',

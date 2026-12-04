@@ -2302,6 +2302,8 @@ const it: Lang = {
     "Accedi per usare Trade Sync, Trade Import, l'Economic Calendar e MCP.",
   'settings.auth.plan-includes-pro': 'Incluso in Pro',
   'settings.auth.plan-includes-free': 'Incluso in Free',
+  'settings.auth.first-trade-import':
+    '{tradeImport} · Primo import gratuito, poi serve Pro',
   'settings.auth.plan-includes-enterprise': 'Incluso in Enterprise',
 
   'settings.auth.manage-subscription': "Gestisci l'abbonamento",
@@ -5144,7 +5146,7 @@ const it: Lang = {
   'templateEditor.widget.demon-tracker.tracking-method.trade-occurrences':
     'Occorrenze nelle operazioni',
   'templateEditor.widget.demon-tracker.tracking-method.trade-occurrences-desc':
-    "Conta ogni operazione etichettata con l'errore.",
+    "Conta ogni operazione etichettata con l'errore, più ogni giorno in cui è registrato solo nella revisione giornaliera.",
   'templateEditor.widget.demon-tracker.tracking-method.trading-days':
     'Giorni di trading',
   'templateEditor.widget.demon-tracker.tracking-method.trading-days-desc':
@@ -6523,6 +6525,14 @@ const it: Lang = {
     'Journalit richiede il CSV Order History / History di TradingView Paper Trading. Non usare Account History, dati dei grafici, esportazioni di strategie o altri file CSV di TradingView.',
   'trade-import.preview.tradingview-export.guide':
     'Visualizza la guida di esportazione TradingView',
+  'trade-import.preview.tradingview-open-orders.title':
+    'Esportazione TradingView errata: Orders',
+  'trade-import.preview.tradingview-open-orders.message':
+    "Questa è l'esportazione Orders di TradingView. Contiene solo ordini in attesa non eseguiti, quindi non ci sono trade da importare. Nel pannello Paper Trading apri Export data..., scegli Order History e carica quel file.",
+  'trade-import.preview.tradingview-balance-history.title':
+    'Esportazione TradingView errata: Balance History',
+  'trade-import.preview.tradingview-balance-history.message':
+    "Questa è l'esportazione Balance History di TradingView. Contiene variazioni del saldo, non ordini, quindi Journalit non può ricostruire i tuoi trade. Nel pannello Paper Trading apri Export data..., scegli Order History e carica quel file.",
   'trade-import.source-recovery.title':
     'Questo file sembra un’esportazione {source}',
   'trade-import.source-recovery.message':
@@ -10128,6 +10138,12 @@ const it: Lang = {
   'mistakes.view.detail.calendar.tip.hit':
     '{times} trade su {trades} lo avevano',
   'mistakes.view.detail.calendar.tip.none': 'Nessun trade',
+  'mistakes.view.detail.calendar.tip.missed.one':
+    '1 operazione mancata lo aveva',
+  'mistakes.view.detail.calendar.tip.missed.other':
+    '{count} operazioni mancate lo avevano',
+  'mistakes.view.detail.calendar.tip.review':
+    'Registrato nella tua revisione giornaliera',
   'mistakes.view.detail.calendar.title': 'Nel tuo calendario',
   'mistakes.view.detail.calendar.weekday':
     'Più spesso di {weekday}: {times} trade su {trades}',
@@ -10228,6 +10244,7 @@ const it: Lang = {
   'mistakes.view.overview.repeats.tip.average': 'Media {count}',
   'mistakes.view.overview.times.more': 'Più del solito',
   'mistakes.view.overview.times.less': 'Meno del solito',
+  'mistakes.view.overview.times.missed': '{count} mancate',
   'mistakes.view.overview.usual.about': 'Di solito circa {count}',
   'mistakes.view.overview.usual.under-one': 'Di solito meno di una volta',
   'mistakes.view.overview.usual.zero': 'Di solito mai',

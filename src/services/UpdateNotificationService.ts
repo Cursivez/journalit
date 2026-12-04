@@ -75,6 +75,10 @@ function normalizeVersion(version: string): string | null {
   return `${match[1]}.${match[2]}.${match[3]}`;
 }
 
+function minorReleaseVersion(version: string): string | null {
+  return normalizeVersion(version)?.replace(/\.\d+$/, '.0') ?? null;
+}
+
 function compareVersions(left: string, right: string): number | null {
   const normalizedLeft = normalizeVersion(left);
   const normalizedRight = normalizeVersion(right);
@@ -160,7 +164,17 @@ export class UpdateNotificationService {
   private availableToastShownForVersion: string | null = null;
   private disposed = false;
 
-  constructor(private readonly plugin: JournalitPlugin) {}
+  constructor(
+    private readonly plugin: Pick<
+      JournalitPlugin,
+      | 'manifest'
+      | 'settings'
+      | 'saveSettings'
+      | 'registerInterval'
+      | 'registerDomEvent'
+      | 'addStatusBarItem'
+    >
+  ) {}
 
   async checkForUpdates(): Promise<void> {
     if (this.disposed) return;
@@ -250,7 +264,7 @@ export class UpdateNotificationService {
     if (!settings) return false;
 
     const lastSeenVersion = settings.lastSeenVersion;
-    let dismissedVersion = settings.dismissedVersion;
+    const dismissedVersion = settings.dismissedVersion || lastSeenVersion;
     let settingsModified = false;
 
     if (!lastSeenVersion) {
@@ -258,9 +272,8 @@ export class UpdateNotificationService {
       settings.dismissedVersion = currentVersion;
       settingsModified = true;
     } else {
-      if (!dismissedVersion) {
+      if (!settings.dismissedVersion) {
         settings.dismissedVersion = lastSeenVersion;
-        dismissedVersion = lastSeenVersion;
         settingsModified = true;
       }
 
@@ -296,23 +309,22 @@ export class UpdateNotificationService {
 
     if (this.installedNotice) return true;
 
+    if (!lastSeenVersion || !dismissedVersion) return false;
+
+    const currentRelease = minorReleaseVersion(currentVersion);
+    const dismissedRelease = minorReleaseVersion(dismissedVersion);
     if (
-      lastSeenVersion &&
-      this.shouldShowInstalledNotification(currentVersion, dismissedVersion)
+      currentRelease &&
+      dismissedRelease &&
+      isNewerVersion(currentRelease, dismissedRelease)
     ) {
-      return this.showInstalledUpdateNotification(currentVersion);
+      return this.showInstalledUpdateNotification({
+        releaseVersion: currentRelease,
+        installedVersion: currentVersion,
+      });
     }
 
     return false;
-  }
-
-  private shouldShowInstalledNotification(
-    currentVersion: string,
-    dismissedVersion: string | undefined
-  ): boolean {
-    return (
-      !dismissedVersion || isNewerVersion(currentVersion, dismissedVersion)
-    );
   }
 
   private async checkForAvailableUpdate(allowToast: boolean): Promise<void> {
@@ -469,28 +481,27 @@ export class UpdateNotificationService {
     }
   }
 
-  private async showInstalledUpdateNotification(
-    version: string
-  ): Promise<boolean> {
+  private async showInstalledUpdateNotification({
+    releaseVersion,
+    installedVersion,
+  }: {
+    releaseVersion: string;
+    installedVersion: string;
+  }): Promise<boolean> {
     try {
-      const normalizedVersion = this.normalizeVersionForLookup(version);
-      const releaseInfo = getReleaseSummary(normalizedVersion);
-      if (!releaseInfo) {
-        notify(t('notice.plugin-updated', { version }), 'long');
-        await this.handleInstalledNotificationDismissed(version);
+      const releaseInfo = getReleaseSummary(releaseVersion);
+      if (releaseInfo) {
+        this.replaceCurrentToast();
+        this.installedNotice = new InstalledUpdatePopup({
+          version: releaseVersion,
+          release: releaseInfo,
+          onLearnMore: () => this.openReleaseNotes(releaseVersion),
+          onDismiss: () =>
+            void this.handleInstalledNotificationDismissed(releaseVersion),
+        });
+        this.installedNotice.open();
         return true;
       }
-
-      this.replaceCurrentToast();
-      this.installedNotice = new InstalledUpdatePopup({
-        version,
-        release: releaseInfo,
-        onLearnMore: () => this.openReleaseNotes(normalizedVersion),
-        onDismiss: () =>
-          void this.handleInstalledNotificationDismissed(version),
-      });
-      this.installedNotice.open();
-      return true;
     } catch (error) {
       this.installedNotice?.cleanup();
       this.installedNotice = null;
@@ -498,10 +509,11 @@ export class UpdateNotificationService {
         '[UpdateNotification] Failed to show installed update notification:',
         error
       );
-      notify(t('notice.plugin-updated', { version }), 'long');
-      await this.handleInstalledNotificationDismissed(version);
-      return true;
     }
+
+    notify(t('notice.plugin-updated', { version: installedVersion }), 'long');
+    await this.handleInstalledNotificationDismissed(releaseVersion);
+    return true;
   }
 
   private showAvailableUpdateNotification(version: string): void {
@@ -522,10 +534,6 @@ export class UpdateNotificationService {
       },
       onDismiss: () => this.handleAvailableNotificationDismissed(version),
     });
-  }
-
-  private normalizeVersionForLookup(version: string): string {
-    return version.replace(/-\d{13}$/, '');
   }
 
   private async handleInstalledNotificationDismissed(

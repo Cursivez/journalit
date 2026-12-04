@@ -11429,7 +11429,7 @@ button.journalit-native-button.journalit-entity-brief__more-note:hover:is(button
 
 .journalit-mistakes-cost-cell--strip{grid-area: strip;min-width: 0}
 
-.journalit-mistakes-cost-cell--times{grid-area: times}
+.journalit-mistakes-cost-cell--times{grid-area: times;display: flex;flex-direction: column;align-items: flex-end;gap: 2px}
 
 .journalit-mistakes-cost-cell--pnl{grid-area: pnl;min-width: 0}
 

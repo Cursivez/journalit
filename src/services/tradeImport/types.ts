@@ -88,6 +88,10 @@ export const WRONG_SOURCE_DIAGNOSTIC_CODE = 'wrong-source';
 export const BYBIT_HEADER_MISMATCH_DIAGNOSTIC_CODE = 'bybit-header-mismatch';
 export const UNSUPPORTED_RITHMIC_ORDER_HISTORY_DIAGNOSTIC_CODE =
   'unsupported-rithmic-order-history';
+export const UNSUPPORTED_TRADINGVIEW_OPEN_ORDERS_DIAGNOSTIC_CODE =
+  'unsupported-tradingview-open-orders';
+export const UNSUPPORTED_TRADINGVIEW_BALANCE_HISTORY_DIAGNOSTIC_CODE =
+  'unsupported-tradingview-balance-history';
 export interface TradeImportAnalyseRequest {
   schemaVersion: 'trade-import-analyse-request-v1';
   pluginVersion: string;

@@ -6,6 +6,8 @@ import {
   UNSUPPORTED_NINJATRADER_FILLS_EXPORT_DIAGNOSTIC_CODE,
   UNSUPPORTED_RITHMIC_ORDER_HISTORY_DIAGNOSTIC_CODE,
   UNSUPPORTED_METATRADER_STATEMENT_DIAGNOSTIC_CODE,
+  UNSUPPORTED_TRADINGVIEW_BALANCE_HISTORY_DIAGNOSTIC_CODE,
+  UNSUPPORTED_TRADINGVIEW_OPEN_ORDERS_DIAGNOSTIC_CODE,
   UNSUPPORTED_TRADOVATE_PERFORMANCE_REPORT_DIAGNOSTIC_CODE,
   WRONG_SOURCE_DIAGNOSTIC_CODE,
   type TradeImportAnalyseResponse,
@@ -251,6 +253,34 @@ const BROKER_IMPORT_RECOVERIES: BrokerImportRecovery[] = [
       guideUrl: METATRADER_BROKER_GUIDE_URL,
     })
   ),
+  {
+    ...diagnosticCodeRecovery(
+      UNSUPPORTED_TRADINGVIEW_OPEN_ORDERS_DIAGNOSTIC_CODE,
+      () => ({
+        title: t('trade-import.preview.tradingview-open-orders.title'),
+        message: t('trade-import.preview.tradingview-open-orders.message'),
+        guideLabel: t('trade-import.preview.tradingview-export.guide'),
+        guideUrl: TRADINGVIEW_BROKER_GUIDE_URL,
+      })
+    ),
+    supportsAnalyse: true,
+    showQuickImportAnotherFileAction: true,
+    anotherFileLabel: 'trade-import.action.choose-another-file',
+  },
+  {
+    ...diagnosticCodeRecovery(
+      UNSUPPORTED_TRADINGVIEW_BALANCE_HISTORY_DIAGNOSTIC_CODE,
+      () => ({
+        title: t('trade-import.preview.tradingview-balance-history.title'),
+        message: t('trade-import.preview.tradingview-balance-history.message'),
+        guideLabel: t('trade-import.preview.tradingview-export.guide'),
+        guideUrl: TRADINGVIEW_BROKER_GUIDE_URL,
+      })
+    ),
+    supportsAnalyse: true,
+    showQuickImportAnotherFileAction: true,
+    anotherFileLabel: 'trade-import.action.choose-another-file',
+  },
   {
     suppressesDiagnostic: () => false,
     matches: (preview) =>

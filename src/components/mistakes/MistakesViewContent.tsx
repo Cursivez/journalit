@@ -51,8 +51,10 @@ const MISTAKES_VIEW_REFRESH_EVENTS: EventName[] = [
   'trade:committed',
   'trade:changed',
   'missed-trade:changed',
+  'missed-trade-data:changed',
   'backtest-trade:changed',
   'review:changed',
+  'drc:session-mistakes-invalidated',
   'options:changed',
   'settings:changed',
 ];

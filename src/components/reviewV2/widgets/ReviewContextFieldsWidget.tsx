@@ -546,7 +546,7 @@ export const ReviewContextFieldsWidget: React.FC<ReviewContextFieldsWidgetProps>
 
         try {
           if (!source.exists) {
-            const date = inheritedTargetRef.current?.date ?? new Date();
+            const date = source.periodDate;
             switch (source.type) {
               case 'weekly': {
                 const weeklyService =

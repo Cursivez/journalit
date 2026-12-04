@@ -24,7 +24,9 @@ const PERIOD: MistakeOverviewPeriod = { kind: 'last', trades: 25 };
 const REFRESH_EVENTS: EventName[] = [
   'mistake:changed',
   'trade-data:changed',
+  'missed-trade-data:changed',
   'options:changed',
+  'drc:session-mistakes-invalidated',
 ];
 
 interface LoadedData {
@@ -64,6 +66,15 @@ const MostFrequentLine: React.FC<{
     >
       {row.count}× {row.name}
     </Button>
+    {row.missedCount > 0 ? (
+      <span className="journalit-home-mistakes__line-text">
+        (
+        {t('mistakes.view.overview.times.missed', {
+          count: String(row.missedCount),
+        })}
+        )
+      </span>
+    ) : null}
   </div>
 );
 

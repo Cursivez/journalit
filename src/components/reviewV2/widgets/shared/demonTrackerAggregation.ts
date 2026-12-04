@@ -10,7 +10,11 @@ import {
   isDemonTrackerTrackingMethod,
   isDemonTrackerStopThreshold,
 } from '../../../../types/reviewV2';
-import { getTradingDayString } from '../../../../utils/tradingDayUtils';
+import {
+  readMistakeOccurrences,
+  type MistakeOccurrenceSource,
+} from '../../../../services/mistake/mistakeOccurrences';
+import { mistakeMatchKey } from '../../../../services/mistake/mistakeNameMatching';
 import type { DemonTrackerEntry } from '../../../../services/monthly/types';
 import {
   type FilterMatchMode,
@@ -42,34 +46,6 @@ interface AggregateDemonTrackerInput {
 
 const NO_MISTAKES_SENTINEL = '__NO_MISTAKES__';
 
-function normalizeMistake(value: unknown): string | null {
-  const normalized =
-    typeof value === 'string' ||
-    typeof value === 'number' ||
-    typeof value === 'boolean'
-      ? String(value).trim()
-      : '';
-  return normalized.length > 0 ? normalized : null;
-}
-
-function normalizeMistakeList(values: unknown[]): string[] {
-  const normalized: string[] = [];
-  const seen = new Set<string>();
-
-  for (const value of values) {
-    const mistake = normalizeMistake(value);
-    if (!mistake) continue;
-
-    const key = mistake.toLowerCase();
-    if (seen.has(key)) continue;
-
-    seen.add(key);
-    normalized.push(mistake);
-  }
-
-  return normalized;
-}
-
 function normalizeMistakeFilter(mistakesFilter?: string[] | null): {
   onlyNoMistakes: boolean;
   allowed: Set<string>;
@@ -80,9 +56,9 @@ function normalizeMistakeFilter(mistakesFilter?: string[] | null): {
   const allowed = new Set<string>();
 
   for (const filterValue of rawFilter) {
-    const normalized = normalizeMistake(filterValue);
+    const normalized = filterValue.trim();
     if (!normalized || normalized === NO_MISTAKES_SENTINEL) continue;
-    allowed.add(normalized.toLowerCase());
+    allowed.add(mistakeMatchKey(normalized));
   }
 
   return {
@@ -93,10 +69,10 @@ function normalizeMistakeFilter(mistakesFilter?: string[] | null): {
 
 function pushOccurrence(
   map: Map<string, DemonTrackerEntry>,
+  lookupKey: string,
   mistake: string,
   dateRef: string
 ): void {
-  const lookupKey = mistake.toLowerCase();
   const existing = map.get(lookupKey);
   if (existing) {
     existing.occurrences += 1;
@@ -111,32 +87,8 @@ function pushOccurrence(
   });
 }
 
-function extractTradeMistakes(trade: PartialTradeFrontmatter): string[] {
-  if (!Array.isArray(trade.mistake)) return [];
-  return normalizeMistakeList(trade.mistake);
-}
-
-function getTradeDateInfo(
-  trade: PartialTradeFrontmatter,
-  plugin?: PluginWithTradeSettings
-): { tradingDay: string; dateRef: string } | null {
-  if (!trade.entryTime) return null;
-
-  const parsed = new Date(trade.entryTime);
-  if (isNaN(parsed.getTime())) return null;
-
-  const tradingDay = getTradingDayString(parsed, plugin);
-  const dateRef =
-    typeof trade.entryTime === 'string'
-      ? trade.entryTime
-      : parsed.toISOString();
-
-  return { tradingDay, dateRef };
-}
-
-function isMistakeAllowed(mistake: string, allowed: Set<string>): boolean {
-  if (allowed.size === 0) return true;
-  return allowed.has(mistake.toLowerCase());
+function isMistakeAllowed(key: string, allowed: Set<string>): boolean {
+  return allowed.size === 0 || allowed.has(key);
 }
 
 export function resolveDemonTrackerOptions(
@@ -156,6 +108,15 @@ export function resolveDemonTrackerOptions(
   return { trackingMethod, stopThreshold };
 }
 
+const DEMON_TRACKER_SOURCES: Record<
+  DemonTrackerTrackingMethod,
+  readonly MistakeOccurrenceSource[]
+> = {
+  'trade-occurrences': ['trade', 'missed', 'backtest', 'review'],
+  'trading-days': ['trade', 'missed', 'backtest', 'review'],
+  'daily-review-entries': ['review'],
+};
+
 export function aggregateDemonTrackerData({
   trades,
   sessionMistakesByTradingDay,
@@ -167,77 +128,66 @@ export function aggregateDemonTrackerData({
 }: AggregateDemonTrackerInput): DemonTrackerEntry[] {
   const { onlyNoMistakes, allowed } = normalizeMistakeFilter(mistakesFilter);
   const excluded = new Set(
-    excludedMistakes.map((mistake) => mistake.toLowerCase())
+    excludedMistakes.map((mistake) => mistakeMatchKey(mistake))
   );
 
   if (onlyNoMistakes) {
     return [];
   }
 
+  const { reviews, occurrences } = readMistakeOccurrences(
+    {
+      trades,
+      reviewMistakesByTradingDay: sessionMistakesByTradingDay ?? {},
+      plugin,
+    },
+    { sources: DEMON_TRACKER_SOURCES[trackingMethod] }
+  );
+  const matchingReviewDays = new Set<string>();
+  for (const { tradingDay, mistakes } of reviews) {
+    if (
+      mistakesMatchMode === 'any' ||
+      matchesSelectedValues(
+        mistakes.map((mistake) => mistakeMatchKey(mistake)),
+        allowed,
+        mistakesMatchMode,
+        false
+      )
+    )
+      matchingReviewDays.add(tradingDay);
+  }
+
   const mistakeMap = new Map<string, DemonTrackerEntry>();
   const seenTradingDayMistakes = new Set<string>();
 
-  const shouldUseTrades = trackingMethod !== 'daily-review-entries';
-  const shouldUseSession = trackingMethod !== 'trade-occurrences';
+  for (const occurrence of occurrences) {
+    if (!isMistakeAllowed(occurrence.key, allowed)) continue;
+    if (excluded.has(occurrence.key)) continue;
 
-  if (shouldUseTrades) {
-    for (const trade of trades) {
-      const dateInfo = getTradeDateInfo(trade, plugin);
-      if (!dateInfo) continue;
-
-      const mistakes = extractTradeMistakes(trade);
-      for (const mistake of mistakes) {
-        if (!isMistakeAllowed(mistake, allowed)) continue;
-        if (excluded.has(mistake.toLowerCase())) continue;
-
-        if (trackingMethod === 'trading-days') {
-          const dedupeKey = `${dateInfo.tradingDay}::${mistake.toLowerCase()}`;
-          if (seenTradingDayMistakes.has(dedupeKey)) {
-            continue;
-          }
-
-          seenTradingDayMistakes.add(dedupeKey);
-          pushOccurrence(mistakeMap, mistake, dateInfo.tradingDay);
-          continue;
-        }
-
-        pushOccurrence(mistakeMap, mistake, dateInfo.dateRef);
-      }
+    if (occurrence.source !== 'review' && trackingMethod !== 'trading-days') {
+      pushOccurrence(
+        mistakeMap,
+        occurrence.key,
+        occurrence.label,
+        occurrence.trade.entryTime
+      );
+      continue;
     }
-  }
+    if (
+      occurrence.source === 'review' &&
+      !matchingReviewDays.has(occurrence.tradingDay)
+    )
+      continue;
 
-  if (shouldUseSession) {
-    const entries = Object.entries(sessionMistakesByTradingDay ?? {});
-
-    for (const [tradingDay, rawMistakes] of entries) {
-      const mistakes = Array.isArray(rawMistakes)
-        ? normalizeMistakeList(rawMistakes)
-        : [];
-      if (
-        mistakesMatchMode !== 'any' &&
-        !matchesSelectedValues(
-          mistakes.map((mistake) => mistake.toLowerCase()),
-          allowed,
-          mistakesMatchMode,
-          false
-        )
-      ) {
-        continue;
-      }
-
-      for (const mistake of mistakes) {
-        if (!isMistakeAllowed(mistake, allowed)) continue;
-        if (excluded.has(mistake.toLowerCase())) continue;
-
-        const dedupeKey = `${tradingDay}::${mistake.toLowerCase()}`;
-        if (seenTradingDayMistakes.has(dedupeKey)) {
-          continue;
-        }
-
-        seenTradingDayMistakes.add(dedupeKey);
-        pushOccurrence(mistakeMap, mistake, tradingDay);
-      }
-    }
+    const dedupeKey = `${occurrence.tradingDay}::${occurrence.key}`;
+    if (seenTradingDayMistakes.has(dedupeKey)) continue;
+    seenTradingDayMistakes.add(dedupeKey);
+    pushOccurrence(
+      mistakeMap,
+      occurrence.key,
+      occurrence.label,
+      occurrence.tradingDay
+    );
   }
 
   return Array.from(mistakeMap.values()).sort((a, b) => {

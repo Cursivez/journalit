@@ -5,7 +5,6 @@ import { CustomDataService } from '../base/CustomDataService';
 import {
   YearlyReviewFrontmatter,
   QuarterlyPerformanceData,
-  YearlyDemonTrackerEntry,
   QuarterlyGamePerformance,
   GradeDistribution,
 } from './types';
@@ -561,44 +560,6 @@ export class YearlyReviewService extends CustomDataService {
       console.error('Error getting quarterly performance:', error);
       return [];
     }
-  }
-
-  async getDemonTrackerData(year: number): Promise<YearlyDemonTrackerEntry[]> {
-    try {
-      const trades = await this.getYearlyTrades(year);
-      return this.getDemonTrackerDataFromTrades(trades);
-    } catch (error) {
-      console.error('Error getting demon tracker data:', error);
-      return [];
-    }
-  }
-
-  private getDemonTrackerDataFromTrades(
-    trades: Trade[]
-  ): YearlyDemonTrackerEntry[] {
-    const mistakeMap = new Map<string, YearlyDemonTrackerEntry>();
-
-    trades.forEach((trade: Trade) => {
-      if (trade.mistake && Array.isArray(trade.mistake)) {
-        trade.mistake.forEach((mistake: string) => {
-          if (!mistakeMap.has(mistake)) {
-            mistakeMap.set(mistake, {
-              mistake,
-              occurrences: 0,
-              dates: [],
-            });
-          }
-
-          const entry = mistakeMap.get(mistake)!;
-          entry.occurrences++;
-          entry.dates.push(trade.entryTime.toISOString());
-        });
-      }
-    });
-
-    return Array.from(mistakeMap.values()).sort(
-      (a, b) => b.occurrences - a.occurrences
-    );
   }
 
   async getAdjacentYearlyReview(

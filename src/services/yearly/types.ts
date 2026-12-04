@@ -36,12 +36,6 @@ export interface QuarterlyPerformanceData {
   quarterlyReviewPath?: string;
 }
 
-export interface YearlyDemonTrackerEntry {
-  mistake: string;
-  occurrences: number;
-  dates: string[];
-}
-
 export interface GradeDistribution {
   A: number;
   B: number;

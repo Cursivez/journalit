@@ -31,7 +31,11 @@ import {
   MistakeProjectionError,
   projectMistakes,
 } from '../configuration/mistakeConfiguration';
-import type { Mistake, MistakeTradeRecord } from '../../mistake/types';
+import type {
+  Mistake,
+  MistakeSessionRecord,
+  MistakeTradeRecord,
+} from '../../mistake/types';
 import type { SetupLinkedNote } from '../setups/setupLinks';
 import {
   projectSetupDefinitions,
@@ -125,6 +129,7 @@ interface InspectConfigurationDependencies {
   readMistakes(): Promise<readonly Mistake[]>;
   readMistakeTrades(): Promise<{
     trades: readonly MistakeTradeRecord[];
+    sessions: readonly MistakeSessionRecord[];
     today: string;
   }>;
   describeMistakeLinks(
@@ -351,7 +356,7 @@ export function createInspectConfigurationHandler(
               ),
             ];
           case 'mistakes': {
-            const [mistakes, { trades, today }] = await Promise.all([
+            const [mistakes, { trades, sessions, today }] = await Promise.all([
               dependencies.readMistakes(),
               dependencies.readMistakeTrades(),
             ]);
@@ -361,6 +366,7 @@ export function createInspectConfigurationHandler(
               await projectMistakes({
                 mistakes,
                 trades,
+                sessions,
                 today,
                 period: request.mistake_date_range
                   ? {

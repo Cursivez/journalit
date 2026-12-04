@@ -7,7 +7,6 @@ import { CustomDataService } from '../base/CustomDataService';
 import {
   MonthlyReviewFrontmatter,
   WeeklyPerformanceData,
-  DemonTrackerEntry,
   WeeklyGamePerformance,
   GradeDistribution,
 } from './types';
@@ -81,12 +80,6 @@ function getBooleanValue(
   if (value === 'true') return true;
   if (value === 'false') return false;
   return typeof value === 'boolean' ? value : undefined;
-}
-
-function getStringArray(value: unknown): string[] {
-  return Array.isArray(value)
-    ? value.filter((item): item is string => typeof item === 'string')
-    : [];
 }
 
 function getGradeValue(value: unknown): keyof GradeDistribution | undefined {
@@ -651,107 +644,6 @@ export class MonthlyReviewService extends CustomDataService {
   private getWeekNumber(date: Date): number {
     const weekStartDay = getWeekStartDaySetting(this.getPlugin());
     return getWeekNumberForDate(date, weekStartDay);
-  }
-
-  async getDemonTrackerData(
-    year: number,
-    month: number
-  ): Promise<DemonTrackerEntry[]> {
-    try {
-      let drcService = this.getPlugin()?.drcService;
-      if (!drcService && this.getPlugin()?.serviceManager) {
-        try {
-          drcService = await this.getPlugin().serviceManager.getDRCService();
-        } catch (serviceError) {
-          console.warn('Could not get DRC service:', serviceError);
-        }
-      }
-
-      if (!drcService) {
-        logger.debug('DRC service not available for demon tracker data');
-        return [];
-      }
-
-      const startDate = new Date(year, month - 1, 1);
-      const endDate = new Date(year, month, 0);
-
-      const mistakeMap = new Map<string, DemonTrackerEntry>();
-      const monthDates: Date[] = [];
-      for (
-        let date = new Date(startDate);
-        date <= endDate;
-        date.setDate(date.getDate() + 1)
-      ) {
-        monthDates.push(new Date(date));
-      }
-
-      const dailyMistakes = await Promise.all(
-        monthDates.map(async (date) => {
-          const drcPath = drcService.getDRCNotePath(date);
-          const file = this.app.vault.getAbstractFileByPath(drcPath);
-
-          if (!(file instanceof TFile)) {
-            return [];
-          }
-
-          const cache = this.app.metadataCache.getFileCache(file);
-          const drcData = cache?.frontmatter;
-          if (!drcData || drcData.type !== 'drc') {
-            return [];
-          }
-
-          const tradeService = this.getPlugin()?.tradeService;
-          if (!tradeService) {
-            return [];
-          }
-
-          const startOfDay = new Date(date);
-          startOfDay.setHours(0, 0, 0, 0);
-          const endOfDay = new Date(date);
-          endOfDay.setHours(23, 59, 59, 999);
-
-          const tradeFiles = await tradeService.getTrades(startOfDay, endOfDay);
-          const dayTrades = await Promise.all(
-            tradeFiles.map((tradeFile) =>
-              tradeService.extractTradeData(tradeFile)
-            )
-          );
-
-          const mistakes: Array<{ mistake: string; date: string }> = [];
-          dayTrades.forEach((trade) => {
-            const tradeRecord = asRecord(trade);
-            const mistakeValues = getStringArray(tradeRecord?.mistake);
-            mistakeValues.forEach((mistake) => {
-              mistakes.push({ mistake, date: date.toISOString() });
-            });
-          });
-          return mistakes;
-        })
-      );
-
-      dailyMistakes.forEach((mistakes) => {
-        mistakes.forEach(({ mistake, date }) => {
-          if (!mistakeMap.has(mistake)) {
-            mistakeMap.set(mistake, {
-              mistake,
-              occurrences: 0,
-              dates: [],
-            });
-          }
-
-          const entry = mistakeMap.get(mistake)!;
-          entry.occurrences++;
-          entry.dates.push(date);
-        });
-      });
-
-      return Array.from(mistakeMap.values()).sort(
-        (a, b) => b.occurrences - a.occurrences
-      );
-    } catch (error) {
-      console.error('Error getting demon tracker data:', error);
-      return [];
-    }
   }
 
   async getAdjacentMonthlyReview(

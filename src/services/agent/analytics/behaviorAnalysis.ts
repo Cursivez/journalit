@@ -1,3 +1,10 @@
+import {
+  reviewMistakeOccurrences,
+  type MistakeLabelsOnDay,
+} from '../../mistake/mistakeOccurrences';
+import { mistakeMatchKey } from '../../mistake/mistakeNameMatching';
+import type { MistakeSessionRecord } from '../../mistake/types';
+
 export type BehaviorOutcomeKind = 'win' | 'loss' | 'breakeven';
 
 export interface BehaviorTrade {
@@ -290,26 +297,68 @@ export function samplePeriod(trades: readonly BehaviorTrade[]): SamplePeriod {
 export interface RecentMistake {
   mistake: string;
   trade_count: number;
-  net_pnl: number;
+  missed_count: number;
+  session_count: number;
+  net_pnl: number | null;
 }
 
 export function topRecentMistakes(
   trades: readonly BehaviorTrade[],
+  offTrade: {
+    missed: readonly MistakeLabelsOnDay[];
+    reviews: readonly MistakeSessionRecord[];
+  },
   limit: number
 ): RecentMistake[] {
-  return tallyMistakes(trades)
-    .map(({ mistake, trades: list }) => ({
-      mistake,
-      trade_count: list.length,
-      net_pnl: list.reduce((sum, trade) => sum + trade.pnl, 0),
-    }))
+  const byKey = new Map<string, RecentMistake>();
+  const add = (
+    label: string,
+    count: 'trade_count' | 'missed_count' | 'session_count',
+    pnl: number | null
+  ) => {
+    const key = mistakeMatchKey(label);
+    const row = byKey.get(key) ?? {
+      mistake: label,
+      trade_count: 0,
+      missed_count: 0,
+      session_count: 0,
+      net_pnl: null,
+    };
+    row[count] += 1;
+    if (pnl !== null) row.net_pnl = (row.net_pnl ?? 0) + pnl;
+    byKey.set(key, row);
+  };
+  for (const trade of trades)
+    for (const label of tradeMistakeLabels(trade.mistakes))
+      add(label, 'trade_count', trade.pnl);
+  for (const missed of offTrade.missed)
+    for (const label of tradeMistakeLabels(missed.mistakes))
+      add(label, 'missed_count', null);
+  for (const occurrence of reviewMistakeOccurrences(
+    [...trades, ...offTrade.missed],
+    offTrade.reviews
+  ))
+    add(occurrence.label, 'session_count', null);
+  const total = (row: RecentMistake) =>
+    row.trade_count + row.missed_count + row.session_count;
+  return [...byKey.values()]
     .sort(
       (left, right) =>
-        right.trade_count - left.trade_count ||
-        left.net_pnl - right.net_pnl ||
+        total(right) - total(left) ||
+        (left.net_pnl ?? 0) - (right.net_pnl ?? 0) ||
         compareText(left.mistake, right.mistake)
     )
     .slice(0, limit);
+}
+
+function tradeMistakeLabels(labels: readonly string[]): string[] {
+  const seen = new Set<string>();
+  return labels.filter((label) => {
+    const key = mistakeMatchKey(label);
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
 }
 
 export interface TiltSignal {

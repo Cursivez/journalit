@@ -142,6 +142,7 @@ export function useReviewTrades(
   trades: CachedReviewData['trades'];
   entryBasisTrades: CachedReviewData['trades'];
   analyticsBasisTrades: CachedReviewData['trades'];
+  mistakeTrackerTrades: CachedReviewData['trades'];
   sessionMistakesByTradingDay: CachedReviewData['sessionMistakesByTradingDay'];
   loading: boolean;
   filters: CachedReviewData['filters'] | null;
@@ -158,6 +159,7 @@ export function useReviewTrades(
     trades: analyticsBasisTrades,
     entryBasisTrades,
     analyticsBasisTrades,
+    mistakeTrackerTrades: data?.mistakeTrackerTrades ?? analyticsBasisTrades,
     sessionMistakesByTradingDay: data?.sessionMistakesByTradingDay ?? {},
     loading,
     filters: data?.filters ?? null,

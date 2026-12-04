@@ -1946,6 +1946,8 @@ const ru: Lang = {
     'Войдите, чтобы пользоваться Trade Sync, Trade Import, Economic Calendar и MCP.',
   'settings.auth.plan-includes-pro': 'Входит в Pro',
   'settings.auth.plan-includes-free': 'Входит в Free',
+  'settings.auth.first-trade-import':
+    '{tradeImport} · Первый импорт бесплатный, затем нужен Pro',
   'settings.auth.plan-includes-enterprise': 'Входит в Enterprise',
 
   'settings.auth.manage-subscription': 'Управление подпиской',
@@ -6265,7 +6267,7 @@ const ru: Lang = {
   'templateEditor.widget.demon-tracker.tracking-method.trade-occurrences':
     'Случаям в сделках',
   'templateEditor.widget.demon-tracker.tracking-method.trade-occurrences-desc':
-    'Учитывается каждая сделка с этой ошибкой.',
+    'Учитывается каждая сделка с этой ошибкой, а также каждый день, когда она отмечена только в ежедневном обзоре.',
   'templateEditor.widget.demon-tracker.tracking-method.trading-days':
     'Торговым дням',
   'templateEditor.widget.demon-tracker.tracking-method.trading-days-desc':
@@ -7305,6 +7307,14 @@ const ru: Lang = {
     'Journalit ожидает CSV Order History / History из TradingView Paper Trading. Не используйте Account History, данные графиков, экспорты стратегий или другие CSV-файлы TradingView.',
   'trade-import.preview.tradingview-export.guide':
     'Открыть руководство по экспорту TradingView',
+  'trade-import.preview.tradingview-open-orders.title':
+    'Неверный экспорт TradingView: Orders',
+  'trade-import.preview.tradingview-open-orders.message':
+    'Это экспорт Orders из TradingView. В нём только активные неисполненные ордера, поэтому импортировать нечего. В панели Paper Trading откройте Export data..., выберите Order History и загрузите этот файл.',
+  'trade-import.preview.tradingview-balance-history.title':
+    'Неверный экспорт TradingView: Balance History',
+  'trade-import.preview.tradingview-balance-history.message':
+    'Это экспорт Balance History из TradingView. В нём изменения баланса, а не ордера, поэтому Journalit не может восстановить по нему ваши сделки. В панели Paper Trading откройте Export data..., выберите Order History и загрузите этот файл.',
   'trade-import.source-recovery.title': 'Этот файл похож на экспорт {source}',
   'trade-import.source-recovery.message':
     'Journalit может импортировать этот файл напрямую через {source} вместо {selected}.',
@@ -10550,6 +10560,10 @@ const ru: Lang = {
   'mistakes.view.detail.calendar.tip.hit':
     'Ошибка в {times} из {trades} сделок',
   'mistakes.view.detail.calendar.tip.none': 'Нет сделок',
+  'mistakes.view.detail.calendar.tip.missed.one': '1 упущенная сделка с ней',
+  'mistakes.view.detail.calendar.tip.missed.other':
+    'Упущенных сделок с ней: {count}',
+  'mistakes.view.detail.calendar.tip.review': 'Отмечено в ежедневном обзоре',
   'mistakes.view.detail.calendar.title': 'В календаре',
   'mistakes.view.detail.calendar.weekday':
     'Чаще всего: {weekday}, {times} из {trades} сделок',
@@ -10650,6 +10664,7 @@ const ru: Lang = {
   'mistakes.view.overview.repeats.tip.average': 'Среднее {count}',
   'mistakes.view.overview.times.more': 'Чаще обычного',
   'mistakes.view.overview.times.less': 'Реже обычного',
+  'mistakes.view.overview.times.missed': '{count} упущ.',
   'mistakes.view.overview.usual.about': 'Обычно около {count}',
   'mistakes.view.overview.usual.under-one': 'Обычно меньше одного раза',
   'mistakes.view.overview.usual.zero': 'Обычно ни разу',
