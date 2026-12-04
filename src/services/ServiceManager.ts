@@ -1665,6 +1665,11 @@ export class ServiceManager {
         handler: createGetPremarketBriefHandler({
           getAnalyticsReadService: () => this.getAgentAnalyticsReadService(),
           getReviewReadService: () => this.getAgentReviewReadService(),
+          getTradeReadService: () => this.getAgentTradeReadService(),
+          getReviewMistakesByTradingDay: () =>
+            this.plugin.reviewDataCache?.getSessionMistakesByTradingDay() ?? {},
+          readTradeFrontmatter: (file) =>
+            this.plugin.app.metadataCache.getFileCache(file)?.frontmatter,
           getIdentityService: () => this.getAgentEntityIdentityService(),
           readChallengeProgress: async (signal) =>
             readActiveChallengeProgress(

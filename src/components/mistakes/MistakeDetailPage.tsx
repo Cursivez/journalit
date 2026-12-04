@@ -186,6 +186,15 @@ const RepeatSection: React.FC<{ detail: MistakeDetail; today: string }> = ({
   const frequency = (
     <span className="journalit-mistakes-detail__frequency">
       <strong>{timesLabel(detail.count)}</strong>{' '}
+      {detail.missedCount > 0 ? (
+        <span className="journalit-entity-page__faint">
+          (
+          {t('mistakes.view.overview.times.missed', {
+            count: String(detail.missedCount),
+          })}
+          ){' '}
+        </span>
+      ) : null}
       {tPlural(
         detail.period.kind === 'range'
           ? 'mistakes.view.detail.chart.in-range'
@@ -363,6 +372,7 @@ export const MistakeDetailPage: React.FC<MistakeDetailPageProps> = ({
     () =>
       computeMistakeDetail({
         trades: analytics.trades,
+        sessions: analytics.sessions,
         mistake,
         mistakeNames,
         period: analytics.overview.period,

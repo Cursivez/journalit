@@ -5,7 +5,11 @@ import {
   getMistakeTrend,
   type MistakeOverviewPeriod,
 } from '../../mistake/mistakeOverview';
-import type { Mistake, MistakeTradeRecord } from '../../mistake/types';
+import type {
+  Mistake,
+  MistakeSessionRecord,
+  MistakeTradeRecord,
+} from '../../mistake/types';
 import type { AgentToolContracts } from '../protocol';
 import type { SetupLinkedNote } from '../setups/setupLinks';
 import {
@@ -87,7 +91,8 @@ interface Entry {
 
 function entries(
   mistakes: readonly Mistake[],
-  trades: readonly MistakeTradeRecord[]
+  trades: readonly MistakeTradeRecord[],
+  sessions: readonly MistakeSessionRecord[]
 ): Entry[] {
   const byKey = new Map<string, Entry>();
   for (const mistake of mistakes) {
@@ -99,8 +104,8 @@ function entries(
       ...(mistake.color === undefined ? {} : { color: mistake.color }),
     });
   }
-  for (const trade of trades) {
-    for (const label of trade.mistakes) {
+  for (const { mistakes: labels } of [...trades, ...sessions]) {
+    for (const label of labels) {
       const name = label.trim();
       const key = normalizeEntityKey(name);
       if (!key || byKey.has(key)) continue;
@@ -112,6 +117,7 @@ function entries(
 
 function record(
   trades: readonly MistakeTradeRecord[],
+  sessions: readonly MistakeSessionRecord[],
   mistake: Mistake,
   mistakeNames: readonly string[],
   period: MistakeOverviewPeriod,
@@ -119,6 +125,7 @@ function record(
 ): MistakeRecord {
   const detail = computeMistakeDetail({
     trades,
+    sessions,
     mistake,
     mistakeNames,
     period,
@@ -140,9 +147,13 @@ function record(
       : {
           kind: detail.cost.kind === 'no-clean' ? 'no_clean' : detail.cost.kind,
         };
-  const calendarDays = detail.calendar.filter((day) => day.trades > 0);
+  const calendarDays = detail.calendar.filter(
+    (day) => day.trades > 0 || day.missed > 0 || day.loggedInReview
+  );
   return {
     count: detail.count,
+    session_count: detail.sessionCount,
+    missed_count: detail.missedCount,
     usual: detail.usual,
     trend: detail.trend,
     with_mistake: {
@@ -180,7 +191,9 @@ function record(
     calendar: {
       weeks: 52,
       days_traded: calendarDays.length,
-      days_with_it: calendarDays.filter((day) => day.times > 0).length,
+      days_with_it: calendarDays.filter(
+        (day) => day.times > 0 || day.missed > 0 || day.loggedInReview
+      ).length,
     },
   };
 }
@@ -188,18 +201,20 @@ function record(
 export async function projectMistakes(input: {
   mistakes: readonly Mistake[];
   trades: readonly MistakeTradeRecord[];
+  sessions: readonly MistakeSessionRecord[];
   today: string;
   period: Exclude<MistakeOverviewPeriod, { kind: 'all' }>;
   names: readonly string[] | undefined;
   notesMaxChars: number;
   describeLinks(mistake: Mistake): Promise<SetupLinkedNote[]>;
 }): Promise<Projection> {
-  const { trades, today, period } = input;
+  const { trades, sessions, today, period } = input;
   if (period.kind === 'range' && period.range.start > period.range.end)
     throw new MistakeProjectionError('invalid_request', true);
-  const all = entries(input.mistakes, trades);
+  const all = entries(input.mistakes, trades, sessions);
   const overview = computeMistakeOverview({
     trades,
+    sessions,
     mistakes: all.map((entry) => ({ id: entry.name, name: entry.name })),
     period,
     today,
@@ -224,9 +239,11 @@ export async function projectMistakes(input: {
       status: entry.status,
       ...(entry.color === undefined ? {} : { color: entry.color }),
       count: row.count,
+      session_count: row.sessionCount,
+      missed_count: row.missedCount,
       usual,
       trend: getMistakeTrend(row.count, usual),
-      pnl: row.pnl,
+      pnl: row.count > row.sessionCount + row.missedCount ? row.pnl : null,
       trades_since_last: row.tradesSinceLast,
     };
   });
@@ -287,6 +304,7 @@ export async function projectMistakes(input: {
         linked_notes: linkedNotes,
         record: record(
           trades,
+          sessions,
           mistake,
           input.mistakes.map(({ name }) => name),
           period,

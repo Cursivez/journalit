@@ -85,7 +85,7 @@ export const DemonTrackerWidget: React.FC<DemonTrackerWidgetProps> = React.memo(
   ({ filePath, plugin, config, preview = false, previewData }) => {
     
     const {
-      trades,
+      mistakeTrackerTrades,
       sessionMistakesByTradingDay,
       filters,
       loading: cacheLoading,
@@ -121,7 +121,7 @@ export const DemonTrackerWidget: React.FC<DemonTrackerWidgetProps> = React.memo(
       }
 
       return aggregateDemonTrackerData({
-        trades: asDemonTrades(trades),
+        trades: asDemonTrades(mistakeTrackerTrades),
         sessionMistakesByTradingDay,
         trackingMethod,
         plugin,
@@ -130,7 +130,7 @@ export const DemonTrackerWidget: React.FC<DemonTrackerWidgetProps> = React.memo(
         mistakesMatchMode: filters?.matchModes.mistakes,
       });
     }, [
-      trades,
+      mistakeTrackerTrades,
       sessionMistakesByTradingDay,
       trackingMethod,
       plugin,

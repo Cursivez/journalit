@@ -230,7 +230,7 @@ const PnlCell: React.FC<{ row: MistakeOverviewRow; max: number }> = ({
   max,
 }) => {
   const { shouldMask } = useDisplayFormatter();
-  if (row.count === 0) {
+  if (row.count === row.sessionCount + row.missedCount) {
     return (
       <span className="journalit-mistakes-cost-pnl">
         <span className="journalit-mistakes-cost-faint">—</span>
@@ -337,6 +337,13 @@ const Row: React.FC<{
           tradesInWindow={scale.tradesInWindow}
           allTime={scale.allTime}
         />
+        {row.missedCount > 0 ? (
+          <span className="journalit-mistakes-cost-faint">
+            {t('mistakes.view.overview.times.missed', {
+              count: String(row.missedCount),
+            })}
+          </span>
+        ) : null}
       </span>
       <span className="journalit-mistakes-cost-cell--pnl">
         <PnlCell row={row} max={pnlMax} />

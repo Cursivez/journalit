@@ -57,6 +57,19 @@ const hasFuturesTickEconomics = (
   isPositiveFiniteNumber(trade.tickSize) &&
   isPositiveFiniteNumber(trade.tickValue);
 
+export function getFuturesTickValue(
+  trade: Pick<PriceMoveValueInput, 'tickSize' | 'tickValue' | 'dollarPerPoint'>
+): number | undefined {
+  if (isPositiveFiniteNumber(trade.tickValue)) return trade.tickValue;
+  if (
+    isPositiveFiniteNumber(trade.tickSize) &&
+    isPositiveFiniteNumber(trade.dollarPerPoint)
+  ) {
+    return trade.tickSize * trade.dollarPerPoint;
+  }
+  return undefined;
+}
+
 export function hasAuthoritativePriceMoveMultiplier(
   trade: PriceMoveValueInput
 ): boolean {

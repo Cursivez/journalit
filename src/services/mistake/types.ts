@@ -55,3 +55,9 @@ export interface MistakeTradeRecord {
   setups: string[];
   pnl: number | null;
 }
+
+export interface MistakeSessionRecord {
+  source: 'review' | 'missed';
+  tradingDay: string;
+  mistakes: string[];
+}

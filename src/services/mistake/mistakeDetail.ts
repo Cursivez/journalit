@@ -12,7 +12,16 @@ import {
   type MistakeTrend,
   resolveMistakeWindow,
 } from './mistakeOverview';
-import type { Mistake, MistakeTradeRecord } from './types';
+import {
+  indexSessionMistakeOccurrences,
+  classifySessionOccurrence,
+  sessionHistoryBlock,
+} from './mistakeSessionOccurrences';
+import type {
+  Mistake,
+  MistakeSessionRecord,
+  MistakeTradeRecord,
+} from './types';
 
 const MISTAKE_CALENDAR_WEEKS = 52;
 const WEEKDAY_MIN_TIMES = 3;
@@ -30,6 +39,8 @@ export interface MistakeCalendarDay {
   day: string;
   trades: number;
   times: number;
+  missed: number;
+  loggedInReview: boolean;
 }
 
 interface MistakeWeekdayStat {
@@ -50,6 +61,8 @@ export interface MistakeDetail {
   tradesInWindow: number;
   totalTrades: number;
   count: number;
+  sessionCount: number;
+  missedCount: number;
   usual: number | null;
   trend: MistakeTrend | null;
   withMistake: MistakeOverviewSide;
@@ -136,6 +149,7 @@ function median(sortedValues: readonly number[]): number | null {
 
 export function computeMistakeDetail(input: {
   trades: readonly MistakeTradeRecord[];
+  sessions: readonly MistakeSessionRecord[];
   mistake: Pick<Mistake, 'name'>;
   mistakeNames: readonly string[];
   period: MistakeOverviewPeriod;
@@ -173,6 +187,23 @@ export function computeMistakeDetail(input: {
   let baselineCount = 0;
   for (let index = baselineStart; index < windowStart; index += 1)
     if (tagged[index]) baselineCount += 1;
+  let sessionCount = 0;
+  let missedCount = 0;
+  const sessionOccurrences =
+    indexSessionMistakeOccurrences(input.sessions, all, today).get(key) ?? [];
+  for (const occurrence of sessionOccurrences) {
+    const placement = classifySessionOccurrence(
+      occurrence,
+      period,
+      baselineStart,
+      windowStart
+    );
+    if (placement === 'window') {
+      if (occurrence.source === 'missed') missedCount += 1;
+      else sessionCount += 1;
+    } else if (placement === 'baseline') baselineCount += 1;
+  }
+  count += sessionCount + missedCount;
   const hasBaseline = hasMistakeBaseline(windowSize, baselineLength);
   const usual = hasBaseline
     ? (baselineCount / baselineLength) * window.length
@@ -184,8 +215,23 @@ export function computeMistakeDetail(input: {
   const indexes = tagged.flatMap((isTagged, index) =>
     isTagged ? [index] : []
   );
-  const gaps = indexes.slice(1).map((index, i) => index - indexes[i] - 1);
-  const lastIndex = indexes[indexes.length - 1];
+  const positions = [
+    ...indexes,
+    ...sessionOccurrences.map((occurrence) => occurrence.afterTrade + 0.5),
+  ].sort((a, b) => a - b);
+  const gaps = positions
+    .slice(1)
+    .map((position, i) => Math.ceil(position) - Math.floor(positions[i]) - 1);
+  const lastPosition = positions[positions.length - 1];
+  const lastTradeDay =
+    indexes.length > 0 ? all[indexes[indexes.length - 1]].tradingDay : null;
+  const lastSessionDay =
+    sessionOccurrences[sessionOccurrences.length - 1]?.tradingDay ?? null;
+  const lastDay =
+    lastSessionDay !== null &&
+    (lastTradeDay === null || lastSessionDay > lastTradeDay)
+      ? lastSessionDay
+      : lastTradeDay;
 
   const blockCount = Math.min(
     MISTAKE_HISTORY_BLOCKS,
@@ -198,6 +244,19 @@ export function computeMistakeDetail(input: {
       history[
         Math.floor((index - historyStart) / MISTAKE_HISTORY_BLOCK_TRADES)
       ] += 1;
+  for (const occurrence of sessionOccurrences) {
+    const block = sessionHistoryBlock(
+      occurrence,
+      historyStart,
+      MISTAKE_HISTORY_BLOCK_TRADES,
+      blockCount
+    );
+    if (block !== null)
+      history[block] = Math.min(
+        MISTAKE_HISTORY_BLOCK_TRADES,
+        history[block] + 1
+      );
+  }
   const blocks = Array.from({ length: blockCount }, (_, block) => {
     const first = historyStart + block * MISTAKE_HISTORY_BLOCK_TRADES;
     return {
@@ -223,6 +282,8 @@ export function computeMistakeDetail(input: {
       day: trade.tradingDay,
       trades: 0,
       times: 0,
+      missed: 0,
+      loggedInReview: false,
     };
     day.trades += 1;
     if (isTagged) day.times += 1;
@@ -247,6 +308,19 @@ export function computeMistakeDetail(input: {
     addTogether(instruments, trade.instrument, trade.instrument, trade.pnl);
   });
 
+  for (const occurrence of sessionOccurrences) {
+    const day = byDay.get(occurrence.tradingDay) ?? {
+      day: occurrence.tradingDay,
+      trades: 0,
+      times: 0,
+      missed: 0,
+      loggedInReview: false,
+    };
+    if (occurrence.source === 'missed') day.missed += 1;
+    else day.loggedInReview = true;
+    byDay.set(occurrence.tradingDay, day);
+  }
+
   const todayIndex = dayNumber(today);
   const calendarEnd = todayIndex + (6 - mistakeWeekday(today));
   const calendarStart = calendarEnd - MISTAKE_CALENDAR_WEEKS * 7 + 1;
@@ -254,7 +328,15 @@ export function computeMistakeDetail(input: {
     { length: MISTAKE_CALENDAR_WEEKS * 7 },
     (_, offset) => {
       const day = dayString(calendarStart + offset);
-      return byDay.get(day) ?? { day, trades: 0, times: 0 };
+      return (
+        byDay.get(day) ?? {
+          day,
+          trades: 0,
+          times: 0,
+          missed: 0,
+          loggedInReview: false,
+        }
+      );
     }
   );
 
@@ -273,15 +355,19 @@ export function computeMistakeDetail(input: {
     tradesInWindow: window.length,
     totalTrades: all.length,
     count,
+    sessionCount,
+    missedCount,
     usual,
     trend: getMistakeTrend(count, usual),
     withMistake,
     clean,
     cost: costOf(withMistake, clean),
-    allTime: indexes.length,
-    lastDay: lastIndex === undefined ? null : all[lastIndex].tradingDay,
+    allTime: positions.length,
+    lastDay,
     tradesSinceLast:
-      lastIndex === undefined ? null : all.length - 1 - lastIndex,
+      lastPosition === undefined
+        ? null
+        : all.length - 1 - Math.floor(lastPosition),
     medianGap: median([...gaps].sort((a, b) => a - b)),
     longestClean: gaps.length > 0 ? Math.max(...gaps) : 0,
     history,

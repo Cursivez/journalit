@@ -4,6 +4,7 @@ import { App, TFile, type FrontMatterCache } from 'obsidian';
 import type JournalitPlugin from '../../main';
 import type { UnifiedFilters } from '../../components/shared/filters/types';
 import { applyTradeFilters } from '../../components/shared/filters/filterUtils';
+import { withMissedTradeType } from './mistakeTrackerFilters';
 import {
   accountsRequiringCopiedRows,
   resolveAccountPhaseWindowsFromPlugin,
@@ -144,6 +145,8 @@ export interface CachedReviewData {
 
   analyticsBasisTrades?: unknown[];
 
+  mistakeTrackerTrades?: unknown[];
+
   trades: unknown[];
   sessionMistakesByTradingDay: Record<string, string[]>;
   currencyConversion?: {
@@ -259,6 +262,7 @@ function cachedReviewIncludesTradePath(
   return (
     tradeArrayIncludesPath(cached.allTrades, tradeFilePath) ||
     tradeArrayIncludesPath(cached.analyticsBasisTrades, tradeFilePath) ||
+    tradeArrayIncludesPath(cached.mistakeTrackerTrades, tradeFilePath) ||
     tradeArrayIncludesPath(cached.trades, tradeFilePath)
   );
 }
@@ -914,6 +918,8 @@ export class ReviewDataCache {
 
       this.invalidateSessionMistakesIndex();
       this.invalidateByDRCReviewChange(filePath, previousSessionTradingDayStr);
+      if (payload.action === 'deleted')
+        eventBus.publish('drc:session-mistakes-invalidated');
     };
 
     const handleMetadataChanged = (file: TFile) => {
@@ -949,6 +955,7 @@ export class ReviewDataCache {
           file.path,
           previousSessionTradingDayStr
         );
+        eventBus.publish('drc:session-mistakes-invalidated');
         return;
       }
 
@@ -1497,6 +1504,9 @@ export class ReviewDataCache {
     let executionBasisTrades: Array<
       PartialTradeFrontmatter & Record<string, unknown>
     > = [];
+    let mistakeTrackerTrades: Array<
+      PartialTradeFrontmatter & Record<string, unknown>
+    > = [];
     let currencyConversion: CachedReviewData['currencyConversion'];
 
     if (this.plugin.tradeService) {
@@ -1838,6 +1848,12 @@ export class ReviewDataCache {
             this.plugin
           ),
         };
+        mistakeTrackerTrades = applyTradeFilters(
+          analyticsDateBasis === 'entry' ? scopedTrades : analyticsBasisTrades,
+          withMissedTradeType(filters),
+          customFieldDefinitions,
+          reviewTradeFilterOptions
+        );
         trades = applyTradeFilters(
           scopedTrades,
           filters,
@@ -2128,6 +2144,7 @@ export class ReviewDataCache {
         allTrades: scopedTrades,
         executionBasisTrades,
         analyticsBasisTrades,
+        mistakeTrackerTrades,
         trades,
         sessionMistakesByTradingDay,
         currencyConversion,
@@ -2410,6 +2427,7 @@ export class ReviewDataCache {
     this.cache.clear();
     this.pendingFilterOverrides.clear();
     this.invalidateSessionMistakesIndex();
+    eventBus.publish('drc:session-mistakes-invalidated');
 
     for (const filePath of filePaths) {
       this.notifySubscribers(filePath, null);
@@ -2482,6 +2500,11 @@ export class ReviewDataCache {
                 analyticsBasisTrades: updateTrades(cached.analyticsBasisTrades),
               }
             : {}),
+          ...(cached.mistakeTrackerTrades
+            ? {
+                mistakeTrackerTrades: updateTrades(cached.mistakeTrackerTrades),
+              }
+            : {}),
           version: cached.version + 1,
         };
         if (changed) {
@@ -2549,6 +2572,7 @@ export class ReviewDataCache {
     const allTrades = updateTrades(cached.allTrades);
     const executionBasisTrades = updateTrades(cached.executionBasisTrades);
     const analyticsBasisTrades = updateTrades(cached.analyticsBasisTrades);
+    const mistakeTrackerTrades = updateTrades(cached.mistakeTrackerTrades);
     const trades = updateTrades(cached.trades) ?? cached.trades;
 
     if (!changed) return cached;
@@ -2558,6 +2582,7 @@ export class ReviewDataCache {
       ...(allTrades ? { allTrades } : {}),
       ...(executionBasisTrades ? { executionBasisTrades } : {}),
       ...(analyticsBasisTrades ? { analyticsBasisTrades } : {}),
+      ...(mistakeTrackerTrades ? { mistakeTrackerTrades } : {}),
       trades,
     };
   }
@@ -2589,6 +2614,7 @@ export class ReviewDataCache {
     const allTrades = updateTrades(cached.allTrades);
     const executionBasisTrades = updateTrades(cached.executionBasisTrades);
     const analyticsBasisTrades = updateTrades(cached.analyticsBasisTrades);
+    const mistakeTrackerTrades = updateTrades(cached.mistakeTrackerTrades);
     const trades = updateTrades(cached.trades) ?? cached.trades;
 
     if (!changed) return cached;
@@ -2598,6 +2624,7 @@ export class ReviewDataCache {
       ...(allTrades ? { allTrades } : {}),
       ...(executionBasisTrades ? { executionBasisTrades } : {}),
       ...(analyticsBasisTrades ? { analyticsBasisTrades } : {}),
+      ...(mistakeTrackerTrades ? { mistakeTrackerTrades } : {}),
       trades,
       version: cached.version + 1,
       populatedAt: Date.now(),

@@ -2148,6 +2148,8 @@ const hi: Lang = {
     'Trade Sync, Trade Import, Economic Calendar और MCP का उपयोग करने के लिए साइन इन करें।',
   'settings.auth.plan-includes-pro': 'Pro में शामिल',
   'settings.auth.plan-includes-free': 'Free में शामिल',
+  'settings.auth.first-trade-import':
+    '{tradeImport} · पहला इंपोर्ट मुफ़्त, उसके बाद Pro ज़रूरी',
   'settings.auth.plan-includes-enterprise': 'Enterprise में शामिल',
 
   'settings.auth.manage-subscription': 'सदस्यता प्रबंधित करें',
@@ -4773,7 +4775,7 @@ const hi: Lang = {
   'templateEditor.widget.demon-tracker.tracking-method.trade-occurrences':
     'ट्रेड घटनाएँ',
   'templateEditor.widget.demon-tracker.tracking-method.trade-occurrences-desc':
-    'गलती के साथ टैग किया गया प्रत्येक ट्रेड मायने रखता है।',
+    'गलती के साथ टैग किया गया प्रत्येक ट्रेड मायने रखता है, साथ ही हर वह दिन जब यह केवल दैनिक समीक्षा में दर्ज हो।',
   'templateEditor.widget.demon-tracker.tracking-method.trading-days':
     'ट्रेडिंग दिन',
   'templateEditor.widget.demon-tracker.tracking-method.trading-days-desc':
@@ -5986,6 +5988,14 @@ const hi: Lang = {
     'Journalit को TradingView Paper Trading की Order History / History CSV चाहिए। Account History, चार्ट डेटा, स्ट्रैटेजी एक्सपोर्ट या अन्य TradingView CSV फ़ाइलों का उपयोग न करें।',
   'trade-import.preview.tradingview-export.guide':
     'TradingView एक्सपोर्ट गाइड देखें',
+  'trade-import.preview.tradingview-open-orders.title':
+    'गलत TradingView एक्सपोर्ट: Orders',
+  'trade-import.preview.tradingview-open-orders.message':
+    'यह TradingView का Orders एक्सपोर्ट है। इसमें केवल वे वर्किंग ऑर्डर हैं जो फ़िल नहीं हुए, इसलिए इसमें इम्पोर्ट करने के लिए कोई ट्रेड नहीं है। Paper Trading पैनल में Export data... खोलें, Order History चुनें और वह फ़ाइल अपलोड करें।',
+  'trade-import.preview.tradingview-balance-history.title':
+    'गलत TradingView एक्सपोर्ट: Balance History',
+  'trade-import.preview.tradingview-balance-history.message':
+    'यह TradingView का Balance History एक्सपोर्ट है। इसमें बैलेंस में बदलाव हैं, ऑर्डर नहीं, इसलिए Journalit इससे आपके ट्रेड नहीं बना सकता। Paper Trading पैनल में Export data... खोलें, Order History चुनें और वह फ़ाइल अपलोड करें।',
   'trade-import.source-recovery.title': 'यह फ़ाइल {source} एक्सपोर्ट जैसी दिखती है',
   'trade-import.source-recovery.message':
     'Journalit इस फ़ाइल को {selected} के बजाय सीधे {source} से इम्पोर्ट कर सकता है।',
@@ -9419,6 +9429,9 @@ const hi: Lang = {
     '{trades} ट्रेड, किसी में यह नहीं',
   'mistakes.view.detail.calendar.tip.hit': '{trades} में से {times} ट्रेड में यह था',
   'mistakes.view.detail.calendar.tip.none': 'कोई ट्रेड नहीं',
+  'mistakes.view.detail.calendar.tip.missed.one': '1 छूटे ट्रेड में यह था',
+  'mistakes.view.detail.calendar.tip.missed.other': '{count} छूटे ट्रेड में यह था',
+  'mistakes.view.detail.calendar.tip.review': 'आपकी दैनिक समीक्षा में दर्ज',
   'mistakes.view.detail.calendar.title': 'आपके कैलेंडर पर',
   'mistakes.view.detail.calendar.weekday':
     'सबसे ज़्यादा {weekday} को: {trades} में से {times} ट्रेड',
@@ -9517,6 +9530,7 @@ const hi: Lang = {
   'mistakes.view.overview.repeats.tip.average': 'औसत {count}',
   'mistakes.view.overview.times.more': 'सामान्य से अधिक',
   'mistakes.view.overview.times.less': 'सामान्य से कम',
+  'mistakes.view.overview.times.missed': '{count} छूटे',
   'mistakes.view.overview.usual.about': 'आमतौर पर लगभग {count}',
   'mistakes.view.overview.usual.under-one': 'आमतौर पर 1 से कम बार',
   'mistakes.view.overview.usual.zero': 'आमतौर पर कभी नहीं',

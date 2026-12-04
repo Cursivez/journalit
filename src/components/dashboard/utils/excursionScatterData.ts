@@ -1,4 +1,5 @@
 import type { Trade } from './dataUtils';
+import { getFuturesTickValue } from '../../../utils/priceMoveValue';
 import type { MaeMfeDisplayUnit } from '../../../settings/types';
 import {
   classifyTradePnL,
@@ -89,14 +90,8 @@ export function collectExcursionObservations(
     );
     if (unit === 'ticks') {
       const size = getTotalEntrySize(trade);
-      const tickValue = trade.tickValue;
-      if (
-        size === null ||
-        size <= 0 ||
-        typeof tickValue !== 'number' ||
-        !Number.isFinite(tickValue) ||
-        tickValue <= 0
-      ) {
+      const tickValue = getFuturesTickValue(trade);
+      if (size === null || size <= 0 || tickValue === undefined) {
         continue;
       }
       realized =

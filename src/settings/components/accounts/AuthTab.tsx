@@ -6,7 +6,7 @@ import { DeviceFlowSignInModal } from '../../../components/auth/DeviceFlowSignIn
 import { SupportActions } from '../../../components/shared/SupportActions';
 import { BackendSecretStorage } from '../../../services/backend/BackendSecretStorage';
 import { TokenManager } from '../../../services/backend/TokenManager';
-import { SubscriptionTierService } from '../../../services/backend/SubscriptionTierService';
+import { useBackendProEntitlement } from '../../../hooks/useBackendProEntitlement';
 import {
   SupportErrorDetails,
   buildSupportReport,
@@ -141,13 +141,8 @@ function useAuthTabModel({ plugin }: AuthTabProps) {
     };
   }, []);
 
-  useEffect(() => {
-    if (!isAuthenticated) {
-      return;
-    }
-
-    void new SubscriptionTierService(plugin).refreshTier('account tab open');
-  }, [isAuthenticated, plugin]);
+  const { freeTradeImportAvailable: includesFirstTradeImport } =
+    useBackendProEntitlement(plugin, 'account tab open');
 
   useEffect(() => {
     return () => {
@@ -274,6 +269,7 @@ function useAuthTabModel({ plugin }: AuthTabProps) {
     isAuthenticated,
     tier,
     userEmail,
+    includesFirstTradeImport,
     signOutReportCopied,
     handleCopySignOutReport,
     handleDeviceFlowSignIn,
@@ -312,11 +308,14 @@ const PRO_FEATURE_UPGRADE: Record<ProFeatureId, UpgradeFeature> = {
 
 interface PlanSummary {
   title: string;
-  included: readonly PlanFeatureId[];
+  included: readonly (PlanFeatureId | 'first-trade-import')[];
   locked: readonly ProFeatureId[];
 }
 
-function planSummary(tierName: string): PlanSummary {
+function planSummary(
+  tierName: string,
+  includesFirstTradeImport: boolean
+): PlanSummary {
   switch (planKind(tierName)) {
     case 'pro':
       return {
@@ -336,19 +335,27 @@ function planSummary(tierName: string): PlanSummary {
     case 'free':
       return {
         title: t('settings.auth.plan-includes-free'),
-        included: FREE_FEATURES,
-        locked: PRO_FEATURES,
+        included: includesFirstTradeImport
+          ? [...FREE_FEATURES, 'first-trade-import']
+          : FREE_FEATURES,
+        locked: includesFirstTradeImport
+          ? PRO_FEATURES.filter((key) => key !== 'trade-import')
+          : PRO_FEATURES,
       };
     case 'unknown':
       return { title: t('settings.auth.your-plan'), included: [], locked: [] };
   }
 }
 
-const AccountPlan: React.FC<{ plugin: JournalitPlugin; tier: string }> = ({
-  plugin,
-  tier,
-}) => {
-  const { title, included, locked } = planSummary(tier);
+const AccountPlan: React.FC<{
+  plugin: JournalitPlugin;
+  tier: string;
+  includesFirstTradeImport: boolean;
+}> = ({ plugin, tier, includesFirstTradeImport }) => {
+  const { title, included, locked } = planSummary(
+    tier,
+    includesFirstTradeImport
+  );
   const openUpgrade = (feature: ProFeatureId | null) =>
     openUpgradeModal({
       app: plugin.app,
@@ -390,7 +397,11 @@ const AccountPlan: React.FC<{ plugin: JournalitPlugin; tier: string }> = ({
           {included.map((key) => (
             <li key={key} className="journalit-account-card__feature">
               <Check size={14} />
-              {planFeatureLabel(key)}
+              {key === 'first-trade-import'
+                ? t('settings.auth.first-trade-import', {
+                    tradeImport: t('view.csv-import'),
+                  })
+                : planFeatureLabel(key)}
             </li>
           ))}
           {locked.map((key) => (
@@ -431,6 +442,7 @@ const AuthTabComponent: React.FC<AuthTabProps> = ({ plugin }) => {
     isAuthenticated,
     tier,
     userEmail,
+    includesFirstTradeImport,
     signOutReportCopied,
     handleCopySignOutReport,
     handleDeviceFlowSignIn,
@@ -529,7 +541,13 @@ const AuthTabComponent: React.FC<AuthTabProps> = ({ plugin }) => {
         </div>
       )}
 
-      {isAuthenticated && tier && <AccountPlan plugin={plugin} tier={tier} />}
+      {isAuthenticated && tier && (
+        <AccountPlan
+          plugin={plugin}
+          tier={tier}
+          includesFirstTradeImport={includesFirstTradeImport}
+        />
+      )}
     </div>
   );
 };

@@ -75,13 +75,14 @@ import {
 import {
   computeMistakeOverview,
   filterMistakeTrades,
+  hasMistakeTradeFilters,
   narrowMistakeOverviewToTags,
   DEFAULT_MISTAKE_OVERVIEW_PERIOD,
   type MistakeOverview,
   type MistakeOverviewPeriod,
   type MistakeTradeFilters,
 } from './mistakeOverview';
-import { toMistakeTradeRecords } from './mistakeTradeRecords';
+import { readMistakeOccurrences } from './mistakeOccurrences';
 import type {
   Mistake,
   MistakeData,
@@ -89,6 +90,7 @@ import type {
   MistakePlanItem,
   MistakeRefResolution,
   MistakeStatus,
+  MistakeSessionRecord,
   MistakeTradeRecord,
 } from './types';
 import {
@@ -111,6 +113,23 @@ export interface MistakeAnalytics {
   today: string;
   overview: MistakeOverview;
   trades: MistakeTradeRecord[];
+  sessions: MistakeSessionRecord[];
+}
+
+function missedSessions(
+  missed: readonly MistakeTradeRecord[]
+): MistakeSessionRecord[] {
+  return missed.flatMap((trade) =>
+    trade.mistakes.length > 0
+      ? [
+          {
+            source: 'missed' as const,
+            tradingDay: trade.tradingDay,
+            mistakes: trade.mistakes,
+          },
+        ]
+      : []
+  );
 }
 
 const PLAN_ITEM_PATTERN = /^\s*-\s*\[([ xX])\]\s*(.+?)\s*$/;
@@ -268,12 +287,29 @@ export class MistakeService extends CustomDataService {
     return colors;
   }
 
-  public async getMistakeTrades(
-    now: Date = new Date()
-  ): Promise<{ trades: MistakeTradeRecord[]; today: string }> {
-    const tradeData = await this.tradeService.getTradeData({ fresh: false });
+  public async getMistakeTrades(now: Date = new Date()): Promise<{
+    trades: MistakeTradeRecord[];
+    missed: MistakeTradeRecord[];
+    sessions: MistakeSessionRecord[];
+    today: string;
+  }> {
+    const [tradeData, missedTradeData] = await Promise.all([
+      this.tradeService.getTradeData({ fresh: false }),
+      this.getMissedTradeData(),
+    ]);
+    const { trades, missed, reviews } = readMistakeOccurrences(
+      {
+        trades: [...tradeData, ...missedTradeData],
+        reviewMistakesByTradingDay:
+          this.plugin?.reviewDataCache?.getSessionMistakesByTradingDay() ?? {},
+        plugin: this.plugin,
+      },
+      { sources: ['trade', 'missed', 'review'] }
+    );
     return {
-      trades: toMistakeTradeRecords(tradeData, this.plugin),
+      trades,
+      missed,
+      sessions: [...reviews, ...missedSessions(missed)],
       today: getTradingDayString(now, this.plugin),
     };
   }
@@ -286,18 +322,25 @@ export class MistakeService extends CustomDataService {
     today?: Date;
   }): Promise<MistakeAnalytics> {
     const mistakes = options?.mistakes ?? (await this.listMistakes());
-    const { trades, today } = await this.getMistakeTrades(options?.today);
+    const { trades, missed, sessions, today } = await this.getMistakeTrades(
+      options?.today
+    );
+    const tradeFilters = options?.tradeFilters;
+    const filtersTrades =
+      tradeFilters !== undefined && hasMistakeTradeFilters(tradeFilters);
     const narrowed = narrowMistakeOverviewToTags(
-      options?.tradeFilters
-        ? filterMistakeTrades(trades, options.tradeFilters)
-        : trades,
+      filtersTrades ? filterMistakeTrades(trades, tradeFilters) : trades,
       mistakes,
-      options?.tags ?? []
+      options?.tags ?? [],
+      filtersTrades
+        ? missedSessions(filterMistakeTrades(missed, tradeFilters))
+        : sessions
     );
     return {
       today,
       overview: computeMistakeOverview({
         trades: narrowed.trades,
+        sessions: narrowed.sessions,
         mistakes: narrowed.mistakes.filter(
           (mistake) => mistake.status === 'active'
         ),
@@ -305,6 +348,7 @@ export class MistakeService extends CustomDataService {
         today,
       }),
       trades,
+      sessions,
     };
   }
 
@@ -661,7 +705,10 @@ export class MistakeService extends CustomDataService {
     const { startDate, endDate } = getSetupHistoryDateRange();
     const files = await missedTradeService.getMissedTrades(startDate, endDate);
     return Promise.all(
-      files.map((file) => this.tradeService.readFrontmatter(file))
+      files.map(async (file) => ({
+        ...(await this.tradeService.readFrontmatter(file)),
+        path: file.path,
+      }))
     );
   }
 

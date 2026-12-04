@@ -1,3 +1,4 @@
+import type { TFile } from 'obsidian';
 import type { AgentToolHandler } from '../AgentToolRegistry';
 import { setupReadErrorResult } from './setupReadError';
 import { logAgentToolFailure } from './toolFailure';
@@ -6,7 +7,8 @@ import {
   parseAgentToolResult,
 } from '../protocol/AgentContractRegistry';
 import type { GetPremarketBriefResult } from '../protocol/generated/get_premarket_brief.result.generated';
-import { AgentTradeReadError } from '../trades';
+import { AgentTradeReadError, type AgentTradeReadService } from '../trades';
+import { readMistakeOccurrences } from '../../mistake/mistakeOccurrences';
 import type { AgentAnalyticsReadService } from '../analytics';
 import type { BehaviorSelectionTrade } from '../analytics';
 import { AnalyticsEvaluationError } from '../../analytics/types';
@@ -52,6 +54,9 @@ interface GetPremarketBriefDependencies {
   getReviewReadService(): Promise<
     Pick<AgentReviewReadService, 'readDayFrontmatterBetween'>
   >;
+  getTradeReadService(): Promise<Pick<AgentTradeReadService, 'read'>>;
+  getReviewMistakesByTradingDay(): Readonly<Record<string, readonly unknown[]>>;
+  readTradeFrontmatter(file: TFile): Record<string, unknown> | undefined;
   getIdentityService(): Promise<
     Pick<
       AgentEntityIdentityService,
@@ -190,6 +195,52 @@ function projectGoals(
   return goals;
 }
 
+async function readOffTradeMistakes(
+  dependencies: GetPremarketBriefDependencies,
+  filters: {
+    account_ids?: readonly string[];
+    date: { from: string; to: string };
+  },
+  inWindow: (tradingDay: string) => boolean,
+  settings: ReturnType<GetPremarketBriefDependencies['getSettings']>,
+  signal: AbortSignal
+): Promise<Parameters<typeof topRecentMistakes>[1]> {
+  const readService = await dependencies.getTradeReadService();
+  throwIfAborted(signal);
+  const missedRecords = await readService.read(
+    {
+      filters: {
+        trade_types: ['missed'],
+        ...(filters.account_ids
+          ? { account_ids: [...filters.account_ids] }
+          : {}),
+        date: filters.date,
+      },
+    },
+    signal
+  );
+  throwIfAborted(signal);
+  const missedTrades = missedRecords.flatMap((record) => {
+    const frontmatter = dependencies.readTradeFrontmatter(record.file);
+    return frontmatter ? [{ ...frontmatter, path: record.file.path }] : [];
+  });
+  const reviewMistakesByTradingDay = filters.account_ids
+    ? {}
+    : Object.fromEntries(
+        Object.entries(dependencies.getReviewMistakesByTradingDay()).filter(
+          ([tradingDay]) => inWindow(tradingDay)
+        )
+      );
+  const { missed, reviews } = readMistakeOccurrences(
+    { trades: missedTrades, reviewMistakesByTradingDay, plugin: { settings } },
+    { sources: filters.account_ids ? ['missed'] : ['missed', 'review'] }
+  );
+  return {
+    missed: missed.filter((record) => inWindow(record.tradingDay)),
+    reviews,
+  };
+}
+
 export function createGetPremarketBriefHandler(
   dependencies: GetPremarketBriefDependencies
 ): AgentToolHandler<'get_premarket_brief'> {
@@ -265,12 +316,32 @@ export function createGetPremarketBriefHandler(
       const recent_mistakes: Success['recent_mistakes'] = {
         window_trading_days: PREMARKET_RECENT_MISTAKE_TRADING_DAYS,
         items: statsAvailable
-          ? topRecentMistakes(recentTrades, MAX_RECENT_MISTAKES).map(
-              (item) => ({
-                ...item,
-                mistake: capText(item.mistake, 100),
-              })
-            )
+          ? topRecentMistakes(
+              recentTrades,
+              await readOffTradeMistakes(
+                dependencies,
+                {
+                  ...(request.account_ids
+                    ? { account_ids: request.account_ids }
+                    : {}),
+                  date: {
+                    from: addDays(
+                      createTradingDayFromString(recentWindowStart),
+                      -1
+                    ).toISOString(),
+                    to: addDays(day, 1).toISOString(),
+                  },
+                },
+                (tradingDay) =>
+                  tradingDay >= recentWindowStart && tradingDay <= previousDay,
+                settings,
+                signal
+              ),
+              MAX_RECENT_MISTAKES
+            ).map((item) => ({
+              ...item,
+              mistake: capText(item.mistake, 100),
+            }))
           : [],
       };
       const tiltSignal = statsAvailable

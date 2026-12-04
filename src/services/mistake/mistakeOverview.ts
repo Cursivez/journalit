@@ -1,7 +1,16 @@
 import type { HomeCustomRange } from '../../settings/homePeriod';
 import { normalizeEntityKey } from '../noteEntity/entityKey';
 import { createMistakeLabelCanonicalizer } from './mistakeNameMatching';
-import type { Mistake, MistakeTradeRecord } from './types';
+import {
+  indexSessionMistakeOccurrences,
+  classifySessionOccurrence,
+  sessionHistoryBlock,
+} from './mistakeSessionOccurrences';
+import type {
+  Mistake,
+  MistakeSessionRecord,
+  MistakeTradeRecord,
+} from './types';
 
 export const MISTAKE_OVERVIEW_WINDOWS = [25, 50, 100] as const;
 export type MistakeOverviewWindow = (typeof MISTAKE_OVERVIEW_WINDOWS)[number];
@@ -76,9 +85,14 @@ export function narrowMistakeOverviewToTags<
 >(
   trades: readonly MistakeTradeRecord[],
   mistakes: readonly M[],
-  tags: readonly string[]
-): { trades: readonly MistakeTradeRecord[]; mistakes: readonly M[] } {
-  if (tags.length === 0) return { trades, mistakes };
+  tags: readonly string[],
+  sessions: readonly MistakeSessionRecord[]
+): {
+  trades: readonly MistakeTradeRecord[];
+  mistakes: readonly M[];
+  sessions: readonly MistakeSessionRecord[];
+} {
+  if (tags.length === 0) return { trades, mistakes, sessions };
   const includeUntagged = tags.includes(UNTAGGED_MISTAKE_FILTER_VALUE);
   const tagKeys = new Set(tags.map((tag) => tag.trim().toLowerCase()));
   const matches = (mistake: M) =>
@@ -100,6 +114,10 @@ export function narrowMistakeOverviewToTags<
       return kept.length === trade.mistakes.length
         ? trade
         : { ...trade, mistakes: kept };
+    }),
+    sessions: sessions.flatMap((session) => {
+      const kept = session.mistakes.filter(keepLabel);
+      return kept.length > 0 ? [{ ...session, mistakes: kept }] : [];
     }),
   };
 }
@@ -145,6 +163,8 @@ export interface MistakeOverviewRow {
   mistakeId: string;
   name: string;
   count: number;
+  sessionCount: number;
+  missedCount: number;
   baselineRate: number | null;
   pnl: number;
   history: number[];
@@ -231,6 +251,7 @@ function mistakeKeySet(names: readonly string[]): Set<string> {
 
 export function computeMistakeOverview(input: {
   trades: readonly MistakeTradeRecord[];
+  sessions: readonly MistakeSessionRecord[];
   mistakes: ReadonlyArray<Pick<Mistake, 'id' | 'name'>>;
   period: MistakeOverviewPeriod;
   today: string;
@@ -252,10 +273,11 @@ export function computeMistakeOverview(input: {
     period
   );
   const window = all.slice(windowStart, windowEnd);
-  const baseline = all.slice(
-    Math.max(0, windowStart - windowSize * MISTAKE_BASELINE_WINDOWS),
-    windowStart
+  const baselineStart = Math.max(
+    0,
+    windowStart - windowSize * MISTAKE_BASELINE_WINDOWS
   );
+  const baseline = all.slice(baselineStart, windowStart);
   const previous = all.slice(
     Math.max(0, windowStart - windowSize),
     windowStart
@@ -277,6 +299,12 @@ export function computeMistakeOverview(input: {
         to: all[first + blockTrades - 1].trade.tradingDay,
       };
     }
+  );
+
+  const sessionOccurrences = indexSessionMistakeOccurrences(
+    input.sessions,
+    all.map(({ trade }) => trade),
+    input.today
   );
 
   const rows = input.mistakes.map((mistake): MistakeOverviewRow => {
@@ -301,16 +329,49 @@ export function computeMistakeOverview(input: {
         break;
       }
     }
+    let baselineCount = baseline.filter(({ keys }) => keys.has(key)).length;
+    let sessionCount = 0;
+    let missedCount = 0;
+    let lastSessionAfterTrade: number | null = null;
+    for (const occurrence of sessionOccurrences.get(key) ?? []) {
+      lastSessionAfterTrade = occurrence.afterTrade;
+      const placement = classifySessionOccurrence(
+        occurrence,
+        period,
+        baselineStart,
+        windowStart
+      );
+      if (placement === 'window') {
+        if (occurrence.source === 'missed') missedCount += 1;
+        else sessionCount += 1;
+        const block = sessionHistoryBlock(
+          occurrence,
+          historyStart,
+          blockTrades,
+          blockCount
+        );
+        if (block !== null) history[block] += 1;
+      } else if (placement === 'baseline') {
+        baselineCount += 1;
+      }
+    }
+    const lastPosition =
+      lastSessionAfterTrade === null
+        ? lastIndex
+        : Math.max(lastIndex, lastSessionAfterTrade);
     return {
       mistakeId: mistake.id,
       name: mistake.name,
-      count,
-      baselineRate: hasBaseline
-        ? baseline.filter(({ keys }) => keys.has(key)).length / baseline.length
-        : null,
+      count: count + sessionCount + missedCount,
+      sessionCount,
+      missedCount,
+      baselineRate: hasBaseline ? baselineCount / baseline.length : null,
       pnl,
       history,
-      tradesSinceLast: lastIndex < 0 ? null : all.length - 1 - lastIndex,
+      tradesSinceLast:
+        lastIndex < 0 && lastSessionAfterTrade === null
+          ? null
+          : all.length - 1 - lastPosition,
     };
   });
   rows.sort(

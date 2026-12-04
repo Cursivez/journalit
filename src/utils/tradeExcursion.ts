@@ -1,5 +1,6 @@
 import {
   calculateAssetAdjustedPriceMoveValue,
+  getFuturesTickValue,
   type PriceMoveValueInput,
 } from './priceMoveValue';
 import { calculateDirectionalPriceDiff } from './pnlCalculation';
@@ -87,19 +88,18 @@ function getTradeExcursionTicks(
   const getAmountTicks = (): number | undefined => {
     const amount = originalExcursionAmount ?? excursionAmount;
     const positionSize = getTotalEntrySize(trade);
+    const tickValue = getFuturesTickValue(trade);
     if (
       typeof amount !== 'number' ||
       !Number.isFinite(amount) ||
-      typeof trade.tickValue !== 'number' ||
-      !Number.isFinite(trade.tickValue) ||
-      trade.tickValue <= 0 ||
+      tickValue === undefined ||
       positionSize === null ||
       positionSize <= 0
     ) {
       return undefined;
     }
 
-    const ticks = Math.abs(amount) / (trade.tickValue * positionSize);
+    const ticks = Math.abs(amount) / (tickValue * positionSize);
     return Number.isFinite(ticks) ? ticks : undefined;
   };
 

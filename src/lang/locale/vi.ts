@@ -2317,6 +2317,8 @@ const vi: Lang = {
     'Đăng nhập để dùng Trade Sync, Trade Import, Economic Calendar và MCP.',
   'settings.auth.plan-includes-pro': 'Có trong Pro',
   'settings.auth.plan-includes-free': 'Có trong Free',
+  'settings.auth.first-trade-import':
+    '{tradeImport} · Lần nhập đầu tiên miễn phí, các lần sau cần Pro',
   'settings.auth.plan-includes-enterprise': 'Có trong Enterprise',
 
   'settings.auth.manage-subscription': 'Quản lý đăng ký',
@@ -5224,7 +5226,7 @@ const vi: Lang = {
   'templateEditor.widget.demon-tracker.tracking-method.trade-occurrences':
     'Số lần trong giao dịch',
   'templateEditor.widget.demon-tracker.tracking-method.trade-occurrences-desc':
-    'Mỗi giao dịch được gắn lỗi đều được tính.',
+    'Mỗi giao dịch được gắn lỗi đều được tính, cùng với mỗi ngày lỗi chỉ được ghi trong bản đánh giá hằng ngày.',
   'templateEditor.widget.demon-tracker.tracking-method.trading-days':
     'Ngày giao dịch',
   'templateEditor.widget.demon-tracker.tracking-method.trading-days-desc':
@@ -6570,6 +6572,14 @@ const vi: Lang = {
     'Journalit yêu cầu tệp CSV Order History / History của TradingView Paper Trading. Không dùng Account History, dữ liệu biểu đồ, tệp xuất chiến lược hoặc các tệp CSV TradingView khác.',
   'trade-import.preview.tradingview-export.guide':
     'Xem hướng dẫn xuất TradingView',
+  'trade-import.preview.tradingview-open-orders.title':
+    'Tệp xuất TradingView không đúng: Orders',
+  'trade-import.preview.tradingview-open-orders.message':
+    'Đây là tệp xuất Orders của TradingView. Tệp chỉ có các lệnh chờ chưa khớp nên không có giao dịch nào để nhập. Trong bảng Paper Trading, mở Export data..., chọn Order History và tải tệp đó lên.',
+  'trade-import.preview.tradingview-balance-history.title':
+    'Tệp xuất TradingView không đúng: Balance History',
+  'trade-import.preview.tradingview-balance-history.message':
+    'Đây là tệp xuất Balance History của TradingView. Tệp ghi các thay đổi số dư, không phải lệnh, nên Journalit không thể dựng lại giao dịch của bạn từ đó. Trong bảng Paper Trading, mở Export data..., chọn Order History và tải tệp đó lên.',
   'trade-import.source-recovery.title': 'Tệp này có vẻ là bản xuất từ {source}',
   'trade-import.source-recovery.message':
     'Journalit có thể nhập trực tiếp tệp này bằng {source} thay vì {selected}.',
@@ -9845,6 +9855,12 @@ const vi: Lang = {
   'mistakes.view.detail.calendar.tip.hit':
     '{times} trên {trades} lệnh có lỗi này',
   'mistakes.view.detail.calendar.tip.none': 'Không có lệnh',
+  'mistakes.view.detail.calendar.tip.missed.one':
+    '1 giao dịch bỏ lỡ mắc lỗi này',
+  'mistakes.view.detail.calendar.tip.missed.other':
+    '{count} giao dịch bỏ lỡ mắc lỗi này',
+  'mistakes.view.detail.calendar.tip.review':
+    'Đã ghi trong bản đánh giá hằng ngày',
   'mistakes.view.detail.calendar.title': 'Trên lịch của bạn',
   'mistakes.view.detail.calendar.weekday':
     'Thường gặp nhất vào {weekday}: {times} trên {trades} lệnh',
@@ -9944,6 +9960,7 @@ const vi: Lang = {
   'mistakes.view.overview.repeats.tip.average': 'Trung bình {count}',
   'mistakes.view.overview.times.more': 'Nhiều hơn bình thường',
   'mistakes.view.overview.times.less': 'Ít hơn bình thường',
+  'mistakes.view.overview.times.missed': '{count} bỏ lỡ',
   'mistakes.view.overview.usual.about': 'Thường khoảng {count}',
   'mistakes.view.overview.usual.under-one': 'Thường ít hơn 1 lần',
   'mistakes.view.overview.usual.zero': 'Thường không có',

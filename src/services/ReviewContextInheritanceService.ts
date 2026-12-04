@@ -4,6 +4,11 @@ import type {
   CustomReviewFieldDefinition,
   ReviewFieldReviewType,
 } from '../types/reviewCustomFields';
+import {
+  getWeekAnchorDate,
+  getWeekStartDaySetting,
+  type WeekStartDaySetting,
+} from '../utils/dateUtils';
 import { readReviewCustomFieldValuesByIdFromFrontmatter } from '../utils/reviewCustomFieldPersistence';
 
 const REVIEW_TYPE_LABELS: Record<ReviewFieldReviewType, string> = {
@@ -60,6 +65,7 @@ export interface ReviewContextSource {
   exists: boolean;
   valid: boolean;
   label: string;
+  periodDate: Date;
   fields: ReviewContextFieldValue[];
 }
 
@@ -88,6 +94,16 @@ function formatReviewContextValue(value: unknown): string {
   return String(value);
 }
 
+function getParentPeriodAnchorDate(
+  targetType: ReviewFieldReviewType,
+  targetDate: Date,
+  weekStartDay: WeekStartDaySetting
+): Date {
+  return targetType === 'weekly'
+    ? getWeekAnchorDate(targetDate, weekStartDay)
+    : targetDate;
+}
+
 export class ReviewContextInheritanceService {
   constructor(private readonly plugin: JournalitPlugin) {}
 
@@ -114,14 +130,19 @@ export class ReviewContextInheritanceService {
   }: GetInheritedContextParams): Promise<InheritedReviewContext> {
     const sourceTypes = this.getSourceTypes(targetType, includeSources);
     const inheritedFields = this.getInheritedFieldsForReview(targetType);
+    const periodDate = getParentPeriodAnchorDate(
+      targetType,
+      targetDate,
+      getWeekStartDaySetting(this.plugin)
+    );
     const sources = await Promise.all(
       sourceTypes.map(async (sourceType) => {
-        const path = await this.resolveReviewPath(sourceType, targetDate);
+        const path = await this.resolveReviewPath(sourceType, periodDate);
         const sourceFields = inheritedFields.filter((field) =>
           this.fieldCanInheritFromSource(field, sourceType)
         );
 
-        return this.buildSource(sourceType, path, sourceFields);
+        return this.buildSource(sourceType, path, periodDate, sourceFields);
       })
     );
 
@@ -160,6 +181,7 @@ export class ReviewContextInheritanceService {
   private async buildSource(
     sourceType: ReviewFieldReviewType,
     path: string,
+    periodDate: Date,
     fields: CustomReviewFieldDefinition[]
   ): Promise<ReviewContextSource> {
     const file = this.plugin.app.vault.getAbstractFileByPath(path);
@@ -171,6 +193,7 @@ export class ReviewContextInheritanceService {
         exists: false,
         valid: false,
         label: REVIEW_TYPE_LABELS[sourceType],
+        periodDate,
         fields: [],
       };
     }
@@ -185,6 +208,7 @@ export class ReviewContextInheritanceService {
         exists: true,
         valid: false,
         label: REVIEW_TYPE_LABELS[sourceType],
+        periodDate,
         fields: [],
       };
     }
@@ -200,6 +224,7 @@ export class ReviewContextInheritanceService {
       exists: true,
       valid: true,
       label: REVIEW_TYPE_LABELS[sourceType],
+      periodDate,
       fields: fields.flatMap((field) =>
         !field.inheritance.hideWhenEmpty || hasValue(values[field.id])
           ? [

@@ -27,7 +27,7 @@ import type { ViewImageResult } from './view_image.result.generated';
 export const agentContractManifest = {
   "version": "1.0.0",
   "protocol_major": 1,
-  "digest": "sha256:ce5ca15d61599238eba0b2a73dc4ff415aa7b0d75eb765e47df14f0fa006555d",
+  "digest": "sha256:3d32bb874ae2517fcd78b306031c03a468dfb3f442288cb757ffc10f0e6aae46",
   "schemas": [
     "actions_accounts",
     "actions_custom_fields",

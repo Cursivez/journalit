@@ -8,7 +8,6 @@ import type { NavigationSource } from '../../navigation/types';
 import {
   QuarterlyReviewFrontmatter,
   MonthlyPerformanceData,
-  QuarterlyDemonTrackerEntry,
   MonthlyGamePerformance,
   GradeDistribution,
 } from './types';
@@ -572,47 +571,6 @@ export class QuarterlyReviewService extends CustomDataService {
       console.error('Error getting monthly performance:', error);
       return [];
     }
-  }
-
-  async getDemonTrackerData(
-    year: number,
-    quarter: number
-  ): Promise<QuarterlyDemonTrackerEntry[]> {
-    try {
-      const trades = await this.getQuarterlyTrades(year, quarter);
-      return this.getDemonTrackerDataFromTrades(trades);
-    } catch (error) {
-      console.error('Error getting demon tracker data:', error);
-      return [];
-    }
-  }
-
-  private getDemonTrackerDataFromTrades(
-    trades: Trade[]
-  ): QuarterlyDemonTrackerEntry[] {
-    const mistakeMap = new Map<string, QuarterlyDemonTrackerEntry>();
-
-    trades.forEach((trade: Trade) => {
-      if (trade.mistake && Array.isArray(trade.mistake)) {
-        trade.mistake.forEach((mistake: string) => {
-          if (!mistakeMap.has(mistake)) {
-            mistakeMap.set(mistake, {
-              mistake,
-              occurrences: 0,
-              dates: [],
-            });
-          }
-
-          const entry = mistakeMap.get(mistake)!;
-          entry.occurrences++;
-          entry.dates.push(trade.entryTime.toISOString());
-        });
-      }
-    });
-
-    return Array.from(mistakeMap.values()).sort(
-      (a, b) => b.occurrences - a.occurrences
-    );
   }
 
   async getAdjacentQuarterlyReview(

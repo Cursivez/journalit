@@ -2,6 +2,7 @@ import esbuild from 'esbuild';
 import process from 'process';
 import { builtinModules } from 'node:module';
 import { readFileSync, realpathSync, writeFileSync } from 'node:fs';
+import { relative } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { readInternalBackendDefine } from './scripts/lib/internalBackendDefine.mjs';
 
@@ -26,6 +27,33 @@ export function createBuildOptions({
     },
     entryPoints: [entryPoint],
     bundle: true,
+    plugins: [
+      {
+        name: 'no-canvas-in-plugin',
+        setup(build) {
+          const root = realpathSync(absWorkingDir);
+          build.onLoad(
+            { filter: /\.canvas\.tsx$|[/\\]canvas[/\\]/ },
+            ({ path }) => {
+              const projectPath = relative(root, path).replaceAll('\\', '/');
+              if (
+                projectPath.startsWith('canvas/') ||
+                (projectPath.startsWith('src/') &&
+                  projectPath.endsWith('.canvas.tsx'))
+              ) {
+                return {
+                  errors: [
+                    {
+                      text: `Canvas module cannot ship in the plugin: ${projectPath}`,
+                    },
+                  ],
+                };
+              }
+            }
+          );
+        },
+      },
+    ],
     external: [
       'obsidian',
       'electron',

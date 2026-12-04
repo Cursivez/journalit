@@ -1940,7 +1940,7 @@ const zh: Lang = {
   'templateEditor.widget.demon-tracker.tracking-method.trade-occurrences':
     '交易出现次数',
   'templateEditor.widget.demon-tracker.tracking-method.trade-occurrences-desc':
-    '每笔标记该错误的交易都会计数。',
+    '每笔标记该错误的交易都会计数，另外每个仅在每日复盘中记录该错误的日子也计一次。',
   'templateEditor.widget.demon-tracker.tracking-method.trading-days': '交易日',
   'templateEditor.widget.demon-tracker.tracking-method.trading-days-desc':
     '交易和每日复盘中的错误会合并，并在每个交易日计数一次。',
@@ -4884,6 +4884,8 @@ const zh: Lang = {
     '登录后即可使用 Trade Sync、Trade Import、Economic Calendar 和 MCP。',
   'settings.auth.plan-includes-pro': 'Pro 包含',
   'settings.auth.plan-includes-free': 'Free 包含',
+  'settings.auth.first-trade-import':
+    '{tradeImport} · 首次导入免费，后续需使用 Pro',
   'settings.auth.plan-includes-enterprise': 'Enterprise 包含',
 
   'settings.auth.manage-subscription': '管理订阅',
@@ -6520,6 +6522,14 @@ const zh: Lang = {
   'trade-import.preview.tradingview-export.message':
     'Journalit 需要 TradingView 模拟交易的 Order History / History CSV。请勿使用 Account History、图表数据、策略导出或其他 TradingView CSV 文件。',
   'trade-import.preview.tradingview-export.guide': '查看 TradingView 导出指南',
+  'trade-import.preview.tradingview-open-orders.title':
+    'TradingView 导出文件不正确：Orders',
+  'trade-import.preview.tradingview-open-orders.message':
+    '这是 TradingView 的 Orders 导出，只包含尚未成交的挂单，没有可导入的交易。请在 Paper Trading 面板中打开 Export data...，选择 Order History，然后上传该文件。',
+  'trade-import.preview.tradingview-balance-history.title':
+    'TradingView 导出文件不正确：Balance History',
+  'trade-import.preview.tradingview-balance-history.message':
+    '这是 TradingView 的 Balance History 导出，记录的是余额变动而不是订单，Journalit 无法据此还原你的交易。请在 Paper Trading 面板中打开 Export data...，选择 Order History，然后上传该文件。',
   'trade-import.source-recovery.title': '此文件看起来是 {source} 导出文件',
   'trade-import.source-recovery.message':
     'Journalit 可以直接使用 {source} 导入此文件，而不是 {selected}。',
@@ -9496,6 +9506,10 @@ const zh: Lang = {
     '{trades} 笔交易，均无此错误',
   'mistakes.view.detail.calendar.tip.hit': '{trades} 笔交易中有 {times} 笔',
   'mistakes.view.detail.calendar.tip.none': '无交易',
+  'mistakes.view.detail.calendar.tip.missed.one': '1 笔错过的交易有此错误',
+  'mistakes.view.detail.calendar.tip.missed.other':
+    '{count} 笔错过的交易有此错误',
+  'mistakes.view.detail.calendar.tip.review': '已记录在每日复盘中',
   'mistakes.view.detail.calendar.title': '日历分布',
   'mistakes.view.detail.calendar.weekday':
     '最常出现在{weekday}：{trades} 笔中有 {times} 笔',
@@ -9594,6 +9608,7 @@ const zh: Lang = {
   'mistakes.view.overview.repeats.tip.average': '平均 {count}',
   'mistakes.view.overview.times.more': '比平时多',
   'mistakes.view.overview.times.less': '比平时少',
+  'mistakes.view.overview.times.missed': '{count} 笔错过',
   'mistakes.view.overview.usual.about': '平时约 {count} 次',
   'mistakes.view.overview.usual.under-one': '平时不到 1 次',
   'mistakes.view.overview.usual.zero': '平时没有',

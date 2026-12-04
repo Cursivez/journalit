@@ -2317,6 +2317,8 @@ const ar: Lang = {
     'سجّل الدخول لاستخدام Trade Sync وTrade Import وEconomic Calendar وMCP.',
   'settings.auth.plan-includes-pro': 'مضمّن في Pro',
   'settings.auth.plan-includes-free': 'مضمّن في Free',
+  'settings.auth.first-trade-import':
+    '{tradeImport} · الاستيراد الأول مجاني، وبعده يلزم Pro',
   'settings.auth.plan-includes-enterprise': 'مضمّن في Enterprise',
   'settings.auth.manage-subscription': 'إدارة الاشتراك',
   'payment-recovery.grace':
@@ -5376,7 +5378,7 @@ const ar: Lang = {
   'templateEditor.widget.demon-tracker.tracking-method.trade-occurrences':
     'عدد مرات ظهور الصفقات',
   'templateEditor.widget.demon-tracker.tracking-method.trade-occurrences-desc':
-    'كل صفقة تحمل الخطأ تحتسب.',
+    'كل صفقة تحمل الخطأ تحتسب، بالإضافة إلى كل يوم يُسجَّل فيه في المراجعة اليومية فقط.',
   'templateEditor.widget.demon-tracker.tracking-method.trading-days':
     'أيام التداول',
   'templateEditor.widget.demon-tracker.tracking-method.trading-days-desc':
@@ -6667,6 +6669,14 @@ const ar: Lang = {
     'يتوقع Journalit ملف CSV لسجل الأوامر / السجل في التداول الورقي من TradingView (Paper Trading Order History / History). لا تستخدم سجل الحساب أو بيانات الرسم البياني أو تصدير الاستراتيجيات أو ملفات CSV الأخرى من TradingView.',
   'trade-import.preview.tradingview-export.guide':
     'عرض دليل التصدير من TradingView',
+  'trade-import.preview.tradingview-open-orders.title':
+    'تصدير TradingView غير صحيح: Orders',
+  'trade-import.preview.tradingview-open-orders.message':
+    'هذا هو تصدير Orders من TradingView. يحتوي فقط على أوامر معلقة لم تُنفَّذ، لذا لا توجد صفقات للاستيراد. في لوحة Paper Trading افتح Export data... واختر Order History ثم ارفع ذلك الملف.',
+  'trade-import.preview.tradingview-balance-history.title':
+    'تصدير TradingView غير صحيح: Balance History',
+  'trade-import.preview.tradingview-balance-history.message':
+    'هذا هو تصدير Balance History من TradingView. يحتوي على تغيّرات الرصيد وليس الأوامر، لذا لا يستطيع Journalit إعادة بناء صفقاتك منه. في لوحة Paper Trading افتح Export data... واختر Order History ثم ارفع ذلك الملف.',
   'trade-import.source-recovery.title': 'يبدو أن هذا الملف تصدير من {source}',
   'trade-import.source-recovery.message':
     'يمكن لـ Journalit استيراد هذا الملف مباشرة باستخدام {source} بدلًا من {selected}.',
@@ -9244,6 +9254,7 @@ const ar: Lang = {
   'mistakes.view.overview.repeats.tip.average': 'المتوسط {count}',
   'mistakes.view.overview.times.more': 'أكثر من المعتاد',
   'mistakes.view.overview.times.less': 'أقل من المعتاد',
+  'mistakes.view.overview.times.missed': '{count} فائتة',
   'mistakes.view.overview.usual.about': 'عادةً حوالي {count}',
   'mistakes.view.overview.usual.under-one': 'عادةً أقل من مرة',
   'mistakes.view.overview.usual.zero': 'عادةً لا شيء',
@@ -9290,6 +9301,10 @@ const ar: Lang = {
   'mistakes.view.detail.calendar.tip.hit':
     '{times} من {trades} صفقات فيها هذا الخطأ',
   'mistakes.view.detail.calendar.tip.none': 'لا صفقات',
+  'mistakes.view.detail.calendar.tip.missed.one': 'صفقة فائتة واحدة كان فيها',
+  'mistakes.view.detail.calendar.tip.missed.other':
+    '{count} صفقات فائتة كان فيها',
+  'mistakes.view.detail.calendar.tip.review': 'مسجّل في مراجعتك اليومية',
   'mistakes.view.detail.calendar.title': 'في تقويمك',
   'mistakes.view.detail.calendar.weekday':
     'الأكثر يوم {weekday}: {times} من {trades} صفقات',

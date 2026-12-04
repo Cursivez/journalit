@@ -57,13 +57,17 @@ function monthLabel(day: string): string {
 
 function cellColor(day: MistakeCalendarDay, today: string): string {
   if (day.day > today) return 'transparent';
+  if (day.loggedInReview || day.missed > 0)
+    return HIT_LEVELS[
+      Math.min(Math.max(day.times + day.missed, 1), HIT_LEVELS.length) - 1
+    ];
   if (day.trades === 0) return 'var(--heatmap-empty)';
   if (day.times === 0) return 'var(--journalit-mistakes-heat-clean)';
   return HIT_LEVELS[Math.min(day.times, HIT_LEVELS.length) - 1];
 }
 
-function dayTip(day: MistakeCalendarDay): string {
-  if (day.trades === 0) return t('mistakes.view.detail.calendar.tip.none');
+function tradeTip(day: MistakeCalendarDay): string | null {
+  if (day.trades === 0) return null;
   if (day.times === 0)
     return day.trades === 1
       ? t('mistakes.view.detail.calendar.tip.clean.one')
@@ -74,6 +78,23 @@ function dayTip(day: MistakeCalendarDay): string {
     times: String(day.times),
     trades: String(day.trades),
   });
+}
+
+function dayTip(day: MistakeCalendarDay): string {
+  const parts = [
+    tradeTip(day),
+    day.missed === 0
+      ? null
+      : day.missed === 1
+        ? t('mistakes.view.detail.calendar.tip.missed.one')
+        : t('mistakes.view.detail.calendar.tip.missed.other', {
+            count: String(day.missed),
+          }),
+    day.loggedInReview ? t('mistakes.view.detail.calendar.tip.review') : null,
+  ].filter((part): part is string => part !== null);
+  return parts.length > 0
+    ? parts.join(' · ')
+    : t('mistakes.view.detail.calendar.tip.none');
 }
 
 interface Hover {
@@ -126,15 +147,20 @@ const CalendarGrid: React.FC<{
   const [hover, setHover] = useState<Hover | null>(null);
   const shown = detail.calendar.slice(-weeks * 7);
   const weekendTrades = shown.some(
-    (day, index) => index % 7 >= 5 && day.trades > 0
+    (day, index) =>
+      index % 7 >= 5 && (day.trades > 0 || day.missed > 0 || day.loggedInReview)
   );
   const rows = excludeWeekends && !weekendTrades ? 5 : 7;
   const weekList = Array.from({ length: weeks }, (_, week) =>
     shown.slice(week * 7, week * 7 + rows)
   );
   const byDay = new Map(shown.map((day) => [day.day, day]));
-  const traded = weekList.flat().filter((day) => day.trades > 0);
-  const hit = traded.filter((day) => day.times > 0);
+  const traded = weekList
+    .flat()
+    .filter((day) => day.trades > 0 || day.missed > 0 || day.loggedInReview);
+  const hit = traded.filter(
+    (day) => day.times > 0 || day.missed > 0 || day.loggedInReview
+  );
   const months: Array<{ key: string; label: string; weeks: number }> = [];
   for (const week of weekList) {
     const key = week[0].day.slice(0, 7);
